@@ -14,3 +14,4 @@ let HT_PURE_SEMANTIC = prove
 
 needs "../proof/read.ml";;
 needs "../proof/types.ml";;
+needs "../proof/streams.ml";;
