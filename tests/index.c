@@ -10,6 +10,8 @@ struct result { uint64_t distance, left; };
 extern struct result ht_index32(const unsigned char *, uint64_t, const unsigned char *, uint64_t);
 extern struct result ht_fetch32(const unsigned char *, uint64_t, const unsigned char *,
                                 uint64_t, const uint64_t *);
+extern uint64_t ht_fun32(const unsigned char *, uint64_t, const unsigned char *,
+                         uint64_t, const uint64_t *);
 extern struct result pair_test(const unsigned char *, uint64_t, const unsigned char *,
                                uint64_t, const uint64_t *, uint64_t *);
 extern struct result args_test(const unsigned char *, uint64_t, const unsigned char *,
@@ -71,6 +73,14 @@ static void check(const unsigned char *p, size_t n) {
                 assert(pair.distance == a[sizes[j]-1-m.distance]);
                 assert(second == a[sizes[j]-1-next.distance]);
             }
+            uint64_t fun = ht_fun32(p,n,ht_class_data,sizes[j],type_slots);
+            uint64_t key = UINT64_MAX;
+            if (next.left == 3 && !memcmp(p+n-3,"fun",3)) {
+                uint64_t x = type_slots[sizes[j]-1-m.distance];
+                uint64_t y = type_slots[sizes[j]-1-next.distance];
+                key = (UINT64_C(2)<<62) | (x<<31) | y;
+            }
+            assert(fun == key);
             size_t nt = sizes[j], nm = 10000-nt;
             struct result args = args_test(p,n,ht_class_data,nt,type_slots,nm,arena,&second);
             struct result one = m.left == UINT64_MAX ? m :
@@ -106,7 +116,14 @@ int main(void) {
         check(end-2,2);
         if (i < 256) check(end-1,1);
     }
-    const char *cases[] = {"!!!","!@#","0 2 -1","0 2 -1!","!-1 0 ","!-1 0  ","!@-3","8OG-B)!", "FVVVVVVVVVVVV", "-FVVVVVVVVVVVV", "G000000000000",
+    for (unsigned i = 0; i < 65536; ++i) {
+        memcpy(end-5,"!!fun",5);
+        end[-5] = i >> 8;
+        end[-4] = i;
+        check(end-5,5);
+    }
+    const char *cases[] = {"!!fun","@!fun","!@fun","0 1fun","-1 -2 fun","1-1fun",
+                           "!@Fun","!!foo","!!fun!","!@ fun","!-1  fun","!!!","!@#","0 2 -1","0 2 -1!","!-1 0 ","!-1 0  ","!@-3","8OG-B)!", "FVVVVVVVVVVVV", "-FVVVVVVVVVVVV", "G000000000000",
                            "-G000000000000", "-01", "-1 2", "0 1", "1  ", "-V\n", "-!3",
                            "000000000000000000000V", " F", "! X", "-0 "};
     for (size_t i = 0; i < sizeof cases / sizeof *cases; ++i) {
@@ -127,5 +144,5 @@ int main(void) {
         check(p,len);
     }
     assert(munmap(base, 2 * size) == 0);
-    puts("PASS: ID decoder, single, pair and exact three-ID payloads, guard page, 12 arena sizes, all byte pairs and seeded inputs");
+    puts("PASS: ID decoder, single, pair, function types and exact three-ID payloads, guard page, 12 arena sizes, all byte pairs and seeded inputs");
 }
