@@ -24,8 +24,8 @@ case $1 in
 esac
 log="$base/$1.log"
 printf 'loadt "%s";;\n%s\n' "$file" "$audit" | "$base/hol-light/hol.sh" >"$log" 2>&1
-if grep -aE '(^|# )(Error|Exception)(:| in)|Parse error|Unbound (value|module)' "$log" ||
-   ! grep -aEx "(# )?$marker" "$log"; then
+if grep -aE '(^|# *)(Error|Exception)(:| in)|Parse error|Unbound (value|module)' "$log" ||
+   ! grep -aEx "(# *)?$marker" "$log"; then
     tail -40 "$log"
     exit 1
 fi
