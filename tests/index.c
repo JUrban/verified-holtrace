@@ -7,6 +7,8 @@
 #include <unistd.h>
 
 struct result { uint64_t distance, left; };
+extern uint64_t ht_sequence(const unsigned char *, uint64_t, const unsigned char *,
+                            uint64_t, uint64_t *, uint64_t);
 extern struct result ht_index32(const unsigned char *, uint64_t, const unsigned char *, uint64_t);
 extern struct result ht_slot32(const unsigned char *, uint64_t, const unsigned char *, uint64_t);
 extern struct result duo_test(const unsigned char *, uint64_t, const unsigned char *,
@@ -72,9 +74,45 @@ static uint64_t tycon(const unsigned char *p, size_t n, size_t count) {
                              | type_slots[count-1-y.distance];
 }
 
+static void sequence_check(const unsigned char *p, size_t n, uint64_t count, size_t cap) {
+    uint64_t out[34], expected[32];
+    assert(cap <= 32);
+    memset(out,0xa5,sizeof out);
+    size_t i = 0, left = n;
+    while (left && i < cap) {
+        struct result r = model(p+(n-left),left,count);
+        if (r.left == UINT64_MAX) break;
+        assert(r.left < left);
+        expected[i++] = count-1-r.distance;
+        left = r.left;
+    }
+    uint64_t got = ht_sequence(p,n,ht_class_data,count,out+1,cap);
+    assert(got == (left ? UINT64_MAX : i));
+    if (!left) assert(!memcmp(expected,out+1,i*sizeof *out));
+    assert(out[0] == UINT64_C(0xa5a5a5a5a5a5a5a5));
+    assert(out[cap+1] == out[0]);
+}
+
+static void long_sequence(void) {
+    const size_t n = 1u<<20;
+    unsigned char *in = mmap(0,n,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS,-1,0);
+    uint64_t *out = mmap(0,8*n+4096,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS,-1,0);
+    assert(in != MAP_FAILED && out != MAP_FAILED);
+    assert(mprotect(out+n,4096,PROT_NONE) == 0);
+    memset(in,'!',n);
+    assert(ht_sequence(in,n,ht_class_data,173,out,n) == n);
+    for (size_t i = 0; i < n; ++i) assert(out[i] == 172);
+    assert(ht_sequence(in,n,ht_class_data,173,out+1,n-1) == UINT64_MAX);
+    assert(ht_sequence(in,n,ht_class_data,173,out+n,0) == UINT64_MAX);
+    assert(ht_sequence(in,0,ht_class_data,0,out+n,0) == 0);
+    assert(!munmap(in,n) && !munmap(out,8*n+4096));
+}
+
 static void check(const unsigned char *p, size_t n) {
     const uint64_t sizes[] = {0,1,2,9,10,31,32,33,9999,10000,UINT64_MAX-1,UINT64_MAX};
     for (size_t j = 0; j < sizeof sizes / sizeof *sizes; ++j) {
+        sequence_check(p,n,sizes[j],32);
+        sequence_check(p,n,sizes[j],j%4);
         struct result r = ht_index32(p,n,ht_class_data,sizes[j]);
         struct result m = model(p,n,sizes[j]);
         assert(r.left == m.left);
@@ -187,6 +225,7 @@ int main(void) {
         if (i & 1) p[0] = '-';
         check(p,len);
     }
+    long_sequence();
     assert(munmap(base, 2 * size) == 0);
-    puts("PASS: ID decoder, absolute slots, mixed arena pairs, single, pair, pure type constructors and exact three-ID payloads, guard page, 12 arena sizes, all byte pairs and seeded inputs");
+    puts("PASS: ID decoder, bounded lists, absolute slots, mixed arena pairs, single, pair, pure type constructors and exact three-ID payloads, guard page, 12 arena sizes, all byte pairs and seeded inputs");
 }

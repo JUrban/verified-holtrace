@@ -24,7 +24,7 @@ build/scan.o: src/scan.S | build
 	$(CC) -c -o $@ $<
 build/scan.so: build/scan.o build/digits.bin src/digits.S
 	$(CC) -shared -nostdlib -o $@ build/scan.o src/digits.S
-check: build/slice build/fixed-test build/slot.so build/duo.so build/finish.o build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so build/extendcomb.so build/extendabs.so build/name.so build/publish.so build/tyvar.so build/token.so build/fun.so build/tycon.so build/constructor.so build/atom.so build/variable.so build/unfun.so build/predicate.so build/primitive.so build/constant.so build/line.so build/header.so build/record.so build/drive-test build/declarations-test
+check: build/slice build/sequence.so build/fixed-test build/slot.so build/duo.so build/finish.o build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so build/extendcomb.so build/extendabs.so build/name.so build/publish.so build/tyvar.so build/token.so build/fun.so build/tycon.so build/constructor.so build/atom.so build/variable.so build/unfun.so build/predicate.so build/primitive.so build/constant.so build/line.so build/header.so build/record.so build/drive-test build/declarations-test
 	objcopy -O binary -j .text build/walk.o build/proved.bin
 	objcopy -O binary -j .ht_code build/slice build/code.bin
 	objcopy -O binary -j .ht_table build/slice build/data.bin
@@ -58,11 +58,11 @@ check: build/slice build/fixed-test build/slot.so build/duo.so build/finish.o bu
 	objcopy -O binary -j .text build/fast.o build/rawfast.bin
 	objcopy -O binary -j .text build/fast.so build/libfast.bin
 	cmp build/rawfast.bin build/libfast.bin
-	for f in slot duo record header line constant primitive predicate unfun variable atom constructor tycon fun token tyvar publish name bind node app apply pair args comb abs emit extendcomb extendabs; do \
+	for f in sequence slot duo record header line constant primitive predicate unfun variable atom constructor tycon fun token tyvar publish name bind node app apply pair args comb abs emit extendcomb extendabs; do \
 	  objcopy -O binary -j .text build/$$f.o build/raw$$f.bin && \
 	  objcopy -O binary -j .text build/$$f.so build/lib$$f.bin && \
 	  cmp build/raw$$f.bin build/lib$$f.bin || exit 1; done
-	for f in slot duo constant variable constructor tycon fun pair args comb abs extendcomb extendabs; do \
+	for f in sequence slot duo constant variable constructor tycon fun pair args comb abs extendcomb extendabs; do \
 	  objcopy -O binary -j .ht_classes build/$$f.so build/$${f}classes.bin && \
 	  cmp build/$${f}classes.bin <(cat build/digits.bin build/short.bin) && \
 	  sha256sum build/$$f.so build/raw$$f.bin build/$${f}classes.bin || exit 1; \
@@ -139,7 +139,7 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{fixed.o,fixed-test,slot.o,slot.so,duo.o,duo.so,wrap?.o,dispatch.o,drive.o,drive-test,slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,record.so,record.o,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
+	rm -f build/{sequence.o,sequence.so,series.o,fixed.o,fixed-test,slot.o,slot.so,duo.o,duo.so,wrap?.o,dispatch.o,drive.o,drive-test,slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,record.so,record.o,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -158,8 +158,8 @@ build/index.o: src/index.S build/scancore.bin
 	$(CC) -c -o $@ $<
 build/index.so: build/index.o build/digits.bin build/short.bin src/classes.S
 	$(CC) -shared -nostdlib -o $@ build/index.o src/classes.S
-build/index-test: tests/index.c tests/pair.S build/index.o build/slot.so build/duo.so build/fetch.so build/pair.so build/args.so build/fun.so build/tycon.so
-	$(CC) $(CFLAGS) -o $@ tests/index.c tests/pair.S build/index.o -Lbuild -l:slot.so -l:duo.so -l:fetch.so -l:pair.so -l:args.so -l:fun.so -l:tycon.so -Wl,-rpath,'$$ORIGIN'
+build/index-test: tests/index.c tests/pair.S build/index.o build/sequence.so build/slot.so build/duo.so build/fetch.so build/pair.so build/args.so build/fun.so build/tycon.so
+	$(CC) $(CFLAGS) -o $@ tests/index.c tests/pair.S build/index.o -Lbuild -l:sequence.so -l:slot.so -l:duo.so -l:fetch.so -l:pair.so -l:args.so -l:fun.so -l:tycon.so -Wl,-rpath,'$$ORIGIN'
 
 .PHONY: index-traces
 index-traces: build/index.so
@@ -470,3 +470,12 @@ build/rawfixed.bin: build/fixed.o
 
 build/fixed-test: tests/fixed.c tests/fixed.S src/rules.h src/layout.h build/rawdrive.bin build/dispatch.bin build/rawfixed.bin src/classes.S build/digits.bin build/short.bin
 	$(CC) $(CFLAGS) -o $@ tests/fixed.c tests/fixed.S src/classes.S
+
+build/series.o: src/series.S build/slotcode.bin
+	$(CC) -c -o $@ $<
+build/seriescode.bin: build/series.o
+	objcopy -O binary -j .text $< $@
+build/sequence.o: src/sequence.S build/seriescode.bin
+	$(CC) -c -o $@ $<
+build/sequence.so: build/sequence.o build/digits.bin build/short.bin src/classes.S
+	$(CC) -shared -nostdlib -o $@ $< src/classes.S
