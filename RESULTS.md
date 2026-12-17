@@ -98,3 +98,7 @@ A fresh Git archive of d65e095 reproduced the slice, scan.so, index.so and their
 | 16-byte append | `dc89d77883ef6bb6c71c20369cbdc4a2135bce5d733bacee401676d0abc16b38` |
 | fetch.so | `53aea0c2b2bf0566d06f4aa5bb19079cd91f3f81e0a5d8d6c35477e505936a18` |
 | 319-byte combined routine | `2aa76412eafd236483ac2ab660fc9a3785ffb59afde07dc78f856da37da71620` |
+
+## Segmented Fermat progress
+
+[The first four closed segments](benchmark/segments-4.json) total 1,212,349,258 bytes and 43,636,614 C-reported inferences. The independent HOL session restored them with a running table of 49,334 exported names, three axioms, 1,285 definitions and 52 type-definition theorems. Each C measurement in the snapshot is one invocation in the concurrent upstream run, outside the five-run protocol above. The manifest counts inferences differently from C, particularly for imported theorems. The replay hook counts resolved axiom requests separately. The [reporting script](benchmark/segments.py) records these as distinct fields. The snapshot establishes neither the final links nor the FLT conclusion.
