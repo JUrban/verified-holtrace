@@ -1,0 +1,26 @@
+#!/bin/bash
+# Cross-check the exact native theorem against a fresh unmodified kernel.
+set -euo pipefail
+cd "$(dirname "$0")/../build"
+base=$PWD
+export OCAMLPATH="$base/local" CAML_LD_LIBRARY_PATH="$base/local/zarith"
+if ! test -f replay-hol/INSTALLED-HOLTrace; then
+    mkdir -p replay-hol
+    git -C hol-light archive HEAD | tar xf - -C replay-hol
+    (cd holtrace-20261122 && python3 install-worker install "$base/replay-hol")
+    make -C replay-hol
+fi
+export HOLLIGHT_DIR=$base/replay-hol
+"$HOLLIGHT_DIR/ocaml-hol" -init "$HOLLIGHT_DIR/hol.ml" -I "$HOLLIGHT_DIR" > replay.log 2>&1 <<'ML'
+let saved = axioms(),definitions(),types(),constants();;
+let verify file i =
+  holtrace_restore !theorems file;
+  let th = holtrace_restore_id2thm i in
+  if dest_thm th <> ([],`(\p:bool. p) p = p`) then failwith "wrong statement";
+  if saved <> (axioms(),definitions(),types(),constants()) then failwith "changed context";
+  print_thm th; print_newline();;
+verify "../tests/derive.50" 4; verify "../tests/refl.50" 2; check_axioms(); print_endline "BETA_REPLAY_OK";;
+holtrace_restore !theorems "prime.50"; if not (equals_thm (holtrace_restore_name2thm "ONE_OR_PRIME") ONE_OR_PRIME) then failwith "wrong statement" else (check_axioms(); print_endline "PRIME_REPLAY_OK");;
+ML
+grep -aE 'BETA_REPLAY_OK|PRIME_REPLAY_OK|^Exception|^Error' replay.log
+grep -axq BETA_REPLAY_OK replay.log && grep -axq PRIME_REPLAY_OK replay.log
