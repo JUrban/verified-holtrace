@@ -37,22 +37,23 @@ let ht_drive_verdict = new_definition
 
 let ht_drive_contract = new_definition
  `ht_drive_contract pc stack ctx state_ok keep goal <=>
-    (!s st. state_ok st s ==> keep s) /\
+    (!s a bs st. state_ok a bs st s ==> keep s) /\
     (!s t. ht_drive_frame stack s t ==>
-           (keep s ==> keep t) /\ (!st. state_ok st s ==> state_ok st t)) /\
+           (keep s ==> keep t) /\ (!a bs st. state_ok a bs st s ==> state_ok a bs st t)) /\
     (!st a. ht_live st /\ ht_drive_region a [] pc stack ==>
       hoare x86
-       (\s. ht_drive_call a [] 0 pc stack ctx 77 s /\ state_ok st s)
+       (\s. ht_drive_call a [] 0 pc stack ctx 77 s /\ state_ok a [] st s)
        (\s. bytes_loaded s (word pc) ht_drive_mc /\ read RIP s = word(pc + 77) /\
             read RSP s = stack /\ keep s /\
             ht_drive_verdict goal (ht_finish_state st) (read RAX s))) /\
     (!st bs a c xs rest.
       ht_live st /\ ht_drive_region a bs pc stack /\ ht_take_record bs = SOME(c,xs,rest)
       ==> hoare x86
-       (\s. ht_drive_route a pc stack ctx (SOME(c,xs,rest)) s /\ state_ok st s)
+       (\s. ht_drive_route a pc stack ctx (SOME(c,xs,rest)) s /\ state_ok a bs st s)
        (\s. ht_drive_resume (word_add a (word(2 + LENGTH xs))) rest pc stack ctx (read RAX s) s /\
             keep s /\ (read RAX s = word 0 \/
-              ?st'. ht_advance (CONS (val c) (MAP val xs)) st = SOME st' /\ state_ok st' s)))`;;
+              ?st'. ht_advance (CONS (val c) (MAP val xs)) st = SOME st' /\
+                   state_ok (word_add a (word(2 + LENGTH xs))) rest st' s)))`;;
 
 let ht_drive_result = new_definition
  `ht_drive_result pc stack keep goal v s <=>
@@ -79,7 +80,7 @@ let ht_drive_empty_spec =
  `!pc stack ctx state_ok keep goal.
     ht_drive_contract pc stack ctx state_ok keep goal ==>
     !st a s. ht_live st /\ ht_drive_region a [] pc stack /\
-             ht_drive_next a [] pc stack ctx s /\ state_ok st s ==>
+             ht_drive_next a [] pc stack ctx s /\ state_ok a [] st s ==>
        eventually x86 (ht_drive_result pc stack keep goal (ht_finish_state st)) s`;;
 
 let HT_DRIVE_EMPTY = prove
@@ -114,7 +115,7 @@ let ht_drive_loop_spec =
  `!pc stack ctx state_ok keep goal.
     ht_drive_contract pc stack ctx state_ok keep goal ==>
     !bs a st s. ht_live st /\ ht_drive_region a bs pc stack /\
-                ht_drive_next a bs pc stack ctx s /\ state_ok st s ==>
+                ht_drive_next a bs pc stack ctx s /\ state_ok a bs st s ==>
       eventually x86 (ht_drive_result pc stack keep goal (ht_drain (LENGTH bs) bs st)) s`;;
 
 let HT_DRIVE_LOOP = prove
@@ -133,7 +134,7 @@ let HT_DRIVE_LOOP = prove
     (MATCH_MP HT_DRIVE_BODY (CONJ (ASSUME `~(bs:byte list = [])`) th)))) THENL
    [ASM_REWRITE_TAC[];ALL_TAC] THEN
   X_GEN_TAC `u:x86state` THEN STRIP_TAC THEN
-  SUBGOAL_THEN `state_ok (st:type list#term list#(term list#term)list#(num list)list#ht_rule option) (u:x86state):bool` ASSUME_TAC THENL
+  SUBGOAL_THEN `state_ok (a:int64) (bs:byte list) (st:type list#term list#(term list#term)list#(num list)list#ht_rule option) (u:x86state):bool` ASSUME_TAC THENL
    [USE_THEN "frame" (fun th -> MP_TAC(MATCH_MP th (ASSUME `ht_drive_frame stack s u`))) THEN
     ASM_MESON_TAC[];ALL_TAC] THEN
   MP_TAC(ISPEC `ht_take_record bs` (cases "option")) THEN REWRITE_TAC[EXISTS_PAIR_THM] THEN

@@ -35,8 +35,9 @@ let ht_drive_verify_spec =
                       (ht_drive_saved stack ra b x y) goal
     ==> hoare x86
       (\s. ht_drive_begin a bs pc stack ra b x y ctx s /\
-           (!u. ht_drive_init_frame stack s u /\ ht_drive_saved stack ra b x y u
-                ==> state_ok ht_initial u))
+           (!body u. bs = APPEND ht_magic body /\
+                     ht_drive_init_frame stack s u /\ ht_drive_saved stack ra b x y u
+                ==> state_ok (word_add a (word 11)) body ht_initial u))
       (\s. ht_drive_return stack ra b x y (read RAX s) s /\
            ht_drive_verdict goal (ht_stream_check bs) (read RAX s))`;;
 
@@ -74,8 +75,9 @@ let HT_DRIVE_SOUND = prove
                       (ht_drive_saved stack ra b x y) (h,p)
     ==> hoare x86
       (\s. ht_drive_begin a bs pc stack ra b x y ctx s /\
-           (!u. ht_drive_init_frame stack s u /\ ht_drive_saved stack ra b x y u
-                ==> state_ok ht_initial u))
+           (!body u. bs = APPEND ht_magic body /\
+                     ht_drive_init_frame stack s u /\ ht_drive_saved stack ra b x y u
+                ==> state_ok (word_add a (word 11)) body ht_initial u))
       (\s. ht_drive_return stack ra b x y (read RAX s) s /\
            (read RAX s = word 0 \/
             read RAX s = word 1 /\ ht_check (MAP val bs) = SOME(h,p) /\ (h |- p)))`,
