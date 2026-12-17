@@ -1,0 +1,53 @@
+# Checker design
+
+## Verification route
+
+Route H targets System V x86-64 on this host. [s2n-bignum](https://github.com/awslabs/s2n-bignum/tree/662afc22c16f59e8c75d58b126958dc07be496a3/x86/proofs) can import the actual assembled bytes, reason about register and memory effects, and prove a complete call through RET. The same prover ships a formalized pure HOL syntax and semantics. Both worked with the installed OCaml and a local Zarith build. [Pancake](https://cakeml.org/pancake) offers manual memory management and CakeML's backend, with an additional source and compiler refinement surface. HOL4 was absent from PATH. This project selected the working direct byte-proof path and did not evaluate a second toolchain.
+
+## File semantics
+
+[The upstream version 1 format](https://holtrace.cr.yp.to/format.html) requires the literal header `HOLTrace 1` and printable ASCII lines, each including the last terminated by byte 10. EOF ends the stream. Type, term, inference, theorem, typedef and ProofTrace counters are independent, zero-based and advance on declaration. A reference must resolve strictly before the current declaration. Equal objects can have different IDs.
+
+Numbers are uppercase base 32 through V. The first ten backward distances use `!@#$%^&*()` in order. Other IDs use negative distances unless the absolute ID is shorter. Adjacent digits require separation, as does a digit before a space in a text argument. The C reader also accepts several alternate spellings. The formal scanner in [numbers.ml](proof/numbers.ml) accepts either absolute or negative forms with nonempty, unpadded magnitude below 2^64 and optional one space after a numeral. It enforces backward references and returns zero-based distances from the newest entry. It does not enforce shortest encoding. The pure grammar spells supported arities as literal 0 and 2. Its `ht_octets` enforces header, line structure and final LF, with printable content required separately. A `t` consumes a pending inference. Declarations may intervene. The pure grammar rejects dangling and overwritten inferences, and repeated names. C stores the last inference tag and treats names as informational.
+
+| Tag | Meaning and checks | Current coverage |
+|---|---|---|
+| a, b | Type variable or application with declared arity and earlier type arguments | Pure reader supports variables, bool, ind, fun. Slice fixes bool and two fun instances |
+| c, d | Constant instance or named variable of given type | Pure equality and choice constants plus variables. Slice fixes equality and p |
+| e, f | Application or lambda. Verify exact result type, function domain or variable binder | Pure reader and fixed slice declarations |
+| t, / | Claimed hypotheses then conclusion, or a name for a previous sequent | Pure reader checks full sequent and names. Slice checks fixed claims and rejects names |
+| R, U | Reflexivity of a well-typed term, assumption of a Boolean | Pure kernel and slice |
+| B | Primitive beta on an abstraction applied to its own variable | Pure kernel and slice |
+| E, F | Combination with compatible types, abstraction with binder absent from free hypothesis variables | Pure kernel |
+| P, V | Equality modus ponens, transitivity. Match intermediate terms up to alpha conversion | Pure kernel, V also in slice |
+| Z | Deduction antisymmetry, excluding the opposite conclusion from each hypothesis set | Pure kernel and slice |
+| S, T | Simultaneous capture-avoiding term and type instantiation | Pure kernel. Reverse old,new wire pairs before Model substitutions |
+| X | New axiom | Reject in both checkers |
+| C | Fresh constant defined by a closed RHS with no extra type variables | Pending, reject |
+| A, D | Fresh type and abstraction/representation constants, then the second type bijection theorem | Pending, reject |
+| comma, semicolon | ProofTrace reconstruction metadata | Unsupported, reject |
+
+The object model uses structural type equality, named variables, simultaneous substitution, and an inductive alpha-conversion predicate. Its hypothesis unions and fresh-name choices need not reproduce the producer's exact sorted order and binder spelling. The pure checker compares claimed lists and syntax exactly, which limits completeness. The native reader is a mathematical relation. Its existential witnesses are constrained by parsing and inference side conditions. An efficient implementation still needs to compute them. The reference does not require the producer to present a pre-resolved set of trusted lemmas.
+
+## Exact machine slice
+
+The parser uses a deterministic finite automaton. This specialization is possible because there are three types, eight fixed terms and at most two live theorems needed by the supported grammar. Its state records a partial record position or a boundary with a known shape of the theorem stack. The zero state traps on every byte. The only accepting state is 1, which also transitions to the trap on any extra byte. The entry state is 2. The table stores one byte per state and input byte. It contains parsing transitions only.
+
+The exact prefix is the first 12 lines of [derive.50](tests/derive.50), through `e#!^`. It declares the terms below in order. Here p is a Boolean variable and a abbreviates the redex.
+
+| ID | Term |
+|---|---|
+| 0 | equality on bool |
+| 1 | p |
+| 2 | equality partially applied to p |
+| 3 | p = p |
+| 4 | λp. p |
+| 5 | a, the application of term 4 to p |
+| 6 | equality partially applied to a |
+| 7 | a = p |
+
+The prefix is followed by either `R&` and `t%`, or `U&`, `t&&`, `Z!!`, `t%`. Either path produces the assumption-free equation p = p. Any number of `V!!`, `t%` pairs may then compose that equality with itself. Finally `B#`, `t!`, `V!@`, `t!` derive a = p and compose it with the preceding p = p. Every item here is a separate LF-terminated line. [refl.50](tests/refl.50) uses the first path. The slice compares every byte, including the precise target term and absence of assumptions. The machine proof constructs a corresponding list of resolved instructions for the proven kernel. This specialization has a separate line decoder. A general refinement to the broader native grammar remains open.
+
+## Context extension policy
+
+The current initial object context has only the pure type and constant constructors and zero object axioms. The intended full context permits only exact eta, choice and infinity axioms, with matching definitions for symbols used in their statements. Compare terms and types structurally and bind definitions to the expected meanings of the target symbols. For C check freshness and the variable-to-constant equation. For A require a closed predicate and an assumption-free witness, sorted distinct type parameters, and fresh type, abstraction and representation names. The abstraction maps representation to abstract type as in the upstream example and verifier. D must reference the matching earlier A. Keep derivations valid across these conservative extensions. A later segment may import only a statement already established in the verified prior context. Neither segment hashes nor theorem names carry logical evidence.

@@ -1,0 +1,57 @@
+# HOLTrace x86-64 checker
+
+This is an active implementation of [the handoff](HANDOFF.md) using Harrison's HOL Light and s2n-bignum framework. The current executable checks **a restricted family of native HOLTrace 1 certificates**. It proves one concrete Boolean beta equation. The verified subroutine cannot yet check library traces or Fermat's Last Theorem (FLT).
+
+| Evidence | Current scope |
+|---|---|
+| [Kernel](proof/kernel.ml) and [semantics](proof/semantic.ml) | Derivability and model validity for all ten resolved pure HOL instructions |
+| [Native specification](proof/native.ml) | A relation over complete ASCII byte sequences, typed declarations, numeric references, inference lines, claims and names in pure HOL |
+| [Machine proof](proof/slice.ml) | Exact x86-64 return value implies a decoded proof using five rules in a fixed term arena, with no object axioms |
+| [Executable](src/launch.c) | The launcher reads stdin, calls the verified subroutine and reports success. Its I/O and allocation remain trusted |
+| [Measurements](RESULTS.md) | Five single-core repetitions on shared inputs and three public C baselines |
+| [FLT pipeline](scripts/fermat.sh) | Upstream segmented trace generation and independent checks in progress. No full FLT result yet |
+
+## Reproduce
+
+Use x86-64 Linux. The tested host has Ubuntu 24.04, GCC 13.3, binutils 2.42, GNU Make, git, curl, tar, gzip, zstd, Python 3.12, GMP development headers, OCaml 4.14.1 with findlib, camlp5 8.02.01 and camlp-streams. Zarith builds locally. Use an ordinary user account and a path without spaces. The public baseline needs several GB of disk and about 6 GiB free memory. The FLT pipeline is larger.
+
+```sh
+make setup             # fetch pinned sources, build HOL Light and C, unpack public inputs
+make test              # build, extract both linked sections, run regressions and fuzz
+make -j2 prove         # separate fresh HOL processes for semantics and machine proofs
+make replay            # independent replay of both examples and ONE_OR_PRIME
+build/slice < tests/derive.50
+make benchmark         # CPU=18 by default, override for a different CPU set
+make profile
+```
+
+The example prints `verified |- (\p:bool. p) p = p`. A malformed, unsupported or wrong-target stream exits 100 without success output. The wrapper exits 111 on handled resource or I/O errors. An accepted run exits 0. See [DESIGN.md](DESIGN.md) for the exact grammar and [SOUNDNESS.md](SOUNDNESS.md) for the machine assumptions.
+
+For the minimal executable build use `make check`. This checks linkage only. Run `make prove` for the HOL proofs. A successful proof run writes `SEMANTIC_CHECKED` and `MACHINE_CHECKED` in `build/{semantic,machine}.log`. The build rejects OCaml load errors even if the toplevel exits zero. Proofs take minutes. `make clean` removes local executable products and preserves downloaded data and long-running traces.
+
+## Fermat
+
+After setup, run `make fermat > build/fermat.log 2>&1` once from the repository root. This is a long-running experiment based on [Fermat's upstream driver](https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/holtrace/README.md). It starts an instrumented HOL session, a C checker following completed segments, and a separate HOL replay. It then runs the upstream link check. It uses a pool during setup and limits the run to CPUs 1–16. Each individual checker is single-threaded. On another CPU set, run `taskset -c <available-list> scripts/fermat.sh` with at most 16 CPUs. The script caps each process address space at 28 GiB. Keep total consumption below 80 GB. Use a fresh work directory for each run, e.g. `scripts/fermat.sh trial2` under `build/`. Set `HT_FILES=2` only for a shortened diagnostic run.
+
+```sh
+cat build/flt/run/pids
+ps -C ocaml-hol -o pid,etime,pcpu,rss
+tail build/flt/run/{seg.manifest,ccheck.txt,trace.log,replay.log}
+tail build/fermat.log
+```
+
+Check the actual processes as well as the logs. The last open segment is incomplete until listed in the manifest. The full upstream result requires exit 0, the full `GOOD END` marker, every C check, cross-segment links and a replay matching the exact closed FLT statement under the three allowed axioms. Earlier theorems appear as axiom lines in later segments. Accepting individual segments in C cannot validate their dependencies.
+
+## Source lock
+
+The authority for downloads is [scripts/setup.sh](scripts/setup.sh), with SHA-256 checks on each archive and trace.
+
+| Source | Revision |
+|---|---|
+| [HOLTrace](https://holtrace.cr.yp.to/download.html) | 20261122, public domain with alternatives including 0BSD and MIT per doc/license.md |
+| [HOL Light](https://github.com/jrh13/hol-light) | 18bf208633d206f69a63d7691630ed5ade0626fb |
+| [s2n-bignum](https://github.com/awslabs/s2n-bignum) | 662afc22c16f59e8c75d58b126958dc07be496a3 |
+| [Fermat](https://github.com/hol-light-family/Fermat) | 65219203458bc475f762099ebee7ca2dec060843 |
+| [Zarith](https://github.com/ocaml/Zarith) | 667d742948914aa1f80d5ad5abb98bc412335e51 |
+
+HOLTrace's newer release includes the C pruner and a pre-5.2 Dynarray shim. Fermat's cut tracer also needs set and reset. The local driver adds them to the tracing copy for OCaml 4.14. It leaves the replay kernel unchanged. The plain reference build uses upstream flags with seccomp disabled because this host lacks its development headers. Use isolated inputs for the experimental C tools. See [NEXT_STEPS.md](NEXT_STEPS.md) for remaining work.
