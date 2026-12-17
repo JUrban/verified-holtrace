@@ -8,6 +8,7 @@ This is an active implementation of [the handoff](HANDOFF.md) using Harrison's H
 | [Functional reference](proof/calculate.ml) | A total HOL function from bytes to rejection or the final pure HOL sequent. [Proof-producing evaluation](proof/evaluate.ml) covers all ten rules in one native example |
 | [Streaming reference](proof/drain.ml) | Forward reading and evaluation proved equivalent to the pure reference checker on every byte list |
 | [Framing](proof/record.ml) | Verified x86 routines for the file header and for splitting the next record into its opcode, payload and remaining input |
+| [General driver](proof/drive_verify.ml) | Conditional x86 theorem for the record loop. The concrete handler must still satisfy the transition and exact final goal contract |
 | [Definition reader](proof/named.ml) | A HOL function with exact user and constant names, transparent definitions and a second check of the expansion in pure HOL |
 | [Native specification](proof/native.ml) | A relation over complete ASCII byte sequences, typed declarations, numeric references, inference lines, claims and names in pure HOL |
 | [Machine proof](proof/bridge.ml) | x86-64 success implies acceptance by the native specification, derivability and model validity for the fixed goal, with no object axioms |

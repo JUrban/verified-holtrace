@@ -234,3 +234,12 @@ The modes read different input representations. Their differences include change
 | rawheader.bin (55 bytes) | `9d8df4c704622ce0d624a1f40bdad3b708fec7d7edaa5843b5c366189c7cdd57` |
 | record.so (13184 bytes) | `2371588a7d039075eb30361e504081e4d4f10a70109bc97d1f3ae728f165a184` |
 | rawrecord.bin (87 bytes) | `58988998483b1e1acdf51ad0845f35f709ca0ec84fbafae6da42e6f7bc27385a` |
+
+## Driver and dispatch
+
+`make test` exercises the [control flow](tests/drive.c) with a C callback, including deliberate early stops at every call in pure.50 and a million-record input. The [declaration test](tests/declarations.c) runs the assembly driver and [dispatch](src/dispatch.S) on independent arrays. All dictionary keys, collision links and slots agree with calls from C on pure.50. Removing each of the 27 declaration payloads one at a time resulted in failure before EOF. Type and term slot limits one below the required capacities also caused early failure. The harness skips the other 23 records.
+
+| Extracted bytes compared with the linked test | SHA-256 |
+|---|---|
+| rawdrive.bin (229 bytes) | `16ad26663feab851e6ab67fd19445ce5171d7a66e14156a6ed0b6a2d8936b7bc` |
+| declprefix.bin (4904 bytes) | `fce4d179b5ffde3163df21db47e26b8c34789ef848bddb1a9160f2b7971cd6b0` |
