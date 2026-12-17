@@ -45,7 +45,22 @@ The object model uses structural type equality, named variables, simultaneous su
 
 [ht_index32](src/index.S) takes the byte pointer, available length, a pair of 256-byte classification tables and the declaration count. An unsigned length below UINT64_MAX reserves a distinct rejection value. The shortcut path reads one byte and returns a checked distance. The numeric path saves the original count, pointer and length in R9–R11. It optionally advances over a minus and runs the same scanner code as [ht_scan32](src/scan.S). An overflowing scan or an empty absolute magnitude cannot pass the remaining-length check. An empty negative magnitude yields zero, which must fail the next range check. Only a nonzero negative magnitude reaches the read at input offset 1. This protects the last byte even for a lone minus. Both paths reject padded magnitudes and return a zero-based distance. Numeric arguments consume one optional trailing space.
 
-The two routines are separate entry points, each with a memory-preserving machine proof. The checker below handles a fixed grammar and has no need to call the general ID decoder. Reusing the decoder to load objects from a writable arena will require additional invariants and a calling convention for the surrounding loop.
+The two routines are separate entry points, each with a memory-preserving machine proof. The checker below handles a fixed grammar and has no need to call the general ID decoder. [The combined fetch](proof/fetch.ml) calls this decoder and loads a word only on success.
+
+## Canonical type and term records
+
+Wire distances count declarations. Internal IDs count distinct objects. An ID is the one-based index of a two-word record containing a key and a collision-chain link. The term and type dictionaries have separate storage. [The hash](src/bind.S) uses the high 24 bits of a 64-bit product to select one of 2^24 initialized 8-byte heads. Equality always compares all 64 key bits. Each dictionary uses 128 MiB of head space plus 16 bytes per distinct record. The current capacity limit is 2^31 − 1 records per dictionary, and initialization and allocation must be supplied by a caller.
+
+[Each key](proof/dag.ml) has two tag bits, followed by two 31-bit unsigned fields. The following table gives the two operands.
+
+| Tag | Type key | Term key |
+|---|---|---|
+| 0 | (0, 0) for Bool or (0, 1) for Ind | Symbol and type IDs for Var |
+| 1 | Symbol ID and 0 for Tyvar | 0 for Equal or 1 for Select, then the parameter type ID |
+| 2 | Domain and range type IDs for Fun | Function and argument term IDs for Comb |
+| 3 | Unused | Variable and body term IDs for Abs |
+
+A term declaration slot holds a 64-bit reference, with term ID in the high 32 bits and type ID in the low 32 bits. To check a combination, [ht_app](src/app.S) compares the type record of the function against a Fun key made from the argument type and the claimed result type. A match produces the Comb key. [ht_apply](src/apply.S) passes that key to the interner. Neither routine takes raw wire IDs. A caller has to obtain valid references from the checked prefix and store the returned term ID together with the declared type. The current fixed checker uses its own small environment.
 
 ## Exact machine slice
 

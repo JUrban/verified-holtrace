@@ -121,3 +121,18 @@ Changing the final claim of truth.50 from t9 to t7 replaces the constant by its 
 | Fused linked first | 0.53060 | 0.45569 | 0.32751 |
 
 Fusing the loop saves 14–15% of the measured time in this test. The additional prefetch 32 keys ahead is an unverified C harness experiment using a buffered key array. Whether comparable lookahead is possible during actual decoding is open. None of these numbers includes the rest of the checker. The 86-byte routine has SHA-256 `e6ebf65d5d8fa05dd40a54a1c8dad58bc2d2f6f0dde6738c79322ce7ef76e6da` and the 55-byte routine `91f4d01c7d60cbbfc5b671643dca36632b0ce67324330f3a5836f34f5fc98960`.
+
+## Application type test
+
+`make app-traces` compares the linked [59-byte routine](src/app.S) with the C type judgement. Across [six inputs](benchmark/app-traces.txt) it produced the exact application keys on 69,531,417 declarations. Replacing the domain operand or the result type by the function type gave 139,062,834 rejections. [The harness](tests/app_traces.py) uses the upstream structural comparator to number types, treats other type constructors opaquely and supplies the resolved operands. This is a differential component test. It gives no machine verification of extensions or of the enclosing C reader. [The direct test](tests/apply.c) also constructs separate pure type and term dictionaries, calls the combined routine, and exercises guarded memory, capacity and duplicate handling.
+
+| Artifact | SHA-256 |
+|---|---|
+| bind.so (13184 bytes) | `357739a3ad43a260692e4b4a797dea32c34108ff75ec796ae8e5dce28b4cbd7a` |
+| rawbind.bin (77 bytes) | `4ecc213c81040e9ab8124ad77cf6a53be641fc517ceda1bdda7f609a66a955d8` |
+| node.so (13184 bytes) | `6544357110d2abebbb4263b79ba0589a34206415249a15f636b9943b2523f514` |
+| rawnode.bin (124 bytes) | `06e707d0433cc9b79bb3532d6f6b8d56bd39e0e915a5d3d5490278f35e2efbad` |
+| app.so (13184 bytes) | `d405ec055d6d52a4f51bbbe96b04dd0aee7e268a1f78036ca3c3ce75fa8f3a75` |
+| rawapp.bin (59 bytes) | `56784b20c7abdfa0ab869a060ea37b27966f265c61388ff3059a29d9656baa39` |
+| apply.so (13184 bytes) | `fe7f1899b3520519142b0cf64749d3c7fed489d8467725cf69ff30ad7735f564` |
+| rawapply.bin (172 bytes) | `39af036a652bc849a2a675deda50ea1529cf09fa85bbceca6f097f1da25e00f2` |
