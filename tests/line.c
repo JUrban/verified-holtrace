@@ -9,6 +9,8 @@
 
 struct result { uint64_t len, left; };
 extern struct result line_test(const unsigned char *,uint64_t,const unsigned char **);
+struct cursors { const unsigned char *payload; uint64_t len; const unsigned char *rest; };
+extern struct result record_test(const unsigned char *,uint64_t,struct cursors *);
 
 extern uint64_t header_test(const unsigned char *,uint64_t,const unsigned char **);
 static void header(const unsigned char *p, size_t n) {
@@ -22,14 +24,21 @@ static void header(const unsigned char *p, size_t n) {
 static size_t check(const unsigned char *p, size_t n) {
     const unsigned char *next;
     struct result r = line_test(p,n,&next);
+    struct cursors out;
+    struct result record = record_test(p,n,&out);
     for (size_t i = 0; i < n; ++i) {
         if (p[i] == 10) {
             assert(r.len == i && r.left == n-i-1 && next == p+i+1);
+            if (i) {
+                assert(record.len == p[0] && record.left == r.left);
+                assert(out.payload == p+1 && out.len == i-1 && out.rest == next);
+            } else assert(record.len == 0);
             return i+1;
         }
         if (p[i] < 32 || p[i] > 126) break;
     }
     assert(r.len == UINT64_MAX);
+    assert(record.len == 0);
     return 0;
 }
 
@@ -49,7 +58,7 @@ static void trace(const char *path) {
         ++lines;
     }
     assert(!munmap(p,n) && !close(fd));
-    printf("%s %zu bytes, %zu printable LF records, all lengths and cursors matched\n",
+    printf("%s %zu bytes, %zu printable LF records, all opcodes, lengths and cursors matched\n",
            path,n,lines);
 }
 

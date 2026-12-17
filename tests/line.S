@@ -17,4 +17,15 @@ header_test:
     mov %rdi,(%rcx)
     ret
 .size header_test, .-header_test
+.global record_test
+.type record_test,@function
+record_test:
+    push %rdx
+    call ht_record32@PLT
+    pop %r8
+    mov %rdi,(%r8)
+    mov %rsi,8(%r8)
+    mov %rcx,16(%r8)
+    ret
+.size record_test, .-record_test
 .section .note.GNU-stack,"",@progbits
