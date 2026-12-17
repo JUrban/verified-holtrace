@@ -19,13 +19,17 @@ extern struct pair ht_comb32(const char *, uint64_t, const unsigned char *,
                              uint64_t, const uint64_t *, uint64_t, const uint64_t *,
                              const struct record *, struct record *, uint64_t,
                              uint64_t, uint64_t *);
+extern struct pair ht_abs32(const char *, uint64_t, const unsigned char *,
+                             uint64_t, const uint64_t *, uint64_t, const uint64_t *,
+                             const struct record *, struct record *, uint64_t,
+                             uint64_t, uint64_t *);
 
 static uint64_t ref(uint64_t term, uint64_t type) {
     return (term<<32) | type;
 }
 
 int main(void) {
-    struct record types[3], terms[3];
+    struct record types[8], terms[6];
     uint64_t *th = calloc(1u<<24, sizeof(*th));
     uint64_t *heads = calloc(1u<<24, sizeof(*heads));
     assert(th && heads);
@@ -72,9 +76,40 @@ int main(void) {
         assert(r.id == 3 && r.type == 2 && ref(r.id,r.type) == fx);
         assert(fresh[2].key == terms[2].key);
     }
+    /* The variable x binding the body f x yields Bool -> Ind. */
+    const char *absok[] = {"!@!", "2 1 2", "-1 -2 -1 ", "!1 !", "!@-1"};
+    const char *absbad[] = {"", "!", "!@", "!!!", "!@@", "!!@", "!@!!", "!@! ",
+                            "!@!\n", "02 1 2", "!1 3", "!1 -0", "!1 10000000000000"};
+    for (size_t i = 0; i < sizeof absbad / sizeof *absbad; ++i)
+        assert(!ht_abs32(absbad[i],strlen(absbad[i]),ht_class_data,3,type_slots,
+                         3,term_slots,types,guard,3,4,guard).id);
+    assert(!ht_abs32("!@!",3,ht_class_data,3,type_slots,3,term_slots,
+                     types,terms,3,3,heads).id);
+    for (size_t i = 0; i < sizeof absok / sizeof *absok; ++i) {
+        struct pair r = ht_abs32(absok[i],strlen(absok[i]),ht_class_data,3,type_slots,
+                                 3,term_slots,types,terms,i ? 4 : 3,4,heads);
+        assert(r.id == 4 && r.type == 3);
+        assert(terms[3].key == ((UINT64_C(3)<<62) | (UINT64_C(2)<<31) | 3));
+    }
+
+    /* Even an exact type match must reject a non-variable binder. */
+    assert(ht_node(types,3,8,th,2,2,1) == 4); /* Ind -> Bool */
+    assert(ht_node(types,4,8,th,2,3,1) == 5); /* (Bool -> Ind) -> Bool */
+    assert(ht_node(types,5,8,th,2,1,1) == 6); /* Bool -> Bool */
+    assert(ht_node(types,6,8,th,2,1,6) == 7); /* equality on Bool */
+    assert(ht_node(types,7,8,th,2,7,1) == 8);
+    assert(ht_node(terms,4,6,heads,1,0,1) == 5);
+    const uint64_t more_types[] = {1,2,3,4,5,6,7,8};
+    const uint64_t more_terms[] = {f,x,fx,ref(4,3),ref(5,7)};
+    const char *nonvar[] = {"3 2 1","4 3 1","7 4 1"};
+    for (size_t i = 0; i < sizeof nonvar / sizeof *nonvar; ++i)
+        assert(!ht_abs32(nonvar[i],strlen(nonvar[i]),ht_class_data,8,more_types,
+                         5,more_terms,types,terms,5,6,guard).id);
+    assert(ht_abs32("4 0 1",5,ht_class_data,8,more_types,
+                     5,more_terms,types,terms,5,6,heads).id == 6);
     free(freshheads);
     assert(!munmap(guard,page));
     free(heads);
     free(th);
-    puts("PASS: e payloads, typed interning, incorrect function, domain, range, capacity and duplicate");
+    puts("PASS: e and f payloads, variable binders, typed interning, incorrect function, domain, range, capacity and duplicate");
 }
