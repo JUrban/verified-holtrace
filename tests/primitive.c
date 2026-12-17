@@ -7,6 +7,7 @@
 struct record { uint64_t key,prev; };
 struct pair { uint64_t x,y; };
 extern struct pair unfun_test(const struct record *, uint64_t);
+extern uint64_t ht_primitive(const struct record *, uint64_t, uint64_t);
 extern uint64_t ht_predicate(const struct record *, uint64_t, uint64_t);
 
 static uint64_t pack(uint64_t tag, uint64_t x, uint64_t y) {
@@ -36,9 +37,28 @@ int main(void) {
         for (size_t j = 1; j <= count; ++j)
             assert(ht_predicate(base,i+1,j) == (x == j && y == 3));
     }
+    for (size_t i = 0; i < 12; ++i) {
+        for (size_t sel = 0; sel < 2; ++sel) {
+            assert(!ht_primitive(base,i+1,sel));
+            assert(!ht_primitive(base,13+i,sel));
+        }
+    }
+    // Entry 3 is Bool. Entry 13+12*(i-1)+2 is the type i -> Bool.
+    for (uint64_t i = 1; i <= 8; ++i) {
+        uint64_t pred = 15 + 12*(i-1);
+        for (uint64_t j = 1; j <= 12; ++j) {
+            for (size_t sel = 0; sel < 2; ++sel) {
+                base[count-1].key = sel ? pack(2,pred,j) : pack(2,j,pred);
+                assert(ht_primitive(base,count,sel) == (i == j ? pack(1,sel,i) : 0));
+                assert(ht_primitive(base,count,!sel) == 0);
+                base[count-1].key = sel ? pack(2,pred-1,j) : pack(2,j,pred-1);
+                assert(ht_primitive(base,count,sel) == 0);
+            }
+        }
+    }
     base[0].key = pack(2,0x7fffffff,0x7ffffffe);
     struct pair high = unfun_test(base,1);
     assert(high.x == 0x7fffffff && high.y == 0x7ffffffe);
     assert(!munmap(mem,3*page));
-    puts("PASS: unpacked type fields and predicate types, guarded records, all domain candidates");
+    puts("PASS: unpacked type fields and primitive types, guarded records, all domain candidates");
 }
