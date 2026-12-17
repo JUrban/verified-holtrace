@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import select
 import subprocess as sp
 import sys
 import tempfile
@@ -129,7 +130,9 @@ def main():
                     time.sleep(.1)
             raw = (work/"log").read_bytes()
             log = raw.decode(errors="replace")
-            if proc.poll() is not None or not re.search(rf"^(# *)?{SUCCESS}$", log, re.M) or ERROR.search(log):
+            if proc.poll() is not None:
+                raise SystemExit(f"HOL worker exited during load (status {proc.returncode})\n"+log[-800:])
+            if not re.search(rf"^(# *)?{SUCCESS}$", log, re.M) or ERROR.search(log):
                 raise SystemExit("HOL development load failed\n"+log[-800:])
             files = dependencies(loaded)
             if any(digest(ROOT/file) != initial[file] for file in files & initial.keys()):
@@ -168,8 +171,13 @@ def main():
                 print("Prefix ready. Enter HOL phrases ending in ;; and EOF to quit.", flush=True)
                 reader = threading.Thread(target=follow, daemon=True)
                 reader.start()
-                for phrase in sys.stdin.buffer:
-                    proc.stdin.write(phrase)
+                while proc.poll() is None:
+                    if not select.select([sys.stdin], [], [], .25)[0]:
+                        continue
+                    data = os.read(sys.stdin.fileno(), 65536)
+                    if not data:
+                        break
+                    proc.stdin.write(data)
                     proc.stdin.flush()
         finally:
             proc.stdin.close()
@@ -177,7 +185,7 @@ def main():
     if opt.repl:
         reader.join()
     if result:
-        raise SystemExit(result)
+        raise SystemExit(f"HOL worker exited with status {result}")
     print(f"Development load passed in {time.monotonic()-start:.2f} s")
 
 
