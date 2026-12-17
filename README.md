@@ -1,6 +1,6 @@
-# HOLTrace x86-64 checker
+# verified-holtrace
 
-This is an active implementation of [the handoff](HANDOFF.md) using Harrison's HOL Light and s2n-bignum framework. The current executable checks **a restricted family of native HOLTrace 1 certificates**. It proves one concrete Boolean beta equation. The verified subroutine cannot yet check library traces or Fermat's Last Theorem (FLT).
+This project aims to verify a single-core x86-64 HOLTrace checker down to its executable instructions using Harrison's HOL Light and s2n-bignum framework. See the [project specification](HANDOFF.md). The current executable checks **a restricted family of native HOLTrace 1 certificates**. It proves one concrete Boolean beta equation. The verified subroutine cannot yet check library traces or Fermat's Last Theorem (FLT).
 
 | Evidence | Current scope |
 |---|---|
@@ -10,6 +10,7 @@ This is an active implementation of [the handoff](HANDOFF.md) using Harrison's H
 | [Framing](proof/record.ml) | Verified x86 routines for the file header and for splitting the next record into its opcode, payload and remaining input |
 | [General driver](proof/drive_verify.ml) | Conditional x86 theorem for the record loop. The concrete handler must still satisfy the transition and exact final goal contract |
 | [General declaration path](proof/boot.ml) | The driver, dispatch and six x86 handlers start with empty dictionaries. The proof still assumes correct nondeclaration and end-of-input handling |
+| [Pending inferences](proof/pending.ml) | Stable operand slots for all ten pure rules, including substitution lists. [Eight fixed-arity instructions](proof/queue_route.ml) now have x86 queue handlers. A claim must still verify the inference |
 | [Definition reader](proof/named.ml) | A HOL function with exact user and constant names, transparent definitions and a second check of the expansion in pure HOL |
 | [Native specification](proof/native.ml) | A relation over complete ASCII byte sequences, typed declarations, numeric references, inference lines, claims and names in pure HOL |
 | [Machine proof](proof/bridge.ml) | x86-64 success implies acceptance by the native specification, derivability and model validity for the fixed goal, with no object axioms |
@@ -108,12 +109,17 @@ scripts/checkpoint.py --from room --save handler proof/handler.ml
 scripts/checkpoint.py --from handler --save keep proof/keep.ml
 scripts/checkpoint.py --from keep --save remainder proof/remainder.ml
 scripts/checkpoint.py --from remainder --save boot proof/boot.ml
-scripts/checkpoint.py --from boot --repl
+scripts/checkpoint.py --from boot --save operands proof/pending.ml
+scripts/checkpoint.py --from operands --save pairdecode proof/duo.ml
+scripts/checkpoint.py --from pairdecode --save queued proof/queue_route.ml
+scripts/checkpoint.py --from queued --repl
 ```
 
 Use `--repl` to enter HOL Light after restoring the checked prefix. Terminate phrases with `;;` and end the session with EOF. The helper records a log for every worker. If combined with `--save`, only the checked prefix is saved. Any subsequent interactive commands are local to the worker and are outside the audit.
 
 Saving requires an unused name. Omit `--save` to test edits repeatedly. To change a loaded file, start from a checkpoint before that file. Independent processes can use the same parent with different output names. Each has a private coordinator, log and output directory. Commands load proofs from the x86 working directory. Load the complete machine driver only after generating the two Model copies used by [the clean run](scripts/prove.sh).
+
+Some DMTCP restarts on the development host have died with signal 11. The helper retries snapshot creation when DMTCP reports an inconsistent allocator. That precaution has not eliminated all failures. For a failed restore, start further back in the chain, for example with `scripts/checkpoint.py --from handler proof/queue_route.ml`. A failed run provides no proof result.
 
 These images contain live process memory and are executable local artifacts. Use only your own images at the same path on the same host. The helper checks repository pins, recorded proof files, referenced objects and image hashes to catch stale caches. It runs `check_axioms()` and checks for load errors. It cannot certify the saved runtime, detect all environment changes or substitute for replaying the proofs. Keep `make prove` as the independent clean acceptance test. Neither it nor the checker uses DMTCP.
 

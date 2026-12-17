@@ -243,3 +243,8 @@ The modes read different input representations. Their differences include change
 |---|---|
 | rawdrive.bin (229 bytes) | `16ad26663feab851e6ab67fd19445ce5171d7a66e14156a6ed0b6a2d8936b7bc` |
 | declprefix.bin (4904 bytes) | `fce4d179b5ffde3163df21db47e26b8c34789ef848bddb1a9160f2b7971cd6b0` |
+| fixedprefix.bin (5422 bytes) | `54e5901da208dfe875a734924dfe7998ad663f0688f67812181066539322d00f` |
+
+The [queue test](tests/fixed.c) passes the original pure.50 through this prefix and inspects nine fixed-arity instructions when their claims arrive. It also checks 27 bad prefixes covering missing and surplus operands and a second inference while one is pending. A test callback counts claims and stands in for the two substitution instructions. It accepts no mathematical result. The [guard-page test](tests/index.c) compares the assembly slot decoders against a separate C model, including two references with different array bounds.
+
+An anonymous clone of [5015034](https://github.com/JUrban/verified-holtrace/commit/50150342b59d9d7007db48690180a9a96c03b331) passed `make reference` and `make -j2 test` on this host. The rebuilt fixedprefix.bin matched the development file byte for byte. This check covers the published build and test workflow. A complete formal replay separately requires `make setup` and `make prove`.
