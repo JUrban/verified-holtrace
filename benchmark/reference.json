@@ -1,0 +1,142 @@
+{
+  "cpu": 18,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "binary": "build/holtrace-20261122/holtrace-verify",
+  "sha256": "89f5ba894c30aabfec4fdee70f940fbb6b2d94d1f5803225e4c3915ff60ef0b4",
+  "inputs": [
+    {
+      "file": "build/prime.50",
+      "size": 2398513,
+      "sha256": "dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631",
+      "verdict": "verified 2398513 bytes, 359399 lines, 597 types, 176338 terms, 91068 infs, 91068 thms, 6 typedefs",
+      "samples": [
+        {
+          "wall_s": 0.078127669,
+          "user_s": 0.063703,
+          "sys_s": 0.013935,
+          "rss_kib": 18860
+        },
+        {
+          "wall_s": 0.075463293,
+          "user_s": 0.066367,
+          "sys_s": 0.008915,
+          "rss_kib": 18860
+        },
+        {
+          "wall_s": 0.074899398,
+          "user_s": 0.062765,
+          "sys_s": 0.011954999999999999,
+          "rss_kib": 18860
+        },
+        {
+          "wall_s": 0.075071792,
+          "user_s": 0.06690499999999999,
+          "sys_s": 0.007988,
+          "rss_kib": 18860
+        },
+        {
+          "wall_s": 0.075191511,
+          "user_s": 0.06500199999999999,
+          "sys_s": 0.01,
+          "rss_kib": 18860
+        }
+      ],
+      "median_s": 0.075191511,
+      "range_s": [
+        0.074899398,
+        0.078127669
+      ]
+    },
+    {
+      "file": "build/hol_lib.50",
+      "size": 37503246,
+      "sha256": "96c2a80e050b34d34357cb69d5010d521e0c1f8f58067c73ea46082cd733e93e",
+      "verdict": "verified 37503246 bytes, 5419003 lines, 13200 types, 2731243 terms, 1335789 infs, 1335789 thms, 19 typedefs",
+      "samples": [
+        {
+          "wall_s": 1.245986835,
+          "user_s": 1.097731,
+          "sys_s": 0.14796299999999998,
+          "rss_kib": 257196
+        },
+        {
+          "wall_s": 1.210211793,
+          "user_s": 1.052904,
+          "sys_s": 0.15698499999999999,
+          "rss_kib": 257196
+        },
+        {
+          "wall_s": 1.187048042,
+          "user_s": 1.036767,
+          "sys_s": 0.149966,
+          "rss_kib": 257196
+        },
+        {
+          "wall_s": 1.187933755,
+          "user_s": 1.030685,
+          "sys_s": 0.15695199999999998,
+          "rss_kib": 257196
+        },
+        {
+          "wall_s": 1.189460512,
+          "user_s": 1.044992,
+          "sys_s": 0.144136,
+          "rss_kib": 257196
+        }
+      ],
+      "median_s": 1.189460512,
+      "range_s": [
+        1.187048042,
+        1.245986835
+      ]
+    },
+    {
+      "file": "build/multi.50",
+      "size": 878049841,
+      "sha256": "7d5960716543bdd12c7e2aaddbf97073527f657e8c5f9527a796b6dafc3a8710",
+      "verdict": "verified 878049841 bytes, 114150258 lines, 235641 types, 57722762 terms, 28085600 infs, 28085600 thms, 26 typedefs",
+      "samples": [
+        {
+          "wall_s": 27.984052628,
+          "user_s": 24.505121,
+          "sys_s": 3.475875,
+          "rss_kib": 5938732
+        },
+        {
+          "wall_s": 28.014944596,
+          "user_s": 24.43386,
+          "sys_s": 3.579833,
+          "rss_kib": 5938732
+        },
+        {
+          "wall_s": 28.169698484,
+          "user_s": 24.570722,
+          "sys_s": 3.597959,
+          "rss_kib": 5938728
+        },
+        {
+          "wall_s": 28.060582322,
+          "user_s": 24.532711,
+          "sys_s": 3.526958,
+          "rss_kib": 5938732
+        },
+        {
+          "wall_s": 28.799598948,
+          "user_s": 25.265593,
+          "sys_s": 3.530523,
+          "rss_kib": 5938732
+        }
+      ],
+      "median_s": 28.060582322,
+      "range_s": [
+        27.984052628,
+        28.799598948
+      ]
+    }
+  ]
+}

@@ -30,9 +30,12 @@ case ${1:-all} in
     make -C holtrace-20261122 -B -j4 DSECCOMP= LIBSECCOMP= holtrace-verify holtrace-prune
     fetch prime.50.gz dbe3ba80bcdf5f76978b45762e78478f685187cbe6283e457c212c4d64d84226
     fetch hol_lib.50.zst 75add4792ada5385bd7b06e2495c070565fa3f6ce2b2e6bffe1a429429e33bc9
+    fetch multi.50.zst 2aee18334d54bd0469304152d3dfd11c5d10b2f321bb4479eb5105307aa3470e
+    zstd -dc multi.50.zst > multi.50
     gzip -dc prime.50.gz > prime.50
     zstd -dc hol_lib.50.zst > hol_lib.50
     sha256sum -c <<'HASH'
+7d5960716543bdd12c7e2aaddbf97073527f657e8c5f9527a796b6dafc3a8710  multi.50
 dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631  prime.50
 96c2a80e050b34d34357cb69d5010d521e0c1f8f58067c73ea46082cd733e93e  hol_lib.50
 HASH
@@ -48,10 +51,10 @@ fi
 checkout hol-light jrh13/hol-light 18bf208633d206f69a63d7691630ed5ade0626fb
 checkout s2n-bignum awslabs/s2n-bignum 662afc22c16f59e8c75d58b126958dc07be496a3
 checkout Zarith ocaml/Zarith 667d742948914aa1f80d5ad5abb98bc412335e51
-mkdir -p local
+mkdir -p local/zarith
 (cd Zarith && ./configure && make -j4)
 # Local findlib tree avoids writing to the system stublibs directory.
-ln -sfnT ../Zarith local/zarith
+cp Zarith/{META,*.cmi,*.cma,*.cmx,*.cmxa,*.a,*.so} local/zarith/
 export OCAMLPATH=$PWD/local CAML_LD_LIBRARY_PATH=$PWD/local/zarith
 make -C hol-light
 hol-light/ocaml-hol -version
