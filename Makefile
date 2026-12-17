@@ -24,7 +24,7 @@ build/scan.o: src/scan.S | build
 	$(CC) -c -o $@ $<
 build/scan.so: build/scan.o build/digits.bin src/digits.S
 	$(CC) -shared -nostdlib -o $@ build/scan.o src/digits.S
-check: build/slice build/scan.so build/index.so
+check: build/slice build/scan.so build/index.so build/arena.so
 	objcopy -O binary -j .text build/walk.o build/proved.bin
 	objcopy -O binary -j .ht_code $< build/code.bin
 	objcopy -O binary -j .ht_table $< build/data.bin
@@ -40,11 +40,17 @@ check: build/slice build/scan.so build/index.so
 	objcopy -O binary -j .ht_classes build/index.so build/libclasses.bin
 	cmp build/rawindex.bin build/libindex.bin
 	cat build/digits.bin build/short.bin | cmp - build/libclasses.bin
+	for f in put get; do \
+	  objcopy -O binary -j .text build/$$f.o build/$$f.bin && \
+	  objcopy -O binary -j .ht_$$f build/arena.so build/lib$$f.bin && \
+	  cmp build/$$f.bin build/lib$$f.bin || exit 1; done
+	sha256sum build/{arena.so,get.bin,put.bin}
 	sha256sum build/{index.so,rawindex.bin,libclasses.bin}
 	sha256sum build/{slice,walk.o,code.bin,table.bin,scan.so,rawscan.bin,digits.bin}
 build/scan-test: tests/scan.c build/scan.o src/digits.S build/digits.bin
 	$(CC) $(CFLAGS) -o $@ tests/scan.c build/scan.o src/digits.S
-test: check build/scan-test build/index-test
+test: check build/scan-test build/index-test build/arena-test
+	build/arena-test
 	build/index-test
 	build/scan-test
 	python3 tests/test.py
@@ -67,7 +73,7 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,index-test,scan-test}
+	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -92,3 +98,12 @@ build/index-test: tests/index.c build/index.o build/digits.bin build/short.bin s
 .PHONY: index-traces
 index-traces: build/index.so
 	CHECK_INDEX=1 python3 tests/scan_traces.py build/{prime,hol_lib,first-pruned,multi}.50
+
+build/put.o build/get.o: build/%.o: src/%.S | build
+	$(CC) -c -o $@ $<
+build/linked-%.o: build/%.o
+	objcopy --rename-section .text=.ht_$*,alloc,load,readonly,code,contents $< $@
+build/arena.so: build/linked-get.o build/linked-put.o
+	$(CC) -shared -nostdlib -o $@ $^
+build/arena-test: tests/arena.c build/arena.so
+	$(CC) $(CFLAGS) -o $@ $< -Lbuild -l:arena.so -Wl,-rpath,'$$ORIGIN'
