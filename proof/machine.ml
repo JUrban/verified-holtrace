@@ -28,7 +28,7 @@ needs "../../proof/variable.ml";;
 needs "../../proof/constant.ml";;
 needs "../../proof/calculate.ml";;
 needs "../../proof/stream_examples.ml";;
-needs "../../proof/drive.ml";;
+needs "../../proof/dispatch.ml";;
 
 let HT_MACHINE_STREAM = REWRITE_RULE[GSYM HT_STREAM_CHECK] (REWRITE_RULE[GSYM HT_CHECK_EXACT] HT_MACHINE_NATIVE);;
 
