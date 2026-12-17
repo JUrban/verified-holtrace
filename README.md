@@ -14,6 +14,7 @@ This is an active implementation of [the handoff](HANDOFF.md) using Harrison's H
 | [Interning](proof/fast.ml) | A separate 55-byte x86 routine for canonical 64-bit keys with exact equality even when all keys collide |
 | [Types](proof/typegraph.ml) and [terms](proof/dag.ml) | Canonical IDs, stable across insertion, related to HOL syntax by verified [node construction](proof/node.ml) |
 | [Application](proof/apply.ml) | An x86 routine checks resolved function and argument references against the expected result type, then interns the term on success |
+| [Application payload](proof/declaration.ml) | A separate x86 handler checks the bytes after an e opcode against a valid prefix, then returns the application ID and its type |
 | [Executable](src/launch.c) | The launcher reads stdin, calls the verified subroutine and reports success. Its I/O and allocation remain trusted |
 | [Measurements](RESULTS.md) | Five single-core repetitions on shared inputs and three public C baselines |
 | [FLT pipeline](scripts/fermat.sh) | Upstream segmented trace generation and independent checks in progress. No full FLT result yet |
@@ -33,6 +34,7 @@ make profile
 # After segment one and benchmark/segment.sh
 make fetch-traces      # check actual arena loads and cursor positions
 make app-traces        # compare the application type check on six inputs
+make comb-benchmark    # time application payloads, typing and insertion on segment one
 make intern-benchmark  # isolate declared application keys and compare interning routines
 make index-traces      # differential ID checks on four real traces
 make scan-traces       # compare all magnitudes, including arities
@@ -54,7 +56,8 @@ scripts/dmtcp.sh
 scripts/checkpoint.py --save foundation
 scripts/checkpoint.py --from foundation --save prefix proof/fetch.ml proof/terms.ml
 scripts/checkpoint.py --from prefix --save native proof/args.ml proof/apply.ml
-scripts/checkpoint.py --from native proof/comb.ml
+scripts/checkpoint.py --from native --save comb proof/comb.ml
+scripts/checkpoint.py --from comb --save declaration proof/declaration.ml
 ```
 
 Saving requires an unused name. Omit `--save` to test edits repeatedly. To change a loaded file, start from a checkpoint before that file. Independent processes can use the same parent with different output names. Each has a private coordinator, log and output directory. Commands load proofs from the x86 working directory. Load the complete machine driver only after generating the two Model copies used by [the clean run](scripts/prove.sh).

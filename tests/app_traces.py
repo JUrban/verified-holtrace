@@ -58,6 +58,22 @@ code = code[:end] + r"""
   printf("applications=%" PRIu64 " negatives=%" PRIu64 " distinct_types=%u\n",
          ht_checks,ht_checks*2,ht_used);
 """ + code[end:]
+sample = os.getenv("COMB_SAMPLE")
+if sample:
+    if len(sys.argv) != 2:
+        raise ValueError("one trace per sample")
+    mark_start = "static void tag_e(const char *s) // Comb\n{"
+    assert code.count(mark_start) == 1
+    code = code.replace(mark_start, mark_start + "\n  const char *start = s;")
+    code = code.replace("  ++ht_checks;", r"""
+  know(numtypes <= INT32_MAX && numterms <= INT32_MAX);
+  know(s >= start && s-start <= 64 && outputtype.pos < numtypes);
+  uint32_t row[] = {numtypes,numterms,outputtype.pos,funterm.pos,pointterm.pos,
+                    f,x,y,s-start};
+  know(fwrite(row,sizeof row,1,stdout) == 1);
+  know(fwrite(start,1,s-start,stdout) == (size_t)(s-start));
+  ++ht_checks;
+""").replace('  printf("applications=', '  fprintf(stderr,"applications=')
 Path("build/app-traces.c").write_text(code)
 subprocess.run(["gcc", "-O3", "-fwrapv", "-I", src, "build/app-traces.c", src / "in.c",
                 src / "maybesandbox.c", "-Lbuild", "-l:app.so", "-Wl,-rpath,$ORIGIN",
@@ -65,6 +81,11 @@ subprocess.run(["gcc", "-O3", "-fwrapv", "-I", src, "build/app-traces.c", src / 
 for path in map(Path, sys.argv[1:]):
     with path.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    if sample:
+        with path.open("rb") as stream, open(sample,"wb") as out:
+            subprocess.run(["taskset", "-c", os.getenv("CPU", "18"), "build/app-traces"],
+                           stdin=stream, stdout=out, check=True)
+        continue
     with path.open("rb") as stream:
         result = subprocess.run(["taskset", "-c", os.getenv("CPU", "18"), "build/app-traces"],
                                 stdin=stream, stdout=subprocess.PIPE, text=True, check=True)

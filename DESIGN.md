@@ -60,7 +60,9 @@ Wire distances count declarations. Internal IDs count distinct objects. An ID is
 | 2 | Domain and range type IDs for Fun | Function and argument term IDs for Comb |
 | 3 | Unused | Variable and body term IDs for Abs |
 
-A term declaration slot holds a 64-bit reference, with term ID in the high 32 bits and type ID in the low 32 bits. To check a combination, [ht_app](src/app.S) compares the type record of the function against a Fun key made from the argument type and the claimed result type. A match produces the Comb key. [ht_apply](src/apply.S) passes that key to the interner. Neither routine takes raw wire IDs. A caller has to obtain valid references from the checked prefix and store the returned term ID together with the declared type. The current fixed checker uses its own small environment.
+A term declaration slot holds a 64-bit reference, with term ID in the high 32 bits and type ID in the low 32 bits. To check a combination, [ht_app](src/app.S) compares the type record of the function against a Fun key made from the argument type and the claimed result type. A match produces the Comb key. [ht_apply](src/apply.S) passes that key to the interner.
+
+The [application payload handler](src/comb.S) takes all bytes between an e opcode and LF. [ht_args32](src/args.S) loads a type reference, then uses [ht_pair32](src/pair.S) for the function and argument. Each fetch validates its own ID against the appropriate prefix length and returns the length of the suffix. Unconsumed data after the third operand causes rejection. ht_comb32 calls ht_apply with resolved values and returns a pair of IDs. A calling loop must still frame lines, maintain the prefix and append the returned reference in declaration order. The current fixed checker uses its own small environment.
 
 ## Exact machine slice
 

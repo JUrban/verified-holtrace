@@ -136,3 +136,23 @@ Fusing the loop saves 14–15% of the measured time in this test. The additional
 | rawapp.bin (59 bytes) | `56784b20c7abdfa0ab869a060ea37b27966f265c61388ff3059a29d9656baa39` |
 | apply.so (13184 bytes) | `fe7f1899b3520519142b0cf64749d3c7fed489d8467725cf69ff30ad7735f564` |
 | rawapply.bin (172 bytes) | `39af036a652bc849a2a675deda50ea1529cf09fa85bbceca6f097f1da25e00f2` |
+| pair.so (13296 bytes) | `1c7ba86572ca8f4bca3827710461d702daaf9bb1d47f0f7b8e67eaedf25f7566` |
+| rawpair.bin (365 bytes) | `95e24fab61aadbe346f6eb1fc9b80c61bb2f89048157fd95a4967171d60c40d8` |
+| args.so (13296 bytes) | `31ef5a937c87afc5e6b323520554366f067aa1c685827ba06da15dac99e75dcd` |
+| rawargs.bin (419 bytes) | `d530057946eaff1d059bd3e867aba42bbf334ee815b13221f56cbd869772988d` |
+| comb.so (13296 bytes) | `8b2d7a24348a603aff9b636d844dfe98822e3e0b71c305e2b8ffa3adc8c8b38b` |
+| rawcomb.bin (666 bytes) | `80f1405a31f98ee07dc83dcb693ed82112dbe8d8cf6a954e27be88525a0ec5d1` |
+
+## Individual application declarations
+
+`make comb-benchmark` extracts all 12,147,554 e payloads from the pruned first Fermat segment, 65,877,459 bytes excluding opcodes and line feeds. [The profile](benchmark/payloads.txt) counts shortcuts (S), absolute (A) and relative (R) IDs. The type operand uses absolute encoding 11,859,254 times. The three bytes `0@!` alone account for 1,215,344 applications.
+
+[The harness](benchmark/comb.c) uses preloaded reference slots from the instrumented C checker, opaque term IDs derived from declaration positions and the required function type records. It creates a separate, empty application dictionary with 2^24 buckets and prefaults the output and dictionary arrays. The timed loop includes writing each pair of returned IDs. Outside the loop it validates each stored key and result type. Each mode inserted the same sequence of distinct keys and gave the same ID checksum. [The driver](benchmark/comb.py) compares linked bytes for the three symbols and class table against the proof inputs. The [six fresh processes per condition](benchmark/comb.json) ran on CPU 18 in rotating order.
+
+| Timed call | Input supplied | Median wall seconds | Range |
+|---|---|---:|---:|
+| ht_bind | Packed key | 0.5192 | 0.5181–0.5292 |
+| ht_apply | Resolved references and type ID | 0.7506 | 0.7424–0.7539 |
+| ht_comb32 | Native payload and length | 2.1319 | 2.1109–2.1603 |
+
+The modes read different input representations. Their differences include changes in memory traffic. These measurements exclude prefix construction, line framing, theorem inference and file I/O. The supplied synthetic state exercises the instruction paths without establishing the semantic prefix invariant. The measurements give no full-checker comparison.

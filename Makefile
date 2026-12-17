@@ -111,7 +111,7 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
+	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -242,3 +242,13 @@ build/comb.o: src/comb.S build/argscode.bin build/applycode.bin
 	$(CC) -c -o $@ $<
 build/comb.so: build/comb.o build/digits.bin build/short.bin src/classes.S
 	$(CC) -shared -nostdlib -o $@ $< src/classes.S
+
+.PHONY: comb-benchmark
+build/comb-bench: benchmark/comb.c build/bind.o build/apply.o build/comb.o src/classes.S build/digits.bin build/short.bin
+	$(CC) $(CFLAGS) -o $@ benchmark/comb.c build/{bind,apply,comb}.o src/classes.S
+comb-benchmark: check build/comb-bench build/payloads
+	COMB_SAMPLE=build/comb.sample python3 tests/app_traces.py build/first-pruned.50
+	taskset -c $${CPU:-18} build/payloads <build/comb.sample >build/payloads.txt
+	python3 benchmark/comb.py build/comb.sample >build/comb.json
+build/payloads: benchmark/payloads.c | build
+	$(CC) $(CFLAGS) -o $@ $<
