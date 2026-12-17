@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Local incremental HOL Light development. Never used by make prove."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess as sp
+import tempfile
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+BUILD = ROOT / "build"
+BIN = BUILD / "dmtcp-local/bin"
+HOL = BUILD / "hol-light"
+S2N = BUILD / "s2n-bignum"
+CACHE = BUILD / "checkpoints"
+SUCCESS = "HT_DEVELOPMENT_READY"
+END = "HT_DEVELOPMENT_END"
+ERROR = re.compile(r"(^|# *)(Error|Exception)(:| in)|Parse error|Unbound (value|module)", re.M)
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def stamp(files):
+    pins = {}
+    for repo in [HOL, S2N, BUILD / "Zarith", BUILD / "dmtcp"]:
+        sp.run(["git", "diff", "--exit-code", "--quiet", "HEAD"], cwd=repo, check=True)
+        pins[repo.name] = sp.check_output(["git", "rev-parse", "HEAD"], cwd=repo,
+                                          text=True).strip()
+    return dict(root=str(ROOT), pins=pins, files={f: digest(ROOT / f) for f in sorted(files)})
+
+
+def dependencies(loaded):
+    # HOL Light records basename and content digest for each successful needs.
+    files = {"build/hol-light/ocaml-hol", "build/dmtcp-local/bin/dmtcp_restart"}
+    for row in loaded.read_text().splitlines():
+        name, md5 = row.split("\t")
+        path = ROOT / "proof" / name
+        if not path.is_file() or hashlib.md5(path.read_bytes()).hexdigest() != md5:
+            continue
+        files.add(str(path.relative_to(ROOT)))
+        for obj in re.findall(r'"\.\./([a-z0-9_]+\.o)"', path.read_text()):
+            files.add("build/" + obj)
+    if "proof/combined.ml" in files:
+        files.update(["build/modelset.ml", "build/semantics.ml"])
+    return files
+
+
+def checkpoint_name(value):
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+", value):
+        raise argparse.ArgumentTypeError("use a simple checkpoint name")
+    return CACHE / value
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--from", type=checkpoint_name, dest="parent")
+    cli.add_argument("--save", type=checkpoint_name)
+    cli.add_argument("proofs", nargs="*", type=Path)
+    opt = cli.parse_args()
+    os.umask(0o077)
+    CACHE.mkdir(exist_ok=True)
+    env = dict(PATH=str(BIN)+":"+os.environ["PATH"], HOME=str(Path.home()),
+               USER=os.environ["USER"], LANG="C.UTF-8", OCAMLPATH=str(BUILD/"local"),
+               CAML_LD_LIBRARY_PATH=str(BUILD/"local/zarith"), HOLLIGHT_DIR=str(HOL),
+               HOLLIGHT_DEBUG_INFO="1", HOLLIGHT_USE_MODULE="0")
+    paths = []
+    for path in opt.proofs:
+        path = path.resolve(strict=True)
+        if path.parent != ROOT/"proof" or not re.fullmatch(r"[a-z0-9_]+\.ml", path.name):
+            cli.error("expected proof/*.ml")
+        paths.append(path)
+    flags = ["--new-coordinator", "--coord-port", "0"]
+    if opt.parent:
+        if not (opt.parent/"manifest.json").is_file():
+            cli.error(f"missing or incomplete checkpoint: {opt.parent}")
+        meta = json.loads((opt.parent/"manifest.json").read_text())
+        if stamp(meta["sources"]["files"]) != meta["sources"]:
+            cli.error("checkpoint inputs changed, rebuild from an earlier stage")
+        image = opt.parent/meta["image"]
+        if digest(image) != meta["sha256"]:
+            cli.error("checkpoint image changed")
+        command = [BIN/"dmtcp_restart", *flags]
+        tail = [image]
+    else:
+        command = [BIN/"dmtcp_launch", *flags, "--no-gzip"]
+        tail = [HOL/"ocaml-hol", "-init", HOL/"hol.ml", "-I", HOL]
+    if opt.save:
+        if opt.save.exists():
+            cli.error(f"checkpoint directory already exists: {opt.save}")
+        work = opt.save
+        work.mkdir()
+    else:
+        work = Path(tempfile.mkdtemp(prefix="run-", dir=CACHE))
+    command += ["--port-file", work/"port", "--ckptdir", work, *tail]
+    loaded = work/"loaded"
+    phrases = [f'Sys.chdir "{S2N}";;', 'needs "x86/proofs/base.ml";;',
+               'if not (List.mem ".." !load_path) then load_path := !load_path @ [".."];;']
+    phrases += [f'needs "../../proof/{p.name}";;' for p in paths]
+    phrases.append(f'let ch = open_out "{loaded}" in List.iter (fun (n,d) -> '
+                   'Printf.fprintf ch "%s\\t%s\\n" n (Digest.to_hex d)) !loaded_files; close_out ch;;')
+    phrases.append(f'check_axioms(); print_endline "{SUCCESS}";;')
+    phrases.append(f'print_endline "{END}";;')
+    initial = {str(f.relative_to(ROOT)): digest(f)
+               for directory, pattern in [(ROOT/"proof","*.ml"),(BUILD,"*.o")]
+               for f in directory.glob(pattern)}
+    print("Development log", work/"log", flush=True)
+    start = time.monotonic()
+    with (work/"log").open("wb") as out:
+        proc = sp.Popen(command, env=env, cwd=work if opt.parent else S2N, stdin=sp.PIPE, stdout=out, stderr=sp.STDOUT)
+        try:
+            proc.stdin.write(("\n".join(phrases)+"\n").encode())
+            proc.stdin.flush()
+            with (work/"log").open("rb") as stream:
+                buf = b""
+                while proc.poll() is None:
+                    buf = buf[-128:] + stream.read()
+                    if END.encode() in buf:
+                        break
+                    time.sleep(.1)
+            log = (work/"log").read_text(errors="replace")
+            if proc.poll() is not None or not re.search(rf"^(# *)?{SUCCESS}$", log, re.M) or ERROR.search(log):
+                raise SystemExit("HOL development load failed\n"+log[-800:])
+            files = dependencies(loaded)
+            if any(digest(ROOT/file) != initial[file] for file in files & initial.keys()):
+                raise SystemExit("loaded files changed during the proof run")
+            for path in paths:
+                if str(path.relative_to(ROOT)) not in files:
+                    raise SystemExit(f"file missing from successful loads: {path}")
+            if opt.save:
+                port = (work/"port").read_text().strip()
+                sp.run([BIN/"dmtcp_command", "-p", port, "-bc"], env=env, check=True, timeout=90)
+                # The worker renames its temporary image after writing it.
+                # A coordinator acknowledgement can precede this rename.
+                deadline = time.monotonic() + 90
+                while not any(work.glob("*.dmtcp")):
+                    if proc.poll() is not None or time.monotonic() >= deadline:
+                        raise SystemExit("checkpoint did not finish")
+                    time.sleep(.1)
+                image, = work.glob("*.dmtcp")
+                meta = dict(image=image.name, sha256=digest(image), sources=stamp(files))
+                (work/"manifest.json").write_text(json.dumps(meta, indent=2)+"\n")
+        finally:
+            proc.stdin.close()
+            result = proc.wait(timeout=45)
+    if result:
+        raise SystemExit(result)
+    print(f"Development load passed in {time.monotonic()-start:.2f} s")
+
+
+if __name__ == "__main__":
+    main()
