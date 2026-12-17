@@ -74,34 +74,3 @@ let HT_ABS_KEY = prove
   CONJ_TAC THENL [ASM_MESON_TAC[];ALL_TAC] THEN
   REWRITE_TAC[ht_key] THEN CONJ_TAC THENL [ASM_MESON_TAC[];ALL_TAC] THEN MAP_EVERY EXISTS_TAC [`3`;`i:num`;`j:num`] THEN
   ASM_MESON_TAC[ht_shape;ARITH_RULE `3 < 4`]);;
-
-let HT_DECL_OUTPUT = prove
- (`!names types nodes ts ty y r k base heads cap s.
-    ht_dag names types nodes ts /\ types y ty /\ y < 2 EXP 31 /\
-    (!tm. r = SOME tm ==> tm has_type ty /\ ht_key names types nodes k tm) /\
-    LENGTH ts <= cap /\ cap < 2 EXP 31 /\ read RDX s = word y /\
-    ht_intern_result ht_hash ts base heads (2 EXP 24)
-       (if ~(r = NONE) then ht_intern ht_hash cap ts k else NONE) s
-    ==> ht_comb_post names types nodes ts r cap base heads s`,
-  REPEAT GEN_TAC THEN STRIP_TAC THEN
-  SUBGOAL_THEN `val(read RDX s) = y` ASSUME_TAC THENL
-   [ASM_REWRITE_TAC[VAL_WORD;DIMINDEX_64] THEN MATCH_MP_TAC MOD_LT THEN ASM_ARITH_TAC;
-    ALL_TAC] THEN
-  ASM_CASES_TAC `r:term option = NONE` THENL
-   [RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `r:term option = NONE`;ht_intern_result]) THEN
-    ASM_REWRITE_TAC[ASSUME `r:term option = NONE`;ht_comb_post;VAL_WORD_0;ht_dictionary] THEN ASM_MESON_TAC[ht_dag];
-    ALL_TAC] THEN
-  SUBGOAL_THEN `?tm. r = SOME (tm:term)` (X_CHOOSE_TAC `tm:term`) THENL
-   [UNDISCH_TAC `~(r:term option = NONE)` THEN SPEC_TAC (`r:term option`,`r:term option`) THEN
-    MATCH_MP_TAC option_INDUCT THEN MESON_TAC[];ALL_TAC] THEN
-  FIRST_X_ASSUM (MP_TAC o SPEC `tm:term`) THEN ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-  MP_TAC(SPECL [`names:num->string->bool`;`types:num->type->bool`;`nodes:num->term->bool`;
-      `ts:int64 list`;`ht_hash:int64->num`;`cap:num`;`k:int64`;`tm:term`;
-      `base:int64`;`heads:int64`;`2 EXP 24`;`s:x86state`] HT_DAG_INTERN_POST) THEN
-  RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `~(r:term option = NONE)`]) THEN
-  ASM_REWRITE_TAC[ht_comb_post] THEN
-  ASM_CASES_TAC `val(read RAX s) = 0` THEN ASM_REWRITE_TAC[] THENL
-   [MESON_TAC[];ALL_TAC] THEN
-  STRIP_TAC THEN EXISTS_TAC `tm:term` THEN
-  MAP_EVERY EXISTS_TAC [`ks':int64 list`;`nodes':num->term->bool`] THEN
-  ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[WELLTYPED_LEMMA]);;

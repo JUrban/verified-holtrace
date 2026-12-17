@@ -24,7 +24,7 @@ build/scan.o: src/scan.S | build
 	$(CC) -c -o $@ $<
 build/scan.so: build/scan.o build/digits.bin src/digits.S
 	$(CC) -shared -nostdlib -o $@ build/scan.o src/digits.S
-check: build/slice build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so
+check: build/finish.o build/slice build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so
 	objcopy -O binary -j .text build/walk.o build/proved.bin
 	objcopy -O binary -j .ht_code $< build/code.bin
 	objcopy -O binary -j .ht_table $< build/data.bin
@@ -115,7 +115,7 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
+	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -266,3 +266,8 @@ build/emit.o: src/emit.S | build
 	$(CC) -c -o $@ $<
 build/emit.so: build/emit.o
 	$(CC) -shared -nostdlib -o $@ $<
+
+build/emitcode.bin build/finishcode.bin build/combcode.bin build/abscode.bin: build/%code.bin: build/%.o
+	objcopy -O binary -j .text $< $@
+build/finish.o: src/finish.S build/emitcode.bin
+	$(CC) -c -o $@ $<

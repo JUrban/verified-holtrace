@@ -102,7 +102,7 @@ let HT_ABS_MALFORMED = prove
          ht_storage ht_hash ts base s /\ ht_heads ht_hash ts heads (2 EXP 24) s` THEN
   BETA_TAC THEN CONJ_TAC THENL
    [REPEAT GEN_TAC THEN STRIP_TAC THEN
-    ASM_REWRITE_TAC[ht_comb_post;VAL_WORD_0;ht_dictionary] THEN ASM_MESON_TAC[ht_dag];
+    ASM_REWRITE_TAC[ht_decl_post;VAL_WORD_0;ht_dictionary] THEN ASM_MESON_TAC[ht_dag];
     ALL_TAC] THEN
   ENSURES_PRECONDITION_TAC
     `\s. bytes_loaded s (word pc) ht_abs_mc /\
