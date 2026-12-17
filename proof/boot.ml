@@ -61,13 +61,16 @@ let ht_prefix_spec =
  `!bs a pc stack ra b x y layout classes aux h p.
     ht_boot a bs layout pc stack classes /\
     ht_aux_stable layout (word_sub stack (word 24)) aux /\
-    (!s t. ht_drive_init_frame stack s t ==> aux ht_initial s ==> aux ht_initial t) /\
+    (!s t q body. ht_drive_init_frame stack s t ==>
+       aux (q,body,ht_initial) s ==> aux (q,body,ht_initial) t) /\
     ht_remainder pc (word_sub stack (word 24)) (FST layout)
       (ht_ready pc (word_sub stack (word 24)) layout classes aux (ht_drive_saved stack ra b x y))
       (ht_drive_saved stack ra b x y) (h,p)
     ==> hoare x86
       (\s. ht_drive_begin a bs pc stack ra b x y (FST layout) s /\
-           ht_static pc classes s /\ ht_blank layout classes s /\ aux ht_initial s)
+           ht_static pc classes s /\ ht_blank layout classes s /\
+           (!body. bs = APPEND ht_magic body ==>
+                 aux (word_add a (word 11),body,ht_initial) s))
       (\s. ht_drive_return stack ra b x y (read RAX s) s /\
            (read RAX s = word 0 \/
             read RAX s = word 1 /\ ht_check (MAP val bs) = SOME(h,p) /\ (h |- p)))`;;

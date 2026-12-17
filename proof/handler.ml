@@ -7,14 +7,16 @@ let ht_ready = new_definition
     ht_cursor layout stack a bs /\ ht_static pc classes s /\
     read (memory :> bytes64 (word_add (FST layout) (word 144))) s = classes /\
     ht_decls layout us vs s /\ keep s /\
-    aux (us,vs,db:(term list#term)list,ns:(num list)list,pending:ht_rule option) s`;;
+    aux (a,bs,us,vs,db:(term list#term)list,ns:(num list)list,pending:ht_rule option) s`;;
 
 let ht_aux_frame = new_definition
  `ht_aux_frame layout stack aux keep <=>
      (!s t. ht_wrapper_frame layout (word_sub stack (word 8)) s t ==>
        (keep s ==> keep t) /\
-       (!st k xs st'. ht_declaration_opcode k /\ ht_advance (CONS k xs) st = SOME st' /\
-                      aux st s ==> aux st' t)) /\
+       (!st bs c xs rest st' a.
+          ht_declaration_opcode (val c) /\ ht_take_record bs = SOME(c,xs,rest) /\
+          ht_advance (CONS (val c) (MAP val xs)) st = SOME st' /\ aux (a:int64,bs,st) s
+          ==> aux (word_add a (word(2 + LENGTH xs)),rest,st') t)) /\
      (!s t. ht_drive_frame stack s t ==>
        (keep s ==> keep t) /\ (!st. aux st s ==> aux st t))`;;
 
@@ -23,7 +25,7 @@ let HT_READY_PARTS = prove
     ht_ready pc stack layout classes aux keep a bs st s <=>
     ht_cursor layout stack a bs /\ ht_static pc classes s /\
     read (memory :> bytes64 (word_add (FST layout) (word 144))) s = classes /\
-    ht_decls layout (FST st) (FST(SND st)) s /\ keep s /\ aux st s`,
+    ht_decls layout (FST st) (FST(SND st)) s /\ keep s /\ aux (a,bs,st) s`,
   REWRITE_TAC[FORALL_PAIR_THM;ht_ready;FST;SND]);;
 
 let HT_DECL_INPUT = prove
@@ -125,4 +127,4 @@ let HT_DECL_HANDLER = prove
     MATCH_MP_TAC (CONJUNCT2 (MATCH_MP (CONJUNCT1 (REWRITE_RULE[ht_aux_frame] th)) h)))) THEN
   MAP_EVERY EXISTS_TAC [`(us:type list,vs:term list,db:(term list#term)list,
                          ns:(num list)list,pending:ht_rule option)`;
-                       `val(c:byte)`;`MAP val (xs:byte list)`] THEN ASM_REWRITE_TAC[]);;
+                       `bs:byte list`;`c:byte`] THEN ASM_REWRITE_TAC[]);;
