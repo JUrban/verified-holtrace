@@ -1,0 +1,26 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../build"
+base=$PWD
+export OCAMLPATH="$base/local" CAML_LD_LIBRARY_PATH="$base/local/zarith" LINE_EDITOR=env
+case $1 in
+  machine)
+    cd s2n-bignum
+    file=../../proof/machine.ml
+    audit='ht_check_table "../table.bin"; check_axioms(); if List.exists (fun th -> hyp th <> []) [HT_MACHINE;HT_WALK_SUBROUTINE;HT_ACCEPT;HT_ENV_OK] then failwith "open hypothesis" else print_endline "MACHINE_CHECKED";;'
+    marker=MACHINE_CHECKED
+    ;;
+  semantic)
+    file=../proof/semantic.ml
+    audit='check_axioms(); if hyp HT_SEMANTIC <> [] then failwith "open hypothesis" else print_endline "SEMANTIC_CHECKED";;'
+    marker=SEMANTIC_CHECKED
+    ;;
+  *) exit 2 ;;
+esac
+log="$base/$1.log"
+printf 'loadt "%s";;\n%s\n' "$file" "$audit" | "$base/hol-light/hol.sh" >"$log" 2>&1
+if grep -aE '(^|# )(Error|Exception)(:| in)|Parse error|Unbound (value|module)' "$log" ||
+   ! grep -aEx "(# )?$marker" "$log"; then
+    tail -40 "$log"
+    exit 1
+fi
