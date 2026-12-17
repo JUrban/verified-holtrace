@@ -6,6 +6,7 @@ drive_fixed:
     .incbin "build/rawdrive.bin"
     .incbin "build/dispatch.bin"
     .incbin "build/rawfixed.bin"
+    .incbin "build/rawsub.bin"
     jmp fixed_test_other
 .size drive_fixed, .-drive_fixed
 .section .note.GNU-stack,"",@progbits

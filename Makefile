@@ -75,6 +75,9 @@ check: build/slice build/sequence.so build/fixed-test build/slot.so build/duo.so
 	objcopy -O binary -j .ht_fixed build/fixed-test build/libfixed.bin
 	cat build/declprefix.bin build/rawfixed.bin >build/fixedprefix.bin
 	head -c $$(wc -c < build/fixedprefix.bin) build/libfixed.bin | cmp - build/fixedprefix.bin
+	cat build/fixedprefix.bin build/rawsub.bin >build/queueprefix.bin
+	head -c $$(wc -c < build/queueprefix.bin) build/libfixed.bin | cmp - build/queueprefix.bin
+	sha256sum build/queueprefix.bin
 	sha256sum build/fixedprefix.bin build/declprefix.bin build/rawdrive.bin
 	sha256sum build/{record.so,rawrecord.bin}
 	sha256sum build/{header.so,rawheader.bin}
@@ -139,7 +142,7 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{sequence.o,sequence.so,series.o,fixed.o,fixed-test,slot.o,slot.so,duo.o,duo.so,wrap?.o,dispatch.o,drive.o,drive-test,slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,record.so,record.o,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
+	rm -f build/{sub.o,sequence.o,sequence.so,series.o,fixed.o,fixed-test,slot.o,slot.so,duo.o,duo.so,wrap?.o,dispatch.o,drive.o,drive-test,slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,record.so,record.o,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -468,7 +471,7 @@ build/fixed.o: src/fixed.S src/rules.h src/layout.h build/duocode.bin build/slot
 build/rawfixed.bin: build/fixed.o
 	objcopy -O binary -j .text $< $@
 
-build/fixed-test: tests/fixed.c tests/fixed.S src/rules.h src/layout.h build/rawdrive.bin build/dispatch.bin build/rawfixed.bin src/classes.S build/digits.bin build/short.bin
+build/fixed-test: tests/fixed.c tests/fixed.S src/sub.h src/rules.h build/rawsub.bin src/layout.h build/rawdrive.bin build/dispatch.bin build/rawfixed.bin src/classes.S build/digits.bin build/short.bin
 	$(CC) $(CFLAGS) -o $@ tests/fixed.c tests/fixed.S src/classes.S
 
 build/series.o: src/series.S build/slotcode.bin
@@ -479,3 +482,11 @@ build/sequence.o: src/sequence.S build/seriescode.bin
 	$(CC) -c -o $@ $<
 build/sequence.so: build/sequence.o build/digits.bin build/short.bin src/classes.S
 	$(CC) -shared -nostdlib -o $@ $< src/classes.S
+
+build/rawsequence.bin: build/sequence.o
+	objcopy -O binary -j .text $< $@
+build/sub.o: src/sub.S src/sub.h src/rules.h src/layout.h build/rawsequence.bin build/slotcode.bin
+	$(CC) -c -o $@ $<
+build/rawsub.bin: build/sub.o
+	objcopy -O binary -j .text $< $@
+	tail -c $$(wc -c < build/rawsequence.bin) $@ | cmp - build/rawsequence.bin
