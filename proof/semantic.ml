@@ -13,3 +13,4 @@ let HT_PURE_SEMANTIC = prove
   MESON_TAC[HT_PURE_SOUND; HOL_IS_SOUND]);;
 
 needs "../proof/read.ml";;
+needs "../proof/types.ml";;
