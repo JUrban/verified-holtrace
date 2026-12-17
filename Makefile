@@ -24,7 +24,7 @@ build/scan.o: src/scan.S | build
 	$(CC) -c -o $@ $<
 build/scan.so: build/scan.o build/digits.bin src/digits.S
 	$(CC) -shared -nostdlib -o $@ build/scan.o src/digits.S
-check: build/slice build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so
+check: build/slice build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so
 	objcopy -O binary -j .text build/walk.o build/proved.bin
 	objcopy -O binary -j .ht_code $< build/code.bin
 	objcopy -O binary -j .ht_table $< build/data.bin
@@ -58,11 +58,11 @@ check: build/slice build/scan.so build/index.so build/arena.so build/fetch.so bu
 	objcopy -O binary -j .text build/fast.o build/rawfast.bin
 	objcopy -O binary -j .text build/fast.so build/libfast.bin
 	cmp build/rawfast.bin build/libfast.bin
-	for f in bind node; do \
+	for f in bind node app; do \
 	  objcopy -O binary -j .text build/$$f.o build/raw$$f.bin && \
 	  objcopy -O binary -j .text build/$$f.so build/lib$$f.bin && \
 	  cmp build/raw$$f.bin build/lib$$f.bin || exit 1; done
-	sha256sum build/{node.so,rawnode.bin,bind.so,rawbind.bin}
+	sha256sum build/{app.so,rawapp.bin,node.so,rawnode.bin,bind.so,rawbind.bin}
 	sha256sum build/{fast.so,rawfast.bin}
 	sha256sum build/{intern.so,rawintern.bin,insertcode.bin}
 	sha256sum build/{find.so,rawfind.bin}
@@ -72,7 +72,8 @@ check: build/slice build/scan.so build/index.so build/arena.so build/fetch.so bu
 	sha256sum build/{slice,walk.o,code.bin,table.bin,scan.so,rawscan.bin,digits.bin}
 build/scan-test: tests/scan.c build/scan.o src/digits.S build/digits.bin
 	$(CC) $(CFLAGS) -o $@ tests/scan.c build/scan.o src/digits.S
-test: check build/scan-test build/index-test build/arena-test build/find-test build/intern-test build/fast-test build/node-test
+test: check build/scan-test build/index-test build/arena-test build/find-test build/intern-test build/fast-test build/node-test build/app-test
+	build/app-test
 	build/node-test
 	build/fast-test
 	build/intern-test
@@ -100,7 +101,7 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
+	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -190,3 +191,10 @@ build/node.so: build/node.o
 	$(CC) -shared -nostdlib -o $@ $<
 build/node-test: tests/node.c build/node.so build/bind.so
 	$(CC) $(CFLAGS) -o $@ $< -Lbuild -l:node.so -l:bind.so -Wl,-rpath,'$$ORIGIN'
+
+build/app.o: src/app.S | build
+	$(CC) -c -o $@ $<
+build/app.so: build/app.o
+	$(CC) -shared -nostdlib -o $@ $<
+build/app-test: tests/app.c build/app.so
+	$(CC) $(CFLAGS) -o $@ $< -Lbuild -l:app.so -Wl,-rpath,'$$ORIGIN'
