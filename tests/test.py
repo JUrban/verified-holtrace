@@ -39,6 +39,13 @@ check(mixed)
 run = subprocess.run([reference], input=mixed, capture_output=True, check=True)
 assert b"8 types, 19 terms, 11 infs, 11 thms, 0 typedefs" in run.stderr
 
+eight = Path("tests/eight.50").read_bytes()
+assert eight == generate(True)
+assert set(b"RUBVEFPZ") == {l[0] for l in eight.splitlines()[1:] if l[0] < ord("a")}
+check(eight)
+run = subprocess.run([reference], input=eight, capture_output=True, check=True)
+assert b"5 types, 12 terms, 9 infs, 9 thms, 0 typedefs" in run.stderr
+
 # C requires ordered, unique hypotheses and an exact conclusion.
 for name in ("order", "collapse", "alpha"):
     data = Path(f"tests/{name}.50").read_bytes()

@@ -2,7 +2,7 @@
 from pathlib import Path
 
 
-def generate():
+def generate(fixed_only=False):
     lines = ["HOLTrace 1"]
     tys, tms, ths = [], [], []
 
@@ -36,26 +36,35 @@ def generate():
         lines.append("t" + ids(tms, *terms))
         ths.append(key)
 
-    ty("A")
-    ty("b")
-    ty("ab", "A", "b")
-    ty("aab", "A", "ab")
-    term("eqA", "c", "aab", "=")
-    term("xA", "d", "A", "x")
-    lines.append("R" + ids(tms, "xA"))
-    term("lhsA", "e", "ab", "eqA", "xA")
-    term("xxA", "e", "b", "lhsA", "xA")
-    claim("refl", "xxA")
-    lines.append("T" + ids(ths, "refl") + ids(tys, "A", "b"))
-    ty("f", "b", "b")
-    ty("g", "b", "f")
-    term("eq", "c", "g", "=")
-    term("x", "d", "b", "x")
-    term("eqx", "e", "f", "eq", "x")
-    term("xx", "e", "b", "eqx", "x")
-    claim("type", "xx")
+    if fixed_only:
+        ty("b")
+        ty("f", "b", "b")
+        ty("g", "b", "f")
+        term("eq", "c", "g", "=")
+    else:
+        ty("A")
+        ty("b")
+        ty("ab", "A", "b")
+        ty("aab", "A", "ab")
+        term("eqA", "c", "aab", "=")
+        term("xA", "d", "A", "x")
+        lines.append("R" + ids(tms, "xA"))
+        term("lhsA", "e", "ab", "eqA", "xA")
+        term("xxA", "e", "b", "lhsA", "xA")
+        claim("refl", "xxA")
+        lines.append("T" + ids(ths, "refl") + ids(tys, "A", "b"))
+        ty("f", "b", "b")
+        ty("g", "b", "f")
+        term("eq", "c", "g", "=")
+        term("x", "d", "b", "x")
+        term("eqx", "e", "f", "eq", "x")
+        term("xx", "e", "b", "eqx", "x")
+        claim("type", "xx")
     term("p", "d", "b", "p")
-    lines.append("S" + ids(ths, "type") + ids(tms, "x", "p"))
+    if fixed_only:
+        lines.append("R" + ids(tms, "p"))
+    else:
+        lines.append("S" + ids(ths, "type") + ids(tms, "x", "p"))
     term("eqp", "e", "f", "eq", "p")
     term("pp", "e", "b", "eqp", "p")
     claim("inst", "pp")
@@ -85,9 +94,11 @@ def generate():
     claim("deduct", "pp")
     lines.append("V" + ids(ths, "first", "deduct"))
     claim("result", "ap")
-    lines.append("/" + ids(ths, "result") + "HT_PURE_BETA")
+    if not fixed_only:
+        lines.append("/" + ids(ths, "result") + "HT_PURE_BETA")
     return ("\n".join(lines) + "\n").encode()
 
 
 if __name__ == "__main__":
     Path("tests/pure.50").write_bytes(generate())
+    Path("tests/eight.50").write_bytes(generate(True))
