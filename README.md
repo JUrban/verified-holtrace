@@ -7,6 +7,7 @@ This is an active implementation of [the handoff](HANDOFF.md) using Harrison's H
 | [Kernel](proof/kernel.ml) and [semantics](proof/semantic.ml) | Derivability and model validity for all ten resolved pure HOL instructions |
 | [Native specification](proof/native.ml) | A relation over complete ASCII byte sequences, typed declarations, numeric references, inference lines, claims and names in pure HOL |
 | [Machine proof](proof/bridge.ml) | x86-64 success implies acceptance by the native specification, derivability and model validity for the fixed goal, with no object axioms |
+| [Magnitude scanner](proof/scan.ml) | A separate verified x86 subroutine for uppercase base 32, including overflow and exact suffix length |
 | [Executable](src/launch.c) | The launcher reads stdin, calls the verified subroutine and reports success. Its I/O and allocation remain trusted |
 | [Measurements](RESULTS.md) | Five single-core repetitions on shared inputs and three public C baselines |
 | [FLT pipeline](scripts/fermat.sh) | Upstream segmented trace generation and independent checks in progress. No full FLT result yet |
@@ -23,6 +24,9 @@ make replay            # independent replay of both examples and ONE_OR_PRIME
 build/slice < tests/derive.50
 make benchmark         # CPU=18 by default, override for a different CPU set
 make profile
+# After segment one and benchmark/segment.sh
+make scan-traces       # differential checks on four real traces
+make scan-benchmark    # isolated numeric decoding, results in build/scan.json
 ```
 
 The example prints `verified |- (\p:bool. p) p = p`. A malformed, unsupported or wrong-target stream exits 100 without success output. The wrapper exits 111 on handled resource or I/O errors. An accepted run exits 0. See [DESIGN.md](DESIGN.md) for the exact grammar and [SOUNDNESS.md](SOUNDNESS.md) for the machine assumptions.

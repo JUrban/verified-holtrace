@@ -2,6 +2,7 @@
    RDI bytes, RSI available (< UINT64_MAX), RDX digit table (32 for other).
    Return {RAX value, RDX remaining}. RDX = UINT64_MAX signals overflow. */
 .text
+.p2align 6
 .global ht_scan32
 .type ht_scan32,@function
 ht_scan32:

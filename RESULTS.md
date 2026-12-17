@@ -53,3 +53,20 @@ The independent C checker sustained 30.76 MB/s on multi.50. [profile.sh](benchma
 [The instrumented census](benchmark/census.py) counts reference forms directly in subid_core, excluding literal arities. Run `python3 benchmark/census.py build/first-pruned.50 build/multi.50` after the segment benchmark. [Counts by tag](benchmark/census.json) show that 37.57% of references use one of the ten backward shortcuts in the pruned segment and 36.90% in multi.50. On the latter, 188,115,197 of 298,105,497 references still need base-32 decoding. Application records account for 163,927,311 references.
 
 One coverage issue appears in the pruned segment. Line 36855 defines one with `C!one`, followed by two declarations and then a new inference at line 36858. The pruner retained the context change without the theorem claim. This accounts for a difference of one between the C inference count and the theorem count. Context extensions must take effect at the inference itself even if no corresponding t line survives.
+
+## Isolated base-32 optimization
+
+[The numeric test](tests/scan_traces.py) instruments a separate reference parser to cross-check value and cursor against [the new scanner](src/scan.S). Across prime, hol_lib, the pruned first Fermat segment and multi, all [240,075,054 comparisons](benchmark/scan-traces.txt) matched, including literal arities. Run `make scan-traces` after the segment benchmark. The guard-page regression covers every pair of octets, specific overflow boundaries, empty input and 100,000 seeded cases.
+
+[The microbenchmark](benchmark/scan.py) extracts the 42,741,950 numeric magnitudes from the first pruned segment in parser order with an LF after each. It preloads 130,799,877 bytes and times a loop with an indirect function call per number, cursor advancement, delimiter check and checksum. It excludes file I/O, extraction, theorem replay and the rest of ID decoding. CPU 18, six samples each, alternating ABBA, in each of two link orders. The harness extracts the linked candidate's symbol bytes and checks equality with the proof input.
+
+| Trial | Link order | Scalar median (s) | Unrolled median (s) |
+|---|---|---:|---:|
+| [Initial](benchmark/scan-initial.json) | Scalar first | 0.43797 | 0.40641 |
+| Initial | Unrolled first | 0.45198 | 0.42072 |
+| [Repeat](benchmark/scan.json) | Scalar first | 0.44301 | 0.41182 |
+| Repeat | Unrolled first | 0.44333 | 0.41086 |
+
+The [baseline](benchmark/scalar.S) is the routine from commit b7fff1c with 64-byte entry alignment. A [preliminary unaligned variant](benchmark/scan-unaligned.json) with two unrolled add instructions was faster in one link order and slower in the other. The retained version aligns both routines and uses lea in both unrolled steps. Its medians were 6.9–7.3% lower. This is a joint effect of changes in code and layout on these inputs and this host. It does not measure a speedup for the checker. Reproduce the retained comparison with `make scan-benchmark`.
+
+The retained scanner has 125 code bytes with SHA-256 `d023b81d28653beaaae52c0daaa4197b5f20d170951fea3afec922d9e1426fb7`. Its digit table hash is `ca64515dc9145023e763b83bd05d0c8c4e7b8f2f17117d28f49ece1170fbb05e`. The shared object hash is `b18e8c0c6bf97a94f174403b6abce8b4acf2316aa070f2d52755cb00f1f4db38`.

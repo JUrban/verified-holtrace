@@ -3,12 +3,19 @@ needs "../../proof/numbers.ml";;
 needs "../../proof/walk.ml";;
 
 let ht_scan_mc = define_assert_from_elf "ht_scan_mc" "../scan.o"
- [0x31;0xc0;0x48;0x85;0xf6;0x74;0x2e;0x48;0x0f;0xb6;
+ [0x31;0xc0;0x48;0x85;0xf6;0x74;0x72;0x48;0x0f;0xb6;
   0x0f;0x48;0x0f;0xb6;0x0c;0x0a;0x48;0x83;0xf9;0x20;
-  0x74;0x1f;0x49;0x89;0xc0;0x49;0xc1;0xe8;0x3b;0x75;
-  0x0f;0x48;0xc1;0xe0;0x05;0x48;0x01;0xc8;0x48;0xff;
-  0xc7;0x48;0xff;0xce;0xeb;0xd4;0x48;0xc7;0xc6;0xff;
-  0xff;0xff;0xff;0x48;0x89;0xf2;0xc3];;
+  0x74;0x63;0x48;0xc1;0xe0;0x05;0x48;0x8d;0x04;0x01;
+  0x48;0xff;0xc7;0x48;0xff;0xce;0x48;0x85;0xf6;0x74;
+  0x50;0x48;0x0f;0xb6;0x0f;0x48;0x0f;0xb6;0x0c;0x0a;
+  0x48;0x83;0xf9;0x20;0x74;0x41;0x48;0xc1;0xe0;0x05;
+  0x48;0x8d;0x04;0x01;0x48;0xff;0xc7;0x48;0xff;0xce;
+  0x48;0x85;0xf6;0x74;0x2e;0x48;0x0f;0xb6;0x0f;0x48;
+  0x0f;0xb6;0x0c;0x0a;0x48;0x83;0xf9;0x20;0x74;0x1f;
+  0x49;0x89;0xc0;0x49;0xc1;0xe8;0x3b;0x75;0x0f;0x48;
+  0xc1;0xe0;0x05;0x48;0x01;0xc8;0x48;0xff;0xc7;0x48;
+  0xff;0xce;0xeb;0xd4;0x48;0xc7;0xc6;0xff;0xff;0xff;
+  0xff;0x48;0x89;0xf2;0xc3];;
 let HT_SCAN_EXEC = X86_MK_CORE_EXEC_RULE ht_scan_mc;;
 
 let ht_class = new_definition
@@ -87,10 +94,10 @@ let HT_SCAN_LOOP = prove
  (`!bs a tbl acc pc. LENGTH bs < 2 EXP 64 - 1 /\ acc < 2 EXP 64 ==>
     ensures x86
       (\s. bytes_loaded s (word pc) (BUTLAST ht_scan_mc) /\
-           read RIP s = word(pc + 2) /\ read RDI s = a /\
+           read RIP s = word(pc + 70) /\ read RDI s = a /\
            read RSI s = word(LENGTH bs) /\ read RDX s = tbl /\
            read RAX s = word acc /\ ht_input s a bs /\ ht_digits tbl s)
-      (\s. read RIP s = word(pc + 56) /\ ht_scan_result (MAP val bs) acc s)
+      (\s. read RIP s = word(pc + 124) /\ ht_scan_result (MAP val bs) acc s)
       (MAYCHANGE [RIP;RAX;RCX;RDI;RSI;RDX;R8] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`,
   REWRITE_TAC[SOME_FLAGS;fst HT_SCAN_EXEC] THEN
@@ -106,7 +113,7 @@ let HT_SCAN_LOOP = prove
     X86_STEPS_TAC HT_SCAN_EXEC [7] THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[]] THEN
   ASM_SIMP_TAC[HT_DIGIT_STEP] THEN
   ASM_CASES_TAC `acc < 2 EXP 59` THENL
-   [ENSURES_SEQUENCE_TAC `pc + 2`
+   [ENSURES_SEQUENCE_TAC `pc + 70`
      `\s. read RDI s = word_add a (word 1) /\
           read RSI s = word(LENGTH t) /\ read RDX s = tbl /\
           read RAX s = word (32 * acc + ht_value (val (h:byte))) /\
@@ -123,13 +130,54 @@ let HT_SCAN_LOOP = prove
     X86_STEPS_TAC HT_SCAN_EXEC [10;11] THEN ENSURES_FINAL_STATE_TAC THEN
     ASM_REWRITE_TAC[]]);;
 
+(* Each unrolled step reserves five accumulator bits for its digit. *)
+let ht_unroll startpc bits nextpc next = prove
+ (subst [mk_small_numeral startpc,`startpc:num`; mk_small_numeral bits,`bits:num`]
+    `!bs a tbl acc pc. LENGTH bs < 2 EXP 64 - 1 /\ acc < 2 EXP bits ==>
+    ensures x86
+      (\s. bytes_loaded s (word pc) (BUTLAST ht_scan_mc) /\
+           read RIP s = word(pc + startpc) /\ read RDI s = a /\
+           read RSI s = word(LENGTH bs) /\ read RDX s = tbl /\
+           read RAX s = word acc /\ ht_input s a bs /\ ht_digits tbl s)
+      (\s. read RIP s = word(pc + 124) /\ ht_scan_result (MAP val bs) acc s)
+      (MAYCHANGE [RIP;RAX;RCX;RDI;RSI;RDX;R8] ,,
+       MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`,
+  REWRITE_TAC[SOME_FLAGS;fst HT_SCAN_EXEC] THEN
+  LIST_INDUCT_TAC THEN REPEAT GEN_TAC THEN REWRITE_TAC[LENGTH;MAP] THEN
+  STRIP_TAC THEN (SUBGOAL_THEN `acc < 2 EXP 64` ASSUME_TAC THENL
+    [ASM_ARITH_TAC;ALL_TAC]) THENL
+   [ASM_REWRITE_TAC[ht_scan_result;ht_scan;LENGTH] THEN
+    X86_SIM_TAC HT_SCAN_EXEC (1--3);
+    ALL_TAC] THEN
+  ASM_CASES_TAC `ht_digit(val(h:byte))` THENL
+   [ALL_TAC;
+    ASM_REWRITE_TAC[ht_scan_result;ht_scan;LENGTH;LENGTH_MAP] THEN
+    HT_NEXT_DIGIT_TAC THEN
+    X86_STEPS_TAC HT_SCAN_EXEC [7] THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[]] THEN
+  ASM_SIMP_TAC[HT_DIGIT_STEP] THEN
+  ENSURES_SEQUENCE_TAC (subst [mk_small_numeral nextpc,`off:num`] `pc + off`)
+     `\s. read RDI s = word_add a (word 1) /\
+          read RSI s = word(LENGTH t) /\ read RDX s = tbl /\
+          read RAX s = word (32 * acc + ht_value (val (h:byte))) /\
+          ht_input s (word_add a (word 1)) t /\ ht_digits tbl s` THEN
+  CONJ_TAC THENL
+   [HT_NEXT_DIGIT_TAC THEN
+    X86_STEPS_TAC HT_SCAN_EXEC (7--10) THEN ENSURES_FINAL_STATE_TAC THEN
+    ASM_REWRITE_TAC[WORD_SHL_WORD;GSYM WORD_ADD;ht_class;ARITH] THEN
+    CONV_TAC WORD_RULE;
+    MATCH_MP_TAC (REWRITE_RULE[SOME_FLAGS] next) THEN
+    MP_TAC (SPEC `val (h:byte)` HT_DIGIT) THEN ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC]);;
+
+let HT_SCAN_SECOND = ht_unroll 36 59 70 HT_SCAN_LOOP;;
+let HT_SCAN_FIRST = ht_unroll 2 54 36 HT_SCAN_SECOND;;
+
 let HT_SCAN_CORE = prove
  (`!bs a tbl pc. LENGTH bs < 2 EXP 64 - 1 ==>
     ensures x86
       (\s. bytes_loaded s (word pc) (BUTLAST ht_scan_mc) /\
            read RIP s = word pc /\ C_ARGUMENTS [a;word(LENGTH bs);tbl] s /\
            ht_input s a bs /\ ht_digits tbl s)
-      (\s. read RIP s = word(pc + 56) /\ ht_scan_result (MAP val bs) 0 s)
+      (\s. read RIP s = word(pc + 124) /\ ht_scan_result (MAP val bs) 0 s)
       (MAYCHANGE [RIP;RAX;RCX;RDI;RSI;RDX;R8] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`,
   REPEAT STRIP_TAC THEN REWRITE_TAC[C_ARGUMENTS;SOME_FLAGS] THEN
@@ -140,7 +188,7 @@ let HT_SCAN_CORE = prove
   CONJ_TAC THENL
    [REWRITE_TAC[ht_input;ht_digits;fst HT_SCAN_EXEC] THEN
     X86_SIM_TAC HT_SCAN_EXEC [1];
-    MATCH_MP_TAC (REWRITE_RULE[SOME_FLAGS] HT_SCAN_LOOP) THEN
+    MATCH_MP_TAC (REWRITE_RULE[SOME_FLAGS] HT_SCAN_FIRST) THEN
     ASM_REWRITE_TAC[] THEN ARITH_TAC]);;
 
 let HT_SCAN_SUBROUTINE = prove
