@@ -110,3 +110,76 @@ let HT_APP_CORRECT = prove
       `pc:num`;`stack:int64`;`ra:int64`] HT_APP_SUBROUTINE) THEN
   ASM_REWRITE_TAC[ensures] THEN DISCH_THEN(MP_TAC o SPEC `s:x86state`) THEN
   ASM_REWRITE_TAC[]);;
+
+let ht_reference = new_definition
+ `ht_reference types nodes tm w <=>
+    ?i f. nodes i tm /\ types f (typeof tm) /\ w = ht_ref i f`;;
+
+let HT_REFERENCES_EXTEND = prove
+ (`!types nodes types' nodes' tms ws.
+    ht_entries (ht_reference types nodes) tms ws /\
+    (!i x. types i x ==> types' i x) /\ (!i x. nodes i x ==> nodes' i x) ==>
+    ht_entries (ht_reference types' nodes') tms ws`,
+  REWRITE_TAC[ht_entries;ht_reference] THEN MESON_TAC[]);;
+
+let HT_APP_LINE = prove
+ (`!p q tms xs ty. ht_indices (LENGTH tms) [p;q] xs [] ==>
+    ht_typed_node tms 101 ty xs =
+    (if Comb (EL p tms) (EL q tms) has_type ty
+     then SOME(Comb (EL p tms) (EL q tms)) else NONE)`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[GSYM HT_READ_PAIR] THEN DISCH_TAC THEN
+  ASM_REWRITE_TAC[ht_typed_node;ht_candidate;ht_read_node;ht_bind;ARITH_EQ;
+                  HT_HAS_TYPE]);;
+
+let HT_APP_KEY = prove
+ (`!names types nodes ts i j fn arg ty.
+    ht_dag names types nodes ts /\ LENGTH ts < 2 EXP 31 /\
+    nodes i fn /\ nodes j arg /\ Comb fn arg has_type ty ==>
+    ~(ht_pack 2 i j = word 0) /\ ht_key names types nodes (ht_pack 2 i j) (Comb fn arg)`,
+  REWRITE_TAC[HT_DAG_GRAPH;GSYM HT_HAS_TYPE] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
+  SUBGOAL_THEN `i < 2 EXP 31 /\ j < 2 EXP 31` STRIP_ASSUME_TAC THENL
+   [ASM_MESON_TAC[HT_GRAPH_BOUND;LET_TRANS];ALL_TAC] THEN CONJ_TAC THENL
+   [REWRITE_TAC[GSYM VAL_EQ;VAL_WORD_0] THEN
+    ASM_SIMP_TAC[HT_PACK_VAL;ARITH_RULE `2 < 4`] THEN ARITH_TAC;
+    ASM_REWRITE_TAC[ht_key] THEN MAP_EVERY EXISTS_TAC [`2`;`i:num`;`j:num`] THEN
+    ASM_REWRITE_TAC[ht_shape;ARITH_RULE `2 < 4`]]);;
+
+let HT_APP_DECLARATION = prove
+ (`!names types nodes ks ts tms ws p q xs y ty base pc stack ra.
+    ht_codes names /\ ht_graph (ht_tykey names) types ks /\ LENGTH ks < 2 EXP 31 /\
+    ht_dag names types nodes ts /\ LENGTH ts < 2 EXP 31 /\
+    ht_entries (ht_reference types nodes) tms ws /\
+    ht_indices (LENGTH tms) [p;q] xs [] /\ types y ty
+    ==> ensures x86
+      (\s. bytes_loaded s (word pc) ht_app_mc /\
+           read RIP s = word pc /\ read RSP s = stack /\
+           read (memory :> bytes64 stack) s = ra /\
+           C_ARGUMENTS [base;EL p ws;EL q ws;word y] s /\
+           ht_storage ht_hash ks base s)
+      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
+           (read RAX s = word 0 <=> ht_typed_node tms 101 ty xs = NONE) /\
+           (!tm. ht_typed_node tms 101 ty xs = SOME tm ==>
+                 ht_key names types nodes (read RAX s) tm /\ tm has_type ty))
+      (MAYCHANGE [RIP;RSP;RAX;RSI;RDX;RCX;R8;R9] ,,
+       MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`,
+  REPEAT GEN_TAC THEN STRIP_TAC THEN
+  FIRST_ASSUM (fun th -> STRIP_ASSUME_TAC (REWRITE_RULE[ALL] (MATCH_MP HT_INDICES th))) THEN
+  SUBGOAL_THEN `?i f j x.
+     nodes i (EL p (tms:term list)) /\ nodes j (EL q tms) /\
+     types f (typeof (EL p tms)) /\ types x (typeof (EL q tms)) /\
+     EL p ws = ht_ref i f /\ EL q ws = ht_ref j x`
+   (REPEAT_TCL CHOOSE_THEN STRIP_ASSUME_TAC) THENL
+   [UNDISCH_TAC `ht_entries (ht_reference types nodes) tms ws` THEN
+    REWRITE_TAC[ht_entries;ht_reference] THEN ASM_MESON_TAC[];ALL_TAC] THEN
+  ASM_REWRITE_TAC[] THEN
+  ENSURES_POSTCONDITION_TAC
+   `\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
+        read RAX s = (if Comb (EL p tms) (EL q tms) has_type ty then ht_pack 2 i j else word 0)` THEN
+  BETA_TAC THEN CONJ_TAC THENL
+   [REPEAT GEN_TAC THEN STRIP_TAC THEN
+    FIRST_ASSUM(fun th -> REWRITE_TAC[MATCH_MP HT_APP_LINE th]) THEN
+    ASM_CASES_TAC `Comb (EL p tms) (EL q tms) has_type ty` THEN
+    ASM_REWRITE_TAC[option_DISTINCT;option_INJ] THEN ASM_MESON_TAC[HT_APP_KEY];
+    MATCH_MP_TAC (SPECL [`names:num->string->bool`;`types:num->type->bool`;
+      `nodes:num->term->bool`;`ks:int64 list`;`ts:int64 list`] HT_APP_CORRECT) THEN
+    ASM_REWRITE_TAC[]]);;

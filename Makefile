@@ -198,3 +198,7 @@ build/app.so: build/app.o
 	$(CC) -shared -nostdlib -o $@ $<
 build/app-test: tests/app.c build/app.so
 	$(CC) $(CFLAGS) -o $@ $< -Lbuild -l:app.so -Wl,-rpath,'$$ORIGIN'
+
+.PHONY: app-traces
+app-traces: check
+	python3 tests/app_traces.py tests/{pure,conj}.50 build/{prime,hol_lib,first-pruned,multi}.50
