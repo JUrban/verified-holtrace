@@ -74,10 +74,10 @@ let HT_QUEUE_SAVED_STABLE = prove
     ASM_MESON_TAC[]]);;
 
 let ht_queue_sound_spec =
- `!bs a pc stack ra b x y layout classes areas aux h p.
+ `!use_sets bs a pc stack ra b x y layout classes areas aux h p.
     ht_queue_boot a bs layout pc stack classes areas /\
     ht_aux_pending layout stack aux /\
-    ht_claim_contract pc (word_sub stack (word 24)) (FST layout)
+    ht_claim_contract use_sets pc (word_sub stack (word 24)) (FST layout)
       (ht_ready pc (word_sub stack (word 24)) layout classes (ht_queue_aux layout pc areas aux)
         (ht_drive_saved stack ra b x y))
       (ht_drive_saved stack ra b x y) (h,p)
@@ -91,9 +91,9 @@ let ht_queue_sound_spec =
                  aux (word_add a (word 11),body,ht_initial) [] s))
       (\s. ht_drive_return stack ra b x y (read RAX s) s /\
            (read RAX s = word 0 \/
-            read RAX s = word 1 /\ ht_check (MAP val bs) = SOME(h,p) /\ (h |- p)))`;;
+            read RAX s = word 1 /\ ht_policy_check use_sets (MAP val bs) = SOME(h,p) /\ ht_policy_derives use_sets h p))`;;
 
-let HT_QUEUE_SOUND = prove
+let HT_QUEUE_SOUND_BY_POLICY = prove
  (ht_queue_sound_spec,
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "boot")
     (CONJUNCTS_THEN2 (LABEL_TAC "pending") (LABEL_TAC "claim"))) THEN
@@ -109,8 +109,13 @@ let HT_QUEUE_SOUND = prove
     let frame = SPECL regs (MATCH_MP HT_AUX_FRAME (CONJ place stable)) in
     let queue = SPECL regs (MATCH_MP HT_QUEUE_SAVED_STABLE (CONJ layout pending)) in
     let rest = MATCH_MP HT_QUEUE_CONTROL (end_itlist CONJ [layout;frame;queue;assoc "claim" asl]) in
-    MP_TAC (MATCH_MP HT_PREFIX_SOUND (end_itlist CONJ [base;stable;init;rest]))) THEN
+    MP_TAC (MATCH_MP HT_PREFIX_SOUND_BY_POLICY (end_itlist CONJ [base;stable;init;rest]))) THEN
   REWRITE_TAC[hoare] THEN DISCH_TAC THEN X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC HT_QUEUE_BOOT_STATE THEN
   MAP_EVERY EXISTS_TAC [`stack:int64`;`classes:int64`] THEN ASM_REWRITE_TAC[]);;
+
+let HT_QUEUE_SOUND =
+  REWRITE_RULE[ht_policy_check;ht_policy_derives] (SPEC `F` HT_QUEUE_SOUND_BY_POLICY);;
+let HT_QUEUE_SET_SOUND =
+  REWRITE_RULE[ht_policy_check;ht_policy_derives] (SPEC `T` HT_QUEUE_SOUND_BY_POLICY);;

@@ -58,12 +58,12 @@ let HT_INIT_READY = prove
     ASM_MESON_TAC[HT_KEEP_POINTER];ASM_MESON_TAC[HT_KEEP_LAYOUT]]);;
 
 let ht_prefix_spec =
- `!bs a pc stack ra b x y layout classes aux h p.
+ `!use_sets bs a pc stack ra b x y layout classes aux h p.
     ht_boot a bs layout pc stack classes /\
     ht_aux_stable layout (word_sub stack (word 24)) aux /\
     (!s t q body. ht_drive_init_frame stack s t ==>
        aux (q,body,ht_initial) s ==> aux (q,body,ht_initial) t) /\
-    ht_remainder pc (word_sub stack (word 24)) (FST layout)
+    ht_remainder use_sets pc (word_sub stack (word 24)) (FST layout)
       (ht_ready pc (word_sub stack (word 24)) layout classes aux (ht_drive_saved stack ra b x y))
       (ht_drive_saved stack ra b x y) (h,p)
     ==> hoare x86
@@ -73,9 +73,9 @@ let ht_prefix_spec =
                  aux (word_add a (word 11),body,ht_initial) s))
       (\s. ht_drive_return stack ra b x y (read RAX s) s /\
            (read RAX s = word 0 \/
-            read RAX s = word 1 /\ ht_check (MAP val bs) = SOME(h,p) /\ (h |- p)))`;;
+            read RAX s = word 1 /\ ht_policy_check use_sets (MAP val bs) = SOME(h,p) /\ ht_policy_derives use_sets h p))`;;
 
-let HT_PREFIX_SOUND = prove
+let HT_PREFIX_SOUND_BY_POLICY = prove
  (ht_prefix_spec,
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "boot")
     (CONJUNCTS_THEN2 (LABEL_TAC "stable") (CONJUNCTS_THEN2 (LABEL_TAC "aux") (LABEL_TAC "tail")))) THEN
@@ -86,7 +86,7 @@ let HT_PREFIX_SOUND = prove
        (MATCH_MP HT_AUX_FRAME (CONJ (assoc "place" asl) (assoc "stable" asl))) in
     let contract = MATCH_MP HT_CONTROL
        (CONJ (assoc "place" asl) (CONJ frame (assoc "tail" asl))) in
-    MP_TAC (MATCH_MP HT_DRIVE_SOUND (CONJ (assoc "storage" asl) contract))) THEN
+    MP_TAC (MATCH_MP HT_DRIVE_SOUND_BY_POLICY (CONJ (assoc "storage" asl) contract))) THEN
   REWRITE_TAC[hoare] THEN DISCH_TAC THEN X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -94,3 +94,8 @@ let HT_PREFIX_SOUND = prove
   REPEAT CONJ_TAC THENL
    [ALL_TAC;ALL_TAC;ALL_TAC;ALL_TAC;ASM_MESON_TAC[]] THEN
   REWRITE_TAC[ht_initial;FST;SND] THEN ASM_MESON_TAC[HT_INIT_READY]);;
+
+let HT_PREFIX_SOUND =
+  REWRITE_RULE[ht_policy_check;ht_policy_derives] (SPEC `F` HT_PREFIX_SOUND_BY_POLICY);;
+let HT_PREFIX_SET_SOUND =
+  REWRITE_RULE[ht_policy_check;ht_policy_derives] (SPEC `T` HT_PREFIX_SOUND_BY_POLICY);;

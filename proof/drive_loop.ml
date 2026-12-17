@@ -1,6 +1,7 @@
 (* The abstract handler has two obligations, an advancing call and an
    exact final target check. All control between its calls is in ht_drive_mc. *)
 needs "../../proof/drive.ml";;
+needs "../../proof/policy.ml";;
 
 let HT_HOARE_THEN = prove
  (`!pre post. hoare x86 pre post ==>
@@ -36,23 +37,23 @@ let ht_drive_verdict = new_definition
      r = word 0 \/ r = word 1 /\ v = SOME (goal:term list#term)`;;
 
 let ht_drive_contract = new_definition
- `ht_drive_contract pc stack ctx state_ok keep goal <=>
+ `ht_drive_contract use_sets pc stack ctx state_ok keep goal <=>
     (!s a bs st. state_ok a bs st s ==> keep s) /\
     (!s t. ht_drive_frame stack s t ==>
            (keep s ==> keep t) /\ (!a bs st. state_ok a bs st s ==> state_ok a bs st t)) /\
-    (!st a. ht_live st /\ ht_drive_region a [] pc stack ==>
+    (!st a. ht_policy_live use_sets st /\ ht_drive_region a [] pc stack ==>
       hoare x86
        (\s. ht_drive_call a [] 0 pc stack ctx 77 s /\ state_ok a [] st s)
        (\s. bytes_loaded s (word pc) ht_drive_mc /\ read RIP s = word(pc + 77) /\
             read RSP s = stack /\ keep s /\
             ht_drive_verdict goal (ht_finish_state st) (read RAX s))) /\
     (!st bs a c xs rest.
-      ht_live st /\ ht_drive_region a bs pc stack /\ ht_take_record bs = SOME(c,xs,rest)
+      ht_policy_live use_sets st /\ ht_drive_region a bs pc stack /\ ht_take_record bs = SOME(c,xs,rest)
       ==> hoare x86
        (\s. ht_drive_route a pc stack ctx (SOME(c,xs,rest)) s /\ state_ok a bs st s)
        (\s. ht_drive_resume (word_add a (word(2 + LENGTH xs))) rest pc stack ctx (read RAX s) s /\
             keep s /\ (read RAX s = word 0 \/
-              ?st'. ht_advance (CONS (val c) (MAP val xs)) st = SOME st' /\
+              ?st'. ht_policy_advance use_sets (CONS (val c) (MAP val xs)) st = SOME st' /\
                    state_ok (word_add a (word(2 + LENGTH xs))) rest st' s)))`;;
 
 let ht_drive_result = new_definition
@@ -77,9 +78,9 @@ let HT_CONTRACT_TAC =
        (CONJUNCTS_THEN2 (LABEL_TAC "eof") (LABEL_TAC "next"))));;
 
 let ht_drive_empty_spec =
- `!pc stack ctx state_ok keep goal.
-    ht_drive_contract pc stack ctx state_ok keep goal ==>
-    !st a s. ht_live st /\ ht_drive_region a [] pc stack /\
+ `!use_sets pc stack ctx state_ok keep goal.
+    ht_drive_contract use_sets pc stack ctx state_ok keep goal ==>
+    !st a s. ht_policy_live use_sets st /\ ht_drive_region a [] pc stack /\
              ht_drive_next a [] pc stack ctx s /\ state_ok a [] st s ==>
        eventually x86 (ht_drive_result pc stack keep goal (ht_finish_state st)) s`;;
 
@@ -90,7 +91,7 @@ let HT_DRIVE_EMPTY = prove
    [ASM_REWRITE_TAC[];ALL_TAC] THEN
   X_GEN_TAC `u:x86state` THEN STRIP_TAC THEN
   USE_THEN "eof" (fun th -> HT_CALL_TAC(MATCH_MP th
-    (CONJ (ASSUME `ht_live st`) (ASSUME `ht_drive_region (a:int64) [] pc stack`)))) THENL
+    (CONJ (ASSUME `ht_policy_live use_sets st`) (ASSUME `ht_drive_region (a:int64) [] pc stack`)))) THENL
    [ASM_REWRITE_TAC[] THEN USE_THEN "frame" (fun th -> ASM_MESON_TAC[th]);ALL_TAC] THEN
   X_GEN_TAC `v:x86state` THEN STRIP_TAC THEN
   HT_CHAIN_TAC (SPECL [`pc:num`;`stack:int64`;`read RAX v`] HT_DRIVE_FINISH) THENL
@@ -101,22 +102,22 @@ let HT_DRIVE_EMPTY = prove
    [ASM_MESON_TAC[ht_drive_out]; ASM_MESON_TAC[]]);;
 
 let HT_DRIVE_CARRY = prove
- (`!bs c xs rest st st' pc stack keep goal s.
+ (`!use_sets bs c xs rest st st' pc stack keep goal s.
     ht_take_record bs = SOME(c,xs,rest) /\
-    ht_advance (CONS (val c) (MAP val xs)) st = SOME st' /\
-    eventually x86 (ht_drive_result pc stack keep goal (ht_drain (LENGTH rest) rest st')) s
-    ==> eventually x86 (ht_drive_result pc stack keep goal (ht_drain (LENGTH bs) bs st)) s`,
+    ht_policy_advance use_sets (CONS (val c) (MAP val xs)) st = SOME st' /\
+    eventually x86 (ht_drive_result pc stack keep goal (ht_policy_drain use_sets rest st')) s
+    ==> eventually x86 (ht_drive_result pc stack keep goal (ht_policy_drain use_sets bs st)) s`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
-  UNDISCH_TAC `eventually x86 (ht_drive_result pc stack keep goal (ht_drain (LENGTH rest) rest st')) s` THEN
+  UNDISCH_TAC `eventually x86 (ht_drive_result pc stack keep goal (ht_policy_drain use_sets rest st')) s` THEN
   SPEC_TAC(`s:x86state`,`s:x86state`) THEN MATCH_MP_TAC EVENTUALLY_MONO THEN
-  REWRITE_TAC[ht_drive_result;ht_drive_verdict] THEN ASM_MESON_TAC[HT_RECORD_STEP]);;
+  REWRITE_TAC[ht_drive_result;ht_drive_verdict] THEN ASM_MESON_TAC[HT_POLICY_STEP]);;
 
 let ht_drive_loop_spec =
- `!pc stack ctx state_ok keep goal.
-    ht_drive_contract pc stack ctx state_ok keep goal ==>
-    !bs a st s. ht_live st /\ ht_drive_region a bs pc stack /\
+ `!use_sets pc stack ctx state_ok keep goal.
+    ht_drive_contract use_sets pc stack ctx state_ok keep goal ==>
+    !bs a st s. ht_policy_live use_sets st /\ ht_drive_region a bs pc stack /\
                 ht_drive_next a bs pc stack ctx s /\ state_ok a bs st s ==>
-      eventually x86 (ht_drive_result pc stack keep goal (ht_drain (LENGTH bs) bs st)) s`;;
+      eventually x86 (ht_drive_result pc stack keep goal (ht_policy_drain use_sets bs st)) s`;;
 
 let HT_DRIVE_LOOP = prove
  (ht_drive_loop_spec,
@@ -127,7 +128,7 @@ let HT_DRIVE_LOOP = prove
     (CONJUNCTS_THEN2 (LABEL_TAC "space")
       (CONJUNCTS_THEN2 (LABEL_TAC "start") (LABEL_TAC "state")))) THEN
   ASM_CASES_TAC `bs:byte list = []` THENL
-   [SUBST_ALL_TAC (ASSUME `bs:byte list = []`) THEN REWRITE_TAC[LENGTH;ht_drain] THEN
+   [SUBST_ALL_TAC (ASSUME `bs:byte list = []`) THEN REWRITE_TAC[HT_POLICY_EMPTY] THEN
     USE_THEN "empty" (fun th -> MATCH_MP_TAC(SPECL [`st:type list#term list#(term list#term)list#(num list)list#ht_rule option`;`a:int64`] th)) THEN ASM_REWRITE_TAC[];
     ALL_TAC] THEN
   USE_THEN "space" (fun th -> HT_CHAIN_TAC(SPEC `ctx:int64`
@@ -172,7 +173,7 @@ let HT_DRIVE_LOOP = prove
   EXISTS_TAC `word_add a (word(2 + LENGTH(xs:byte list))):int64` THEN
   ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
    [USE_THEN "live" (fun l -> USE_THEN "advance" (fun h ->
-      ACCEPT_TAC(MATCH_MP HT_ADVANCE_LIVE (CONJ l h))));
+      ACCEPT_TAC(MATCH_MP HT_POLICY_LIVE (CONJ l h))));
     USE_THEN "frame" (fun f -> USE_THEN "preserved" (fun h ->
       USE_THEN "state2" (fun i ->
         ACCEPT_TAC(MATCH_MP (CONJUNCT2 (MATCH_MP f h)) i))))]);;

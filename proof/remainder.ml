@@ -65,29 +65,33 @@ let HT_THROUGH_DISPATCH = prove
   ASM_REWRITE_TAC[]);;
 
 let ht_remainder = new_definition
- `ht_remainder pc stack ctx state_ok keep goal <=>
-    (!st a. ht_live st /\ ht_drive_region a [] pc stack ==>
+ `ht_remainder use_sets pc stack ctx state_ok keep goal <=>
+    (!st a. ht_policy_live use_sets st /\ ht_drive_region a [] pc stack ==>
       hoare x86
        (\s. ht_tail_call a [] 0 pc stack ctx 77 s /\ state_ok a [] st s)
        (\s. bytes_loaded s (word pc) ht_drive_mc /\ read RIP s = word(pc + 77) /\
             read RSP s = stack /\ keep s /\
             ht_drive_verdict goal (ht_finish_state st) (read RAX s))) /\
     (!st bs a c xs rest.
-      ht_live st /\ ht_drive_region a bs pc stack /\ ht_take_record bs = SOME(c,xs,rest) /\
+      ht_policy_live use_sets st /\ ht_drive_region a bs pc stack /\ ht_take_record bs = SOME(c,xs,rest) /\
       ~ht_declaration_opcode (val c)
       ==> hoare x86
        (\s. ht_tail_call (word_add a (word 1)) xs (val c) pc stack ctx 54 s /\
             ht_tail_span (word_add a (word(2 + LENGTH xs))) rest s /\ state_ok a bs st s)
        (\s. ht_drive_resume (word_add a (word(2 + LENGTH xs))) rest pc stack ctx (read RAX s) s /\
             keep s /\ (read RAX s = word 0 \/
-              ?st'. ht_advance (CONS (val c) (MAP val xs)) st = SOME st' /\
+              ?st'. ht_policy_advance use_sets (CONS (val c) (MAP val xs)) st = SOME st' /\
                    state_ok (word_add a (word(2 + LENGTH xs))) rest st' s)))`;;
 
 let ht_control_spec =
- `!pc stack layout classes aux keep goal.
+ `!use_sets pc stack layout classes aux keep goal.
     ht_place layout pc stack classes /\ ht_aux_frame layout stack aux keep /\
-    ht_remainder pc stack (FST layout) (ht_ready pc stack layout classes aux keep) keep goal ==>
-    ht_drive_contract pc stack (FST layout) (ht_ready pc stack layout classes aux keep) keep goal`;;
+    ht_remainder use_sets pc stack (FST layout) (ht_ready pc stack layout classes aux keep) keep goal ==>
+    ht_drive_contract use_sets pc stack (FST layout) (ht_ready pc stack layout classes aux keep) keep goal`;;
+
+let HT_POLICY_DECL = prove
+ (`!k. ht_declaration_opcode k ==> ~(k = 116)`,
+  REWRITE_TAC[ht_declaration_opcode] THEN ARITH_TAC);;
 
 let HT_CONTROL = prove
  (ht_control_spec,
@@ -107,7 +111,8 @@ let HT_CONTROL = prove
       (fun h -> MATCH_MP_TAC(REWRITE_RULE[hoare] (MATCH_MP th h)))) THEN ASM_REWRITE_TAC[];
     ALL_TAC] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_CASES_TAC `ht_declaration_opcode (val(c:byte))` THENL
-   [USE_THEN "setup" (MATCH_MP_TAC o MATCH_MP HT_DECL_HANDLER) THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
+   [ASM_SIMP_TAC[HT_POLICY_NONCLAIM;HT_POLICY_DECL] THEN
+    USE_THEN "setup" (MATCH_MP_TAC o MATCH_MP HT_DECL_HANDLER) THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
   REWRITE_TAC[hoare;ht_drive_route;FST;SND;GSYM ht_tail_span] THEN
   X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
   USE_THEN "skip" (fun th -> MATCH_MP_TAC(SPECL [`word_add a (word 1):int64`;`xs:byte list`;
