@@ -8,6 +8,9 @@
 
 struct result { uint64_t distance, left; };
 extern struct result ht_index32(const unsigned char *, uint64_t, const unsigned char *, uint64_t);
+extern struct result ht_slot32(const unsigned char *, uint64_t, const unsigned char *, uint64_t);
+extern struct result duo_test(const unsigned char *, uint64_t, const unsigned char *,
+                              uint64_t, uint64_t, uint64_t *);
 extern struct result ht_fetch32(const unsigned char *, uint64_t, const unsigned char *,
                                 uint64_t, const uint64_t *);
 extern uint64_t ht_tycon32(const unsigned char *, uint64_t, const unsigned char *,
@@ -75,6 +78,18 @@ static void check(const unsigned char *p, size_t n) {
         struct result r = ht_index32(p,n,ht_class_data,sizes[j]);
         struct result m = model(p,n,sizes[j]);
         assert(r.left == m.left);
+        struct result slot = ht_slot32(p,n,ht_class_data,sizes[j]);
+        assert(slot.left == m.left);
+        if (slot.left != UINT64_MAX)
+            assert(slot.distance == sizes[j]-1-m.distance);
+        uint64_t other = sizes[(j+3) % (sizeof sizes / sizeof *sizes)], right;
+        struct result duo = duo_test(p,n,ht_class_data,sizes[j],other,&right);
+        struct result d = m.left == UINT64_MAX ? m : model(p+(n-m.left),m.left,other);
+        assert(duo.left == d.left);
+        if (duo.left != UINT64_MAX) {
+            assert(duo.distance == sizes[j]-1-m.distance);
+            assert(right == other-1-d.distance);
+        }
         if (sizes[j] <= 10000) {
             const uint64_t *a = arena + 10000 - sizes[j];
             struct result f = ht_fetch32(p,n,ht_class_data,sizes[j],a);
@@ -173,5 +188,5 @@ int main(void) {
         check(p,len);
     }
     assert(munmap(base, 2 * size) == 0);
-    puts("PASS: ID decoder, single, pair, pure type constructors and exact three-ID payloads, guard page, 12 arena sizes, all byte pairs and seeded inputs");
+    puts("PASS: ID decoder, absolute slots, mixed arena pairs, single, pair, pure type constructors and exact three-ID payloads, guard page, 12 arena sizes, all byte pairs and seeded inputs");
 }
