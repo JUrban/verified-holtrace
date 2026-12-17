@@ -1,164 +1,185 @@
-# verified-holtrace
+# What a successful check establishes
 
-This project aims to verify a single-core x86-64 HOLTrace checker down to its executable instructions using Harrison's HOL Light and s2n-bignum framework. See the [project specification](HANDOFF.md). The current executable checks **a restricted family of native HOLTrace 1 certificates**. It proves one concrete Boolean beta equation. The verified subroutine cannot yet check library traces or Fermat's Last Theorem (FLT).
+## Machine boundary
 
-**[One-page status](STATUS.md)** · [Claim comparisons on real traces](RESULTS.md#comparing-hypothesis-lists) · [Candle timings](benchmark/candle/README.md#measurements) · [Next executable milestone](NEXT_STEPS.md)
+[HT_MACHINE_NATIVE](proof/bridge.ml) is a HOL Light `ensures x86` judgment. It quantifies over an arbitrary byte list bs with length below 2^64, input and table addresses, code location, stack pointer and return address. The precondition specifies the exact machine code, register arguments, return slot, input bytes and fixed transition table. It contains no well-formedness or provability assumption on bs. At the return address RSP has advanced by 8. If RAX is 1 then all three facts hold.
 
-| Evidence | Current scope |
-|---|---|
-| [Kernel](proof/kernel.ml) and [semantics](proof/semantic.ml) | Derivability and model validity for all ten resolved pure HOL instructions |
-| [Functional reference](proof/calculate.ml) | A total HOL function from bytes to rejection or the final pure HOL sequent. [Proof-producing evaluation](proof/evaluate.ml) covers all ten rules in one native example |
-| [Set comparison](proof/claim_set_semantic.ml) | A separate sound pure checker compares claims modulo alpha conversion and hypothesis order. It retains the exact claimed syntax for subsequent rules. |
-| [Projected checks](proof/direct.ml) | Eight fixed-arity rules compare locally nameless conclusions and sets of hypotheses, proved equivalent to set comparison for these rules in HOL Light |
-| [Streaming reference](proof/drain.ml) | Forward reading and evaluation proved equivalent to the pure reference checker on every byte list |
-| [Framing](proof/record.ml) | Verified x86 routines for the file header and for splitting the next record into its opcode, payload and remaining input |
-| [General driver](proof/claim_frame.ml) | Conditional x86 soundness through declarations, eight pending rules and EOF. The proof still assumes correct handling of t, including validation of each claimed sequent |
-| [General EOF path](proof/end_check.ml) | x86 return of one from the last dispatcher on EOF implies the archive ends in the exact fixed sequent. Requires a valid archive and declaration stores. |
-| [General declaration path](proof/boot.ml) | The driver, dispatch and six x86 handlers start with empty dictionaries. The proof still assumes correct nondeclaration and end-of-input handling |
-| [Pending inferences](proof/pending.ml) | Stable operand slots for all ten pure rules, including substitution lists. [Eight fixed-arity instructions](proof/queue_route.ml) now have x86 queue handlers. A claim must still verify the inference |
-| [Definition reader](proof/named.ml) | A HOL function with exact user and constant names, transparent definitions and a second check of the expansion in pure HOL |
-| [Native specification](proof/native.ml) | A relation over complete ASCII byte sequences, typed declarations, numeric references, inference lines, claims and names in pure HOL |
-| [Machine proof](proof/bridge.ml) | x86-64 success implies acceptance by the native specification, derivability and model validity for the fixed goal, with no object axioms |
-| [ID decoder](proof/index_contract.ml) | A separate verified x86 subroutine for all three ID encodings, including [base-32 scanning](proof/scan.ml), overflow, range checks and suffix length |
-| [Word arena](proof/arena.ml) and [fetch](proof/fetch.ml) | Separate verified x86 routines for bounded append, lookup, and decoding a wire reference directly into a stored word |
-| [Interning](proof/fast.ml) | A separate 55-byte x86 routine for canonical 64-bit keys with exact equality even when all keys collide |
-| [Types](proof/typegraph.ml) and [terms](proof/dag.ml) | Canonical IDs, stable across insertion, related to HOL syntax by verified [node construction](proof/node.ml) |
-| [Application](proof/apply.ml) | An x86 routine checks resolved function and argument references against the expected result type, then interns the term on success |
-| [Binary term declarations](proof/extend.ml) | Separate x86 handlers for e and f payloads on a valid pure prefix, including ID decoding, type and binder checks, interning and reference-slot update |
-| [Symbol lookup](proof/name.ml) | x86 interning of arbitrary nonempty byte strings with exact identity and preservation of old mappings |
-| [Type slot updates](proof/publish.ml) | x86 insertion of a validated type key and its reference slot, including distinct capacity checks |
-| [Type variables](proof/tyvar.ml) | x86 construction and publication of a type variable from the full payload of an a record |
-| [Type constructors](proof/constructor.ml) | x86 reading, interning and publication of b payloads for bool, ind and fun |
-| [Primitive constants](proof/constant.ml) | x86 parsing, type checking and publication of equality and choice on c records |
-| [Term variables](proof/variable.ml) | x86 type lookup, exact name lookup and publication of d payloads |
-| [Executable](src/launch.c) | The launcher reads stdin, calls the verified subroutine and reports success. Its I/O and allocation remain trusted |
-| [Measurements](RESULTS.md) | Five single-core repetitions on shared inputs and three public C baselines |
-| [FLT pipeline](scripts/fermat.sh) | Upstream segmented trace generation and independent checks in progress. No full FLT result yet |
+* `ht_pure (MAP val bs) [] ht_goal` holds. The complete input satisfies the general native pure HOL grammar with an empty initial context, well-typed declarations and a checked instruction history ending at exactly the target.
+* `[] |- ht_goal` in the formalized object calculus.
+* `[] |= ht_goal` under the Model interpretation.
 
-## Reproduce
+The fixed target is `(λp:bool. p) p = p` with a free p of type bool, no hypotheses and no object axioms. The byte-level postcondition matters because the target by itself has a short independent beta proof. A theorem about the target alone would say nothing about trace validation.
 
-Use x86-64 Linux. The tested host has Ubuntu 24.04, GCC 13.3, binutils 2.42, GNU Make, git, curl, tar, gzip, zstd, Python 3.12, GMP development headers, OCaml 4.14.1 with findlib, camlp5 8.02.01 and camlp-streams. Zarith builds locally. Use an ordinary user account and a path without spaces. The public baseline needs several GB of disk and about 6 GiB free memory. The FLT pipeline is larger.
+[HT_WALK_SUBROUTINE](proof/walk.ml) proves the exact result for all byte transition functions. It follows the real loads, shifts, branches and return through induction on input length. The empty case skips the load. The inductive step reads one byte, advances the input pointer and decreases the remaining count by one. HT_TABLE_OFFSET identifies the lookup offset as 256 times the current state plus the octet and proves it below 65536. The frame allows ABI-clobbered registers, flags and events and a changed stack pointer. Memory contents are preserved. The hardware model uses total, modular memory. For a real call require valid readable ranges including the return slot, accessible executable code, a functioning stack, no address wrap into unmapped or noncanonical memory, and stable contents throughout. There is no separate trace theorem excluding speculative reads.
 
-```sh
-make setup             # fetch pinned sources, build HOL Light and C, unpack public inputs
-make test              # build, compare linked code and data, run regressions and fuzz
-make -j2 prove         # separate fresh HOL processes for semantics and machine proofs
-make replay            # independent replay of the small fixtures and ONE_OR_PRIME
-build/slice < tests/derive.50
-make benchmark         # CPU=18 by default, override for a different CPU set
-make profile
-# After segment one and benchmark/segment.sh
-make line-traces       # check opcodes, lengths and cursors on four traces
-make fetch-traces      # check actual arena loads and cursor positions
-make app-traces        # compare the application type check on six inputs
-make comb-benchmark    # time application payloads, typing and insertion on segment one
-make intern-benchmark  # isolate declared application keys and compare interning routines
-make index-traces      # differential ID checks on four real traces
-make scan-traces       # compare all magnitudes, including arities
-make scan-benchmark    # isolated numeric decoding, results in build/scan.json
-```
+[The decoder proof](proof/slice.ml) reduces the generated transition function for all states, proves one-step language equations, composes them into whole-record equations and reconstructs a checked instruction history. HT_EQ_SUFFIX handles arbitrarily many transitivity steps by induction. HT_END excludes success with any unconsumed suffix. HT_REPLAY and HT_ACCEPT connect accepted bytes to the resolved checker. HT_ENV_OK checks that the eight fixed terms are well typed. [HT_MACHINE_SEMANTIC](proof/combined.ml) gives the intermediate result with bs equal to the exact header and fixed arena followed by rest, `ht_decode ins rest` and `ht_run ins [] ([],ht_goal)`.
 
-The example prints `verified |- (\p:bool. p) p = p`. A malformed, unsupported or wrong-target stream exits 100 without success output. The wrapper exits 111 on handled resource or I/O errors. An accepted run exits 0. See [DESIGN.md](DESIGN.md) for the exact grammar and [SOUNDNESS.md](SOUNDNESS.md) for the machine assumptions.
+[HT_GENERAL](proof/bridge.ml) turns that witness into acceptance by the general native relation. HT_DECLARATIONS proves the initial 11 lines build the declared types and reversed term arena, with every application and binder checked. HT_WIRE parses each inference and its claim with the general index rules. HT_REST inducts over the same resolved history. The size of the theorem database plus the remaining byte count never exceeds the initial input size, ruling out 64-bit index overflow. Agreement of the general relation with the informal standard is still a matter of specification review.
 
-[pure.50](tests/pure.50) uses all ten pure rules to derive the same beta equation. Run `make semantic` to evaluate it inside HOL Light. Look for HT_PURE_FILE_SEMANTIC in build/semantic.log. The machine audit also evaluates the [streaming version](proof/stream_examples.ml) and eleven rejection cases directly in HOL Light. Look for HT_STREAM_CONCLUSION in build/machine.log. Both evaluations produce proofs. The standalone slice rejects that broader grammar.
+## Code and data identity
 
-For the minimal executable build use `make check`. This checks linkage only. Run `make prove` for the HOL proofs. A successful proof run writes `SEMANTIC_CHECKED` and `MACHINE_CHECKED` in `build/{semantic,machine}.log`. The build rejects OCaml load errors even if the toplevel exits zero. Proofs take minutes. `make clean` removes local executable products and preserves downloaded data and long-running traces.
+* `define_assert_from_elf` checks the .text of build/walk.o against all 33 literal bytes in the proof. The code has no external calls or relocations.
+* [src/table.py](src/table.py) proposes 65536 bytes. [The proof driver](proof/export.ml) reads each complete row, reconstructs the symbolic decision for every input octet from its nonzero entries, and compares it with a closed HOL theorem about ht_next. The default is zero. The machine precondition requires the corresponding table at the address passed in RDX.
+* `make check` extracts .ht_code and .ht_table from the linked ELF, compares both byte-for-byte, and prints hashes. These are build checks. The logical theorem is conditional on the specified code and table in memory. Loading, section extraction, file identity, and the OCaml code connecting artifacts to HOL terms remain external to the logic.
 
-## Incremental HOL Light sessions
+## Reference and foundations
 
-For local development after setup and `make check`, [the optional installer](scripts/dmtcp.sh) builds [DMTCP 4.2.0](https://github.com/dmtcp/dmtcp/tree/f8009ce7b4ad211311ca2f72a929b975e4aa1155) into the ignored build directory. Use [checkpoint.py](scripts/checkpoint.py) to reuse a prefix in an independent HOL process.
+[HT_SOUND](proof/kernel.ml) proves successful resolved replay implies derivability for arbitrary input instructions and target sequent. HT_STEP uses each matching clause of upstream [Model/syntax.ml](https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/Model/syntax.ml). HT_GET requires a strict bound before dereference. HT_PRESERVE maintains derivability of every stored theorem. [HT_PURE_SOUND](proof/native.ml) applies the same result to the broader native acceptance relation. HT_NATIVE_EXAMPLE proves acceptance from explicit octets for a Boolean assumption. HT_FINAL_LF requires the last byte to be LF. HT_INDEX_UNIQUE, HT_INDEX and HT_INDICES establish determinism of individual IDs, progress and lookup bounds. HT_SHIFT_BOUND gives a precise overflow guard for accumulating digits. The mathematical reader uses unbounded naturals.
 
-```sh
-scripts/dmtcp.sh
-scripts/checkpoint.py --save foundation
-scripts/checkpoint.py --from foundation --save prefix proof/fetch.ml proof/terms.ml
-scripts/checkpoint.py --from prefix --save native proof/args.ml proof/apply.ml
-scripts/checkpoint.py --from native --save comb proof/comb.ml
-scripts/checkpoint.py --from comb --save result proof/result.ml
-scripts/checkpoint.py --from result --save emit proof/emit.ml
-scripts/checkpoint.py --from emit --save finish proof/finish.ml proof/declaration.ml
-scripts/checkpoint.py --from finish --save fullbinary proof/abstraction.ml
-scripts/checkpoint.py --from fullbinary --save extend proof/extend.ml
-scripts/checkpoint.py --from extend --save names proof/names.ml
-scripts/checkpoint.py --from names --save nameloop proof/name_loop.ml
-scripts/checkpoint.py --from nameloop --save symbols proof/name.ml
-scripts/checkpoint.py --from symbols --save publish proof/publish.ml
-scripts/checkpoint.py --from publish --save tyvar proof/tyvar.ml
-scripts/checkpoint.py --from tyvar --save token proof/token.ml
-scripts/checkpoint.py --from token --save fun proof/fun.ml
-scripts/checkpoint.py --from fun --save tycon proof/tycon.ml
-scripts/checkpoint.py --from tycon --save constructor proof/constructor.ml
-scripts/checkpoint.py --from constructor --save atom proof/atom.ml
-scripts/checkpoint.py --from atom --save typed proof/typed_fetch.ml
-scripts/checkpoint.py --from typed --save variable proof/variable.ml
-scripts/checkpoint.py --from variable --save unfun proof/unfun.ml
-scripts/checkpoint.py --from unfun --save predicate proof/predicate.ml
-scripts/checkpoint.py --from predicate --save primitive proof/primitive.ml
-scripts/checkpoint.py --from primitive --save constant proof/constant.ml
-scripts/checkpoint.py --from constant --save drain proof/drain.ml
-scripts/checkpoint.py --from drain --save record proof/record.ml
-scripts/checkpoint.py --from record --save drive proof/drive.ml
-scripts/checkpoint.py --from drive --save control proof/drive_verify.ml
-scripts/checkpoint.py --from control --save dispatch proof/dispatch.ml
-scripts/checkpoint.py --from dispatch --save wrapb proof/wrapb.ml
-scripts/checkpoint.py --from wrapb --save wrapa proof/wrapa.ml
-scripts/checkpoint.py --from wrapa --save wrapterm proof/wrapterm.ml
-scripts/checkpoint.py --from wrapterm --save wrapd proof/wrapd.ml
-scripts/checkpoint.py --from wrapd --save stores proof/stores.ml
-scripts/checkpoint.py --from stores --save protect proof/protect.ml
-scripts/checkpoint.py --from protect --save preserve proof/preserve.ml
-scripts/checkpoint.py --from preserve --save layout proof/layout.ml
-scripts/checkpoint.py --from layout --save route proof/route.ml
-scripts/checkpoint.py --from route --save room proof/room.ml
-scripts/checkpoint.py --from room --save handler proof/handler.ml
-scripts/checkpoint.py --from handler --save keep proof/keep.ml
-scripts/checkpoint.py --from keep --save remainder proof/remainder.ml
-scripts/checkpoint.py --from remainder --save boot proof/boot.ml
-scripts/checkpoint.py --from boot --save operands proof/pending.ml
-scripts/checkpoint.py --from operands --save pairdecode proof/duo.ml
-scripts/checkpoint.py --from pairdecode --save queued proof/queue_route.ml
-scripts/checkpoint.py --from queued --save state proof/state.ml
-scripts/checkpoint.py --from state --save queued_boot proof/queue_boot.ml
-scripts/checkpoint.py --from queued_boot --repl
-```
+HT_PURE_SEMANTIC and HT_MACHINE_SEMANTIC use upstream HOL_IS_SOUND. Semantic validity means the conclusion and hypotheses have Boolean type and every legal valuation satisfying the hypotheses makes the conclusion true. The x86 build renames two colliding identifiers in copies of the upstream model files, element and ch. The standalone semantic build uses the originals. The inaccessible-universe axiom shown in a comment in Model/modelset.ml is inactive. The actual upstream proof uses finite ind_model and proves its size lemma.
 
-Use `--repl` to enter HOL Light after restoring the checked prefix. Terminate phrases with `;;` and end the session with EOF. The helper records a log for every worker. If combined with `--save`, only the checked prefix is saved. Any subsequent interactive commands are local to the worker and are outside the audit.
+The metatheory is HOL Light with its standard ETA_AX, SELECT_AX and INFINITY_AX. The proof driver runs check_axioms() and checks for open hypotheses on exported results. `make audit` also scans the project proof sources for admissions and unsafe shortcuts. The kernel, definitions and inference primitive implementation, OCaml runtime, processor model and its correspondence to hardware remain trusted. This result gives no consistency proof for HOL Light with all its own axioms. A semantic argument for infinite individuals and conservative extensions is outstanding.
 
-Saving requires an unused name. Omit `--save` to test edits repeatedly. To change a loaded file, start from a checkpoint before that file. Independent processes can use the same parent with different output names. Each has a private coordinator, log and output directory. Commands load proofs from the x86 working directory. Load the complete machine driver only after generating the two Model copies used by [the clean run](scripts/prove.sh).
+## Outside the theorem
 
-Some DMTCP restarts on the development host have died with signal 11. The helper retries snapshot creation when DMTCP reports an inconsistent allocator. That precaution has not eliminated all failures. For a failed restore, start further back in the chain, for example with `scripts/checkpoint.py --from handler proof/queue_route.ml`. A failed run provides no proof result.
+[src/launch.c](src/launch.c) is unverified. It must snapshot every byte through EOF, provide the exact length and table, enter at state 2, and report success only on a return of exactly 1. Its growth policy rejects streams reaching 8 GiB. Handled allocation failures, failed reads and output errors exit 111. Callers must inspect the exit status, since a write failure can leave partial output. The theorem covers the machine return channel. It does not cover libc, the OS, dynamic loader, process termination, output text, decompression or memory exhaustion in the launcher. No external logical operations occur inside the verified subroutine.
 
-These images contain live process memory and are executable local artifacts. Use only your own images at the same path on the same host. The helper checks repository pins, recorded proof files, referenced objects and image hashes to catch stale caches. It runs `check_axioms()` and checks for load errors. It cannot certify the saved runtime, detect all environment changes or substitute for replaying the proofs. Keep `make prove` as the independent clean acceptance test. Neither it nor the checker uses DMTCP.
+The native C benchmark, FLT tracer, segmented replay, pruner and linker scripts are separate experiments. No precomputed theorem, segment import, trace hash or external checker verdict is a premise of the slice theorem. The current program rejects the FLT inputs. Full coverage, machine-level memory management and success reporting for a general checker are open.
 
-## Fermat
+## Numeric subroutine
 
-After setup, run `make fermat > build/fermat.log 2>&1` once from the repository root. This is a long-running experiment based on [Fermat's upstream driver](https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/holtrace/README.md). It starts an instrumented HOL session, a C checker following completed segments, and a separate HOL replay. It then runs the upstream link check. It uses a pool during setup and limits the run to CPUs 1–16. Each individual checker is single-threaded. On another CPU set, run `taskset -c <available-list> scripts/fermat.sh` with at most 16 CPUs. The script caps each process address space at 28 GiB. Keep total consumption below 80 GB. Use a fresh work directory for each run, e.g. `scripts/fermat.sh trial2` under `build/`. Set `HT_FILES=2` only for a shortened diagnostic run.
+[HT_SCAN_SUBROUTINE](proof/scan.ml) concerns a separate System V routine with RDI pointing to the bytes, RSI the available length strictly below 2^64−1, and RDX a 256-entry digit table. It returns through the specified stack slot and preserves memory. The code and environment conditions are analogous to the walker. The byte table maps ASCII 0–9 and A–V to 0–31 and everything else to 32. The proof driver checks each generated entry against a closed theorem. The Makefile compares the linked shared object's code and table with the proof inputs.
 
-```sh
-cat build/flt/run/pids
-ps -C ocaml-hol -o pid,etime,pcpu,rss
-tail build/flt/run/{seg.manifest,ccheck.txt,trace.log,replay.log}
-tail build/fermat.log
-python3 benchmark/segments.py >build/segments.json
-# After the full pipeline succeeds
-python3 benchmark/segments.py --final-log build/fermat.log >build/complete.json
-```
+For every such byte list the exact maximal base-32 prefix is specified by ht_scan applied to the numeric octets with initial accumulator 0. If its mathematical value is below 2^64, RAX holds that value and RDX the number of unconsumed bytes. Otherwise RDX is 2^64−1 and RAX is unspecified. The upper length bound reserves this sentinel. HT_SCAN_FIRST and HT_SCAN_SECOND use five more accumulator bits each. HT_SCAN_LOOP checks the remaining digits with a right shift by 59. HT_SHIFT_BOUND and HT_OVERFLOW justify early error on a digit that would overflow. An empty prefix returns zero with the entire input left over. This scanner alone permits leading zeroes. The reference decoder has further syntax and ID checks. The fixed checker does not call this subroutine.
 
-Check the actual processes as well as the logs. The last open segment is incomplete until listed in the manifest. The full upstream result requires exit 0, the full `GOOD END` marker, every C check, cross-segment links and a replay matching the exact closed FLT statement under the three allowed axioms. Earlier theorems appear as axiom lines in later segments. Accepting individual segments in C cannot validate their dependencies.
+[HT_SCAN_MAGNITUDE](proof/scan_read.ml) connects those machine results to ht_magnitude. In its postcondition, ht_from_scan interprets the register pair using the original input, rejecting padding and empty or overflowed scans, then consuming an optional separator. HT_SCAN_DROP justifies locating the suffix by length. The interpretation is a mathematical function. The theorem does not claim that the scanner itself performs the checks in that function.
 
-## Source lock
+[HT_READ_INDEX and HT_READ_INDICES](proof/read.ml) give equivalences in both directions for total functions returning a reference or a list of references and the exact suffix, including short forms and signed and absolute forms. HT_READ_CASES checks concrete successes and failures inside HOL.
 
-The authority for downloads is [scripts/setup.sh](scripts/setup.sh), with SHA-256 checks on each archive and trace.
+## Full ID decoding subroutine
 
-| Source | Revision |
-|---|---|
-| [HOLTrace](https://holtrace.cr.yp.to/download.html) | 20261122, public domain with alternatives including 0BSD and MIT per doc/license.md |
-| [HOL Light](https://github.com/jrh13/hol-light) | 18bf208633d206f69a63d7691630ed5ade0626fb |
-| [s2n-bignum](https://github.com/awslabs/s2n-bignum) | 662afc22c16f59e8c75d58b126958dc07be496a3 |
-| [Fermat](https://github.com/hol-light-family/Fermat) | 65219203458bc475f762099ebee7ca2dec060843 |
-| [Zarith](https://github.com/ocaml/Zarith) | 667d742948914aa1f80d5ad5abb98bc412335e51 |
+[HT_INDEX_CONTRACT](proof/index_contract.ml) is a closed System V x86-64 theorem with input pointer RDI, length RSI below 2^64−1, table pointer RDX and count RCX below 2^64. RDX points at the digit table followed by the table for the ten one-byte shortcuts. Its preconditions require the same stable machine environment as the walker and a conventional readable return slot. The frame allows changes only to RIP, RSP, RAX, RDX, RCX, RDI, RSI, R8–R11, flags and events. At the specified return address RSP has advanced by eight bytes.
 
-HOLTrace's newer release includes the C pruner and a pre-5.2 Dynarray shim. Fermat's cut tracer also needs set and reset. The local driver adds them to the tracing copy for OCaml 4.14. It leaves the replay kernel unchanged. The plain reference build uses upstream flags with seccomp disabled because this host lacks its development headers. Use isolated inputs for the experimental C tools. See [NEXT_STEPS.md](NEXT_STEPS.md) for remaining work.
+* RDX is all ones if and only if there are no i, ys for which ht_index count xs i ys holds on the supplied bytes xs.
+* For every matching i, ys, RAX equals i, i is strictly below count, RDX equals LENGTH ys and this is strictly less than the input length. HT_INDEX_UNIQUE gives a unique suffix.
+
+[HT_INDEX_SUBROUTINE](proof/index.ml) proves the stronger functional result using ht_read_index. The proof checks all 292 instruction bytes. HT_CORE_BYTES identifies the exact 124-byte embedded segment with the scanner body. HT_INDEX_SCAN applies HT_SCAN_CORE while preserving the original pointer, length and arena size. HT_NONZERO_DIGITS justifies the extra negative-argument load. HT_INDEX_SPACE justifies the final load through the decomposition into consumed bytes and the remaining suffix. The driver validates every shortcut table entry. The build compares the shared object's code and 512-byte table with the proof inputs. The result is a safe numeric reference under the above preconditions. No actual arena object is fetched by this subroutine.
+
+## Functional reference checker
+
+[HT_CHECK_EXACT](proof/calculate.ml) establishes `ht_check bs = SOME(h,p) <=> ht_pure bs h p` for every byte list and sequent. HT_CHECK_UNIQUE proves at most one result. HT_EVAL establishes agreement with ht_step for every rule, including failure on missing operands or failed rule conditions. HT_REPLAY_EXACT checks the claimed sequent at each step. [HT_CHECK_SEMANTIC](proof/semantic.ml) derives both syntactic and model validity from the functional return alone. HT_MACHINE_FUNCTIONAL specializes this result to the successful machine return, with the fixed target and original input bytes.
+
+The function is total in HOL. The upstream definitions VSUBST and INST use VARIANT in capture-avoidance cases, which Model specifies by a freshness property. It does not choose an executable name-generation algorithm. [The fixture evaluator](proof/evaluate.ml) uses HOL Light's Compute conversions to produce theorems for the concrete inputs. The examples require no arbitrary fresh names. A computation that leaves a residual expression fails the test. The tests import bytes via OCaml, with the same external file-identity assumption as the object importer. Compiling or directly refining the full function to a general binary is outstanding.
+
+## Arena and reference resolution
+
+[HT_PUT_SUCCESS](proof/arena.ml) proves the 16-byte append routine for a physical array of at most 2^61 words separated from code and the caller's return slot. The frame allows just the next word to change in memory. The new length is returned and every old entry is preserved. HT_PUT_FULL allows any 64-bit used count at least the supplied capacity. In this case the return is zero and memory is preserved. HT_GET_SUBROUTINE proves that the 21-byte lookup returns the logical entry with a separate success flag, or two zeros for an invalid distance. The logical list is newest first. Machine callers must supply allocated address ranges and counts consistent with the physical array.
+
+[HT_FETCH_SUBROUTINE](proof/fetch.ml) proves a combined 319-byte routine. The first 27 bytes call the verified 292-byte decoder and use the complemented distance relative to the end of the initialized array. The proof checks composition at the actual call PC and the address calculation modulo 2^64. The stack needs two writable scratch words immediately below its return slot, disjoint from code, input, class tables and the initialized array. The frame permits only those two memory words to change. These contracts share the calling and hardware assumptions of the walker.
+
+HT_FETCH_CONTRACT allows any relation R representing logical entries by words. Given the pointwise representation invariant, RAX represents the specified logical entry under R and RDX gives the exact remaining length. RDX is all ones precisely on failure. This permits many representations for one object. The term instantiation uses ht_reference below. A caller still needs to preserve this invariant through all updates. The routines are building blocks for the general checker. The fixed executable does not call them.
+
+## Named definitions at reference level
+
+[HT_NAMED_SEMANTIC](proof/semantic.ml) starts from `ht_named_goal bs defs p`. The user supplies an exact list of definitions and a syntactic goal. The list includes both the tagged and the unfolded right hand sides. Success requires this exact context, final conclusion and empty hypotheses. It implies a well-formed named context and a pure HOL term q with `ht_erase (ht_flatten_ctx defs) p = SOME q`, `[] |- q` and `[] |= q`. For general sequents HT_NAMED_SOUND gives derivability after unfolding the hypotheses and conclusion.
+
+[HT_DEFINE](proof/context.ml) checks the left variable, name, freshness, free variables, type, and visibility of all type variables. HT_RHS_VISIBLE says that two substitutions agreeing on the declared type agree on each type variable in the body. HT_TYPE_INSTANCE proves type matching sound and complete. HT_ERASE_TYPE proves preservation of well-typing and type. HT_NAMED_STABLE proves that in the final environment each earlier definition still unfolds to its recorded body. The names of exported theorems do not determine the target.
+
+The semantics here gives meaning by transparent unfolding in pure HOL. The proofs do not establish completeness for HOL Light, equality with upstream syntax on every input, support for type definitions, or any result for newly postulated axioms. The named checker is a HOL reference function and has no general machine-code refinement yet.
+
+## Collision-safe dictionary
+
+[HT_FIND_SUBROUTINE](proof/find.ml) implements exact lookup on a finite chain, with zero denoting its end and positive links identifying records. [HT_DICTIONARY](proof/pool.ml) instantiates the chain with a filtered list of all records. The selector may send every key to one bucket. HT_ID_EXACT characterizes membership, HT_INTERN preserves uniqueness and HT_INTERN_STABLE preserves earlier IDs. [HT_INSERT_SUCCESS](proof/insert.ml) proves the new head and both fields of the next record, with other buckets and existing records preserved.
+
+[HT_INTERN_CONTRACT](proof/intern.ml) for the composed routine and [HT_FAST_CONTRACT](proof/fast.ml) for the fused routine share a specification. For a dictionary satisfying ht_dictionary, the return value zero implies that the key was absent, the capacity was exhausted and the dictionary still represents the same keys. Otherwise the updated dictionary contains the key at the returned ID, all old records retain their IDs and the length grows exactly on a miss. HT_DICTIONARY_EMPTY reduces the initial invariant to zeroed heads. No condition on the uninitialized tail is required.
+
+The caller supplies the address of the bucket for the chosen hash, in range. The table and record regions are disjoint, with at most 2^61 head words and 2^60 two-word records. They must be valid at those sizes and separated from the machine code and live stack. The composed routine needs two further stack words below the return slot. The fused routine needs none. [HT_BIND_CONTRACT](proof/bind.ml) removes the supplied bucket address and proves the 24-bit hash bound and address computation.
+
+## Typing and canonical IDs
+
+[HT_GRAPH_INTERN](proof/graph.ml) requires a representation in which the current IDs and objects determine each other. The key must also be injective and stay meaningful after adding new IDs. [HT_PACK_INJ](proof/dag.ml) proves injectivity in the field bounds. HT_DAG_EQUALITY characterizes structural term equality, including binder names. Alpha conversion requires a separate check. HT_DAG_WT derives well-typing of stored terms. HT_DAG_EXTEND preserves the relation on extending the injective maps of names and types.
+
+[HT_NODE_WIDE](proof/node.ml) proves rejection of any out-of-range field with no memory writes. HT_NODE_DAG and [HT_TYPE_NODE](proof/typegraph.ml) cover in-range inputs of the appropriate shape in their respective dictionaries. The term theorem assumes well-typing of the proposed term. Each theorem accounts for the seventh argument in the stack word above the return slot. Each step preserves all earlier IDs. The type representation is for the pure grammar. The name map is a parameter and no untrusted wire number can simply be assumed to implement it.
+
+[HT_APP_DECLARATION](proof/app.ml) covers the application type check given validated wire distances and reference slots satisfying ht_reference. It relates the result to ht_typed_node for opcode 101. Failure is equivalent to NONE. On success the result is the key for the typed term. [HT_APPLY_CONTRACT](proof/apply.ml) composes type checking and interning on resolved references. Zero implies a type error or a full dictionary on a miss, with the original term dictionary preserved. Otherwise the application has the declared type and the new dictionary represents it at the returned ID. The routine uses eight scratch bytes below the return slot and two arguments above it. Its frame permits updates to the scratch word, selected head and term records. A surrounding loop must separate the type arena and other live data from those writes to preserve them. The type and term references are internal operands from a valid prefix.
+
+## Application declarations from bytes
+
+[HT_COMB_DECLARATION](proof/declaration.ml) proves the return contract of ht_comb32 on arbitrary payloads shorter than 2^64−1 bytes given the length, location and separation conditions of the theorem. The type and term slot arrays must represent the prior declarations in order. The two dictionaries must encode their respective graphs over pure syntax, with both type count and term capacity below 2^31. The machine uses the validated classification table, six stack arguments and 88 bytes of stack scratch below the return address. [HT_PAIR_SUBROUTINE](proof/pair.ml) and [HT_ARGS_SUBROUTINE](proof/args.ml) justify the nested fetches. The [machine proof](proof/comb.ml) checks all 666 code bytes including the embedded routines.
+
+Nonzero RAX implies that the functional reader ht_read_tmline on the e opcode followed by these bytes returns a term. The extended dictionary represents that term by RAX and its type has ID RDX. Every previous term mapping persists. The dictionary size either stays fixed or increases by one. Zero RAX implies parse or type failure, or a full term dictionary, and preserves the dictionary. The frame allows changes to the scratch, term records and term bucket heads. A caller that needs to keep the input, tables and type data must keep them disjoint from these writes. This result leaves line framing, dispatch, appending the new reference and the initial prefix invariant to the surrounding program.
+
+## Abstraction and prefix updates
+
+[HT_ABS_DECLARATION](proof/abstraction.ml) establishes the corresponding payload contract for f, opcode 102. The type record at the declared ID must encode the exact function type. [HT_VAR_READ](proof/binder.ml) relates the top two bits of the binder record to the Var constructor. This suffices for the pure reader. For the separate named reader, defined constants encoded by tagged variables would need an extra namespace check before use as binders.
+
+[HT_EXTEND_COMB and HT_EXTEND_ABS](proof/extend.ml) take these payloads and an additional slot capacity. The type and term slot arrays initially represent the two sequences of prior declarations. The code and the 216-byte stack range starting 152 bytes below the return address must each be disjoint from the three mutable regions. The term records, term bucket heads and term slot array are pairwise disjoint. The theorem lists the other scratch exclusions. The proof covers the complete calls through RET, including failure when no reference slot remains.
+
+Nonzero RAX is the exact new number of distinct terms. The functional declaration reader returns a term, and the term slots represent that term prepended to the logical list of prior declarations. The physical array grows upwards, so the latest declaration has distance zero. The updated term graph and dictionary agree and preserve the previous term mappings. [HT_INTERN_MAX](proof/result.ml) establishes the count calculation. [HT_EMIT_DECL](proof/emit.ml) proves the slot update and [HT_FINISH](proof/finish.ml) verifies its calling convention. Zero RAX implies an invalid declaration, a full term dictionary or a full slot array. Callers must stop on failure. The frame allows updates to the term slots, term records, term heads and 152-byte scratch, so a surrounding loop needs to separate all other persistent data from these areas. The caller still supplies the opcode choice, payload boundary and prefix invariant.
+
+## Symbols and type slots
+
+[HT_NAME_CONTRACT](proof/name.ml) covers ht_name, including an empty input or a name containing any octet. It assumes a valid suffix dictionary, capacity below 2^31, byte count below 2^64 and the stated disjointness of input, code, stack and dictionary. Its frame permits writes to 32 bytes of stack scratch, the record array and the bucket heads. Nonzero RAX denotes the exact string returned by ht_symbol and RDX gives the updated distinct count. All old name mappings persist. Failure implies either empty input or less remaining capacity than the byte count. Shared suffixes can allow success with less free space. [HT_NAME_LOOP](proof/name_loop.ml) proves the loop by induction over the reversed input. [HT_NAME_RESOLVE](proof/names.ml) connects this traversal to exact octet decoding. A surrounding line parser is responsible for printable ASCII constraints.
+
+[HT_PUBLISH_TYPE](proof/publish.ml) takes a key satisfying ht_tykey for the supplied type. On success it extends the type graph and type slots and returns the canonical ID in RAX and count in RDX. Failure implies a full type dictionary or slot array. The code uses two stack arguments and 16 bytes of scratch. Its frame permits changes to scratch, the selected bucket, the record region and the slot array. HT_TYPES_EXTEND proves that extending the name mapping preserves the earlier type graph. The key precondition still requires verification by the caller.
+
+[HT_TYVAR_DECLARATION](proof/tyvar.ml) discharges this key precondition for an entire a payload. It composes name insertion, key construction and publication, using 40 bytes of stack scratch. On success the type slot represents the type returned by ht_read_tyline on the payload prefixed by byte 97. RAX, RDX and R11 hold its ID, the distinct type count and the distinct suffix count. The caller must stop on zero RAX. An empty payload or exhaustion can cause failure, including when part of the name is already in the dictionary.
+
+[HT_TOKEN_MATCH](proof/token.ml) proves exact comparison against any keyword of up to seven bytes. Each token starts with a one bit, followed by the bytes in order, and all longer strings map to zero. [HT_FUN_SUBROUTINE](proof/fun.ml) applies this to the suffix after decoding two type slots. It returns the packed function key in RAX when exactly the three bytes of "fun" remain and the two reads succeeded. Otherwise it returns the all-ones word. The caller must supply valid 31-bit type IDs for the packed fields to be meaningful and the error value to be distinct. The stack scratch range is 72 bytes. The arity field precedes the input to this routine.
+
+[HT_TYCON_SUBROUTINE](proof/tycon.ml) covers arity parsing and the base cases. HT_ARITY_TWO proves when the canonical magnitude decoder accepts two and which bytes remain. HT_TYCON_SHORT proves that fewer than six bytes exclude a function type. [HT_TYCON_KEYS](proof/constructor.ml) proves agreement with ht_read_tyline on b payloads, using the type graph and its slots. No valid key can equal the error sentinel. HT_CONSTRUCTOR_DECLARATION combines decoding with publication. On success it gives the same ht_type_post contract as the type variable handler. On failure it gives rejection by ht_read_tyline or exhaustion. It needs 80 bytes of scratch.
+
+[HT_ATOM_TERM](proof/atom.ml) publishes a checked term key and its type ID. The term must be represented by that key in the current graph and the type ID must represent its actual type. The routine preserves R11 and returns the new distinct term count in RAX, with zero signalling exhaustion. The reference array grows by one slot on every success, including repeated terms.
+
+[HT_VARIABLE_DECLARATION](proof/variable.ml) discharges the term key and type obligations for d on a valid pure prefix. [HT_TYPED_FETCH](proof/typed_fetch.ml) gives the type and the remaining bytes. The entire suffix is the variable name. Name insertion preserves the term graph, and the key uses both the canonical name and type IDs. R11 returns the new suffix count. The routine uses 48 bytes of stack scratch. Zero RAX implies an invalid declaration, insufficient room for the worst-case suffix count, or exhaustion of the term or reference array. Stop on failure since a dictionary may have changed.
+
+[HT_CONSTANT_DECLARATION](proof/constant.ml) covers c for the pure model, with the same ht_emit_post as the e and f handlers and 32 bytes of stack scratch. The reference must leave a single byte. Equality requires the declared type A → (A → Bool) and choice requires (A → Bool) → A. [HT_UNFUN](proof/unfun.ml) obtains the exact domain and codomain IDs on a function type. [HT_PREDICATE](proof/predicate.ml) checks a required domain and Bool result. [HT_PRIMITIVE](proof/primitive.ml) uses the appropriate component as A to obtain the exact term key or reject. The handler then publishes the key. It has no context of defined constants.
+
+[The integration test](tests/declarations.c) calls all six handlers using the same arrays. It compares C dispatch with assembly dispatch and skips inference lines. This comparison checks the stored representations only.
+
+## Forward reading
+
+[HT_STREAM_CHECK](proof/drain.ml) proves equality of ht_stream_check bs and ht_check (MAP val bs) for every byte list. The [state transition](proof/advance.ml) updates the type, term, theorem and name histories, together with at most one pending inference. It checks each explicit claim before adding the result. The length of the unread suffix bounds the number of records remaining. [HT_RECORD_STEP](proof/record_step.ml) drops exactly one record and resets that bound. HT_RECORD_FAIL proves that a failed read on nonempty input implies rejection. At end of file the caller must use ht_finish_state instead. HT_MACHINE_STREAM relates the existing fixed-goal machine proof to this streaming function.
+
+[HT_HEADER_SUBROUTINE](proof/header.ml) checks the eleven literal header bytes and returns the suffix length and address or an all-ones length. [HT_LINE_SUBROUTINE](proof/line.ml) consumes printable ASCII through one LF, permitting a zero-length line. [HT_RECORD_SUBROUTINE](proof/record.ml) rejects that empty case, missing LF and nonprintable data with zero RAX. Otherwise it returns the first byte in RAX, the payload address and length in RDI and RSI, and the next address and length in RCX and RDX. It needs eight bytes of stack scratch disjoint from code and input. These three machine theorems require an input length below 2^64. Successful framing still requires the caller to validate the opcode and payload.
+
+## General driver and dispatch boundary
+
+The general [driver](src/drive.S) occupies 229 bytes, including the header and record routines. [HT_DRIVE_START](proof/drive.ml) saves the callee registers, checks the header and either enters the body or exits with zero. HT_DRIVE_BODY splits one nonempty record and enters the handler with the payload span, opcode and context. HT_DRIVE_EOF reaches the same address with opcode zero and payload length zero. The record and EOF calls have distinct return addresses. HT_DRIVE_RESUME either stops on zero or resumes at the saved suffix. HT_DRIVE_EXIT restores the three saved registers, stack pointer and return PC.
+
+[HT_DRIVE_LOOP](proof/drive_loop.ml) uses well-founded induction on the remaining byte count. The explicit ht_drive_contract requires the handler to preserve the saved stack and to implement the [chosen transition](proof/policy.ml) on success, including the new unread span. The invariant must survive the driver's register and stack scratch changes. On EOF a positive return requires ht_finish_state to equal the exact requested sequent. Effects of the handler outside this contract have no frame guarantee. [HT_DRIVE_SOUND](proof/drive_verify.ml) composes the blocks. **It is conditional on the handler contract and initialization.** Given those premises the call returns zero or returns one with reference acceptance and derivability. This theorem establishes no completeness or resource bound for the handler. Instantiating its premises is necessary before any general executable can claim soundness.
+
+[HT_DISPATCH](proof/dispatch.ml) proves the branches at the handler entry, including the fallback for every value outside the six declarations. HT_DISPATCH_TARGETS proves the exact embedded wrapper bytes at each destination. The linked [test callback](tests/dispatch.S) passes over all other commands and counts the EOF call. It deliberately omits theorem checking and cannot instantiate ht_drive_contract.
+
+## Shared declaration state
+
+[HT_ROUTE](proof/route.ml) connects the dispatcher to the six [wrapper contracts](proof/layout.ml). The contracts relate a 152-byte header and three dictionaries to the same type and term histories. On success each wrapper appends one reference slot, preserves the meanings of earlier entries and implements the corresponding ht_advance step for every theorem database, name list and pending instruction. Failure may leave partially modified stores. The driver stops immediately on a zero return.
+
+[HT_DECL_HANDLER](proof/handler.ml) proves the declaration case of the loop. The memory layout separates the mutable stores and 224 bytes below the loop stack pointer from the unread input, code and decoding tables. A further 32 bytes starting at that pointer hold the saved registers and caller return address. [The frame proofs](proof/keep.ml) account for driver spills, declaration calls and the prologue. The auxiliary state for the other instructions must be stable under these writes and under extensions of the declaration histories.
+
+[HT_PREFIX_SOUND](proof/boot.ml) starts from zero counts and cleared hash heads. It assumes the input, code, tables, header, space bounds, and auxiliary state specified there. Its **unproved handler premise** [ht_remainder](proof/remainder.ml) starts at byte 4904, immediately after the driver and six-arm dispatcher. It still requires a proof of every nondeclaration transition and of the exact sequent check at EOF. Subject to those premises, returning one implies acceptance by ht_check and derivability of the requested pure HOL sequent. The theorem does not show that the linked test callback implements these operations or that any FLT certificate can pass.
+
+## Pending inference operands
+
+The [operand representation](proof/operand.ml) uses zero-based physical positions. A wire reference at distance d in an array of n entries denotes position n − 1 − d, where d < n. HT_SLOT_READ relates this position to the actual word in memory. An intervening declaration leaves earlier positions unchanged. HT_ABS_PAIRS accounts for the opposite orders of the on-wire substitution operands and the syntax passed to the kernel.
+
+[HT_PACKET](proof/pending.ml) proves equivalence between the pure inference parser and a representation by opcode, two positions and a list of substitution pairs. HT_SAVED_RULE_EXTEND preserves the rule across both type and term extensions. [HT_SLOT_SUBROUTINE](proof/slot.ml) and [HT_DUO_SUBROUTINE](proof/duo.ml) implement position decoding for one and two possibly different counts. A return of all ones in RDX indicates failure. On success RDX is the exact suffix length.
+
+[HT_QUEUE_ROUTE](proof/queue_route.ml) covers R, B, U, F, E, P, V and Z. On a successful call, the old pending word was zero and the three words at context offsets 152, 160 and 168 represent the pending instruction prescribed by ht_advance. F reads a term reference followed by a theorem reference. The other binary rules read two theorem references. The only possible memory changes are the three pending fields and 64 bytes below the handler stack pointer. This proof assumes the stated counts, layout, code, tables, stack and input spans. It does not check the truth of a claim. The [auxiliary invariant](proof/state.ml) keeps the original operands valid through intervening declarations and separates the unread bytes from mutable output areas.
+
+[HT_QUEUE_SOUND](proof/queue_boot.ml) composes both dispatchers with the driver. At entry, the caller provides zeroed declaration counts, cleared lookup heads, a zero pending opcode and a zero theorem count. The theorem depends on the specified memory layout, the remaining auxiliary state and its preservation conditions. The [outstanding handler contract](proof/queue_control.ml) now starts at byte 5422. It includes the claims themselves, type and term substitutions, names and the exact goal at EOF. These premises are necessary to derive acceptance by the pure checker from a positive machine return. This composition remains conditional.
+
+## Claims modulo alpha conversion
+
+[ht_set_check](proof/claim_set.ml) is a second pure reference entry point. It shares the parser and the ten rule evaluator with ht_check. The [driver contract](proof/drive_loop.ml) has an explicit Boolean parameter selecting the comparison. This is a proof parameter. HT_DRIVE_SOUND, HT_PREFIX_SOUND and HT_QUEUE_SOUND specialize it to false, retaining the exact comparison and Model derivability. HT_DRIVE_SET_SOUND, HT_PREFIX_SET_SOUND and HT_QUEUE_SET_SOUND specialize it to true, concluding ht_set_check acceptance and ht_derives. All six theorems are conditional on their respective handler premises. HT_POLICY_NONCLAIM lets the same declaration and operand proofs apply in both cases.
+
+The set checker requires a well-typed Boolean conclusion alpha-equivalent to the inferred conclusion. Every inferred assumption must have an alpha-equivalent claimed assumption, and conversely. Every claimed hypothesis must be Boolean and no two may be alpha-equivalent. An inference may produce duplicates, particularly when substitution identifies two variables. They require just one claimed representative. The next step uses exactly the terms written by the producer. This preserves operations such as B that examine binder spelling. An application must still check the exact requested final sequent, including an empty hypothesis list for a closed proof.
+
+HT_SET_SOUND gives syntactic derivability in ht_derives. That calculus has the ten Model rules and a change of representatives validated by ht_matches. It is a distinct judgment from Model's original derivability on literal lists. [HT_SET_SEMANTIC](proof/claim_set_semantic.ml) proves both derivability in this calculus and validity in the same finite-individual model. The step proof applies Model's ten semantic rule theorems. For a change of representatives, SEMANTICS_ACONV transfers truth of each needed assumption and the conclusion under every legal valuation. The reverse inclusion and duplicate checks further restrict acceptance.
+
+[Kernel evaluation](proof/claim_set_examples.ml) proves the new results for order.50, collapse.50, alpha.50 and pure.50, the three differences from ht_check, and ten rejecting mutations. In particular an alpha-renamed conclusion may be logically sound even when the pinned C verifier rejects its spelling. This policy does not promise C's exact acceptance language. Both HOL entry points still use Model's abstract VARIANT for capture avoidance. A deterministic implementation and an alpha refinement theorem are needed for general executable substitution.
+
+[HT_SET_STREAM_CHECK](proof/set_stream.ml) proves equality between the set checker and a forward cursor on all byte lists. HT_SET_DRAIN_MORE unfolds one nonempty record and HT_SET_RECORD_STEP relates consumption to the machine record parser. The [cursor examples](proof/set_stream_examples.ml) reduce the forward recurrence directly.
+
+[HT_LOCAL_RACONV](proof/local.ml) characterizes Model alpha conversion by equality of two locally nameless projections under paired binder environments. HT_LOCAL_BIND adds a binder by closing occurrences of the typed variable in a previously projected body. [HT_DIRECT](proof/direct.ml) shows that the eight fixed-arity inference checks expressed with this projection, set union, deletion and equality are equivalent to ht_set_step restricted to those eight rules. These are currently logical operations. The rule checks still need a machine implementation and proof.
+
+## Private claim intervals and final goal
+
+The [eight-rule path](src/claims.S) starts immediately after the fixed queue dispatcher. It uses a 216-byte context with a pointer to term-slot indices, their capacity, a pointer to exclusive end offsets and a theorem limit. The limit requires an extra end-offset cell for the zero origin. For each theorem the last index of the interval is the conclusion. Earlier indices are the hypotheses. End offsets count cells. The [archive invariant](proof/claims.ml) associates each theorem with its exact wire terms and is preserved by appending term declarations. [HT_ARCHIVE_LOOKUP](proof/candidate.ml) proves the two memory lookups yield the specified typed reference.
+
+[The x86 block proofs](proof/stage.ml) cover dispatch, bounds, the call to the bounded decoder, rejection of empty lists and decoder errors, writing the private end offset, entry to the validator and the return that publishes the next theorem. HT_CLAIMS_CANDIDATE connects a successful nonempty decode to the reference claim parser. HT_DIRECT_CLAIM requires the eight-rule check before extending the logical database. Code and proof for the complete inference validator, preservation of the live state and composition of the claim path are outstanding.
+
+[HT_CLAIMS_EOF](proof/end_check.ml) starts at the same dispatch address with opcode zero, a context described by ht_at_end and a pending flag reflecting the logical state. It preserves memory and returns zero or one. One implies the last sequent is exactly the fixed Boolean beta goal with no assumptions and no pending instruction. [HT_TARGET_LAST](proof/goal_return.ml) combines the singleton interval check with [the 316-byte goal routine](src/goal.S). [HT_GOAL_CODE](proof/goal_code.ml) proves the machine comparison and [HT_GOAL_EXACT](proof/goal_terms.ml) inverts its successful key comparisons through the three dictionaries. This lookup is independent of the order in which the symbols and terms were declared. It needs no preassigned object IDs. The EOF theorem assumes the input archive. It does not show that the C inference callback builds such an archive.
 
 [HT_EIGHT_PREFIX](proof/claim_frame.ml) specializes the set-based general driver to the same beta goal. It starts with the blank declarations, zero pending word and theorem count, and a zero first archive boundary. The code, tables, stack and memory regions must satisfy ht_queue_boot, ht_proof_place and the entry predicates. HT_PROOF_PENDING protects stored references across new declarations, pending operand updates and stack saves. [HT_CHECK_FALLBACK](proof/claim_loop.ml) connects EOF to the driver and rejects every other unsupported opcode.
 
