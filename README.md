@@ -9,6 +9,7 @@ This is an active implementation of [the handoff](HANDOFF.md) using Harrison's H
 | [Streaming reference](proof/drain.ml) | Forward reading and evaluation proved equivalent to the pure reference checker on every byte list |
 | [Framing](proof/record.ml) | Verified x86 routines for the file header and for splitting the next record into its opcode, payload and remaining input |
 | [General driver](proof/drive_verify.ml) | Conditional x86 theorem for the record loop. The concrete handler must still satisfy the transition and exact final goal contract |
+| [General declaration path](proof/boot.ml) | The driver, dispatch and six x86 handlers start with empty dictionaries. The proof still assumes correct nondeclaration and end-of-input handling |
 | [Definition reader](proof/named.ml) | A HOL function with exact user and constant names, transparent definitions and a second check of the expansion in pure HOL |
 | [Native specification](proof/native.ml) | A relation over complete ASCII byte sequences, typed declarations, numeric references, inference lines, claims and names in pure HOL |
 | [Machine proof](proof/bridge.ml) | x86-64 success implies acceptance by the native specification, derivability and model validity for the fixed goal, with no object axioms |
@@ -95,7 +96,19 @@ scripts/checkpoint.py --from drive --save control proof/drive_verify.ml
 scripts/checkpoint.py --from control --save dispatch proof/dispatch.ml
 scripts/checkpoint.py --from dispatch --save wrapb proof/wrapb.ml
 scripts/checkpoint.py --from wrapb --save wrapa proof/wrapa.ml
-scripts/checkpoint.py --from wrapa --repl
+scripts/checkpoint.py --from wrapa --save wrapterm proof/wrapterm.ml
+scripts/checkpoint.py --from wrapterm --save wrapd proof/wrapd.ml
+scripts/checkpoint.py --from wrapd --save stores proof/stores.ml
+scripts/checkpoint.py --from stores --save protect proof/protect.ml
+scripts/checkpoint.py --from protect --save preserve proof/preserve.ml
+scripts/checkpoint.py --from preserve --save layout proof/layout.ml
+scripts/checkpoint.py --from layout --save route proof/route.ml
+scripts/checkpoint.py --from route --save room proof/room.ml
+scripts/checkpoint.py --from room --save handler proof/handler.ml
+scripts/checkpoint.py --from handler --save keep proof/keep.ml
+scripts/checkpoint.py --from keep --save remainder proof/remainder.ml
+scripts/checkpoint.py --from remainder --save boot proof/boot.ml
+scripts/checkpoint.py --from boot --repl
 ```
 
 Use `--repl` to enter HOL Light after restoring the checked prefix. Terminate phrases with `;;` and end the session with EOF. The helper records a log for every worker. If combined with `--save`, only the checked prefix is saved. Any subsequent interactive commands are local to the worker and are outside the audit.
