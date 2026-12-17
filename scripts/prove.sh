@@ -12,7 +12,7 @@ case $1 in
     done
     cd s2n-bignum
     file=../../proof/machine.ml
-    audit='ht_check_table "../table.bin"; ht_check_digits "../digits.bin"; ht_check_shorts "../short.bin"; check_axioms(); if List.exists (fun th -> hyp th <> []) [HT_PUT_SUCCESS;HT_PUT_FULL;HT_GET_SUBROUTINE;HT_MACHINE_FUNCTIONAL;HT_INDEX_CONTRACT;HT_INDEX_SUBROUTINE;HT_SCAN_MAGNITUDE;HT_MACHINE_NATIVE;HT_GENERAL;HT_SCAN_SUBROUTINE;HT_MACHINE_SEMANTIC;HT_TABLE_OFFSET;HT_MACHINE;HT_WALK_SUBROUTINE;HT_ACCEPT;HT_ENV_OK] then failwith "open hypothesis" else print_endline "MACHINE_CHECKED";;'
+    audit='ht_check_table "../table.bin"; ht_check_digits "../digits.bin"; ht_check_shorts "../short.bin"; check_axioms(); if List.exists (fun th -> hyp th <> []) [HT_FETCH_CONTRACT;HT_FETCH_SUBROUTINE;HT_PUT_SUCCESS;HT_PUT_FULL;HT_GET_SUBROUTINE;HT_MACHINE_FUNCTIONAL;HT_INDEX_CONTRACT;HT_INDEX_SUBROUTINE;HT_SCAN_MAGNITUDE;HT_MACHINE_NATIVE;HT_GENERAL;HT_SCAN_SUBROUTINE;HT_MACHINE_SEMANTIC;HT_TABLE_OFFSET;HT_MACHINE;HT_WALK_SUBROUTINE;HT_ACCEPT;HT_ENV_OK] then failwith "open hypothesis" else print_endline "MACHINE_CHECKED";;'
     marker=MACHINE_CHECKED
     ;;
   semantic)
