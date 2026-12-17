@@ -11,6 +11,7 @@
 | Proved in HOL Light | [Transparent constants](proof/named.ml) | The named checker validates fresh definitions and proves the expanded pure statement. No type definitions or infinity. |
 | Proved in HOL Light | [Machine routines](SOUNDNESS.md) | Header, records, IDs, interned type and term construction, six declaration handlers, eight fixed-arity queues and a bounded reference-list decoder have local machine contracts. |
 | Conditional proof | [General x86 driver](proof/queue_boot.ml) | The remaining handler at offset 5422 must meet its transition, preservation and final-goal contract. The general driver cannot yet certify a proof on its own. |
+| Tested with a C validator | [Eight rules](tests/claims.c) and [claim staging](src/claims.S) | A separate 6,054-byte prefix decodes and stages each claim. An unverified callback checks the rule, assumptions and final goal. |
 | Tested in an assembly harness | [All ten operand forms](tests/fixed.c) | The 5990-byte prefix adds S and T. A C observer checks operand identities and advances the theorem count. It skips inference validation. |
 | Independent checks | [Claim diagnostic](RESULTS.md#comparing-hypothesis-lists) and [Fermat run](README.md#fermat) | Measurements use upstream tools. Segment checks leave dependencies to be linked. |
 | Timing experiment | [Candle kernel replay](benchmark/candle/README.md#measurements) | Replays prime.50 and the first Fermat cut, pruned and unpruned. The reader and its report are unverified. |

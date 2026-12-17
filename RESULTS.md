@@ -277,3 +277,9 @@ cmp build/claim-order-flt1.json benchmark/claim-order-flt1.json
 ## Candle replay
 
 [Five fresh processes per trace](benchmark/candle/README.md#measurements) replayed prime.50 and the first Fermat segment through the Candle kernel with a separate HOLTrace reader. Median replay took 0.265 s for prime, 58.50 s for the full first segment and 36.62 s for the pruned segment. Including interactive startup, export and exit, the corresponding wall times were 7.97 s, 71.08 s and 48.84 s. This experiment uses file input and host-timed output markers. The independent HOL Light replay checks the encoded prime target and axiom statements. The Candle reader is unverified and the segment runs establish no FLT conclusion.
+
+## Eight fixed-arity rules
+
+[The 171-byte fixture](tests/eight.50) uses 5 types, 12 terms and 9 claims. All eight instructions contribute to the final theorem. The pinned C verifier accepted the trace. A fresh HOL Light replay checked theorem 8, its empty hypothesis list and unchanged context. Regenerate with `python3 tests/pure.py` and reproduce with `make test` and `make replay`.
+
+A separate [assembly path](src/claims.S) appends 632 bytes after the 5,422-byte prefix. The 6,054-byte concatenation has SHA-256 `17d501e3e6cfae5eefac74273a8911d88b67fbf2e19cf3476c5471edc77e0346`. The build compares these bytes against the linked test executable. The decoder writes absolute term positions into the next free interval. The final position is the conclusion. The pending opcode and theorem count change only after validation. The path rejects names and S and T. A [C test callback](tests/claims.c) implements alpha comparison, both hypothesis inclusions, rule checks and exact final-goal comparison on small fixtures. Its recursive traversal is intended only for these tests. The positive result still depends on this unverified code. No verified checker speed is attributed to the harness.
