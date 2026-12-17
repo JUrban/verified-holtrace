@@ -87,8 +87,18 @@ scripts/checkpoint.py --from typed --save variable proof/variable.ml
 scripts/checkpoint.py --from variable --save unfun proof/unfun.ml
 scripts/checkpoint.py --from unfun --save predicate proof/predicate.ml
 scripts/checkpoint.py --from predicate --save primitive proof/primitive.ml
-scripts/checkpoint.py --from primitive proof/constant.ml
+scripts/checkpoint.py --from primitive --save constant proof/constant.ml
+scripts/checkpoint.py --from constant --save drain proof/drain.ml
+scripts/checkpoint.py --from drain --save record proof/record.ml
+scripts/checkpoint.py --from record --save drive proof/drive.ml
+scripts/checkpoint.py --from drive --save control proof/drive_verify.ml
+scripts/checkpoint.py --from control --save dispatch proof/dispatch.ml
+scripts/checkpoint.py --from dispatch --save wrapb proof/wrapb.ml
+scripts/checkpoint.py --from wrapb --save wrapa proof/wrapa.ml
+scripts/checkpoint.py --from wrapa --repl
 ```
+
+Use `--repl` to enter HOL Light after restoring the checked prefix. Terminate phrases with `;;` and end the session with EOF. The helper records a log for every worker. If combined with `--save`, only the checked prefix is saved. Any subsequent interactive commands are local to the worker and are outside the audit.
 
 Saving requires an unused name. Omit `--save` to test edits repeatedly. To change a loaded file, start from a checkpoint before that file. Independent processes can use the same parent with different output names. Each has a private coordinator, log and output directory. Commands load proofs from the x86 working directory. Load the complete machine driver only after generating the two Model copies used by [the clean run](scripts/prove.sh).
 

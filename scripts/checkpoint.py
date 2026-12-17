@@ -7,7 +7,9 @@ import os
 from pathlib import Path
 import re
 import subprocess as sp
+import sys
 import tempfile
+import threading
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,6 +63,8 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--from", type=checkpoint_name, dest="parent")
     cli.add_argument("--save", type=checkpoint_name)
+    cli.add_argument("--repl", action="store_true",
+                     help="continue in a private HOL session after checking the prefix")
     cli.add_argument("proofs", nargs="*", type=Path)
     opt = cli.parse_args()
     os.umask(0o077)
@@ -123,7 +127,8 @@ def main():
                     if END.encode() in buf:
                         break
                     time.sleep(.1)
-            log = (work/"log").read_text(errors="replace")
+            raw = (work/"log").read_bytes()
+            log = raw.decode(errors="replace")
             if proc.poll() is not None or not re.search(rf"^(# *)?{SUCCESS}$", log, re.M) or ERROR.search(log):
                 raise SystemExit("HOL development load failed\n"+log[-800:])
             files = dependencies(loaded)
@@ -145,9 +150,32 @@ def main():
                 image, = work.glob("*.dmtcp")
                 meta = dict(image=image.name, sha256=digest(image), sources=stamp(files))
                 (work/"manifest.json").write_text(json.dumps(meta, indent=2)+"\n")
+            if opt.repl:
+                # Only the checked prefix can be saved. User phrases run on
+                # this worker after the checkpoint, never in the proof audit.
+                def follow():
+                    with (work/"log").open("rb") as stream:
+                        stream.seek(len(raw))
+                        while proc.poll() is None:
+                            data = stream.read()
+                            if data:
+                                sys.stdout.buffer.write(data)
+                                sys.stdout.buffer.flush()
+                            else:
+                                time.sleep(.05)
+                        sys.stdout.buffer.write(stream.read())
+                        sys.stdout.buffer.flush()
+                print("Prefix ready. Enter HOL phrases ending in ;; and EOF to quit.", flush=True)
+                reader = threading.Thread(target=follow, daemon=True)
+                reader.start()
+                for phrase in sys.stdin.buffer:
+                    proc.stdin.write(phrase)
+                    proc.stdin.flush()
         finally:
             proc.stdin.close()
             result = proc.wait(timeout=45)
+    if opt.repl:
+        reader.join()
     if result:
         raise SystemExit(result)
     print(f"Development load passed in {time.monotonic()-start:.2f} s")
