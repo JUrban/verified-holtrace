@@ -24,7 +24,7 @@ build/scan.o: src/scan.S | build
 	$(CC) -c -o $@ $<
 build/scan.so: build/scan.o build/digits.bin src/digits.S
 	$(CC) -shared -nostdlib -o $@ build/scan.o src/digits.S
-check: build/slice build/finish.o build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so build/extendcomb.so build/extendabs.so build/name.so build/publish.so build/tyvar.so build/token.so build/fun.so build/tycon.so build/constructor.so build/atom.so build/variable.so build/unfun.so build/predicate.so build/primitive.so build/constant.so build/line.so build/header.so build/record.so build/drive-test
+check: build/slice build/finish.o build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so build/extendcomb.so build/extendabs.so build/name.so build/publish.so build/tyvar.so build/token.so build/fun.so build/tycon.so build/constructor.so build/atom.so build/variable.so build/unfun.so build/predicate.so build/primitive.so build/constant.so build/line.so build/header.so build/record.so build/drive-test build/declarations-test
 	objcopy -O binary -j .text build/walk.o build/proved.bin
 	objcopy -O binary -j .ht_code build/slice build/code.bin
 	objcopy -O binary -j .ht_table build/slice build/data.bin
@@ -69,7 +69,10 @@ check: build/slice build/finish.o build/scan.so build/index.so build/arena.so bu
 	done
 	objcopy -O binary -j .ht_drive build/drive-test build/libdrive.bin
 	head -c $$(wc -c < build/rawdrive.bin) build/libdrive.bin | cmp - build/rawdrive.bin
-	sha256sum build/rawdrive.bin
+	objcopy -O binary -j .ht_declarations build/declarations-test build/libdispatch.bin
+	cat build/rawdrive.bin build/dispatch.bin >build/declprefix.bin
+	head -c $$(wc -c < build/declprefix.bin) build/libdispatch.bin | cmp - build/declprefix.bin
+	sha256sum build/declprefix.bin build/rawdrive.bin
 	sha256sum build/{record.so,rawrecord.bin}
 	sha256sum build/{header.so,rawheader.bin}
 	sha256sum build/{line.so,rawline.bin}
@@ -132,7 +135,7 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{drive.o,drive-test,slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,record.so,record.o,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
+	rm -f build/{wrap?.o,dispatch.o,drive.o,drive-test,slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,record.so,record.o,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -388,8 +391,8 @@ build/constant.o: src/constant.S build/atomcode.bin build/fetchcode.bin build/pr
 	$(CC) -c -o $@ $<
 build/constant.so: build/constant.o build/digits.bin build/short.bin src/classes.S
 	$(CC) -shared -nostdlib -o $@ $< src/classes.S
-build/declarations-test: tests/declarations.c tests/variable.S tests/tyvar.S build/tyvar.so build/constructor.so build/constant.so build/variable.so build/extendcomb.so build/extendabs.so
-	$(CC) $(CFLAGS) -o $@ $< tests/variable.S tests/tyvar.S -Lbuild \
+build/declarations-test: tests/declarations.c src/layout.h tests/dispatch.S build/rawdrive.bin build/dispatch.bin tests/variable.S tests/tyvar.S build/tyvar.so build/constructor.so build/constant.so build/variable.so build/extendcomb.so build/extendabs.so
+	$(CC) $(CFLAGS) -o $@ $< tests/dispatch.S tests/variable.S tests/tyvar.S -Lbuild \
 	    -l:tyvar.so -l:constructor.so -l:constant.so -l:variable.so -l:extendcomb.so -l:extendabs.so -Wl,-rpath,'$$ORIGIN'
 
 build/line.o: src/line.S | build
@@ -424,3 +427,22 @@ build/rawdrive.bin: build/drive.o
 	objcopy -O binary -j .text $< $@
 build/drive-test: tests/drive.c tests/drive.S build/rawdrive.bin
 	$(CC) $(CFLAGS) -o $@ $< tests/drive.S
+
+define wrap_payload
+build/payload$(1).bin: build/$(2).o
+	objcopy -O binary -j .text $$< $$@
+build/wrap$(1).o: src/wrap.S src/layout.h build/payload$(1).bin
+	$$(CC) -c -DHT_SYMBOL=ht_wrap$(1) -DHT_OP=$(3) -DHT_PAYLOAD='"build/payload$(1).bin"' -o $$@ $$<
+build/wrap$(1).bin: build/wrap$(1).o
+	objcopy -O binary -j .text $$< $$@
+endef
+$(eval $(call wrap_payload,a,tyvar,97))
+$(eval $(call wrap_payload,b,constructor,98))
+$(eval $(call wrap_payload,c,constant,99))
+$(eval $(call wrap_payload,d,variable,100))
+$(eval $(call wrap_payload,e,extendcomb,101))
+$(eval $(call wrap_payload,f,extendabs,102))
+build/dispatch.o: src/dispatch.S $(foreach op,a b c d e f,build/wrap$(op).bin)
+	$(CC) -c -o $@ $<
+build/dispatch.bin: build/dispatch.o
+	objcopy -O binary -j .text $< $@
