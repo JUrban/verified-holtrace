@@ -2,6 +2,28 @@
 
 This is an unverified HOLTrace reader for a timing experiment. It calls the Candle kernel on each inference and validates the claimed sequent. It runs only on three pinned inputs. The x86 checker and its proof build do not depend on Candle.
 
+## Measurements
+
+The [raw results](results.json) are five fresh processes per condition on an Intel Xeon Platinum 8173M. Each input used the same logical CPU for C and Candle, CPU 17 for prime and CPU 18 for both segment variants. The host also ran proof and trace-generation jobs. The C segment runs were collected earlier. Times in seconds are medians, with the full replay range in parentheses.
+
+| Input | Claims | C wall | Candle startup | Candle replay (range) | Candle wall | Replay / C wall |
+|---|---:|---:|---:|---:|---:|---:|
+| prime.50 | 91,068 | 0.079 | 7.55 | 0.265 (0.265–0.267) | 7.97 | 3.37× |
+| Fermat segment 1 | 11,161,282 | 10.13 | 10.89 | 58.50 (58.45–64.09) | 71.08 | 5.78× |
+| Segment 1 pruned | 6,739,925 | 6.36 | 11.00 | 36.62 (36.49–36.84) | 48.84 | 5.76× |
+
+The replay comparison leaves out the cost of starting the interactive environment and exporting the result. Comparing whole processes gives 7.02× and 7.68× C on the two segment inputs. A standalone checker could avoid the interactive startup. These data do not predict the speed of a future verified CakeML reader or full FLT.
+
+| Input | Candle heap setting (MiB) | Max RSS (KiB) | Different hypothesis order |
+|---|---:|---:|---:|
+| prime.50 | 1,536 | 1,595,104 | 140 |
+| Fermat segment 1 | 16,384 | 16,799,276 | 52,693 |
+| Segment 1 pruned | 10,240 | 10,507,620 | 44,491 |
+
+In [one additional run](pruned-5120.json) with half the pruned heap, all 6,739,925 claims still passed. Peak RSS fell to 5,265,080 KiB and replay took 45.23 seconds. Reproduce with `CPU=18 CANDLE_HEAP_MIB=5120 make candle-pruned`. This is a sensitivity check only. The minimum feasible heap and the size of the live set are unknown.
+
+Requiring literal hypothesis order first failed on line 1045 of prime.50. Checking both inclusions resolved the mismatches on all three inputs. All conclusions matched structurally. These counts compare actual Candle kernel results with wire claims. The [Model comparison](../../RESULTS.md#comparing-hypothesis-lists) uses a different hypothesis union operation.
+
 ## Reproduce
 
 Run from the repository root on x86-64 Linux. Dependencies include Bash, Python 3.10 or later, Git, curl, patch, GCC, tar and Make. Keep the CPU argument within the host's available set. Use one job at a time for the measurements.
@@ -22,16 +44,21 @@ CPU=18 make candle-pruned
 For five fresh samples per input, use
 
 ```sh
-for i in 1 2 3 4 5; do
-    CPU=17 python3 benchmark/candle/probe.py prime
+set -e
+for target in prime segment pruned; do
+    : >"build/candle-$target.jsonl"
 done
 for i in 1 2 3 4 5; do
-    CPU=18 python3 benchmark/candle/probe.py segment
-    CPU=18 python3 benchmark/candle/probe.py pruned
+    CPU=17 python3 benchmark/candle/probe.py prime >>build/candle-prime.jsonl
 done
+for i in 1 2 3 4 5; do
+    CPU=18 python3 benchmark/candle/probe.py segment >>build/candle-segment.jsonl
+    CPU=18 python3 benchmark/candle/probe.py pruned >>build/candle-pruned.jsonl
+done
+python3 benchmark/candle/report.py >build/candle-results.json
 ```
 
-For the C comparison, build `build/measure` with `make build/measure`, then use `CPU=17 python3 benchmark/run.py build/holtrace-20261122/holtrace-verify build/prime.50` and [benchmark/segment.sh](../segment.sh).
+The report pairs the runs with the archived [prime](prime-c.json) and [segment](../segment.json) C results by SHA-256, logical CPU, line count and theorem count. For a fresh C comparison, build `build/measure` with `make build/measure`, then use `CPU=17 python3 benchmark/run.py build/holtrace-20261122/holtrace-verify build/prime.50` and [benchmark/segment.sh](../segment.sh). The C timing script uses Python 3.11 or later. Compare times on the same host.
 
 ## Interpretation
 

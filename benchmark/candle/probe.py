@@ -18,6 +18,11 @@ fixtures = {
 }
 name = sys.argv[1]
 src, expected, totals, heap = fixtures[name]
+smaller = int(os.environ.get("CANDLE_HEAP_MIB", str(heap)))
+if not 0 < smaller <= heap:
+    raise ValueError(f"heap must be in 1..{heap} MiB for {name}")
+suffix = "" if smaller == heap else f"-{smaller}"
+heap = smaller
 cpu = int(os.environ.get("CPU", "18"))
 base = Path(__file__).parent
 command = (base / "boot.ml").read_bytes() + (base / (name + ".ml")).read_bytes()
@@ -31,7 +36,7 @@ env = dict(os.environ, CML_HEAP_SIZE=str(heap), CML_STACK_SIZE="128")
 os.sched_setaffinity(0, {cpu})
 limit = (heap + 4096) * 1024**2
 resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
-log = Path("build") / ("candle-" + name + ".log")
+log = Path("build") / ("candle-" + name + suffix + ".log")
 start = time.monotonic()
 begin = done = counts = differences = None
 with log.open("wb") as out, subprocess.Popen(

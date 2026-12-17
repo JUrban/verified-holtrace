@@ -273,3 +273,7 @@ cmp build/claim-order-flt1.json benchmark/claim-order-flt1.json
 ```
 
 [order.50](tests/order.50) isolates an EQ_MP claim with the two hypotheses in HOL Light order. [collapse.50](tests/collapse.50) substitutes a for z in a proof with both assumptions. C accepts both and rejects [alpha.50](tests/alpha.50), which changes a bound name in the conclusion of REFL. The last example intentionally distinguishes exact syntax from logical equivalence.
+
+## Candle replay
+
+[Five fresh processes per trace](benchmark/candle/README.md#measurements) replayed prime.50 and the first Fermat segment through the Candle kernel with a separate HOLTrace reader. Median replay took 0.265 s for prime, 58.50 s for the full first segment and 36.62 s for the pruned segment. Including interactive startup, export and exit, the corresponding wall times were 7.97 s, 71.08 s and 48.84 s. This experiment uses file input and host-timed output markers. The independent HOL Light replay checks the encoded prime target and axiom statements. The Candle reader is unverified and the segment runs establish no FLT conclusion.
