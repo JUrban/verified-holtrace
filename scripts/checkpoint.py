@@ -22,6 +22,39 @@ CACHE = BUILD / "checkpoints"
 SUCCESS = "HT_DEVELOPMENT_READY"
 END = "HT_DEVELOPMENT_END"
 ERROR = re.compile(r"(^|# *)(Error|Exception)(:| in)|Parse error|Unbound (value|module)", re.M)
+UNSAFE_IMAGE = b"Inconsistent JAlloc"
+
+
+def save_image(proc, work, env):
+    """Wait for publication and retry if DMTCP expanded its allocator mid-snapshot."""
+    port = (work/"port").read_text().strip()
+    for attempt in range(3):
+        start = (work/"log").stat().st_size
+        sp.run([BIN/"dmtcp_command", "-p", port, "-bc"], env=env, check=True, timeout=90)
+        # A coordinator acknowledgement can precede the image rename.
+        deadline = time.monotonic() + 90
+        while not any(work.glob("*.dmtcp")):
+            if proc.poll() is not None or time.monotonic() >= deadline:
+                raise SystemExit("checkpoint did not finish")
+            time.sleep(.1)
+        image, = work.glob("*.dmtcp")
+        # Wait for the worker to resume and finish logging any diagnostics.
+        marker = f"HT_CHECKPOINT_RESUMED_{attempt}"
+        proc.stdin.write(f'print_endline "{marker}";;\n'.encode())
+        proc.stdin.flush()
+        with (work/"log").open("rb") as stream:
+            stream.seek(start)
+            output = b""
+            while marker.encode() not in output:
+                if proc.poll() is not None or time.monotonic() >= deadline:
+                    raise SystemExit("checkpoint worker did not resume")
+                output += stream.read()
+                time.sleep(.05)
+        if UNSAFE_IMAGE not in output:
+            return image
+        print("DMTCP reported inconsistent JAlloc. Discarding image and retrying.", flush=True)
+        image.unlink()
+    raise SystemExit("DMTCP allocator remained inconsistent")
 
 
 def digest(path):
@@ -85,6 +118,8 @@ def main():
         if not (opt.parent/"manifest.json").is_file():
             cli.error(f"missing or incomplete checkpoint: {opt.parent}")
         meta = json.loads((opt.parent/"manifest.json").read_text())
+        if not meta.get("checked_allocator") and UNSAFE_IMAGE in (opt.parent/"log").read_bytes():
+            cli.error("DMTCP reported an inconsistent allocator, rebuild from an earlier checkpoint")
         if stamp(meta["sources"]["files"]) != meta["sources"]:
             cli.error("checkpoint inputs changed, rebuild from an earlier stage")
         image = opt.parent/meta["image"]
@@ -141,17 +176,9 @@ def main():
                 if str(path.relative_to(ROOT)) not in files:
                     raise SystemExit(f"file missing from successful loads: {path}")
             if opt.save:
-                port = (work/"port").read_text().strip()
-                sp.run([BIN/"dmtcp_command", "-p", port, "-bc"], env=env, check=True, timeout=90)
-                # The worker renames its temporary image after writing it.
-                # A coordinator acknowledgement can precede this rename.
-                deadline = time.monotonic() + 90
-                while not any(work.glob("*.dmtcp")):
-                    if proc.poll() is not None or time.monotonic() >= deadline:
-                        raise SystemExit("checkpoint did not finish")
-                    time.sleep(.1)
-                image, = work.glob("*.dmtcp")
-                meta = dict(image=image.name, sha256=digest(image), sources=stamp(files))
+                image = save_image(proc, work, env)
+                meta = dict(image=image.name, sha256=digest(image), sources=stamp(files),
+                            checked_allocator=True)
                 (work/"manifest.json").write_text(json.dumps(meta, indent=2)+"\n")
             if opt.repl:
                 # Only the checked prefix can be saved. User phrases run on
