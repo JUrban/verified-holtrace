@@ -24,7 +24,7 @@ build/scan.o: src/scan.S | build
 	$(CC) -c -o $@ $<
 build/scan.so: build/scan.o build/digits.bin src/digits.S
 	$(CC) -shared -nostdlib -o $@ build/scan.o src/digits.S
-check: build/slice build/scan.so build/index.so build/arena.so
+check: build/slice build/scan.so build/index.so build/arena.so build/fetch.so
 	objcopy -O binary -j .text build/walk.o build/proved.bin
 	objcopy -O binary -j .ht_code $< build/code.bin
 	objcopy -O binary -j .ht_table $< build/data.bin
@@ -44,6 +44,12 @@ check: build/slice build/scan.so build/index.so build/arena.so
 	  objcopy -O binary -j .text build/$$f.o build/$$f.bin && \
 	  objcopy -O binary -j .ht_$$f build/arena.so build/lib$$f.bin && \
 	  cmp build/$$f.bin build/lib$$f.bin || exit 1; done
+	objcopy -O binary -j .text build/fetch.o build/rawfetch.bin
+	objcopy -O binary -j .text build/fetch.so build/libfetch.bin
+	objcopy -O binary -j .ht_classes build/fetch.so build/fetchclasses.bin
+	cmp build/rawfetch.bin build/libfetch.bin
+	cat build/digits.bin build/short.bin | cmp - build/fetchclasses.bin
+	sha256sum build/{fetch.so,rawfetch.bin,fetchclasses.bin}
 	sha256sum build/{arena.so,get.bin,put.bin}
 	sha256sum build/{index.so,rawindex.bin,libclasses.bin}
 	sha256sum build/{slice,walk.o,code.bin,table.bin,scan.so,rawscan.bin,digits.bin}
@@ -73,7 +79,7 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
+	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -92,8 +98,8 @@ build/index.o: src/index.S build/scancore.bin
 	$(CC) -c -o $@ $<
 build/index.so: build/index.o build/digits.bin build/short.bin src/classes.S
 	$(CC) -shared -nostdlib -o $@ build/index.o src/classes.S
-build/index-test: tests/index.c build/index.o build/digits.bin build/short.bin src/classes.S
-	$(CC) $(CFLAGS) -o $@ tests/index.c build/index.o src/classes.S
+build/index-test: tests/index.c build/index.o build/fetch.so
+	$(CC) $(CFLAGS) -o $@ tests/index.c build/index.o -Lbuild -l:fetch.so -Wl,-rpath,'$$ORIGIN'
 
 .PHONY: index-traces
 index-traces: build/index.so
@@ -107,3 +113,14 @@ build/arena.so: build/linked-get.o build/linked-put.o
 	$(CC) -shared -nostdlib -o $@ $^
 build/arena-test: tests/arena.c build/arena.so
 	$(CC) $(CFLAGS) -o $@ $< -Lbuild -l:arena.so -Wl,-rpath,'$$ORIGIN'
+
+build/indexcode.bin: build/index.o
+	objcopy -O binary -j .text $< $@
+build/fetch.o: src/fetch.S build/indexcode.bin
+	$(CC) -c -o $@ $<
+build/fetch.so: build/fetch.o build/digits.bin build/short.bin src/classes.S
+	$(CC) -shared -nostdlib -o $@ build/fetch.o src/classes.S
+
+.PHONY: fetch-traces
+fetch-traces: check
+	CHECK_FETCH=1 python3 tests/scan_traces.py build/{prime,hol_lib,first-pruned,multi}.50

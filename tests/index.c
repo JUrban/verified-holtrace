@@ -8,6 +8,9 @@
 
 struct result { uint64_t distance, left; };
 extern struct result ht_index32(const unsigned char *, uint64_t, const unsigned char *, uint64_t);
+extern struct result ht_fetch32(const unsigned char *, uint64_t, const unsigned char *,
+                                uint64_t, const uint64_t *);
+static uint64_t arena[10000];
 extern const unsigned char ht_class_data[512];
 
 static struct result model(const unsigned char *p, size_t n, uint64_t count) {
@@ -47,6 +50,13 @@ static void check(const unsigned char *p, size_t n) {
         struct result r = ht_index32(p,n,ht_class_data,sizes[j]);
         struct result m = model(p,n,sizes[j]);
         assert(r.left == m.left);
+        if (sizes[j] <= 10000) {
+            const uint64_t *a = arena + 10000 - sizes[j];
+            struct result f = ht_fetch32(p,n,ht_class_data,sizes[j],a);
+            assert(f.left == m.left);
+            if (f.left != UINT64_MAX)
+                assert(f.distance == a[sizes[j]-1-m.distance]);
+        }
         if (r.left != UINT64_MAX) {
             assert(r.left < n && r.distance < sizes[j]);
             assert(r.distance == m.distance);
@@ -55,6 +65,7 @@ static void check(const unsigned char *p, size_t n) {
 }
 
 int main(void) {
+    for (size_t j = 0; j < 10000; ++j) arena[j] = UINT64_MAX - j;
     size_t size = sysconf(_SC_PAGESIZE);
     unsigned char *base = mmap(NULL, 2 * size, PROT_READ | PROT_WRITE,
                               MAP_ANONYMOUS | MAP_PRIVATE, -1, 0);
@@ -89,5 +100,5 @@ int main(void) {
         check(p,len);
     }
     assert(munmap(base, 2 * size) == 0);
-    puts("PASS: ID decoder, guard page, 12 arena sizes, all byte pairs and seeded inputs");
+    puts("PASS: ID decoder and arena fetch, guard page, 12 arena sizes, all byte pairs and seeded inputs");
 }
