@@ -171,3 +171,14 @@ The modes read different input representations. Their differences include change
 | rawextendcomb.bin (774 bytes) | `b72ddda5287c4db8f5ecf5dda0a6e3ed2c7a15182b1f4fd68f79dc3f9fdccfb1` |
 | extendabs.so (13304 bytes) | `f7407863e07e098502d2f39536e59ca4e3fa0e24020bc93d0cbe0cb71b6b1839` |
 | rawextendabs.bin (739 bytes) | `03d13ced5475bd15bdc589afc7881093498e7fb40a859c2eb84371ee74e86808` |
+
+## Symbol and type dictionaries
+
+[The symbol test](tests/name.py) compared all key records and returned IDs for 199,003 distinct suffixes against a Python dictionary of byte strings. It included all 256 one-byte names, embedded zeros, suffix sharing, a page-long string, seeded random inputs, guarded reads and exhaustion during an insertion. [The type test](tests/publish.c) checks duplicates, the zero key and both capacity cutoffs against guarded slots and records.
+
+| File | SHA-256 |
+|---|---|
+| name.so (13184 bytes) | `486bc635af075066ca08c34c06a16b6f9516c199c5bfa59d8bce8071db7edad4` |
+| rawname.bin (152 bytes) | `d5a0ed1fb4cf6f6412ecc173159b0c09eedd4fcafad6b3b2f7ab0e63636837be` |
+| publish.so (13184 bytes) | `8a43d555b2960f7094e62b4d77ac474f0a45f5aa03515f09235cc11204e53063` |
+| rawpublish.bin (126 bytes) | `8bf2c4e150fbe9553b07f91f908d6666a020e74d2d38a9720387a5dff23faf40` |

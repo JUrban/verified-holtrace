@@ -66,6 +66,12 @@ The [application payload handler](src/comb.S) takes all bytes between an e opcod
 
 [The caller](src/extend.S) checks reference capacity before entering either payload handler. A [shared continuation](src/finish.S) then restores the caller's stack and [appends the reference](src/emit.S). The dictionary count on success is the greater of the old count and the returned ID. On a hit this is the old count. A new ID is exactly one greater than the old count. This lets the caller update its count without writing a mutable size field on every insertion. The reference array grows by one in both cases. Line framing, opcode dispatch, atomic declarations and prefix initialization remain outside these routines. The current fixed checker uses its own small environment.
 
+## Exact symbol identity
+
+[The name routine](src/name.S) starts at the end of the input and builds one nonempty suffix per step. The empty suffix has ID zero. Each key is 256 times the tail ID plus the next octet. The table stores and compares the entire key. The 31-bit ID bound leaves ample space for this encoding in a single word. A hit reuses both the suffix and its ID. On a miss the new record is permanent. A symbol of length n therefore needs at most n fresh records. Shorter suffixes may have been stored before an allocation failure, so this is a stop-on-error interface.
+
+A name ID can be used as the variable-name field of a type or term key. The [type publication routine](src/publish.S) takes a validated key and appends its canonical ID to the wire slots. It handles the all-zero Bool key as ordinary data. A nonzero result carries both the type ID and the distinct count. A type parser must still justify each supplied key.
+
 ## Exact machine slice
 
 The parser uses a deterministic finite automaton. This specialization is possible because there are three types, eight fixed terms and at most two live theorems needed by the supported grammar. Its state records a partial record position or a boundary with a known shape of the theorem stack. The zero state traps on every byte. The only accepting state is 1, which also transitions to the trap on any extra byte. The entry state is 2. The table stores one byte per state and input byte. It contains parsing transitions only.
