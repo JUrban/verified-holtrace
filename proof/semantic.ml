@@ -27,3 +27,6 @@ needs "../proof/calculate.ml";;
 let HT_CHECK_SEMANTIC = prove
  (`!bs h p. ht_check bs = SOME(h,p) ==> (h |- p) /\ (h |= p)`,
   MESON_TAC[HT_CHECK_SOUND;HOL_IS_SOUND]);;
+
+needs "../proof/evaluate.ml";;
+let HT_PURE_FILE_SEMANTIC = MATCH_MP HT_CHECK_SEMANTIC HT_PURE_FILE;;
