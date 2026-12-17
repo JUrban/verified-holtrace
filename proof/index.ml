@@ -545,3 +545,257 @@ let HT_NEG_GOOD = prove
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC WORD_SUB2 THEN ASM_ARITH_TAC);;
 
+
+let ht_trail = new_definition
+ `ht_trail (bs:byte list) ys <=> ?xs. bs = APPEND xs ys`;;
+
+let HT_TO_SPACE_TAC distance step =
+  REWRITE_TAC[SOME_FLAGS] THEN ENSURES_SEQUENCE_TAC `pc + 273`
+   (subst [distance,`d:num`]
+    `\s. read RAX s = word d /\ read RDX s = word(LENGTH(ys:byte list)) /\
+         ht_record (CONS h t) a stack ra s`) THEN
+  CONJ_TAC THENL
+   [MATCH_MP_TAC (REWRITE_RULE[SOME_FLAGS] step) THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[];
+    MATCH_MP_TAC (REWRITE_RULE[SOME_FLAGS] HT_INDEX_SPACE) THEN ASM_REWRITE_TAC[LENGTH;GSYM ht_trail] THEN ASM_MESON_TAC[]];;
+
+let HT_INDEX_POS = prove
+ (`!h t a pc stack ra ys count m.
+    SUC(LENGTH t) < 2 EXP 64 - 1 /\ LENGTH ys < SUC(LENGTH t) /\
+    count < 2 EXP 64 /\ m < 2 EXP 64 /\ ht_short(val h) = 0 /\ ~(val h = 45) /\
+    ht_scan (CONS (val h) (MAP val t)) 0 = (m,MAP val ys) /\
+    ht_trail (CONS h t) ys
+    ==> ensures x86
+      (\s. bytes_loaded s (word pc) ht_index_mc /\
+           read RIP s = word(pc + 204) /\ read RAX s = word m /\
+           read RDX s = word(LENGTH ys) /\ ht_saved (CONS h t) a count stack ra s)
+      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
+           ht_id_result (ht_read_index count (MAP val (CONS h t))) s)
+      (MAYCHANGE [RIP;RSP;RAX;RDX;RCX;RDI;RSI;R8;R9;R10;R11] ,,
+       MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`,
+  REPEAT STRIP_TAC THEN
+  MP_TAC(SPECL [`val(h:byte)`;`MAP val (t:byte list)`;`count:num`;`m:num`;
+                `MAP val (ys:byte list)`] HT_POS_SPEC) THEN
+  ASM_REWRITE_TAC[MAP;LENGTH_MAP] THEN DISCH_THEN SUBST1_TAC THEN
+  ASM_CASES_TAC `m < count` THEN ASM_REWRITE_TAC[] THENL
+   [COND_CASES_TAC THENL
+     [MATCH_MP_TAC HT_POS_BAD THEN ASM_REWRITE_TAC[];
+      HT_TO_SPACE_TAC `count-1-m` HT_POS_GOOD];
+    MATCH_MP_TAC HT_POS_BAD THEN ASM_REWRITE_TAC[]]);;
+
+let HT_NEG_GOOD_T = prove
+ (`!h t a pc stack ra left count m.
+    count < 2 EXP 64 /\ m < 2 EXP 64 /\ ~(m = 0) /\ ~(count < m) /\
+    ~(t = []) /\ ~(HD(MAP val t) = 48)
+    ==> ensures x86
+      (\s. bytes_loaded s (word pc) ht_index_mc /\
+           read RIP s = word(pc + 241) /\ read RAX s = word m /\
+           read RDX s = word left /\ ht_saved (CONS h t) a count stack ra s)
+      (\s. bytes_loaded s (word pc) ht_index_mc /\
+           read RIP s = word(pc + 273) /\
+           read RAX s = word(m-1) /\ read RDX s = word left /\
+           ht_record (CONS h t) a stack ra s)
+      (MAYCHANGE [RIP;RSP;RAX;RDX;RCX;RDI;RSI;R8;R9;R10;R11] ,,
+       MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`,
+  GEN_TAC THEN LIST_INDUCT_TAC THEN REWRITE_TAC[NOT_CONS_NIL;HD;MAP] THEN
+  REPEAT STRIP_TAC THEN MATCH_MP_TAC HT_NEG_GOOD THEN ASM_REWRITE_TAC[]);;
+
+let HT_INDEX_NEG = prove
+ (`!h t a pc stack ra ys count m.
+    SUC(LENGTH t) < 2 EXP 64 - 1 /\ count < 2 EXP 64 /\ m < 2 EXP 64 /\ val h = 45 /\
+    ht_scan (MAP val t) 0 = (m,MAP val ys) /\ ht_trail (CONS h t) ys
+    ==> ensures x86
+      (\s. bytes_loaded s (word pc) ht_index_mc /\
+           read RIP s = word(pc + 241) /\ read RAX s = word m /\
+           read RDX s = word(LENGTH ys) /\ ht_saved (CONS h t) a count stack ra s)
+      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
+           ht_id_result (ht_read_index count (MAP val (CONS h t))) s)
+      (MAYCHANGE [RIP;RSP;RAX;RDX;RCX;RDI;RSI;R8;R9;R10;R11] ,,
+       MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`,
+  REPEAT STRIP_TAC THEN
+  MP_TAC(SPECL [`MAP val (t:byte list)`;`count:num`;`m:num`;
+                `MAP val (ys:byte list)`] HT_NEG_SPEC) THEN
+  ASM_REWRITE_TAC[MAP] THEN DISCH_THEN SUBST1_TAC THEN
+  ASM_CASES_TAC `m = 0` THEN ASM_REWRITE_TAC[] THENL
+   [MATCH_MP_TAC HT_NEG_BAD THEN ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV;ALL_TAC] THEN
+  ASM_CASES_TAC `count < m` THEN ASM_REWRITE_TAC[] THENL
+   [MATCH_MP_TAC HT_NEG_BAD THEN ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV;ALL_TAC] THEN
+  SUBGOAL_THEN `~(t:byte list = []) /\ HD(MAP val t) = val(HD t)`
+    STRIP_ASSUME_TAC THENL
+   [MATCH_MP_TAC(prove
+     (`!t:byte list. ~(MAP val t = []) ==> ~(t = []) /\ HD(MAP val t) = val(HD t)`,
+      LIST_INDUCT_TAC THEN REWRITE_TAC[NOT_CONS_NIL;HD;MAP])) THEN
+    MP_TAC(SPECL [`MAP val (t:byte list)`;`m:num`;`MAP val (ys:byte list)`] HT_NONZERO_SHORTER) THEN
+    ASM_REWRITE_TAC[] THEN MESON_TAC[];
+    ALL_TAC] THEN
+  COND_CASES_TAC THENL
+   [MATCH_MP_TAC HT_NEG_BAD THEN ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV THEN ASM_MESON_TAC[];
+    HT_TO_SPACE_TAC `m-1` HT_NEG_GOOD_T]);;
+
+
+let HT_NO_TOKEN = prove
+ (`!h t count m ys.
+    ~(LENGTH ys < SUC(LENGTH t)) /\ ht_short(val h) = 0 /\ count < 2 EXP 64 /\
+    ht_scan (MAP val (ht_num_bytes h t)) 0 = (m,MAP val (ys:byte list))
+    ==> ht_read_index count (MAP val (CONS h t)) = NONE`,
+  REPEAT STRIP_TAC THEN
+  MP_TAC(SPECL [`MAP val (ht_num_bytes h t)`;`m:num`;`MAP val (ys:byte list)`] HT_MAG_PAIR) THEN
+  ASM_REWRITE_TAC[LENGTH_MAP] THEN
+  SUBGOAL_THEN `~(LENGTH(ys:byte list) < LENGTH(ht_num_bytes h t))` ASSUME_TAC THENL
+   [REWRITE_TAC[ht_num_bytes] THEN COND_CASES_TAC THEN REWRITE_TAC[LENGTH] THEN
+    ASM_ARITH_TAC;ALL_TAC] THEN
+  ASM_REWRITE_TAC[ht_read_index;MAP;HD;TL;NOT_CONS_NIL;GSYM NOT_LT] THEN
+  REWRITE_TAC[ht_num_bytes] THEN COND_CASES_TAC THEN
+  REWRITE_TAC[MAP] THEN DISCH_THEN SUBST1_TAC THEN REWRITE_TAC[ht_adjust]);;
+
+let HT_INDEX_REJECT_TAC left =
+  ENSURES_PRECONDITION_TAC
+    (subst [left,`r:num`] `\s. bytes_loaded s (word pc) ht_index_mc /\
+       read RIP s = word(pc + 189) /\ read RDX s = word r /\
+       ht_record (CONS h t) a stack ra s`) THEN
+  BETA_TAC THEN CONJ_TAC THENL
+   [REWRITE_TAC[ht_record;ht_saved] THEN MESON_TAC[];
+    MATCH_MP_TAC HT_INDEX_TOO_LONG THEN REWRITE_TAC[LENGTH] THEN ASM_ARITH_TAC];;
+
+let HT_INDEX_PAIR = prove
+ (`!h t a pc stack ra ys count m.
+    SUC(LENGTH t) < 2 EXP 64 - 1 /\ count < 2 EXP 64 /\ m < 2 EXP 64 /\
+    ht_short(val h) = 0 /\ ht_trail (CONS h t) ys /\
+    ht_scan (MAP val (ht_num_bytes h t)) 0 = (m,MAP val ys)
+    ==> ensures x86
+      (\s. bytes_loaded s (word pc) ht_index_mc /\
+           read RIP s = word(pc + 189) /\ read RAX s = word m /\
+           read RDX s = word(LENGTH ys) /\ ht_saved (CONS h t) a count stack ra s)
+      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
+           ht_id_result (ht_read_index count (MAP val (CONS h t))) s)
+      (MAYCHANGE [RIP;RSP;RAX;RDX;RCX;RDI;RSI;R8;R9;R10;R11] ,,
+       MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`,
+  REPEAT STRIP_TAC THEN ASM_CASES_TAC `LENGTH(ys:byte list) < SUC(LENGTH(t:byte list))` THENL
+   [ALL_TAC;
+    SUBGOAL_THEN `LENGTH(ys:byte list) <= SUC(LENGTH(t:byte list))` ASSUME_TAC THENL
+     [UNDISCH_TAC `ht_trail (CONS (h:byte) t) ys` THEN REWRITE_TAC[ht_trail] THEN
+      DISCH_THEN(CHOOSE_THEN(MP_TAC o AP_TERM `LENGTH:byte list->num`)) THEN
+      REWRITE_TAC[LENGTH;LENGTH_APPEND] THEN ARITH_TAC;ALL_TAC] THEN
+    MP_TAC(SPECL [`h:byte`;`t:byte list`;`count:num`;`m:num`;`ys:byte list`] HT_NO_TOKEN) THEN
+    ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN
+    HT_INDEX_REJECT_TAC `LENGTH(ys:byte list)`] THEN
+  REWRITE_TAC[SOME_FLAGS] THEN
+  ENSURES_SEQUENCE_TAC `pc + (if val(h:byte) = 45 then 241 else 204)`
+    `\s. read RAX s = word m /\ read RDX s = word(LENGTH(ys:byte list)) /\
+         ht_saved (CONS h t) a count stack ra s` THEN
+  CONJ_TAC THENL
+   [MATCH_MP_TAC (REWRITE_RULE[SOME_FLAGS] HT_INDEX_LIVE) THEN ASM_REWRITE_TAC[];
+    COND_CASES_TAC THENL
+     [MATCH_MP_TAC (REWRITE_RULE[SOME_FLAGS] HT_INDEX_NEG);
+      MATCH_MP_TAC (REWRITE_RULE[SOME_FLAGS] HT_INDEX_POS)] THEN
+    UNDISCH_TAC `ht_scan (MAP val (ht_num_bytes h t)) 0 = (m,MAP val (ys:byte list))` THEN
+    ASM_REWRITE_TAC[ht_num_bytes;MAP]]);;
+
+
+let HT_MAG_SUFFIX = prove
+ (`!h t. ?m ys. ht_scan (MAP val (ht_num_bytes h t)) 0 = (m,MAP val ys) /\
+                ht_trail (CONS h t) ys`,
+  REPEAT GEN_TAC THEN
+  MP_TAC(SPECL [`ht_num_bytes h t`;`0`] HT_SCAN_BYTES_SUFFIX) THEN
+  DISCH_THEN(X_CHOOSE_THEN `xs:byte list`
+    (X_CHOOSE_THEN `ys:byte list` STRIP_ASSUME_TAC)) THEN
+  MAP_EVERY EXISTS_TAC [`FST(ht_scan (MAP val (ht_num_bytes h t)) 0)`;`ys:byte list`] THEN
+  CONJ_TAC THENL
+   [ASM_MESON_TAC[PAIR]; ALL_TAC] THEN
+  UNDISCH_TAC `ht_num_bytes h t = APPEND xs ys` THEN
+  REWRITE_TAC[ht_num_bytes;ht_trail] THEN COND_CASES_TAC THEN DISCH_TAC THENL
+   [EXISTS_TAC `CONS (h:byte) xs` THEN ASM_REWRITE_TAC[APPEND];
+    EXISTS_TAC `xs:byte list` THEN ASM_REWRITE_TAC[]]);;
+
+let HT_INDEX_POST = prove
+ (`!h t a count pc stack ra.
+    SUC(LENGTH t) < 2 EXP 64 - 1 /\ count < 2 EXP 64 /\ ht_short(val h) = 0
+    ==> ensures x86
+      (\s. bytes_loaded s (word pc) ht_index_mc /\
+           read RIP s = word(pc + 189) /\
+           ht_scan_result (MAP val (ht_num_bytes h t)) 0 s /\
+           ht_saved (CONS h t) a count stack ra s)
+      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
+           ht_id_result (ht_read_index count (MAP val (CONS h t))) s)
+      (MAYCHANGE [RIP;RSP;RAX;RDX;RCX;RDI;RSI;R8;R9;R10;R11] ,,
+       MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`,
+  REPEAT STRIP_TAC THEN MP_TAC(SPECL [`h:byte`;`t:byte list`] HT_MAG_SUFFIX) THEN
+  DISCH_THEN(X_CHOOSE_THEN `m:num` (X_CHOOSE_THEN `ys:byte list` STRIP_ASSUME_TAC)) THEN
+  ASM_CASES_TAC `m < 2 EXP 64` THENL
+   [ASM_REWRITE_TAC[ht_scan_result;LENGTH_MAP;GSYM CONJ_ASSOC] THEN
+    MATCH_MP_TAC HT_INDEX_PAIR THEN ASM_REWRITE_TAC[];
+    MP_TAC(SPECL [`h:byte`;`t:byte list`;`count:num`] HT_INDEX_OVER_SPEC) THEN
+    ASM_REWRITE_TAC[ht_scan_result] THEN DISCH_THEN SUBST1_TAC THEN
+    HT_INDEX_REJECT_TAC `18446744073709551615`]);;
+
+
+let HT_INDEX_NUMBER = prove
+ (`!h t a tbl count pc stack ra.
+    SUC(LENGTH t) < 2 EXP 64 - 1 /\ count < 2 EXP 64 /\ ht_short(val h) = 0
+    ==> ensures x86
+      (\s. bytes_loaded s (word pc) ht_index_mc /\
+           read RIP s = word pc /\ read RSP s = stack /\
+           read (memory :> bytes64 stack) s = ra /\
+           C_ARGUMENTS [a;word(SUC(LENGTH t));tbl;word count] s /\
+           ht_input s a (CONS h t) /\ ht_digits tbl s /\ ht_shorts tbl s)
+      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
+           ht_id_result (ht_read_index count (MAP val (CONS h t))) s)
+      (MAYCHANGE [RIP;RSP;RAX;RDX;RCX;RDI;RSI;R8;R9;R10;R11] ,,
+       MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`,
+  REPEAT STRIP_TAC THEN REWRITE_TAC[SOME_FLAGS] THEN
+  ENSURES_SEQUENCE_TAC `pc + 65`
+    `\s. C_ARGUMENTS [ht_num_ptr h a;word(LENGTH(ht_num_bytes h t));tbl] s /\
+         ht_input s (ht_num_ptr h a) (ht_num_bytes h t) /\ ht_digits tbl s /\
+         ht_saved (CONS h t) a count stack ra s` THEN
+  CONJ_TAC THENL
+   [MATCH_MP_TAC (REWRITE_RULE[SOME_FLAGS] HT_INDEX_START) THEN ASM_REWRITE_TAC[];
+    ALL_TAC] THEN
+  ENSURES_SEQUENCE_TAC `pc + 189`
+    `\s. ht_scan_result (MAP val (ht_num_bytes h t)) 0 s /\
+         ht_saved (CONS h t) a count stack ra s` THEN
+  CONJ_TAC THENL
+   [MATCH_MP_TAC (REWRITE_RULE[SOME_FLAGS] HT_INDEX_SCAN) THEN
+    REWRITE_TAC[ht_num_bytes] THEN COND_CASES_TAC THEN REWRITE_TAC[LENGTH] THEN
+    ASM_ARITH_TAC;
+    MATCH_MP_TAC (REWRITE_RULE[SOME_FLAGS] HT_INDEX_POST) THEN ASM_REWRITE_TAC[]]);;
+
+let HT_INDEX_SUBROUTINE = prove
+ (`!bs a tbl count pc stack ra.
+    LENGTH bs < 2 EXP 64 - 1 /\ count < 2 EXP 64
+    ==> ensures x86
+      (\s. bytes_loaded s (word pc) ht_index_mc /\
+           read RIP s = word pc /\ read RSP s = stack /\
+           read (memory :> bytes64 stack) s = ra /\
+           C_ARGUMENTS [a;word(LENGTH bs);tbl;word count] s /\
+           ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s)
+      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
+           ht_id_result (ht_read_index count (MAP val bs)) s)
+      (MAYCHANGE [RIP;RSP;RAX;RDX;RCX;RDI;RSI;R8;R9;R10;R11] ,,
+       MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`,
+  LIST_INDUCT_TAC THEN REWRITE_TAC[LENGTH] THEN REPEAT STRIP_TAC THENL
+   [REWRITE_TAC[MAP] THEN
+    ENSURES_PRECONDITION_TAC
+     `\s. bytes_loaded s (word pc) ht_index_mc /\
+          read RIP s = word pc /\ read RSP s = stack /\
+          read (memory :> bytes64 stack) s = ra /\
+          C_ARGUMENTS [a;word 0;tbl;word count] s` THEN
+    BETA_TAC THEN REWRITE_TAC[HT_INDEX_EMPTY] THEN MESON_TAC[];
+    ASM_CASES_TAC `ht_short(val(h:byte)) = 0` THENL
+     [MATCH_MP_TAC HT_INDEX_NUMBER THEN ASM_REWRITE_TAC[];
+      ENSURES_PRECONDITION_TAC
+       `\s. bytes_loaded s (word pc) ht_index_mc /\
+            read RIP s = word pc /\ read RSP s = stack /\
+            read (memory :> bytes64 stack) s = ra /\
+            C_ARGUMENTS [a;word(SUC(LENGTH t));tbl;word count] s /\
+            ht_input s a (CONS h t) /\ ht_shorts tbl s` THEN
+      BETA_TAC THEN CONJ_TAC THENL
+       [MESON_TAC[];MATCH_MP_TAC HT_INDEX_SHORT THEN ASM_REWRITE_TAC[]]]]);;
+
+let ht_check_shorts file =
+  let ic = open_in_bin file in
+  if in_channel_length ic <> 256 then failwith "shortcut table length";
+  for i = 0 to 255 do
+    let x = mk_small_numeral i and c = mk_small_numeral(input_byte ic) in
+    let statement = mk_eq(mk_comb(`ht_short`,x),c) in
+    ignore(prove(statement, REWRITE_TAC[ht_short] THEN CONV_TAC NUM_REDUCE_CONV))
+  done;
+  close_in ic;;
