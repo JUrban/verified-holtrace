@@ -24,7 +24,7 @@ build/scan.o: src/scan.S | build
 	$(CC) -c -o $@ $<
 build/scan.so: build/scan.o build/digits.bin src/digits.S
 	$(CC) -shared -nostdlib -o $@ build/scan.o src/digits.S
-check: build/slice build/scan.so build/index.so build/arena.so build/fetch.so build/find.so
+check: build/slice build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so
 	objcopy -O binary -j .text build/walk.o build/proved.bin
 	objcopy -O binary -j .ht_code $< build/code.bin
 	objcopy -O binary -j .ht_table $< build/data.bin
@@ -52,6 +52,10 @@ check: build/slice build/scan.so build/index.so build/arena.so build/fetch.so bu
 	objcopy -O binary -j .text build/find.o build/rawfind.bin
 	objcopy -O binary -j .text build/find.so build/libfind.bin
 	cmp build/rawfind.bin build/libfind.bin
+	objcopy -O binary -j .text build/intern.o build/rawintern.bin
+	objcopy -O binary -j .text build/intern.so build/libintern.bin
+	cmp build/rawintern.bin build/libintern.bin
+	sha256sum build/{intern.so,rawintern.bin,insertcode.bin}
 	sha256sum build/{find.so,rawfind.bin}
 	sha256sum build/{fetch.so,rawfetch.bin,fetchclasses.bin}
 	sha256sum build/{arena.so,get.bin,put.bin}
@@ -59,7 +63,8 @@ check: build/slice build/scan.so build/index.so build/arena.so build/fetch.so bu
 	sha256sum build/{slice,walk.o,code.bin,table.bin,scan.so,rawscan.bin,digits.bin}
 build/scan-test: tests/scan.c build/scan.o src/digits.S build/digits.bin
 	$(CC) $(CFLAGS) -o $@ tests/scan.c build/scan.o src/digits.S
-test: check build/scan-test build/index-test build/arena-test build/find-test
+test: check build/scan-test build/index-test build/arena-test build/find-test build/intern-test
+	build/intern-test
 	build/find-test
 	build/arena-test
 	build/index-test
@@ -84,7 +89,7 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
+	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -136,3 +141,14 @@ build/find.so: build/find.o
 	$(CC) -shared -nostdlib -o $@ $<
 build/find-test: tests/find.c build/find.so
 	$(CC) $(CFLAGS) -o $@ $< -Lbuild -l:find.so -Wl,-rpath,'$$ORIGIN'
+
+build/insert.o: src/insert.S | build
+	$(CC) -c -o $@ $<
+build/insertcode.bin build/findcode.bin: build/%code.bin: build/%.o
+	objcopy -O binary -j .text $< $@
+build/intern.o: src/intern.S build/findcode.bin build/insertcode.bin
+	$(CC) -c -o $@ $<
+build/intern.so: build/intern.o
+	$(CC) -shared -nostdlib -o $@ $<
+build/intern-test: tests/intern.c build/intern.so
+	$(CC) $(CFLAGS) -o $@ $< -Lbuild -l:intern.so -Wl,-rpath,'$$ORIGIN'
