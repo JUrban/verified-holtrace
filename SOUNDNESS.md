@@ -45,3 +45,12 @@ For every such byte list the exact maximal base-32 prefix is specified by ht_sca
 [HT_SCAN_MAGNITUDE](proof/scan_read.ml) connects those machine results to ht_magnitude. In its postcondition, ht_from_scan interprets the register pair using the original input, rejecting padding and empty or overflowed scans, then consuming an optional separator. HT_SCAN_DROP justifies locating the suffix by length. The interpretation is a mathematical function. The theorem does not claim that the scanner itself performs the checks in that function.
 
 [HT_READ_INDEX and HT_READ_INDICES](proof/read.ml) give equivalences in both directions for total functions returning a reference or a list of references and the exact suffix, including short forms and signed and absolute forms. HT_READ_CASES checks concrete successes and failures inside HOL.
+
+## Full ID decoding subroutine
+
+[HT_INDEX_CONTRACT](proof/index_contract.ml) is a closed System V x86-64 theorem with input pointer RDI, length RSI below 2^64−1, table pointer RDX and count RCX below 2^64. RDX points at the digit table followed by the table for the ten one-byte shortcuts. Its preconditions require the same stable machine environment as the walker and a conventional readable return slot. The frame allows changes only to RIP, RSP, RAX, RDX, RCX, RDI, RSI, R8–R11, flags and events. At the specified return address RSP has advanced by eight bytes.
+
+* RDX is all ones if and only if there are no i, ys for which ht_index count xs i ys holds on the supplied bytes xs.
+* For every matching i, ys, RAX equals i, i is strictly below count, RDX equals LENGTH ys and this is strictly less than the input length. HT_INDEX_UNIQUE gives a unique suffix.
+
+[HT_INDEX_SUBROUTINE](proof/index.ml) proves the stronger functional result using ht_read_index. The proof checks all 292 instruction bytes. HT_CORE_BYTES identifies the exact 124-byte embedded segment with the scanner body. HT_INDEX_SCAN applies HT_SCAN_CORE while preserving the original pointer, length and arena size. HT_NONZERO_DIGITS justifies the extra negative-argument load. HT_INDEX_SPACE justifies the final load through the decomposition into consumed bytes and the remaining suffix. The driver validates every shortcut table entry. The build compares the shared object's code and 512-byte table with the proof inputs. The result is a safe numeric reference under the above preconditions. No actual arena object is fetched by this subroutine.

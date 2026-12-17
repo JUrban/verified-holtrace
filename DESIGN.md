@@ -29,6 +29,12 @@ Numbers are uppercase base 32 through V. The first ten backward distances use `!
 
 The object model uses structural type equality, named variables, simultaneous substitution, and an inductive alpha-conversion predicate. Its hypothesis unions and fresh-name choices need not reproduce the producer's exact sorted order and binder spelling. The pure checker compares claimed lists and syntax exactly, which limits completeness. The native reader is a mathematical relation. Its existential witnesses are constrained by parsing and inference side conditions. An efficient implementation still needs to compute them. The reference does not require the producer to present a pre-resolved set of trusted lemmas.
 
+## Standalone ID decoder
+
+[ht_index32](src/index.S) takes the byte pointer, available length, a pair of 256-byte classification tables and the declaration count. An unsigned length below UINT64_MAX reserves a distinct rejection value. The shortcut path reads one byte and returns a checked distance. The numeric path saves the original count, pointer and length in R9–R11. It optionally advances over a minus and runs the same scanner code as [ht_scan32](src/scan.S). An overflowing scan or an empty absolute magnitude cannot pass the remaining-length check. An empty negative magnitude yields zero, which must fail the next range check. Only a nonzero negative magnitude reaches the read at input offset 1. This protects the last byte even for a lone minus. Both paths reject padded magnitudes and return a zero-based distance. Numeric arguments consume one optional trailing space.
+
+The two routines are separate entry points, each with a memory-preserving machine proof. The checker below handles a fixed grammar and has no need to call the general ID decoder. Reusing the decoder to load objects from a writable arena will require additional invariants and a calling convention for the surrounding loop.
+
 ## Exact machine slice
 
 The parser uses a deterministic finite automaton. This specialization is possible because there are three types, eight fixed terms and at most two live theorems needed by the supported grammar. Its state records a partial record position or a boundary with a known shape of the theorem stack. The zero state traps on every byte. The only accepting state is 1, which also transitions to the trap on any extra byte. The entry state is 2. The table stores one byte per state and input byte. It contains parsing transitions only.

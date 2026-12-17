@@ -70,3 +70,13 @@ One coverage issue appears in the pruned segment. Line 36855 defines one with `C
 The [baseline](benchmark/scalar.S) is the routine from commit b7fff1c with 64-byte entry alignment. A [preliminary unaligned variant](benchmark/scan-unaligned.json) with two unrolled add instructions was faster in one link order and slower in the other. The retained version aligns both routines and uses lea in both unrolled steps. Its medians were 6.9–7.3% lower. This is a joint effect of changes in code and layout on these inputs and this host. It does not measure a speedup for the checker. Reproduce the retained comparison with `make scan-benchmark`.
 
 The retained scanner has 125 code bytes with SHA-256 `d023b81d28653beaaae52c0daaa4197b5f20d170951fea3afec922d9e1426fb7`. Its digit table hash is `ca64515dc9145023e763b83bd05d0c8c4e7b8f2f17117d28f49ece1170fbb05e`. The shared object hash is `b18e8c0c6bf97a94f174403b6abce8b4acf2316aa070f2d52755cb00f1f4db38`.
+
+## Full numeric references
+
+`make index-traces` calls the [x86 ID decoder](src/index.S) on every non-arity subid invocation in the reference reader. All [381,057,377 distances and cursor positions](benchmark/index-traces.txt) matched across the four inputs. [The direct test](tests/index.c) also checks rejection against an independent unsigned 128-bit computation. It covers twelve arena sizes through UINT64_MAX, all one- and two-byte inputs ending at a guard page, overflow, padding, missing digits, and seeded random runs. These are differential tests, with no speed measurement for full ID parsing.
+
+| Artifact | SHA-256 |
+|---|---|
+| index.so | `ff1dd8b0b55f7f9a315f9a0e1d87543187615b77098d70698a090f0c532bb243` |
+| 292-byte .text | `d7a633fb0c4172850de18458ab74daea9b1907dc9e823f9900b06388ac037529` |
+| 512-byte .ht_classes | `201f78132d1c709950194015c2cd47a0a29baa065579700f5a030cb8937b02b6` |
