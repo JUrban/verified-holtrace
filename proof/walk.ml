@@ -94,3 +94,17 @@ let HT_WALK_SUBROUTINE = prove
            C_RETURN s = word_zx (ht_walk d q bs))
       (MAYCHANGE [RSP] ,, MAYCHANGE_REGS_AND_FLAGS_PERMITTED_BY_ABI)`,
   X86_PROMOTE_RETURN_NOSTACK_TAC ht_walk_mc HT_WALK_CORE);;
+
+(* Flatten a two-dimensional byte lookup exactly as the linker data does. *)
+let HT_TABLE_OFFSET = prove
+ (`!q:byte b:byte.
+     val (word_add (word_shl (word_zx q) 8) (word_zx b):int64) =
+       256 * val q + val b /\
+     256 * val q + val b < 65536`,
+  REPEAT GEN_TAC THEN
+  MP_TAC (ISPEC `q:byte` VAL_BOUND) THEN MP_TAC (ISPEC `b:byte` VAL_BOUND) THEN
+  SIMP_TAC[VAL_WORD_ADD;VAL_WORD_SHL;VAL_WORD_ZX;DIMINDEX_64;DIMINDEX_8;ARITH] THEN
+  REPEAT STRIP_TAC THEN
+  ASM_SIMP_TAC[MOD_LT; ARITH_RULE `x < 256 ==> 256*x < 18446744073709551616`;
+               ARITH_RULE `x < 256 /\ y < 256 ==> 256*x+y < 18446744073709551616`] THEN
+  ASM_ARITH_TAC);;

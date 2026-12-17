@@ -5,9 +5,14 @@ base=$PWD
 export OCAMLPATH="$base/local" CAML_LD_LIBRARY_PATH="$base/local/zarith" LINE_EDITOR=env
 case $1 in
   machine)
+    # Rename two Model identifiers already used by the x86 theory.
+    for model in modelset semantics; do
+        sed -e 's/\belement\b/ht_model_element/g' -e 's/\bch\b/ht_model_ch/g' \
+            "hol-light/Model/$model.ml" > "$model.ml"
+    done
     cd s2n-bignum
     file=../../proof/machine.ml
-    audit='ht_check_table "../table.bin"; check_axioms(); if List.exists (fun th -> hyp th <> []) [HT_MACHINE;HT_WALK_SUBROUTINE;HT_ACCEPT;HT_ENV_OK] then failwith "open hypothesis" else print_endline "MACHINE_CHECKED";;'
+    audit='ht_check_table "../table.bin"; check_axioms(); if List.exists (fun th -> hyp th <> []) [HT_MACHINE_SEMANTIC;HT_TABLE_OFFSET;HT_MACHINE;HT_WALK_SUBROUTINE;HT_ACCEPT;HT_ENV_OK] then failwith "open hypothesis" else print_endline "MACHINE_CHECKED";;'
     marker=MACHINE_CHECKED
     ;;
   semantic)

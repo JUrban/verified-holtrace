@@ -18,7 +18,7 @@ let ht_tyline = new_definition
     (?s. ~(s = "") /\ line = CONS 97 (ht_text s) /\ ty = Tyvar s) \/
     (line = ht_text "b0bool" /\ ty = Bool) \/
     (line = ht_text "b0ind" /\ ty = Ind) \/
-    (?args i j. line = CONS 98 (CONS 50 args) /\
+    (?xs args i j. line = CONS 98 xs /\ ht_magnitude xs 2 args /\
          ht_indices (LENGTH tys) [i;j] args (ht_text "fun") /\
          ty = Fun (EL i tys) (EL j tys))`;;
 
