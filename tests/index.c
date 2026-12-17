@@ -1,0 +1,93 @@
+/* Reference decoder checks at the exact end of a readable range. */
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/mman.h>
+#include <unistd.h>
+
+struct result { uint64_t distance, left; };
+extern struct result ht_index32(const unsigned char *, uint64_t, const unsigned char *, uint64_t);
+extern const unsigned char ht_class_data[512];
+
+static struct result model(const unsigned char *p, size_t n, uint64_t count) {
+    const struct result fail = {0,UINT64_MAX};
+    if (!n) return fail;
+    const unsigned char offsets[] = "!@#$%^&*()";
+    for (unsigned i = 0; i < 10; ++i) {
+        if (p[0] == offsets[i])
+            return i < count ? (struct result){i,n-1} : fail;
+    }
+    int neg = p[0] == '-';
+    p += neg;
+    n -= neg;
+    size_t i = 0;
+    __uint128_t acc = 0;
+    for (; i < n; ++i) {
+        unsigned c = p[i];
+        if (c >= '0' && c <= '9') c -= '0';
+        else if (c >= 'A' && c <= 'V') c -= 'A'-10;
+        else break;
+        acc = acc * 32 + c;
+        if (acc > UINT64_MAX) return fail;
+    }
+    if (!i || (i > 1 && p[0] == '0')) return fail;
+    i += i < n && p[i] == ' ';
+    if (neg) {
+        if (!acc || acc > count) return fail;
+        return (struct result){acc-1,n-i};
+    }
+    if (acc >= count) return fail;
+    return (struct result){count-1-acc,n-i};
+}
+
+static void check(const unsigned char *p, size_t n) {
+    const uint64_t sizes[] = {0,1,2,9,10,31,32,33,9999,10000,UINT64_MAX-1,UINT64_MAX};
+    for (size_t j = 0; j < sizeof sizes / sizeof *sizes; ++j) {
+        struct result r = ht_index32(p,n,ht_class_data,sizes[j]);
+        struct result m = model(p,n,sizes[j]);
+        assert(r.left == m.left);
+        if (r.left != UINT64_MAX) {
+            assert(r.left < n && r.distance < sizes[j]);
+            assert(r.distance == m.distance);
+        }
+    }
+}
+
+int main(void) {
+    size_t size = sysconf(_SC_PAGESIZE);
+    unsigned char *base = mmap(NULL, 2 * size, PROT_READ | PROT_WRITE,
+                              MAP_ANONYMOUS | MAP_PRIVATE, -1, 0);
+    assert(base != MAP_FAILED);
+    unsigned char *end = base + size;
+    assert(mprotect(end, size, PROT_NONE) == 0);
+    check(end,0);
+    for (unsigned i = 0; i < 65536; ++i) {
+        end[-2] = i >> 8;
+        end[-1] = i;
+        check(end-2,2);
+        if (i < 256) check(end-1,1);
+    }
+    const char *cases[] = {"8OG-B)!", "FVVVVVVVVVVVV", "-FVVVVVVVVVVVV", "G000000000000",
+                           "-G000000000000", "-01", "-1 2", "0 1", "1  ", "-V\n", "-!3",
+                           "000000000000000000000V", " F", "! X", "-0 "};
+    for (size_t i = 0; i < sizeof cases / sizeof *cases; ++i) {
+        size_t n = strlen(cases[i]);
+        memcpy(end-n,cases[i],n);
+        for (size_t k = 1; k <= n; ++k) check(end-k,k);
+    }
+    uint32_t seed = 559;
+    for (unsigned i = 0; i < 100000; ++i) {
+        size_t len = i % 23 + 1;
+        unsigned char *p = end-len;
+        for (size_t j = 0; j < len; ++j) {
+            seed = seed * 1664525u + 1013904223u;
+            unsigned char c = seed >> 24;
+            p[j] = c < 224 ? "0123456789ABCDEFGHIJKLMNOPQRSTUV"[c%32] : c;
+        }
+        if (i & 1) p[0] = '-';
+        check(p,len);
+    }
+    assert(munmap(base, 2 * size) == 0);
+    puts("PASS: ID decoder, guard page, 12 arena sizes, all byte pairs and seeded inputs");
+}

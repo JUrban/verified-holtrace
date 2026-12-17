@@ -24,7 +24,7 @@ build/scan.o: src/scan.S | build
 	$(CC) -c -o $@ $<
 build/scan.so: build/scan.o build/digits.bin src/digits.S
 	$(CC) -shared -nostdlib -o $@ build/scan.o src/digits.S
-check: build/slice build/scan.so
+check: build/slice build/scan.so build/index.so
 	objcopy -O binary -j .text build/walk.o build/proved.bin
 	objcopy -O binary -j .ht_code $< build/code.bin
 	objcopy -O binary -j .ht_table $< build/data.bin
@@ -35,10 +35,17 @@ check: build/slice build/scan.so
 	objcopy -O binary -j .ht_digits build/scan.so build/libdigits.bin
 	cmp build/rawscan.bin build/libscan.bin
 	cmp build/digits.bin build/libdigits.bin
+	objcopy -O binary -j .text build/index.o build/rawindex.bin
+	objcopy -O binary -j .text build/index.so build/libindex.bin
+	objcopy -O binary -j .ht_classes build/index.so build/libclasses.bin
+	cmp build/rawindex.bin build/libindex.bin
+	cat build/digits.bin build/short.bin | cmp - build/libclasses.bin
+	sha256sum build/{index.so,rawindex.bin,libclasses.bin}
 	sha256sum build/{slice,walk.o,code.bin,table.bin,scan.so,rawscan.bin,digits.bin}
 build/scan-test: tests/scan.c build/scan.o src/digits.S build/digits.bin
 	$(CC) $(CFLAGS) -o $@ tests/scan.c build/scan.o src/digits.S
-test: check build/scan-test
+test: check build/scan-test build/index-test
+	build/index-test
 	build/scan-test
 	python3 tests/test.py
 machine: check
@@ -60,7 +67,7 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so}
+	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -68,3 +75,20 @@ scan-traces: check
 scan-benchmark: check
 	SCAN_SAMPLE=build/first.digits python3 tests/scan_traces.py build/first-pruned.50
 	python3 benchmark/scan.py build/first.digits >build/scan.json
+
+build/short.bin: src/short.py | build
+	python3 $< $@
+build/scancore.bin: build/scan.o
+	objcopy -O binary -j .text $< build/scantmp.bin
+	test "$$(tail -c 1 build/scantmp.bin | od -An -tx1 | tr -d ' ')" = c3
+	head -c -1 build/scantmp.bin >$@
+build/index.o: src/index.S build/scancore.bin
+	$(CC) -c -o $@ $<
+build/index.so: build/index.o build/digits.bin build/short.bin src/classes.S
+	$(CC) -shared -nostdlib -o $@ build/index.o src/classes.S
+build/index-test: tests/index.c build/index.o build/digits.bin build/short.bin src/classes.S
+	$(CC) $(CFLAGS) -o $@ tests/index.c build/index.o src/classes.S
+
+.PHONY: index-traces
+index-traces: build/index.so
+	CHECK_INDEX=1 python3 tests/scan_traces.py build/{prime,hol_lib,first-pruned,multi}.50

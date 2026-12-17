@@ -15,36 +15,60 @@ def inject(mark, replacement):
     code = code.replace(mark, replacement)
 
 
-inject("static num subid_core", """
-struct scan_result { uint64_t acc, remaining; };
-extern const unsigned char ht_digit_data[256];
-extern struct scan_result ht_scan32(const char *, uint64_t, const unsigned char *);
+check_ids = os.getenv("CHECK_INDEX") == "1"
+if check_ids:
+    inject("static num subid(const char **s,num id)", """
+struct index_result { uint64_t distance, remaining; };
+extern const unsigned char ht_class_data[512];
+extern struct index_result ht_index32(const char *, uint64_t, const unsigned char *, uint64_t);
 static unsigned long long crosschecks;
 
-static num subid_core""")
-inject("  num result = 0;\n  for (;;) {", """
-  const char *start_digit = t;
-  num result = 0;
-  for (;;) {""")
-inject("  if (*t == ' ') ++t;", """
-  uint64_t n = (uint64_t)(in_buf + in_bytes - start_digit);
-  struct scan_result got = ht_scan32(start_digit,n,ht_digit_data);
-  if (got.acc != (uint64_t)result || got.remaining != n - (uint64_t)(t-start_digit))
-    abort();
-  ++crosschecks;
-  if (*t == ' ') ++t;""")
-inject("  verify();", '  verify();\n  printf("%llu magnitudes matched\\n",crosschecks);')
-sample = os.environ.get("SCAN_SAMPLE")
-if sample:
-    if len(sys.argv) != 2:
-        raise ValueError("one trace per sample")
-    inject("  ++crosschecks;", """  ++crosschecks;
-  if (fwrite(start_digit,1,t-start_digit,stdout) != (size_t)(t-start_digit)) abort();
-  if (putchar(10) == EOF) abort();""")
-    inject('printf("%llu magnitudes', 'fprintf(stderr,"%llu magnitudes')
+static num subid(const char **s,num id)""")
+    inject("  num result = subid_core(s,id);", """
+  const char *start = *s;
+  num result = subid_core(s,id);
+  if (id >= 0) {
+    uint64_t n = (uint64_t)(in_buf + in_bytes - start);
+    struct index_result got = ht_index32(start,n,ht_class_data,id);
+    if (got.distance != (uint64_t)(id-1-result) ||
+        got.remaining != n - (uint64_t)(*s-start)) abort();
+    ++crosschecks;
+  }""")
+    inject("  verify();", '  verify();\n  printf("%llu references matched\\n",crosschecks);')
+    sample = None
+    files = ["build/index.o", "src/classes.S"]
+else:
+    files = ["build/scan.o", "src/digits.S"]
+    inject("static num subid_core", """
+    struct scan_result { uint64_t acc, remaining; };
+    extern const unsigned char ht_digit_data[256];
+    extern struct scan_result ht_scan32(const char *, uint64_t, const unsigned char *);
+    static unsigned long long crosschecks;
+
+    static num subid_core""")
+    inject("  num result = 0;\n  for (;;) {", """
+      const char *start_digit = t;
+      num result = 0;
+      for (;;) {""")
+    inject("  if (*t == ' ') ++t;", """
+      uint64_t n = (uint64_t)(in_buf + in_bytes - start_digit);
+      struct scan_result got = ht_scan32(start_digit,n,ht_digit_data);
+      if (got.acc != (uint64_t)result || got.remaining != n - (uint64_t)(t-start_digit))
+        abort();
+      ++crosschecks;
+      if (*t == ' ') ++t;""")
+    inject("  verify();", '  verify();\n  printf("%llu magnitudes matched\\n",crosschecks);')
+    sample = os.environ.get("SCAN_SAMPLE")
+    if sample:
+        if len(sys.argv) != 2:
+            raise ValueError("one trace per sample")
+        inject("  ++crosschecks;", """  ++crosschecks;
+      if (fwrite(start_digit,1,t-start_digit,stdout) != (size_t)(t-start_digit)) abort();
+      if (putchar(10) == EOF) abort();""")
+        inject('printf("%llu magnitudes', 'fprintf(stderr,"%llu magnitudes')
 Path("build/scan-trace.c").write_text(code)
 subprocess.run(["gcc", "-O3", "-fwrapv", "-I", src, "build/scan-trace.c", src / "in.c",
-                src / "maybesandbox.c", "build/scan.o", "src/digits.S",
+                src / "maybesandbox.c", *files,
                 "-o", "build/scan-trace"], check=True)
 for path in sys.argv[1:]:
     with open(path, "rb") as stream:
