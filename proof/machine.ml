@@ -25,6 +25,7 @@ needs "../../proof/name.ml";;
 needs "../../proof/tyvar.ml";;
 needs "../../proof/tycon.ml";;
 needs "../../proof/variable.ml";;
+needs "../../proof/constant.ml";;
 needs "../../proof/calculate.ml";;
 
 let HT_MACHINE_FUNCTIONAL = REWRITE_RULE[GSYM HT_CHECK_EXACT] HT_MACHINE_NATIVE;;
