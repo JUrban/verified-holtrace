@@ -10,6 +10,15 @@
 struct result { uint64_t len, left; };
 extern struct result line_test(const unsigned char *,uint64_t,const unsigned char **);
 
+extern uint64_t header_test(const unsigned char *,uint64_t,const unsigned char **);
+static void header(const unsigned char *p, size_t n) {
+    const unsigned char *next;
+    uint64_t left = header_test(p,n,&next);
+    if (n >= 11 && !memcmp(p,"HOLTrace 1\n",11)) {
+        assert(left == n-11 && next == p+11);
+    } else assert(left == UINT64_MAX);
+}
+
 static size_t check(const unsigned char *p, size_t n) {
     const unsigned char *next;
     struct result r = line_test(p,n,&next);
@@ -32,6 +41,7 @@ static void trace(const char *path) {
     size_t n = s.st_size, pos = 0, lines = 0;
     unsigned char *p = mmap(NULL,n,PROT_READ,MAP_PRIVATE,fd,0);
     assert(p != MAP_FAILED);
+    header(p,n);
     while (pos < n) {
         size_t used = check(p+pos,n-pos);
         assert(used);
@@ -54,6 +64,18 @@ int main(int argc, char **argv) {
     assert(!mprotect(p+n,n,PROT_READ|PROT_WRITE));
     unsigned char *end = p+2*n;
     check(end,0);
+    for (size_t i = 0; i <= 11; ++i) {
+        memcpy(end-i,"HOLTrace 1\n",i);
+        header(end-i,i);
+    }
+    for (size_t i = 0; i < 11; ++i)
+        for (unsigned j = 0; j < 256; ++j) {
+            memcpy(end-11,"HOLTrace 1\n",11);
+            (end-11)[i] = j;
+            header(end-11,11);
+        }
+    memcpy(p+n,"HOLTrace 1\n",11);
+    header(p+n,n);
     for (unsigned i = 0; i < 65536; ++i) {
         end[-2] = i >> 8;
         end[-1] = i;
@@ -72,5 +94,5 @@ int main(int argc, char **argv) {
         p[n+i] = ' ';
     }
     assert(!munmap(p,3*n));
-    puts("PASS: scalar framing at every page position, empty/truncated records and all byte pairs");
+    puts("PASS: header mutations and scalar framing at every page position, empty/truncated records and all byte pairs");
 }

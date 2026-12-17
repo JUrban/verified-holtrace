@@ -24,7 +24,7 @@ build/scan.o: src/scan.S | build
 	$(CC) -c -o $@ $<
 build/scan.so: build/scan.o build/digits.bin src/digits.S
 	$(CC) -shared -nostdlib -o $@ build/scan.o src/digits.S
-check: build/slice build/finish.o build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so build/extendcomb.so build/extendabs.so build/name.so build/publish.so build/tyvar.so build/token.so build/fun.so build/tycon.so build/constructor.so build/atom.so build/variable.so build/unfun.so build/predicate.so build/primitive.so build/constant.so build/line.so
+check: build/slice build/finish.o build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so build/extendcomb.so build/extendabs.so build/name.so build/publish.so build/tyvar.so build/token.so build/fun.so build/tycon.so build/constructor.so build/atom.so build/variable.so build/unfun.so build/predicate.so build/primitive.so build/constant.so build/line.so build/header.so
 	objcopy -O binary -j .text build/walk.o build/proved.bin
 	objcopy -O binary -j .ht_code build/slice build/code.bin
 	objcopy -O binary -j .ht_table build/slice build/data.bin
@@ -58,7 +58,7 @@ check: build/slice build/finish.o build/scan.so build/index.so build/arena.so bu
 	objcopy -O binary -j .text build/fast.o build/rawfast.bin
 	objcopy -O binary -j .text build/fast.so build/libfast.bin
 	cmp build/rawfast.bin build/libfast.bin
-	for f in line constant primitive predicate unfun variable atom constructor tycon fun token tyvar publish name bind node app apply pair args comb abs emit extendcomb extendabs; do \
+	for f in header line constant primitive predicate unfun variable atom constructor tycon fun token tyvar publish name bind node app apply pair args comb abs emit extendcomb extendabs; do \
 	  objcopy -O binary -j .text build/$$f.o build/raw$$f.bin && \
 	  objcopy -O binary -j .text build/$$f.so build/lib$$f.bin && \
 	  cmp build/raw$$f.bin build/lib$$f.bin || exit 1; done
@@ -67,6 +67,7 @@ check: build/slice build/finish.o build/scan.so build/index.so build/arena.so bu
 	  cmp build/$${f}classes.bin <(cat build/digits.bin build/short.bin) && \
 	  sha256sum build/$$f.so build/raw$$f.bin build/$${f}classes.bin || exit 1; \
 	done
+	sha256sum build/{header.so,rawheader.bin}
 	sha256sum build/{line.so,rawline.bin}
 	sha256sum build/{primitive.so,rawprimitive.bin}
 	sha256sum build/{predicate.so,rawpredicate.bin}
@@ -126,7 +127,7 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
+	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -390,8 +391,13 @@ build/line.o: src/line.S | build
 	$(CC) -c -o $@ $<
 build/line.so: build/line.o
 	$(CC) -shared -nostdlib -o $@ $<
-build/line-test: tests/line.c tests/line.S build/line.so
-	$(CC) $(CFLAGS) -o $@ $< tests/line.S -Lbuild -l:line.so -Wl,-rpath,'$$ORIGIN'
+build/line-test: tests/line.c tests/line.S build/line.so build/header.so
+	$(CC) $(CFLAGS) -o $@ $< tests/line.S -Lbuild -l:line.so -l:header.so -Wl,-rpath,'$$ORIGIN'
 .PHONY: line-traces
 line-traces: build/line-test
 	build/line-test build/{prime,hol_lib,first-pruned,multi}.50
+
+build/header.o: src/header.S | build
+	$(CC) -c -o $@ $<
+build/header.so: build/header.o
+	$(CC) -shared -nostdlib -o $@ $<
