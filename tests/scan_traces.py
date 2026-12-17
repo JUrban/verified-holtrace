@@ -34,6 +34,14 @@ inject("  if (*t == ' ') ++t;", """
   ++crosschecks;
   if (*t == ' ') ++t;""")
 inject("  verify();", '  verify();\n  printf("%llu magnitudes matched\\n",crosschecks);')
+sample = os.environ.get("SCAN_SAMPLE")
+if sample:
+    if len(sys.argv) != 2:
+        raise ValueError("one trace per sample")
+    inject("  ++crosschecks;", """  ++crosschecks;
+  if (fwrite(start_digit,1,t-start_digit,stdout) != (size_t)(t-start_digit)) abort();
+  if (putchar(10) == EOF) abort();""")
+    inject('printf("%llu magnitudes', 'fprintf(stderr,"%llu magnitudes')
 Path("build/scan-trace.c").write_text(code)
 subprocess.run(["gcc", "-O3", "-fwrapv", "-I", src, "build/scan-trace.c", src / "in.c",
                 src / "maybesandbox.c", "build/scan.o", "src/digits.S",
@@ -42,4 +50,4 @@ for path in sys.argv[1:]:
     with open(path, "rb") as stream:
         print(path, flush=True)
         subprocess.run(["taskset", "-c", os.getenv("CPU", "18"), "build/scan-trace"],
-                       stdin=stream, check=True)
+                       stdin=stream, stdout=open(sample, "wb") if sample else None, check=True)

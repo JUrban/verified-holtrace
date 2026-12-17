@@ -61,3 +61,10 @@ replay:
 	scripts/replay.sh
 clean:
 	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so}
+
+.PHONY: scan-benchmark scan-traces
+scan-traces: check
+	python3 tests/scan_traces.py build/{prime,hol_lib,first-pruned,multi}.50
+scan-benchmark: check
+	SCAN_SAMPLE=build/first.digits python3 tests/scan_traces.py build/first-pruned.50
+	python3 benchmark/scan.py build/first.digits >build/scan.json
