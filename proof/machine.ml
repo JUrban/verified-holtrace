@@ -6,3 +6,4 @@ needs "../../proof/scan.ml";;
 needs "../../proof/bridge.ml";;
 needs "../../proof/scan_read.ml";;
 needs "../../proof/index.ml";;
+needs "../../proof/index_contract.ml";;
