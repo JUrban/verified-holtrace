@@ -30,3 +30,11 @@ let HT_CHECK_SEMANTIC = prove
 
 needs "../proof/evaluate.ml";;
 let HT_PURE_FILE_SEMANTIC = MATCH_MP HT_CHECK_SEMANTIC HT_PURE_FILE;;
+
+let HT_EXPAND_SEMANTIC = prove
+ (`!bs env h p. ht_expand bs = SOME(env,h,p) ==>
+                 ht_context env /\ (h |- p) /\ (h |= p)`,
+  MESON_TAC[HT_EXPAND_SOUND;HOL_IS_SOUND]);;
+
+let HT_TRUTH_EXPANDED = MATCH_MP HT_EXPAND_SEMANTIC HT_TRUTH_FILE;;
+let HT_OMITTED_EXPANDED = MATCH_MP HT_EXPAND_SEMANTIC HT_OMITTED_FILE;;

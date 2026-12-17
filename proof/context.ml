@@ -201,3 +201,72 @@ let HT_UNFOLD = prove
               HT_READ_INDEX;EXISTS_PAIR_THM;option_DISTINCT;CONS_11] THEN
   MESON_TAC[HT_INSTANCE]);;
 
+
+let ht_try = new_recursive_definition option_RECURSION
+ `(ht_try NONE (alt:A option) = alt) /\
+  (ht_try (SOME x) alt = SOME x)`;;
+
+let ht_ctxterm = new_definition
+ `ht_ctxterm env tys tms line =
+     ht_try (ht_read_tmline tys tms line) (ht_unfold env tys line)`;;
+
+let HT_CTXTERM = prove
+ (`!env tys tms line b. ht_ctxterm env tys tms line = SOME b ==> welltyped b`,
+  REWRITE_TAC[ht_ctxterm] THEN
+  SUBGOAL_THEN `!x y (b:term). ht_try x y = SOME b ==> x = SOME b \/ y = SOME b`
+    ASSUME_TAC THENL
+   [MATCH_MP_TAC option_INDUCT THEN REWRITE_TAC[ht_try] THEN MESON_TAC[];
+    ASM_MESON_TAC[HT_READ_TMLINE;HT_TMLINE_TYPED;HT_UNFOLD;HT_RHS;welltyped]]);;
+
+(* Only a pending definition may be superseded without a t line.
+   Its expansion enters the context immediately. The optional theorem
+   checks as reflexivity on the unfolded right hand side. *)
+let ht_ctxreader = new_recursive_definition list_RECURSION
+ `(ht_ctxreader [] env tys tms n names pending drop =
+      if pending = NONE then SOME (env,[]) else NONE) /\
+  (ht_ctxreader (CONS line lines) env tys tms n names pending drop =
+      if line = [] then NONE
+      else if ht_kind line = 1 then
+        ht_bind (ht_read_tyline tys line)
+          (\ty. ht_ctxreader lines env (CONS ty tys) tms n names pending drop)
+      else if ht_kind line = 2 then
+        ht_bind (ht_ctxterm env tys tms line)
+          (\tm. ht_ctxreader lines env tys (CONS tm tms) n names pending drop)
+      else if ht_kind line = 3 then
+        ht_bind pending
+          (\r. ht_bind (ht_read_claim tms line)
+            (\hp. ht_bind (ht_ctxreader lines env tys tms (SUC n) names NONE F)
+              (\p. SOME(FST p,CONS (r,hp) (SND p)))))
+      else if ht_kind line = 4 then
+        ht_bind (ht_read_name n names line)
+          (\name. ht_ctxreader lines env tys tms n (CONS name names) pending drop)
+      else if pending = NONE \/ drop then
+        if HD line = 67 then
+          ht_bind (ht_decl env tms line)
+            (\defn. ht_ctxreader lines (CONS defn env) tys tms n names
+                           (SOME (HRefl (SND defn))) T)
+        else ht_bind (ht_read_inference tys tms n line)
+          (\r. ht_ctxreader lines env tys tms n names (SOME r) F)
+      else NONE)`;;
+
+let HT_CTXREADER = prove
+ (`!lines env tys tms n names pending drop env' ins.
+     ht_context env /\
+     ht_ctxreader lines env tys tms n names pending drop = SOME(env',ins)
+     ==> ht_context env'`,
+  LIST_INDUCT_TAC THEN REWRITE_TAC[ht_ctxreader] THEN REPEAT GEN_TAC THEN
+  REPEAT COND_CASES_TAC THEN REWRITE_TAC[HT_BIND;EXISTS_PAIR_THM;option_DISTINCT;
+                                          option_INJ;PAIR_EQ] THEN
+  ASM_MESON_TAC[HT_DECL_EXTEND]);;
+
+let ht_expand = new_definition
+ `ht_expand bs =
+    ht_bind (ht_read_lines bs) (\lines.
+    ht_bind (ht_ctxreader lines [] [] [] 0 [] NONE F) (\(env,ins).
+    ht_bind (ht_replay ins []) (\hp. SOME(env,hp))))`;;
+
+let HT_EXPAND_SOUND = prove
+ (`!bs env h p. ht_expand bs = SOME(env,h,p) ==> ht_context env /\ (h |- p)`,
+  REWRITE_TAC[ht_expand;HT_BIND;EXISTS_PAIR_THM;option_INJ;PAIR_EQ;HT_REPLAY_EXACT] THEN
+  REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_MESON_TAC[HT_CTXREADER;ht_context;HT_SOUND]);;
+

@@ -1,6 +1,6 @@
 (* Proof-producing evaluation of concrete fixtures, independent of the
    specialized x86 automaton. No assumptions about the expected result. *)
-needs "../proof/calculate.ml";;
+needs "../proof/context.ml";;
 
 let HT_EL_EVAL = prove
  (`!n h t. EL n (CONS (h:A) t) = if n = 0 then h else EL (n-1) t`,
@@ -35,7 +35,9 @@ let ht_compute =
     ht_app;ht_var;ht_lambda;ht_red;ht_lookup;ht_eqoperand;ht_dest_eq;
     ht_replacement;ht_typevar;ACONV;RACONV;ALPHAVARS;TERM_UNION;VFREE_IN;
     VSUBST;REV_ASSOCD;INST_DEF;INST_CORE;TYPE_SUBST;IS_RESULT;IS_CLASH;
-    RESULT;CLASH;o_THM] cs;
+    RESULT;CLASH;o_THM;ht_scoped;ht_tyvars;ht_tmvars;ht_rhs;ht_fresh;ht_context;
+    ht_define;ht_origin;ht_bindings;ht_instance;ht_decl;ht_unfold;ht_try;
+    ht_ctxterm;ht_ctxreader;ht_expand] cs;
   Compute.add_conv (`(=):char->char->bool`,2,CHAR_EQ_CONV) cs;
   Compute.WEAK_CBV_CONV cs;;
 
@@ -44,10 +46,13 @@ let ht_fixture path =
   let bytes = really_input_string ic (in_channel_length ic) in
   close_in ic; bytes;;
 
-let ht_evaluate bytes =
+let ht_run_function fn bytes =
   let xs = mk_list(List.init (String.length bytes) (fun i ->
     mk_small_numeral (Char.code bytes.[i])),`:num`) in
-  ht_compute (mk_comb(`ht_check`,xs));;
+  ht_compute (mk_comb(fn,xs));;
+
+let ht_evaluate = ht_run_function `ht_check`;;
+let ht_expanded = ht_run_function `ht_expand`;;
 
 let ht_checked_beta bytes =
   let th = ht_evaluate bytes in
@@ -77,3 +82,45 @@ let ht_rejections = map ht_reject_change
    "F#!","F!!"; "E!@","E@!"; "B#","B!"; "V@!","V@@"; "P^!","P!!";
    "U8","U80"; "Z!@","Z!!\nZ!!"; "V$!","V$!\nt!";
    "/!HT_PURE_BETA","/!HT_PURE_BETA\n/!HT_PURE_BETA"];;
+
+let ht_truth_bytes = ht_fixture "../tests/truth.50";;
+
+let ht_check_expansion bytes result =
+  let th = ht_expanded bytes in
+  if hyp th <> [] || not(aconv (rand(concl th)) result)
+  then failwith "incorrect expansion result" else th;;
+
+let HT_TRUTH_FILE = ht_check_expansion ht_truth_bytes
+ `SOME([("T",Comb (Comb (Equal (Fun Bool Bool)) (Abs "p" Bool (Var "p" Bool)))
+                  (Abs "p" Bool (Var "p" Bool)))],
+        []:term list,
+        Comb (Comb (Equal (Fun Bool Bool)) (Abs "p" Bool (Var "p" Bool)))
+             (Abs "p" Bool (Var "p" Bool)))`;;
+
+let HT_OMITTED_FILE =
+  let rhs = `Comb (Comb (Equal (Fun Bool Bool)) (Abs "p" Bool (Var "p" Bool)))
+                  (Abs "p" Bool (Var "p" Bool))` in
+  let result = vsubst [rhs,`r:term`] `SOME([("T",r)],[]:term list,r === r)` in
+  ht_check_expansion (ht_fixture "../tests/omitted.50")
+                     (rand(concl(ht_compute result)));;
+
+let ht_decl_rejections = map
+ (fun (before,after) ->
+   let lines = String.split_on_char '\n' ht_truth_bytes in
+   if length(filter ((=) before) lines) <> 1 then failwith "ambiguous declaration mutation";
+   let bytes = String.concat "\n" (map (fun s -> if s = before then after else s) lines) in
+   ht_check_expansion bytes `NONE:((string#term)list#term list#term)option`)
+ ["C!T","C!F"; "C!T","C!"; "C!T","C!T\nC!T"; "C!T","C@T";
+  "e%^!","e%^$"; "c%T","c%F"; "c%T","c!T"; "C!T","c%T\nC!T";
+  "C!T","X!"; "R&","C$T"];;
+
+let HT_CHECK_DEFINITION_CASES =
+  let th = ht_compute
+   `(~ht_rhs Bool ((Abs "x" (Tyvar "A") (Var "x" (Tyvar "A"))) ===
+                      (Abs "x" (Tyvar "A") (Var "x" (Tyvar "A"))))) /\
+     ~ht_fresh [] "=" /\ ~ht_fresh [] "@" /\
+     ht_instance (Abs "x" (Tyvar "A") (Var "x" (Tyvar "A"))) (Fun Bool Bool) =
+       SOME (Abs "x" Bool (Var "x" Bool)) /\
+     ht_instance (Abs "x" (Tyvar "A") (Var "x" (Tyvar "A"))) (Fun Bool Ind) =
+       NONE` in
+  EQT_ELIM th;;
