@@ -38,3 +38,12 @@ let HT_EXPAND_SEMANTIC = prove
 
 let HT_TRUTH_EXPANDED = MATCH_MP HT_EXPAND_SEMANTIC HT_TRUTH_FILE;;
 let HT_OMITTED_EXPANDED = MATCH_MP HT_EXPAND_SEMANTIC HT_OMITTED_FILE;;
+
+let HT_NAMED_SEMANTIC = prove
+ (`!bs defs p. ht_named_goal bs defs p ==>
+     ht_named_context defs /\
+     ?q. ht_erase (ht_flatten_ctx defs) p = SOME q /\ ([] |- q) /\ ([] |= q)`,
+  MESON_TAC[HT_NAMED_GOAL;HOL_IS_SOUND]);;
+
+let HT_TRUTH_SEMANTIC = MATCH_MP (REWRITE_RULE[ht_named_goal] HT_NAMED_SEMANTIC)
+                                 HT_NAMED_TRUTH;;

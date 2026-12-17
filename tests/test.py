@@ -44,6 +44,10 @@ truth = Path("tests/truth.50").read_bytes()
 check(truth)
 run = subprocess.run([reference], input=truth, capture_output=True, check=True)
 assert b"7 types, 22 terms, 8 infs, 8 thms, 0 typedefs" in run.stderr
+alias = truth.replace(b"t9\n", b"t7\n")
+run = subprocess.run([reference], input=alias, capture_output=True, timeout=2)
+assert run.returncode == 100 and b"conclusion mismatch" in run.stderr
+check(alias)
 omitted = Path("tests/omitted.50").read_bytes()
 assert omitted == truth[:truth.index(b'c%T\n')+4] + b"R!\ne$)!\ne%!@\nt!\n"
 check(omitted)

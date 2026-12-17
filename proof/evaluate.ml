@@ -1,6 +1,6 @@
 (* Proof-producing evaluation of concrete fixtures, independent of the
    specialized x86 automaton. No assumptions about the expected result. *)
-needs "../proof/context.ml";;
+needs "../proof/named.ml";;
 
 let HT_EL_EVAL = prove
  (`!n h t. EL n (CONS (h:A) t) = if n = 0 then h else EL (n-1) t`,
@@ -37,7 +37,9 @@ let ht_compute =
     VSUBST;REV_ASSOCD;INST_DEF;INST_CORE;TYPE_SUBST;IS_RESULT;IS_CLASH;
     RESULT;CLASH;o_THM;ht_scoped;ht_tyvars;ht_tmvars;ht_rhs;ht_fresh;ht_context;
     ht_define;ht_origin;ht_bindings;ht_instance;ht_decl;ht_unfold;ht_try;
-    ht_ctxterm;ht_ctxreader;ht_expand] cs;
+    ht_ctxterm;ht_ctxreader;ht_expand;ht_user;ht_const;ht_flatten_ctx;ht_denote;
+    ht_erase;ht_definition;ht_named_context;ht_named_decl;ht_surface;ht_named_term;
+    ht_user_var;ht_permitted;ht_defclaim;ht_named_reader;ht_erase_list;ht_named] cs;
   Compute.add_conv (`(=):char->char->bool`,2,CHAR_EQ_CONV) cs;
   Compute.WEAK_CBV_CONV cs;;
 
@@ -124,3 +126,39 @@ let HT_CHECK_DEFINITION_CASES =
      ht_instance (Abs "x" (Tyvar "A") (Var "x" (Tyvar "A"))) (Fun Bool Ind) =
        NONE` in
   EQT_ELIM th;;
+
+let ht_check_named bytes result =
+  let th = ht_run_function `ht_named` bytes in
+  if hyp th <> [] || not(aconv (rand(concl th)) result)
+  then failwith "incorrect named result" else th;;
+
+let ht_truth_result =
+  `SOME([("T",
+       Comb (Comb (Equal (Fun Bool Bool)) (Abs "vp" Bool (Var "vp" Bool)))
+            (Abs "vp" Bool (Var "vp" Bool)),
+       Comb (Comb (Equal (Fun Bool Bool)) (Abs "p" Bool (Var "p" Bool)))
+            (Abs "p" Bool (Var "p" Bool)))],
+       []:term list,Var "cT" Bool)`;;
+
+let HT_NAMED_TRUTH = ht_check_named ht_truth_bytes ht_truth_result;;
+
+let HT_NAMED_OMITTED =
+  let eq = `Comb (Comb (Equal Bool) (Var "cT" Bool)) (Var "cT" Bool)` in
+  let expected = subst [eq,`Var "cT" Bool`] ht_truth_result in
+  ht_check_named (ht_fixture "../tests/omitted.50") expected;;
+
+let HT_NAMED_PURE = ht_check_named ht_pure_bytes
+ `SOME([]:(string#term#term)list,[]:term list,
+     Comb (Comb (Equal Bool) (Comb (Abs "vp" Bool (Var "vp" Bool)) (Var "vp" Bool)))
+          (Var "vp" Bool))`;;
+
+(* The final assertion now spells out the expansion instead of the
+   constant. An expansion-only comparison cannot catch this substitution. *)
+let ht_alias_bytes =
+  let lines = String.split_on_char '\n' ht_truth_bytes in
+  if length(filter ((=) "t9") lines) <> 1 then failwith "ambiguous claim";
+  String.concat "\n" (map (fun s -> if s = "t9" then "t7" else s) lines);;
+
+let HT_ALIAS_EXPANSION = ht_check_expansion ht_alias_bytes (rand(concl HT_TRUTH_FILE));;
+let HT_ALIAS_REJECT = ht_check_named ht_alias_bytes
+ `NONE:((string#term#term)list#term list#term)option`;;
