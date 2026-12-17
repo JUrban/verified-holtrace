@@ -24,7 +24,7 @@ build/scan.o: src/scan.S | build
 	$(CC) -c -o $@ $<
 build/scan.so: build/scan.o build/digits.bin src/digits.S
 	$(CC) -shared -nostdlib -o $@ build/scan.o src/digits.S
-check: build/slice build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so
+check: build/slice build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so
 	objcopy -O binary -j .text build/walk.o build/proved.bin
 	objcopy -O binary -j .ht_code $< build/code.bin
 	objcopy -O binary -j .ht_table $< build/data.bin
@@ -58,10 +58,13 @@ check: build/slice build/scan.so build/index.so build/arena.so build/fetch.so bu
 	objcopy -O binary -j .text build/fast.o build/rawfast.bin
 	objcopy -O binary -j .text build/fast.so build/libfast.bin
 	cmp build/rawfast.bin build/libfast.bin
-	for f in bind node app apply; do \
+	for f in bind node app apply pair; do \
 	  objcopy -O binary -j .text build/$$f.o build/raw$$f.bin && \
 	  objcopy -O binary -j .text build/$$f.so build/lib$$f.bin && \
 	  cmp build/raw$$f.bin build/lib$$f.bin || exit 1; done
+	objcopy -O binary -j .ht_classes build/pair.so build/pairclasses.bin
+	cat build/digits.bin build/short.bin | cmp - build/pairclasses.bin
+	sha256sum build/{pair.so,rawpair.bin,pairclasses.bin}
 	sha256sum build/{apply.so,rawapply.bin,app.so,rawapp.bin,node.so,rawnode.bin,bind.so,rawbind.bin}
 	sha256sum build/{fast.so,rawfast.bin}
 	sha256sum build/{intern.so,rawintern.bin,insertcode.bin}
@@ -102,7 +105,7 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
+	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -121,8 +124,8 @@ build/index.o: src/index.S build/scancore.bin
 	$(CC) -c -o $@ $<
 build/index.so: build/index.o build/digits.bin build/short.bin src/classes.S
 	$(CC) -shared -nostdlib -o $@ build/index.o src/classes.S
-build/index-test: tests/index.c build/index.o build/fetch.so
-	$(CC) $(CFLAGS) -o $@ tests/index.c build/index.o -Lbuild -l:fetch.so -Wl,-rpath,'$$ORIGIN'
+build/index-test: tests/index.c tests/pair.S build/index.o build/fetch.so build/pair.so
+	$(CC) $(CFLAGS) -o $@ tests/index.c tests/pair.S build/index.o -Lbuild -l:fetch.so -l:pair.so -Wl,-rpath,'$$ORIGIN'
 
 .PHONY: index-traces
 index-traces: build/index.so
@@ -212,3 +215,10 @@ build/apply.so: build/apply.o
 	$(CC) -shared -nostdlib -o $@ $<
 build/apply-test: tests/apply.c build/apply.so build/node.so
 	$(CC) $(CFLAGS) -o $@ $< -Lbuild -l:apply.so -l:node.so -Wl,-rpath,'$$ORIGIN'
+
+build/fetchcode.bin: build/fetch.o
+	objcopy -O binary -j .text $< $@
+build/pair.o: src/pair.S build/fetchcode.bin
+	$(CC) -c -o $@ $<
+build/pair.so: build/pair.o build/digits.bin build/short.bin src/classes.S
+	$(CC) -shared -nostdlib -o $@ $< src/classes.S

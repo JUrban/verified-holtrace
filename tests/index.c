@@ -10,6 +10,8 @@ struct result { uint64_t distance, left; };
 extern struct result ht_index32(const unsigned char *, uint64_t, const unsigned char *, uint64_t);
 extern struct result ht_fetch32(const unsigned char *, uint64_t, const unsigned char *,
                                 uint64_t, const uint64_t *);
+extern struct result pair_test(const unsigned char *, uint64_t, const unsigned char *,
+                               uint64_t, const uint64_t *, uint64_t *);
 static uint64_t arena[10000];
 extern const unsigned char ht_class_data[512];
 
@@ -56,6 +58,15 @@ static void check(const unsigned char *p, size_t n) {
             assert(f.left == m.left);
             if (f.left != UINT64_MAX)
                 assert(f.distance == a[sizes[j]-1-m.distance]);
+            uint64_t second;
+            struct result pair = pair_test(p,n,ht_class_data,sizes[j],a,&second);
+            struct result next = m.left == UINT64_MAX ? m :
+                model(p+(n-m.left),m.left,sizes[j]);
+            assert(pair.left == next.left);
+            if (next.left != UINT64_MAX) {
+                assert(pair.distance == a[sizes[j]-1-m.distance]);
+                assert(second == a[sizes[j]-1-next.distance]);
+            }
         }
         if (r.left != UINT64_MAX) {
             assert(r.left < n && r.distance < sizes[j]);
@@ -100,5 +111,5 @@ int main(void) {
         check(p,len);
     }
     assert(munmap(base, 2 * size) == 0);
-    puts("PASS: ID decoder and arena fetch, guard page, 12 arena sizes, all byte pairs and seeded inputs");
+    puts("PASS: ID decoder, single and paired arena fetches, guard page, 12 arena sizes, all byte pairs and seeded inputs");
 }
