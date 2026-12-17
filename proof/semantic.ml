@@ -11,3 +11,5 @@ needs "../proof/native.ml";;
 let HT_PURE_SEMANTIC = prove
  (`!bs h p. ht_pure bs h p ==> h |= p`,
   MESON_TAC[HT_PURE_SOUND; HOL_IS_SOUND]);;
+
+needs "../proof/read.ml";;
