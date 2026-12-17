@@ -12,7 +12,7 @@ case $1 in
     ;;
   semantic)
     file=../proof/semantic.ml
-    audit='check_axioms(); if hyp HT_SEMANTIC <> [] then failwith "open hypothesis" else print_endline "SEMANTIC_CHECKED";;'
+    audit='check_axioms(); if List.exists (fun th -> hyp th <> []) [HT_SEMANTIC; HT_PURE_SEMANTIC; HT_NATIVE_EXAMPLE; HT_FINAL_LF; HT_INDEX_UNIQUE; HT_SHIFT_BOUND] then failwith "open hypothesis" else print_endline "SEMANTIC_CHECKED";;'
     marker=SEMANTIC_CHECKED
     ;;
   *) exit 2 ;;
