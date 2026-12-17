@@ -51,3 +51,5 @@ let HT_TRUTH_SEMANTIC = MATCH_MP (REWRITE_RULE[ht_named_goal] HT_NAMED_SEMANTIC)
 needs "../proof/conj.ml";;
 let HT_CONJ_SEMANTIC = MATCH_MP (REWRITE_RULE[ht_named_goal] HT_NAMED_SEMANTIC)
                                 HT_NAMED_CONJ_FILE;;
+
+needs "../proof/claim_set_examples.ml";;
