@@ -12,12 +12,12 @@ case $1 in
     done
     cd s2n-bignum
     file=../../proof/machine.ml
-    audit='ht_check_table "../table.bin"; ht_check_digits "../digits.bin"; ht_check_shorts "../short.bin"; check_axioms(); if List.exists (fun th -> hyp th <> []) [HT_INDEX_CONTRACT;HT_INDEX_SUBROUTINE;HT_SCAN_MAGNITUDE;HT_MACHINE_NATIVE;HT_GENERAL;HT_SCAN_SUBROUTINE;HT_MACHINE_SEMANTIC;HT_TABLE_OFFSET;HT_MACHINE;HT_WALK_SUBROUTINE;HT_ACCEPT;HT_ENV_OK] then failwith "open hypothesis" else print_endline "MACHINE_CHECKED";;'
+    audit='ht_check_table "../table.bin"; ht_check_digits "../digits.bin"; ht_check_shorts "../short.bin"; check_axioms(); if List.exists (fun th -> hyp th <> []) [HT_MACHINE_FUNCTIONAL;HT_INDEX_CONTRACT;HT_INDEX_SUBROUTINE;HT_SCAN_MAGNITUDE;HT_MACHINE_NATIVE;HT_GENERAL;HT_SCAN_SUBROUTINE;HT_MACHINE_SEMANTIC;HT_TABLE_OFFSET;HT_MACHINE;HT_WALK_SUBROUTINE;HT_ACCEPT;HT_ENV_OK] then failwith "open hypothesis" else print_endline "MACHINE_CHECKED";;'
     marker=MACHINE_CHECKED
     ;;
   semantic)
     file=../proof/semantic.ml
-    audit='check_axioms(); if List.exists (fun th -> hyp th <> []) [HT_RESOLVED_SEMANTIC;HT_READER_UNIQUE;HT_RESOLVE;HT_READ_INFERENCE;HT_STREAM_CASES;HT_READ_PAIRS;HT_READ_CLAIM;HT_TERM_CASES;HT_READ_TMLINE;HT_TYPE_CASES;HT_READ_TYLINE;HT_SYMBOL;HT_FRAME;HT_PURE_FRAME;HT_READ_CASES;HT_READ_INDICES;HT_READ_INDEX;HT_READ_MAG;HT_SEMANTIC; HT_PURE_SEMANTIC; HT_NATIVE_EXAMPLE; HT_FINAL_LF; HT_INDEX_UNIQUE; HT_SHIFT_BOUND] then failwith "open hypothesis" else print_endline "SEMANTIC_CHECKED";;'
+    audit='check_axioms(); if List.exists (fun th -> hyp th <> []) [HT_CHECK_SEMANTIC;HT_CHECK_EXACT;HT_CHECK_EXAMPLE;HT_CHECK_UNIQUE;HT_EVAL;HT_RESOLVED_SEMANTIC;HT_READER_UNIQUE;HT_RESOLVE;HT_READ_INFERENCE;HT_STREAM_CASES;HT_READ_PAIRS;HT_READ_CLAIM;HT_TERM_CASES;HT_READ_TMLINE;HT_TYPE_CASES;HT_READ_TYLINE;HT_SYMBOL;HT_FRAME;HT_PURE_FRAME;HT_READ_CASES;HT_READ_INDICES;HT_READ_INDEX;HT_READ_MAG;HT_SEMANTIC; HT_PURE_SEMANTIC; HT_NATIVE_EXAMPLE; HT_FINAL_LF; HT_INDEX_UNIQUE; HT_SHIFT_BOUND] then failwith "open hypothesis" else print_endline "SEMANTIC_CHECKED";;'
     marker=SEMANTIC_CHECKED
     ;;
   *) exit 2 ;;

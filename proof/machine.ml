@@ -7,3 +7,6 @@ needs "../../proof/bridge.ml";;
 needs "../../proof/scan_read.ml";;
 needs "../../proof/index.ml";;
 needs "../../proof/index_contract.ml";;
+needs "../../proof/calculate.ml";;
+
+let HT_MACHINE_FUNCTIONAL = REWRITE_RULE[GSYM HT_CHECK_EXACT] HT_MACHINE_NATIVE;;

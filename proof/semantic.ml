@@ -21,3 +21,9 @@ let HT_RESOLVED_SEMANTIC = prove
  (`!bs ins h p. ht_resolve bs = SOME ins /\ ht_run ins [] (h,p) ==>
                 ht_pure bs h p /\ (h |- p) /\ (h |= p)`,
   MESON_TAC[HT_RESOLVED_SOUND;HOL_IS_SOUND]);;
+
+needs "../proof/calculate.ml";;
+
+let HT_CHECK_SEMANTIC = prove
+ (`!bs h p. ht_check bs = SOME(h,p) ==> (h |- p) /\ (h |= p)`,
+  MESON_TAC[HT_CHECK_SOUND;HOL_IS_SOUND]);;
