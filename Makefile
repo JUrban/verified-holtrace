@@ -24,7 +24,7 @@ build/scan.o: src/scan.S | build
 	$(CC) -c -o $@ $<
 build/scan.so: build/scan.o build/digits.bin src/digits.S
 	$(CC) -shared -nostdlib -o $@ build/scan.o src/digits.S
-check: build/slice build/finish.o build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so build/extendcomb.so build/extendabs.so build/name.so build/publish.so build/tyvar.so build/token.so build/fun.so build/tycon.so build/constructor.so
+check: build/slice build/finish.o build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so build/extendcomb.so build/extendabs.so build/name.so build/publish.so build/tyvar.so build/token.so build/fun.so build/tycon.so build/constructor.so build/atom.so
 	objcopy -O binary -j .text build/walk.o build/proved.bin
 	objcopy -O binary -j .ht_code build/slice build/code.bin
 	objcopy -O binary -j .ht_table build/slice build/data.bin
@@ -58,7 +58,7 @@ check: build/slice build/finish.o build/scan.so build/index.so build/arena.so bu
 	objcopy -O binary -j .text build/fast.o build/rawfast.bin
 	objcopy -O binary -j .text build/fast.so build/libfast.bin
 	cmp build/rawfast.bin build/libfast.bin
-	for f in constructor tycon fun token tyvar publish name bind node app apply pair args comb abs emit extendcomb extendabs; do \
+	for f in atom constructor tycon fun token tyvar publish name bind node app apply pair args comb abs emit extendcomb extendabs; do \
 	  objcopy -O binary -j .text build/$$f.o build/raw$$f.bin && \
 	  objcopy -O binary -j .text build/$$f.so build/lib$$f.bin && \
 	  cmp build/raw$$f.bin build/lib$$f.bin || exit 1; done
@@ -67,6 +67,7 @@ check: build/slice build/finish.o build/scan.so build/index.so build/arena.so bu
 	  cmp build/$${f}classes.bin <(cat build/digits.bin build/short.bin) && \
 	  sha256sum build/$$f.so build/raw$$f.bin build/$${f}classes.bin || exit 1; \
 	done
+	sha256sum build/{atom.so,rawatom.bin}
 	sha256sum build/{token.so,rawtoken.bin}
 	sha256sum build/{tyvar.so,rawtyvar.bin}
 	sha256sum build/{publish.so,rawpublish.bin}
@@ -117,7 +118,7 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
+	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -290,8 +291,8 @@ build/publish.o: src/publish.S build/bindcode.bin
 	$(CC) -c -o $@ $<
 build/publish.so: build/publish.o
 	$(CC) -shared -nostdlib -o $@ $<
-build/publish-test: tests/publish.c build/publish.so
-	$(CC) $(CFLAGS) -o $@ $< -Lbuild -l:publish.so -Wl,-rpath,'$$ORIGIN'
+build/publish-test: tests/publish.c build/publish.so build/atom.so
+	$(CC) $(CFLAGS) -o $@ $< -Lbuild -l:publish.so -l:atom.so -Wl,-rpath,'$$ORIGIN'
 
 build/namecode.bin build/publishcode.bin: build/%code.bin: build/%.o
 	objcopy -O binary -j .text $< $@
@@ -331,3 +332,8 @@ build/constructor.so: build/constructor.o build/digits.bin build/short.bin src/c
 	$(CC) -shared -nostdlib -o $@ $< src/classes.S
 build/constructor-test: tests/constructor.c tests/tyvar.S build/tyvar.so build/constructor.so
 	$(CC) $(CFLAGS) -o $@ $< tests/tyvar.S -Lbuild -l:tyvar.so -l:constructor.so -Wl,-rpath,'$$ORIGIN'
+
+build/atom.o: src/atom.S build/emitcode.bin build/bindcode.bin
+	$(CC) -c -o $@ $<
+build/atom.so: build/atom.o
+	$(CC) -shared -nostdlib -o $@ $<

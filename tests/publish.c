@@ -10,6 +10,8 @@ struct record { uint64_t key, prev; };
 struct ids { uint64_t id, count; };
 extern struct ids ht_publish(struct record *, uint64_t, uint64_t, uint64_t, uint64_t *,
                              uint64_t *, uint64_t, uint64_t);
+extern uint64_t ht_atom(struct record *, uint64_t, uint64_t, uint64_t, uint64_t *,
+                        uint64_t, uint64_t *, uint64_t, uint64_t);
 static uint64_t pack(uint64_t tag, uint64_t l, uint64_t r) {
     return (tag << 62) | (l << 31) | r;
 }
@@ -44,7 +46,29 @@ int main(void) {
         }
     }
     assert(!ht_publish(base,count,4,keys[0],heads,slots,8,8).id);
+    free(heads);
+    heads = calloc(1u << 24, sizeof(*heads));
+    assert(heads);
+    assert(!ht_atom(guard,0,1,1,guard,1,guard,0,0));
+    assert(!ht_atom(guard,0,0,1,heads,1,guard,0,8));
+    uint64_t terms[] = {pack(0,1,1),pack(0,1,2),pack(1,0,1),pack(1,1,2)};
+    uint64_t types[] = {1,2,3,UINT64_C(0x7fffffff)};
+    count = 0;
+    for (size_t i = 0; i < 8; ++i) {
+        size_t j = expected[i]-1;
+        uint64_t result = ht_atom(base,count,4,terms[j],heads,types[j],slots,i,8);
+        if (count < expected[i]) ++count;
+        assert(result == count);
+        for (size_t k = 0; k <= i; ++k) {
+            uint64_t id = expected[k];
+            assert(slots[k] == ((id<<32) | types[id-1]));
+            assert(base[id-1].key == terms[id-1]);
+        }
+        if (count == 4 && i < 7)
+            assert(!ht_atom(base,count,4,pack(0,3,1),heads,1,slots,i+1,8));
+    }
+    assert(!ht_atom(base,count,4,terms[0],heads,1,slots,8,8));
     assert(!munmap(arena,4*page));
     free(heads);
-    puts("PASS: type publication, zero key, duplicates, independent capacities, guarded arrays");
+    puts("PASS: type and term publication, zero key, duplicates, independent capacities, guarded arrays");
 }
