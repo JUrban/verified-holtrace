@@ -93,6 +93,7 @@ let ht_emit_post = new_definition
  `ht_emit_post names types nodes vs ts r base cap dc db heads s <=>
    (if val(read RAX s) = 0 then r = NONE \/ LENGTH ts = dc \/ LENGTH vs = cap
     else
+     LENGTH vs < cap /\
      ?tm ws' ts' nodes'.
        r = SOME tm /\ ht_arena base ws' s /\
        ht_dictionary ht_hash dc db heads (2 EXP 24) ts' s /\
@@ -170,6 +171,8 @@ let HT_EMIT_DECL = prove
   SUBGOAL_THEN `val(read RAX u) = LENGTH(ts':int64 list)` ASSUME_TAC THENL
    [ASM_REWRITE_TAC[VAL_WORD;DIMINDEX_64] THEN MATCH_MP_TAC MOD_LT THEN ASM_ARITH_TAC;ALL_TAC] THEN
   SUBGOAL_THEN `~(MAX (LENGTH(ts:int64 list)) (val(read RAX s)) = 0)` ASSUME_TAC THENL [ASM_ARITH_TAC;ALL_TAC] THEN
+  SUBGOAL_THEN `LENGTH (vs:term list) < cap` ASSUME_TAC THENL
+   [ASM_MESON_TAC[ht_entries];ALL_TAC] THEN
   ASM_REWRITE_TAC[ht_emit_post] THEN
   MAP_EVERY EXISTS_TAC [`tm:term`;`CONS (ht_ref (val(read RAX s)) (val(read RDX s))) ws`;
         `ts':int64 list`;`nodes':num->term->bool`] THEN

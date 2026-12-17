@@ -124,6 +124,7 @@ let ht_type_post = new_definition
  `ht_type_post names types us ks ty base cap tbl slots limit s <=>
    (if val(read RAX s) = 0 then LENGTH ks = cap \/ LENGTH us = limit
     else
+     LENGTH us < limit /\
      ?types' ks' ws'.
        ht_dictionary ht_hash cap base tbl (2 EXP 24) ks' s /\
        ht_graph (ht_tykey names) types' ks' /\ types' (val(read RAX s)) ty /\
@@ -162,6 +163,8 @@ let HT_PUBLISH_OUTPUT = prove
                 val(word(LENGTH(ks':int64 list)):int64) = LENGTH ks'` STRIP_ASSUME_TAC THENL
    [REWRITE_TAC[VAL_WORD;DIMINDEX_64] THEN REPEAT CONJ_TAC THEN TRY (MATCH_MP_TAC MOD_LT) THEN
     ASM_ARITH_TAC;ALL_TAC] THEN
+  SUBGOAL_THEN `LENGTH (us:type list) < limit` ASSUME_TAC THENL
+   [ASM_MESON_TAC[ht_entries];ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN MAP_EVERY EXISTS_TAC
     [`nodes':num->type->bool`;`ks':int64 list`;`CONS (word j:int64) ws`] THEN
   ASM_REWRITE_TAC[ht_dictionary;HT_ENTRIES_CONS] THEN REPEAT CONJ_TAC THENL
