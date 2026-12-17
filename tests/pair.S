@@ -9,4 +9,14 @@ pair_test:
     mov %rcx,(%r9)
     ret
 .size pair_test, .-pair_test
+.global args_test
+.type args_test,@function
+args_test:
+    push 8(%rsp)
+    call ht_args32@PLT
+    add $8,%rsp
+    mov 16(%rsp),%r9
+    mov %rcx,(%r9)
+    ret
+.size args_test, .-args_test
 .section .note.GNU-stack,"",@progbits

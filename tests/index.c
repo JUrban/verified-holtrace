@@ -12,6 +12,10 @@ extern struct result ht_fetch32(const unsigned char *, uint64_t, const unsigned 
                                 uint64_t, const uint64_t *);
 extern struct result pair_test(const unsigned char *, uint64_t, const unsigned char *,
                                uint64_t, const uint64_t *, uint64_t *);
+extern struct result args_test(const unsigned char *, uint64_t, const unsigned char *,
+                               uint64_t, const uint64_t *, uint64_t,
+                               const uint64_t *, uint64_t *);
+static uint64_t type_slots[10000];
 static uint64_t arena[10000];
 extern const unsigned char ht_class_data[512];
 
@@ -67,6 +71,17 @@ static void check(const unsigned char *p, size_t n) {
                 assert(pair.distance == a[sizes[j]-1-m.distance]);
                 assert(second == a[sizes[j]-1-next.distance]);
             }
+            size_t nt = sizes[j], nm = 10000-nt;
+            struct result args = args_test(p,n,ht_class_data,nt,type_slots,nm,arena,&second);
+            struct result one = m.left == UINT64_MAX ? m :
+                model(p+(n-m.left),m.left,nm);
+            struct result two = one.left == UINT64_MAX ? one :
+                model(p+(n-one.left),one.left,nm);
+            if (two.left == 0) {
+                assert(args.left == type_slots[nt-1-m.distance]);
+                assert(args.distance == arena[nm-1-one.distance]);
+                assert(second == arena[nm-1-two.distance]);
+            } else assert(args.left == UINT64_MAX);
         }
         if (r.left != UINT64_MAX) {
             assert(r.left < n && r.distance < sizes[j]);
@@ -76,6 +91,7 @@ static void check(const unsigned char *p, size_t n) {
 }
 
 int main(void) {
+    for (size_t j = 0; j < 10000; ++j) type_slots[j] = j+1;
     for (size_t j = 0; j < 10000; ++j) arena[j] = UINT64_MAX - j;
     size_t size = sysconf(_SC_PAGESIZE);
     unsigned char *base = mmap(NULL, 2 * size, PROT_READ | PROT_WRITE,
@@ -90,7 +106,7 @@ int main(void) {
         check(end-2,2);
         if (i < 256) check(end-1,1);
     }
-    const char *cases[] = {"8OG-B)!", "FVVVVVVVVVVVV", "-FVVVVVVVVVVVV", "G000000000000",
+    const char *cases[] = {"!!!","!@#","0 2 -1","0 2 -1!","!-1 0 ","!-1 0  ","!@-3","8OG-B)!", "FVVVVVVVVVVVV", "-FVVVVVVVVVVVV", "G000000000000",
                            "-G000000000000", "-01", "-1 2", "0 1", "1  ", "-V\n", "-!3",
                            "000000000000000000000V", " F", "! X", "-0 "};
     for (size_t i = 0; i < sizeof cases / sizeof *cases; ++i) {
@@ -111,5 +127,5 @@ int main(void) {
         check(p,len);
     }
     assert(munmap(base, 2 * size) == 0);
-    puts("PASS: ID decoder, single and paired arena fetches, guard page, 12 arena sizes, all byte pairs and seeded inputs");
+    puts("PASS: ID decoder, single, pair and exact three-ID payloads, guard page, 12 arena sizes, all byte pairs and seeded inputs");
 }
