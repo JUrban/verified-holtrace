@@ -22,6 +22,7 @@ needs "../../proof/abstraction.ml";;
 needs "../../proof/finish.ml";;
 needs "../../proof/extend.ml";;
 needs "../../proof/name.ml";;
+needs "../../proof/tyvar.ml";;
 needs "../../proof/calculate.ml";;
 
 let HT_MACHINE_FUNCTIONAL = REWRITE_RULE[GSYM HT_CHECK_EXACT] HT_MACHINE_NATIVE;;
