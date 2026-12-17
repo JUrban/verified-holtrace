@@ -193,3 +193,16 @@ The modes read different input representations. Their differences include change
 | rawtoken.bin (37 bytes) | `95992e354b48a091a61065d46f45a3917e1a56e200b5f6d6c698411bdc587bbf` |
 | fun.so (13296 bytes) | `de36593981c3eb080ac01cb21c447589c922ca26e0da24e5cbd8e439338c2eae` |
 | rawfun.bin (474 bytes) | `da3ded07564486724e158bca8e244a4683105a97943eb06d8655324d417f3243` |
+
+[Constructor tests](tests/index.c) replace each byte of five representative b payloads with all possible values, including the original. [Mixed declarations](tests/constructor.c) exercise both a and b on a single dictionary, including nested function types, alias slots and exhaustion. [Term slot tests](tests/publish.c) check the high and low halves of the stored reference across duplicate terms at capacity. [Variable tests](tests/variable.c) distinguish the same name at different types and reuse a term for different wire IDs representing the same type.
+
+| Artifact | SHA-256 |
+|---|---|
+| tycon.so (13296 bytes) | `e56823e4cc65111677c72604227a4392b001eb4e73d9d97788a32a538a07d399` |
+| rawtycon.bin (578 bytes) | `760a2323390454dae5237413af8757724c66f7444ec378c85f1084e16a810c66` |
+| constructor.so (13304 bytes) | `86a601a7d9c903611700361d3cd945ed2b5cfee6b10ee5cefe53141f061c80f4` |
+| rawconstructor.bin (760 bytes) | `fa5771d2d45339d3eafa99b52a32a249522ef46ee2f5a3a3e567d1ea533bc6a6` |
+| atom.so (13184 bytes) | `b48235ba52e6886aa6ab7b8f0e6911ffa3d2c7ab391c62239b3e2311f705c2b9` |
+| rawatom.bin (153 bytes) | `1616ed17af4ff8f8dd3356c32e2393aac6a3f50e4469d8ef8e7d685f222a662a` |
+| variable.so (13304 bytes) | `7937546fd25a9a4b7417bec0bbf7d3181fd4ae87c160510e5093c8a0b7d7675e` |
+| rawvariable.bin (723 bytes) | `219ae8b38ef0d7055e66c5a0d3143ce3870fc1d91423ccf82f89b678a04c73b8` |
