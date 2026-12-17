@@ -219,3 +219,18 @@ The modes read different input representations. Their differences include change
 | rawprimitive.bin (141 bytes) | `a61efd7fbac97656af04bfb571f6b62d64ffd6a33e9fc65adbbf1a911002281c` |
 | constant.so (13304 bytes) | `125dca274b56a43a71e2a9811f93d24aca1013309680f6051dfa549ba123463b` |
 | rawconstant.bin (716 bytes) | `9deceb9b6b5c8884680d0d158e9d9c0527a7671c0e7bc399e1fb0f5910105d99` |
+
+## Forward processing
+
+[The machine framing test](tests/line.c) checks every header byte mutation, short inputs, all byte pairs, every possible position of the LF within one page, and buffers ending at an inaccessible page. On [four real traces](benchmark/line-traces.txt) the header, line and record routines agreed with independent scans across 1,111,140,031 bytes and 146,351,407 records. Reproduce with `make line-traces`.
+
+[HOL evaluation](proof/stream_examples.ml) derives the exact hypothesis-free beta equation from pure.50 with the forward function. Its reduction rules exclude the equivalence theorem. Eleven negative tests cover empty input, a wrong header, a nonprintable byte, a blank line, ill-formed or incorrect instructions and claims, a missing final LF and a pending instruction at end of file.
+
+| Artifact | SHA-256 |
+|---|---|
+| line.so (13184 bytes) | `208737f9ce79bac2441d524b7986ca8d4293a09d9f5a6e70ff2b7e68506186d2` |
+| rawline.bin (49 bytes) | `1704f324e0cfefafa3b4f480e133ed66640fca4b01a7b04544dfd748c4ec134d` |
+| header.so (13184 bytes) | `d7eaa72ddda7d6441c1d6898a3d26f328ca2a4b152e5f9f12af5fcbf09454cca` |
+| rawheader.bin (55 bytes) | `9d8df4c704622ce0d624a1f40bdad3b708fec7d7edaa5843b5c366189c7cdd57` |
+| record.so (13184 bytes) | `2371588a7d039075eb30361e504081e4d4f10a70109bc97d1f3ae728f165a184` |
+| rawrecord.bin (87 bytes) | `58988998483b1e1acdf51ad0845f35f709ca0ec84fbafae6da42e6f7bc27385a` |
