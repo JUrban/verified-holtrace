@@ -1,0 +1,20 @@
+# Verification work outstanding
+
+## Ongoing Fermat experiment
+
+The initial long run uses `scripts/fermat.sh` under `build/flt`. Consult [the monitoring commands](README.md#fermat) before starting another job. Inspect the trace and replay processes and the last confirmed segment in each log separately. Generation, checking and replay advance independently. Record hashes for closed segments only. An interrupted or errored run is incomplete even if an earlier segment passed.
+
+After the final cut, check the exact FLT conclusion and empty hypotheses, foundational axioms and import resolution. Save all segment hashes, the terminal replay and link results, and resource usage. Recheck a pruned version with all dependencies linked. Report segmented results separately from measurements of a single trace. The upstream pipeline establishes an independent comparison point. Neither its log nor restored context is an input to the verified checker.
+
+## Next implementation dependencies
+
+1. Build a deterministic reader equivalent to the [native relation](proof/native.ml). Start with negative and absolute IDs, the ten single-character IDs, separators and overflow. Compose the [x86 magnitude routine](proof/scan.ml) with the prefix and range checks. Require that success returns the exact unconsumed suffix and a strictly earlier entry.
+2. Represent type and term DAGs in bounded indexed arenas. Prove the next fresh index, initialized prefix and non-overlap with code, input and stack. Reject arithmetic wrap and failed allocation. Define equality by structure even across duplicate IDs. Test adversarial hash collisions before considering interning.
+3. Prove the general byte dispatch, construction of typed declarations, pending instruction, claims and target selection. Validate the entire hypothesis set and conclusion with correct alpha conversion, including instantiation under binders. Measure term allocation and application evaluation first on real inputs. The largest sampled C cost is term_new_eval.
+4. Extend the object theory with conservative definitions and type definitions. Enforce freshness and the free variable and type variable conditions on C. Install the change immediately even if the pruner dropped its t line. Validate witnesses and both A and D theorems. Restrict X to the exact permitted axiom instances or proved imports. Match syntactic definitions for every symbol reachable from the target. Prove preservation under extensions and justify the metatheory for an infinite individual domain.
+5. Compose the full machine loop, data layout and resource failures with the return contract. Verify the input and reporting path or state and justify concrete external contracts. Ensure no path through a failed read, wrong goal, extra axiom or unknown command reports success. Expand differential and independent replay tests alongside each verified operation.
+6. Only compare general checker throughput on identical accepted inputs. Re-run the public suite and complete FLT with the exact proven executable, five fresh processes per condition. Include storage and decompression costs separately. Keep fast paths only after proving the same acceptance result and observing a repeatable gain.
+
+## Remaining limits
+
+The executable currently supports the grammar in [DESIGN.md](DESIGN.md). The machine proof covers a call, under the assumptions in [SOUNDNESS.md](SOUNDNESS.md). The main dependency for library support is the unimplemented general checker and extension theory. No library or complete FLT speedup can be extrapolated from the fixed grammar or an isolated parser benchmark.
