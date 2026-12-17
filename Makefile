@@ -24,7 +24,7 @@ build/scan.o: src/scan.S | build
 	$(CC) -c -o $@ $<
 build/scan.so: build/scan.o build/digits.bin src/digits.S
 	$(CC) -shared -nostdlib -o $@ build/scan.o src/digits.S
-check: build/slice build/scan.so build/index.so build/arena.so build/fetch.so
+check: build/slice build/scan.so build/index.so build/arena.so build/fetch.so build/find.so
 	objcopy -O binary -j .text build/walk.o build/proved.bin
 	objcopy -O binary -j .ht_code $< build/code.bin
 	objcopy -O binary -j .ht_table $< build/data.bin
@@ -49,13 +49,18 @@ check: build/slice build/scan.so build/index.so build/arena.so build/fetch.so
 	objcopy -O binary -j .ht_classes build/fetch.so build/fetchclasses.bin
 	cmp build/rawfetch.bin build/libfetch.bin
 	cat build/digits.bin build/short.bin | cmp - build/fetchclasses.bin
+	objcopy -O binary -j .text build/find.o build/rawfind.bin
+	objcopy -O binary -j .text build/find.so build/libfind.bin
+	cmp build/rawfind.bin build/libfind.bin
+	sha256sum build/{find.so,rawfind.bin}
 	sha256sum build/{fetch.so,rawfetch.bin,fetchclasses.bin}
 	sha256sum build/{arena.so,get.bin,put.bin}
 	sha256sum build/{index.so,rawindex.bin,libclasses.bin}
 	sha256sum build/{slice,walk.o,code.bin,table.bin,scan.so,rawscan.bin,digits.bin}
 build/scan-test: tests/scan.c build/scan.o src/digits.S build/digits.bin
 	$(CC) $(CFLAGS) -o $@ tests/scan.c build/scan.o src/digits.S
-test: check build/scan-test build/index-test build/arena-test
+test: check build/scan-test build/index-test build/arena-test build/find-test
+	build/find-test
 	build/arena-test
 	build/index-test
 	build/scan-test
@@ -79,7 +84,7 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
+	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -124,3 +129,10 @@ build/fetch.so: build/fetch.o build/digits.bin build/short.bin src/classes.S
 .PHONY: fetch-traces
 fetch-traces: check
 	CHECK_FETCH=1 python3 tests/scan_traces.py build/{prime,hol_lib,first-pruned,multi}.50
+
+build/find.o: src/find.S | build
+	$(CC) -c -o $@ $<
+build/find.so: build/find.o
+	$(CC) -shared -nostdlib -o $@ $<
+build/find-test: tests/find.c build/find.so
+	$(CC) $(CFLAGS) -o $@ $< -Lbuild -l:find.so -Wl,-rpath,'$$ORIGIN'
