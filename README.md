@@ -19,6 +19,7 @@ This is an active implementation of [the handoff](HANDOFF.md) using Harrison's H
 | [Type slot updates](proof/publish.ml) | x86 insertion of a validated type key and its reference slot, including distinct capacity checks |
 | [Type variables](proof/tyvar.ml) | x86 construction and publication of a type variable from the full payload of an a record |
 | [Type constructors](proof/constructor.ml) | x86 reading, interning and publication of b payloads for bool, ind and fun |
+| [Primitive constants](proof/constant.ml) | x86 parsing, type checking and publication of equality and choice on c records |
 | [Term variables](proof/variable.ml) | x86 type lookup, exact name lookup and publication of d payloads |
 | [Executable](src/launch.c) | The launcher reads stdin, calls the verified subroutine and reports success. Its I/O and allocation remain trusted |
 | [Measurements](RESULTS.md) | Five single-core repetitions on shared inputs and three public C baselines |
@@ -78,7 +79,11 @@ scripts/checkpoint.py --from fun --save tycon proof/tycon.ml
 scripts/checkpoint.py --from tycon --save constructor proof/constructor.ml
 scripts/checkpoint.py --from constructor --save atom proof/atom.ml
 scripts/checkpoint.py --from atom --save typed proof/typed_fetch.ml
-scripts/checkpoint.py --from typed proof/variable.ml
+scripts/checkpoint.py --from typed --save variable proof/variable.ml
+scripts/checkpoint.py --from variable --save unfun proof/unfun.ml
+scripts/checkpoint.py --from unfun --save predicate proof/predicate.ml
+scripts/checkpoint.py --from predicate --save primitive proof/primitive.ml
+scripts/checkpoint.py --from primitive proof/constant.ml
 ```
 
 Saving requires an unused name. Omit `--save` to test edits repeatedly. To change a loaded file, start from a checkpoint before that file. Independent processes can use the same parent with different output names. Each has a private coordinator, log and output directory. Commands load proofs from the x86 working directory. Load the complete machine driver only after generating the two Model copies used by [the clean run](scripts/prove.sh).

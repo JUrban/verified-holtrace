@@ -206,3 +206,16 @@ The modes read different input representations. Their differences include change
 | rawatom.bin (153 bytes) | `1616ed17af4ff8f8dd3356c32e2393aac6a3f50e4469d8ef8e7d685f222a662a` |
 | variable.so (13304 bytes) | `7937546fd25a9a4b7417bec0bbf7d3181fd4ae87c160510e5093c8a0b7d7675e` |
 | rawvariable.bin (723 bytes) | `219ae8b38ef0d7055e66c5a0d3143ce3870fc1d91423ccf82f89b678a04c73b8` |
+
+[Primitive tests](tests/primitive.c) use guarded type records, including Bool at ID 3, non-function types, two large child IDs, incorrect domains and wrong result types. [The declaration integration test](tests/declarations.c) sends the eight type declarations and nineteen term declarations from pure.50 through the corresponding a through f handlers in order. It checks every term key and both fields of each term slot. It then tests choice, an alias and malformed records. It skips inference, claim and name records, so this is strictly a test of declaration processing.
+
+| Artifact | SHA-256 |
+|---|---|
+| unfun.so (13184 bytes) | `89c06ba9fa5deeb1d0012bff2442ae541258104a932bf0c8ec1b9a0eb260c8c8` |
+| rawunfun.bin (46 bytes) | `f146a65fbaa71131c5fba63150d8b71b2ad5f398fa9c86c829c1237a28081ee5` |
+| predicate.so (13184 bytes) | `9365c053501837cb4712576d864ba8dca359e9ced73937ab24334b56df571d7c` |
+| rawpredicate.bin (77 bytes) | `5ef5ced8039e246a7e5880e91e72865ae0f6fe13272db3ccec3a136348eb4b35` |
+| primitive.so (13184 bytes) | `4f337e9cd9a7de8eea212b46d27feb5b644123e3efa30915cfccd8f8ce8229fb` |
+| rawprimitive.bin (141 bytes) | `a61efd7fbac97656af04bfb571f6b62d64ffd6a33e9fc65adbbf1a911002281c` |
+| constant.so (13304 bytes) | `125dca274b56a43a71e2a9811f93d24aca1013309680f6051dfa549ba123463b` |
+| rawconstant.bin (716 bytes) | `9deceb9b6b5c8884680d0d158e9d9c0527a7671c0e7bc399e1fb0f5910105d99` |
