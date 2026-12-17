@@ -80,3 +80,9 @@ The retained scanner has 125 code bytes with SHA-256 `d023b81d28653beaaae52c0daa
 | index.so | `ff1dd8b0b55f7f9a315f9a0e1d87543187615b77098d70698a090f0c532bb243` |
 | 292-byte .text | `d7a633fb0c4172850de18458ab74daea9b1907dc9e823f9900b06388ac037529` |
 | 512-byte .ht_classes | `201f78132d1c709950194015c2cd47a0a29baa065579700f5a030cb8937b02b6` |
+
+## Coverage beyond the fixed machine grammar
+
+[The pure fixture](tests/pure.50) has SHA-256 `8c1865cea3eeaaa798d1e865067900c06e3645e267df357523a992e1e03d61e2`. [The generator](tests/pure.py) builds a single connected derivation of the exact fixed target using R, T, S, F, E, B, V, U, P, Z and V. It has 253 bytes, 51 lines, eight types and 19 terms. Independent C verification accepted all 11 inferences. Independent kernel replay checked theorem 10, the export HT_PURE_BETA, and unchanged axioms, definitions, types and constants. HOL evaluation computed the same conclusion directly from these bytes. It also checked the two shorter fixtures and rejected 17 mutations including reversed type substitution, a nonvariable binder, wrong combination operands, a duplicate name and an unauthorized axiom. The x86 slice rejected the mixed trace as expected. No general checker timing is claimed.
+
+A fresh Git archive of d65e095 reproduced the slice, scan.so, index.so and their code and tables byte for byte. The independent build ran setup from pinned source and cached compressed downloads, passed the regression suite and replayed the machine and semantic proof gates at that revision. The later functional reference proofs use the same machine bytes.

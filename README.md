@@ -5,6 +5,7 @@ This is an active implementation of [the handoff](HANDOFF.md) using Harrison's H
 | Evidence | Current scope |
 |---|---|
 | [Kernel](proof/kernel.ml) and [semantics](proof/semantic.ml) | Derivability and model validity for all ten resolved pure HOL instructions |
+| [Functional reference](proof/calculate.ml) | A total HOL function from bytes to rejection or the final pure HOL sequent. [Proof-producing evaluation](proof/evaluate.ml) covers all ten rules in one native example |
 | [Native specification](proof/native.ml) | A relation over complete ASCII byte sequences, typed declarations, numeric references, inference lines, claims and names in pure HOL |
 | [Machine proof](proof/bridge.ml) | x86-64 success implies acceptance by the native specification, derivability and model validity for the fixed goal, with no object axioms |
 | [ID decoder](proof/index_contract.ml) | A separate verified x86 subroutine for all three ID encodings, including [base-32 scanning](proof/scan.ml), overflow, range checks and suffix length |
@@ -18,9 +19,9 @@ Use x86-64 Linux. The tested host has Ubuntu 24.04, GCC 13.3, binutils 2.42, GNU
 
 ```sh
 make setup             # fetch pinned sources, build HOL Light and C, unpack public inputs
-make test              # build, extract both linked sections, run regressions and fuzz
+make test              # build, compare linked code and data, run regressions and fuzz
 make -j2 prove         # separate fresh HOL processes for semantics and machine proofs
-make replay            # independent replay of both examples and ONE_OR_PRIME
+make replay            # independent replay of three examples and ONE_OR_PRIME
 build/slice < tests/derive.50
 make benchmark         # CPU=18 by default, override for a different CPU set
 make profile
@@ -31,6 +32,8 @@ make scan-benchmark    # isolated numeric decoding, results in build/scan.json
 ```
 
 The example prints `verified |- (\p:bool. p) p = p`. A malformed, unsupported or wrong-target stream exits 100 without success output. The wrapper exits 111 on handled resource or I/O errors. An accepted run exits 0. See [DESIGN.md](DESIGN.md) for the exact grammar and [SOUNDNESS.md](SOUNDNESS.md) for the machine assumptions.
+
+[pure.50](tests/pure.50) uses all ten pure rules to derive the same beta equation. Run `make semantic` to evaluate it inside HOL Light. Look for HT_PURE_FILE_SEMANTIC in build/semantic.log. This is proof-producing reference evaluation. The standalone slice rejects that broader grammar.
 
 For the minimal executable build use `make check`. This checks linkage only. Run `make prove` for the HOL proofs. A successful proof run writes `SEMANTIC_CHECKED` and `MACHINE_CHECKED` in `build/{semantic,machine}.log`. The build rejects OCaml load errors even if the toplevel exits zero. Proofs take minutes. `make clean` removes local executable products and preserves downloaded data and long-running traces.
 
