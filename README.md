@@ -2,10 +2,13 @@
 
 This project aims to verify a single-core x86-64 HOLTrace checker down to its executable instructions using Harrison's HOL Light and s2n-bignum framework. See the [project specification](HANDOFF.md). The current executable checks **a restricted family of native HOLTrace 1 certificates**. It proves one concrete Boolean beta equation. The verified subroutine cannot yet check library traces or Fermat's Last Theorem (FLT).
 
+**[One-page status](STATUS.md)** · [Claim comparisons on real traces](RESULTS.md#comparing-hypothesis-lists) · [Next executable milestone](NEXT_STEPS.md)
+
 | Evidence | Current scope |
 |---|---|
 | [Kernel](proof/kernel.ml) and [semantics](proof/semantic.ml) | Derivability and model validity for all ten resolved pure HOL instructions |
 | [Functional reference](proof/calculate.ml) | A total HOL function from bytes to rejection or the final pure HOL sequent. [Proof-producing evaluation](proof/evaluate.ml) covers all ten rules in one native example |
+| [Set comparison](proof/claim_set_semantic.ml) | A separate sound pure checker compares claims modulo alpha conversion and hypothesis order. It retains the exact claimed syntax for subsequent rules. |
 | [Streaming reference](proof/drain.ml) | Forward reading and evaluation proved equivalent to the pure reference checker on every byte list |
 | [Framing](proof/record.ml) | Verified x86 routines for the file header and for splitting the next record into its opcode, payload and remaining input |
 | [General driver](proof/queue_boot.ml) | Conditional x86 soundness through the declaration and fixed-arity queue paths. The remaining handlers must check claims, substitutions, names and the final goal |

@@ -1,0 +1,17 @@
+# Verification status
+
+**Only the fixed beta target currently has an unconditional machine-code soundness theorem.** The general checker is under construction. No executable in this repository has verified Fermat's Last Theorem from the foundational axioms.
+
+| Evidence | Scope | Boundary |
+|---|---|---|
+| Proved in HOL Light | [Fixed target](proof/machine.ml) | The actual x86 walker and checked table accept only a restricted native grammar. Success implies derivability and validity of the fixed beta theorem. The C launcher, memory contract and I/O remain external. |
+| Proved in HOL Light | [Exact pure checker](proof/calculate.ml) and [streaming equivalence](proof/drain.ml) | All ten rules. Exact hypothesis lists and syntax can reject valid traces. Model's fresh-name choice is abstract. |
+| Proved in HOL Light | [Set comparison](proof/claim_set_semantic.ml) | All ten rules and changes of sequent representatives. Checks both inclusions modulo alpha and rejects duplicate claimed assumptions. A separate reference function with its own soundness theorem. |
+| Proved in HOL Light | [Transparent constants](proof/named.ml) | The named checker validates fresh definitions and proves the expanded pure statement. No type definitions or infinity. |
+| Proved in HOL Light | [Machine routines](SOUNDNESS.md) | Header, records, IDs, interned type and term construction, six declaration handlers, eight fixed-arity queues and a bounded reference-list decoder have local machine contracts. |
+| Conditional proof | [General x86 driver](proof/queue_boot.ml) | The remaining handler at offset 5422 must meet its transition, preservation and final-goal contract. The general driver cannot yet certify a proof on its own. |
+| Tested in an assembly harness | [All ten operand forms](tests/fixed.c) | The 5990-byte prefix adds S and T. A C observer checks operand identities and advances the theorem count. It skips inference validation. |
+| Independent checks | [Claim diagnostic](RESULTS.md#comparing-hypothesis-lists) and [Fermat run](README.md#fermat) | Measurements use upstream tools. Segment checks leave dependencies to be linked. |
+| Missing | General proof-checking executable | Inference validation, claims, names, final target, extension theory, complete executable and FLT replay with measured single-core performance. |
+
+The next executable target uses the general driver for R, U, B, V, E, F, P and Z with checked claims and a fixed end goal. Unsupported instructions must reject. See [implementation order](NEXT_STEPS.md), [trust boundary](SOUNDNESS.md) and [reproduction instructions](README.md).
