@@ -15,6 +15,11 @@ extern uint64_t ht_apply(const struct record *, uint64_t, uint64_t, uint64_t,
 
 extern uint64_t emit_test(uint64_t *, uint64_t, uint64_t, uint64_t,
                           uint64_t, uint64_t);
+typedef uint64_t extend(const char *, uint64_t, const unsigned char *,
+                        uint64_t, const uint64_t *, uint64_t, uint64_t *,
+                        const struct record *, struct record *, uint64_t,
+                        uint64_t, uint64_t *, uint64_t);
+extern extend ht_extend_comb, ht_extend_abs;
 struct pair { uint64_t id, type; };
 extern const unsigned char ht_class_data[512];
 extern struct pair ht_comb32(const char *, uint64_t, const unsigned char *,
@@ -133,6 +138,36 @@ int main(void) {
             assert(!next);
         }
     }
+    /* The same sequence with one native call per payload. */
+    free(freshheads);
+    freshheads = calloc(1u<<24, sizeof(*freshheads));
+    assert(freshheads);
+    assert(ht_node(fresh,0,4,freshheads,0,1,3) == 1);
+    assert(ht_node(fresh,1,4,freshheads,0,2,1) == 2);
+    count = 2;
+    uint64_t actual[7] = {f,x,0,0,0,0,UINT64_MAX};
+    for (size_t i = 0; i < 6; ++i) {
+        size_t used = i < 4 ? i+2 : 6;
+        extend *fn = i >= 2 && i < 5 ? ht_extend_abs : ht_extend_comb;
+        uint64_t next = fn(seq[i],3,ht_class_data,3,type_slots,used,actual,types,
+                           fresh,count,4,freshheads,i == 5 ? 7 : 6);
+        if (i < 4) {
+            assert(next == (i < 2 ? 3 : 4));
+            count = next;
+        } else {
+            assert(!next);
+        }
+        assert(!memcmp(actual,slots,used*8) && actual[6] == UINT64_MAX);
+    }
+    assert(!ht_extend_abs(guard,3,guard,3,guard,6,guard,guard,guard,4,4,guard,6));
+    assert(!ht_extend_comb(guard,3,guard,3,guard,6,guard,guard,guard,4,4,guard,5));
+    assert(!ht_extend_comb("@@@@",4,ht_class_data,3,type_slots,6,actual,types,
+                           fresh,4,4,freshheads,7));
+    assert(!ht_extend_abs("!%!",3,ht_class_data,3,type_slots,6,actual,types,
+                          fresh,4,4,freshheads,7));
+    assert(!memcmp(actual,slots,6*8) && actual[6] == UINT64_MAX);
+    assert(ht_extend_abs("!%$",3,ht_class_data,3,type_slots,6,actual,types,
+                         fresh,4,4,freshheads,7) == 4 && actual[6] == ref(4,3));
     assert(!emit_test(guard,2,UINT64_MAX,3,2,0));
     assert(!emit_test(guard,2,1,2,2,1));
     assert(!emit_test(guard,4,1,2,2,1));
