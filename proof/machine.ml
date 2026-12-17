@@ -15,6 +15,7 @@ needs "../../proof/fast.ml";;
 needs "../../proof/dag.ml";;
 needs "../../proof/node.ml";;
 needs "../../proof/app.ml";;
+needs "../../proof/apply.ml";;
 needs "../../proof/calculate.ml";;
 
 let HT_MACHINE_FUNCTIONAL = REWRITE_RULE[GSYM HT_CHECK_EXACT] HT_MACHINE_NATIVE;;
