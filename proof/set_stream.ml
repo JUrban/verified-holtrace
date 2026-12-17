@@ -102,8 +102,8 @@ let HT_SET_DRAIN_MORE = prove
     STRIP_TAC THEN
     EXISTS_TAC `xs:byte list,rest:byte list` THEN
     ASM_REWRITE_TAC[option_INJ;UNWIND_THM1;UNWIND_THM2];
-    DISCH_THEN(X_CHOOSE_THEN `pair:byte list#byte list` MP_TAC) THEN
-    SPEC_TAC (`pair:byte list#byte list`,`pair:byte list#byte list`) THEN
+    DISCH_THEN(X_CHOOSE_THEN `pieces:byte list#byte list` MP_TAC) THEN
+    SPEC_TAC (`pieces:byte list#byte list`,`pieces:byte list#byte list`) THEN
     REWRITE_TAC[FORALL_PAIR_THM] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
     EXISTS_TAC `CONS (MAP val (p1:byte list)) x'` THEN
     ASM_REWRITE_TAC[HT_TAKE_LINES;ht_set_fold;ht_bind] THEN
