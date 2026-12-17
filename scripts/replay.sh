@@ -29,6 +29,9 @@ let check_truth () =
   holtrace_restore !theorems "../tests/omitted.50";
   if dest_thm (holtrace_restore_id2thm 0) <> ([],`T = T`)
   then failwith "wrong theorem after omitted definition claim";
+  holtrace_restore !theorems "../tests/conj.50";
+  if dest_thm (holtrace_restore_id2thm 17) <> dest_thm AND_DEF
+  then failwith "wrong conjunction definition";
   if saved <> (axioms(),definitions(),types(),constants()) then failwith "changed context";
   check_axioms(); print_endline "TRUTH_REPLAY_OK";;
 check_truth();;

@@ -102,3 +102,9 @@ A fresh Git archive of d65e095 reproduced the slice, scan.so, index.so and their
 ## Segmented Fermat progress
 
 [The first four closed segments](benchmark/segments-4.json) total 1,212,349,258 bytes and 43,636,614 C-reported inferences. The independent HOL session restored them with a running table of 49,334 exported names, three axioms, 1,285 definitions and 52 type-definition theorems. Each C measurement in the snapshot is one invocation in the concurrent upstream run, outside the five-run protocol above. The manifest counts inferences differently from C, particularly for imported theorems. The replay hook counts resolved axiom requests separately. The [reporting script](benchmark/segments.py) records these as distinct fields. The snapshot establishes neither the final links nor the FLT conclusion.
+
+## Definition fixtures
+
+[truth.50](tests/truth.50) is the first 47 lines of the pruned first Fermat segment. It concludes the named theorem HTL_1. [conj.50](tests/conj.50) extends it to 99 lines through the definition of conjunction, 473 bytes and 18 inferences. [omitted.50](tests/omitted.50) is a 115-byte variation in which C installs T but the pruner can omit its theorem. Bernstein's checker accepted each. Independent kernel replay matched TRUTH, AND_DEF and the reflexive equation T = T with unchanged context. The fixed executable rejected all three.
+
+Changing the final claim of truth.50 from t9 to t7 replaces the constant by its definition. The expansion-only interpretation gives the same answer on both inputs. C reports a conclusion mismatch. The named HOL reader proves acceptance of the original and rejection of the mutation. The clean proof suite also tests ten definition mutations, a hidden type variable, reserved names, and a repeated type variable whose two instances must agree.

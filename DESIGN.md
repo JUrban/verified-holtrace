@@ -13,7 +13,7 @@ Numbers are uppercase base 32 through V. The first ten backward distances use `!
 | Tag | Meaning and checks | Current coverage |
 |---|---|---|
 | a, b | Type variable or application with declared arity and earlier type arguments | Pure reader supports variables, bool, ind, fun. Slice fixes bool and two fun instances |
-| c, d | Constant instance or named variable of given type | Pure equality and choice constants plus variables. Slice fixes equality and p |
+| c, d | Constant instance or named variable of given type | Pure equality and choice constants plus variables. Named reader also handles defined constants. Slice fixes equality and p |
 | e, f | Application or lambda. Verify exact result type, function domain or variable binder | Pure reader and fixed slice declarations |
 | t, / | Claimed hypotheses then conclusion, or a name for a previous sequent | Pure reader checks full sequent and names. Slice checks fixed claims and rejects names |
 | R, U | Reflexivity of a well-typed term, assumption of a Boolean | Pure kernel and slice |
@@ -23,7 +23,7 @@ Numbers are uppercase base 32 through V. The first ten backward distances use `!
 | Z | Deduction antisymmetry, excluding the opposite conclusion from each hypothesis set | Pure kernel and slice |
 | S, T | Simultaneous capture-avoiding term and type instantiation | Pure kernel. Reverse old,new wire pairs before Model substitutions |
 | X | New axiom | Reject in both checkers |
-| C | Fresh constant defined by a closed RHS with no extra type variables | Pending, reject |
+| C | Fresh constant defined by a closed RHS with no extra type variables | Named reference only, including optional omission of its claim |
 | A, D | Fresh type and abstraction/representation constants, then the second type bijection theorem | Pending, reject |
 | comma, semicolon | ProofTrace reconstruction metadata | Unsupported, reject |
 
@@ -34,6 +34,12 @@ The object model uses structural type equality, named variables, simultaneous su
 [Framing](proof/lines.ml) scans from the right, rejecting bytes after the last LF, nonprintable data and any header mismatch. [Symbol and type decoding](proof/types.ml) inverts the eight ASCII bits, checks the round trip, checks arities and resolves type references. [Term decoding](proof/terms.ml) constructs each candidate and checks its type, including the required instances of equality and choice. [Variable-length operands](proof/streams.ml) use an iteration bound given by the available byte count. Successful iterations strictly decrease this count. A claim requires a final conclusion, and substitutions require pairs.
 
 [Inference decoding](proof/inference.ml) selects the relevant arena for each argument. [The record loop](proof/parser.ml) threads the reversed arenas, theorem counter, names and pending instruction. The byte parser produces a list of resolved instructions with the claimed sequents. The pure evaluator computes the result of each inference. It checks equality with the claim before making it available to subsequent steps, and returns the last claim. The two-pass reference is deliberately simple. A practical machine implementation should fuse the passes and avoid revisiting complete term trees when a proved arena invariant already gives their types.
+
+## Transparent definitions
+
+[The expansion reader](proof/context.ml) installs a fresh, closed definition immediately and stores its meaning as a pure HOL term. The optional theorem for C becomes reflexivity after unfolding. Only this pending instruction may be superseded without a claim. Instances are resolved by matching the declaration type against the requested type, checking the substitution on the entire pattern, then applying capture-avoiding type instantiation to the closed expansion.
+
+[The named reader](proof/named.ml) protects syntactic identity in a second pass. User variables have an internal v prefix and defined constants a c prefix. These are disjoint even when the input spellings match. A defined constant cannot be abstracted or replaced as a variable. Each context entry contains the original name, the tagged definition and its checked expansion. Named theorem claims are checked against the exact calculated sequents. The final projected context and expanded sequent must also agree with the independent expansion reader on the same bytes. This duplication is useful as a reference, but inlining may grow exponentially in definition depth. A deployed checker needs sharing and an efficient means of checking the same invariant.
 
 ## Standalone ID decoder
 

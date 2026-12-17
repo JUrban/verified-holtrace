@@ -53,6 +53,11 @@ assert omitted == truth[:truth.index(b'c%T\n')+4] + b"R!\ne$)!\ne%!@\nt!\n"
 check(omitted)
 run = subprocess.run([reference], input=omitted, capture_output=True, check=True)
 assert b"5 types, 12 terms, 2 infs, 1 thms, 0 typedefs" in run.stderr
+conj = Path("tests/conj.50").read_bytes()
+assert conj.startswith(truth)
+check(conj)
+run = subprocess.run([reference], input=conj, capture_output=True, check=True)
+assert b"9 types, 51 terms, 18 infs, 18 thms, 0 typedefs" in run.stderr
 
 # C accepts these too. Neither trace proves our precise target under our policy.
 for other in (proof.replace(b'd#p', b'd#q'), proof.replace(b'B#', b'X!')):
