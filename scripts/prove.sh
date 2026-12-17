@@ -12,7 +12,7 @@ case $1 in
     done
     cd s2n-bignum
     file=../../proof/machine.ml
-    audit='ht_check_table "../table.bin"; check_axioms(); if List.exists (fun th -> hyp th <> []) [HT_MACHINE_SEMANTIC;HT_TABLE_OFFSET;HT_MACHINE;HT_WALK_SUBROUTINE;HT_ACCEPT;HT_ENV_OK] then failwith "open hypothesis" else print_endline "MACHINE_CHECKED";;'
+    audit='ht_check_table "../table.bin"; ht_check_digits "../digits.bin"; check_axioms(); if List.exists (fun th -> hyp th <> []) [HT_SCAN_SUBROUTINE;HT_MACHINE_SEMANTIC;HT_TABLE_OFFSET;HT_MACHINE;HT_WALK_SUBROUTINE;HT_ACCEPT;HT_ENV_OK] then failwith "open hypothesis" else print_endline "MACHINE_CHECKED";;'
     marker=MACHINE_CHECKED
     ;;
   semantic)

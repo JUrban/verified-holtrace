@@ -18,14 +18,28 @@ build/code.o: build/walk.o
 	objcopy --rename-section .text=.ht_code,alloc,load,readonly,code,contents $< $@
 build/slice: src/launch.c src/data.S build/code.o build/table.bin
 	$(CC) $(CFLAGS) -o $@ src/launch.c src/data.S build/code.o
-check: build/slice
+build/digits.bin: src/digits.py | build
+	python3 $< $@
+build/scan.o: src/scan.S | build
+	$(CC) -c -o $@ $<
+build/scan.so: build/scan.o build/digits.bin src/digits.S
+	$(CC) -shared -nostdlib -o $@ build/scan.o src/digits.S
+check: build/slice build/scan.so
 	objcopy -O binary -j .text build/walk.o build/proved.bin
 	objcopy -O binary -j .ht_code $< build/code.bin
 	objcopy -O binary -j .ht_table $< build/data.bin
 	cmp build/proved.bin build/code.bin
 	cmp build/table.bin build/data.bin
-	sha256sum build/{slice,walk.o,code.bin,table.bin}
-test: check
+	objcopy -O binary -j .text build/scan.o build/rawscan.bin
+	objcopy -O binary -j .text build/scan.so build/libscan.bin
+	objcopy -O binary -j .ht_digits build/scan.so build/libdigits.bin
+	cmp build/rawscan.bin build/libscan.bin
+	cmp build/digits.bin build/libdigits.bin
+	sha256sum build/{slice,walk.o,code.bin,table.bin,scan.so,rawscan.bin,digits.bin}
+build/scan-test: tests/scan.c build/scan.o src/digits.S build/digits.bin
+	$(CC) $(CFLAGS) -o $@ tests/scan.c build/scan.o src/digits.S
+test: check build/scan-test
+	build/scan-test
 	python3 tests/test.py
 machine: check
 	scripts/prove.sh machine
@@ -46,4 +60,4 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{slice,*.bin,walk.o,code.o}
+	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so}
