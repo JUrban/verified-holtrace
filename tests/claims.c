@@ -10,6 +10,8 @@ typedef uint64_t word;
 typedef struct ht_claims state;
 extern const unsigned char ht_class_data[512];
 extern word drive_claims(const char *,size_t,state *);
+extern word drive_target(const char *,size_t,state *);
+static word (*run)(const char *,size_t,state *);
 
 static word key(const struct ht_pool *pool, word id) {
     assert(id && id <= pool->used);
@@ -166,7 +168,7 @@ static void check(const char *text, word capacity, word count, word expected, wo
         .rules.decl={pool(),pool(),pool(),{types,0,N},{terms,0,N},ht_class_data},
         .cells=cells,.room=capacity,.ends=ends,.limit=count
     };
-    word result=drive_claims(text,strlen(text),&s);
+    word result=run(text,strlen(text),&s);
     if (result!=expected || s.rules.nthms!=accepted) {
         fprintf(stderr,"got %lu at %lu, wanted %lu at %lu\n%s",result,s.rules.nthms,expected,accepted,text);
         abort();
@@ -193,7 +195,7 @@ static void change(const char *text, const char *before, const char *after, word
     assert(n>0 && n<(int)sizeof buf);
     check(buf,N,N,0,accepted);
 }
-int main(void) {
+static void suite(void) {
     char text[1024];
     fixture("tests/derive.50",text); check(text,N,N,1,5);
     fixture("tests/refl.50",text); check(text,N,N,1,3);
@@ -231,5 +233,12 @@ int main(void) {
     change(text,"V$!\nt!","V$!\nt!\nt!",9);
     change(text,"V$!\nt!","V$!\nt!\n/!name",9);
     change(text,"d#p","d#q",9);
-    puts("PASS: fixed-arity claims, order and alpha, capacities, exact EOF goal (C validator)");
+    change(text,"d#p","d#pp",9);
+}
+int main(void) {
+    run=drive_claims;
+    suite();
+    run=drive_target;
+    suite();
+    puts("PASS: fixed-arity claims, order and alpha, capacities, C and x86 EOF goals (C rules)");
 }

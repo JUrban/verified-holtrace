@@ -80,6 +80,10 @@ check: build/slice build/claims-test build/sequence.so build/fixed-test build/sl
 	objcopy -O binary -j .ht_claims build/claims-test build/libclaims.bin
 	cat build/fixedprefix.bin build/rawclaims.bin >build/claimprefix.bin
 	head -c $$(wc -c < build/claimprefix.bin) build/libclaims.bin | cmp - build/claimprefix.bin
+	objcopy -O binary -j .ht_target build/claims-test build/libtarget.bin
+	cat build/claimprefix.bin build/rawtarget.bin >build/targetprefix.bin
+	head -c $$(wc -c < build/targetprefix.bin) build/libtarget.bin | cmp - build/targetprefix.bin
+	sha256sum build/targetprefix.bin
 	sha256sum build/claimprefix.bin build/queueprefix.bin
 	sha256sum build/fixedprefix.bin build/declprefix.bin build/rawdrive.bin
 	sha256sum build/{record.so,rawrecord.bin}
@@ -146,7 +150,7 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{claims.o,claims-test,sub.o,sequence.o,sequence.so,series.o,fixed.o,fixed-test,slot.o,slot.so,duo.o,duo.so,wrap?.o,dispatch.o,drive.o,drive-test,slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,record.so,record.o,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
+	rm -f build/{target.o,goal.o,claims.o,claims-test,sub.o,sequence.o,sequence.so,series.o,fixed.o,fixed-test,slot.o,slot.so,duo.o,duo.so,wrap?.o,dispatch.o,drive.o,drive-test,slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,record.so,record.o,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -511,5 +515,15 @@ build/claims.o: src/claims.S src/claims.h src/rules.h src/layout.h build/rawsequ
 build/rawclaims.bin: build/claims.o
 	objcopy -O binary -j .text $< $@
 	tail -c $$(wc -c < build/rawsequence.bin) $@ | cmp - build/rawsequence.bin
-build/claims-test: tests/claims.c tests/claims.S src/claims.h src/rules.h src/layout.h build/rawclaims.bin build/rawdrive.bin build/dispatch.bin build/rawfixed.bin src/classes.S build/digits.bin build/short.bin
+build/claims-test: build/rawtarget.bin tests/claims.c tests/claims.S src/claims.h src/rules.h src/layout.h build/rawclaims.bin build/rawdrive.bin build/dispatch.bin build/rawfixed.bin src/classes.S build/digits.bin build/short.bin
 	$(CC) $(CFLAGS) -o $@ tests/claims.c tests/claims.S src/classes.S
+
+build/goal.o: src/goal.S src/layout.h | build
+	$(CC) -c -o $@ $<
+build/rawgoal.bin: build/goal.o
+	objcopy -O binary -j .text $< $@
+build/target.o: src/target.S src/claims.h src/rules.h src/layout.h build/rawgoal.bin
+	$(CC) -c -o $@ $<
+build/rawtarget.bin: build/target.o
+	objcopy -O binary -j .text $< $@
+	tail -c $$(wc -c < build/rawgoal.bin) $@ | cmp - build/rawgoal.bin
