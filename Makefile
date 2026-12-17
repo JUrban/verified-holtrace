@@ -527,3 +527,15 @@ build/target.o: src/target.S src/claims.h src/rules.h src/layout.h build/rawgoal
 build/rawtarget.bin: build/target.o
 	objcopy -O binary -j .text $< $@
 	tail -c $$(wc -c < build/rawgoal.bin) $@ | cmp - build/rawgoal.bin
+
+.PHONY: projection-test projection-benchmark
+build/project: benchmark/projection/project.c | build
+	gcc -O3 -Wall -Wextra -Werror -o $@ $<
+
+projection-test: build/project
+	python3 benchmark/projection/extract.py tests/{eight,pure,order,collapse}.50 build/prime.50
+	python3 benchmark/projection/test.py
+
+projection-benchmark: build/project
+	python3 benchmark/projection/extract.py build/prime.50 build/flt/run/seg.0001.50 build/first-pruned.50
+	CPU=$${CPU:-18} python3 benchmark/projection/run.py build/prime.50 build/flt/run/seg.0001.50 build/first-pruned.50 >build/projection.json

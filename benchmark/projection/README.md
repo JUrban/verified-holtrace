@@ -1,0 +1,35 @@
+# Binder and hypothesis experiment
+
+The experiment asks how much work the [locally nameless representation](../../proof/local.ml) creates on shared terms, and whether sorted projection IDs suffice for the eight [fixed rules](../../proof/direct.ml) on real claims. It is an unverified C experiment on decoded, accepted data. None of its output is a proof input.
+
+## Measurements
+
+The [samples](results.json) are medians in seconds over five fresh single-core processes per condition, rotating the order on CPU 18 of the Xeon Platinum 8173M. Other CPUs were running proofs, trace generation and replay. Each projection column includes building a separate intern table from scratch. The named column builds only a named table. The last column times hypothesis operations after the filter-only pass.
+
+| Input | Named | Naive close | Memo only | Filter only | Both | Hypothesis pass |
+|---|---:|---:|---:|---:|---:|---:|
+| prime.50 | 0.0056 | 0.0087 | 0.0085 | 0.0079 | 0.0079 | 0.0014 |
+| Fermat segment 1 | 1.733 | 2.859 | 3.157 | 2.489 | 2.622 | 0.288 |
+| Segment 1 pruned | 1.106 | 1.946 | 2.059 | 1.714 | 1.774 | 0.194 |
+
+| Input | Abstractions | Naive visits | Memo only | Filter only | Both | Projection nodes |
+|---|---:|---:|---:|---:|---:|---:|
+| prime.50 | 7,203 | 279,312 | 131,300 | 117,876 | 69,182 | 198,228 |
+| Fermat segment 1 | 1,023,448 | 83,521,002 | 27,067,676 | 20,489,835 | 10,213,209 | 23,525,484 |
+| Segment 1 pruned | 610,083 | 53,478,804 | 17,538,210 | 15,371,438 | 7,577,882 | 15,604,589 |
+
+For segment 1 the filter alone took 2.483–2.540 seconds. Adding the cache cut visits in half but took 2.603–2.671 seconds. The extra memory traffic is a possible explanation. The pruned timing ranges overlap. Cache size and policy were fixed. A heavily shared adversarial DAG can still require excessive work, even with a direct-mapped cache. The fastest measured configuration is a starting point for refinement. A bounded stack and a way to control repeated traversal remain necessary.
+
+## What was measured
+
+[Extraction](extract.py) instruments a local copy of the pinned verifier. It uses full type and atom equality when assigning IDs, keeps distinct wire slots, and records the operand indices, conclusions and hypothesis lists of accepted claims. The timing starts after loading those records and counting the sizes of expanded bodies. The pinned inputs fit the bounds in this experiment. Use the generated files only with the matching program.
+
+[Projection](project.c) walks each wire declaration once in order. Application nodes contain two children. Abstractions store the binder type and the result of closing the already projected body. Closing replaces only occurrences of the free variable being bound and increments the depth under other abstractions. Interning checks both words of each key. The filter uses the union of 32-bit signatures of remaining free variables. A clear bit proves absence by construction, while a set bit requires descent. The memo table checks the complete triple of node, variable and depth. Its collisions replace entries. The reference mode visits every occurrence, even in shared subtrees. The driver checks the naive count against an independent expanded-size calculation and compares rolling ID checksums across modes. Checksums are diagnostic only.
+
+The hypothesis pass sorts the projection IDs of every claim, rejects duplicates, then checks the assumptions for R, B, U, V, E, P, F and Z. It checks F's free-variable condition. Merging two sorted lists skips the opposite conclusion for each side of Z before taking their union. On segment 1 it matched 8,435,605 sets, performed 1,897,757 deletions and tested 128,646 hypotheses for F. On the pruned segment it matched 5,007,879 sets. There is no independent check here of the inferred conclusion, substitutions, type correctness, or extensions. The projection and hypothesis passes omit input parsing, decoding, type and atom interning, scratch management and target checking. These times cannot be substituted for an end-to-end checker benchmark.
+
+[Hashing Modulo Alpha-Equivalence](https://www.microsoft.com/en-us/research/publication/hashing-modulo-alpha-equivalence-2/) offers an alternative for finding candidates on large trees. Its asymptotic result is for expression size. On this shared representation exact projected nodes already support equality, free-variable tests and substitution. A probabilistic hash alone cannot certify equality. An alternative would need exact collision resolution and a measured advantage over this baseline.
+
+## Reproduce
+
+After `make reference`, use `make projection-test` to check the fixtures and prime.50. It also checks synthetic alpha renaming, shadowing, binder type differences, capture, shared bodies and intentionally unequal singleton sets. With the recorded first segment and the output of [the pruning benchmark](../segment.sh) available, run `CPU=18 make projection-benchmark`. The output is `build/projection.json`. This requires GCC, Python 3.11 or later, and Linux x86-64.
