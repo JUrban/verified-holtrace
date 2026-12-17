@@ -136,6 +136,40 @@
         "seconds_cpu": 582.3,
         "rss_kib": 6787796
       }
+    },
+    {
+      "file": "seg.0005.50",
+      "sha256": "3ae2a363c11672d8d83b7ca065c0c997559324993b05f60294371c588333107a",
+      "trace": {
+        "bytes": 301400928,
+        "types": 146948,
+        "terms": 18935582,
+        "thms": 10137482,
+        "infs": 10130221,
+        "alive": 14013,
+        "named": 6468,
+        "hyp": 1801,
+        "imports": 6090,
+        "hypimports": 279,
+        "redecl": 1150
+      },
+      "c": {
+        "lines": 39363963,
+        "inferences": 10137482,
+        "typedefs": 21,
+        "seconds": 11.09,
+        "peak_kib": 2182700
+      },
+      "replay": {
+        "names": 6468,
+        "answered": 6088,
+        "table": 55802,
+        "axioms": 3,
+        "definitions": 1569,
+        "typedef_thms": 52,
+        "seconds_cpu": 1091.2,
+        "rss_kib": 6788096
+      }
     }
   ]
 }
