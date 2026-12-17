@@ -11,11 +11,11 @@
 | Proved in HOL Light | [Transparent constants](proof/named.ml) | The named checker validates fresh definitions and proves the expanded pure statement. No type definitions or infinity. |
 | Proved in HOL Light | [Machine routines](SOUNDNESS.md) | Header, records, IDs, interned type and term construction, six declaration handlers, eight fixed-arity queues and a bounded reference-list decoder have local machine contracts. |
 | Proved in HOL Light | [Claim intervals](proof/candidate.ml) and [EOF](proof/end_check.ml) | The x86 EOF path starting at byte 5,422 returns one only for the exact beta goal with no hypotheses, given the theorem store and dictionary invariants. |
-| Conditional proof | [General x86 driver](proof/queue_boot.ml) | The remaining handler at offset 5422 must meet its transition, preservation and final-goal contract. The general driver cannot yet certify a proof on its own. |
+| Conditional proof | [General x86 driver](proof/claim_frame.ml) | HT_EIGHT_PREFIX covers the driver, declarations, eight pending-rule instructions, unsupported record rejection and final goal. It assumes [ht_t_contract](proof/claim_loop.ml) for validation, publication and state preservation on t. |
 | Tested with a C validator | [Eight rules](tests/claims.c) and [claim staging](src/claims.S) | The 6,439-byte prefix stages claims and checks EOF. Its callback still checks the rule and assumptions in unverified C. |
 | Tested in an assembly harness | [All ten operand forms](tests/fixed.c) | The 5990-byte prefix adds S and T. A C observer checks operand identities and advances the theorem count. It skips inference validation. |
 | Independent checks | [Claim diagnostic](RESULTS.md#comparing-hypothesis-lists) and [Fermat run](README.md#fermat) | Measurements use upstream tools. Segment checks leave dependencies to be linked. |
 | Timing experiment | [Candle kernel replay](benchmark/candle/README.md#measurements) | Replays prime.50 and the first Fermat cut, pruned and unpruned. The reader and its report are unverified. |
-| Missing | General proof-checking executable | Machine inference validation, claim and EOF integration, names, general goals, extension theory, complete executable and FLT replay with measured single-core performance. |
+| Missing | General proof-checking executable | Machine inference validation, claim publication and preservation, names, general goals, extension theory, complete executable and FLT replay with measured single-core performance. |
 
 The next executable target uses the general driver for R, U, B, V, E, F, P and Z with checked claims and a fixed end goal. Unsupported instructions must reject. See [implementation order](NEXT_STEPS.md), [trust boundary](SOUNDNESS.md) and [reproduction instructions](README.md).

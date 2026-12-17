@@ -12,7 +12,7 @@ This project aims to verify a single-core x86-64 HOLTrace checker down to its ex
 | [Projected checks](proof/direct.ml) | Eight fixed-arity rules compare locally nameless conclusions and sets of hypotheses, proved equivalent to set comparison for these rules in HOL Light |
 | [Streaming reference](proof/drain.ml) | Forward reading and evaluation proved equivalent to the pure reference checker on every byte list |
 | [Framing](proof/record.ml) | Verified x86 routines for the file header and for splitting the next record into its opcode, payload and remaining input |
-| [General driver](proof/queue_boot.ml) | Conditional x86 soundness through the declaration and fixed-arity queue paths. The theorem still requires an implementation of the remaining handler contract |
+| [General driver](proof/claim_frame.ml) | Conditional x86 soundness through declarations, eight pending rules and EOF. The proof still assumes correct handling of t, including validation of each claimed sequent |
 | [General EOF path](proof/end_check.ml) | x86 return of one from the last dispatcher on EOF implies the archive ends in the exact fixed sequent. Requires a valid archive and declaration stores. |
 | [General declaration path](proof/boot.ml) | The driver, dispatch and six x86 handlers start with empty dictionaries. The proof still assumes correct nondeclaration and end-of-input handling |
 | [Pending inferences](proof/pending.ml) | Stable operand slots for all ten pure rules, including substitution lists. [Eight fixed-arity instructions](proof/queue_route.ml) now have x86 queue handlers. A claim must still verify the inference |
