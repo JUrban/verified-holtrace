@@ -67,7 +67,7 @@ One coverage issue appears in the pruned segment. Line 36855 defines one with `C
 | [Repeat](benchmark/scan.json) | Scalar first | 0.44301 | 0.41182 |
 | Repeat | Unrolled first | 0.44333 | 0.41086 |
 
-The [baseline](benchmark/scalar.S) is the routine from commit b7fff1c with 64-byte entry alignment. A [preliminary unaligned variant](benchmark/scan-unaligned.json) with two unrolled add instructions was faster in one link order and slower in the other. The retained version aligns both routines and uses lea in both unrolled steps. Its medians were 6.9–7.3% lower. This is a joint effect of changes in code and layout on these inputs and this host. It does not measure a speedup for the checker. Reproduce the retained comparison with `make scan-benchmark`.
+The [baseline](benchmark/scalar.S) is the routine from commit 1ea2525 with 64-byte entry alignment. A [preliminary unaligned variant](benchmark/scan-unaligned.json) with two unrolled add instructions was faster in one link order and slower in the other. The retained version aligns both routines and uses lea in both unrolled steps. Its medians were 6.9–7.3% lower. This is a joint effect of changes in code and layout on these inputs and this host. It does not measure a speedup for the checker. Reproduce the retained comparison with `make scan-benchmark`.
 
 The retained scanner has 125 code bytes with SHA-256 `d023b81d28653beaaae52c0daaa4197b5f20d170951fea3afec922d9e1426fb7`. Its digit table hash is `ca64515dc9145023e763b83bd05d0c8c4e7b8f2f17117d28f49ece1170fbb05e`. The shared object hash is `b18e8c0c6bf97a94f174403b6abce8b4acf2316aa070f2d52755cb00f1f4db38`.
 
@@ -85,7 +85,7 @@ The retained scanner has 125 code bytes with SHA-256 `d023b81d28653beaaae52c0daa
 
 [The pure fixture](tests/pure.50) has SHA-256 `8c1865cea3eeaaa798d1e865067900c06e3645e267df357523a992e1e03d61e2`. [The generator](tests/pure.py) builds a single connected derivation of the exact fixed target using R, T, S, F, E, B, V, U, P, Z and V. It has 253 bytes, 51 lines, eight types and 19 terms. Independent C verification accepted all 11 inferences. Independent kernel replay checked theorem 10, the export HT_PURE_BETA, and unchanged axioms, definitions, types and constants. HOL evaluation computed the same conclusion directly from these bytes. It also checked the two shorter fixtures and rejected 17 mutations including reversed type substitution, a nonvariable binder, wrong combination operands, a duplicate name and an unauthorized axiom. The x86 slice rejected the mixed trace as expected. No general checker timing is claimed.
 
-A fresh Git archive of d65e095 reproduced the slice, scan.so, index.so and their code and tables byte for byte. The independent build ran setup from pinned source and cached compressed downloads, passed the regression suite and replayed the machine and semantic proof gates at that revision. The later functional reference proofs use the same machine bytes.
+A fresh Git archive of 3cfb24b reproduced the slice, scan.so, index.so and their code and tables byte for byte. The independent build ran setup from pinned source and cached compressed downloads, passed the regression suite and replayed the machine and semantic proof gates at that revision. The later functional reference proofs use the same machine bytes.
 
 ## Word arena and reference resolution
 
