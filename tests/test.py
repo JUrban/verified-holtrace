@@ -39,6 +39,16 @@ check(mixed)
 run = subprocess.run([reference], input=mixed, capture_output=True, check=True)
 assert b"8 types, 19 terms, 11 infs, 11 thms, 0 typedefs" in run.stderr
 
+# C requires ordered, unique hypotheses and an exact conclusion.
+for name in ("order", "collapse", "alpha"):
+    data = Path(f"tests/{name}.50").read_bytes()
+    check(data)
+    run = subprocess.run([reference], input=data, capture_output=True)
+    if name == "alpha":
+        assert run.returncode == 100 and b"conclusion mismatch" in run.stderr
+    else:
+        assert run.returncode == 0 and b"verified" in run.stderr
+
 # The first named theorem of the pruned Fermat prefix introduces T.
 truth = Path("tests/truth.50").read_bytes()
 check(truth)

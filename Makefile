@@ -490,3 +490,8 @@ build/sub.o: src/sub.S src/sub.h src/rules.h src/layout.h build/rawsequence.bin 
 build/rawsub.bin: build/sub.o
 	objcopy -O binary -j .text $< $@
 	tail -c $$(wc -c < build/rawsequence.bin) $@ | cmp - build/rawsequence.bin
+
+.PHONY: claim-order
+claim-order:
+	python3 benchmark/claim_order.py tests/{pure,order,collapse}.50 build/{prime,hol_lib}.50 >build/claim-order.json
+	cmp build/claim-order.json benchmark/claim-order.json

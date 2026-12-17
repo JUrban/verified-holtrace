@@ -244,7 +244,32 @@ The modes read different input representations. Their differences include change
 | rawdrive.bin (229 bytes) | `16ad26663feab851e6ab67fd19445ce5171d7a66e14156a6ed0b6a2d8936b7bc` |
 | declprefix.bin (4904 bytes) | `fce4d179b5ffde3163df21db47e26b8c34789ef848bddb1a9160f2b7971cd6b0` |
 | fixedprefix.bin (5422 bytes) | `54e5901da208dfe875a734924dfe7998ad663f0688f67812181066539322d00f` |
+| queueprefix.bin (5990 bytes) | `9993c6276addaa24fa40f30ad0b8b75fa5e0f7b4c4a455a8c54c01d4a68db125` |
 
-The [queue test](tests/fixed.c) passes the original pure.50 through this prefix and inspects nine fixed-arity instructions when their claims arrive. It also checks 27 bad prefixes covering missing and surplus operands and a second inference while one is pending. A test callback counts claims and stands in for the two substitution instructions. It accepts no mathematical result. The [guard-page test](tests/index.c) compares the assembly slot decoders against a separate C model, including two references with different array bounds.
+At the 5422-byte milestone the queue test passed the original pure.50 through this prefix and inspected nine fixed-arity instructions when their claims arrived. It also checked 27 bad prefixes covering missing and surplus operands and a second inference while one is pending. A test callback counts claims and stands in for the two substitution instructions. It accepts no mathematical result. The [guard-page test](tests/index.c) compares the assembly slot decoders against a separate C model, including two references with different array bounds.
 
 An anonymous clone of [5015034](https://github.com/JUrban/verified-holtrace/commit/50150342b59d9d7007db48690180a9a96c03b331) passed `make reference` and `make -j2 test` on this host. The rebuilt fixedprefix.bin matched the development file byte for byte. This check covers the published build and test workflow. A complete formal replay separately requires `make setup` and `make prove`.
+
+The [current observer](tests/fixed.c) receives the outputs of the 5990-byte prefix for all 11 inferences of pure.50. It checks all ten operand forms, including the theorem slot, pair order and stable references across intervening declarations for S and T. Variants exercise zero and two pairs, 39 malformed prefixes, small capacities and a canary past the array. The observer advances the theorem count on each claim without validating the sequent. The [separate decoder test](tests/index.c) covers a million references with a guard page.
+
+## Comparing hypothesis lists
+
+Using the pinned 20261122 verifier, [the diagnostic](benchmark/claim_order.py) runs the ordinary C checks and also computes a second hypothesis list for each claim. It applies the [Model list policy](benchmark/claim_order.c) to the same parent claims. For E, P, V and Z it keeps the last representative in each alpha class after any Z filtering. For S and T it saves the mapped hypotheses before sorting and removing duplicates. Assertions check mutual coverage modulo alpha. All counts below are local comparisons. A difference does not change the inputs to later comparisons.
+
+| Trace | Accepted claims | Order only | Duplicates collapsed by C | Different alpha representatives | Total differing lists | Claims where C renamed a binder |
+|---|---:|---:|---:|---:|---:|---:|
+| pure.50 | 11 | 0 | 0 | 0 | 0 | 0 |
+| prime.50 | 91,068 | 999 | 4 | 0 | 1,003 | 211 |
+| hol_lib.50 | 1,335,789 | 19,081 | 35 | 0 | 19,116 | 2,181 |
+| Fermat segment 1 | 11,161,282 | 320,079 | 53 | 21 | 320,153 | 201,108 |
+
+The three difference columns are disjoint, with unequal lengths classified first. Renaming is a separate, possibly overlapping count. It measures the C implementation adding primes during substitution. Model specifies freshness abstractly, so the diagnostic cannot predict Model's fresh string. It uses C's term construction, alpha test and substitution, with the original named symbols and types. It does not evaluate the HOL checker over libraries or measure whole-trace acceptance. Those traces require additional rules. For example, prime.50 has its first list difference on line 617, an EQ_MP claim.
+
+Run `make reference` and `make claim-order` to reproduce [the small traces and libraries](benchmark/claim-order.json). With the first unpruned cut available, reproduce [the segment results](benchmark/claim-order-flt1.json) with
+
+```sh
+python3 benchmark/claim_order.py build/flt/run/seg.0001.50 >build/claim-order-flt1.json
+cmp build/claim-order-flt1.json benchmark/claim-order-flt1.json
+```
+
+[order.50](tests/order.50) isolates an EQ_MP claim with the two hypotheses in HOL Light order. [collapse.50](tests/collapse.50) substitutes a for z in a proof with both assumptions. C accepts both and rejects [alpha.50](tests/alpha.50), which changes a bound name in the conclusion of REFL. The last example intentionally distinguishes exact syntax from logical equivalence.

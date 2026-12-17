@@ -21,6 +21,16 @@ let verify file i =
   print_thm th; print_newline();;
 verify "../tests/derive.50" 4; verify "../tests/refl.50" 2; check_axioms(); print_endline "BETA_REPLAY_OK";;
 verify "../tests/pure.50" 10; if not (equals_thm (holtrace_restore_name2thm "HT_PURE_BETA") (holtrace_restore_id2thm 10)) then failwith "wrong pure export" else (check_axioms(); print_endline "PURE_REPLAY_OK");;
+let check_order () =
+  holtrace_restore !theorems "../tests/order.50";
+  if dest_thm (holtrace_restore_id2thm 2) <>
+     ([`a:bool`;`(a:bool) = z`],`z:bool`) then failwith "wrong ordered claim";
+  holtrace_restore !theorems "../tests/collapse.50";
+  if dest_thm (holtrace_restore_id2thm 3) <>
+     ([`a:bool`],`(a:bool) = a`) then failwith "wrong contraction";
+  if saved <> (axioms(),definitions(),types(),constants()) then failwith "changed context";
+  check_axioms(); print_endline "ORDER_REPLAY_OK";;
+check_order();;
 let check_truth () =
   holtrace_restore !theorems "../tests/truth.50";
   let th = holtrace_restore_id2thm 7 in
@@ -37,7 +47,7 @@ let check_truth () =
 check_truth();;
 holtrace_restore !theorems "prime.50"; if not (equals_thm (holtrace_restore_name2thm "ONE_OR_PRIME") ONE_OR_PRIME) then failwith "wrong statement" else (check_axioms(); print_endline "PRIME_REPLAY_OK");;
 ML
-grep -aE 'BETA_REPLAY_OK|PURE_REPLAY_OK|TRUTH_REPLAY_OK|PRIME_REPLAY_OK|^Exception|^Error' replay.log
-for marker in BETA_REPLAY_OK PURE_REPLAY_OK TRUTH_REPLAY_OK PRIME_REPLAY_OK; do
+grep -aE 'BETA_REPLAY_OK|PURE_REPLAY_OK|TRUTH_REPLAY_OK|ORDER_REPLAY_OK|PRIME_REPLAY_OK|^Exception|^Error' replay.log
+for marker in BETA_REPLAY_OK PURE_REPLAY_OK TRUTH_REPLAY_OK ORDER_REPLAY_OK PRIME_REPLAY_OK; do
     grep -aExq "(# *)?$marker" replay.log
 done
