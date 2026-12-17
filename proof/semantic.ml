@@ -15,3 +15,9 @@ let HT_PURE_SEMANTIC = prove
 needs "../proof/read.ml";;
 needs "../proof/types.ml";;
 needs "../proof/streams.ml";;
+needs "../proof/parser.ml";;
+
+let HT_RESOLVED_SEMANTIC = prove
+ (`!bs ins h p. ht_resolve bs = SOME ins /\ ht_run ins [] (h,p) ==>
+                ht_pure bs h p /\ (h |- p) /\ (h |= p)`,
+  MESON_TAC[HT_RESOLVED_SOUND;HOL_IS_SOUND]);;
