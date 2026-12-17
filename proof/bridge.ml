@@ -10,8 +10,8 @@ let ht_types = new_definition
 let ht_terms = new_definition
  `ht_terms = REVERSE ht_env`;;
 
-let ht_decls = new_definition
- `ht_decls = [[98;48;98;111;111;108];[98;50;33;33;102;117;110];
+let ht_slice_decls = new_definition
+ `ht_slice_decls = [[98;48;98;111;111;108];[98;50;33;33;102;117;110];
               [98;50;64;33;102;117;110];[99;33;61];[100;35;112];
               [101;64;64;33];[101;35;33;64];[102;64;35;35];
               [101;35;33;36];[101;64;94;33];[101;35;33;94]]`;;
@@ -83,8 +83,8 @@ let HT_APP_TAC tm tag args k rest i j =
 
 let HT_DECLARATIONS = prove
  (`!lines ins. ht_parse lines ht_types ht_terms 0 [] NONE ins ==>
-    ht_parse (APPEND ht_decls lines) [] [] 0 [] NONE ins`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ht_types;ht_terms;REVERSE;ht_env;ht_decls;APPEND] THEN
+    ht_parse (APPEND ht_slice_decls lines) [] [] 0 [] NONE ins`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_types;ht_terms;REVERSE;ht_env;ht_slice_decls;APPEND] THEN
   DISCH_TAC THEN
   HT_TY_TAC `Bool` (DISJ2_TAC THEN DISJ1_TAC THEN
     REWRITE_TAC[ht_text;ht_ascii;MAP] THEN CONV_TAC NUM_REDUCE_CONV) THEN
@@ -208,9 +208,9 @@ let HT_GENERAL = prove
     ASM_REWRITE_TAC[LENGTH_APPEND] THEN ARITH_TAC;
     STRIP_TAC] THEN
   REWRITE_TAC[ht_pure] THEN MAP_EVERY EXISTS_TAC
-   [`APPEND ht_decls lines`;`ins:(ht_rule#term list#term)list`] THEN
+   [`APPEND ht_slice_decls lines`;`ins:(ht_rule#term list#term)list`] THEN
   ASM_SIMP_TAC[MAP_APPEND;HT_DECLARATIONS;ALL_APPEND] THEN
-  REWRITE_TAC[ht_octets;ht_header;ht_decls;APPEND;ITLIST;ht_text;ht_ascii;MAP;ALL] THEN
+  REWRITE_TAC[ht_octets;ht_header;ht_slice_decls;APPEND;ITLIST;ht_text;ht_ascii;MAP;ALL] THEN
   CONV_TAC WORD_REDUCE_CONV THEN CONV_TAC NUM_REDUCE_CONV);;
 
 let HT_MACHINE_NATIVE = prove
