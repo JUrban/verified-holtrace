@@ -9,6 +9,7 @@ This is an active implementation of [the handoff](HANDOFF.md) using Harrison's H
 | [Native specification](proof/native.ml) | A relation over complete ASCII byte sequences, typed declarations, numeric references, inference lines, claims and names in pure HOL |
 | [Machine proof](proof/bridge.ml) | x86-64 success implies acceptance by the native specification, derivability and model validity for the fixed goal, with no object axioms |
 | [ID decoder](proof/index_contract.ml) | A separate verified x86 subroutine for all three ID encodings, including [base-32 scanning](proof/scan.ml), overflow, range checks and suffix length |
+| [Word arena](proof/arena.ml) and [fetch](proof/fetch.ml) | Separate verified x86 routines for bounded append, lookup, and decoding a wire reference directly into a stored word |
 | [Executable](src/launch.c) | The launcher reads stdin, calls the verified subroutine and reports success. Its I/O and allocation remain trusted |
 | [Measurements](RESULTS.md) | Five single-core repetitions on shared inputs and three public C baselines |
 | [FLT pipeline](scripts/fermat.sh) | Upstream segmented trace generation and independent checks in progress. No full FLT result yet |
@@ -26,6 +27,7 @@ build/slice < tests/derive.50
 make benchmark         # CPU=18 by default, override for a different CPU set
 make profile
 # After segment one and benchmark/segment.sh
+make fetch-traces      # check actual arena loads and cursor positions
 make index-traces      # differential ID checks on four real traces
 make scan-traces       # compare all magnitudes, including arities
 make scan-benchmark    # isolated numeric decoding, results in build/scan.json
@@ -46,6 +48,9 @@ cat build/flt/run/pids
 ps -C ocaml-hol -o pid,etime,pcpu,rss
 tail build/flt/run/{seg.manifest,ccheck.txt,trace.log,replay.log}
 tail build/fermat.log
+python3 benchmark/segments.py >build/segments.json
+# After the full pipeline succeeds
+python3 benchmark/segments.py --final-log build/fermat.log >build/complete.json
 ```
 
 Check the actual processes as well as the logs. The last open segment is incomplete until listed in the manifest. The full upstream result requires exit 0, the full `GOOD END` marker, every C check, cross-segment links and a replay matching the exact closed FLT statement under the three allowed axioms. Earlier theorems appear as axiom lines in later segments. Accepting individual segments in C cannot validate their dependencies.

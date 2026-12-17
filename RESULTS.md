@@ -86,3 +86,15 @@ The retained scanner has 125 code bytes with SHA-256 `d023b81d28653beaaae52c0daa
 [The pure fixture](tests/pure.50) has SHA-256 `8c1865cea3eeaaa798d1e865067900c06e3645e267df357523a992e1e03d61e2`. [The generator](tests/pure.py) builds a single connected derivation of the exact fixed target using R, T, S, F, E, B, V, U, P, Z and V. It has 253 bytes, 51 lines, eight types and 19 terms. Independent C verification accepted all 11 inferences. Independent kernel replay checked theorem 10, the export HT_PURE_BETA, and unchanged axioms, definitions, types and constants. HOL evaluation computed the same conclusion directly from these bytes. It also checked the two shorter fixtures and rejected 17 mutations including reversed type substitution, a nonvariable binder, wrong combination operands, a duplicate name and an unauthorized axiom. The x86 slice rejected the mixed trace as expected. No general checker timing is claimed.
 
 A fresh Git archive of d65e095 reproduced the slice, scan.so, index.so and their code and tables byte for byte. The independent build ran setup from pinned source and cached compressed downloads, passed the regression suite and replayed the machine and semantic proof gates at that revision. The later functional reference proofs use the same machine bytes.
+
+## Word arena and reference resolution
+
+`make fetch-traces` replays each C reference on [ht_fetch32](src/fetch.S) with a prefix of a synthetic arena initialized using [ht_put64](src/put.S). Multiplication by a fixed odd 64-bit constant assigns distinct words to absolute slots. Each loaded value and suffix length agreed with the independent C index and cursor on [381,057,377 references](benchmark/fetch-traces.txt). This exercises real wire inputs with synthetic stored values. It measures no theorem-checking throughput. The direct tests cover guarded input and arena memory, capacity errors, sentinel-valued entries and attacker-controlled distances.
+
+| Artifact | SHA-256 |
+|---|---|
+| arena.so | `0557bcd5eb83313f5f9c7d775677579930c4ed78768e6f6a0e6a64ae2554274c` |
+| 21-byte lookup | `f9ce8fc1f122cd59164df54bb223513bc6a39190d5832e39ab8547d17042592f` |
+| 16-byte append | `dc89d77883ef6bb6c71c20369cbdc4a2135bce5d733bacee401676d0abc16b38` |
+| fetch.so | `53aea0c2b2bf0566d06f4aa5bb19079cd91f3f81e0a5d8d6c35477e505936a18` |
+| 319-byte combined routine | `2aa76412eafd236483ac2ab660fc9a3785ffb59afde07dc78f856da37da71620` |
