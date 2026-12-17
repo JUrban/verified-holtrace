@@ -13,6 +13,13 @@ fi
 export HOLLIGHT_DIR=$base/replay-hol
 "$HOLLIGHT_DIR/ocaml-hol" -init "$HOLLIGHT_DIR/hol.ml" -I "$HOLLIGHT_DIR" > replay.log 2>&1 <<'ML'
 let saved = axioms(),definitions(),types(),constants();;
+loadt "../benchmark/candle/identity.ml";;
+loadt "../benchmark/candle/expected.ml";;
+let check_probe_statement (th,text) =
+  if hyp th <> [] || ht_tm (concl th) <> text then failwith "incorrect probe statement";;
+List.iter check_probe_statement
+ [ETA_AX,eta;SELECT_AX,select_axiom;INFINITY_AX,infinity;ONE_OR_PRIME,prime]; print_endline "PROBE_TARGETS_OK";;
+
 let verify file i =
   holtrace_restore !theorems file;
   let th = holtrace_restore_id2thm i in
@@ -47,7 +54,7 @@ let check_truth () =
 check_truth();;
 holtrace_restore !theorems "prime.50"; if not (equals_thm (holtrace_restore_name2thm "ONE_OR_PRIME") ONE_OR_PRIME) then failwith "wrong statement" else (check_axioms(); print_endline "PRIME_REPLAY_OK");;
 ML
-grep -aE 'BETA_REPLAY_OK|PURE_REPLAY_OK|TRUTH_REPLAY_OK|ORDER_REPLAY_OK|PRIME_REPLAY_OK|^Exception|^Error' replay.log
-for marker in BETA_REPLAY_OK PURE_REPLAY_OK TRUTH_REPLAY_OK ORDER_REPLAY_OK PRIME_REPLAY_OK; do
+grep -aE 'PROBE_TARGETS_OK|BETA_REPLAY_OK|PURE_REPLAY_OK|TRUTH_REPLAY_OK|ORDER_REPLAY_OK|PRIME_REPLAY_OK|^Exception|^Error' replay.log
+for marker in PROBE_TARGETS_OK BETA_REPLAY_OK PURE_REPLAY_OK TRUTH_REPLAY_OK ORDER_REPLAY_OK PRIME_REPLAY_OK; do
     grep -aExq "(# *)?$marker" replay.log
 done

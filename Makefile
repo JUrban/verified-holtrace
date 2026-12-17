@@ -495,3 +495,9 @@ build/rawsub.bin: build/sub.o
 claim-order:
 	python3 benchmark/claim_order.py tests/{pure,order,collapse}.50 build/{prime,hol_lib}.50 >build/claim-order.json
 	cmp build/claim-order.json benchmark/claim-order.json
+
+.PHONY: candle-setup candle-prime candle-segment candle-pruned
+candle-setup:
+	scripts/candle.sh
+candle-prime candle-segment candle-pruned:
+	CPU=$${CPU:-18} python3 benchmark/candle/probe.py $(@:candle-%=%)
