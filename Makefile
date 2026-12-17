@@ -24,10 +24,10 @@ build/scan.o: src/scan.S | build
 	$(CC) -c -o $@ $<
 build/scan.so: build/scan.o build/digits.bin src/digits.S
 	$(CC) -shared -nostdlib -o $@ build/scan.o src/digits.S
-check: build/finish.o build/slice build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so
+check: build/slice build/finish.o build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so
 	objcopy -O binary -j .text build/walk.o build/proved.bin
-	objcopy -O binary -j .ht_code $< build/code.bin
-	objcopy -O binary -j .ht_table $< build/data.bin
+	objcopy -O binary -j .ht_code build/slice build/code.bin
+	objcopy -O binary -j .ht_table build/slice build/data.bin
 	cmp build/proved.bin build/code.bin
 	cmp build/table.bin build/data.bin
 	objcopy -O binary -j .text build/scan.o build/rawscan.bin
