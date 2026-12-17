@@ -1,0 +1,51 @@
+/* System V register convention. The caller appends the handler exactly
+   at .Ldispatch. Arguments there are payload, length, opcode, context.
+   Opcode 0 calls the final target check with a zero-length payload.
+   A zero handler return rejects immediately. */
+.text
+.global ht_drive
+.type ht_drive,@function
+ht_drive:
+    push %rbx
+    push %r12
+    push %r13
+    mov %rdx,%rbx
+    call .Lheader
+    cmp $-1,%rax
+    je .Lreject
+    mov %rax,%rsi
+.Lnext:
+    test %rsi,%rsi
+    je .Ldone
+    call .Lrecord
+    test %rax,%rax
+    je .Lexit
+    mov %rcx,%r12
+    mov %rdx,%r13
+    mov %rax,%rdx
+    mov %rbx,%rcx
+    call .Ldispatch
+    test %rax,%rax
+    je .Lexit
+    mov %r12,%rdi
+    mov %r13,%rsi
+    jmp .Lnext
+.Ldone:
+    xor %edx,%edx
+    mov %rbx,%rcx
+    call .Ldispatch
+    jmp .Lexit
+.Lreject:
+    xor %eax,%eax
+.Lexit:
+    pop %r13
+    pop %r12
+    pop %rbx
+    ret
+.Lheader:
+    .incbin "build/headercode.bin"
+.Lrecord:
+    .incbin "build/recordcode.bin"
+.Ldispatch:
+.size ht_drive, .-ht_drive
+.section .note.GNU-stack,"",@progbits
