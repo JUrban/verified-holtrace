@@ -34,7 +34,9 @@ semantic:
 audit:
 	! grep -En '\b(new_axiom|mk_thm|CHEAT_TAC|admit|sorry|Obj\.magic)\b' proof/*.ml
 prove: audit semantic machine
-benchmark: check
+build/measure: benchmark/measure.c | build
+	$(CC) $(CFLAGS) -o $@ $<
+benchmark: check build/measure
 	CPU=$${CPU:-18} python3 benchmark/run.py build/holtrace-20261122/holtrace-verify build/{prime,hol_lib,multi}.50 >build/reference.json
 	python3 benchmark/shared.py
 profile:

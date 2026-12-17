@@ -8,7 +8,6 @@ import re
 import statistics
 import subprocess
 import sys
-import tempfile
 import time
 
 
@@ -18,19 +17,16 @@ def digest(path):
 
 
 def run(binary, path):
-    with open(path, 'rb') as stream, tempfile.TemporaryFile() as output:
+    with open(path, 'rb') as stream:
         start = time.monotonic_ns()
-        child = subprocess.Popen([binary], stdin=stream, stdout=output,
-                                 stderr=subprocess.STDOUT)
-        _, status, usage = os.wait4(child.pid, 0)
-        child.returncode = os.waitstatus_to_exitcode(status)
-        output.seek(0)
-        verdict = output.read().decode().strip()
+        child = subprocess.run(['build/measure', binary], stdin=stream, capture_output=True)
+        verdict = child.stdout.decode().strip()
         if child.returncode or not verdict.startswith("verified "):
-            raise RuntimeError((child.returncode, verdict))
+            raise RuntimeError((child.returncode, verdict, child.stderr))
         elapsed = (time.monotonic_ns() - start) / 1e9
-        return verdict, dict(wall_s=elapsed, user_s=usage.ru_utime,
-                             sys_s=usage.ru_stime, rss_kib=usage.ru_maxrss)
+        user, system, rss = child.stderr.split()
+        return verdict, dict(wall_s=elapsed, user_s=float(user), sys_s=float(system),
+                             rss_kib=int(rss))
 
 
 def bench(binary, path):
