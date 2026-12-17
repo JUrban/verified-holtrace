@@ -55,3 +55,4 @@ let HT_CONJ_SEMANTIC = MATCH_MP (REWRITE_RULE[ht_named_goal] HT_NAMED_SEMANTIC)
 needs "../proof/claim_set_examples.ml";;
 
 needs "../proof/direct.ml";;
+needs "../proof/local_subst.ml";;
