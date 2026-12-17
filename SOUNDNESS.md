@@ -1,0 +1,35 @@
+# What a successful check establishes
+
+## Machine boundary
+
+[HT_MACHINE_SEMANTIC](proof/combined.ml) is a HOL Light `ensures x86` judgment. It quantifies over an arbitrary byte list bs with length below 2^64, input and table addresses, code location, stack pointer and return address. The precondition specifies the exact machine code, register arguments, return slot, input bytes and fixed transition table. It contains no well-formedness or provability assumption on bs. At the return address RSP has advanced by 8. If RAX is 1 then all three facts hold.
+
+* There are rest and ins such that bs is exactly the declared header and fixed arena followed by rest, `ht_decode ins rest` and `ht_run ins [] ([],ht_goal)`.
+* `[] |- ht_goal` in the formalized object calculus.
+* `[] |= ht_goal` under the Model interpretation.
+
+The fixed target is `(λp:bool. p) p = p` with a free p of type bool, no hypotheses and no object axioms. The byte-level postcondition matters because the target by itself has a short independent beta proof. A theorem about the target alone would say nothing about trace validation.
+
+[HT_WALK_SUBROUTINE](proof/walk.ml) proves the exact result for all byte transition functions. It follows the real loads, shifts, branches and return through induction on input length. The empty case skips the load. The inductive step reads one byte, advances the input pointer and decreases the remaining count by one. HT_TABLE_OFFSET identifies the lookup offset as 256 times the current state plus the octet and proves it below 65536. The frame allows ABI-clobbered registers, flags and events and a changed stack pointer. Memory contents are preserved. The hardware model uses total, modular memory. For a real call require valid readable ranges including the return slot, accessible executable code, a functioning stack, no address wrap into unmapped or noncanonical memory, and stable contents throughout. There is no separate trace theorem excluding speculative reads.
+
+[The decoder proof](proof/slice.ml) reduces the generated transition function for all states, proves one-step language equations, composes them into whole-record equations and reconstructs a checked instruction history. HT_EQ_SUFFIX handles arbitrarily many transitivity steps by induction. HT_END excludes success with any unconsumed suffix. HT_REPLAY and HT_ACCEPT connect accepted bytes to the resolved checker. HT_ENV_OK checks that the eight fixed terms are well typed. The meaning assigned to each specific wire record is part of this specialized specification. Agreement with the general native relation and the upstream informal specification is still to be mechanized.
+
+## Code and data identity
+
+* `define_assert_from_elf` checks the .text of build/walk.o against all 33 literal bytes in the proof. The code has no external calls or relocations.
+* [src/table.py](src/table.py) proposes 65536 bytes. [The proof driver](proof/export.ml) reads each complete row, reconstructs the symbolic decision for every input octet from its nonzero entries, and compares it with a closed HOL theorem about ht_next. The default is zero. The machine precondition requires the corresponding table at the address passed in RDX.
+* `make check` extracts .ht_code and .ht_table from the linked ELF, compares both byte-for-byte, and prints hashes. These are build checks. The logical theorem is conditional on the specified code and table in memory. Loading, section extraction, file identity, and the OCaml code connecting artifacts to HOL terms remain external to the logic.
+
+## Reference and foundations
+
+[HT_SOUND](proof/kernel.ml) proves successful resolved replay implies derivability for arbitrary input instructions and target sequent. HT_STEP uses each matching clause of upstream [Model/syntax.ml](https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/Model/syntax.ml). HT_GET requires a strict bound before dereference. HT_PRESERVE maintains derivability of every stored theorem. [HT_PURE_SOUND](proof/native.ml) applies the same result to the broader native acceptance relation. HT_NATIVE_EXAMPLE proves acceptance from explicit octets for a Boolean assumption. HT_FINAL_LF requires the last byte to be LF. HT_INDEX_UNIQUE, HT_INDEX and HT_INDICES establish determinism of individual IDs, progress and lookup bounds. HT_SHIFT_BOUND gives a precise overflow guard for accumulating digits. The mathematical reader uses unbounded naturals.
+
+HT_PURE_SEMANTIC and HT_MACHINE_SEMANTIC use upstream HOL_IS_SOUND. Semantic validity means the conclusion and hypotheses have Boolean type and every legal valuation satisfying the hypotheses makes the conclusion true. The x86 build renames two colliding identifiers in copies of the upstream model files, element and ch. The standalone semantic build uses the originals. The inaccessible-universe axiom shown in a comment in Model/modelset.ml is inactive. The actual upstream proof uses finite ind_model and proves its size lemma.
+
+The metatheory is HOL Light with its standard ETA_AX, SELECT_AX and INFINITY_AX. The proof driver runs check_axioms() and checks for open hypotheses on exported results. `make audit` also scans the project proof sources for admissions and unsafe shortcuts. The kernel, definitions and inference primitive implementation, OCaml runtime, processor model and its correspondence to hardware remain trusted. This result gives no consistency proof for HOL Light with all its own axioms. A semantic argument for infinite individuals and conservative extensions is outstanding.
+
+## Outside the theorem
+
+[src/launch.c](src/launch.c) is unverified. It must snapshot every byte through EOF, provide the exact length and table, enter at state 2, and report success only on a return of exactly 1. Its growth policy rejects streams reaching 8 GiB. Handled allocation failures, failed reads and output errors exit 111. Callers must inspect the exit status, since a write failure can leave partial output. The theorem covers the machine return channel. It does not cover libc, the OS, dynamic loader, process termination, output text, decompression or memory exhaustion in the launcher. No external logical operations occur inside the verified subroutine.
+
+The native C benchmark, FLT tracer, segmented replay, pruner and linker scripts are separate experiments. No precomputed theorem, segment import, trace hash or external checker verdict is a premise of the slice theorem. The current program rejects the FLT inputs. Full coverage, machine-level memory management and success reporting for a general checker are open.

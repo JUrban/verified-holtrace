@@ -1,0 +1,55 @@
+# Measured results
+
+## Conditions
+
+Ubuntu 24.04.3, Linux 7.0.0-44-generic x86-64, glibc 2.39. Intel Xeon Platinum 8173M, nominal 2 GHz, 56 physical cores and 112 logical processors exposed by /proc/cpuinfo. MemTotal 263665776 KiB. No control over frequency or turbo and no exclusive host access. CPU 18 was pinned for each benchmark, with concurrent proof work on the host. Hardware cycles were unavailable under perf_event_paranoid=4.
+
+GCC 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.2), GNU binutils 2.42. [Source revisions](README.md#source-lock) and [input hashes](scripts/setup.sh) are pinned. The reference build runs `make -B -j4 DSECCOMP= LIBSECCOMP= holtrace-verify holtrace-prune` in the release tree, with upstream `gcc -O3 -fwrapv -Wall -Wextra -g -march=native -mtune=native`. Debug paths and native CPU tuning can change the reference binary hash. [Makefile](Makefile) records all slice flags. The x86 implementation is assembled directly.
+
+Each row uses five fresh processes reading identical uncompressed local files through stdin, with the file cache warmed by SHA-256. [The timer](benchmark/run.py) starts before launching [a small wait4 helper](benchmark/measure.c) and stops after exit and output validation. It includes process launch, reading input and result reporting. User and system times are separate medians in seconds. RSS is the largest child peak in KiB. These are warm-file measurements. Cold storage, decoded input already in the process, and decompression remain unmeasured.
+
+## Shared inputs
+
+| Trace | Checker | Bytes | Inferences | Wall median and range (s) | User / system (s) | Peak KiB |
+|---|---|---:|---:|---|---|---:|
+| derive.50 | C | 106 | 5 | 0.00262 (0.00260–0.00409) | 0 / 0.00158 | 1836 |
+| derive.50 | x86 slice | 106 | 5 | 0.00246 (0.00169–0.00261) | 0 / 0.00096 | 940 |
+| synthetic chain | C | 7,000,099 | 1,000,004 | 0.38355 (0.38079–0.38661) | 0.36838 / 0.01398 | 26028 |
+| synthetic chain | x86 slice | 7,000,099 | 1,000,004 | 0.01986 (0.01966–0.02128) | 0.01493 / 0.00398 | 7212 |
+
+[The shared generator](benchmark/shared.py) repeats the V!! transitivity step a million times in the native format. Both programs accepted. The specialized slice checks the exact hypothesis-free beta equation in [DESIGN.md](DESIGN.md). C reports counts. Independent HOL Light replay checked both short fixtures against the exact term with an unchanged context. The long chain keeps eight terms and needs two live theorems. Its timing demonstrates the benefit possible for a very restricted regular language. It gives no evidence of parity on a general proof. Process startup dominates the short case.
+
+## Library and Fermat inputs
+
+| Trace | Bytes | C inferences | C wall median and range (s) | User / system (s) | Peak KiB | x86 slice |
+|---|---:|---:|---|---|---:|---|
+| prime.50 | 2,398,513 | 91,068 | 0.07727 (0.07648–0.07896) | 0.06683 / 0.00909 | 18860 | reject |
+| hol_lib.50 | 37,503,246 | 1,335,789 | 1.21301 (1.21013–1.22155) | 1.06077 / 0.15001 | 257196 | reject |
+| multi.50 | 878,049,841 | 28,085,600 | 28.54291 (28.29788–28.70519) | 24.77240 / 3.77408 | 5938732 | reject |
+| Fermat segment 1 | 303,846,857 | 11,161,282 | 10.13003 (10.01041–10.24622) | 8.93298 / 1.18494 | 2008876 | reject |
+| Same segment pruned | 193,188,431 | 6,739,926 | 6.35690 (6.32591–6.44034) | 5.60841 / 0.75692 | 1264300 | reject |
+| Full FLT, pruned and unpruned | pending | pending | pending | pending | pending | unsupported |
+
+C accepted all five available rows. It takes axiom statements as given. Independent replay confirmed ONE_OR_PRIME for prime.50. The two library files are collections of theorems. The first generated segment is a prefix of the FLT development, with no imported theorems. A fresh HOL Light session restored this segment with three axioms, 610 definitions, 50 type-definition theorems and 18,413 exported names. The pruned segment retains dependencies of all exported names. The pruner was idempotent on this file. The cut points and live theorem names may change across OCaml runtimes. Full FLT remains unmeasured, including the historical trace described in the handoff.
+
+Run `make benchmark` and, after the first cut is complete, `benchmark/segment.sh`. Raw samples with SHA-256 and exact outputs are in [reference.json](benchmark/reference.json), [native.json](benchmark/native.json), [slice.json](benchmark/slice.json) and [segment.json](benchmark/segment.json). Regenerated results go under build/.
+
+## Binary identity
+
+| Artifact | SHA-256 |
+|---|---|
+| C holtrace-verify | `89f5ba894c30aabfec4fdee70f940fbb6b2d94d1f5803225e4c3915ff60ef0b4` |
+| slice ELF | `a7b2165b4cb7c127c6698b2a9d5748235c07a14094967751546fb65f6af0a98f` |
+| walk.o | `287ff2432cce78e332768bdf4d5b6a10557ca1b4fcac77d29d8deae6d7745e28` |
+| 33-byte .ht_code | `93cc8849f27d719898b2a22ccc69d32756252315519463ec26f85058ec884a5c` |
+| 65536-byte .ht_table | `98c2fc59e8d1aafbc022d93985c8801ef41a9dee6abd9569f3c90a171ff278f5` |
+
+A separate source checkout and setup reproduced the slice, object, code and table hashes. Only the subroutine and its table are connected to the proof. [SOUNDNESS.md](SOUNDNESS.md) explains the launcher.
+
+## Profiling
+
+The independent C checker sustained 30.76 MB/s on multi.50. [profile.sh](benchmark/profile.sh) uses a separate instrumented build with -pg and -no-pie. The profiling copy retains the inherited descriptor limit so gprof can write gmon.out. [The flat profile](benchmark/profile.txt) attributes 32.27% of sampled self time to term_new_eval, 9.38% to subid, 8.33% to term_is, 6.08% each to type_is, type_new_app and finish_T, and 1.31% to hypotheses_extract_th. main accounts for 13.78% including inlined code. These percentages exclude kernel work and are sensitive to instrumentation, inlining and symbol attribution. In particular gprof's tag_A count disagrees with actual type-definition frequency. No separate cost of I/O, allocation, interning or reclamation can be inferred from this profile. The reference retains the global arenas and truncates temporaries after checking each theorem.
+
+[The instrumented census](benchmark/census.py) counts reference forms directly in subid_core, excluding literal arities. Run `python3 benchmark/census.py build/first-pruned.50 build/multi.50` after the segment benchmark. [Counts by tag](benchmark/census.json) show that 37.57% of references use one of the ten backward shortcuts in the pruned segment and 36.90% in multi.50. On the latter, 188,115,197 of 298,105,497 references still need base-32 decoding. Application records account for 163,927,311 references.
+
+One coverage issue appears in the pruned segment. Line 36855 defines one with `C!one`, followed by two declarations and then a new inference at line 36858. The pruner retained the context change without the theorem claim. This accounts for a difference of one between the C inference count and the theorem count. Context extensions must take effect at the inference itself even if no corresponding t line survives.

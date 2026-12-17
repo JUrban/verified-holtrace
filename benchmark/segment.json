@@ -1,0 +1,99 @@
+{
+  "cpu": 18,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "binary": "build/holtrace-20261122/holtrace-verify",
+  "sha256": "89f5ba894c30aabfec4fdee70f940fbb6b2d94d1f5803225e4c3915ff60ef0b4",
+  "inputs": [
+    {
+      "file": "build/flt/run/seg.0001.50",
+      "size": 303846857,
+      "sha256": "6147c56886dc2c4e376439a2e3bc34c2627550adb8805aaf9686fbccae4e3529",
+      "verdict": "verified 303846857 bytes, 42552965 lines, 97531 types, 20114456 terms, 11161282 infs, 11161282 thms, 25 typedefs",
+      "samples": [
+        {
+          "wall_s": 10.097477287,
+          "user_s": 8.911932,
+          "sys_s": 1.182991,
+          "rss_kib": 2008876
+        },
+        {
+          "wall_s": 10.130028685,
+          "user_s": 8.932979,
+          "sys_s": 1.194863,
+          "rss_kib": 2008876
+        },
+        {
+          "wall_s": 10.21716377,
+          "user_s": 9.034265,
+          "sys_s": 1.181034,
+          "rss_kib": 2008876
+        },
+        {
+          "wall_s": 10.246217962,
+          "user_s": 9.047439,
+          "sys_s": 1.196925,
+          "rss_kib": 2008868
+        },
+        {
+          "wall_s": 10.010405405,
+          "user_s": 8.823578,
+          "sys_s": 1.184943,
+          "rss_kib": 2008876
+        }
+      ],
+      "median_s": 10.130028685,
+      "range_s": [
+        10.010405405,
+        10.246217962
+      ]
+    },
+    {
+      "file": "build/first-pruned.50",
+      "size": 193188431,
+      "sha256": "989aaf962b959927b5eed1f53d8d40410d3fbaa0673643be7503284b94ac3104",
+      "verdict": "verified 193188431 bytes, 26422747 lines, 72433 types, 12852049 terms, 6739926 infs, 6739925 thms, 25 typedefs",
+      "samples": [
+        {
+          "wall_s": 6.356895544,
+          "user_s": 5.62186,
+          "sys_s": 0.731981,
+          "rss_kib": 1264300
+        },
+        {
+          "wall_s": 6.325914516,
+          "user_s": 5.567257,
+          "sys_s": 0.757034,
+          "rss_kib": 1264300
+        },
+        {
+          "wall_s": 6.341537182,
+          "user_s": 5.574126,
+          "sys_s": 0.76588,
+          "rss_kib": 1264300
+        },
+        {
+          "wall_s": 6.366839157,
+          "user_s": 5.608407,
+          "sys_s": 0.75692,
+          "rss_kib": 1264296
+        },
+        {
+          "wall_s": 6.440337432,
+          "user_s": 5.694821,
+          "sys_s": 0.743976,
+          "rss_kib": 1264296
+        }
+      ],
+      "median_s": 6.356895544,
+      "range_s": [
+        6.325914516,
+        6.440337432
+      ]
+    }
+  ]
+}
