@@ -46,7 +46,7 @@ The exact prefix is the first 12 lines of [derive.50](tests/derive.50), through 
 | 6 | equality partially applied to a |
 | 7 | a = p |
 
-The prefix is followed by either `R&` and `t%`, or `U&`, `t&&`, `Z!!`, `t%`. Either path produces the assumption-free equation p = p. Any number of `V!!`, `t%` pairs may then compose that equality with itself. Finally `B#`, `t!`, `V!@`, `t!` derive a = p and compose it with the preceding p = p. Every item here is a separate LF-terminated line. [refl.50](tests/refl.50) uses the first path. The slice compares every byte, including the precise target term and absence of assumptions. The machine proof constructs a corresponding list of resolved instructions for the proven kernel. This specialization has a separate line decoder. A general refinement to the broader native grammar remains open.
+The prefix is followed by either `R&` and `t%`, or `U&`, `t&&`, `Z!!`, `t%`. Either path produces the assumption-free equation p = p. Any number of `V!!`, `t%` pairs may then compose that equality with itself. Finally `B#`, `t!`, `V!@`, `t!` derive a = p and compose it with the preceding p = p. Every item here is a separate LF-terminated line. [refl.50](tests/refl.50) uses the first path. The slice compares every byte, including the precise target term and absence of assumptions. The machine proof constructs a corresponding list of resolved instructions for the proven kernel. The [refinement proof](proof/bridge.ml) reconstructs the general native parse for those same resolved instructions. The converse fails since the general grammar accepts other declarations, targets and instruction choices.
 
 ## Context extension policy
 

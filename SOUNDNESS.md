@@ -2,9 +2,9 @@
 
 ## Machine boundary
 
-[HT_MACHINE_SEMANTIC](proof/combined.ml) is a HOL Light `ensures x86` judgment. It quantifies over an arbitrary byte list bs with length below 2^64, input and table addresses, code location, stack pointer and return address. The precondition specifies the exact machine code, register arguments, return slot, input bytes and fixed transition table. It contains no well-formedness or provability assumption on bs. At the return address RSP has advanced by 8. If RAX is 1 then all three facts hold.
+[HT_MACHINE_NATIVE](proof/bridge.ml) is a HOL Light `ensures x86` judgment. It quantifies over an arbitrary byte list bs with length below 2^64, input and table addresses, code location, stack pointer and return address. The precondition specifies the exact machine code, register arguments, return slot, input bytes and fixed transition table. It contains no well-formedness or provability assumption on bs. At the return address RSP has advanced by 8. If RAX is 1 then all three facts hold.
 
-* There are rest and ins such that bs is exactly the declared header and fixed arena followed by rest, `ht_decode ins rest` and `ht_run ins [] ([],ht_goal)`.
+* `ht_pure (MAP val bs) [] ht_goal` holds. The complete input satisfies the general native pure HOL grammar with an empty initial context, well-typed declarations and a checked instruction history ending at exactly the target.
 * `[] |- ht_goal` in the formalized object calculus.
 * `[] |= ht_goal` under the Model interpretation.
 
@@ -12,7 +12,9 @@ The fixed target is `(λp:bool. p) p = p` with a free p of type bool, no hypothe
 
 [HT_WALK_SUBROUTINE](proof/walk.ml) proves the exact result for all byte transition functions. It follows the real loads, shifts, branches and return through induction on input length. The empty case skips the load. The inductive step reads one byte, advances the input pointer and decreases the remaining count by one. HT_TABLE_OFFSET identifies the lookup offset as 256 times the current state plus the octet and proves it below 65536. The frame allows ABI-clobbered registers, flags and events and a changed stack pointer. Memory contents are preserved. The hardware model uses total, modular memory. For a real call require valid readable ranges including the return slot, accessible executable code, a functioning stack, no address wrap into unmapped or noncanonical memory, and stable contents throughout. There is no separate trace theorem excluding speculative reads.
 
-[The decoder proof](proof/slice.ml) reduces the generated transition function for all states, proves one-step language equations, composes them into whole-record equations and reconstructs a checked instruction history. HT_EQ_SUFFIX handles arbitrarily many transitivity steps by induction. HT_END excludes success with any unconsumed suffix. HT_REPLAY and HT_ACCEPT connect accepted bytes to the resolved checker. HT_ENV_OK checks that the eight fixed terms are well typed. The meaning assigned to each specific wire record is part of this specialized specification. Agreement with the general native relation and the upstream informal specification is still to be mechanized.
+[The decoder proof](proof/slice.ml) reduces the generated transition function for all states, proves one-step language equations, composes them into whole-record equations and reconstructs a checked instruction history. HT_EQ_SUFFIX handles arbitrarily many transitivity steps by induction. HT_END excludes success with any unconsumed suffix. HT_REPLAY and HT_ACCEPT connect accepted bytes to the resolved checker. HT_ENV_OK checks that the eight fixed terms are well typed. [HT_MACHINE_SEMANTIC](proof/combined.ml) gives the intermediate result with bs equal to the exact header and fixed arena followed by rest, `ht_decode ins rest` and `ht_run ins [] ([],ht_goal)`.
+
+[HT_GENERAL](proof/bridge.ml) turns that witness into acceptance by the general native relation. HT_DECLARATIONS proves the initial 11 lines build the declared types and reversed term arena, with every application and binder checked. HT_WIRE parses each inference and its claim with the general index rules. HT_REST inducts over the same resolved history. The size of the theorem database plus the remaining byte count never exceeds the initial input size, ruling out 64-bit index overflow. Agreement of the general relation with the informal standard is still a matter of specification review.
 
 ## Code and data identity
 

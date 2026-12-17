@@ -3,3 +3,4 @@ needs "../../proof/slice.ml";;
 needs "../../proof/export.ml";;
 needs "../../proof/combined.ml";;
 needs "../../proof/scan.ml";;
+needs "../../proof/bridge.ml";;
