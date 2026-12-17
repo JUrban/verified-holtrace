@@ -10,6 +10,8 @@ struct result { uint64_t distance, left; };
 extern struct result ht_index32(const unsigned char *, uint64_t, const unsigned char *, uint64_t);
 extern struct result ht_fetch32(const unsigned char *, uint64_t, const unsigned char *,
                                 uint64_t, const uint64_t *);
+extern uint64_t ht_tycon32(const unsigned char *, uint64_t, const unsigned char *,
+                           uint64_t, const uint64_t *);
 extern uint64_t ht_fun32(const unsigned char *, uint64_t, const unsigned char *,
                          uint64_t, const uint64_t *);
 extern struct result pair_test(const unsigned char *, uint64_t, const unsigned char *,
@@ -52,6 +54,21 @@ static struct result model(const unsigned char *p, size_t n, uint64_t count) {
     return (struct result){count-1-acc,n-i};
 }
 
+static uint64_t tycon(const unsigned char *p, size_t n, size_t count) {
+    if (n == 5 && !memcmp(p,"0bool",5)) return 0;
+    if (n == 4 && !memcmp(p,"0ind",4)) return 1;
+    if (!n || p[0] < '0' || p[0] > '9') return UINT64_MAX;
+    // Reading the absolute number 2 among 3 elements yields distance 0.
+    struct result arity = model(p,n,3);
+    if (arity.left == UINT64_MAX || arity.distance != 0) return UINT64_MAX;
+    struct result x = model(p+n-arity.left,arity.left,count);
+    if (x.left == UINT64_MAX) return UINT64_MAX;
+    struct result y = model(p+n-x.left,x.left,count);
+    if (y.left != 3 || memcmp(p+n-3,"fun",3)) return UINT64_MAX;
+    return (UINT64_C(2)<<62) | (type_slots[count-1-x.distance]<<31)
+                             | type_slots[count-1-y.distance];
+}
+
 static void check(const unsigned char *p, size_t n) {
     const uint64_t sizes[] = {0,1,2,9,10,31,32,33,9999,10000,UINT64_MAX-1,UINT64_MAX};
     for (size_t j = 0; j < sizeof sizes / sizeof *sizes; ++j) {
@@ -81,6 +98,7 @@ static void check(const unsigned char *p, size_t n) {
                 key = (UINT64_C(2)<<62) | (x<<31) | y;
             }
             assert(fun == key);
+            assert(ht_tycon32(p,n,ht_class_data,sizes[j],type_slots) == tycon(p,n,sizes[j]));
             size_t nt = sizes[j], nm = 10000-nt;
             struct result args = args_test(p,n,ht_class_data,nt,type_slots,nm,arena,&second);
             struct result one = m.left == UINT64_MAX ? m :
@@ -122,7 +140,18 @@ int main(void) {
         end[-4] = i;
         check(end-5,5);
     }
-    const char *cases[] = {"!!fun","@!fun","!@fun","0 1fun","-1 -2 fun","1-1fun",
+    const char *mutations[] = {"0bool","0ind","2!!fun","2 0 1fun","2@-1 fun"};
+    for (size_t i = 0; i < sizeof mutations / sizeof *mutations; i++) {
+        size_t n = strlen(mutations[i]);
+        for (size_t j = 0; j < n; ++j)
+            for (unsigned c = 0; c < 256; ++c) {
+                memcpy(end-n,mutations[i],n);
+                end[-(int)n+(int)j] = c;
+                check(end-n,n);
+            }
+    }
+    const char *cases[] = {"02!!fun","20!fun","2  !!fun","2!-1fun","2-2-1fun","2 1 1 fun",
+                           "2@!fun","2 0 1fun","2!!fun ","0BOOL","0ind ","0b","2!!ind","!!fun","@!fun","!@fun","0 1fun","-1 -2 fun","1-1fun",
                            "!@Fun","!!foo","!!fun!","!@ fun","!-1  fun","!!!","!@#","0 2 -1","0 2 -1!","!-1 0 ","!-1 0  ","!@-3","8OG-B)!", "FVVVVVVVVVVVV", "-FVVVVVVVVVVVV", "G000000000000",
                            "-G000000000000", "-01", "-1 2", "0 1", "1  ", "-V\n", "-!3",
                            "000000000000000000000V", " F", "! X", "-0 "};
@@ -144,5 +173,5 @@ int main(void) {
         check(p,len);
     }
     assert(munmap(base, 2 * size) == 0);
-    puts("PASS: ID decoder, single, pair, function types and exact three-ID payloads, guard page, 12 arena sizes, all byte pairs and seeded inputs");
+    puts("PASS: ID decoder, single, pair, pure type constructors and exact three-ID payloads, guard page, 12 arena sizes, all byte pairs and seeded inputs");
 }
