@@ -24,7 +24,7 @@ build/scan.o: src/scan.S | build
 	$(CC) -c -o $@ $<
 build/scan.so: build/scan.o build/digits.bin src/digits.S
 	$(CC) -shared -nostdlib -o $@ build/scan.o src/digits.S
-check: build/slice build/finish.o build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so build/extendcomb.so build/extendabs.so
+check: build/slice build/finish.o build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so build/extendcomb.so build/extendabs.so build/name.so
 	objcopy -O binary -j .text build/walk.o build/proved.bin
 	objcopy -O binary -j .ht_code build/slice build/code.bin
 	objcopy -O binary -j .ht_table build/slice build/data.bin
@@ -58,7 +58,7 @@ check: build/slice build/finish.o build/scan.so build/index.so build/arena.so bu
 	objcopy -O binary -j .text build/fast.o build/rawfast.bin
 	objcopy -O binary -j .text build/fast.so build/libfast.bin
 	cmp build/rawfast.bin build/libfast.bin
-	for f in bind node app apply pair args comb abs emit extendcomb extendabs; do \
+	for f in name bind node app apply pair args comb abs emit extendcomb extendabs; do \
 	  objcopy -O binary -j .text build/$$f.o build/raw$$f.bin && \
 	  objcopy -O binary -j .text build/$$f.so build/lib$$f.bin && \
 	  cmp build/raw$$f.bin build/lib$$f.bin || exit 1; done
@@ -67,6 +67,7 @@ check: build/slice build/finish.o build/scan.so build/index.so build/arena.so bu
 	  cmp build/$${f}classes.bin <(cat build/digits.bin build/short.bin) && \
 	  sha256sum build/$$f.so build/raw$$f.bin build/$${f}classes.bin || exit 1; \
 	done
+	sha256sum build/{name.so,rawname.bin}
 	sha256sum build/{emit.so,rawemit.bin}
 	sha256sum build/{apply.so,rawapply.bin,app.so,rawapp.bin,node.so,rawnode.bin,bind.so,rawbind.bin}
 	sha256sum build/{fast.so,rawfast.bin}
@@ -79,6 +80,7 @@ check: build/slice build/finish.o build/scan.so build/index.so build/arena.so bu
 build/scan-test: tests/scan.c build/scan.o src/digits.S build/digits.bin
 	$(CC) $(CFLAGS) -o $@ tests/scan.c build/scan.o src/digits.S
 test: check build/scan-test build/index-test build/arena-test build/find-test build/intern-test build/fast-test build/node-test build/app-test build/apply-test
+	python3 tests/name.py
 	build/apply-test
 	build/app-test
 	build/node-test
@@ -108,7 +110,7 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
+	rm -f build/{slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -271,3 +273,8 @@ build/extendabs.o: src/extend.S build/finishcode.bin build/abscode.bin
 	$(CC) -DHT_ABS -c -o $@ $<
 build/extendcomb.so build/extendabs.so: build/%.so: build/%.o build/digits.bin build/short.bin src/classes.S
 	$(CC) -shared -nostdlib -o $@ $< src/classes.S
+
+build/name.o: src/name.S build/bindcode.bin
+	$(CC) -c -o $@ $<
+build/name.so: build/name.o
+	$(CC) -shared -nostdlib -o $@ $<
