@@ -156,3 +156,18 @@ Fusing the loop saves 14–15% of the measured time in this test. The additional
 | ht_comb32 | Native payload and length | 2.1319 | 2.1109–2.1603 |
 
 The modes read different input representations. Their differences include changes in memory traffic. These measurements exclude prefix construction, line framing, theorem inference and file I/O. The supplied synthetic state exercises the instruction paths without establishing the semantic prefix invariant. The measurements give no full-checker comparison.
+
+## Abstractions and declaration updates
+
+[The direct regression](tests/apply.c) inserts a Boolean variable and a function, builds an application and abstracts the variable. A sequence of duplicate declarations checks that the slot count grows independently of the dictionary count. The test compares the joined machine calls with an explicit split between checking and storing, checks rejection of three non-variable binder shapes with matching result types, and uses inaccessible pages to test early exits on full arrays. The earlier payload timings exclude the additional caller code.
+
+| File | SHA-256 |
+|---|---|
+| abs.so (13296 bytes) | `c503db388750f99eba33cb11d4f80125411396069c963df9a80d800dda12be88` |
+| rawabs.bin (631 bytes) | `726585219486db1737bc86670192cca161d3d2fb3a700255697dca14cae08ec1` |
+| emit.so (13184 bytes) | `3a2d816ab023867876cbd6c0fd9c06a2bf16075d6beabcfc5a39c21d6aaa03e5` |
+| rawemit.bin (35 bytes) | `89447649c4dd53b1705afe5a0fba2f2d2f5742601dd3093c1bc875d6f1bb45de` |
+| extendcomb.so (13304 bytes) | `85d370f01193b52e69cf8c510ec7ba92341a39f0e418527b4741049e8ace4c8c` |
+| rawextendcomb.bin (774 bytes) | `b72ddda5287c4db8f5ecf5dda0a6e3ed2c7a15182b1f4fd68f79dc3f9fdccfb1` |
+| extendabs.so (13304 bytes) | `f7407863e07e098502d2f39536e59ca4e3fa0e24020bc93d0cbe0cb71b6b1839` |
+| rawextendabs.bin (739 bytes) | `03d13ced5475bd15bdc589afc7881093498e7fb40a859c2eb84371ee74e86808` |
