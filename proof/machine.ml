@@ -18,6 +18,7 @@ needs "../../proof/app.ml";;
 needs "../../proof/apply.ml";;
 needs "../../proof/args.ml";;
 needs "../../proof/declaration.ml";;
+needs "../../proof/abstraction.ml";;
 needs "../../proof/calculate.ml";;
 
 let HT_MACHINE_FUNCTIONAL = REWRITE_RULE[GSYM HT_CHECK_EXACT] HT_MACHINE_NATIVE;;
