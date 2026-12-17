@@ -57,3 +57,4 @@ needs "../proof/claim_set_examples.ml";;
 needs "../proof/direct.ml";;
 needs "../proof/local_subst.ml";;
 needs "../proof/local_inst.ml";;
+needs "../proof/projected.ml";;
