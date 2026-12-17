@@ -13,6 +13,8 @@ extern uint64_t ht_node(struct record *, uint64_t, uint64_t, uint64_t *,
 extern uint64_t ht_apply(const struct record *, uint64_t, uint64_t, uint64_t,
                          struct record *, uint64_t, uint64_t, uint64_t *);
 
+extern uint64_t emit_test(uint64_t *, uint64_t, uint64_t, uint64_t,
+                          uint64_t, uint64_t);
 struct pair { uint64_t id, type; };
 extern const unsigned char ht_class_data[512];
 extern struct pair ht_comb32(const char *, uint64_t, const unsigned char *,
@@ -58,7 +60,7 @@ int main(void) {
     const char *bad[] = {"", "@", "@@", "!!!", "#@!", " @!", "@!@", "@@@", "@@!!",
                          "@@! ", "1 0 2", "@@-0", "0 0 0", "01 0 1", "1 0 1  ",
                          "1 0 G000000000000", "@0 01", "@2 !", "@@!\n"};
-    struct record fresh[3];
+    struct record fresh[4];
     uint64_t *freshheads = calloc(1u<<24, sizeof(*freshheads));
     assert(freshheads);
     assert(ht_node(fresh,0,3,freshheads,0,1,3) == 1);
@@ -107,6 +109,39 @@ int main(void) {
                          5,more_terms,types,terms,5,6,guard).id);
     assert(ht_abs32("4 0 1",5,ht_class_data,8,more_types,
                      5,more_terms,types,terms,5,6,heads).id == 6);
+    /* Execution order and dictionary order can diverge. */
+    free(freshheads);
+    freshheads = calloc(1u<<24, sizeof(*freshheads));
+    assert(freshheads);
+    assert(ht_node(fresh,0,4,freshheads,0,1,3) == 1);
+    assert(ht_node(fresh,1,4,freshheads,0,2,1) == 2);
+    uint64_t slots[6] = {f,x,0,0,0,0};
+    uint64_t count = 2;
+    const char *seq[] = {"@@!", "@#@", "!#@", "!$#", "!%$", "@#!"};
+    for (size_t i = 0; i < 6; ++i) {
+        size_t used = i < 4 ? i+2 : 6;
+        struct pair r = (i >= 2 && i < 5 ? ht_abs32 : ht_comb32)
+            (seq[i],3,ht_class_data,3,type_slots,used,slots,types,
+             fresh,count,4,freshheads);
+        assert(i == 5 ? r.id == 0 : r.id != 0);
+        uint64_t next = emit_test(slots,used,r.type,6,count,r.id);
+        if (i < 4) {
+            assert(next == (i < 2 ? 3 : 4));
+            assert(slots[used] == (i < 2 ? fx : ref(4,3)));
+            count = next;
+        } else {
+            assert(!next);
+        }
+    }
+    assert(!emit_test(guard,2,UINT64_MAX,3,2,0));
+    assert(!emit_test(guard,2,1,2,2,1));
+    assert(!emit_test(guard,4,1,2,2,1));
+    assert(!emit_test(guard,UINT64_MAX,1,2,2,1));
+    assert(!emit_test(guard,0,1,0,0,1));
+    assert(emit_test(slots,0,INT32_MAX,1,INT32_MAX,1) == INT32_MAX);
+    assert(slots[0] == ref(1,INT32_MAX));
+    assert(emit_test(slots,1,1,2,INT32_MAX-1,INT32_MAX) == INT32_MAX);
+    assert(slots[1] == ref(INT32_MAX,1));
     free(freshheads);
     assert(!munmap(guard,page));
     free(heads);
