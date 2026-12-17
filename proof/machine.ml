@@ -11,6 +11,7 @@ needs "../../proof/arena.ml";;
 needs "../../proof/fetch.ml";;
 needs "../../proof/pool.ml";;
 needs "../../proof/intern.ml";;
+needs "../../proof/fast.ml";;
 needs "../../proof/calculate.ml";;
 
 let HT_MACHINE_FUNCTIONAL = REWRITE_RULE[GSYM HT_CHECK_EXACT] HT_MACHINE_NATIVE;;
