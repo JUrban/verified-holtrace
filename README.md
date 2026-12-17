@@ -17,6 +17,8 @@ This is an active implementation of [the handoff](HANDOFF.md) using Harrison's H
 | [Binary term declarations](proof/extend.ml) | Separate x86 handlers for e and f payloads on a valid pure prefix, including ID decoding, type and binder checks, interning and reference-slot update |
 | [Symbol lookup](proof/name.ml) | x86 interning of arbitrary nonempty byte strings with exact identity and preservation of old mappings |
 | [Type slot updates](proof/publish.ml) | x86 insertion of a validated type key and its reference slot, including distinct capacity checks |
+| [Type variables](proof/tyvar.ml) | x86 construction and publication of a type variable from the full payload of an a record |
+| [Function type keys](proof/fun.ml) | x86 decoding of two type references and an exact keyword after the arity field |
 | [Executable](src/launch.c) | The launcher reads stdin, calls the verified subroutine and reports success. Its I/O and allocation remain trusted |
 | [Measurements](RESULTS.md) | Five single-core repetitions on shared inputs and three public C baselines |
 | [FLT pipeline](scripts/fermat.sh) | Upstream segmented trace generation and independent checks in progress. No full FLT result yet |
@@ -67,7 +69,10 @@ scripts/checkpoint.py --from fullbinary --save extend proof/extend.ml
 scripts/checkpoint.py --from extend --save names proof/names.ml
 scripts/checkpoint.py --from names --save nameloop proof/name_loop.ml
 scripts/checkpoint.py --from nameloop --save symbols proof/name.ml
-scripts/checkpoint.py --from symbols proof/publish.ml
+scripts/checkpoint.py --from symbols --save publish proof/publish.ml
+scripts/checkpoint.py --from publish --save tyvar proof/tyvar.ml
+scripts/checkpoint.py --from tyvar --save token proof/token.ml
+scripts/checkpoint.py --from token proof/fun.ml
 ```
 
 Saving requires an unused name. Omit `--save` to test edits repeatedly. To change a loaded file, start from a checkpoint before that file. Independent processes can use the same parent with different output names. Each has a private coordinator, log and output directory. Commands load proofs from the x86 working directory. Load the complete machine driver only after generating the two Model copies used by [the clean run](scripts/prove.sh).

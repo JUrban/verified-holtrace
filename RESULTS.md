@@ -182,3 +182,14 @@ The modes read different input representations. Their differences include change
 | rawname.bin (152 bytes) | `d5a0ed1fb4cf6f6412ecc173159b0c09eedd4fcafad6b3b2f7ab0e63636837be` |
 | publish.so (13184 bytes) | `8a43d555b2960f7094e62b4d77ac474f0a45f5aa03515f09235cc11204e53063` |
 | rawpublish.bin (126 bytes) | `8bf2c4e150fbe9553b07f91f908d6666a020e74d2d38a9720387a5dff23faf40` |
+
+[Type variable tests](tests/tyvar.c) track name and type counts and reference slots through reuse, suffix sharing and capacity failures. [Keyword tests](tests/token.c) check all octets at every position in lengths one through seven, with zero and 255 padding, at both edges of a readable page. The [ID tests](tests/index.c) compare the packed function key to a C model on every two-byte prefix before "fun", including invalid byte pairs. They also cover longer references and damaged keywords.
+
+| Artifact | SHA-256 |
+|---|---|
+| tyvar.so (13184 bytes) | `4c62edc199e605989532feaff03e1d7b7bfe09a2c99e01962de5ab6db303931a` |
+| rawtyvar.bin (338 bytes) | `cc2cba7a56664ce3f72a717bd665f9b2344cf12eff9d2e3d32aa1bf24b8ef394` |
+| token.so (13184 bytes) | `10156d4cc5b4ba8719882381b3761ab0942133a465d724e8967cf8c24c6966dc` |
+| rawtoken.bin (37 bytes) | `95992e354b48a091a61065d46f45a3917e1a56e200b5f6d6c698411bdc587bbf` |
+| fun.so (13296 bytes) | `de36593981c3eb080ac01cb21c447589c922ca26e0da24e5cbd8e439338c2eae` |
+| rawfun.bin (474 bytes) | `da3ded07564486724e158bca8e244a4683105a97943eb06d8655324d417f3243` |
