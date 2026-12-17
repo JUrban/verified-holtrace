@@ -8,7 +8,7 @@ This project aims to verify a single-core x86-64 HOLTrace checker down to its ex
 | [Functional reference](proof/calculate.ml) | A total HOL function from bytes to rejection or the final pure HOL sequent. [Proof-producing evaluation](proof/evaluate.ml) covers all ten rules in one native example |
 | [Streaming reference](proof/drain.ml) | Forward reading and evaluation proved equivalent to the pure reference checker on every byte list |
 | [Framing](proof/record.ml) | Verified x86 routines for the file header and for splitting the next record into its opcode, payload and remaining input |
-| [General driver](proof/drive_verify.ml) | Conditional x86 theorem for the record loop. The concrete handler must still satisfy the transition and exact final goal contract |
+| [General driver](proof/queue_boot.ml) | Conditional x86 soundness through the declaration and fixed-arity queue paths. The remaining handlers must check claims, substitutions, names and the final goal |
 | [General declaration path](proof/boot.ml) | The driver, dispatch and six x86 handlers start with empty dictionaries. The proof still assumes correct nondeclaration and end-of-input handling |
 | [Pending inferences](proof/pending.ml) | Stable operand slots for all ten pure rules, including substitution lists. [Eight fixed-arity instructions](proof/queue_route.ml) now have x86 queue handlers. A claim must still verify the inference |
 | [Definition reader](proof/named.ml) | A HOL function with exact user and constant names, transparent definitions and a second check of the expansion in pure HOL |
@@ -112,7 +112,9 @@ scripts/checkpoint.py --from remainder --save boot proof/boot.ml
 scripts/checkpoint.py --from boot --save operands proof/pending.ml
 scripts/checkpoint.py --from operands --save pairdecode proof/duo.ml
 scripts/checkpoint.py --from pairdecode --save queued proof/queue_route.ml
-scripts/checkpoint.py --from queued --repl
+scripts/checkpoint.py --from queued --save state proof/state.ml
+scripts/checkpoint.py --from state --save queued_boot proof/queue_boot.ml
+scripts/checkpoint.py --from queued_boot --repl
 ```
 
 Use `--repl` to enter HOL Light after restoring the checked prefix. Terminate phrases with `;;` and end the session with EOF. The helper records a log for every worker. If combined with `--save`, only the checked prefix is saved. Any subsequent interactive commands are local to the worker and are outside the audit.
