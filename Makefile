@@ -24,7 +24,7 @@ build/scan.o: src/scan.S | build
 	$(CC) -c -o $@ $<
 build/scan.so: build/scan.o build/digits.bin src/digits.S
 	$(CC) -shared -nostdlib -o $@ build/scan.o src/digits.S
-check: build/slice build/slot.so build/duo.so build/finish.o build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so build/extendcomb.so build/extendabs.so build/name.so build/publish.so build/tyvar.so build/token.so build/fun.so build/tycon.so build/constructor.so build/atom.so build/variable.so build/unfun.so build/predicate.so build/primitive.so build/constant.so build/line.so build/header.so build/record.so build/drive-test build/declarations-test
+check: build/slice build/fixed-test build/slot.so build/duo.so build/finish.o build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so build/extendcomb.so build/extendabs.so build/name.so build/publish.so build/tyvar.so build/token.so build/fun.so build/tycon.so build/constructor.so build/atom.so build/variable.so build/unfun.so build/predicate.so build/primitive.so build/constant.so build/line.so build/header.so build/record.so build/drive-test build/declarations-test
 	objcopy -O binary -j .text build/walk.o build/proved.bin
 	objcopy -O binary -j .ht_code build/slice build/code.bin
 	objcopy -O binary -j .ht_table build/slice build/data.bin
@@ -72,7 +72,10 @@ check: build/slice build/slot.so build/duo.so build/finish.o build/scan.so build
 	objcopy -O binary -j .ht_declarations build/declarations-test build/libdispatch.bin
 	cat build/rawdrive.bin build/dispatch.bin >build/declprefix.bin
 	head -c $$(wc -c < build/declprefix.bin) build/libdispatch.bin | cmp - build/declprefix.bin
-	sha256sum build/declprefix.bin build/rawdrive.bin
+	objcopy -O binary -j .ht_fixed build/fixed-test build/libfixed.bin
+	cat build/declprefix.bin build/rawfixed.bin >build/fixedprefix.bin
+	head -c $$(wc -c < build/fixedprefix.bin) build/libfixed.bin | cmp - build/fixedprefix.bin
+	sha256sum build/fixedprefix.bin build/declprefix.bin build/rawdrive.bin
 	sha256sum build/{record.so,rawrecord.bin}
 	sha256sum build/{header.so,rawheader.bin}
 	sha256sum build/{line.so,rawline.bin}
@@ -97,6 +100,7 @@ build/scan-test: tests/scan.c build/scan.o src/digits.S build/digits.bin
 	$(CC) $(CFLAGS) -o $@ tests/scan.c build/scan.o src/digits.S
 test: check build/scan-test build/index-test build/arena-test build/find-test build/intern-test build/fast-test build/node-test build/app-test build/apply-test build/publish-test build/tyvar-test build/token-test build/constructor-test build/variable-test build/primitive-test build/declarations-test build/line-test
 	build/drive-test
+	build/fixed-test
 	build/line-test
 	build/declarations-test
 	build/primitive-test
@@ -135,7 +139,7 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{slot.o,slot.so,duo.o,duo.so,wrap?.o,dispatch.o,drive.o,drive-test,slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,record.so,record.o,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
+	rm -f build/{fixed.o,fixed-test,slot.o,slot.so,duo.o,duo.so,wrap?.o,dispatch.o,drive.o,drive-test,slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,record.so,record.o,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -456,3 +460,13 @@ build/dispatch.o: src/dispatch.S $(foreach op,a b c d e f,build/wrap$(op).bin)
 	$(CC) -c -o $@ $<
 build/dispatch.bin: build/dispatch.o
 	objcopy -O binary -j .text $< $@
+
+build/duocode.bin: build/duo.o
+	objcopy -O binary -j .text $< $@
+build/fixed.o: src/fixed.S src/rules.h src/layout.h build/duocode.bin build/slotcode.bin
+	$(CC) -c -o $@ $<
+build/rawfixed.bin: build/fixed.o
+	objcopy -O binary -j .text $< $@
+
+build/fixed-test: tests/fixed.c tests/fixed.S src/rules.h src/layout.h build/rawdrive.bin build/dispatch.bin build/rawfixed.bin src/classes.S build/digits.bin build/short.bin
+	$(CC) $(CFLAGS) -o $@ tests/fixed.c tests/fixed.S src/classes.S
