@@ -6,6 +6,10 @@ let ht_xa_allow = new_definition
  `ht_xa_allow (axs:num->int64#int16 list) p <=>
     ?k. k < 3 /\ MAP val (SND(axs k)) = ht_expected_term p`;;
 
+let ht_xa_vectors = new_definition
+ `ht_xa_vectors (axs:num->int64#int16 list) =
+    MAP (\k. MAP val (SND(axs k))) [0;1;2]`;;
+
 let ht_xa_set = new_definition
  `ht_xa_set pc entry stack ctx nb tb mb axs names types nodes tms s <=>
     !k. k < 3 ==> ht_xa_ready pc entry stack ctx (ht_xa_desc ctx k) nb tb mb

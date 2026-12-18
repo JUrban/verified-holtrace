@@ -3,10 +3,6 @@
 needs "../../proof/outer_machine.ml";;
 needs "../../proof/classical_goal.ml";;
 
-let ht_xa_vectors = new_definition
- `ht_xa_vectors (axs:num->int64#int16 list) =
-    MAP (\k. MAP val (SND(axs k))) [0;1;2]`;;
-
 let HT_XA_CLASSICAL = prove
  (`!axs. ht_xa_vectors axs = APPEND ht_classical_words [[]] ==>
     ht_xa_allow axs = ht_classical`,
