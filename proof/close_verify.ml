@@ -31,7 +31,7 @@ let HT_CLOSE_READ = prove
     EXISTS_TAC `read (memory :> bytes64 (ht_key_addr base (word i))) (s:x86state)` THEN
     REWRITE_TAC[] THEN MATCH_MP_TAC HT_GRAPH_FETCH THEN
     MAP_EVERY EXISTS_TAC [`ks:int64 list`;`word i:int64`;`base:int64`;`s:x86state`] THEN
-    ASM_REWRITE_TAC[]]);;
+    FIRST_ASSUM (ASSUME_TAC o MATCH_MP HT_STORAGE_READS) THEN ASM_REWRITE_TAC[]]);;
 
 let HT_CLOSE_INDUCTION = prove
  (ht_close_induction_spec,
