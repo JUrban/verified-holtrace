@@ -77,6 +77,7 @@ needs "../../proof/inst_link.ml";;
 needs "../../proof/inst_fallback.ml";;
 needs "../../proof/inst_publish.ml";;
 needs "../../proof/inst_site.ml";;
+needs "../../proof/inst_validate.ml";;
 
 let HT_MACHINE_STREAM = REWRITE_RULE[GSYM HT_STREAM_CHECK] (REWRITE_RULE[GSYM HT_CHECK_EXACT] HT_MACHINE_NATIVE);;
 
