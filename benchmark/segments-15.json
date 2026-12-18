@@ -432,6 +432,16 @@
         "typedefs": 21,
         "seconds": 10.59,
         "peak_kib": 2070700
+      },
+      "replay": {
+        "names": 3687,
+        "answered": 7420,
+        "table": 90710,
+        "axioms": 3,
+        "definitions": 3011,
+        "typedef_thms": 66,
+        "seconds_cpu": 1124.9,
+        "rss_kib": 7118660
       }
     },
     {
@@ -456,6 +466,16 @@
         "typedefs": 21,
         "seconds": 10.92,
         "peak_kib": 2163884
+      },
+      "replay": {
+        "names": 4346,
+        "answered": 6290,
+        "table": 95056,
+        "axioms": 3,
+        "definitions": 3198,
+        "typedef_thms": 66,
+        "seconds_cpu": 940.5,
+        "rss_kib": 7118660
       }
     },
     {
@@ -480,6 +500,16 @@
         "typedefs": 21,
         "seconds": 11.39,
         "peak_kib": 2027692
+      },
+      "replay": {
+        "names": 6571,
+        "answered": 8427,
+        "table": 101627,
+        "axioms": 3,
+        "definitions": 3295,
+        "typedef_thms": 66,
+        "seconds_cpu": 1048.7,
+        "rss_kib": 7118660
       }
     }
   ]

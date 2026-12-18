@@ -242,8 +242,9 @@ three axioms. The 281,803 claim differences all involve hypothesis
 ordering. Cumulative replay time is 2,858.98 s for Candle. C took
 182.58 s across the individually checked files.
 
-The independent HOL Light replay has now restored 12 cuts. Cut 12
-took 7,493.0 CPU seconds, with 7,542 imports answered and 3,866 new
-exports. All twelve restored cuts agree with Candle's per-cut import,
-export, definition and type definition counts. The remaining links and
-final FLT verdict are outstanding.
+The independent HOL Light replay restored all fifteen closed cuts.
+Cuts 13, 14 and 15 took 1,124.9, 940.5 and 1,048.7 CPU seconds.
+All fifteen agree with Candle's per-cut import, export, definition
+and type definition counts. Both replays have three axioms. The
+sixteenth cut is still open. The remaining links and final FLT verdict
+are outstanding.
