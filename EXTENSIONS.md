@@ -462,10 +462,16 @@ for the supplied predicate p. The call uses the [named frame](SOUNDNESS.md#named
 to preserve both stores during parsing. HT_AH_SUBSET relates success
 to the functional reader and inhabitation check given a valid database,
 the decoded descriptor and the type equation `typeof p = Fun ty Bool`.
-The routine leaves the descriptor unchecked. [Tests](tests/witness.py)
-exercise this boundary. Predicate closure, type and parameter checks,
-freshness, symbol installation and both bijection claims remain outside
-this machine proof. The classical driver still rejects A.
+[Tests](tests/witness.py) exercise this boundary.
+
+[HT_DESCRIPTOR_MACHINE](proof/descriptor.ml) covers a separate 108 bytes.
+Given the suffix, the routine checks both outer delimiters, nonempty
+fields, a minimum of three names and the output capacity. It records
+a pointer and length per name. [HT_DS_DESCRIPTOR](proof/drows.ml) proves
+that these slices account for the entire suffix and yield the reference
+reader's names. Parameter ordering and coverage, predicate closure and
+type checks, freshness, symbol installation and both bijection claims
+remain outside this proof. The classical driver still rejects A.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and

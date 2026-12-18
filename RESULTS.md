@@ -779,3 +779,18 @@ do
     cmp "benchmark/$f-types.json" "build/$f-types.json"
 done
 ```
+
+### Type declaration names
+
+[Guard-page tests](tests/descriptor.py) check both ends of the input
+and output arrays, every possible field byte, empty fields, truncation,
+capacity and 4,096 seeded inputs. On actual A records the 108-byte
+scanner accepted all six descriptors of prime, all 25 of pruned Fermat
+and all 34 of joined Fermat. In each case reducing the row capacity by
+one caused rejection. The harness extracts the suffix after the three
+operands. To reproduce using the type streams above, run
+
+```sh
+make build/descriptor.so
+python3 tests/descriptor.py tests/box.50 build/{prime,fermat-pruned,joined}.types
+```
