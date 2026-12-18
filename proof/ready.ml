@@ -36,15 +36,15 @@ let HT_READY_KEEP = prove
   RULE_ASSUM_TAC (REWRITE_RULE[ht_claim_regs;ht_protected]) THEN
   ASM_REWRITE_TAC[ht_claim_regs;ht_protected] THEN ASM_MESON_TAC[]);;
 
-let ht_ready_run_spec =
- `!pc stack layout pool us vs ra cells ends room limit db ns pending h p.
+let ht_ready_pairs_spec =
+ `!ps pc stack layout pool us vs ra cells ends room limit db ns pending h p.
     ht_ready_place pc stack layout pool cells ends room limit /\ ~(pending = NONE) ==>
     ensures x86
      (\s. bytes_loaded s (word pc) ht_ready_mc /\ read RIP s = word pc /\
           read RSP s = stack /\ read (memory :> bytes64 stack) s = ra /\
           read RDI s = FST layout /\ ht_linked pool layout us vs s /\
           ht_decls layout us vs s /\
-          ht_stash (FST layout) (us,vs,db,ns,pending) [] s /\
+          ht_stash (FST layout) (us,vs,db,ns,pending) ps s /\
           ht_proof_store (FST layout) cells ends room limit vs (CONS (h,p) db) s)
      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\ read RAX s = word 0 \/
           read RIP s = word(pc+1031) /\ read RSP s = stack /\
@@ -53,15 +53,15 @@ let ht_ready_run_spec =
           ht_permitted db pending)
      (\s t. ht_claim_regs s t /\ ht_protected (ht_pc_writes stack pool) s t)`;;
 
-let HT_READY_RUN = prove
- (ht_ready_run_spec,
+let HT_READY_RUN_PAIRS = prove
+ (ht_ready_pairs_spec,
   REPEAT GEN_TAC THEN REWRITE_TAC[ensures;ht_ready_place;ht_ready_mc;
      bytes_loaded_append;GSYM WORD_ADD;HT_FREE_LENGTH] THEN STRIP_TAC THEN
   X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
   let lay = mk_var("layout",type_of ht_layout_tm) and pool = mk_var("pool",type_of ht_projection_tm) in
-  MP_TAC(SPECL [`pc:num`;`stack:int64`;ht_t_ctx;`ra:int64`;`cells:int64`;`ends:int64`;
+  MP_TAC(SPECL [`ps:(num#num)list`;`pc:num`;`stack:int64`;ht_t_ctx;`ra:int64`;`cells:int64`;`ends:int64`;
     `room:num`;`limit:num`;`us:type list`;`vs:term list`;`db:(term list#term)list`;
-    `ns:(num list)list`;`pending:ht_rule option`;`h:term list`;`p:term`] HT_FREE_RUN) THEN
+    `ns:(num list)list`;`pending:ht_rule option`;`h:term list`;`p:term`] HT_FREE_RUN_PAIRS) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL
    [ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_VISIT_VIEW THEN EXISTS_TAC `us:type list` THEN
     ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[ht_pc_place;ht_link_clear];ALL_TAC] THEN
@@ -85,3 +85,5 @@ let HT_READY_RUN = prove
     (LABEL_TAC "status" o REWRITE_RULE[ARITH_RULE `(pc+241)+790=pc+1031`]) ASSUME_TAC) THEN
   MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN BETA_TAC THEN CONJ_TAC THENL
    [ASM_REWRITE_TAC[];MATCH_MP_TAC HT_READY_KEEP THEN EXISTS_TAC `t:x86state` THEN ASM_REWRITE_TAC[]]);;
+
+let HT_READY_RUN = SPEC `[]:(num#num)list` HT_READY_RUN_PAIRS;;

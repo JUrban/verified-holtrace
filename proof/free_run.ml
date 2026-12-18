@@ -70,10 +70,17 @@ let ht_permitted = new_definition
              ALL (\t. ~ht_occurs t v) (ht_local_list h)`;;
 
 let HT_FREE_OTHER = prove
- (`!tys tms db k i j r. ~(k = 70) /\ ht_saved_rule tys tms (LENGTH db) k i j [] r
+ (`!tys tms db k i j r ps. ~(k = 70) /\ ht_saved_rule tys tms (LENGTH db) k i j ps r
     ==> ht_permitted db (SOME r)`,
   REWRITE_TAC[ht_saved_rule;ht_permitted;option_INJ] THEN
   MESON_TAC[distinctness "ht_rule"]);;
+
+let HT_FREE_STASH = prove
+ (`!ctx tys tms db ns pending ps s.
+    ht_stash ctx (tys,tms,db,ns,pending) ps s /\ ~(pending = NONE) ==>
+    ?k x y r. pending = SOME r /\ k < 256 /\ ~(k = 0) /\
+      ht_queued ctx k x y s /\ ht_saved_rule tys tms (LENGTH db) k x y ps r`,
+  REWRITE_TAC[ht_stash] THEN MESON_TAC[]);;
 
 let HT_FREE_ALLOWED = prove
  (`!db j v h p. ht_get db j h p /\ ALL (\t. ~ht_occurs t v) (ht_local_list h)
@@ -86,29 +93,29 @@ let HT_FREE_SKIP_KEEP = prove
         read RSP t = read RSP s /\ read RDI t = read RDI s`,
   REWRITE_TAC[ht_claim_regs] THEN HT_READ_FRAME_TAC);;
 
-let ht_free_run_spec =
- `!pc stack ctx ra cells ends room limit tys tms db ns pending h p.
+let ht_free_pairs_spec =
+ `!ps pc stack ctx ra cells ends room limit tys tms db ns pending h p.
     nonoverlapping (word(pc+101),140) (ht_visit_area stack,49152) /\
     nonoverlapping (cells,8*room) (ht_visit_area stack,49152) /\
     nonoverlapping (ends,8*(limit+1)) (ht_visit_area stack,49152) /\ ~(pending = NONE) ==>
     ensures x86
      (\s. bytes_loaded s (word pc) ht_free_mc /\ read RIP s = word pc /\
           read RSP s = stack /\ read (memory :> bytes64 stack) s = ra /\ read RDI s = ctx /\
-          ht_stash ctx (tys,tms,db,ns,pending) [] s /\ ht_visit_view ctx tms (ht_visit_area stack) s /\
+          ht_stash ctx (tys,tms,db,ns,pending) ps s /\ ht_visit_view ctx tms (ht_visit_area stack) s /\
           ht_proof_store ctx cells ends room limit tms (CONS (h,p) db) s)
      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\ read RAX s = word 0 \/
           read RIP s = word(pc+241) /\ read RSP s = stack /\ read RDI s = ctx /\
           ht_permitted db pending)
      (ht_visit_post stack)`;;
 
-let HT_FREE_RUN = prove
- (ht_free_run_spec,
+let HT_FREE_RUN_PAIRS = prove
+ (ht_free_pairs_spec,
   REPEAT GEN_TAC THEN REWRITE_TAC[ensures] THEN STRIP_TAC THEN
   X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
-  UNDISCH_TAC `ht_stash ctx (tys,tms,db,ns,pending) [] s` THEN
-  ASM_REWRITE_TAC[ht_stash] THEN STRIP_TAC THEN
+  FIRST_ASSUM(fun th -> FIRST_ASSUM(fun h ->
+    STRIP_ASSUME_TAC(MATCH_MP HT_FREE_STASH (CONJ th h)))) THEN
   ASM_CASES_TAC `k = 70` THENL
-   [UNDISCH_TAC `ht_saved_rule tys tms (LENGTH (db:(term list#term)list)) k x y [] r` THEN
+   [UNDISCH_TAC `ht_saved_rule tys tms (LENGTH (db:(term list#term)list)) k x y ps r` THEN
     ASM_REWRITE_TAC[ht_saved_rule;ht_distance;ARITH_EQ] THEN
     DISCH_THEN(X_CHOOSE_THEN `v:term` (X_CHOOSE_THEN `j:num` STRIP_ASSUME_TAC)) THEN
     MP_TAC(SPECL [`db:(term list#term)list`;`y:num`] HT_BINARY_PARENT) THEN
@@ -136,5 +143,7 @@ let HT_FREE_RUN = prove
     MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN ASM_REWRITE_TAC[] THEN
     CONJ_TAC THENL
      [DISJ2_TAC THEN MATCH_MP_TAC HT_FREE_OTHER THEN
-      MAP_EVERY EXISTS_TAC [`tys:type list`;`tms:term list`;`k:num`;`x:num`;`y:num`] THEN ASM_REWRITE_TAC[];
+      MAP_EVERY EXISTS_TAC [`tys:type list`;`tms:term list`;`k:num`;`x:num`;`y:num`;`ps:(num#num)list`] THEN ASM_REWRITE_TAC[];
       MATCH_MP_TAC HT_VISIT_BEFORE THEN ASM_REWRITE_TAC[]]]);;
+
+let HT_FREE_RUN = SPEC `[]:(num#num)list` HT_FREE_RUN_PAIRS;;
