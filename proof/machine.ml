@@ -102,3 +102,4 @@ needs "../../proof/opaque_match.ml";;
 needs "../../proof/opaque_decode.ml";;
 needs "../../proof/opaque_insert.ml";;
 needs "../../proof/opaque_publish.ml";;
+needs "../../proof/opaque_call.ml";;
