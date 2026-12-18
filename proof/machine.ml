@@ -42,6 +42,7 @@ needs "../../proof/merge_set.ml";;
 needs "../../proof/free_mask.ml";;
 needs "../../proof/lintern.ml";;
 needs "../../proof/close_terms.ml";;
+needs "../../proof/close_join.ml";;
 needs "../../proof/validator.ml";;
 needs "../../proof/unary.ml";;
 needs "../../proof/claim_place.ml";;

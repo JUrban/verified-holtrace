@@ -252,3 +252,13 @@ using the mask and key invariants. A successful direct return denotes
 the unchanged term. The tail call supplies the correct bound-index key
 and mask. The remaining branch identifies an application or lambda with
 valid child references. These lemmas do not cover the recursive calls.
+
+[Compound cases](proof/close_repack.ml) have local contracts for saving
+and restoring registers, preparing the first recursive call, continuing
+with the operand after a successful operator call, propagating failure,
+and packing the result. [HT_CLOSE_JOIN](proof/close_join.ml) takes the
+final child's ID in RAX, constructs the corresponding key and mask, and
+calls the verified interner. It reaches the register restore at byte
+215 with failure or an extended projected store. It assumes that the
+pending operator or binder type and the new child already have the
+required meanings.
