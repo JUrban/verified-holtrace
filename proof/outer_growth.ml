@@ -47,7 +47,7 @@ let HT_OUTER_UPDATE = prove
     ht_set_advance (CONS k args) (tys,tms,db,ns,pending) = SOME(tys',tms',db',ns',pending') /\
     ht_outer_extra pc ctx root pins ptr ws symbols nc env rest (ht_outer_flag k fresh) tms (SOME k) s ==>
     ht_outer_extra pc ctx root pins ptr ws symbols nc env rest
-       (ht_overlay_flag (CONS k args) fresh) tms' NONE s`,
+       (ht_overlay_flag (CONS k args) fresh) tms' (SOME k) s`,
   REPEAT GEN_TAC THEN DISCH_THEN (fun h ->
     let step = CONJUNCT1(CONJUNCT2 h) in
     REWRITE_TAC[MATCH_MP HT_OUTER_FLAG (CONJ (CONJUNCT1 h) step)] THEN
