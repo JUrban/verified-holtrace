@@ -58,10 +58,29 @@ target is the last statement. The final export label can be absent.
 The machine comparison of the definition equations requires exact names
 even for binders, which can reject alpha-equivalent presentations.
 
-`build/mono` is a test of this design. It checks a fixed history supplied
-by the adapter. The proof of the gate and its integration with the pure
-driver is pending. The program does not accept arbitrary new definitions,
-type definitions, axioms or imported results.
+`build/mono` checks a fixed history supplied by the adapter. The program
+does not accept arbitrary new definitions, type definitions, axioms or
+imported results.
+
+### Extension code proofs
+
+The following are local contracts on parts of the [extension](src/opaquegate.S).
+The caller has to establish the corresponding memory and graph invariants.
+Offsets count from the start of the 2,497-byte extension.
+
+| Entry | What successful execution establishes |
+| --- | --- |
+| 5 | The [post-checks](proof/opaque_post_state.ml) enforce user-variable restrictions on f, F and S when importing an ordinary step. |
+| 218 | [Resolution](proof/opaque_lookup.ml) finds a declaration with the right name and a type scheme that specializes to the requested type. The [index invariant](proof/opaque_table.ml) allows misses. |
+| 445 | The [suffix loop](proof/opaque_name.ml) matches the complete name following the slot reference. |
+| 554 | The [index write](proof/opaque_insert.ml) records the slot and advances the declaration cursor. Installation preserves the index invariant given the checked equation and freshness. |
+| 626 | The [claim decoder](proof/opaque_decode.ml) accepts exactly one reference. The same file relates checked slots to the C and t steps of the reference checker. |
+| 655 | [Publication](proof/opaque_publish.ml) checks both capacities and appends a hypothesis-free theorem to the archive. This step assumes that the caller supplied the correct term slot. |
+| 740 | The [equation comparison](proof/opaque_match.ml) checks every token using the exact goal comparator and preserves the driver registers. |
+
+The driver proof must still connect the call sites, establish these
+invariants on each record, and connect successful return to the exact
+history and goal. The timed executable has no such combined theorem yet.
 
 ## Target judgment
 
