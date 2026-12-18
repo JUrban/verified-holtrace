@@ -1,0 +1,360 @@
+{
+  "scope": "closed segments only",
+  "segments": [
+    {
+      "file": "seg.0001.50",
+      "sha256": "6147c56886dc2c4e376439a2e3bc34c2627550adb8805aaf9686fbccae4e3529",
+      "trace": {
+        "bytes": 303846857,
+        "types": 97531,
+        "terms": 20114456,
+        "thms": 11161282,
+        "infs": 11161257,
+        "alive": 19073,
+        "named": 18413,
+        "hyp": 4860,
+        "imports": 0,
+        "hypimports": 0,
+        "redecl": 0
+      },
+      "c": {
+        "lines": 42552965,
+        "inferences": 11161282,
+        "typedefs": 25,
+        "seconds": 10.28,
+        "peak_kib": 2008876
+      },
+      "replay": {
+        "names": 18413,
+        "answered": 0,
+        "table": 18413,
+        "axioms": 3,
+        "definitions": 610,
+        "typedef_thms": 50,
+        "seconds_cpu": 364.9,
+        "rss_kib": 3664072
+      }
+    },
+    {
+      "file": "seg.0002.50",
+      "sha256": "167f335b429086597b67259a33e1b01945a0097409a758152d7627eadddeccef",
+      "trace": {
+        "bytes": 303773098,
+        "types": 113735,
+        "terms": 19967674,
+        "thms": 11177954,
+        "infs": 11174534,
+        "alive": 15862,
+        "named": 12283,
+        "hyp": 5123,
+        "imports": 2974,
+        "hypimports": 253,
+        "redecl": 423
+      },
+      "c": {
+        "lines": 42449601,
+        "inferences": 11177954,
+        "typedefs": 23,
+        "seconds": 10.36,
+        "peak_kib": 2017836
+      },
+      "replay": {
+        "names": 12283,
+        "answered": 2973,
+        "table": 30696,
+        "axioms": 3,
+        "definitions": 769,
+        "typedef_thms": 50,
+        "seconds_cpu": 1031.2,
+        "rss_kib": 5252676
+      }
+    },
+    {
+      "file": "seg.0003.50",
+      "sha256": "4b93f5d2458c0f803d2092245e8e99f0694014c64080d79e3e5fdc9f84497aa3",
+      "trace": {
+        "bytes": 303632731,
+        "types": 93186,
+        "terms": 20525563,
+        "thms": 10845947,
+        "infs": 10839071,
+        "alive": 19394,
+        "named": 12282,
+        "hyp": 4921,
+        "imports": 6381,
+        "hypimports": 377,
+        "redecl": 474
+      },
+      "c": {
+        "lines": 42322926,
+        "inferences": 10845947,
+        "typedefs": 21,
+        "seconds": 10.29,
+        "peak_kib": 2007980
+      },
+      "replay": {
+        "names": 12282,
+        "answered": 6379,
+        "table": 42978,
+        "axioms": 3,
+        "definitions": 1005,
+        "typedef_thms": 52,
+        "seconds_cpu": 474.4,
+        "rss_kib": 6058572
+      }
+    },
+    {
+      "file": "seg.0004.50",
+      "sha256": "0be390f23a60b1dee64543f9e281ac2adf05011102f0bb8b5101ebdce9992616",
+      "trace": {
+        "bytes": 301096572,
+        "types": 121311,
+        "terms": 19008770,
+        "thms": 10451431,
+        "infs": 10447121,
+        "alive": 10946,
+        "named": 6356,
+        "hyp": 1291,
+        "imports": 3795,
+        "hypimports": 195,
+        "redecl": 495
+      },
+      "c": {
+        "lines": 40039300,
+        "inferences": 10451431,
+        "typedefs": 20,
+        "seconds": 11.06,
+        "peak_kib": 2160300
+      },
+      "replay": {
+        "names": 6356,
+        "answered": 3793,
+        "table": 49334,
+        "axioms": 3,
+        "definitions": 1285,
+        "typedef_thms": 52,
+        "seconds_cpu": 582.3,
+        "rss_kib": 6787796
+      }
+    },
+    {
+      "file": "seg.0005.50",
+      "sha256": "3ae2a363c11672d8d83b7ca065c0c997559324993b05f60294371c588333107a",
+      "trace": {
+        "bytes": 301400928,
+        "types": 146948,
+        "terms": 18935582,
+        "thms": 10137482,
+        "infs": 10130221,
+        "alive": 14013,
+        "named": 6468,
+        "hyp": 1801,
+        "imports": 6090,
+        "hypimports": 279,
+        "redecl": 1150
+      },
+      "c": {
+        "lines": 39363963,
+        "inferences": 10137482,
+        "typedefs": 21,
+        "seconds": 11.09,
+        "peak_kib": 2182700
+      },
+      "replay": {
+        "names": 6468,
+        "answered": 6088,
+        "table": 55802,
+        "axioms": 3,
+        "definitions": 1569,
+        "typedef_thms": 52,
+        "seconds_cpu": 1091.2,
+        "rss_kib": 6788096
+      }
+    },
+    {
+      "file": "seg.0006.50",
+      "sha256": "7f755e1dd9704b0175ea2726a0d6d62deb8fb6d808b8d991ba951d55b24b2afb",
+      "trace": {
+        "bytes": 300534668,
+        "types": 112610,
+        "terms": 18812619,
+        "thms": 10335474,
+        "infs": 10325716,
+        "alive": 13804,
+        "named": 4097,
+        "hyp": 564,
+        "imports": 8778,
+        "hypimports": 329,
+        "redecl": 955
+      },
+      "c": {
+        "lines": 39600275,
+        "inferences": 10335474,
+        "typedefs": 25,
+        "seconds": 10.67,
+        "peak_kib": 2060844
+      },
+      "replay": {
+        "names": 4097,
+        "answered": 8776,
+        "table": 59899,
+        "axioms": 3,
+        "definitions": 1729,
+        "typedef_thms": 56,
+        "seconds_cpu": 711.0,
+        "rss_kib": 6788100
+      }
+    },
+    {
+      "file": "seg.0007.50",
+      "sha256": "50c23b2c42d2a4f20c077edd7ddd72a13d9473c076e1c296abd03646919e5160",
+      "trace": {
+        "bytes": 301331367,
+        "types": 148217,
+        "terms": 18802549,
+        "thms": 9485535,
+        "infs": 9476855,
+        "alive": 13212,
+        "named": 4457,
+        "hyp": 1718,
+        "imports": 7675,
+        "hypimports": 126,
+        "redecl": 983
+      },
+      "c": {
+        "lines": 37926294,
+        "inferences": 9485535,
+        "typedefs": 22,
+        "seconds": 11.23,
+        "peak_kib": 2142380
+      },
+      "replay": {
+        "names": 4457,
+        "answered": 7673,
+        "table": 64356,
+        "axioms": 3,
+        "definitions": 1804,
+        "typedef_thms": 56,
+        "seconds_cpu": 1382.4,
+        "rss_kib": 6788736
+      }
+    },
+    {
+      "file": "seg.0008.50",
+      "sha256": "882b1e1831c049c61f3c69256090b29de5d7c53f3e3a660cc112d83b3579b153",
+      "trace": {
+        "bytes": 318344620,
+        "types": 83209,
+        "terms": 19345519,
+        "thms": 10441424,
+        "infs": 10433160,
+        "alive": 14955,
+        "named": 6363,
+        "hyp": 1571,
+        "imports": 7018,
+        "hypimports": 161,
+        "redecl": 1222
+      },
+      "c": {
+        "lines": 40317940,
+        "inferences": 10441424,
+        "typedefs": 24,
+        "seconds": 11.44,
+        "peak_kib": 2275884
+      },
+      "replay": {
+        "names": 6363,
+        "answered": 7016,
+        "table": 70719,
+        "axioms": 3,
+        "definitions": 2132,
+        "typedef_thms": 56,
+        "seconds_cpu": 7096.5,
+        "rss_kib": 6789392
+      }
+    },
+    {
+      "file": "seg.0009.50",
+      "sha256": "60174000cc5597203d3b81c225836b1babb8a985b09322f393ca77994bb30cf0",
+      "trace": {
+        "bytes": 302062622,
+        "types": 77716,
+        "terms": 18957928,
+        "thms": 9923094,
+        "infs": 9914276,
+        "alive": 14800,
+        "named": 5704,
+        "hyp": 1343,
+        "imports": 7324,
+        "hypimports": 155,
+        "redecl": 1468
+      },
+      "c": {
+        "lines": 38887537,
+        "inferences": 9923094,
+        "typedefs": 26,
+        "seconds": 10.66,
+        "peak_kib": 2117292
+      },
+      "replay": {
+        "names": 5704,
+        "answered": 7323,
+        "table": 76423,
+        "axioms": 3,
+        "definitions": 2408,
+        "typedef_thms": 60,
+        "seconds_cpu": 1012.7,
+        "rss_kib": 6789412
+      }
+    },
+    {
+      "file": "seg.0010.50",
+      "sha256": "f2af7407472ca6ce847b61a7f62db745156c2a6800f323fc3a1f1d80bab7ca49",
+      "trace": {
+        "bytes": 332497160,
+        "types": 29966,
+        "terms": 19354331,
+        "thms": 9485449,
+        "infs": 9479099,
+        "alive": 10371,
+        "named": 3819,
+        "hyp": 476,
+        "imports": 5590,
+        "hypimports": 139,
+        "redecl": 740
+      },
+      "c": {
+        "lines": 38359015,
+        "inferences": 9485449,
+        "typedefs": 20,
+        "seconds": 13.95,
+        "peak_kib": 2501672
+      }
+    },
+    {
+      "file": "seg.0011.50",
+      "sha256": "09456214dbc5556dff4cf106cb2c29657e6d836d4496c8474d9274764f1a58eb",
+      "trace": {
+        "bytes": 900601949,
+        "types": 29577,
+        "terms": 57936716,
+        "thms": 23304509,
+        "infs": 23298142,
+        "alive": 9440,
+        "named": 2915,
+        "hyp": 746,
+        "imports": 5549,
+        "hypimports": 162,
+        "redecl": 793
+      },
+      "cut": "inside",
+      "c": {
+        "lines": 104578227,
+        "inferences": 23304509,
+        "typedefs": 25,
+        "seconds": 28.72,
+        "peak_kib": 5357228
+      }
+    }
+  ]
+}

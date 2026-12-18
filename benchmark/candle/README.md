@@ -171,3 +171,20 @@ The original Python manifest parser stopped before submitting that cut.
 The parser now recognizes this marker, which uses ordinary HTL exports,
 and reserves the target check for `last`. The rerun starts at cut 1
 with `CPU=17 CANDLE_HEAP_MIB=24576`. It rederives the entire prefix.
+
+### First hard cut
+
+[The 24 GiB rerun](follow-11.json) has replayed [11 closed cuts](../segments-11.json)
+in one kernel session, including 23,304,509 claims on the first cut
+within a phrase. In total, Candle checked 126,749,581 claims, resolved
+61,158 imports, and retained 83,157 named exports. It registered 2,765
+definitions and 33 type definitions. All conclusions matched. In
+227,779 cases only the hypothesis order differed. Counts and hashes
+agree with the upstream records available at snapshot time, including
+HOL Light replay through cut 9.
+
+Cut 11 took 997.13 seconds in Candle and 28.72 seconds in C, a ratio of
+34.72. The sum of the replay intervals was 2,276.90 seconds, against
+139.75 seconds for C. C treats inter-segment imports as given. The
+ratios include that difference in work. This is a prefix measurement
+without a final export or a result for FLT.
