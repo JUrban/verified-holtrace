@@ -3,7 +3,7 @@
 needs "../outer-proof/scheme_return.ml";;
 needs "../../proof/seal_logic.ml";;
 
-needs "../../proof/auxiliary_bytes.ml";;
+needs "../outer-proof/auxiliary_bytes.ml";;
 
 let HT_SEAL_EXEC = X86_MK_EXEC_RULE ht_seal_mc;;
 
