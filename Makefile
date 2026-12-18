@@ -179,6 +179,7 @@ test: check build/weave-test build/merge-test build/scan-test build/index-test b
 	python3 tests/specified.py
 	python3 tests/project.py
 	python3 tests/segments.py
+	python3 tests/candle_export.py
 	python3 tests/test.py
 .PHONY: prove-exports prove-specified prove-outer
 prove-outer: check audit
