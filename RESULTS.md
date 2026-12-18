@@ -518,6 +518,9 @@ forced in the launcher give the following medians in milliseconds.
 | EXISTS_UNIQUE | 48.870 | 13.488 | 4.689 | 4.495 |
 | Before first X | 52.920 | 14.584 | 5.031 | 4.852 |
 
+[A full-segment experiment](benchmark/projection/README.md#transparent-huge-pages-on-segment-one)
+measures page policy on extracted terms separately from these checker calls.
+
 The heuristic avoids most of the cost of first touches on small inputs.
 It also changes the record capacity and projection budget. It reserves
 additional virtual space in the launcher. These results do not measure

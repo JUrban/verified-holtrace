@@ -240,3 +240,42 @@ The [small tests](../../tests/sclaim.c) include a reversed list of 84
 hypotheses and many-to-one substitution. Repeating an existing hypothesis
 preserves the set and is accepted by this component. The separate
 uniqueness and Boolean checks are necessary before publishing a claim.
+
+## Transparent huge pages on segment one
+
+This [experiment](pages.py) uses the complete unpruned first segment's
+[extracted](extract.py) graph, including 20,114,456 term slots and
+23,525,484 projected nodes. It runs two timed phases of the differential
+test on one CPU. The first builds the named dictionary using the
+77-byte interner. The second runs the 744-byte projection. Both sections
+occur byte for byte in the adaptive checker. The harness checks every
+projected slot, key and mask. Both dictionaries here use 24-bit indexing.
+
+Only the backing policy on the 128 MiB array of chain heads changes.
+[The harness](pages.h) gives each array its own aligned, anonymous
+mapping. It reads AnonHugePages from the mapping's entry in
+`/proc/self/smaps` after timing. Faults cover all allocations touched
+during that phase. Mapping setup, extraction and the reference traversal
+are outside both timers. These measurements do not check a complete
+proof or isolate the cost of TLB misses.
+
+| Advice | Huge backing per array | Named s | Named minor faults | Projection s | Projection minor faults |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| NOHUGEPAGE | 0 | 1.670 | 174,202 | 2.744 | 200,049 |
+| NORMAL | 0 | 1.666 | 174,202 | 2.758 | 200,049 |
+| HUGEPAGE | 128 MiB | 1.471 | 108,794 | 2.472 | 134,641 |
+
+[Raw samples, counts and hashes](pages.json) give five fresh processes
+per policy after one warm-up each. Policy order rotates. CPU 18 was
+pinned and other cores were busy. Relative to NORMAL, medians fell by
+11.7% and 10.4%. Both fault counts fell by 65,408. Large mappings might
+waste resident memory for small inputs. This experiment leaves the
+default adapter unchanged.
+
+With the first segment available and the reference tools installed, run
+
+```sh
+make build/project-diff
+python3 benchmark/projection/extract.py build/flt/run/seg.0001.50
+CPU=18 python3 benchmark/projection/pages.py >build/pages.json
+```
