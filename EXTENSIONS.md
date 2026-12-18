@@ -210,6 +210,36 @@ still checks all nine. A future general reader can validate the remaining
 declarations directly in the trace. The body comparison in this theorem
 is exact and does not permit binder changes.
 
+## Checking a definition body
+
+[HT_SEAL_SUBROUTINE](proof/seal_return.ml) covers the exact 417 bytes
+of [ht_seal](src/seal.S) from entry through return. The caller supplies
+an immutable typed graph and 48 KiB of disjoint scratch below the return
+address. RDX, RDI and RSI point to names, types and terms. R8 denotes the
+candidate body and RCX must denote its actual type. The routine returns
+zero on failure. One implies both
+
+* every occurrence of a free user variable is excluded, and
+* every type variable in the body occurs in the type of the body.
+
+The [logical work list](proof/seal_logic.ml) visits the result type first.
+The upper stack holds its type variables, including repetitions. The
+lower stack holds work to do. Each abstraction pushes a marker below its
+body and its binder. Searching the remaining markers tests membership
+in the current scope by exact variable ID. The [lookup proof](proof/seal_checks.ml)
+uses injectivity of the graph encodings. Each stack holds 3,072 entries.
+The [loop proof](proof/seal_visit.ml) works for any visit limit. This
+routine permits 16,777,216 visits. Exhaustion can reject a valid input.
+
+Run `make test` for the [differential and limit tests](tests/seal.py)
+and `make prove-outer` for the proof and ELF byte check. The routine
+is separate from the pinned driver. Integrating it requires checking
+the introduction equation, pairing the resulting theorem with the
+same definition and proving name freshness. The existing
+[symbol invariant](proof/opaque_table.ml) describes the meaning of
+nonzero entries. Its converse is needed to deduce freshness from an
+empty entry. Exact binder names are still required by the pin format.
+
 ## Type definitions, axioms and semantics
 
 For A require a checked theorem without hypotheses of the form P w,
