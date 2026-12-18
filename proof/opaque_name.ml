@@ -1,6 +1,7 @@
 (* The C suffix is compared from right to left, before dereferencing
    the equation slot. The byte count comes from the slot decoder. *)
 needs "../../proof/opaque_match.ml";;
+needs "../../proof/byte_tail.ml";;
 
 let ht_on_frame = new_definition
  `ht_on_frame = MAYCHANGE [RIP;RDX;RCX] ,, MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events]`;;
@@ -34,10 +35,6 @@ let ht_on_step_spec =
           else read RIP s = word(pc+737))
      ht_on_frame`;;
 
-let HT_ON_BYTE = prove
- (`!x:byte. word (val (word_zx x:int64) MOD 256):byte = x`,
-  GEN_TAC THEN CONV_TAC WORD_BLAST);;
-
 let HT_ON_STEP = prove
  (ht_on_step_spec,
   REWRITE_TAC[ht_on_frame;SOME_FLAGS] THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
@@ -50,13 +47,6 @@ let HT_ON_STEP = prove
   X86_STEPS_TAC HT_OG_EXEC [4;5] THEN RULE_ASSUM_TAC (REWRITE_RULE[HT_ON_BYTE]) THEN
   ht_og_branch `(x:byte) = y` 6 THENL
    [ALL_TAC;X86_STEPS_TAC HT_OG_EXEC [7]] THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[]);;
-
-let HT_ON_READ = prove
- (`!n xs s a x. LENGTH xs = n /\ SUC n < 2 EXP 64 /\ ht_input s a (APPEND xs [x]) ==>
-    ht_input s a xs /\ read (memory :> bytes8 (word_add a (word (1 * val (word n:int64))))) s = x`,
-  REWRITE_TAC[HT_INPUT_APPEND;HT_INPUT_CONS] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
-  RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `LENGTH (xs:byte list) = n`]) THEN
-  ASM_SIMP_TAC[MULT_CLAUSES;VAL_WORD;DIMINDEX_64;MOD_LT;ARITH_RULE `SUC n < k ==> n < k`]);;
 
 let ht_on_loop_spec =
  `!n xs ys pc a b.
