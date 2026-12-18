@@ -690,7 +690,7 @@ These results cannot establish performance at FLT scale.
 The [classical targets](EXTENSIONS.md#eta-and-choice) both allow just eta
 and choice. Each trace uses both axioms. The C checker validates the
 same input with a general X policy and no independent target.
-All tested table widths use the same 18,877 checker bytes with SHA-256
+At `e8f0723` all tested table widths use the same 18,877 checker bytes with SHA-256
 `8ebfe8e97fb15c67b9256e8e9b29ddac4c6f85d8b957d01e3cf520e0270dd72b`.
 
 | Input | C ms | Automatic ms | Bits | C / automatic | Minor faults | Peak KiB |
@@ -712,3 +712,19 @@ refer to automatic sizing. Other cores were busy.
 For PAIR_EXISTS_THM the 24-bit table incurred 33,169 minor faults.
 Both prefixes stop before the first type definition. The 14-bit
 automatic and forced rows for that input measure the same table size.
+
+### Guarded polymorphic matching
+
+After [reserving the internal type marker](EXTENSIONS.md#type-operators-and-proper-types)
+the checker section is still 18,877 bytes. The new SHA-256 is
+`3a36a641657a4787a2da2d87d0e1b359fe7e3b661b9a4fa06fd40d66df2c66db`.
+Run `CPU=17 taskset -c 17 make classical-benchmark`. The same 25-round
+harness ran while other cores were checking proofs and timing C on
+the joined file.
+
+| Input | C ms | Automatic ms | Bits | C / automatic | Minor faults | Peak KiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [EXCLUDED_MIDDLE](benchmark/middle-guarded.json) | 4.382 | 2.693 | 13 | 1.63 | 344 | 1,836 |
+| [PAIR_EXISTS_THM](benchmark/pair-guarded.json) | 9.799 | 6.146 | 14 | 1.59 | 739 | 2,732 |
+
+Both rows use the classical driver. They do not measure checking A or D.
