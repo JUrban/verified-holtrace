@@ -464,3 +464,25 @@ match between runs. On distinct names, reducing the bucket count cuts
 peak RSS from 465,068 to 84,268 KiB and wall time from 0.718 to 0.277 s.
 On the other three inputs the median times are within 1% of each other.
 The bucket count is still a build choice.
+
+## Caller-supplied goal
+
+An isolated source archive of [cebdfd5](https://github.com/JUrban/verified-holtrace/commit/cebdfd56be6c2d70d4ea1de3ee2e5fed9ec067f2)
+passed `make -j5 prove test` with all four fresh HOL Light processes.
+The logs contained `SEMANTIC_CHECKED`, `MACHINE_CHECKED`,
+`EXPORTS_CHECKED` and `SPECIFIED_CHECKED`. The 15,185-byte
+`.ht_inference` section and ELF also matched the development build.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| build/specified.bin | `7c05bdcf3b159f62c97227011412228104f0839e79ec5f67fd61d7eb915819bf` |
+| build/specified | `1c5b8cc102c8fec2ae09da0bae8db315d6efb311f099b1814054fcd9008ec54d` |
+
+[The tests](tests/specified.py) accept the supplied goals for pure.50
+and tcapture.50, reject the swapped goals and check each truncation and
+one bit flip at each byte of these encodings. The exact-name test uses
+an alpha-equivalent R claim. The deep application test reaches the 6,144
+pending-reference limit, then checks rejection one argument beyond it.
+[The proof](proof/specified_semantic.ml) covers this call with its
+[entry and memory assumptions](SOUNDNESS.md#the-separate-goal-comparison).
+The executable still rejects constant definitions.
