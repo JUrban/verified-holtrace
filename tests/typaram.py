@@ -11,7 +11,10 @@ decode.argtypes = [ct.c_void_p, word, ptr, ct.c_void_p, word, ptr]
 decode.restype = word
 classes = (ct.c_ubyte * 512).in_dll(lib, "ht_class_data")
 ctx = (word * 19)()
-out = (word * 2)()
+out = (word * 3)()
+header = ct.CDLL("build/tyread.so").test_tyread
+header.argtypes = decode.argtypes
+header.restype = word
 protect = ct.CDLL(None).mprotect
 protect.argtypes = [ct.c_void_p, ct.c_size_t, ct.c_int]
 page = mmap.PAGESIZE
@@ -38,7 +41,11 @@ def magnitude(x):
     return (magnitude(x >> 5) if x >= 32 else b"") + digits[x % 32:x % 32 + 1]
 
 
-def attempt(payload, n, slots, expected=None):
+def attempt(payload, n, slots, expected=None, *, combined=False, cap=None):
+    if not combined:
+        attempt(magnitude(n) + b" " + payload, n, slots, expected, combined=True)
+        if expected is not None and n:
+            attempt(magnitude(n) + b" " + payload, n, slots, combined=True, cap=n - 1)
     assert max(len(payload), 8 * n + 8, 8 * len(slots)) <= page
     start, dest = end - len(payload), top - 8 * n
     ctx[12], ctx[13] = ceiling - 8 * len(slots), len(slots)
@@ -47,17 +54,23 @@ def attempt(payload, n, slots, expected=None):
     ct.memmove(start, payload, len(payload))
     ct.memset(dest - 8, 255, 8 * n + 8)
     before = bytes(ctx)
-    ok = decode(start, len(payload), ctx, dest, n, out)
+    run = header if combined else decode
+    ok = run(start, len(payload), ctx, dest, n if cap is None else cap, out)
     assert ok == int(expected is not None), (payload, n, slots, ok)
     assert bytes(ctx) == before and ct.string_at(start, len(payload)) == payload
     assert ct.string_at(ctx[12], ct.sizeof(table)) == bytes(table)
     assert word.from_address(dest - 8).value == 2**64 - 1
     if ok:
         ids, suffix = expected
-        assert list((word * n).from_address(dest)) == ids
-        assert list(out) == [end - len(suffix), len(suffix)]
+        assert list((word * len(ids)).from_address(dest)) == ids
+        assert out[:2] == [end - len(suffix), len(suffix)]
+        assert not combined or out[2] == len(ids)
 
 
+for bad in (b"", b"@", b"-1!", b"00!", b"2!", b"3!!", b"1 0V", b"1-2"):
+    attempt(bad, 4, [1], combined=True)
+attempt(b"1 0X", 4, [1], ([1], b"X"), combined=True)
+attempt(b"2!!fun", 2, [9], ([9, 9], b"fun"), combined=True)
 attempt(b"ind", 0, [], ([], b"ind"))
 attempt(b"$box", 1, [1, 2, 3, 4, 5], ([2], b"box"))
 attempt(b"!!", 2, [9], ([9, 9], b""))
