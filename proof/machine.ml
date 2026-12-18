@@ -100,3 +100,4 @@ needs "../../proof/opaque_post_state.ml";;
 needs "../../proof/opaque_lookup.ml";;
 needs "../../proof/opaque_match.ml";;
 needs "../../proof/opaque_decode.ml";;
+needs "../../proof/opaque_insert.ml";;
