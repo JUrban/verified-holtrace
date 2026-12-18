@@ -155,6 +155,30 @@ def specialize(name, source):
     return source
 
 
+def check_outer_dependencies(generated):
+    """Catch a second copy of the drive before loading the x86 proofs."""
+    seen = set()
+    imports = re.compile(r'needs "(?:\.\./)+(proof|outer-proof)/(\w+)\.ml";;')
+
+    def check(folder, name, stack):
+        if (folder, name) in seen:
+            return
+        seen.add((folder, name))
+        chain = stack + [name]
+        if folder == "outer-proof":
+            if not generated.get(name):
+                raise ValueError("missing specialized proof " + " -> ".join(chain))
+            path = OUT
+        else:
+            if name in ("drive", "drive_loop", "drive_verify", "target", "goal_return"):
+                raise ValueError("unspecialized proof " + " -> ".join(chain))
+            path = ROOT / "proof"
+        for dep_folder, dep_name in imports.findall((path / (name + ".ml")).read_text()):
+            check(dep_folder, dep_name, chain)
+
+    check("proof", "outer_program", [])
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     changed = {}
@@ -184,6 +208,8 @@ def main():
             visit(component)
     if not visit(entry):
         raise ValueError("the export driver was not selected")
+    if OPAQUE:
+        check_outer_dependencies(changed)
     for name in {*STOP, *SKIP, "drive", "drive_loop", "drive_verify"}:
         if not changed.get(name):
             raise ValueError(f"unused specialization for {name}")

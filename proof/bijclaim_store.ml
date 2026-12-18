@@ -1,7 +1,7 @@
 (* Discharge graph and slot reads using the very same dictionaries
    and slot tables as the import, type and term scanners. *)
 needs "../../proof/bijclaim_run.ml";;
-needs "../../proof/decl_footprint.ml";;
+needs "../outer-proof/decl_footprint.ml";;
 
 let HT_BJ_GRAPH = prove
  (`!ctx nb nc nh tybase tc th tb tymax base cap heads mb slots names types nodes us vs s.
