@@ -556,8 +556,11 @@ the pair array, the stack scratch and permitted registers.
 The theorem requires a parent lookup, the relation between the decoded
 slots and logical replacements, the two ranges and stable reads from
 the dictionaries, cache, slots and archive. [HT_SL_ARCHIVE](proof/srange.ml)
-connects the abstract roots to stored sequents. The remaining driver
-work includes establishing these premises from the live store, preserving
-the pair array over intervening declarations and proving the transfer
-from the S decoder through publication. The decoder and claim buffers
+connects the abstract roots to stored sequents. [HT_S_VALIDATOR](proof/svalidator.ml) establishes those premises
+from the saved S rule, raw pairs and a live store stable outside the
+two scratch regions. It obtains the parent from the old database and
+the private candidate from the newest slot. It constructs the actual
+intervals and projection functions from the store. The driver still
+has to prove that stability, preserve the pairs over intervening
+declarations, and connect the decoder through publication. The decoder and claim buffers
 will use distinct headers in [the expanded context](src/inst.h).
