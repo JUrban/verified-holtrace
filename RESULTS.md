@@ -739,3 +739,40 @@ the joined file.
 | [PAIR_EXISTS_THM](benchmark/pair-guarded.json) | 9.799 | 6.146 | 14 | 1.59 | 739 | 2,732 |
 
 Both rows use the classical driver. They do not measure checking A or D.
+
+## Type IDs on real traces
+
+The [differential harness](benchmark/type-ids.py) reads only a, b and A
+records. It checks every argument position and suffix against an
+independent decoder. For every surface type it checks that equivalent
+keys have the same x86 ID and distinct keys never share an ID.
+The [four local routines](EXTENSIONS.md#machine-type-applications)
+cover interning, operand decoding, operator lookup and construction.
+Python reads arities, creates the operator table, supplies the calling
+sequence and publishes wire slots. It assumes the declarations and
+does not check witnesses, terms, claims or goals.
+
+| Input | Type slots | Distinct surface types | Dictionary nodes | Operator applications | Operators used |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [prime.50](benchmark/prime-types.json) | 597 | 597 | 625 | 15 | 7 |
+| [Pruned](benchmark/fermat-pruned-types.json) | 568,791 | 568,791 | 608,044 | 21,262 | 26 |
+| [Joined](benchmark/joined-types.json) | 1,456,097 | 1,456,097 | 1,599,252 | 98,552 | 35 |
+
+Operators include ind and the introduced types. The counts exclude
+bool and fun from the last two columns. Internal nodes increased the
+dictionary count by 6.90% for pruned FLT and 9.83% for joined FLT.
+These ratios do not estimate the cost of the full checker.
+
+After [single-file conversion](README.md#single-file-conversion) and
+pruning, reproduce in Bash with
+
+```sh
+set -eo pipefail
+make build/tybuild.so build/typaram.so build/tylookup.so
+for f in prime fermat-pruned joined
+do
+    LC_ALL=C grep -aE '^[abA]' "build/$f.50" >"build/$f.types"
+    taskset -c 17 python3 benchmark/type-ids.py <"build/$f.types" >"build/$f-types.json"
+    cmp "benchmark/$f-types.json" "build/$f-types.json"
+done
+```

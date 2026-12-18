@@ -369,6 +369,39 @@ polymorphic use that binds a variable to this leaf can now fail.
 Neither classical prefix uses it. The extended path needs to intern
 the encoded individual type instead.
 
+### Machine type applications
+
+The extended type path uses the existing 31-bit ID space and the same
+intern table as ordinary function types. Its current local contracts are
+
+* [HT_TYBUILD_KNOWN](proof/tybuild.ml) covers 110 bytes that intern a
+  validated internal key without allocating a trace slot. Existing type
+  and term IDs retain their meanings. The design keeps raw constructor
+  markers out of the list of addressable types.
+* [HT_TYPARAM_MACHINE](proof/typaram.ml) covers the 372-byte loop that
+  decodes the requested number of references against earlier type slots.
+  Its output is a scratch array of canonical IDs in input order and a
+  pointer and length for the remaining operator name. HT_TP_CONSTRUCTOR
+  describes the array after prefixing it with the marker and stamp.
+* [HT_TYLOOKUP_LOOP](proof/tylookup.ml) searches newest-first 32-byte
+  rows containing a name slice, arity and stamp ID. Success in the
+  61-byte routine identifies an entry with exactly those name bytes
+  and arity. HT_TLU_FULL_TYPE uses the signature and the decoded
+  operands to identify the resulting reference type. The entry
+  precondition requires a faithful table of earlier operators.
+* [HT_STAMP_MACHINE and HT_TYAPP_MACHINE](proof/tychain.ml) cover
+  the same 156 bytes, including the 110-byte interner. Each iteration
+  builds an arrow around the previous tail. Folding k copies of the
+  Boolean type over Bool yields the operator stamp. Folding the marker,
+  that stamp and the arguments yields the type application. This works
+  for arbitrary arity within the list and address bounds. Exhaustion
+  returns zero and the caller must stop.
+
+[Tests on the full type streams](RESULTS.md#type-ids-on-real-traces)
+use an unverified caller. An integrated machine proof still has to
+establish each precondition, starting with operator installation and
+arity decoding, and publish the final type ID in the wire slots.
+
 ### Declarations and witnesses
 
 The [extended calculus](proof/type_rules.ml) separates the signature
