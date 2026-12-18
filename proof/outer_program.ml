@@ -40,6 +40,7 @@ needs "../../proof/typed_d.ml";;
 needs "../../proof/typed_t.ml";;
 needs "../../proof/typed_stack.ml";;
 needs "../../proof/typed_b.ml";;
+needs "../../proof/typed_a.ml";;
 needs "../../proof/anchor_route.ml";;
 needs "../../proof/anchor_compare.ml";;
 needs "../../proof/anchor_finish.ml";;
