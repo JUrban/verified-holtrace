@@ -2,7 +2,7 @@
    are checked together. Four extension cases remain open. *)
 needs "../../proof/outer.ml";;
 needs "../../proof/outer_verify.ml";;
-needs "../../proof/outer_join.ml";;
+needs "../../proof/outer_user.ml";;
 
 let ht_outer_program = new_definition
  `ht_outer_program tail = APPEND (ht_exports_program tail) ht_opaquegate_mc`;;
