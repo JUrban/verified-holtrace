@@ -67,3 +67,4 @@ needs "../proof/expansion_slice.ml";;
 needs "../proof/type_stamp.ml";;
 needs "../proof/fermat_slice.ml";;
 needs "../proof/full_fermat.ml";;
+needs "../proof/full_examples.ml";;
