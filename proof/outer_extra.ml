@@ -35,7 +35,7 @@ let HT_OUTER_FIXED_KEEP = prove
     ASM_REWRITE_TAC[ht_same_words] THEN DISCH_THEN(MP_TAC o SPEC `0`) THEN ASM_REWRITE_TAC[WORD_ADD_0;ARITH]]);;
 
 let ht_outer_position = new_definition
- `ht_outer_position ctx root (env:(string#term)list) (rest:(string#term)list) fresh s <=>
+ `ht_outer_position ctx root (env:(string#term)list) (rest:(string#term option)list) fresh s <=>
     read (memory :> bytes64 (word_add ctx (word 376))) s = ht_pin_at root (LENGTH env) /\
     read (memory :> bytes64 (word_add ctx (word 384))) s = word(LENGTH rest) /\
     read (memory :> bytes64 (word_add ctx (word 392))) s = word(bitval fresh)`;;
@@ -142,6 +142,6 @@ let HT_OUTER_INNER = prove
 let ht_outer_state = new_definition
  `ht_outer_state pc stack layout classes cells ends room limit pool base cap lb lc lh ids
      ra b x y root pins ptr ws symbols nc whole a bs (env,fresh,tys,tms,db,ns,pending) s <=>
-    ?rest. ht_pin_progress whole env rest /\
+    ?rest. ht_fp_progress whole env rest /\
       ht_outer_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids
         ra b x y root pins ptr ws symbols nc env rest fresh tms NONE a bs (tys,tms,db,ns,pending) s`;;

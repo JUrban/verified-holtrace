@@ -2,6 +2,7 @@
    opaquedrive.o. The initial bytes and saved-register exit are shared. *)
 needs "../outer-proof/drive_verify.ml";;
 needs "../../proof/opaque_stream.ml";;
+needs "../../proof/flex_plan.ml";;
 
 let ht_outer_drain = new_definition
  `ht_outer_drain bs st =
@@ -55,7 +56,8 @@ let HT_OUTER_JUMP = prove
 
 let ht_outer_verdict = new_definition
  `ht_outer_verdict goal v (r:int64) <=>
-     r = word 0 \/ r = word 1 /\ v = SOME (goal:(string#term)list#term list#term)`;;
+     r = word 0 \/ r = word 1 /\ (?env. ALL2 ht_fp_fits (FST goal) env /\
+        v = SOME (env,SND goal:term list#term))`;;
 
 let ht_outer_result = new_definition
  `ht_outer_result pc stack keep goal v s <=>

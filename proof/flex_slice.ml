@@ -46,3 +46,12 @@ let HT_FP_SEMANTIC = prove
   MAP_EVERY EXISTS_TAC [`bs:num list`;`env:(string#term)list`] THEN
   ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_FP_INCLUDES THEN
   ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[HT_OPAQUE_SOUND]);;
+
+let HT_FP_SIDE = prove
+ (`!whole. ht_history (ht_fp_extract whole) ==> ALL ht_fp_side whole`,
+  LIST_INDUCT_TAC THEN REWRITE_TAC[ALL;ht_fp_extract] THEN
+  MP_TAC(ISPEC `SND(h:string#term option)` (cases "option")) THEN
+  DISCH_THEN(DISJ_CASES_THEN2 ASSUME_TAC (X_CHOOSE_THEN `rhs:term` ASSUME_TAC)) THEN
+  ASM_REWRITE_TAC[ht_fp_retain;ht_history;ht_fp_side;option_DISTINCT;option_INJ;
+    ht_fp_closed;HT_SEALED_RHS;ht_intro] THEN
+  STRIP_TAC THEN ASM_SIMP_TAC[] THEN GEN_TAC THEN DISCH_THEN(SUBST1_TAC o SYM) THEN ASM_REWRITE_TAC[]);;

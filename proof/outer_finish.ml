@@ -52,8 +52,8 @@ let HT_OG_FINISH_OFFSET = prove
 let HT_OUTER_VERDICT = prove
  (`!env goal tys tms db ns pending r.
     ht_drive_verdict ([],goal) (ht_finish_state (tys,tms,db,ns,pending)) r ==>
-    ht_outer_verdict (env,[],goal) (ht_opaque_finish (env,F,tys,tms,db,ns,pending)) r`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ht_outer_verdict;ht_drive_verdict;ht_opaque_finish;ht_finish_state] THEN
+    ht_outer_verdict (MAP ht_fp_exact env,[],goal) (ht_opaque_finish (env,F,tys,tms,db,ns,pending)) r`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_outer_verdict;HT_FP_EXACT;UNWIND_THM1;ht_drive_verdict;ht_opaque_finish;ht_finish_state] THEN
   COND_CASES_TAC THEN ASM_REWRITE_TAC[option_DISTINCT] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[ht_bind]);;
 
@@ -69,7 +69,7 @@ let ht_outer_eof_route_spec =
      (\s. bytes_loaded s (word pc) ht_drive_mc /\ read RIP s = word(pc+77) /\
           read RSP s = stack /\ keep s /\
           (read RAX s = word 0 \/ rest = [] /\
-           ht_outer_verdict (env,[],goal) (ht_opaque_finish (env,fresh,tys,tms,db,ns,pending)) (read RAX s)))`;;
+           ht_outer_verdict (MAP ht_fp_exact env,[],goal) (ht_opaque_finish (env,fresh,tys,tms,db,ns,pending)) (read RAX s)))`;;
 
 let HT_OUTER_EOF_ROUTE = prove
  (ht_outer_eof_route_spec,
@@ -83,7 +83,7 @@ let HT_OUTER_EOF_ROUTE = prove
       let k = MATCH_MP th h in ASSUME_TAC k THEN USE_THEN "extra" (fun ex ->
         STRIP_ASSUME_TAC(REWRITE_RULE[ht_outer_position] (MATCH_MP ex k)))))) THEN
   MP_TAC(SPECL [`pc+15185`;`ctx:int64`;`word_sub stack (word 8):int64`;`word(pc+77):int64`;
-    `fresh:bool`;`LENGTH(rest:(string#term)list)`] HT_OG_FINISH) THEN
+    `fresh:bool`;`LENGTH(rest:(string#term option)list)`] HT_OG_FINISH) THEN
   ASM_REWRITE_TAC[HT_OG_FINISH_OFFSET;WORD_RULE `word_add (word_sub x y) y:int64 = x`;LENGTH_EQ_NIL] THEN
   DISCH_THEN HT_CHAIN_TAC THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
   X_GEN_TAC `t:x86state` THEN DISCH_THEN (CONJUNCTS_THEN2 (LABEL_TAC "exit")

@@ -135,16 +135,22 @@ let HT_FP_LAST = prove
     STRIP_ASSUME_TAC(MATCH_MP HT_FP_NEXT (CONJ h k)))) THEN
   ASM_REWRITE_TAC[] THEN EXISTS_TAC `body:term option` THEN ASM_REWRITE_TAC[]);;
 
-let HT_FP_HISTORY = prove
- (`!env pins. ht_history env /\ LENGTH pins < 2 EXP 64 /\
-    MAP ht_pin_text pins = MAP ht_declaration_pin (REVERSE env) /\
-    ht_mf_unique (MAP SND (MAP FST pins)) ==> ht_fp_plan pins (MAP ht_fp_exact env)`,
-  REWRITE_TAC[ht_fp_plan;MAP_REVERSE] THEN
+let HT_FLEX_EXACT = prove
+ (`!env. ht_history env ==>
+     ALL ht_fp_side (MAP ht_fp_exact env) /\
+     MAP ht_fp_row (REVERSE (MAP ht_fp_exact env)) = MAP ht_declaration_pin (REVERSE env)`,
+  REWRITE_TAC[MAP_REVERSE] THEN
   SUBGOAL_THEN `!env. MAP ht_fp_row (MAP ht_fp_exact env) = MAP ht_declaration_pin env` ASSUME_TAC THENL
    [MATCH_MP_TAC list_INDUCT THEN REWRITE_TAC[MAP;ht_fp_row;ht_fp_exact;ht_fp_format;PAIR] THEN
     SIMP_TAC[];ALL_TAC] THEN
   ASM_REWRITE_TAC[] THEN
-  SUBGOAL_THEN `!env. ht_history env ==> ALL ht_fp_side (MAP ht_fp_exact env)` MP_TAC THENL
-   [LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[ht_history;ALL;MAP;ht_fp_side;ht_fp_exact;option_INJ;
-      ht_fp_closed;HT_SEALED_RHS;ht_intro] THEN STRIP_TAC THEN ASM_SIMP_TAC[] THEN
-    GEN_TAC THEN DISCH_THEN(SUBST1_TAC o SYM) THEN ASM_REWRITE_TAC[];SIMP_TAC[]]);;
+  LIST_INDUCT_TAC THEN ASM_REWRITE_TAC[ht_history;ALL;MAP;ht_fp_side;ht_fp_exact;option_INJ;
+    ht_fp_closed;HT_SEALED_RHS;ht_intro] THEN STRIP_TAC THEN ASM_SIMP_TAC[] THEN
+  GEN_TAC THEN DISCH_THEN(SUBST1_TAC o SYM) THEN ASM_REWRITE_TAC[]);;
+
+let HT_FP_HISTORY = prove
+ (`!env pins. ht_history env /\ LENGTH pins < 2 EXP 64 /\
+    MAP ht_pin_text pins = MAP ht_declaration_pin (REVERSE env) /\
+    ht_mf_unique (MAP SND (MAP FST pins)) ==> ht_fp_plan pins (MAP ht_fp_exact env)`,
+  REPEAT GEN_TAC THEN STRIP_TAC THEN FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_FLEX_EXACT) THEN
+  ASM_REWRITE_TAC[ht_fp_plan]);;

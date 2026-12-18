@@ -69,10 +69,10 @@ let HT_OUTER_VERIFY = prove
   EXISTS_TAC `pc:num` THEN ASM_REWRITE_TAC[]);;
 
 let HT_OUTER_SOUND = prove
- (`!bs a pc stack ra b x y ctx state_ok env h p.
+ (`!bs a pc stack ra b x y ctx state_ok whole h p.
     ht_drive_storage a bs pc stack /\
     ht_outer_contract pc (word_sub stack (word 24)) ctx state_ok
-                      (ht_drive_saved stack ra b x y) (env,h,p)
+                      (ht_drive_saved stack ra b x y) (whole,h,p)
     ==> hoare x86
       (\s. ht_drive_begin a bs pc stack ra b x y ctx s /\
            (!body u. bs = APPEND ht_magic body /\
@@ -80,7 +80,8 @@ let HT_OUTER_SOUND = prove
                 ==> state_ok (word_add a (word 11)) body ht_opaque_initial u))
       (\s. ht_drive_return stack ra b x y (read RAX s) s /\
            (read RAX s = word 0 \/
-            read RAX s = word 1 /\ ht_opaque_check (MAP val bs) = SOME(env,h,p) /\
+            read RAX s = word 1 /\ ?env. ALL2 ht_fp_fits whole env /\
+            ht_opaque_check (MAP val bs) = SOME(env,h,p) /\
             ht_history env /\ ht_proves env h p))`,
   REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o MATCH_MP HT_OUTER_VERIFY) THEN
   REWRITE_TAC[hoare;ht_outer_verdict;HT_OUTER_STREAM] THEN

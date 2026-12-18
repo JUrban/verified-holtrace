@@ -8,12 +8,12 @@ let ht_outer_common = new_definition
     ht_sg_layout a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids ptr ws /\
     MAP val ws = ht_expected_term goal /\ ht_sg_equipped pc /\
     ht_outer_space pc stack layout cells ends room limit pool base cap lb lc lh ids root pins ptr ws symbols nc /\
-    ht_pin_plan pins whole /\ ALL ht_pin_bounds pins`;;
+    ht_fp_plan pins whole /\ ALL ht_pin_bounds pins`;;
 
-let ht_outer_args = ht_outer_params @ [`whole:(string#term)list`;`goal:term`];;
+let ht_outer_args = ht_outer_params @ [`whole:(string#term option)list`;`goal:term`];;
 
 let ht_outer_fields =
-  [`env:(string#term)list`;`rest:(string#term)list`;`fresh:bool`;`tms:term list`];;
+  [`env:(string#term)list`;`rest:(string#term option)list`;`fresh:bool`;`tms:term list`];;
 
 let ht_outer_st = `(tys:type list,tms:term list,db:(term list#term)list,ns:(num list)list,pending:ht_rule option)`;;
 
@@ -50,10 +50,10 @@ let HT_OUTER_FRAME = prove
  (ht_outer_frame_spec,
   REPEAT GEN_TAC THEN REWRITE_TAC[LET_DEF;LET_END_DEF] THEN DISCH_THEN (LABEL_TAC "common") THEN
   REWRITE_TAC[FORALL_PAIR_THM;ht_outer_state] THEN CONJ_TAC THENL
-   [REPEAT GEN_TAC THEN DISCH_THEN (X_CHOOSE_THEN `rest:(string#term)list` STRIP_ASSUME_TAC);
+   [REPEAT GEN_TAC THEN DISCH_THEN (X_CHOOSE_THEN `rest:(string#term option)list` STRIP_ASSUME_TAC);
     REPEAT GEN_TAC THEN DISCH_TAC THEN CONJ_TAC THENL
      [ASM_MESON_TAC[HT_DRIVE_SAVED];ALL_TAC] THEN
-    REPEAT GEN_TAC THEN DISCH_THEN (X_CHOOSE_THEN `rest:(string#term)list` STRIP_ASSUME_TAC)] THEN
+    REPEAT GEN_TAC THEN DISCH_THEN (X_CHOOSE_THEN `rest:(string#term option)list` STRIP_ASSUME_TAC)] THEN
   USE_THEN "common" (fun c ->
     let contract = REWRITE_RULE[ht_export_contract]
       (MATCH_MP (ht_outer_handler `NONE:num option`) c) in
@@ -64,13 +64,13 @@ let HT_OUTER_FRAME = prove
     DISCH_THEN (fun th -> FIRST_ASSUM (fun h -> ACCEPT_TAC (CONJUNCT1(MATCH_MP th h))));
     DISCH_THEN (fun th -> FIRST_ASSUM (fun h ->
       ASSUME_TAC(GENL ht_outer_fields (CONJUNCT2(MATCH_MP (SPECL ht_outer_fields th) h))))) THEN
-    DISCH_THEN(K ALL_TAC) THEN EXISTS_TAC `rest:(string#term)list` THEN ASM_SIMP_TAC[]]);;
+    DISCH_THEN(K ALL_TAC) THEN EXISTS_TAC `rest:(string#term option)list` THEN ASM_SIMP_TAC[]]);;
 
 let HT_PIN_REMAINING = prove
  (`!pins whole env rest.
-    ht_pin_plan pins whole /\ ht_pin_progress whole env rest ==> LENGTH rest < 2 EXP 64`,
+    ht_fp_plan pins whole /\ ht_fp_progress whole env rest ==> LENGTH rest < 2 EXP 64`,
   REPEAT GEN_TAC THEN DISCH_THEN (fun h ->
-    MP_TAC(MATCH_MP HT_PIN_LENGTH h) THEN STRIP_ASSUME_TAC(REWRITE_RULE[ht_pin_plan] h)) THEN
+    MP_TAC(MATCH_MP HT_FP_LENGTH h) THEN STRIP_ASSUME_TAC(REWRITE_RULE[ht_fp_plan] h)) THEN
   ASM_ARITH_TAC);;
 
 let ht_outer_final_spec =
@@ -93,23 +93,23 @@ let HT_OUTER_FINAL = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[hoare;ht_outer_state] THEN
   DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "common") STRIP_ASSUME_TAC) THEN
   X_GEN_TAC `s:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC
-     (X_CHOOSE_THEN `rest:(string#term)list` STRIP_ASSUME_TAC)) THEN
+     (X_CHOOSE_THEN `rest:(string#term option)list` STRIP_ASSUME_TAC)) THEN
   USE_THEN "common" (fun h ->
     let contract = MATCH_MP (ht_outer_handler `NONE:num option`) h in
     let args = snd(strip_comb(concl contract)) in
     let body = `word_sub stack (word 24):int64` in
     let step = SPECL ([`pc:num`;body;ht_t_ctx;el 4 args;el 5 args;`goal:term`] @
-       [`env:(string#term)list`;`rest:(string#term)list`;`fresh:bool`;`root:int64`;`u:int64`] @
+       [`env:(string#term)list`;`rest:(string#term option)list`;`fresh:bool`;`root:int64`;`u:int64`] @
        striplist dest_pair ht_outer_st) HT_OUTER_EOF_ROUTE in
     MP_TAC step THEN ASSUME_TAC contract THEN STRIP_ASSUME_TAC(REWRITE_RULE[ht_outer_common] h)) THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
      [SIMP_TAC[ht_outer_keep;ht_ev_extra;ht_outer_extra;ht_outer_fixed];
       MATCH_MP_TAC HT_PIN_REMAINING THEN MAP_EVERY EXISTS_TAC
-       [el 22 ht_outer_params;`whole:(string#term)list`;`env:(string#term)list`] THEN ASM_REWRITE_TAC[]];
+       [el 22 ht_outer_params;`whole:(string#term option)list`;`env:(string#term)list`] THEN ASM_REWRITE_TAC[]];
     DISCH_THEN HT_CALL_TAC THENL [ASM_REWRITE_TAC[];ALL_TAC]] THEN
   GEN_TAC THEN REWRITE_TAC[ht_outer_keep;ht_ev_extra] THEN STRIP_TAC THEN
   MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN ASM_REWRITE_TAC[] THENL
    [ASM_REWRITE_TAC[ht_outer_verdict];
-    RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `rest:(string#term)list = []`;HT_PIN_END]) THEN
-    ASM_REWRITE_TAC[]]);;
+    RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `rest:(string#term option)list = []`;HT_FP_END;ht_outer_verdict;HT_FP_EXACT;UNWIND_THM1]) THEN
+    REWRITE_TAC[ht_outer_verdict] THEN ASM_MESON_TAC[]]);;

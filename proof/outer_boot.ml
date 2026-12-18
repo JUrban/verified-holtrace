@@ -20,14 +20,14 @@ let ht_outer_entry = new_definition
 
 let HT_OUTER_BLANK = prove
  (`!pc ctx root pins ptr ws symbols nc whole s.
-    ht_pin_plan pins whole /\ ht_outer_blank ctx root pins symbols nc s /\
+    ht_fp_plan pins whole /\ ht_outer_blank ctx root pins symbols nc s /\
     bytes_loaded s (word(pc+15185)) ht_opaquegate_mc /\ ht_sg_goal ctx ptr ws s ==>
     ht_outer_extra pc ctx root pins ptr ws symbols nc [] (REVERSE whole) F [] NONE s`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_outer_blank;ht_outer_extra;ht_outer_fixed;
     ht_outer_position;ht_outer_tag;ht_pin_at;LENGTH;MULT_CLAUSES;WORD_ADD_0;BITVAL_CLAUSES] THEN
   STRIP_TAC THEN ASM_SIMP_TAC[HT_OD_EMPTY] THEN
-  FIRST_ASSUM (fun h -> MP_TAC(MATCH_MP HT_PIN_LENGTH
-    (CONJ h (SPEC `whole:(string#term)list` HT_PIN_START)))) THEN SIMP_TAC[LENGTH;ADD_CLAUSES]);;
+  FIRST_ASSUM (fun h -> MP_TAC(MATCH_MP HT_FP_LENGTH
+    (CONJ h (SPEC `whole:(string#term option)list` HT_FP_START)))) THEN SIMP_TAC[LENGTH;ADD_CLAUSES]);;
 
 let ht_outer_prefix_args =
   [`a:int64`;`bs:byte list`;`pc:num`;`stack:int64`;mk_var("layout",type_of ht_layout_tm);
@@ -43,7 +43,7 @@ let ht_outer_start_spec =
     ra b x y root pins ptr ws symbols nc whole s.
     ht_sg_layout a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids ptr ws /\
     ht_outer_space pc stack layout cells ends room limit pool base cap lb lc lh ids root pins ptr ws symbols nc /\
-    ht_pin_plan pins whole /\
+    ht_fp_plan pins whole /\
     ht_outer_entry a bs pc stack ra b x y layout classes cells ends room limit pool base cap lb lc lh ids
       root pins ptr ws symbols nc s ==>
     ht_drive_begin a bs pc stack ra b x y (FST layout) s /\
@@ -61,5 +61,5 @@ let HT_OUTER_START = prove
   MP_TAC(SPECL (ht_outer_prefix_args@[more;`s:x86state`]) HT_EV_START) THEN
   ANTS_TAC THENL [ASM_SIMP_TAC[HT_OUTER_EXTRA_SAFE;HT_OUTER_BLANK];STRIP_TAC] THEN
   ASM_REWRITE_TAC[ht_outer_state;ht_opaque_initial] THEN REPEAT STRIP_TAC THEN
-  EXISTS_TAC `REVERSE(whole:(string#term)list)` THEN REWRITE_TAC[HT_PIN_START;ht_outer_run;ht_outer_keep] THEN
+  EXISTS_TAC `REVERSE(whole:(string#term option)list)` THEN REWRITE_TAC[HT_FP_START;ht_outer_run;ht_outer_keep] THEN
   FIRST_X_ASSUM (MP_TAC o SPECL [`body:byte list`;`u:x86state`]) THEN ASM_REWRITE_TAC[ht_initial]);;
