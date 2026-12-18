@@ -19,7 +19,7 @@ let HT_DEFEQ_TYPE = prove
 let ht_defeq_spec =
  `!pc stack ra nb tb mb names types nodes p xs name c k packed tm.
     LENGTH xs < 2 EXP 64 /\ MAP val xs = ht_text name /\ ~(name = "") /\
-    word_zx k:byte = word(ht_ascii c) /\ ht_reference types nodes tm packed ==>
+    word_zx k:byte = word(ht_ascii c) /\ nodes (val(word_ushr packed 32)) tm ==>
     ensures x86
      (\s. bytes_loaded s (word pc) ht_defeq_mc /\ read RIP s = word pc /\
           read RSP s = stack /\ read (memory :> bytes64 stack) s = ra /\
@@ -38,7 +38,7 @@ let HT_DEFEQ = prove
   X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
   let args = [`stack:int64`;`ra:int64`;`nb:int64`;`tb:int64`;`mb:int64`;
     `names:num->string->bool`;`types:num->type->bool`;`nodes:num->term->bool`] in
-  MP_TAC(SPECL (`pc:num`::args @ [`packed:int64`;`tm:term`]) HT_EQUATION) THEN
+  MP_TAC(SPECL (`pc:num`::args @ [`packed:int64`;`tm:term`]) HT_EQUATION_NODE) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
   X_GEN_TAC `t:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 MP_TAC
     (STRIP_ASSUME_TAC o REWRITE_RULE[ht_claim_regs] o MATCH_MP HT_EQ_HOLD)) THEN

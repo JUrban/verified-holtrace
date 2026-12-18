@@ -82,7 +82,7 @@ let HT_VIEW_EQUATION = prove
 
 let HT_EQUATION_EXACT = prove
  (`!nb tb mb names types nodes s p packed outer inner eqk.
-    ht_goal_graph nb tb mb names types nodes s /\ ht_reference types nodes p packed /\
+    ht_goal_graph nb tb mb names types nodes s /\ nodes (val(word_ushr packed 32)) p /\
     ht_equation_reads mb packed outer inner eqk s /\ ht_equation_test outer inner eqk ==>
     ht_wt p /\ typeof p = Bool /\
     ?l r. p = (l === r) /\ nodes (val(ht_lo31 inner)) l /\ nodes (val(ht_lo31 outer)) r`,
@@ -93,7 +93,7 @@ let HT_EQUATION_EXACT = prove
     let [t1;t2;t3] = CONJUNCTS (REWRITE_RULE[ht_equation_test] (CONJUNCT2 lasts)) in
     let key n k = MATCH_MP HT_VIEW_KEY (CONJ graph (CONJ n k)) in
     let app n k tag = MATCH_MP HT_KEY_APP (CONJ (key n k) tag) in
-    let n = MATCH_MP HT_GOAL_ROOT (CONJ graph root) in
+    let n = root in
     ASSUME_TAC (CONJUNCT1(REWRITE_RULE[ht_key] (key n o1))) THEN
     X_CHOOSE_THEN `partial:term` (X_CHOOSE_THEN `r:term`
       (CONJUNCTS_THEN2 ASSUME_TAC (CONJUNCTS_THEN2 (LABEL_TAC "partial") ASSUME_TAC)))
@@ -125,8 +125,13 @@ let ht_equation_spec =
             ?l r. p = (l === r) /\ nodes (val(read R8 s)) l /\ nodes (val(read R9 s)) r))
      (MAYCHANGE [RIP;RSP;RAX;R8;R9;R10] ,, MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`;;
 
-let HT_EQUATION = prove
- (ht_equation_spec,
+let ht_equation_node_spec =
+  let args,body = strip_forall ht_equation_spec in
+  list_mk_forall(args,mk_imp
+    (`(nodes:num->term->bool) (val(word_ushr (packed:int64) 32)) p`,rand body));;
+
+let HT_EQUATION_NODE = prove
+ (ht_equation_node_spec,
   REPEAT GEN_TAC THEN REWRITE_TAC[ensures] THEN DISCH_TAC THEN
   X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
   STRIP_ASSUME_TAC (SPEC_ALL HT_EQUATION_READS) THEN
@@ -135,3 +140,12 @@ let HT_EQUATION = prove
   COND_CASES_TAC THEN STRIP_TAC THEN
   MATCH_MP_TAC (CONJUNCT1 (SPEC_ALL eventually_RULES)) THEN ASM_REWRITE_TAC[] THEN
   DISJ2_TAC THEN MP_TAC (SPEC_ALL HT_EQUATION_EXACT) THEN ASM_REWRITE_TAC[]);;
+
+let HT_EQUATION = prove
+ (ht_equation_spec,
+  REPEAT GEN_TAC THEN REWRITE_TAC[ensures] THEN DISCH_TAC THEN
+  X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
+  SUBGOAL_THEN `(nodes:num->term->bool) (val(word_ushr (packed:int64) 32)) p` ASSUME_TAC THENL
+   [MATCH_MP_TAC (SPEC_ALL HT_GOAL_ROOT) THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
+  MP_TAC(REWRITE_RULE[ensures](SPEC_ALL HT_EQUATION_NODE)) THEN
+  ASM_REWRITE_TAC[] THEN DISCH_THEN(MP_TAC o SPEC `s:x86state`) THEN ASM_REWRITE_TAC[]);;
