@@ -230,3 +230,17 @@ The machine returns zero or one. Return of one entails all of the following.
 [HT_T_CLOSE](proof/claim_handler.ml) discharges the driver claim premise using the local validators. [HT_T_STAGE](proof/claim_finish.ml) keeps the candidate private until validation. [HT_VALIDATED_PUBLISH](proof/validate_call.ml) proves the successful transition updates the theorem count and clears the pending opcode. [HT_T_KEEP](proof/claim_memory.ml) and the [region proofs](proof/claim_place.ml) protect declarations, pointers, code, the saved frame and the suffix.
 
 [HT_UNARY_BYTES](proof/unary_code.ml) splits a single loaded section at the exact machine offsets. The proof audit reads `build/unary.bin` extracted from the linked executable and compares each byte with the HOL definitions. The static tables are checked separately. The proof does not cover printing the target, allocating or initializing the stores, or file I/O. It permits rejection of valid inputs. The tested implementation uses literal equality, handles U, R and B and rejects unsupported claims.
+
+### Interning projected terms
+
+[HT_LINTERN](proof/lintern.ml) covers 123 bytes including the embedded
+collision-checked dictionary operation. The caller supplies a key whose
+fields encode the requested projected term, the correct low 32 bits of
+the free-variable mask, and an existing projected store satisfying
+`ht_lstore`. On nonzero return the resulting store satisfies the same
+invariant, all previous ID meanings survive, and the returned ID denotes
+the requested term. The proof distinguishes failure, an existing key and
+insertion. The last case publishes the new count and mask. Writes are
+confined to two stack words, the count, masks, chain heads and records.
+This is a local contract. Callers must justify the supplied masks and
+keys and maintain the store when named dictionaries grow.
