@@ -217,6 +217,10 @@ static void check_sets(u32 *data, u32 nt, u32 nth, size_t words) {
 #endif
 }
 
+#ifdef HT_CHECK_PROJECT
+#include "x86.h"
+#endif
+
 int main(int argc, char **argv) {
     if (argc != 3) return 2;
     named = !strcmp(argv[1],"named");
@@ -251,6 +255,10 @@ int main(int argc, char **argv) {
     double t1 = now();
     if (!named) check_sets(data,n,nth,offset);
     double t2 = now();
+#ifdef HT_CHECK_PROJECT
+    assert(!named);
+    check_x86(terms,n);
+#endif
     u64 digest = 0;
     for (u32 i = 0; i < n; ++i) digest = 1000003*digest+ids[i];
     struct rusage ru;

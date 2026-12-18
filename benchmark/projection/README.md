@@ -45,3 +45,33 @@ After `make reference`, use `make projection-test` to check the fixtures and pri
 | Segment 1 pruned | 1,388,806 | 1,704,086 | 385,850 | 691,911 | 4,170,653 | 4,170,653 |
 
 [HT_MERGE_SUBROUTINE](../../proof/merge_set.ml) covers the assembly comparison. Extraction, projection and sorting in this harness are unverified. These counts measure hypothesis checks, with no machine verification of conclusions. The timings above precede the extra assembly pass.
+
+## Differential check of the assembly
+
+`CPU=18 make projection-diff` prepares the same three extracts and compares
+the 724-byte assembly implementation in `src/project.S` with C in skip
+mode. It checks all named slots, all intermediate projected keys and the
+free-variable masks. The harness compares the linked sections byte for
+byte with the build objects. It uses opaque exact IDs for all extracted
+constants, including defined constants beyond the current proof fragment.
+The assembly uses the low five bits of the named variable ID as its mask
+index. This can change the number of visits without changing a key.
+
+One single-core run gave the following results. The clock covers the
+assembly call after the named dictionary is built, including demand
+paging of the projection tables. The C differential check and the input
+decoder are outside the clock.
+
+| Extract | Matched slots | Matched nodes | Work units spent | Seconds |
+|---|---:|---:|---:|---:|
+| prime.50 | 176,338 | 198,228 | 68,323 | 0.141 |
+| first Fermat segment | 20,114,456 | 23,525,484 | 12,472,379 | 3.074 |
+| pruned first segment | 12,852,049 | 15,604,589 | 9,172,369 | 1.758 |
+
+A work unit is one visit to a node whose mask bit is set. The caller
+supplies a work budget and a projected-node capacity, and the assembly
+allows 1,024 nested compound calls. Exceeding any limit can cause a
+rejection. The caller must bound the requested named ID, supply a
+topologically ordered dictionary and size the one-based cache and mask
+arrays to include the last ID. The routine is under verification and is
+separate from the U/R/B checker. These timings do not cover proof replay.
