@@ -835,3 +835,11 @@ eight-benchmark: build/eight build/measure
 	CPU=$${CPU:-18} python3 benchmark/eight.py >build/eight.json
 compact:
 	CPU=$${CPU:-18} scripts/compact.sh
+
+build/project-inst: benchmark/projection/project.c benchmark/projection/inst.h | build
+	$(CC) $(CFLAGS) -DHT_CHECK_INST -o $@ $<
+
+.PHONY: projection-inst
+projection-inst: build/project-inst
+	python3 benchmark/projection/extract.py --inst tests/{pure,collapse}.50 build/prime.50 build/flt/run/seg.0001.50 build/first-pruned.50
+	CPU=$${CPU:-18} python3 benchmark/projection/inst.py tests/{pure,collapse}.50 build/prime.50 build/flt/run/seg.0001.50 build/first-pruned.50 >build/inst.json

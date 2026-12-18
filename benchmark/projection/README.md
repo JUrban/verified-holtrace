@@ -160,3 +160,41 @@ The [tree proof](../../proof/visit_tree.ml) covers descent and return
 from one root, including the preservation of pending siblings.
 This experiment measures the side condition independently of the
 equation and hypothesis comparisons.
+
+## Substitution on projections
+
+`CPU=18 make projection-inst` runs the [C comparison](inst.h) on
+accepted inputs. The [extractor](operands.c) takes S and T operands
+before duplicate elimination, interns exact symbol names independently
+of types, and exports type constructors and their children. The checker
+compares each source directly to the claimed projection. Bound indices
+stay fixed. An S replacement is a single projection ID lookup, including
+under binders. T compares the type images of free variables, constants
+and binders. Neither walk constructs a substituted term.
+
+The hypothesis comparison searches for an image for each source and
+marks each destination reached. It requires full coverage and allows
+several sources to match one destination. The separate projection test
+checks destination uniqueness. On the first cut S had 71 repeated
+sources in its operand lists, 11,095 claims with reordered hypotheses
+at equal width, and 53 with a smaller result set. It needed at most
+30 pairs, 11 source hypotheses and 15 pending application siblings.
+The first occurrence of a source determines the image.
+
+| Input | S | T | Comparison (s) | With extra type filter (s) |
+|---|---:|---:|---:|---:|
+| prime.50 | 22,932 | 373 | 0.00258 | 0.00331 |
+| Fermat segment one | 2,650,301 | 74,713 | 0.50767 | 0.64633 |
+| Pruned segment one | 1,685,456 | 45,928 | 0.33512 | 0.42825 |
+
+[Five alternating samples per configuration](inst.json), one core,
+other cores active. Both versions use the existing S filter. The
+additional T filter costs a word per projected node and includes a
+separate pass to initialize it. A separate untimed run per configuration
+also substitutes a different ID for every expected conclusion. All
+originals matched and every mutation failed. The S and T totals are
+checked independently against the raw line tags. Timings cover scanning
+claims, resolving operands, matching conclusions and hypothesis sets,
+including any filter construction. They exclude parsing, checking that
+operand types are legal, projection, destination uniqueness and other
+rules. These are component timings for an unverified experiment.

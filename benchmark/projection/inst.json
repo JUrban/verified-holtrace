@@ -1,0 +1,706 @@
+{
+  "cpu": 18,
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "inputs": [
+    {
+      "file": "pure.50",
+      "sha256": "8c1865cea3eeaaa798d1e865067900c06e3645e267df357523a992e1e03d61e2",
+      "extracted_sha256": "e3a0e97690191a711fe84d8062e6d95f6eb63371736b74140794bb5d729f75b4",
+      "mutations": 2,
+      "modes": {
+        "plain": {
+          "S": {
+            "rule": "S",
+            "calls": 1,
+            "pairs": 1,
+            "repeats": 0,
+            "visits": 5,
+            "pruned": 1,
+            "type_visits": 0,
+            "probes": 2,
+            "depth": 2,
+            "hyps": 0,
+            "attempts": 0,
+            "reordered": 0,
+            "collapsed": 0,
+            "max_h": 0,
+            "max_pairs": 1
+          },
+          "T": {
+            "rule": "T",
+            "calls": 1,
+            "pairs": 1,
+            "repeats": 0,
+            "visits": 5,
+            "pruned": 0,
+            "type_visits": 7,
+            "probes": 4,
+            "depth": 2,
+            "hyps": 0,
+            "attempts": 0,
+            "reordered": 0,
+            "collapsed": 0,
+            "max_h": 0,
+            "max_pairs": 1
+          },
+          "samples": [
+            {
+              "filter_s": 0.0,
+              "compare_s": 2e-06,
+              "total_s": 2e-06
+            },
+            {
+              "filter_s": 0.0,
+              "compare_s": 2e-06,
+              "total_s": 2e-06
+            },
+            {
+              "filter_s": 0.0,
+              "compare_s": 1e-06,
+              "total_s": 1e-06
+            },
+            {
+              "filter_s": 0.0,
+              "compare_s": 1e-06,
+              "total_s": 1e-06
+            },
+            {
+              "filter_s": 0.0,
+              "compare_s": 1e-06,
+              "total_s": 1e-06
+            }
+          ],
+          "median_filter_s": 0.0,
+          "median_compare_s": 1e-06,
+          "median_total_s": 1e-06
+        },
+        "type_mask": {
+          "S": {
+            "rule": "S",
+            "calls": 1,
+            "pairs": 1,
+            "repeats": 0,
+            "visits": 5,
+            "pruned": 1,
+            "type_visits": 0,
+            "probes": 2,
+            "depth": 2,
+            "hyps": 0,
+            "attempts": 0,
+            "reordered": 0,
+            "collapsed": 0,
+            "max_h": 0,
+            "max_pairs": 1
+          },
+          "T": {
+            "rule": "T",
+            "calls": 1,
+            "pairs": 1,
+            "repeats": 0,
+            "visits": 5,
+            "pruned": 0,
+            "type_visits": 7,
+            "probes": 4,
+            "depth": 2,
+            "hyps": 0,
+            "attempts": 0,
+            "reordered": 0,
+            "collapsed": 0,
+            "max_h": 0,
+            "max_pairs": 1
+          },
+          "samples": [
+            {
+              "filter_s": 1e-06,
+              "compare_s": 2e-06,
+              "total_s": 3e-06
+            },
+            {
+              "filter_s": 1e-06,
+              "compare_s": 2e-06,
+              "total_s": 3e-06
+            },
+            {
+              "filter_s": 1e-06,
+              "compare_s": 1e-06,
+              "total_s": 2e-06
+            },
+            {
+              "filter_s": 1e-06,
+              "compare_s": 1e-06,
+              "total_s": 2e-06
+            },
+            {
+              "filter_s": 1e-06,
+              "compare_s": 1e-06,
+              "total_s": 2e-06
+            }
+          ],
+          "median_filter_s": 1e-06,
+          "median_compare_s": 1e-06,
+          "median_total_s": 2e-06
+        }
+      }
+    },
+    {
+      "file": "collapse.50",
+      "sha256": "c5b8a5bcc1fa1368326a1d371630afe2f3da844dd9962e4e9019778342fc6264",
+      "extracted_sha256": "d4b52ac204f05eaa68344908cf74646d32e39ec777cf950c849d5f48db8e8b34",
+      "mutations": 1,
+      "modes": {
+        "plain": {
+          "S": {
+            "rule": "S",
+            "calls": 1,
+            "pairs": 1,
+            "repeats": 0,
+            "visits": 5,
+            "pruned": 2,
+            "type_visits": 0,
+            "probes": 2,
+            "depth": 1,
+            "hyps": 2,
+            "attempts": 2,
+            "reordered": 0,
+            "collapsed": 1,
+            "max_h": 2,
+            "max_pairs": 1
+          },
+          "T": {
+            "rule": "T",
+            "calls": 0,
+            "pairs": 0,
+            "repeats": 0,
+            "visits": 0,
+            "pruned": 0,
+            "type_visits": 0,
+            "probes": 0,
+            "depth": 0,
+            "hyps": 0,
+            "attempts": 0,
+            "reordered": 0,
+            "collapsed": 0,
+            "max_h": 0,
+            "max_pairs": 0
+          },
+          "samples": [
+            {
+              "filter_s": 0.0,
+              "compare_s": 0.0,
+              "total_s": 0.0
+            },
+            {
+              "filter_s": 0.0,
+              "compare_s": 1e-06,
+              "total_s": 1e-06
+            },
+            {
+              "filter_s": 0.0,
+              "compare_s": 1e-06,
+              "total_s": 1e-06
+            },
+            {
+              "filter_s": 0.0,
+              "compare_s": 1e-06,
+              "total_s": 1e-06
+            },
+            {
+              "filter_s": 0.0,
+              "compare_s": 1e-06,
+              "total_s": 1e-06
+            }
+          ],
+          "median_filter_s": 0.0,
+          "median_compare_s": 1e-06,
+          "median_total_s": 1e-06
+        },
+        "type_mask": {
+          "S": {
+            "rule": "S",
+            "calls": 1,
+            "pairs": 1,
+            "repeats": 0,
+            "visits": 5,
+            "pruned": 2,
+            "type_visits": 0,
+            "probes": 2,
+            "depth": 1,
+            "hyps": 2,
+            "attempts": 2,
+            "reordered": 0,
+            "collapsed": 1,
+            "max_h": 2,
+            "max_pairs": 1
+          },
+          "T": {
+            "rule": "T",
+            "calls": 0,
+            "pairs": 0,
+            "repeats": 0,
+            "visits": 0,
+            "pruned": 0,
+            "type_visits": 0,
+            "probes": 0,
+            "depth": 0,
+            "hyps": 0,
+            "attempts": 0,
+            "reordered": 0,
+            "collapsed": 0,
+            "max_h": 0,
+            "max_pairs": 0
+          },
+          "samples": [
+            {
+              "filter_s": 0.0,
+              "compare_s": 1e-06,
+              "total_s": 1e-06
+            },
+            {
+              "filter_s": 0.0,
+              "compare_s": 1e-06,
+              "total_s": 1e-06
+            },
+            {
+              "filter_s": 0.0,
+              "compare_s": 0.0,
+              "total_s": 0.0
+            },
+            {
+              "filter_s": 0.0,
+              "compare_s": 0.0,
+              "total_s": 0.0
+            },
+            {
+              "filter_s": 0.0,
+              "compare_s": 0.0,
+              "total_s": 0.0
+            }
+          ],
+          "median_filter_s": 0.0,
+          "median_compare_s": 0.0,
+          "median_total_s": 0.0
+        }
+      }
+    },
+    {
+      "file": "prime.50",
+      "sha256": "dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631",
+      "extracted_sha256": "3fd855f1ada29de0665580fb011f317632d861e408a5222ab51699d3e081f90a",
+      "mutations": 23305,
+      "modes": {
+        "plain": {
+          "S": {
+            "rule": "S",
+            "calls": 22932,
+            "pairs": 42029,
+            "repeats": 0,
+            "visits": 305739,
+            "pruned": 82629,
+            "type_visits": 0,
+            "probes": 126537,
+            "depth": 6,
+            "hyps": 10891,
+            "attempts": 11976,
+            "reordered": 139,
+            "collapsed": 4,
+            "max_h": 3,
+            "max_pairs": 6
+          },
+          "T": {
+            "rule": "T",
+            "calls": 373,
+            "pairs": 422,
+            "repeats": 0,
+            "visits": 7694,
+            "pruned": 0,
+            "type_visits": 12710,
+            "probes": 3953,
+            "depth": 6,
+            "hyps": 15,
+            "attempts": 15,
+            "reordered": 0,
+            "collapsed": 0,
+            "max_h": 1,
+            "max_pairs": 2
+          },
+          "samples": [
+            {
+              "filter_s": 0.0,
+              "compare_s": 0.002584,
+              "total_s": 0.002584
+            },
+            {
+              "filter_s": 0.0,
+              "compare_s": 0.002581,
+              "total_s": 0.002581
+            },
+            {
+              "filter_s": 0.0,
+              "compare_s": 0.002576,
+              "total_s": 0.002576
+            },
+            {
+              "filter_s": 0.0,
+              "compare_s": 0.00259,
+              "total_s": 0.00259
+            },
+            {
+              "filter_s": 0.0,
+              "compare_s": 0.002595,
+              "total_s": 0.002595
+            }
+          ],
+          "median_filter_s": 0.0,
+          "median_compare_s": 0.002584,
+          "median_total_s": 0.002584
+        },
+        "type_mask": {
+          "S": {
+            "rule": "S",
+            "calls": 22932,
+            "pairs": 42029,
+            "repeats": 0,
+            "visits": 305739,
+            "pruned": 82629,
+            "type_visits": 0,
+            "probes": 126537,
+            "depth": 6,
+            "hyps": 10891,
+            "attempts": 11976,
+            "reordered": 139,
+            "collapsed": 4,
+            "max_h": 3,
+            "max_pairs": 6
+          },
+          "T": {
+            "rule": "T",
+            "calls": 373,
+            "pairs": 422,
+            "repeats": 0,
+            "visits": 7442,
+            "pruned": 1517,
+            "type_visits": 8972,
+            "probes": 3953,
+            "depth": 6,
+            "hyps": 15,
+            "attempts": 15,
+            "reordered": 0,
+            "collapsed": 0,
+            "max_h": 1,
+            "max_pairs": 2
+          },
+          "samples": [
+            {
+              "filter_s": 0.000744,
+              "compare_s": 0.002568,
+              "total_s": 0.003312
+            },
+            {
+              "filter_s": 0.000754,
+              "compare_s": 0.002602,
+              "total_s": 0.003356
+            },
+            {
+              "filter_s": 0.000741,
+              "compare_s": 0.002563,
+              "total_s": 0.003304
+            },
+            {
+              "filter_s": 0.000757,
+              "compare_s": 0.002589,
+              "total_s": 0.003346
+            },
+            {
+              "filter_s": 0.000736,
+              "compare_s": 0.002556,
+              "total_s": 0.003292
+            }
+          ],
+          "median_filter_s": 0.000744,
+          "median_compare_s": 0.002568,
+          "median_total_s": 0.003312
+        }
+      }
+    },
+    {
+      "file": "seg.0001.50",
+      "sha256": "6147c56886dc2c4e376439a2e3bc34c2627550adb8805aaf9686fbccae4e3529",
+      "extracted_sha256": "4f5ade7185aab869d84378a8e79adcc3c1b74bae1fe4555c255bfac7d8b97d29",
+      "mutations": 2725014,
+      "modes": {
+        "plain": {
+          "S": {
+            "rule": "S",
+            "calls": 2650301,
+            "pairs": 4576938,
+            "repeats": 71,
+            "visits": 35784728,
+            "pruned": 10215915,
+            "type_visits": 0,
+            "probes": 13242180,
+            "depth": 15,
+            "hyps": 1223909,
+            "attempts": 1292606,
+            "reordered": 11095,
+            "collapsed": 53,
+            "max_h": 11,
+            "max_pairs": 30
+          },
+          "T": {
+            "rule": "T",
+            "calls": 74713,
+            "pairs": 92866,
+            "repeats": 0,
+            "visits": 1563446,
+            "pruned": 0,
+            "type_visits": 2994866,
+            "probes": 1072835,
+            "depth": 9,
+            "hyps": 1908,
+            "attempts": 1908,
+            "reordered": 0,
+            "collapsed": 0,
+            "max_h": 1,
+            "max_pairs": 8
+          },
+          "samples": [
+            {
+              "filter_s": 1e-06,
+              "compare_s": 0.507402,
+              "total_s": 0.507403
+            },
+            {
+              "filter_s": 1e-06,
+              "compare_s": 0.512002,
+              "total_s": 0.512003
+            },
+            {
+              "filter_s": 1e-06,
+              "compare_s": 0.50732,
+              "total_s": 0.507321
+            },
+            {
+              "filter_s": 1e-06,
+              "compare_s": 0.507667,
+              "total_s": 0.507668
+            },
+            {
+              "filter_s": 1e-06,
+              "compare_s": 0.511507,
+              "total_s": 0.511508
+            }
+          ],
+          "median_filter_s": 1e-06,
+          "median_compare_s": 0.507667,
+          "median_total_s": 0.507668
+        },
+        "type_mask": {
+          "S": {
+            "rule": "S",
+            "calls": 2650301,
+            "pairs": 4576938,
+            "repeats": 71,
+            "visits": 35784728,
+            "pruned": 10215915,
+            "type_visits": 0,
+            "probes": 13242180,
+            "depth": 15,
+            "hyps": 1223909,
+            "attempts": 1292606,
+            "reordered": 11095,
+            "collapsed": 53,
+            "max_h": 11,
+            "max_pairs": 30
+          },
+          "T": {
+            "rule": "T",
+            "calls": 74713,
+            "pairs": 92866,
+            "repeats": 0,
+            "visits": 1504878,
+            "pruned": 289590,
+            "type_visits": 2218372,
+            "probes": 1048620,
+            "depth": 9,
+            "hyps": 1908,
+            "attempts": 1908,
+            "reordered": 0,
+            "collapsed": 0,
+            "max_h": 1,
+            "max_pairs": 8
+          },
+          "samples": [
+            {
+              "filter_s": 0.144834,
+              "compare_s": 0.501496,
+              "total_s": 0.64633
+            },
+            {
+              "filter_s": 0.144384,
+              "compare_s": 0.500026,
+              "total_s": 0.64441
+            },
+            {
+              "filter_s": 0.144725,
+              "compare_s": 0.501571,
+              "total_s": 0.646296
+            },
+            {
+              "filter_s": 0.139853,
+              "compare_s": 0.508844,
+              "total_s": 0.648697
+            },
+            {
+              "filter_s": 0.146104,
+              "compare_s": 0.501101,
+              "total_s": 0.647205
+            }
+          ],
+          "median_filter_s": 0.144725,
+          "median_compare_s": 0.501496,
+          "median_total_s": 0.64633
+        }
+      }
+    },
+    {
+      "file": "first-pruned.50",
+      "sha256": "989aaf962b959927b5eed1f53d8d40410d3fbaa0673643be7503284b94ac3104",
+      "extracted_sha256": "cbcb49fd3b9615525ba49a47aab2aa315b2edd4eabc7cc66047f6caec2a19d97",
+      "mutations": 1731384,
+      "modes": {
+        "plain": {
+          "S": {
+            "rule": "S",
+            "calls": 1685456,
+            "pairs": 2962102,
+            "repeats": 62,
+            "visits": 23077417,
+            "pruned": 6659307,
+            "type_visits": 0,
+            "probes": 8677998,
+            "depth": 12,
+            "hyps": 849739,
+            "attempts": 915404,
+            "reordered": 10642,
+            "collapsed": 53,
+            "max_h": 11,
+            "max_pairs": 30
+          },
+          "T": {
+            "rule": "T",
+            "calls": 45928,
+            "pairs": 59997,
+            "repeats": 0,
+            "visits": 1088617,
+            "pruned": 0,
+            "type_visits": 2195104,
+            "probes": 816991,
+            "depth": 9,
+            "hyps": 840,
+            "attempts": 840,
+            "reordered": 0,
+            "collapsed": 0,
+            "max_h": 1,
+            "max_pairs": 8
+          },
+          "samples": [
+            {
+              "filter_s": 1e-06,
+              "compare_s": 0.334191,
+              "total_s": 0.334192
+            },
+            {
+              "filter_s": 1e-06,
+              "compare_s": 0.33512,
+              "total_s": 0.335121
+            },
+            {
+              "filter_s": 1e-06,
+              "compare_s": 0.337517,
+              "total_s": 0.337518
+            },
+            {
+              "filter_s": 0.0,
+              "compare_s": 0.336461,
+              "total_s": 0.336461
+            },
+            {
+              "filter_s": 1e-06,
+              "compare_s": 0.334492,
+              "total_s": 0.334493
+            }
+          ],
+          "median_filter_s": 1e-06,
+          "median_compare_s": 0.33512,
+          "median_total_s": 0.335121
+        },
+        "type_mask": {
+          "S": {
+            "rule": "S",
+            "calls": 1685456,
+            "pairs": 2962102,
+            "repeats": 62,
+            "visits": 23077417,
+            "pruned": 6659307,
+            "type_visits": 0,
+            "probes": 8677998,
+            "depth": 12,
+            "hyps": 849739,
+            "attempts": 915404,
+            "reordered": 10642,
+            "collapsed": 53,
+            "max_h": 11,
+            "max_pairs": 30
+          },
+          "T": {
+            "rule": "T",
+            "calls": 45928,
+            "pairs": 59997,
+            "repeats": 0,
+            "visits": 1041992,
+            "pruned": 195573,
+            "type_visits": 1688097,
+            "probes": 805608,
+            "depth": 9,
+            "hyps": 840,
+            "attempts": 840,
+            "reordered": 0,
+            "collapsed": 0,
+            "max_h": 1,
+            "max_pairs": 8
+          },
+          "samples": [
+            {
+              "filter_s": 0.092414,
+              "compare_s": 0.334761,
+              "total_s": 0.427175
+            },
+            {
+              "filter_s": 0.093125,
+              "compare_s": 0.337517,
+              "total_s": 0.430642
+            },
+            {
+              "filter_s": 0.09285,
+              "compare_s": 0.334645,
+              "total_s": 0.427495
+            },
+            {
+              "filter_s": 0.092768,
+              "compare_s": 0.335532,
+              "total_s": 0.4283
+            },
+            {
+              "filter_s": 0.092595,
+              "compare_s": 0.33565,
+              "total_s": 0.428245
+            }
+          ],
+          "median_filter_s": 0.092768,
+          "median_compare_s": 0.335532,
+          "median_total_s": 0.428245
+        }
+      }
+    }
+  ]
+}

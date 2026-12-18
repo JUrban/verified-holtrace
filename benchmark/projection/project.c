@@ -233,6 +233,10 @@ static void check_sets(u32 *data, u32 nt, u32 nth, size_t words) {
 #include "visit.h"
 #endif
 
+#ifdef HT_CHECK_INST
+#include "inst.h"
+#endif
+
 int main(int argc, char **argv) {
     if (argc != 3) return 2;
     named = !strcmp(argv[1],"named");
@@ -252,7 +256,11 @@ int main(int argc, char **argv) {
     assert(offset+3 <= words && data[offset] == 0);
     u32 n = data[offset+1], nth = data[offset+2];
     u32 *terms = data+offset+3;
+#ifdef HT_CHECK_INST
+    assert(offset+3+2ull*n < words && n < VAR);
+#else
     assert(offset+3+2ull*n == words && n < VAR);
+#endif
     estimate(terms,n);
     bucket_mask = 1023;
     while (bucket_mask < n) bucket_mask = 2*bucket_mask+1;
@@ -265,6 +273,11 @@ int main(int argc, char **argv) {
     ids = alloc(n+1,sizeof(u32));
     project(terms,n);
     double t1 = now();
+#ifdef HT_CHECK_INST
+    assert(!named);
+    check_inst(data,n,nth,terms+2ull*n,data+words);
+    t1 = now();
+#endif
 #ifdef HT_CHECK_VISIT
     assert(named);
     check_visit(data,n,nth);
