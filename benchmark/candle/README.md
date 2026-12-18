@@ -191,3 +191,15 @@ Cut 11 took 997.13 seconds in Candle and 28.72 seconds in C, a ratio of
 139.75 seconds for C. C treats inter-segment imports as given. The
 ratios include that difference in work. This is a prefix measurement
 without a final export or a result for FLT.
+
+### Twelve segments
+
+The [same Candle process](follow-12.json) has now checked 136,307,509
+claims in [4,270,392,535 input bytes](../segments-12.json), with 87,023
+exports, 68,700 imports resolved, three axioms, 2,910 definitions and 33
+type definitions. It recorded 238,357 changes of hypothesis order. All
+conclusions matched. HOL Light had restored ten segments at capture.
+Cut 12 alone took 330.02 s of Candle replay and 9.93 s in the separate
+C check. The totals are 2,606.92 s for Candle and 149.68 s for C. These
+are single runs with different import checks, excluding the time spent
+waiting for traces. The final target has yet to be checked.
