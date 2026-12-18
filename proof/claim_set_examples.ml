@@ -1,5 +1,6 @@
 (* The exact and set policies agree on the original fixtures. These
    small examples distinguish ordering, substitution and binder names. *)
+needs "Model/make.ml";;
 needs "../proof/claim_set_semantic.ml";;
 needs "../proof/compute.ml";;
 

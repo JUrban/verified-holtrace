@@ -1,6 +1,6 @@
 # verified-holtrace
 
-This project aims to verify a single-core x86-64 HOLTrace checker down to its executable instructions using Harrison's HOL Light and s2n-bignum framework. See the [project specification](HANDOFF.md). The current executable checks **a restricted family of native HOLTrace 1 certificates**. It proves one concrete Boolean beta equation. The verified subroutine cannot yet check library traces or Fermat's Last Theorem (FLT).
+This project aims to verify a single-core x86-64 HOLTrace checker down to its executable instructions using Harrison's HOL Light and s2n-bignum framework. See the [project specification](HANDOFF.md). Two machine proofs cover the same fixed Boolean beta goal. The [three-rule executable](#three-rule-executable) uses the general driver and typed term dictionaries. The earlier `build/slice` uses a restricted grammar. Neither handles library traces or Fermat's Last Theorem (FLT).
 
 **[One-page status](STATUS.md)** · [Claim comparisons on real traces](RESULTS.md#comparing-hypothesis-lists) · [Candle timings](benchmark/candle/README.md#measurements) · [Next executable milestone](NEXT_STEPS.md)
 
@@ -12,8 +12,8 @@ This project aims to verify a single-core x86-64 HOLTrace checker down to its ex
 | [Projected checks](proof/projected.ml) | All ten rules compare locally nameless conclusions and sets of hypotheses. HOL Light proves equivalence to the set specification, including both forms of capture avoidance |
 | [Streaming reference](proof/drain.ml) | Forward reading and evaluation proved equivalent to the pure reference checker on every byte list |
 | [Framing](proof/record.ml) | Verified x86 routines for the file header and for splitting the next record into its opcode, payload and remaining input |
-| [General driver](proof/claim_frame.ml) | Conditional x86 soundness through declarations, eight pending rules and EOF. The proof still assumes correct handling of t, including validation of each claimed sequent |
-| [Unary validator](proof/unary.ml) | Local x86 proof for U, R and B with literal terms. A [development executable](#three-rule-executable) runs these checks without a C inference callback. |
+| [General driver](proof/claim_handler.ml) | The driver proof now covers claim parsing, validation, publication, state preservation and EOF given a validator contract for each opcode |
+| [Three-rule machine proof](proof/unary_semantic.ml) | U, R and B with literal terms. For arbitrary input, under the memory and entry conditions, a successful x86 return implies reference acceptance, derivability and Model validity. No handler premises remain. |
 | [General EOF path](proof/end_check.ml) | x86 return of one from the last dispatcher on EOF implies the archive ends in the exact fixed sequent. Requires a valid archive and declaration stores. |
 | [General declaration path](proof/boot.ml) | The driver, dispatch and six x86 handlers start with empty dictionaries. The proof still assumes correct nondeclaration and end-of-input handling |
 | [Pending inferences](proof/pending.ml) | Stable operand slots for all ten pure rules, including substitution lists. [Eight fixed-arity instructions](proof/queue_route.ml) now have x86 queue handlers. A claim must still verify the inference |
@@ -72,7 +72,7 @@ make build/unary
 build/unary <tests/unary.50
 ```
 
-This separate development binary uses the general driver and accepts the fixed beta goal. It checks assumption, reflexivity and beta conversion with exact named terms. Other pending opcodes are rejected at claim validation. The [adapter](src/unary_launch.c) reads at most 16 MiB. It uses exit status 100 on rejection and 111 on handled resource or I/O errors. Success prints `accepted` and the target. [HT_UNARY_VALIDATOR](proof/unary.ml) covers the validator under its store and register assumptions. Proving the complete path from input to return still requires connecting the claim handler and its memory updates to the driver. The existing unconditional machine result is for `build/slice`.
+This separate development binary uses the general driver and accepts the fixed beta goal. It checks assumption, reflexivity and beta conversion with exact named terms. Other pending opcodes are rejected at claim validation. The [adapter](src/unary_launch.c) reads at most 16 MiB. It uses exit status 100 on rejection and 111 on handled resource or I/O errors. Success prints `accepted` and the target. [HT_UNARY_MACHINE](proof/unary_semantic.ml) covers the 6,877 bytes from entry through return. The [memory layout, initialized context, I/O and reporting](SOUNDNESS.md#the-complete-three-rule-call) remain caller obligations. The proof establishes soundness. Valid alpha variants may still be rejected.
 
 ## Incremental HOL Light sessions
 

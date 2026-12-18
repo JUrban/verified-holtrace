@@ -8,8 +8,8 @@ After the final cut, check the exact FLT conclusion and empty hypotheses, founda
 
 ## Next implementation dependencies
 
-1. Discharge [ht_t_contract](proof/claim_loop.ml) for the eight fixed rules. Connect the verified decoder, candidate interval, validation call and publication blocks. Establish preservation of the declaration stores, archive and unread input. [HT_EIGHT_PREFIX](proof/claim_frame.ml) already covers the general driver and EOF under this premise. Retain the exact comparison proofs as a regression baseline.
-2. Build on [the U, R and B validator](proof/unary.ml) and replace the [remaining C checks](tests/claims.c) for V, E, F, P and Z. Extend literal equality to projected equality where required. Connect the [direct checks](proof/direct.ml) to the machine representation. Prove the resulting machine theorem with no remaining handler assumption. Rebuild and compare the bytes in the measured executable. Defer additional isolated speed work until this path runs.
+1. Build on [the U, R and B proof](proof/unary_semantic.ml). The [claim handler](proof/claim_handler.ml) now covers the full t transition for validators that preserve memory. Implement V, E, F, P and Z. Reuse the equation destructor and extend [the rejecting tail](proof/unary.ml) with each new verified case.
+2. Connect projected equality, free variables and [hypothesis set operations](proof/merge_set.ml) to the live checker. The current validator contract must be extended to allow writes to projection storage and scratch. Rebuild and compare the bytes in the measured executable. Defer additional isolated speed work until this path runs.
 3. Connect the S and T operand code already exercised by the queue harness. Implement [projected substitution](proof/projected.ml) and prove that the machine representation agrees with it. Add name updates and prove state preservation through dictionary growth and driver spills. Test malformed pending sequences, boundary counts and wrong goals.
 4. Refine the [transparent definition checker](proof/named.ml) with a shared representation for expanded terms and contexts. Extend the object theory with type definitions. Validate witnesses and both A and D theorems. Restrict X to the exact permitted axiom instances or proved imports. Match syntactic definitions for every symbol reachable from the target. Prove preservation under extensions and justify the metatheory for an infinite individual domain.
 5. Compose the full machine loop, data layout and resource failures with the return contract. Verify the input and reporting path or state and justify concrete external contracts. Ensure no path through a failed read, wrong goal, extra axiom or unknown command reports success. Expand differential and independent replay tests alongside each verified operation.
@@ -17,7 +17,7 @@ After the final cut, check the exact FLT conclusion and empty hypotheses, founda
 
 ## Remaining limits
 
-The executable currently supports the grammar in [DESIGN.md](DESIGN.md). The machine proof covers a call, under the assumptions in [SOUNDNESS.md](SOUNDNESS.md). The main dependency for library support is the unimplemented general checker and extension theory. No library or complete FLT speedup can be extrapolated from the fixed grammar or an isolated parser benchmark.
+The two executables cover the grammar in [DESIGN.md](DESIGN.md) and [three unary rules](README.md#three-rule-executable), respectively. The machine proof covers a call, under the assumptions in [SOUNDNESS.md](SOUNDNESS.md). The main dependency for library support is the unimplemented general checker and extension theory. No library or complete FLT speedup can be extrapolated from the fixed grammar or an isolated parser benchmark.
 
 ## Representation and foundations
 

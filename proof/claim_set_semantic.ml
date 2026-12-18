@@ -1,5 +1,6 @@
 (* The representative-change rule preserves Model validity. *)
-needs "Model/make.ml";;
+(* Load Model first, using either the original or the two namespace
+   changes needed for the x86 theory. *)
 needs "../proof/claim_set.ml";;
 
 let HT_MATCH_TRUE = prove

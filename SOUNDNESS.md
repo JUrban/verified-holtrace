@@ -1,6 +1,8 @@
 # What a successful check establishes
 
-## Machine boundary
+See [the complete three-rule call](#the-complete-three-rule-call) for the general driver.
+
+## Machine boundary for the original slice
 
 [HT_MACHINE_NATIVE](proof/bridge.ml) is a HOL Light `ensures x86` judgment. It quantifies over an arbitrary byte list bs with length below 2^64, input and table addresses, code location, stack pointer and return address. The precondition specifies the exact machine code, register arguments, return slot, input bytes and fixed transition table. It contains no well-formedness or provability assumption on bs. At the return address RSP has advanced by 8. If RAX is 1 then all three facts hold.
 
@@ -177,13 +179,13 @@ HT_SET_SOUND gives syntactic derivability in ht_derives. That calculus has the t
 
 The [eight-rule path](src/claims.S) starts immediately after the fixed queue dispatcher. It uses a 216-byte context with a pointer to term-slot indices, their capacity, a pointer to exclusive end offsets and a theorem limit. The limit requires an extra end-offset cell for the zero origin. For each theorem the last index of the interval is the conclusion. Earlier indices are the hypotheses. End offsets count cells. The [archive invariant](proof/claims.ml) associates each theorem with its exact wire terms and is preserved by appending term declarations. [HT_ARCHIVE_LOOKUP](proof/candidate.ml) proves the two memory lookups yield the specified typed reference.
 
-[The x86 block proofs](proof/stage.ml) cover dispatch, bounds, the call to the bounded decoder, rejection of empty lists and decoder errors, writing the private end offset, entry to the validator and the return that publishes the next theorem. HT_CLAIMS_CANDIDATE connects a successful nonempty decode to the reference claim parser. HT_DIRECT_CLAIM requires the eight-rule check before extending the logical database. Code and proof for the complete inference validator, preservation of the live state and composition of the claim path are outstanding.
+[The x86 block proofs](proof/stage.ml) cover dispatch, bounds, the call to the bounded decoder, rejection of empty lists and decoder errors, writing the private end offset, entry to the validator and the return that publishes the next theorem. HT_CLAIMS_CANDIDATE connects a successful nonempty decode to the reference claim parser. HT_DIRECT_CLAIM requires the eight-rule check before extending the logical database. The complete claim path is now proved below for the three-rule validator.
 
 [HT_CLAIMS_EOF](proof/end_check.ml) starts at the same dispatch address with opcode zero, a context described by ht_at_end and a pending flag reflecting the logical state. It preserves memory and returns zero or one. One implies the last sequent is exactly the fixed Boolean beta goal with no assumptions and no pending instruction. [HT_TARGET_LAST](proof/goal_return.ml) combines the singleton interval check with [the 316-byte goal routine](src/goal.S). [HT_GOAL_CODE](proof/goal_code.ml) proves the machine comparison and [HT_GOAL_EXACT](proof/goal_terms.ml) inverts its successful key comparisons through the three dictionaries. This lookup is independent of the order in which the symbols and terms were declared. It needs no preassigned object IDs. The EOF theorem assumes the input archive. It does not show that the C inference callback builds such an archive.
 
 [HT_EIGHT_PREFIX](proof/claim_frame.ml) specializes the set-based general driver to the same beta goal. It starts with the blank declarations, zero pending word and theorem count, and a zero first archive boundary. The code, tables, stack and memory regions must satisfy ht_queue_boot, ht_proof_place and the entry predicates. HT_PROOF_PENDING protects stored references across new declarations, pending operand updates and stack saves. [HT_CHECK_FALLBACK](proof/claim_loop.ml) connects EOF to the driver and rejects every other unsupported opcode.
 
-The remaining **handler premise** is ht_t_contract. On a t record, execution from offset 5,422 must resume at the driver with the suffix intact and the saved registers protected. A nonzero result must implement ht_set_advance and restore the whole invariant for the new state. This includes proving that the claimed theorem follows from the pending rule before publishing the archive entry. Under that premise the driver returns zero or returns one with acceptance by ht_set_check and derivability of the exact closed sequent. The C callback has no such proof.
+The intermediate theorem has one **handler premise**, ht_t_contract. On a t record, execution from offset 5,422 must resume at the driver with the suffix intact and the saved registers protected. A nonzero result must implement ht_set_advance and restore the whole invariant for the new state. This includes proving that the claimed theorem follows from the pending rule before publishing the archive entry. Under that premise the driver returns zero or returns one with acceptance by ht_set_check and derivability of the exact closed sequent. The C callback has no such proof.
 
 ## Projected substitution and claim tests
 
@@ -214,3 +216,17 @@ This comparison accepts repeated declarations with the same canonical term and t
 [HT_EQUATION](proof/equation.ml) follows two application nodes and checks the equality primitive. The typed graph gives the primitive instance and Boolean result type. A successful decode yields the actual operand IDs in R8 and R9. [HT_BETA_EXACT](proof/rb_terms.ml) checks the abstraction key against the argument ID and the claimed right-hand side. It requires a literal binder match. [HT_RB_RULE](proof/rb_return.ml) combines these checks with a singleton interval and the pending left operand. Both REFL and BETA require empty assumptions.
 
 [HT_UNARY_VALIDATOR](proof/unary.ml) combines the U handler, the shared R and B handler, and a three-byte rejecting tail. For every pending opcode below 256 this establishes [ht_validator](proof/validator.ml), including termination through RET, memory preservation and ht_direct on acceptance. This covers the 438 bytes starting at offset 6,439. The full 6,877-byte section in `build/unary` has SHA-256 `38fa3c8da011924699cd4489d4db3757f1b2b399ba18e12d7a72f19e39eef583`. The build compares these bytes to the constituent routines and checks the 512-byte decoding tables separately. The [tests](tests/unary.py) include a minimal beta proof, all three rules, 10,000 reflexivity steps and every strict truncation of the three-rule fixture. Driver integration and the unverified C launcher remain outside this validator theorem.
+
+## The complete three-rule call
+
+[HT_UNARY_MACHINE](proof/unary_semantic.ml) quantifies over the input bytes, layout, code address, caller's return address and saved registers. It is an x86 judgment for the general driver. The caller must establish [ht_unary_layout and ht_unary_entry](proof/unary_code.ml). They require the loaded checker bytes, input, decoding tables, stack and return slot, disjoint working memory, empty dictionaries and zero counts, and the initial end offset. They place no logical condition on the input. [The C adapter](src/unary_launch.c) and the system providing this memory are outside the theorem.
+
+The machine returns zero or one. Return of one entails all of the following.
+
+* `ht_set_check (MAP val bs) = SOME ht_beta_sequent` on these input bytes.
+* The claimed closed beta equation is derivable in the pure calculus allowing changes of representatives.
+* The same closed equation is valid in Model's semantics.
+
+[HT_T_CLOSE](proof/claim_handler.ml) discharges the driver claim premise using the local validators. [HT_T_STAGE](proof/claim_finish.ml) keeps the candidate private until validation. [HT_VALIDATED_PUBLISH](proof/validate_call.ml) proves the successful transition updates the theorem count and clears the pending opcode. [HT_T_KEEP](proof/claim_memory.ml) and the [region proofs](proof/claim_place.ml) protect declarations, pointers, code, the saved frame and the suffix.
+
+[HT_UNARY_BYTES](proof/unary_code.ml) splits a single loaded section at the exact machine offsets. The proof audit reads `build/unary.bin` extracted from the linked executable and compares each byte with the HOL definitions. The static tables are checked separately. The proof does not cover printing the target, allocating or initializing the stores, or file I/O. It permits rejection of valid inputs. The tested implementation uses literal equality, handles U, R and B and rejects unsupported claims.
