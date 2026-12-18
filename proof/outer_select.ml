@@ -24,7 +24,7 @@ let ht_outer_writes = new_definition
 let ht_outer_select_spec =
  `!pc ctx k fresh.
     ~(k = 0) /\ k < 256 /\
-    ALL (nonoverlapping (word pc,2497)) (ht_outer_changes ctx) ==>
+    ALL (nonoverlapping (word pc,3400)) (ht_outer_changes ctx) ==>
     ensures x86
      (\s. bytes_loaded s (word pc) ht_opaquegate_mc /\
           read RIP s = word pc /\ read RBX s = ctx /\ read RDX s = word k /\

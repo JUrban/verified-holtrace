@@ -146,11 +146,8 @@ ht_opaquegate:
 .Lcheck:
     push %rax
     lea 16(%r15),%rsi
-#ifdef HT_FLEX
     call .Lgate+2497
-#else
-    call .Lmatch
-#endif
+
     pop %r14
     test %rax,%rax
     je .Lbad
@@ -179,11 +176,8 @@ ht_opaquegate:
     push %rax
     mov HT_NEXT_PIN(%rbx),%rsi
     sub $16,%rsi
-#ifdef HT_FLEX
     call .Lgate+2499
-#else
-    call .Lmatch
-#endif
+
     pop %r14
     test %rax,%rax
     je .Lbad
@@ -294,5 +288,9 @@ ht_opaquegate:
     .incbin "build/wrapq.bin"
 .Lscheme:
     .incbin "build/rawscheme.bin"
+    .incbin "build/rawflex.bin"
+    .incbin "build/rawequation.bin"
+    .incbin "build/rawdefhead.bin"
+    .incbin "build/rawseal.bin"
 .size ht_opaquegate,.-ht_opaquegate
 .section .note.GNU-stack,"",@progbits

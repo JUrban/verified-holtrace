@@ -29,7 +29,7 @@ let ht_op_intro_spec =
  `!pc stack ctx a bs tbl n.
     LENGTH bs < 2 EXP 64 - 1 /\ n < 2 EXP 64 /\
     ALL (nonoverlapping (word_sub stack (word 24),24))
-        [(word pc,2497);(a,LENGTH bs);(tbl,512)] ==>
+        [(word pc,3400);(a,LENGTH bs);(tbl,512)] ==>
     ensures x86
      (\s. bytes_loaded s (word pc) ht_opaquegate_mc /\ read RIP s = word(pc+422) /\
           read RSP s = stack /\ read RBX s = ctx /\ read RDI s = a /\ read RSI s = word(LENGTH bs) /\
@@ -49,7 +49,7 @@ let ht_op_claim_spec =
  `!pc stack ctx a bs tbl n.
     LENGTH bs < 2 EXP 64 - 1 /\ n < 2 EXP 64 /\
     ALL (nonoverlapping (word_sub stack (word 24),24))
-        [(word pc,2497);(a,LENGTH bs);(tbl,512)] ==>
+        [(word pc,3400);(a,LENGTH bs);(tbl,512)] ==>
     ensures x86
      (\s. bytes_loaded s (word pc) ht_opaquegate_mc /\ read RIP s = word(pc+607) /\
           read RSP s = stack /\ read RBX s = ctx /\ read RDI s = a /\ read RSI s = word(LENGTH bs) /\
@@ -68,7 +68,7 @@ let ht_op_constant_spec =
  `!pc stack ctx a bs tbl n.
     LENGTH bs < 2 EXP 64 - 1 /\ n < 2 EXP 64 /\
     ALL (nonoverlapping (word_sub stack (word 24),24))
-        [(word pc,2497);(a,LENGTH bs);(tbl,512)] ==>
+        [(word pc,3400);(a,LENGTH bs);(tbl,512)] ==>
     ensures x86
      (\s. bytes_loaded s (word pc) ht_opaquegate_mc /\ read RIP s = word(pc+126) /\
           read RSP s = stack /\ read RBX s = ctx /\ read RDI s = a /\ read RSI s = word(LENGTH bs) /\

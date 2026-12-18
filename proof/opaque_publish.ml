@@ -44,7 +44,7 @@ let ht_ob_store_frame = new_definition
 let ht_ob_store_spec =
  `!pc stack ra ctx cells ends n used i.
     ALLPAIRS nonoverlapping [(ctx,408);(ht_cell cells (val used),8);(ht_cell ends (SUC(val n)),8)]
-       [(word pc,2497);(stack,8)] /\
+       [(word pc,3400);(stack,8)] /\
     nonoverlapping (ctx,408) (ht_cell cells (val used),8) /\
     nonoverlapping (ctx,408) (ht_cell ends (SUC(val n)),8) /\
     nonoverlapping (ht_cell cells (val used),8) (ht_cell ends (SUC(val n)),8) ==>
@@ -116,7 +116,7 @@ let ht_ob_layout = new_definition
     nonoverlapping (ctx,408) (cells,8*room) /\ nonoverlapping (ctx,408) (ends,8*(limit+1)) /\
     nonoverlapping (cells,8*room) (ends,8*(limit+1)) /\
     ALLPAIRS nonoverlapping [(ctx,408);(cells,8*room);(ends,8*(limit+1))]
-       [(word pc,2497);(stack,8)]`;;
+       [(word pc,3400);(stack,8)]`;;
 
 let ht_ob_effect = new_definition
  `ht_ob_effect ctx cells ends room limit s t <=>

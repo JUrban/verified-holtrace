@@ -6,7 +6,7 @@ let ht_oq_space = new_definition
  `ht_oq_space pc stack layout symbols nc <=>
     let writes = ht_writable layout (word_sub stack (word 8)) in
     ht_outer_lookup_space pc stack layout symbols nc /\
-    ALL (nonoverlapping (word pc,2497)) writes /\
+    ALL (nonoverlapping (word pc,3400)) writes /\
     ALL (nonoverlapping (stack,8)) writes /\
     ALL (nonoverlapping (word_add (FST layout) (word 368),8)) writes /\
     ALL (nonoverlapping (symbols,8*SUC nc)) writes /\

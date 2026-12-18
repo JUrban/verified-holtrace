@@ -13,15 +13,19 @@ let HT_OC_PUSH_KEEP = prove
     ht_claim_regs s t /\ ht_protected [(word_sub stack (word 16),16)] s t /\ read RAX t = read RAX s`,
   REWRITE_TAC[ht_oc_push_frame;ht_claim_regs] THEN HT_PROTECT_TAC);;
 
+let ht_oc_pin = new_definition
+ `ht_oc_pin intro pin = if intro then word_add pin (word 16):int64 else word_sub pin (word 16)`;;
+
 let ht_oc_push_spec =
- `!intro pc stack ctx pin i.
-    ALL (nonoverlapping (word_sub stack (word 16),16)) [(word pc,2497);(ctx,408)] ==>
+ `!intro pc stack ctx pin i n.
+    ALL (nonoverlapping (word_sub stack (word 16),16)) [(word pc,3400);(ctx,408);(ht_oc_pin intro pin,16)] ==>
     ensures x86
      (\s. bytes_loaded s (word pc) ht_opaquegate_mc /\
           read RIP s = word(pc + (if intro then 502 else 631)) /\ read RSP s = stack /\
           read RBX s = ctx /\ read RAX s = word i /\
+          read (memory :> bytes64 (word_add (ht_oc_pin intro pin) (word 8))) s = n /\
           (if intro then read R15 s = pin else read (memory :> bytes64 (word_add ctx (word 376))) s = pin))
-     (\s. read RIP s = word(pc+740) /\ read RSP s = word_sub stack (word 16) /\
+     (\s. read RIP s = word(pc + (if n = word 0 then (if intro then 2565 else 2510) else 740)) /\ read RSP s = word_sub stack (word 16) /\
           read RSI s = (if intro then word_add pin (word 16) else word_sub pin (word 16)) /\
           read (memory :> bytes64 (word_sub stack (word 8))) s = word i /\
           read (memory :> bytes64 (word_sub stack (word 16))) s = word(pc + (if intro then 512 else 648)))
@@ -29,9 +33,11 @@ let ht_oc_push_spec =
 
 let HT_OC_PUSH = prove
  (ht_oc_push_spec,
-  REWRITE_TAC[ALL;ht_oc_push_frame;SOME_FLAGS] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
-  BOOL_CASES_TAC `intro:bool` THEN ASM_REWRITE_TAC[] THEN ENSURES_INIT_TAC "s0" THENL
-   [X86_STEPS_TAC HT_OG_EXEC [1;2;3];X86_STEPS_TAC HT_OG_EXEC [1;2;3;4]] THEN
+  REWRITE_TAC[ALL;ht_oc_push_frame;SOME_FLAGS] THEN REPEAT GEN_TAC THEN
+  BOOL_CASES_TAC `intro:bool` THEN
+  REWRITE_TAC[ht_oc_pin;WORD_RULE `word_add (word_add s (word 16)) (word 8):int64 = word_add s (word 24)`] THEN STRIP_TAC THEN ENSURES_INIT_TAC "s0" THENL
+   [X86_STEPS_TAC HT_OG_EXEC (1--5);X86_STEPS_TAC HT_OG_EXEC (1--5)] THEN
+  ht_og_branch `n:int64 = word 0` 6 THEN
   HT_PAIR_STACK_TAC THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[]);;
 
 let ht_oc_pop_frame = new_definition
@@ -102,15 +108,12 @@ let HT_OC_RESTORE = prove
   REWRITE_TAC[WORD_ADD_0;ARITH;WORD_RULE `word_add (word_sub s (word 16)) (word 8):int64 =
     word_sub s (word 8)`] THEN MESON_TAC[]);;
 
-let ht_oc_pin = new_definition
- `ht_oc_pin intro pin = if intro then word_add pin (word 16):int64 else word_sub pin (word 16)`;;
-
 let ht_oc_ready = new_definition
  `ht_oc_ready intro pc entry stack ctx pin nb tb mb ptr ws names types nodes tms s <=>
     word entry:int64 = word_sub (word pc) (word 8494) /\
     LENGTH ws < 2 EXP 64 /\ LENGTH tms < 2 EXP 64 /\
     ALL (nonoverlapping (ht_oc_area stack,49544))
-      [(word pc,2497);(ctx,408);(word entry,316);(ht_oc_pin intro pin,16)] /\
+      [(word pc,3400);(ctx,408);(word entry,316);(ht_oc_pin intro pin,16)] /\
     (!u. ht_protected [(ht_oc_area stack,49544)] s u ==>
       bytes_loaded u (word pc) ht_opaquegate_mc /\ bytes_loaded u (word entry) ht_expect_mc /\
       read (memory :> bytes64 ctx) u = nb /\
@@ -155,6 +158,20 @@ let HT_OC_BELOW = prove
     ==> nonoverlapping (word_sub (word_sub stack (word 16)) (word 376),376) (p,n)`,
   REWRITE_TAC[ht_oc_area] THEN REPEAT STRIP_TAC THEN NONOVERLAPPING_TAC);;
 
+let HT_OC_TOP = prove
+ (`!stack (p:int64) n. nonoverlapping (ht_oc_area stack,49544) (p,n)
+    ==> nonoverlapping (word_sub stack (word 16),16) (p,n)`,
+  REWRITE_TAC[ht_oc_area] THEN REPEAT STRIP_TAC THEN NONOVERLAPPING_TAC);;
+
+let HT_OC_NONEMPTY = prove
+ (`!ws:int16 list. !goal. LENGTH ws < 2 EXP 64 /\ MAP val ws = ht_expected_term goal ==>
+    ~(word(LENGTH ws):int64 = word 0)`,
+  SUBGOAL_THEN `!goal. ~(ht_expected_term goal = [])` ASSUME_TAC THENL
+   [MATCH_MP_TAC term_INDUCT THEN REWRITE_TAC[ht_expected_term;NOT_CONS_NIL];ALL_TAC] THEN
+  REPEAT GEN_TAC THEN STRIP_TAC THEN DISCH_THEN(MP_TAC o AP_TERM `val:int64->num`) THEN
+  ASM_SIMP_TAC[VAL_WORD;DIMINDEX_64;MOD_LT;VAL_WORD_0;LENGTH_EQ_NIL] THEN
+  ASM_MESON_TAC[MAP]);;
+
 let HT_OC_COMPARE = prove
  (ht_oc_compare_spec,
   REPEAT GEN_TAC THEN REWRITE_TAC[ensures] THEN STRIP_TAC THEN
@@ -162,13 +179,16 @@ let HT_OC_COMPARE = prove
   FIRST_ASSUM (fun h -> MAP_EVERY ASSUME_TAC (tl(CONJUNCTS(REWRITE_RULE[ht_oc_ready;ALL]
     (check (fun th -> fst(strip_comb(concl th)) = `ht_oc_ready`) h))))) THEN
   FIRST_ASSUM (MP_TAC o SPEC `s:x86state`) THEN ANTS_TAC THENL [REWRITE_TAC[ht_protected];STRIP_TAC] THEN
-  MP_TAC(SPECL [`intro:bool`;`pc:num`;`stack:int64`;`ctx:int64`;`pin:int64`;`i:num`] HT_OC_PUSH) THEN
+  MP_TAC(SPECL [`intro:bool`;`pc:num`;`stack:int64`;`ctx:int64`;`pin:int64`;`i:num`;`word(LENGTH (ws:int16 list)):int64`] HT_OC_PUSH) THEN
   ANTS_TAC THENL
-   [RULE_ASSUM_TAC (REWRITE_RULE[ht_oc_area]) THEN REWRITE_TAC[ALL] THEN
-    CONJ_TAC THEN NONOVERLAPPING_TAC;DISCH_THEN HT_CHAIN_TAC] THENL
+   [REWRITE_TAC[ALL] THEN REPEAT CONJ_TAC THEN MATCH_MP_TAC HT_OC_TOP THEN
+    ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL
    [ASM_REWRITE_TAC[] THEN COND_CASES_TAC THEN ASM_MESON_TAC[];ALL_TAC] THEN
-  X_GEN_TAC `t:x86state` THEN DISCH_TAC THEN
-  FIRST_ASSUM (fun h -> MAP_EVERY ASSUME_TAC (CONJUNCTS h)) THEN
+  X_GEN_TAC `t:x86state` THEN
+  DISCH_THEN (fun h -> MAP_EVERY ASSUME_TAC (CONJUNCTS(REWRITE_RULE[MATCH_MP
+   (SPECL [`ws:int16 list`;`goal:term`] HT_OC_NONEMPTY)
+   (CONJ (ASSUME `LENGTH(ws:int16 list) < 2 EXP 64`)
+     (ASSUME `MAP val (ws:int16 list) = ht_expected_term goal`))] h))) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_OC_PUSH_KEEP) THEN
   SUBGOAL_THEN `ht_protected [(ht_oc_area stack,49544)] s t` ASSUME_TAC THENL
    [MATCH_MP_TAC HT_OC_JOIN THEN EXISTS_TAC `t:x86state` THEN ASM_REWRITE_TAC[] THEN

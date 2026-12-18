@@ -90,9 +90,9 @@ let ht_outer_lookup_space = new_definition
     let ctx = FST layout in
     let area = ht_visit_area stack,49152 in
     ht_space layout /\ nc = ht_outer_names layout /\
-    nonoverlapping (word pc,2497) (word_sub stack (word 8),8) /\
+    nonoverlapping (word pc,3400) (word_sub stack (word 8),8) /\
     nonoverlapping (word(pc+2197),300) area /\
-    nonoverlapping (word pc,2497) area /\
+    nonoverlapping (word pc,3400) area /\
     nonoverlapping (stack,8) area /\
     nonoverlapping (word_add ctx (word 32),8) area /\
     nonoverlapping (word_add ctx (word 128),8) area /\

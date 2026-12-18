@@ -6,7 +6,7 @@ let ht_outer_read_place = new_definition
  `ht_outer_read_place a bs pc stack layout classes root pins <=>
     let callsp = word_sub (word_sub stack (word 24)) (word 8) in
     ht_outer_compare_place pc callsp layout root pins /\
-    nonoverlapping (word_sub callsp (word 24),24) (word(pc+15185),2497) /\
+    nonoverlapping (word_sub callsp (word 24),24) (word(pc+15185),3400) /\
     nonoverlapping (word_sub callsp (word 24),24) (classes,512) /\
     ALL (nonoverlapping (a,LENGTH(bs:byte list)))
       [(word_sub callsp (word 24),24);(ht_oc_area callsp,49544)]`;;

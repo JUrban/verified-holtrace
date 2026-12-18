@@ -15,7 +15,7 @@ let ht_om_open_frame = new_definition
 let ht_om_open_spec =
  `!pc stack ctx pin i slots packed nb tb mb ptr n.
     ALL (nonoverlapping (word_sub stack (word 376),376))
-       [(word pc,2497);(ctx,408);(pin,16)] ==>
+       [(word pc,3400);(ctx,408);(pin,16)] ==>
     ensures x86
      (\s. bytes_loaded s (word pc) ht_opaquegate_mc /\ read RIP s = word(pc+740) /\
           read RSP s = stack /\ read RBX s = ctx /\ read RSI s = pin /\ read RAX s = i /\
@@ -158,7 +158,7 @@ let HT_OM_SITE = prove
 let ht_om_match_spec =
  `!pc entry stack ra ctx pin i slots packed nb tb mb ptr ws names types nodes p.
     ALL (nonoverlapping (word_sub stack (word 376),376))
-       [(word pc,2497);(ctx,408);(pin,16)] /\ nodes (val(word_ushr packed 32)) p ==>
+       [(word pc,3400);(ctx,408);(pin,16)] /\ nodes (val(word_ushr packed 32)) p ==>
     ensures x86
      (\s. ht_om_mem pc entry stack ra nb tb mb ptr ws names types nodes s /\
           read RIP s = word(pc+740) /\

@@ -8,7 +8,7 @@ let ht_outer_compare_place = new_definition
     ht_space layout /\
     ALL (nonoverlapping area) (ht_regions layout) /\
     ALL (nonoverlapping area)
-      [(word(pc+15185),2497);(FST layout,408);(word(pc+6691),316)] /\
+      [(word(pc+15185),3400);(FST layout,408);(word(pc+6691),316)] /\
     ht_pins_clear root pins [area]`;;
 
 let ht_outer_refs_spec =
@@ -106,7 +106,7 @@ let ht_outer_compare_spec =
  `!layout tys tms names types nodes pc stack root pins i pin intro
       na ys ip iw tp tw u xs classes s.
     ht_outer_compare_place pc stack layout root pins /\
-    nonoverlapping (word_sub stack (word 24),24) (word(pc+15185),2497) /\
+    nonoverlapping (word_sub stack (word 24),24) (word(pc+15185),3400) /\
     nonoverlapping (word_sub stack (word 24),24) (classes,512) /\
     nonoverlapping (word_sub stack (word 24),24) (u,LENGTH xs) /\
     nonoverlapping (u,LENGTH xs) (ht_oc_area stack,49544) /\

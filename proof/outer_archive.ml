@@ -17,7 +17,7 @@ let ht_outer_header_spec =
 
 let ht_outer_archive_place = new_definition
  `ht_outer_archive_place pc stack ctx cells ends room limit <=>
-    ALL (nonoverlapping (word pc,2497)) [(ht_oc_area stack,49544)] /\
+    ALL (nonoverlapping (word pc,3400)) [(ht_oc_area stack,49544)] /\
     ALL (nonoverlapping (stack,8)) [(ht_oc_area stack,49544)] /\
     ALL (nonoverlapping (word_add ctx (word 176),8)) [(ht_oc_area stack,49544)] /\
     ALL (nonoverlapping (word_add ctx (word 184),32)) [(ht_oc_area stack,49544)] /\

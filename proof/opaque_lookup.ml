@@ -15,7 +15,7 @@ let ht_od_data = new_definition
 
 let ht_od_site = new_definition
  `ht_od_site pc stack ra ctx ptr nc tb env tms names types nodes s <=>
-    nonoverlapping (word pc,2497) (word_sub stack (word 8),8) /\ LENGTH tms < 2 EXP 64 /\
+    nonoverlapping (word pc,3400) (word_sub stack (word 8),8) /\ LENGTH tms < 2 EXP 64 /\
     ht_codes names /\ (!i name. names i name ==> i <= nc) /\ read RBX s = ctx /\
     (!u. ht_visit_post stack s u ==> ht_od_data pc stack ra ctx ptr nc tb env tms names types nodes u)`;;
 
@@ -126,7 +126,7 @@ let HT_OD_FIND = prove
     `read (memory :> bytes64 (word_add ctx (word 120))) s`;`stack:int64`;`k:num`;
     `ht_og_slot ctx k s`] HT_OD_LOOKUP)
     (CONJ (ASSUME `SUC k < 2 EXP 64`)
-      (ASSUME `nonoverlapping (word pc:int64,2497) (word_sub stack (word 8),8)`))) THENL
+      (ASSUME `nonoverlapping (word pc:int64,3400) (word_sub stack (word 8),8)`))) THENL
    [ASM_REWRITE_TAC[ht_og_slot];ALL_TAC] THEN
   X_GEN_TAC `t:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 STRIP_ASSUME_TAC
     (STRIP_ASSUME_TAC o MATCH_MP HT_OD_CALL)) THEN

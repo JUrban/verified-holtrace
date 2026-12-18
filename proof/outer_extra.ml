@@ -12,7 +12,7 @@ let ht_outer_fixed = new_definition
 
 let ht_outer_fixed_clear = new_definition
  `ht_outer_fixed_clear pc ctx root pins ptr ws writes <=>
-    ALL (nonoverlapping (word(pc+15185),2497)) writes /\
+    ALL (nonoverlapping (word(pc+15185),3400)) writes /\
     ht_sg_clear ctx ptr ws writes /\ ht_pins_clear root pins writes /\
     ALL (nonoverlapping (word_add ctx (word 368),8)) writes`;;
 

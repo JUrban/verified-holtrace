@@ -211,7 +211,7 @@ core-fermat:
 replay: core
 	scripts/replay.sh
 clean:
-	rm -f build/{basis,basis.h,basis.classes,flexgate.o,flex.o,exists-unique,exists-unique.h,exists-unique.classes,exists-unique-{12,14,19,24}{,.bin,.classes},prex,prex.h,prex.classes,prex-{12,14,19}{,.bin,.classes},mono,mono-{12,14,19}{,.bin,.classes},mono.bin,mono.classes,mono.h,opaque-test,opaque-test.bin,opaquedrive.o,rawopaquedrive.bin,opaquegate.o,rawopaquegate.bin,defhead.so,defhead.o,rawdefhead.bin,manifest.so,manifest.o,rawmanifest.bin,seal.so,seal.o,rawseal.bin,scheme.so,scheme.o,rawscheme.bin,qvar-test,qvar.o,payloadq.bin,wrapq.o,wrapq.bin,qualify.so,qualify.o,qualifycode.bin,specified,specified.o,specified.classes,expect.o,exports,exports.classes,exportdrive.o,exportgate.o,slash.o,ten,ten.classes,topen.o,tranges.o,tbind.o,tclaim-test,tmatch.o,tmatch-test,nine,nine.bin,nine.classes,bodyinst.bin,guardinst.o,rawguardinst.bin,sopen.o,sranges.o,rawsopen.bin,rawsranges.bin,rawsrule.bin,srule-test,test-srule.bin,eight-large,eight-large.bin,eight-large.classes,sclaim-test,scompare.o,scover.o,sclaim.o,rawscompare.bin,rawscover.bin,rawsclaim.bin,project-sclaim,sbind-test,sbind.o,rawsbind.bin,smatch-test,smatch.o,rawsmatch.bin,project-smatch,project-inst,eight,absload.o,absmatch.o,setone.o,seven,absopen.o,visit-test,project-visit,visit.o,trans.o,holdleft.o,holdclaim.o,mkcomb.o,inference,triple.o,twice.o,guard*.o,orient.o,setpair.o,setopen.o,sets-test,unique.o,unique-test,weave-test,weave.o,cached,precache.o,refl.o,alpha.so,alpha.o,project.so,project.o,close.o,lintern.o,unary,deny.o,rb.o,equation.o,assume.o,merge.o,merge-test,target.o,goal.o,claims.o,claims-test,sub.o,sequence.o,sequence.so,series.o,fixed.o,fixed-test,slot.o,slot.so,duo.o,duo.so,wrap?.o,dispatch.o,drive.o,drive-test,slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,record.so,record.o,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
+	rm -f build/{basis,basis.h,basis.classes,flex.o,exists-unique,exists-unique.h,exists-unique.classes,exists-unique-{12,14,19,24}{,.bin,.classes},prex,prex.h,prex.classes,prex-{12,14,19}{,.bin,.classes},mono,mono-{12,14,19}{,.bin,.classes},mono.bin,mono.classes,mono.h,opaque-test,opaque-test.bin,opaquedrive.o,rawopaquedrive.bin,opaquegate.o,rawopaquegate.bin,defhead.so,defhead.o,rawdefhead.bin,manifest.so,manifest.o,rawmanifest.bin,seal.so,seal.o,rawseal.bin,scheme.so,scheme.o,rawscheme.bin,qvar-test,qvar.o,payloadq.bin,wrapq.o,wrapq.bin,qualify.so,qualify.o,qualifycode.bin,specified,specified.o,specified.classes,expect.o,exports,exports.classes,exportdrive.o,exportgate.o,slash.o,ten,ten.classes,topen.o,tranges.o,tbind.o,tclaim-test,tmatch.o,tmatch-test,nine,nine.bin,nine.classes,bodyinst.bin,guardinst.o,rawguardinst.bin,sopen.o,sranges.o,rawsopen.bin,rawsranges.bin,rawsrule.bin,srule-test,test-srule.bin,eight-large,eight-large.bin,eight-large.classes,sclaim-test,scompare.o,scover.o,sclaim.o,rawscompare.bin,rawscover.bin,rawsclaim.bin,project-sclaim,sbind-test,sbind.o,rawsbind.bin,smatch-test,smatch.o,rawsmatch.bin,project-smatch,project-inst,eight,absload.o,absmatch.o,setone.o,seven,absopen.o,visit-test,project-visit,visit.o,trans.o,holdleft.o,holdclaim.o,mkcomb.o,inference,triple.o,twice.o,guard*.o,orient.o,setpair.o,setopen.o,sets-test,unique.o,unique-test,weave-test,weave.o,cached,precache.o,refl.o,alpha.so,alpha.o,project.so,project.o,close.o,lintern.o,unary,deny.o,rb.o,equation.o,assume.o,merge.o,merge-test,target.o,goal.o,claims.o,claims-test,sub.o,sequence.o,sequence.so,series.o,fixed.o,fixed-test,slot.o,slot.so,duo.o,duo.so,wrap?.o,dispatch.o,drive.o,drive-test,slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,record.so,record.o,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -1088,11 +1088,11 @@ build/mono.h build/prex.h build/exists-unique.h: build/%.h: tests/%.tokens scrip
 	python3 scripts/pins.py $< $@
 build/opaquedrive.o: src/drive.S build/headercode.bin build/recordcode.bin
 	$(CC) -DHT_OPAQUE -c -o $@ $<
-build/opaquegate.o: src/opaquegate.S src/opaque.h src/exports.h $(INST_HEADERS) build/slotcode.bin build/wrapq.bin build/rawscheme.bin
+build/opaquegate.o: src/opaquegate.S build/rawflex.bin build/rawequation.bin build/rawdefhead.bin build/rawseal.bin src/opaque.h src/exports.h $(INST_HEADERS) build/slotcode.bin build/wrapq.bin build/rawscheme.bin
 	$(CC) -c -o $@ $<
 build/rawopaquedrive.bin build/rawopaquegate.bin: build/raw%.bin: build/%.o
 	objcopy -O binary -j .text $< $@
-OPAQUE_PARTS = $(subst build/rawexportdrive.bin,build/rawopaquedrive.bin,$(SPECIFIED_PARTS)) build/rawopaquegate.bin
+OPAQUE_PARTS = build/rawmanifest.bin $(subst build/rawexportdrive.bin,build/rawopaquedrive.bin,$(SPECIFIED_PARTS)) build/rawopaquegate.bin
 OPAQUE_CFLAGS = -Ibuild -DHT_OPAQUE -DHT_CACHED -DHT_SEVEN -DHT_EIGHT -DHT_NINE -DHT_TEN -DHT_LARGE -DHT_EXPORTS_DRIVER -DHT_EXPECT_DRIVER
 build/mono: src/unary_launch.c src/inference.S src/classes.S src/opaque.h src/exports.h $(INST_HEADERS) $(OPAQUE_PARTS) build/digits.bin build/short.bin build/mono.h
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -o $@ src/unary_launch.c src/inference.S src/classes.S
@@ -1145,16 +1145,13 @@ unique-benchmark: core-fermat build/exists-unique build/measure
 
 build/basis.h: tests/mono.tokens scripts/pins.py | build
 	python3 scripts/pins.py $< $@ 5
-build/flexgate.o: src/opaquegate.S src/opaque.h src/exports.h $(INST_HEADERS) build/slotcode.bin build/wrapq.bin build/rawscheme.bin
-	$(CC) -DHT_FLEX -c -o $@ $<
 build/flex.o: src/flex.S src/opaque.h src/exports.h $(INST_HEADERS) | build
 	$(CC) -c -o $@ $<
-build/rawflexgate.bin build/rawflex.bin: build/raw%.bin: build/%.o
+build/rawflex.bin: build/flex.o
 	objcopy -O binary -j .text $< $@
-FLEX_PARTS = build/rawmanifest.bin $(subst build/rawopaquegate.bin,build/rawflexgate.bin,$(OPAQUE_PARTS)) build/rawflex.bin build/rawequation.bin build/rawdefhead.bin build/rawseal.bin
-build/basis: src/unary_launch.c src/flex_hints.h src/inference.S src/classes.S src/opaque.h src/exports.h $(INST_HEADERS) $(FLEX_PARTS) build/digits.bin build/short.bin build/basis.h
+build/basis: src/unary_launch.c src/flex_hints.h src/inference.S src/classes.S src/opaque.h src/exports.h $(INST_HEADERS) $(OPAQUE_PARTS) build/digits.bin build/short.bin build/basis.h
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_FLEX -o $@ src/unary_launch.c src/inference.S src/classes.S
 	objcopy -O binary -j .ht_inference $@ $@.bin
-	cat $(FLEX_PARTS) | cmp - $@.bin
+	cat $(OPAQUE_PARTS) | cmp - $@.bin
 	objcopy -O binary -j .ht_classes $@ $@.classes
 	cat build/digits.bin build/short.bin | cmp - $@.classes
