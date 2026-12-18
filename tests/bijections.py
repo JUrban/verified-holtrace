@@ -1,0 +1,69 @@
+"""Exact names, types and repeated term IDs in A and D claims."""
+import ctypes as ct
+
+u64 = ct.c_uint64
+ptr = ct.POINTER(u64)
+
+
+class Example:
+    """A small interned graph with the two equations for box[A]."""
+
+    def __init__(self, a, r):
+        self.ctx = (u64 * 62)()
+        self.rows = (u64 * 8)()
+        self.terms = (u64 * 96)()
+        self.names = (u64 * (2*(2*len(a)+len(r)+16)))()
+        self.ctx[0], self.ctx[8] = map(ct.addressof, (self.names, self.terms))
+        self.raw = [ct.create_string_buffer(n) for n in (a, r)]
+        self.first = ct.addressof(self.rows)
+        self.second = self.first + 32
+        self.rows[:] = ct.addressof(self.raw[0]), len(a), 3, 14, ct.addressof(self.raw[1]), len(r), 13, 15
+        self.suffixes = {}
+        self.count = 0
+        self.a = self.var(b"va", 13)
+        self.r = self.var(b"vr", 3)
+        self.abs = self.var(b"c"+a, 14)
+        self.rep = self.var(b"c"+r, 15)
+        self.ra = self.app(self.rep, self.a)
+        self.ara = self.app(self.abs, self.ra)
+        self.ar = self.app(self.abs, self.r)
+        self.rar = self.app(self.rep, self.ar)
+
+    def put(self, key):
+        self.terms[2*self.count] = key
+        self.count += 1
+        return self.count
+
+    def var(self, name, ty):
+        tail = 0
+        for char in reversed(name):
+            key = tail*256 + char
+            tail = self.suffixes.setdefault(key, len(self.suffixes)+1)
+            self.names[2*tail-2] = key
+        return self.put(tail << 31 | ty)
+
+    def app(self, f, x):
+        return self.put(2 << 62 | f << 31 | x)
+
+
+def check_app(g):
+    peel = ct.CDLL("build/bijapp.so").test_bijapp
+    peel.argtypes, peel.restype = [ptr, ct.c_void_p, u64, ptr], u64
+    out = (u64 * 2)()
+    for term, row, arg, ty in [(g.ara, g.first, g.ra, 14), (g.rar, g.second, g.ar, 15),
+                               (g.ar, g.first, g.r, 14), (g.ra, g.second, g.a, 15)]:
+        assert peel(g.ctx, row, term, out) == 1 and list(out) == [arg, ty]
+        assert not peel(g.ctx, g.first+g.second-row, term, out)
+        assert not peel(g.ctx, row, arg, out)
+    for h in [g.var(b"v"+g.raw[0].raw[:-1], 14), g.put(1 << 62 | 1), g.ra]:
+        assert not peel(g.ctx, g.first, g.app(h, g.a), out)
+    g.rows[1] -= 1
+    assert not peel(g.ctx, g.first, g.ara, out)
+    g.rows[1] += 1
+
+
+examples = [(b"pack", b"unpack"), (b"ABS_prod", b"REP_prod"),
+            (b"A"+b"x"*4096, b"R"+b"x"*4096), (bytes(range(256)), b"\0")]
+for pair in examples:
+    check_app(Example(*pair))
+print("PASS: A and D application heads, namespaces, long and binary names, argument and scheme IDs")
