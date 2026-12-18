@@ -366,8 +366,22 @@ preserves the theorem store on success and failure. The [tests](tests/scheme.py)
 include the marker and a genuine constructor application. The earlier
 driver still maps `b0ind` to the raw leaf, so an otherwise valid
 polymorphic use that binds a variable to this leaf can now fail.
-Neither classical prefix uses it. The extended path needs to intern
-the encoded individual type instead.
+Neither classical prefix uses it. The extended b path interns
+the encoded individual type.
+
+[HT_FULL_TYPE_PROPER](proof/type_slots.ml) proves that a successful
+type read preserves the invariant `ALL (ht_type_ok (ht_arity ds)) tys`.
+This covers variables and all constructors. HT_TYPE_SLOTS_STEP also
+derives it after any successful record from a live reference state.
+
+The machine representation separates **trace slots** from **internal
+records**. The graph deliberately contains the raw marker and temporary
+spines. [HT_MARKER_HIDDEN](proof/type_store.ml) proves that no live
+slot can contain the marker ID, down to the physical word in the slot
+array. HT_B_PROPER lifts the extended b subroutine to a reference
+`ht_full_record` step, preserving the invariant and extending the
+directory's graph relation. These results still require a valid entry
+state. The x86 proof for the complete stream is open.
 
 ### Machine type applications
 
