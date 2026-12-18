@@ -166,6 +166,7 @@ let HT_TI_DATA = prove
     `cache:int64`;`base:int64`;`cap:num`;`prior:num->type->bool`;`old:num->term->bool`;
     `s:x86state`;`names:num->string->bool`;`types:num->type->bool`;
     `nodes:num->term->bool`;`ts:int64 list`] HT_PROJECTION_OPEN) THEN
+  FIRST_ASSUM (ASSUME_TAC o MATCH_MP HT_STORAGE_READS) THEN
   ASM_REWRITE_TAC[] THEN DISCH_THEN(X_CHOOSE_THEN `ps:num->ht_local->bool` STRIP_ASSUME_TAC) THEN
   FIRST_ASSUM (ASSUME_TAC o CONJUNCT1 o CONJUNCT2 o REWRITE_RULE[ht_project_live] o
     check (fun th -> fst(strip_comb(concl th)) = `ht_project_live`)) THEN
