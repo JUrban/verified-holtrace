@@ -1,9 +1,14 @@
 (* The complete claim handler, including parse failures before validation. *)
 needs "../../proof/claim_finish.ml";;
 
-let ht_t_handler_spec =
- `!pc stack layout classes code cells ends room limit keep q rest tys tms db ns pending a bs used.
-    ht_t_invariant pc stack layout classes code cells ends room limit keep q rest /\
+let ht_t_handler_with_spec =
+ `!pc stack layout classes code cells ends room limit keep q rest tys tms db ns pending a bs used out.
+    ht_t_setup pc stack layout classes code cells ends room limit keep q rest /\
+    ht_t_continue pc stack layout classes code cells ends room limit keep q rest
+      tys tms db ns pending (MAP val bs) out /\
+    (!s. read RIP s = word(pc+54) /\ read RSP s = word_add stack (word 8) /\
+         read RAX s = word 0 /\
+         ht_t_env pc stack layout classes code cells ends room limit keep q rest tys tms s ==> out s) /\
     ht_t_span stack layout cells ends room limit a bs /\ LENGTH bs < 2 EXP 64 - 1 /\
     LENGTH db <= limit /\ used <= room
     ==> hoare x86
@@ -11,15 +16,14 @@ let ht_t_handler_spec =
           read RDI s = a /\ read RSI s = word(LENGTH bs) /\ ht_input s a bs /\
           ht_t_env pc stack layout classes code cells ends room limit keep q rest tys tms s /\
           ht_stash (FST layout) (tys,tms,db,ns,pending) [] s /\ ht_archive cells ends used tms db s)
-      (ht_t_finished pc stack layout classes code cells ends room limit keep q rest
-         tys tms db ns pending (MAP val bs))`;;
+      out`;;
 
 let ht_t_payload = [mk_var("keep",`:x86state->bool`);`q:int64`;`rest:byte list`;
    `tys:type list`;`tms:term list`;`db:(term list#term)list`;`ns:(num list)list`;
    `pending:ht_rule option`];;
 
-let HT_T_HANDLER = prove
- (ht_t_handler_spec,
+let HT_T_HANDLER_WITH = prove
+ (ht_t_handler_with_spec,
   REPEAT GEN_TAC THEN REWRITE_TAC[hoare] THEN STRIP_TAC THEN
   X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN ht_t_open_tac THEN
   FIRST_ASSUM (fun th -> FIRST_ASSUM (fun h -> STRIP_ASSUME_TAC(MATCH_MP HT_TERM_COUNT (CONJ th h)))) THEN
@@ -52,13 +56,13 @@ let HT_T_HANDLER = prove
       X_GEN_TAC `u:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 STRIP_ASSUME_TAC
        (STRIP_ASSUME_TAC o MATCH_MP HT_ASSUME_REJECT_FRAME)) THEN
       MATCH_MP_TAC (CONJUNCT1 (SPEC_ALL eventually_RULES)) THEN
-      ASM_REWRITE_TAC[ht_t_finished] THEN MATCH_MP_TAC HT_T_FRAME THEN
+      FIRST_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_T_FRAME THEN
       EXISTS_TAC `t:x86state` THEN ASM_REWRITE_TAC[ht_protected;READ_COMPONENT_COMPOSE]];
     ALL_TAC] THEN
   MP_TAC (SPECL (ht_t_places @ [`LENGTH (db:(term list#term)list)`;`used:num`]) HT_T_DISJOINT) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];STRIP_TAC] THEN
   MP_TAC (SPECL (ht_t_places @ ht_t_payload @
-          [`MAP val (bs:byte list)`;`ids:num list`;`h:term list`;`p:term`;`used:num`]) HT_T_STAGE) THEN
+          [`MAP val (bs:byte list)`;`ids:num list`;`h:term list`;`p:term`;`used:num`;`out:x86state->bool`]) HT_T_STAGE) THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[];
     DISCH_THEN(MATCH_MP_TAC o SPEC `t:x86state` o REWRITE_RULE[hoare])] THEN
@@ -67,6 +71,28 @@ let HT_T_HANDLER = prove
       [`ht_parse_writes stack (word_add cells (word(8*used))) (room-used)`;`s:x86state`] THEN
     ASM_REWRITE_TAC[];
     MATCH_MP_TAC (SPEC_ALL HT_PARSE_ARCHIVE) THEN ASM_REWRITE_TAC[]]);;
+
+let ht_t_handler_spec =
+ `!pc stack layout classes code cells ends room limit keep q rest tys tms db ns pending a bs used.
+    ht_t_setup pc stack layout classes code cells ends room limit keep q rest /\
+    (!k. k < 256 ==> ht_validator code k) /\
+    ht_t_span stack layout cells ends room limit a bs /\ LENGTH bs < 2 EXP 64 - 1 /\
+    LENGTH db <= limit /\ used <= room
+    ==> hoare x86
+     (\s. read RIP s = word(pc+5422) /\ read RSP s = stack /\ read RDX s = word 116 /\
+          read RDI s = a /\ read RSI s = word(LENGTH bs) /\ ht_input s a bs /\
+          ht_t_env pc stack layout classes code cells ends room limit keep q rest tys tms s /\
+          ht_stash (FST layout) (tys,tms,db,ns,pending) [] s /\ ht_archive cells ends used tms db s)
+      (ht_t_finished pc stack layout classes code cells ends room limit keep q rest
+         tys tms db ns pending (MAP val bs))`;;
+
+let HT_T_HANDLER = prove
+ (ht_t_handler_spec,
+  REPEAT GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC HT_T_HANDLER_WITH THEN
+  ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
+   [REWRITE_TAC[ht_t_continue] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
+    MATCH_MP_TAC HT_T_VALIDATE THEN EXISTS_TAC `ids:num list` THEN ASM_REWRITE_TAC[];
+    GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[ht_t_finished]]);;
 
 let ht_t_close_spec =
  `!pc stack layout classes code cells ends room limit keep.
@@ -101,7 +127,7 @@ let HT_T_CLOSE = prove
   ANTS_TAC THENL [ASM_REWRITE_TAC[ht_t_span;cancel];STRIP_TAC] THEN
   MP_TAC (SPECL (places @ payload @ [`word_add a (word 1):int64`;`xs:byte list`;`used:num`])
     HT_T_HANDLER) THEN
-  ANTS_TAC THENL [ASM_REWRITE_TAC[ht_t_invariant];DISCH_THEN HT_CALL_TAC] THENL
+  ANTS_TAC THENL [ASM_REWRITE_TAC[ht_t_setup];DISCH_THEN HT_CALL_TAC] THENL
    [ASM_REWRITE_TAC[ht_t_env] THEN ASM_MESON_TAC[];ALL_TAC] THEN
   X_GEN_TAC `t:x86state` THEN
   REWRITE_TAC[ht_t_finished;ht_t_env;cancel] THEN

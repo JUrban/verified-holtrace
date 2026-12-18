@@ -1,24 +1,23 @@
 (* Fields that must survive each of the three phases of the t handler. *)
 needs "../../proof/claim_place.ml";;
 
-let ht_t_invariant = new_definition
- `ht_t_invariant pc stack layout classes code cells ends room limit keep q rest <=>
+let ht_t_setup = new_definition
+ `ht_t_setup pc stack layout classes code cells ends room limit keep q rest <=>
     ht_t_place pc stack layout classes code cells ends room limit /\
     ht_t_span stack layout cells ends room limit q rest /\
     (!u v. ht_protected (ht_t_writes stack (FST layout) cells ends room limit) u v ==>
-           keep u ==> keep v) /\
-    (!k. k < 256 ==> ht_validator code k)`;;
+           keep u ==> keep v)`;;
 
 let ht_t_frame_spec =
  `!pc stack layout classes code cells ends room limit keep q rest tys tms s t.
-    ht_t_invariant pc stack layout classes code cells ends room limit keep q rest /\
+    ht_t_setup pc stack layout classes code cells ends room limit keep q rest /\
     ht_t_env pc stack layout classes code cells ends room limit keep q rest tys tms s /\
     ht_claim_regs s t /\ ht_protected (ht_t_writes stack (FST layout) cells ends room limit) s t
     ==> ht_t_env pc stack layout classes code cells ends room limit keep q rest tys tms t`;;
 
 let HT_T_FRAME = prove
  (ht_t_frame_spec,
-  REWRITE_TAC[ht_t_invariant;ht_t_place] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
+  REWRITE_TAC[ht_t_setup;ht_t_place] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   MATCH_MP_TAC (SPEC_ALL HT_T_KEEP) THEN ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC HT_T_SPAN_CLEAR THEN ASM_REWRITE_TAC[]);;
 
@@ -35,8 +34,8 @@ let ht_t_finished = new_definition
 
 let ht_t_validate_spec =
  `!pc stack layout classes code cells ends room limit keep q rest tys tms db ns pending xs ids h p.
-    ht_t_invariant pc stack layout classes code cells ends room limit keep q rest /\
-    LENGTH db < limit /\ ~(pending = NONE) /\
+    ht_t_setup pc stack layout classes code cells ends room limit keep q rest /\
+    (!k. k < 256 ==> ht_validator code k) /\ LENGTH db < limit /\ ~(pending = NONE) /\
     ht_slot_list (LENGTH tms) xs = SOME ids /\ ht_sequent_ids tms ids (h,p)
     ==> hoare x86
      (\s. read RIP s = word((pc+5422)+1017) /\ read RDI s = FST layout /\ read RSI s = word 1 /\
@@ -55,8 +54,8 @@ let HT_T_VALIDATE = prove
  (ht_t_validate_spec,
   REPEAT GEN_TAC THEN REWRITE_TAC[hoare] THEN STRIP_TAC THEN
   X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
-  FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_t_invariant] o
-    check (fun th -> fst(strip_comb(concl th)) = `ht_t_invariant`)) THEN
+  FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_t_setup] o
+    check (fun th -> fst(strip_comb(concl th)) = `ht_t_setup`)) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_t_env] o
     check (fun th -> fst(strip_comb(concl th)) = `ht_t_env`)) THEN
   MP_TAC (SPECL [`pc:num`;`stack:int64`;mk_var("layout",type_of ht_layout_tm);
@@ -85,9 +84,29 @@ let HT_T_VALIDATE = prove
   MATCH_MP_TAC HT_STORE_KEEP THEN
   MAP_EVERY EXISTS_TAC [`s:x86state`;mk_icomb(`ht_claim_changes`,ht_t_ctx)] THEN ASM_REWRITE_TAC[]);;
 
+(* The continuation owns the entire transition from the validator
+   entry. It may use additional storage and fail without restoring it. *)
+let ht_t_continue = new_definition
+ `ht_t_continue pc stack layout classes code cells ends room limit keep q rest
+      tys tms db ns pending xs out <=>
+    !ids h p.
+      LENGTH db < limit /\ ~(pending = NONE) /\
+    ht_slot_list (LENGTH tms) xs = SOME ids /\ ht_sequent_ids tms ids (h,p)
+    ==> hoare x86
+     (\s. read RIP s = word((pc+5422)+1017) /\ read RDI s = FST layout /\ read RSI s = word 1 /\
+          read RSP s = word_sub stack (word 16) /\
+          read (memory :> bytes64 (word_sub stack (word 16))) s = word((pc+5422)+159) /\
+          read (memory :> bytes64 (word_sub stack (word 8))) s = word(LENGTH db) /\
+          ht_t_env pc stack layout classes code cells ends room limit keep q rest tys tms s /\
+          ht_stash (FST layout) (tys,tms,db,ns,pending) [] s /\
+          ht_proof_store (FST layout) cells ends room limit tms (CONS (h,p) db) s)
+      out`;;
+
 let ht_t_stage_spec =
- `!pc stack layout classes code cells ends room limit keep q rest tys tms db ns pending xs ids h p used.
-    ht_t_invariant pc stack layout classes code cells ends room limit keep q rest /\
+ `!pc stack layout classes code cells ends room limit keep q rest tys tms db ns pending xs ids h p used out.
+    ht_t_setup pc stack layout classes code cells ends room limit keep q rest /\
+    ht_t_continue pc stack layout classes code cells ends room limit keep q rest
+      tys tms db ns pending xs out /\
     LENGTH db < limit /\ ~(pending = NONE) /\ used + LENGTH ids <= room /\
     ht_slot_list (LENGTH tms) xs = SOME ids /\ ht_sequent_ids tms ids (h,p)
     ==> hoare x86
@@ -96,15 +115,14 @@ let ht_t_stage_spec =
           ht_t_env pc stack layout classes code cells ends room limit keep q rest tys tms s /\
           ht_stash (FST layout) (tys,tms,db,ns,pending) [] s /\
           ht_archive cells ends used tms db s /\ ht_interval cells used ids s)
-      (ht_t_finished pc stack layout classes code cells ends room limit keep q rest
-         tys tms db ns pending xs)`;;
+      out`;;
 
 let ht_t_places = [`pc:num`;`stack:int64`;mk_var("layout",type_of ht_layout_tm);
      `classes:int64`;`code:byte list`;`cells:int64`;`ends:int64`;`room:num`;`limit:num`];;
 
 let ht_t_open_tac =
-  FIRST_ASSUM (ASSUME_TAC o CONJUNCT1 o REWRITE_RULE[ht_t_invariant] o
-    check (fun th -> fst(strip_comb(concl th)) = `ht_t_invariant`)) THEN
+  FIRST_ASSUM (ASSUME_TAC o CONJUNCT1 o REWRITE_RULE[ht_t_setup] o
+    check (fun th -> fst(strip_comb(concl th)) = `ht_t_setup`)) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_t_place] o
     check (fun th -> fst(strip_comb(concl th)) = `ht_t_place`)) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_t_env] o
@@ -137,7 +155,8 @@ let HT_T_STAGE = prove
       `tms:term list`;`db:(term list#term)list`;`s:x86state`;`t:x86state`;`ids:num list`;
       `h:term list,p:term`] HT_READY_ARCHIVE) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];STRIP_TAC] THEN
-  MP_TAC (SPEC_ALL HT_T_VALIDATE) THEN
+  FIRST_ASSUM (MP_TAC o SPECL [`ids:num list`;`h:term list`;`p:term`] o
+    REWRITE_RULE[ht_t_continue] o check (fun th -> fst(strip_comb(concl th)) = `ht_t_continue`)) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN(MATCH_MP_TAC o SPEC `t:x86state` o REWRITE_RULE[hoare])] THEN
   ASM_REWRITE_TAC[ht_proof_store;LENGTH] THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_t_env] o
