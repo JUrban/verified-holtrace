@@ -23,6 +23,7 @@ needs "../../proof/ainstall.ml";;
 needs "../../proof/bijlookup.ml";;
 needs "../../proof/bijuse.ml";;
 needs "../../proof/bijapp.ml";;
+needs "../../proof/bijcore_app.ml";;
 needs "../../proof/type_store.ml";;
 needs "../../proof/scheme_plain.ml";;
 needs "../../proof/manifest_fresh.ml";;

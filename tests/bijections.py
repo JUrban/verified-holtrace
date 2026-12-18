@@ -67,3 +67,29 @@ examples = [(b"pack", b"unpack"), (b"ABS_prod", b"REP_prod"),
 for pair in examples:
     check_app(Example(*pair))
 print("PASS: A and D application heads, namespaces, long and binary names, argument and scheme IDs")
+
+
+core = ct.CDLL("build/bijcore.so").test_bijcore
+core.argtypes = [ptr, ct.c_void_p, ct.c_void_p, ct.c_char_p, u64, u64]
+core.restype = u64
+for pair in examples:
+    g = Example(*pair)
+    for left, right, first, second, name, alt in [
+            (g.ara, g.a, g.first, g.second, b"a", b"r"),
+            (g.rar, g.r, g.second, g.first, b"r", b"a")]:
+        assert core(g.ctx, first, second, name, left, right) == 1
+        assert not core(g.ctx, first, second, alt, left, right)
+        assert not core(g.ctx, second, first, name, left, right)
+        assert not core(g.ctx, first, first, name, left, right)
+        for i in range(1, g.count+1):
+            for j in range(1, g.count+1):
+                assert core(g.ctx, first, second, name, i, j) == ((i, j) == (left, right))
+        for index in (3, 7):
+            g.rows[index] ^= 1
+            assert not core(g.ctx, first, second, name, left, right)
+            g.rows[index] ^= 1
+        saved = g.terms[2*right-2]
+        g.terms[2*right-2] = g.terms[2*g.var(b"c"+name, saved & 0x7fffffff)-2]
+        assert not core(g.ctx, first, second, name, left, right)
+        g.terms[2*right-2] = saved
+print("PASS: A and D inverse checks, exact schemes, repeated argument and variable namespace")
