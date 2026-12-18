@@ -11,6 +11,22 @@ given the layout, supplied patterns and target encoding. The launcher
 and its interpretation of the exit status are external. Earlier stages
 of the development are documented below.
 
+## What the manifest may propose
+
+For `build/basis`, the [launcher scan](src/flex_hints.h) supplies the
+names of the auxiliary declarations. [HT_BASIS_SEMANTIC](proof/flex_semantic.ml)
+quantifies over **every** list of these names. An incorrect suggestion
+can cause rejection. It cannot change the expanded MONO_EXISTS statement
+on success. The manifest guard checks freshness even on a bucket
+collision. Consumption checks each name in order against the C records,
+checks the auxiliary bodies and requires exhaustion at EOF.
+
+That guarantee concerns the proposed names only. It still assumes the
+specified five equations, goal, disabled axiom slots, input bytes and
+memory contract. A launcher that corrupts these inputs or misreports
+the return value is outside the theorem. For `build/pair-exists` the
+COND and I names are fixed by the plan and the trace supplies their bodies.
+
 ## Axiom policy at entry
 
 [HT_PAIR_MACHINE](proof/classical_machine.ml) assumes `ht_ax_layout`
