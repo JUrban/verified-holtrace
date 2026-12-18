@@ -1,0 +1,82 @@
+"""Type operands in wire order, checked at inaccessible page boundaries."""
+import ctypes as ct
+import mmap
+import random
+
+word = ct.c_uint64
+ptr = ct.POINTER(word)
+lib = ct.CDLL("build/typaram.so")
+decode = lib.test_typaram
+decode.argtypes = [ct.c_void_p, word, ptr, ct.c_void_p, word, ptr]
+decode.restype = word
+classes = (ct.c_ubyte * 512).in_dll(lib, "ht_class_data")
+ctx = (word * 19)()
+out = (word * 2)()
+protect = ct.CDLL(None).mprotect
+protect.argtypes = [ct.c_void_p, ct.c_size_t, ct.c_int]
+page = mmap.PAGESIZE
+maps = []
+
+
+def guard():
+    # Keep the mapping live, including an inaccessible trailing page.
+    memory = mmap.mmap(-1, 2 * page)
+    maps.append(memory)
+    end = ct.addressof(ct.c_char.from_buffer(memory)) + page
+    assert protect(end, page, 0) == 0
+    return end
+
+
+end, top, ceiling = guard(), guard(), guard()
+ctx[18] = ct.addressof(classes)
+rng = random.Random(772093)
+digits = b"0123456789ABCDEFGHIJKLMNOPQRSTUV"
+short = b"!@#$%^&*()"
+
+
+def magnitude(x):
+    return (magnitude(x >> 5) if x >= 32 else b"") + digits[x % 32:x % 32 + 1]
+
+
+def attempt(payload, n, slots, expected=None):
+    assert max(len(payload), 8 * n + 8, 8 * len(slots)) <= page
+    start, dest = end - len(payload), top - 8 * n
+    ctx[12], ctx[13] = ceiling - 8 * len(slots), len(slots)
+    table = (word * len(slots))(*slots)
+    ct.memmove(ctx[12], table, ct.sizeof(table))
+    ct.memmove(start, payload, len(payload))
+    ct.memset(dest - 8, 255, 8 * n + 8)
+    before = bytes(ctx)
+    ok = decode(start, len(payload), ctx, dest, n, out)
+    assert ok == int(expected is not None), (payload, n, slots, ok)
+    assert bytes(ctx) == before and ct.string_at(start, len(payload)) == payload
+    assert ct.string_at(ctx[12], ct.sizeof(table)) == bytes(table)
+    assert word.from_address(dest - 8).value == 2**64 - 1
+    if ok:
+        ids, suffix = expected
+        assert list((word * n).from_address(dest)) == ids
+        assert list(out) == [end - len(suffix), len(suffix)]
+
+
+attempt(b"ind", 0, [], ([], b"ind"))
+attempt(b"$box", 1, [1, 2, 3, 4, 5], ([2], b"box"))
+attempt(b"!!", 2, [9], ([9, 9], b""))
+attempt(b"0 1 prod", 2, [19, 3], ([19, 3], b"prod"))
+attempt(b"!", 1, [])
+for bad in (b"", b"@", b"-0", b"00", b"1", b"-2", b"V" * 64, b"-", b" "):
+    attempt(b"!" + bad, 2, [1])
+for _ in range(800):
+    slots = [rng.randrange(1, 100000) for _ in range(rng.randrange(1, 301))]
+    xs = rng.choices(range(len(slots)), k=rng.randrange(1, 65))
+    parts = []
+    for i in xs:
+        d = len(slots) - 1 - i
+        options = [magnitude(i) + b" ", b"-" + magnitude(d + 1) + b" "]
+        if d < 10:
+            options.append(short[d:d + 1])
+        parts.append(rng.choice(options))
+    suffix = rng.choice([b"prod", b"num", b"1", b"!", b""])
+    payload = b"".join(parts)
+    attempt(payload + suffix, len(xs), slots, ([slots[i] for i in xs], suffix))
+    attempt(payload[:-len(parts[-1])], len(xs), slots)
+print("PASS: type operands, aliases, empty lists, mixed references, suffix positions and protected pages")
