@@ -8,9 +8,9 @@ let ht_outer_live_place = new_definition
     let area = ht_oc_area stack,49544 in
     ht_space layout /\ nc = ht_outer_names layout /\
     nonoverlapping (ctx,408) (symbols,8*SUC nc) /\
-    ALLPAIRS nonoverlapping [(ctx,408);(symbols,8*SUC nc)] [(word pc,3400);(stack,8)] /\
-    nonoverlapping (word pc,3400) (word_sub stack (word 8),8) /\
-    nonoverlapping (word pc,3400) area /\
+    ALLPAIRS nonoverlapping [(ctx,408);(symbols,8*SUC nc)] [(word pc,3578);(stack,8)] /\
+    nonoverlapping (word pc,3578) (word_sub stack (word 8),8) /\
+    nonoverlapping (word pc,3578) area /\
     nonoverlapping (stack,8) area /\
     nonoverlapping (symbols,8*SUC nc) area /\
     nonoverlapping area (ctx,408) /\

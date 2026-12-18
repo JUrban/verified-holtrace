@@ -1,4 +1,4 @@
-(* The 3400-byte gate contains the two branch targets after the original
+(* The 3578-byte gate contains the two branch targets after the original
    scheme checker. Prove the offsets from the asserted object itself. *)
 needs "../outer-proof/opaque_call.ml";;
 needs "../../proof/flex_dynamic.ml";;
@@ -58,7 +58,7 @@ let HT_FZ_SAVED = prove
   REWRITE_TAC[ht_visit_post;ht_om_saved] THEN MESON_TAC[HT_FZ_AREA]);;
 
 let HT_FZ_CODE = prove
- (`!pc stack. nonoverlapping (ht_oc_area stack,49544) (word pc,3400) ==>
+ (`!pc stack. nonoverlapping (ht_oc_area stack,49544) (word pc,3578) ==>
     nonoverlapping (word(pc+2497),255) (word_sub (word_sub stack (word 16)) (word 8),8) /\
     nonoverlapping (word((pc+2497)+486),417) (ht_visit_area (word_sub stack (word 16)),49152)`,
   REWRITE_TAC[ht_oc_area;ht_visit_area;WORD_ADD] THEN REPEAT STRIP_TAC THEN NONOVERLAPPING_TAC);;

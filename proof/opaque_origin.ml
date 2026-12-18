@@ -5,7 +5,7 @@ needs "../../proof/flex_body.ml";;
 
 let ht_ou_call_spec =
  `!pc stack ctx slots i packed.
-    nonoverlapping (word pc,3400) (word_sub stack (word 8),8) ==>
+    nonoverlapping (word pc,3578) (word_sub stack (word 8),8) ==>
     ensures x86
      (\s. bytes_loaded s (word pc) ht_opaquegate_mc /\
           read RIP s = word(pc+523) /\ read RSP s = stack /\ read RBX s = ctx /\ read R14 s = i /\
@@ -41,8 +41,8 @@ let ht_ou_live = new_definition
     read RBX s = ctx /\ LENGTH tms < 2 EXP 64 /\ nc < 2 EXP 31 /\
     (!j name. names j name ==> j <= nc) /\
     nonoverlapping (ctx,408) (symbols,8*SUC nc) /\
-    ALLPAIRS nonoverlapping [(ctx,408);(symbols,8*SUC nc)] [(word pc,3400);(stack,8)] /\
-    nonoverlapping (word pc,3400) (word_sub stack (word 8),8) /\
+    ALLPAIRS nonoverlapping [(ctx,408);(symbols,8*SUC nc)] [(word pc,3578);(stack,8)] /\
+    nonoverlapping (word pc,3578) (word_sub stack (word 8),8) /\
     (!t. ht_protected [(ht_oc_area stack,49544)] s t ==>
       ht_ou_data pc stack ra ctx symbols nc env tms names types nodes pin leftn t)`;;
 

@@ -9,6 +9,7 @@ let ht_outer_select = new_definition
     else if k = 99 then word(pc+126)
     else if k = 67 then word(pc+394)
     else if k = 116 /\ fresh then word(pc+607)
+    else if k = 88 then word(pc+3421)
     else word_sub (word pc) (word 582)`;;
 
 let ht_outer_changes = new_definition
@@ -24,7 +25,7 @@ let ht_outer_writes = new_definition
 let ht_outer_select_spec =
  `!pc ctx k fresh.
     ~(k = 0) /\ k < 256 /\
-    ALL (nonoverlapping (word pc,3400)) (ht_outer_changes ctx) ==>
+    ALL (nonoverlapping (word pc,3578)) (ht_outer_changes ctx) ==>
     ensures x86
      (\s. bytes_loaded s (word pc) ht_opaquegate_mc /\
           read RIP s = word pc /\ read RBX s = ctx /\ read RDX s = word k /\
@@ -61,7 +62,9 @@ let HT_OUTER_SELECT = prove
      [X86_STEPS_TAC HT_OG_EXEC [15] THEN done_tac THEN
       REWRITE_TAC[WORD_ADD;ht_og_neg;GSYM WORD_ADD_ASSOC] THEN CONV_TAC WORD_REDUCE_CONV;
       X86_STEPS_TAC HT_OG_EXEC [15;16] THEN branch `97 <= k` THENL
-       [X86_STEPS_TAC HT_OG_EXEC [17];X86_STEPS_TAC HT_OG_EXEC [17;18]] THEN done_tac THEN
+       [SUBGOAL_THEN `~(k = 88)` ASSUME_TAC THENL [ASM_ARITH_TAC;X86_STEPS_TAC HT_OG_EXEC [17]];
+        X86_STEPS_TAC HT_OG_EXEC (17--20) THEN branch `k = 88` THENL
+         [done_tac;X86_STEPS_TAC HT_OG_EXEC [21]]] THEN done_tac THEN
       REWRITE_TAC[WORD_ADD;ht_og_neg;GSYM WORD_ADD_ASSOC] THEN CONV_TAC WORD_REDUCE_CONV]]);;
 
 let HT_OUTER_WRITES = prove
@@ -76,7 +79,7 @@ let HT_OUTER_WRITES = prove
 
 let HT_OUTER_FORWARD = prove
  (`!pc k fresh.
-    ~(k = 100) /\ ~(k = 99) /\ ~(k = 67) /\ (k = 116 ==> ~fresh) ==>
+    ~(k = 100) /\ ~(k = 99) /\ ~(k = 67) /\ ~(k = 88) /\ (k = 116 ==> ~fresh) ==>
     ht_outer_select (pc+15185) k fresh = word(pc+14603)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[ht_outer_select] THEN
   SUBGOAL_THEN `~(k = 116 /\ fresh)` ASSUME_TAC THENL [ASM_MESON_TAC[];ALL_TAC] THEN
@@ -97,7 +100,7 @@ let ht_outer_landing = new_definition
 
 let HT_OUTER_REGULAR = prove
  (`!u c xs more pc body ctx fresh s.
-    ~(val c = 100) /\ ~(val c = 99) /\ ~(val c = 67) /\ (val c = 116 ==> ~fresh) /\
+    ~(val c = 100) /\ ~(val c = 99) /\ ~(val c = 67) /\ ~(val c = 88) /\ (val c = 116 ==> ~fresh) /\
     ht_outer_landing u c xs more pc body ctx fresh s ==>
     ht_export_route u pc body ctx (SOME(c,xs,more)) s`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_outer_landing;ht_export_route;ht_export_call;FST;SND] THEN

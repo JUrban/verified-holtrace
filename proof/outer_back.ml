@@ -6,7 +6,7 @@ needs "../../proof/outer_var.ml";;
 let ht_outer_exit_clear = new_definition
  `ht_outer_exit_clear a bs pc stack writes <=>
     ALL (nonoverlapping (word pc,LENGTH ht_drive_mc)) writes /\
-    ALL (nonoverlapping (word(pc+15185),3400)) writes /\
+    ALL (nonoverlapping (word(pc+15185),3578)) writes /\
     ALL (nonoverlapping (word_sub stack (word 24),32)) writes /\
     ALL (nonoverlapping (a,LENGTH(bs:byte list))) writes`;;
 

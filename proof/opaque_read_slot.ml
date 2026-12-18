@@ -6,7 +6,7 @@ let HT_OX_DECODE = prove
  (`!intro pc stack ctx a bs tbl n.
     LENGTH bs < 2 EXP 64 - 1 /\ n < 2 EXP 64 /\
     ALL (nonoverlapping (word_sub stack (word 24),24))
-        [(word pc,3400);(a,LENGTH bs);(tbl,512)] ==>
+        [(word pc,3578);(a,LENGTH bs);(tbl,512)] ==>
     ensures x86
      (\s. bytes_loaded s (word pc) ht_opaquegate_mc /\
           read RIP s = word(pc + (if intro then 422 else 607)) /\
@@ -78,7 +78,7 @@ let ht_ox_source = new_definition
  `ht_ox_source intro pc stack ctx pin a bs b ys tbl n s <=>
     LENGTH bs < 2 EXP 64 - 1 /\ LENGTH ys < 2 EXP 64 /\ n < 2 EXP 64 /\
     ALL (nonoverlapping (word_sub stack (word 24),24))
-        [(word pc,3400);(a,LENGTH bs);(tbl,512)] /\
+        [(word pc,3578);(a,LENGTH bs);(tbl,512)] /\
     read (memory :> bytes64 (word_add ctx (word 128))) s = word n /\
     read (memory :> bytes64 (word_add ctx (word 144))) s = tbl /\
     ht_digits tbl s /\ ht_shorts tbl s /\

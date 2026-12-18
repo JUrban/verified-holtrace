@@ -34,7 +34,7 @@ let ht_oi_frame = new_definition
 
 let ht_oi_store_spec =
  `!pc stack ra ctx ptr pin i j n.
-    ALLPAIRS nonoverlapping [(ctx,408);(ht_cell ptr (val j),8)] [(word pc,3400);(stack,8)] /\
+    ALLPAIRS nonoverlapping [(ctx,408);(ht_cell ptr (val j),8)] [(word pc,3578);(stack,8)] /\
     nonoverlapping (ctx,408) (ht_cell ptr (val j),8) ==>
     ensures x86
      (\s. bytes_loaded s (word pc) ht_opaquegate_mc /\

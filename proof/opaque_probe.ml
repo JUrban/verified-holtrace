@@ -60,7 +60,7 @@ let ht_od_call_frame = new_definition
 
 let ht_od_lookup_spec =
  `!pc ctx slots stack i x.
-    SUC i < 2 EXP 64 /\ nonoverlapping (word pc,3400) (word_sub stack (word 8),8) ==>
+    SUC i < 2 EXP 64 /\ nonoverlapping (word pc,3578) (word_sub stack (word 8),8) ==>
     ensures x86
      (\s. bytes_loaded s (word pc) ht_opaquegate_mc /\
           read RIP s = word(pc+269) /\ read RBX s = ctx /\ read RAX s = word(SUC i) /\
@@ -84,7 +84,7 @@ let HT_OD_LOOKUP = prove
 
 let ht_od_begin_spec =
  `!pc ctx slots stack i x.
-    SUC i < 2 EXP 64 /\ nonoverlapping (word pc,3400) (word_sub stack (word 8),8) ==>
+    SUC i < 2 EXP 64 /\ nonoverlapping (word pc,3578) (word_sub stack (word 8),8) ==>
     ensures x86
      (\s. bytes_loaded s (word pc) ht_opaquegate_mc /\
           read RIP s = word(pc+218) /\ read RBX s = ctx /\ read RSP s = stack /\

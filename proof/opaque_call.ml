@@ -18,7 +18,7 @@ let ht_oc_pin = new_definition
 
 let ht_oc_push_spec =
  `!intro pc stack ctx pin i n.
-    ALL (nonoverlapping (word_sub stack (word 16),16)) [(word pc,3400);(ctx,408);(ht_oc_pin intro pin,16)] ==>
+    ALL (nonoverlapping (word_sub stack (word 16),16)) [(word pc,3578);(ctx,408);(ht_oc_pin intro pin,16)] ==>
     ensures x86
      (\s. bytes_loaded s (word pc) ht_opaquegate_mc /\
           read RIP s = word(pc + (if intro then 502 else 631)) /\ read RSP s = stack /\
@@ -113,7 +113,7 @@ let ht_oc_ready = new_definition
     word entry:int64 = word_sub (word pc) (word 8494) /\
     LENGTH ws < 2 EXP 64 /\ LENGTH tms < 2 EXP 64 /\
     ALL (nonoverlapping (ht_oc_area stack,49544))
-      [(word pc,3400);(ctx,408);(word entry,316);(ht_oc_pin intro pin,16)] /\
+      [(word pc,3578);(ctx,408);(word entry,316);(ht_oc_pin intro pin,16)] /\
     (!u. ht_protected [(ht_oc_area stack,49544)] s u ==>
       bytes_loaded u (word pc) ht_opaquegate_mc /\ bytes_loaded u (word entry) ht_expect_mc /\
       read (memory :> bytes64 ctx) u = nb /\

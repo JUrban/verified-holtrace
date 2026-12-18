@@ -17,7 +17,7 @@ let ht_outer_program = new_definition
  `ht_outer_program tail = APPEND ht_manifest_mc (APPEND (ht_exports_program tail) ht_opaquegate_mc)`;;
 
 let HT_OUTER_LENGTH = prove
- (`LENGTH (ht_outer_program ht_ten_tail) = 18699`,
+ (`LENGTH (ht_outer_program ht_ten_tail) = 18877`,
   REWRITE_TAC[ht_outer_program;LENGTH_APPEND;HT_EXPORTS_LENGTH;fst HT_MF_EXEC;fst HT_OG_EXEC;ARITH]);;
 
 let HT_OUTER_BYTES = prove
