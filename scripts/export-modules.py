@@ -11,7 +11,9 @@ With --specified, target and goal_return also use the comparator from
 specified.o. Remaining edits select shared lemmas and redirect needs
 paths. With --opaque both calls go to 15185. The five bytes after the
 record call jump to 15190. The outer loop has its own proof and uses
-the original two calls only as internal interfaces. No inference
+the original two calls only as internal interfaces. With --typed the
+record and EOF calls instead reach the anchor at 25737 and 25720.
+Run this variant only in an isolated tree. No inference
 validator, stream specification or Model is rewritten.
 """
 from pathlib import Path
@@ -19,10 +21,11 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-OPAQUE = sys.argv[1:] == ["--opaque"]
+TYPED = sys.argv[1:] == ["--typed"]
+OPAQUE = TYPED or sys.argv[1:] == ["--opaque"]
 SPECIFIED = OPAQUE or sys.argv[1:] == ["--specified"]
 if sys.argv[1:] and not SPECIFIED:
-    raise SystemExit("usage: export-modules.py [--specified | --opaque]")
+    raise SystemExit("usage: export-modules.py [--specified | --opaque | --typed]")
 OUT = ROOT / "build" / ("outer-proof" if OPAQUE else "spec-proof" if SPECIFIED else "exp-proof")
 NEEDS = re.compile(r'needs "(?:\.\./)+proof/(\w+)\.ml";;')
 
@@ -109,6 +112,12 @@ def outer_drive(source):
     source = once(source, eof, "")
     source = once(source, body, interfaces + (eof + body).replace(
         "ht_drive_call", "ht_outer_call").replace("ht_drive_route", "ht_outer_route"))
+    if TYPED:
+        source = once(source, "../opaquedrive.o", "../typeddrive.o")
+        source = once(source, "0xe8;0x1b;0x3b;", "0xe8;0x53;0x64;")
+        source = once(source, "0xe8;0x04;0x3b;", "0xe8;0x2b;0x64;")
+        source = once(source, "pc + 15185", "pc + (if ret = 77 then 25720 else 25737)")
+        source = once(source, "FST;SND;ht_outer_route;", "FST;SND;ARITH_RULE `~(54=77)`;ht_outer_route;")
     return once(source, section(source, "HT_DRIVE_RESUME", "HT_DRIVE_FINISH"), "")
 
 
@@ -176,7 +185,7 @@ def check_outer_dependencies(generated):
         for dep_folder, dep_name in imports.findall((path / (name + ".ml")).read_text()):
             check(dep_folder, dep_name, chain)
 
-    check("proof", "outer_program", [])
+    check("proof", "typed_assembly" if TYPED else "outer_program", [])
 
 
 def main():

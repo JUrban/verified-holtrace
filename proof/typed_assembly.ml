@@ -1,0 +1,53 @@
+(* Separate HOL process. Instantiate the shared control and store proofs
+   with the typed driver, so their code assertions hold in the same state. *)
+needs "../../proof/outer.ml";;
+needs "../../proof/acover.ml";;
+needs "../../proof/ordered.ml";;
+needs "../../proof/ajoin.ml";;
+needs "../../proof/opindex.ml";;
+needs "../../proof/opfresh.ml";;
+needs "../../proof/apins.ml";;
+needs "../../proof/subset_names.ml";;
+needs "../../proof/anames.ml";;
+needs "../../proof/acheck.ml";;
+needs "../../proof/tystamp.ml";;
+needs "../../proof/ascheme.ml";;
+needs "../../proof/atypes.ml";;
+needs "../../proof/ainsert_code.ml";;
+needs "../../proof/ainsert.ml";;
+needs "../../proof/ainstall.ml";;
+needs "../../proof/bijlookup.ml";;
+needs "../../proof/bijuse.ml";;
+needs "../../proof/bijapp.ml";;
+needs "../../proof/bijcore_app.ml";;
+needs "../../proof/bijcore.ml";;
+needs "../../proof/bijlaw.ml";;
+needs "../../proof/bijclaim_pred.ml";;
+needs "../../proof/bijclaim.ml";;
+needs "../../proof/dread.ml";;
+needs "../../proof/bijselect.ml";;
+needs "../../proof/bijpublish.ml";;
+needs "../../proof/bijtheorem.ml";;
+needs "../../proof/typed_goals.ml";;
+needs "../../proof/typed_pins.ml";;
+needs "../../proof/typed_program.ml";;
+needs "../../proof/typed_drive.ml";;
+needs "../../proof/typed_verify.ml";;
+needs "../../proof/typed_entry.ml";;
+needs "../../proof/typed_route.ml";;
+needs "../../proof/typed_d.ml";;
+needs "../../proof/typed_t.ml";;
+needs "../../proof/typed_stack.ml";;
+needs "../../proof/typed_b.ml";;
+needs "../../proof/typed_a.ml";;
+needs "../../proof/anchor_route.ml";;
+needs "../../proof/anchor_compare.ml";;
+needs "../../proof/anchor_finish.ml";;
+needs "../../proof/type_store.ml";;
+needs "../../proof/scheme_plain.ml";;
+needs "../../proof/manifest_fresh.ml";;
+needs "../../proof/defhead_equation.ml";;
+
+let HT_TD_IDENTICAL = prove
+ (`ht_drive_mc = ht_typeddrive_mc`,
+  REWRITE_TAC[ht_drive_mc;ht_typeddrive_mc]);;

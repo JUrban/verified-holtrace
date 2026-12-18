@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../build"
 base=$PWD
 export OCAMLPATH="$base/local" CAML_LD_LIBRARY_PATH="$base/local/zarith" LINE_EDITOR=env
-if [[ $1 == machine || $1 == exports || $1 == specified || $1 == outer ]]; then
+if [[ $1 == machine || $1 == exports || $1 == specified || $1 == outer || $1 == typed ]]; then
     # Rename two Model identifiers already used by the x86 theory.
     for model in modelset semantics; do
         sed -e 's/\belement\b/ht_model_element/g' -e 's/\bch\b/ht_model_ch/g' \
@@ -16,6 +16,12 @@ if [[ $1 == machine || $1 == exports || $1 == specified || $1 == outer ]]; then
     cd s2n-bignum
 fi
 case $1 in
+  typed)
+    python3 ../../scripts/export-modules.py --typed
+    file=../../proof/typed_assembly.ml
+    audit='ht_check_typed "../typed.bin"; check_axioms(); if List.exists (fun th -> hyp th <> [] || frees(concl th) <> []) [HT_TD_IDENTICAL;HT_TD_ENTRY;HT_TD_FERMAT;HT_TD_LOOP;HT_TYPED_BYTES;HT_FLT_CHECK_PLAIN;HT_TG_A_MACHINE;HT_TG_B_MACHINE;HT_TG_D_MACHINE;HT_TG_T_MACHINE;HT_ANCHOR_FINISH;HT_MANIFEST;HT_DRIVE_BODY;HT_DRIVE_EOF] then failwith "open hypothesis or free variable" else print_endline "TYPED_CHECKED";;'
+    marker=TYPED_CHECKED
+    ;;
   outer)
     python3 ../../scripts/export-modules.py --opaque
     file=../../proof/outer_program.ml

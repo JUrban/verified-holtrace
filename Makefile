@@ -1610,3 +1610,7 @@ typed-filter: test-filter
 	python3 scripts/wide.py --filter
 bench-filter: typed-filter build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py build/holtrace-20261122/holtrace-verify build/typed-filter build/fermat-pruned.50 >build/paired-filter.json
+
+.PHONY: prove-typed
+prove-typed:
+	python3 scripts/wide.py --compose

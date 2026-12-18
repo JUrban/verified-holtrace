@@ -53,6 +53,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--prove", action="store_true")
+    mode.add_argument("--compose", action="store_true")
     mode.add_argument("--profile", action="store_true")
     mode.add_argument("--filter", action="store_true")
     args = parser.parse_args()
@@ -89,11 +90,15 @@ def main():
     target = "typed-filter" if args.filter else "typed-wide"
     for suffix in ("", ".bin", ".classes"):
         shutil.copy(out/("typed"+suffix), build/(target+suffix))
-    if args.prove:
+    if args.prove or args.compose:
         for directory in ("local", "hol-light", "holtrace-20261122"):
             (out/directory).symlink_to(build/directory)
         subprocess.run(["cp", "-R", "--reflink=auto", build/"s2n-bignum", out], check=True)
-        subprocess.run(["make", "-j2", "prove-outer"], cwd=root, check=True)
+        if args.compose:
+            subprocess.run(["make", "-j2", "check"], cwd=root, check=True)
+            subprocess.run(["scripts/prove.sh", "typed"], cwd=root, check=True)
+        else:
+            subprocess.run(["make", "-j2", "prove-outer"], cwd=root, check=True)
 
 
 if __name__ == "__main__":
