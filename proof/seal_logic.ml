@@ -1,6 +1,6 @@
 (* Two stacks suffice to check the side conditions for a constant.
    The first holds pending visits and active binders. The second holds
-   the type variables seen while traversing the declared result type.
+   the type variables seen while traversing a supplied scheme.
    A binder marker remains on the pending stack exactly over its body. *)
 needs "../../proof/opaque_read.ml";;
 
@@ -36,9 +36,9 @@ let ht_seal_ok = new_recursive_definition list_RECURSION
  `(ht_seal_ok m [] <=> T) /\
   (ht_seal_ok m (CONS j js) <=> ht_seal_one j m js /\ ht_seal_ok (ht_seal_more j m) js)`;;
 
-let HT_SEAL_ROOT = prove
- (`!tm. ht_seal_ok [] [HGather (typeof tm);HInspect tm] <=>
-    ht_sealed tm [] /\ ALL (\x. MEM x (ht_tyvars (typeof tm))) (ht_tmvars tm)`,
+let HT_SEAL_GATHER = prove
+ (`!tm scheme. ht_seal_ok [] [HGather scheme;HInspect tm] <=>
+    ht_sealed tm [] /\ ALL (\x. MEM x (ht_tyvars scheme)) (ht_tmvars tm)`,
   REWRITE_TAC[ht_seal_ok;ht_seal_one;ht_seal_more;ht_seal_bound;HT_SEALED;
               ht_seal_marks;APPEND_NIL;MEM_MAP;ht_seal_job_INJ;type_INJ;MEM;
               MESON[] `(?y. P y /\ x = y) <=> P x`]);;
