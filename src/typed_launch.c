@@ -9,6 +9,11 @@
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#ifdef HT_SAMPLE
+#include "typed-sample.h"
+#else
+#define sampling(x) ((void)0)
+#endif
 
 struct vector { const uint16_t *words; uint64_t count; };
 struct context {
@@ -144,9 +149,16 @@ int main(int argc, char **argv) {
         ctx.infinity=VECTOR(ht_infinity);
     }
     if (!hints(&ctx,data,data+size)) return 100;
-    if (ht_cached(data,size,&ctx)!=1) {
+    sampling(1);
+    uint64_t accepted=ht_cached(data,size,&ctx);
+    sampling(0);
+    if (accepted!=1) {
         if (getenv("HT_STATS")) {
             const struct ht_rules *r=&ctx.ext.checker.core.rules;
+            fprintf(stderr,"names=%lu types=%lu nodes=%lu projected=%lu cache=%lu fuel_used=%lu\n",
+                    r->decl.names.used,r->decl.types.used,r->decl.terms.used,
+                    ctx.ext.checker.projection.pool.used,ctx.ext.checker.projection.filled,
+                    64*cap-ctx.ext.checker.projection.fuel);
             fprintf(stderr,"tag=%lu tys=%lu terms=%lu claims=%lu pending=%lu fresh=%lu ops=%lu remaining=%lu\n",
                     ctx.tag,r->decl.tys.used,r->decl.tms.used,r->nthms,r->pending,ctx.fresh,ctx.nops,ctx.remaining);
         }

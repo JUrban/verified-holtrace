@@ -827,3 +827,29 @@ the trace. The fixed dependency history in the reference theorem has
 yet to be enforced on this path. Inputs must stay immutable during
 the call. The launcher reserves 128 operator rows including ind and
 the code allows 16 fields per A and 16 arguments per b.
+
+## First extended Fermat run and profile
+
+At `4e2c68a` the same x86 section used for prime.50 stopped on pruned
+claim 88,971,859 at byte 3,235,235,669 (zero based). The tag was t,
+with a pending T request. The run used one core for 435.64 s wall
+time and peaked at 15,769,672 KiB. It is a rejection, so it supplies
+no full-file throughput result. The request `T!73G-PNN` maps the
+variable P to type slot 463540. Reconstructing the projected terms
+of its parent gives 20,389,425 visits for the second hypothesis alone,
+above the original type matcher's 16,777,216 visits. The hypothesis is
+unchanged but even identical inputs to T can require inspection.
+
+`CPU=19 make profile-typed PROFILE_MIB=256` uses a local
+`build/fermat-pruned.50`. It checks every whole line of the prefix
+then rejects an appended empty line. The [sampler](benchmark/typed-sample.h)
+runs in a separate adapter build with an identical checker section.
+The [script](benchmark/typed-profile.py) checks the three cursors
+against independent record counts and writes `build/typed-profile.json`.
+On the first 268,435,450 bytes it reached 119,748 types, 17,874,783
+terms and 8,775,091 claims. The named store had exactly one node per
+term slot. The projected store held 21,216,479 nodes. Of 9,891 samples
+in the checker, 5,929 (60%) fell inside copies of the 77-byte binder,
+including 5,903 in its chain lookup and insertion code. This is a
+profile of the prefix with the original code hash above. Samples do
+not cover manifest construction in C or measure full-file latency.
