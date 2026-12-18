@@ -64,3 +64,4 @@ needs "../proof/expansion.ml";;
 needs "../proof/expansion_subst.ml";;
 needs "../proof/expansion_sound.ml";;
 needs "../proof/expansion_slice.ml";;
+needs "../proof/type_stamp.ml";;
