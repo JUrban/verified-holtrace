@@ -12,7 +12,7 @@ static double seconds(struct timeval t) {
 }
 
 int main(int argc, char **argv) {
-    int latency = argc == 3 && !strcmp(argv[2], "--latency");
+    int latency = argc >= 3 && !strcmp(argv[2], "--latency");
     if (argc != 2 && !latency) return 2;
     struct timespec begin, end;
     if (latency && clock_gettime(CLOCK_MONOTONIC, &begin)) return 2;
@@ -20,7 +20,10 @@ int main(int argc, char **argv) {
     if (pid < 0) return 2;
     if (pid == 0) {
         if (dup2(1, 2) < 0) _exit(2);
-        execl(argv[1], argv[1], (char *)0);
+        if (latency) {
+            argv[2] = argv[1];
+            execv(argv[1], argv+2);
+        } else execl(argv[1], argv[1], (char *)0);
         _exit(2);
     }
     int status;

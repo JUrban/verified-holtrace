@@ -20,7 +20,11 @@ ht_cached:
 ht_inference:
 #ifdef HT_OPAQUE
     .incbin "build/rawmanifest.bin"
+#ifdef HT_TYPED_DRIVER
+    .incbin "build/rawtypeddrive.bin"
+#else
     .incbin "build/rawopaquedrive.bin"
+#endif
 #elif defined(HT_EXPORTS_DRIVER)
     .incbin "build/rawexportdrive.bin"
 #else
@@ -68,6 +72,9 @@ ht_inference:
 #endif
 #ifdef HT_OPAQUE
     .incbin "build/rawopaquegate.bin"
+#ifdef HT_TYPED_DRIVER
+    .incbin "build/typedgate.bin"
+#endif
 #endif
 .size ht_inference, .-ht_inference
 .section .note.GNU-stack,"",@progbits

@@ -794,3 +794,36 @@ operands. To reproduce using the type streams above, run
 make build/descriptor.so
 python3 tests/descriptor.py tests/box.50 build/{prime,fermat-pruned,joined}.types
 ```
+
+## Extended driver on prime.50
+
+`make reference` prepares the C checker and the pinned prime.50 input.
+`CPU=19 make typed-benchmark` runs [whole-file tests](tests/typed.py)
+and writes `build/typed-prime.json`. The [benchmark](benchmark/typed.py)
+uses fresh processes, one warmup each and 25 alternating pairs. C reads
+stdin. The candidate maps the same regular file and scans for proposed
+manifest names. Both times include launch, input and reporting.
+
+| Checker | Median wall time | Median user time | Median peak RSS |
+|---|---:|---:|---:|
+| C | 78.06 ms | 65.38 ms | 18,860 KiB |
+| Extended x86 | 66.17 ms | 51.60 ms | 22,512 KiB |
+
+The ratio was 1.18 on CPU 19 with other cores busy. The x86 section
+had 25,834 bytes and SHA-256
+`51db05d1658e54ef772790d01b38ecf7d3b6054d4cff6d34c0a7f3806b34a64a`.
+The 2,398,513 input bytes contain 597 type slots, 176,338 term slots,
+91,068 claims and six type definitions.
+
+`build/typed prime build/prime.50` reaches ONE_OR_PRIME.
+`build/typed box tests/box.50` checks the small polymorphic fixture with
+all axiom slots disabled. The [new gate](src/typedgate.S) joins the
+type-definition handlers with the classical driver. This is executable
+evidence. The new dispatch and full invariant still need proof. The
+[adapter](src/typed_launch.c) compares against independently computed
+goal and axiom vectors, but uses name-only declaration rows. Even a
+successful comparison leaves the meanings of those names relative to
+the trace. The fixed dependency history in the reference theorem has
+yet to be enforced on this path. Inputs must stay immutable during
+the call. The launcher reserves 128 operator rows including ind and
+the code allows 16 fields per A and 16 arguments per b.

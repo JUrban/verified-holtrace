@@ -1,0 +1,157 @@
+/* Development adapter. Its goal vectors come from HOL Light.
+   The trace proposes names for the manifest, with no supplied proofs. */
+#include "typed.h"
+#include "typed-goals.h"
+#include <fcntl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+struct vector { const uint16_t *words; uint64_t count; };
+struct context {
+    struct ht_exports ext;
+    struct vector goal;
+    uint64_t *symbols;
+    const struct ht_pin *next;
+    uint64_t remaining, fresh, tag;
+    struct vector eta, choice, infinity;
+    struct ht_operator *ops;
+    uint64_t nops, marker;
+    struct ht_bijection *pairs;
+    uint64_t limit;
+};
+#define CHECK(field, offset) _Static_assert(offsetof(struct context,field)==offset,#field)
+CHECK(goal,HT_GOAL);
+CHECK(symbols,HT_SYMBOLS);
+CHECK(next,HT_NEXT_PIN);
+CHECK(remaining,HT_REMAINING);
+CHECK(fresh,HT_FRESH);
+CHECK(tag,HT_LAST_TAG);
+CHECK(eta,HT_ETA);
+CHECK(choice,HT_SELECT);
+CHECK(infinity,HT_INFINITY);
+CHECK(ops,HT_OPS);
+CHECK(nops,HT_NOPS);
+CHECK(marker,HT_TYPE_MARKER);
+CHECK(pairs,HT_BIJECTIONS);
+CHECK(limit,HT_OP_LIMIT);
+_Static_assert(sizeof(struct context)==HT_INSTALL_SIZE,"typed context");
+
+extern const uint8_t ht_class_data[512];
+extern uint64_t ht_cached(const uint8_t *,uint64_t,struct context *);
+
+static void *allocate(size_t n, size_t width) {
+    void *p=calloc(n,width);
+    if (!p) exit(111);
+    return p;
+}
+
+static struct ht_pool pool(size_t n) {
+    return (struct ht_pool){
+        allocate(n,sizeof(struct ht_record)),0,n,allocate(1u<<24,sizeof(uint64_t))
+    };
+}
+
+static struct ht_slots slots(size_t n) {
+    return (struct ht_slots){allocate(n,sizeof(uint64_t)),0,n};
+}
+
+enum { max_rows=8192, max_ops=128 };
+static const uint8_t *skip_index(const uint8_t *p, const uint8_t *q) {
+    if (p<q && ht_class_data[256+*p]) return p+1;
+    if (p<q && *p=='-') ++p;
+    while (p<q && ht_class_data[*p]<32) ++p;
+    if (p<q && *p==' ') ++p;
+    return p;
+}
+
+static int hints(struct context *ctx, const uint8_t *p, const uint8_t *end) {
+    struct ht_pin *rows=allocate(max_rows,sizeof(*rows));
+    size_t n=0;
+    while (p<end) {
+        const uint8_t *q=memchr(p,'\n',end-p);
+        if (!q) return 0;
+        if (*p=='C') {
+            if (n==max_rows) return 0;
+            const uint8_t *name=skip_index(p+1,q);
+            rows[n++]=(struct ht_pin){.name=name,.size=q-name};
+        } else if (*p=='A') {
+            if (n+2>max_rows) return 0;
+            const uint8_t *r=p+1;
+            for (int i=0;i<3;i++) r=skip_index(r,q);
+            if (r==q || *r!=']') return 0;
+            for (int i=0;i<3;i++) {
+                const uint8_t *name=r+1;
+                r=memchr(name,']',q-name);
+                if (!r) return 0;
+                if (i) rows[n++]=(struct ht_pin){.name=name,.size=r-name};
+            }
+        }
+        p=q+1;
+    }
+    ctx->next=rows;
+    ctx->remaining=n;
+    return 1;
+}
+
+#define VECTOR(x) ((struct vector){x,sizeof(x)/sizeof(*x)})
+int main(int argc, char **argv) {
+    if (argc!=3) return 111;
+    struct vector goal;
+    if (!strcmp(argv[1],"box")) goal=VECTOR(ht_box);
+    else if (!strcmp(argv[1],"prime")) goal=VECTOR(ht_prime);
+    else if (!strcmp(argv[1],"fermat")) goal=VECTOR(ht_fermat);
+    else return 111;
+    int fd=open(argv[2],O_RDONLY);
+    struct stat st;
+    if (fd<0 || fstat(fd,&st) || !S_ISREG(st.st_mode)) return 111;
+    if (!st.st_size) return 100;
+    size_t size=st.st_size;
+    const uint8_t *data=mmap(NULL,size,PROT_READ,MAP_PRIVATE,fd,0);
+    if (close(fd) || data==MAP_FAILED) return 111;
+    size_t n=size>=(1u<<29)?1u<<29:size+1;
+    unsigned width=12;
+    while (width<24 && n>(16u<<width)) ++width;
+    size_t cap=n+(((1u<<width)-1-n)&0xffffffu);
+    struct ht_claims s={
+        .rules.decl={pool(cap),pool(cap),pool(cap),slots(n),slots(n),ht_class_data},
+        .cells=allocate(n,sizeof(uint64_t)),.room=n,
+        .ends=allocate(n+1,sizeof(uint64_t)),.limit=n
+    };
+    /* Bool and the private Ind leaf both hash to bucket zero. Their
+       physical IDs are 1 and 2. Neither has a wire slot yet. */
+    struct ht_pool *types=&s.rules.decl.types;
+    types->records[1]=(struct ht_record){1,1};
+    types->heads[0]=types->used=2;
+    struct ht_operator *ops=allocate(max_ops,sizeof(*ops));
+    ops[max_ops-1]=(struct ht_operator){(const uint8_t *)"ind",3,0,1};
+    struct ht_bijection *pairs=allocate(max_ops,sizeof(*pairs));
+    struct context ctx={
+        .ext.checker={.core=s,.projection={
+            pool(cap),allocate(cap+1,sizeof(uint32_t)),allocate(cap+1,sizeof(uint32_t)),
+            0,s.rules.decl.terms.records,64*cap
+        },.ids=allocate(n,sizeof(uint64_t)),.capacity=n},
+        .ext.labels=pool(cap),.ext.exports=allocate(cap+1,sizeof(uint64_t)),
+        .goal=goal,.symbols=allocate(cap+1,sizeof(uint64_t)),
+        .ops=ops+max_ops-1,.nops=1,.marker=2,.pairs=pairs+max_ops,.limit=max_ops
+    };
+    if (goal.words!=ht_box) {
+        ctx.eta=VECTOR(ht_eta);
+        ctx.choice=VECTOR(ht_select);
+        ctx.infinity=VECTOR(ht_infinity);
+    }
+    if (!hints(&ctx,data,data+size)) return 100;
+    if (ht_cached(data,size,&ctx)!=1) {
+        if (getenv("HT_STATS")) {
+            const struct ht_rules *r=&ctx.ext.checker.core.rules;
+            fprintf(stderr,"tag=%lu tys=%lu terms=%lu claims=%lu pending=%lu fresh=%lu ops=%lu remaining=%lu\n",
+                    ctx.tag,r->decl.tys.used,r->decl.tms.used,r->nthms,r->pending,ctx.fresh,ctx.nops,ctx.remaining);
+        }
+        return 100;
+    }
+    if (printf("accepted %s statement in trace context\n",argv[1])<0 || fflush(stdout)) return 111;
+    return 0;
+}

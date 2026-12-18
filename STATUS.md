@@ -4,6 +4,7 @@
 
 | Evidence | Scope | Boundary |
 |---|---|---|
+| Tested in an executable | [Extended driver](RESULTS.md#extended-driver-on-prime50) | `build/typed` checks the entire 91,068-claim prime.50 file, including the three X records, six A/D pairs and the exact ONE_OR_PRIME statement. [Comparison vectors](proof/typed_goals.ml) are computed independently. Whole-driver proof and pinning the meaning of dependencies on this path are open. |
 | Proved in HOL Light | [Fixed target](proof/machine.ml) | The actual x86 walker and checked table accept only a restricted native grammar. Success implies derivability and validity of the fixed beta theorem. The C launcher, memory contract and I/O remain external. |
 | Proved in HOL Light | [Exact pure checker](proof/calculate.ml) and [streaming equivalence](proof/drain.ml) | All ten rules. Exact hypothesis lists and syntax can reject valid traces. Model's fresh-name choice is abstract. |
 | Proved in HOL Light | [Set comparison](proof/claim_set_semantic.ml) and [streaming equivalence](proof/set_stream.ml) | All ten rules and changes of sequent representatives. Checks both inclusions modulo alpha and rejects duplicate claimed assumptions. A separate reference function with its own soundness theorem. |
