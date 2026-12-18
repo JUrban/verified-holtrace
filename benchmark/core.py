@@ -38,7 +38,7 @@ def digest(path):
 
 
 def build(width):
-    if width == 24:
+    if width == "adaptive":
         return Path("build", DRIVER)
     with tempfile.TemporaryDirectory(dir="build") as tmp:
         base = Path(tmp)
@@ -70,13 +70,9 @@ def measure():
     bins = {"C": REF}
     data = {"C": dict(exe=digest(REF))}
     original = Path("build/mono.bin").read_bytes()
-    signature = bytes.fromhex("48 c1 e8 28 4d 8d 04 c0")
-    count = original.count(signature)
-    assert count > 0
-    for width in (24, 19, 14, 12):
+    for width in ("adaptive", 24, 19, 14, 12):
         path = build(width)
-        assert original.replace(signature, signature[:3] + bytes([64-width]) + signature[4:]) == \
-            path.with_suffix(".bin").read_bytes()
+        assert original == path.with_suffix(".bin").read_bytes()
         assert digest(path.with_suffix(".classes")) == digest(Path("build/mono.classes"))
         bins[str(width)] = path
         data[str(width)] = dict(exe=digest(path), code=digest(path.with_suffix(".bin")))
@@ -97,7 +93,7 @@ def measure():
         row["speedup_vs_c"] = data["C"]["median"]["wall_s"] / row["median"]["wall_s"]
     return dict(input=TRACE.name, sha256=digest(TRACE), pins=digest(Path(f"tests/{DRIVER}.tokens")),
                 bytes=TRACE.stat().st_size, cpu=cpu, platform=platform.platform(),
-                changed_shifts=count, timer="fork through wait4", runs=data)
+                adaptive_bits=max(12, min(24, TRACE.stat().st_size.bit_length()-4)), timer="fork through wait4", runs=data)
 
 
 if __name__ == "__main__":

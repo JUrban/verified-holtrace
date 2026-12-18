@@ -63,6 +63,17 @@ static void *allocate(size_t n, size_t width) {
     if (!p) exit(111);
     return p;
 }
+/* Keep the low 24 capacity bits fixed throughout a dictionary's life.
+   Select roughly one bucket per 16 bytes, bounded to 12..24 bits.
+   Wrapping unsigned subtraction gives the smallest nonnegative increment
+   required for that residue. n <= 2^28, so cap stays below 2^31. */
+static size_t dictionary_capacity(size_t n) {
+    unsigned width=12;
+    while (width<24 && n>(16u<<width)) ++width;
+    size_t mask=(1u<<width)-1;
+    return n+((mask-n)&0xffffffu);
+}
+
 static struct ht_pool pool(size_t n) {
     return (struct ht_pool){
         allocate(n,sizeof(struct ht_record)),0,n,allocate(1u<<24,sizeof(uint64_t))
@@ -105,8 +116,11 @@ int main(void) {
        store checks its own capacity. Demand-zero memory is important. */
     if (n>(1u<<28)) n=1u<<28;
 #endif
+    /* Keep dense slot and claim arrays at the original size. The
+       projection cache, export table and definition index use pool IDs. */
+    const size_t cap=dictionary_capacity(n);
     struct ht_claims s={
-        .rules.decl={pool(n),pool(n),pool(n),slots(n),slots(n),ht_class_data},
+        .rules.decl={pool(cap),pool(cap),pool(cap),slots(n),slots(n),ht_class_data},
         .cells=allocate(n,sizeof(uint64_t)),.room=n,
         .ends=allocate(n+1,sizeof(uint64_t)),.limit=n
     };
@@ -118,18 +132,18 @@ int main(void) {
     struct cached_context ctx={
 #endif
         .core=s,.projection={
-        pool(n),allocate(n+1,sizeof(uint32_t)),allocate(n+1,sizeof(uint32_t)),
-        0,s.rules.decl.terms.records,64*n
+        pool(cap),allocate(cap+1,sizeof(uint32_t)),allocate(cap+1,sizeof(uint32_t)),
+        0,s.rules.decl.terms.records,64*cap
     }};
 #ifdef HT_EXPORTS_DRIVER
     struct ht_exports ext={
-        .checker=ctx,.labels=pool(n),.exports=allocate(n+1,sizeof(uint64_t))
+        .checker=ctx,.labels=pool(cap),.exports=allocate(cap+1,sizeof(uint64_t))
     };
 #ifdef HT_EXPECT_DRIVER
 #ifdef HT_OPAQUE
     struct ht_expected expected={
         ext,ht_pin_goal,sizeof(ht_pin_goal)/sizeof(*ht_pin_goal),
-        allocate(n+1,sizeof(uint64_t)),ht_pins,sizeof(ht_pins)/sizeof(*ht_pins),0,0
+        allocate(cap+1,sizeof(uint64_t)),ht_pins,sizeof(ht_pins)/sizeof(*ht_pins),0,0
     };
 #ifdef HT_OPAQUE_TEST
 #include "pin_fixture.h"

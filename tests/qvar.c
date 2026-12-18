@@ -12,7 +12,7 @@ int main(void) {
     uint64_t types[] = {1,2,1}, slots[7] = {0};
     struct ht_declarations ctx = {
         .classes=ht_class_data,.tys={types,3,3},.tms={slots,0,7},
-        .names={names,0,4,calloc(1u<<24,8)},.terms={terms,0,4,calloc(1u<<24,8)}
+        .names={names,0,3,calloc(1u<<24,8)},.terms={terms,0,4,calloc(1u<<24,8)}
     };
     assert(ctx.names.heads && ctx.terms.heads);
     const char *args[] = {"!T","0 T","@T","!T","-1 T","1 T"};
@@ -33,7 +33,6 @@ int main(void) {
     const char *bad[] = {"","!","0 ","-4T","$T","3T","01T"};
     for (unsigned i=0; i<sizeof bad/sizeof *bad; i++)
         assert(!test_qvar(bad[i],strlen(bad[i]),&ctx,'c'));
-    ctx.names.capacity=3;
     assert(!test_qvar("!X",2,&ctx,'v'));
     assert(ctx.tms.used==6 && !slots[6]);
     assert(test_qvar("!T",2,&ctx,'c') && slots[6]==slots[1]);

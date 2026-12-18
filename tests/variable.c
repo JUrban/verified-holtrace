@@ -23,7 +23,7 @@ int main(void) {
     const unsigned counts[] = {1,1,2,3,4,4}, syms[] = {2,2,1,3}, tys[] = {1,2,1,1};
     for (size_t i = 0; i < 6; ++i) {
         nt = variable_test(args[i],strlen(args[i]),ht_class_data,3,types,0,
-                           slots,i,7,records,nt,4,terms,symbols,nn,4,names,&next);
+                           slots,i,7,records,nt,4,terms,symbols,nn,3,names,&next);
         assert(nt == counts[i] && next == names_used[i]);
         nn = next;
         for (size_t j = 0; j <= i; ++j) {

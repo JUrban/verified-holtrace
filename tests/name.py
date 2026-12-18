@@ -24,7 +24,7 @@ protect.argtypes = [C.c_void_p, C.c_size_t, C.c_int]
 assert not protect(guard, page, 0)
 assert not protect(guard + 2 * page, page, 0)
 
-capacity = 300000
+capacity = (1 << 19) - 1
 heads = (Word * (1 << 24))()
 records = (Word * (2 * capacity))()
 known = {b"": 0}
@@ -66,6 +66,19 @@ for i in range(10000):
     check(rand.randbytes(rand.randrange(1, 41)), i % 2 == 0)
 n = len(known) - 1
 assert n < capacity
+
+
+def reindex(cap):
+    # The capacity is part of the hash. Rebuild the chains before
+    # simulating a full dictionary or one with a single free slot.
+    C.memset(heads, 0, (1 + (cap & 0xffffff)) * 8)
+    for i in range(n):
+        pos = (records[2*i] * 0x61c88647 >> 32) & cap & 0xffffff
+        records[2*i+1] = heads[pos]
+        heads[pos] = i+1
+
+
+reindex(n)
 assert intern(b"bar", 3, records, n, n, heads).id == known[b"bar"]
 assert not intern(b"new name", 8, records, n, n, heads).id
 assert intern(b"foobar", 6, records, n, n, heads).count == n
@@ -74,6 +87,7 @@ assert b"vfoobar" not in known
 assert not qualify(b"foobar", 6, records, n, n, heads, ord("v")).id
 # Only the two-byte suffix of a fresh name fits. Failure must stop.
 assert b"yz" not in known and b"xyz" not in known
+reindex(n + 1)
 assert not intern(b"xyz", 3, records, n, n + 1, heads).id
 assert records[2*n] == known[b"z"] * 256 + ord("y")
 print(f"PASS: {n} distinct suffixes, reuse, guarded input, full and partial failure")

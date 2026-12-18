@@ -20,7 +20,7 @@ int main(void) {
     const unsigned ids[] = {1,2,1,3,2}, suffixes[] = {3,3,3,4,4};
     const unsigned distinct[] = {1,2,2,3,3}, symbols_for_type[] = {3,2,4};
     for (size_t i = 0; i < 5; ++i) {
-        struct ids r = tyvar_test(args[i],strlen(args[i]),symbols,nn,6,names,
+        struct ids r = tyvar_test(args[i],strlen(args[i]),symbols,nn,4,names,
                                   i,6,records,nt,3,types,slots,&nnew);
         assert(r.id == ids[i] && r.count == distinct[i] && nnew == suffixes[i]);
         for (size_t j = 0; j <= i; ++j) {
@@ -31,9 +31,9 @@ int main(void) {
         nt = r.count;
         nn = nnew;
     }
-    assert(!tyvar_test("",0,symbols,nn,6,names,5,6,records,nt,3,types,slots,&nnew).id);
-    assert(!tyvar_test("xyz",3,symbols,nn,6,names,5,5,records,nt,3,types,slots,&nnew).id);
-    assert(!tyvar_test("z",1,symbols,nn,6,names,5,6,records,nt,3,types,slots,&nnew).id);
+    assert(!tyvar_test("",0,symbols,nn,4,names,5,6,records,nt,3,types,slots,&nnew).id);
+    assert(!tyvar_test("xyz",3,symbols,nn,4,names,5,5,records,nt,3,types,slots,&nnew).id);
+    assert(!tyvar_test("z",1,symbols,nn,4,names,5,6,records,nt,3,types,slots,&nnew).id);
     assert(!tyvar_test("a",1,symbols,nn,nn,names,5,6,records,nt,3,types,slots,&nnew).id);
     assert(!slots[5]);
     assert(tyvar_test("xyz",3,symbols,nn,nn,names,5,6,records,nt,3,types,slots,&nnew).id == 1);
