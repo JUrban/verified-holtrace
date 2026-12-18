@@ -1,6 +1,7 @@
 (* The theorem archive survives declarations, pending-rule writes and
    the driver stack frame. Existing term slots remain valid on extension. *)
 needs "../../proof/claim_loop.ml";;
+needs "../../proof/footprint.ml";;
 
 let ht_proof_regions = new_definition
  `ht_proof_regions (ctx:int64) (cells:int64) (ends:int64) room limit =
@@ -29,22 +30,28 @@ let ht_store_keep_spec =
     ALL (\r. ALL (nonoverlapping r) writes) (ht_proof_regions ctx cells ends room limit)
     ==> ht_proof_store ctx cells ends room limit tms db t`;;
 
-let HT_STORE_KEEP = prove
- (ht_store_keep_spec,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ht_proof_regions;ALL] THEN
-  DISCH_THEN(CONJUNCTS_THEN2 MP_TAC
-    (CONJUNCTS_THEN2 (LABEL_TAC "protected") STRIP_ASSUME_TAC)) THEN
-  USE_THEN "protected" (fun p -> FIRST_ASSUM (fun h ->
-    let th = REWRITE_RULE[ht_same_words] (MATCH_MP HT_PROTECTED_WORDS (CONJ p h)) in
-    if not (vfree_in `ctx:int64` (concl th)) then failwith "ctx" else
-    MAP_EVERY (MP_TAC o C SPEC th) [`0`;`8`;`16`;`24`])) THEN
-  REWRITE_TAC[GSYM WORD_ADD_ASSOC;GSYM WORD_ADD] THEN
-  CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[ht_proof_store] THEN
-  REPEAT STRIP_TAC THEN
+let HT_STORE_FOOTPRINT = prove
+ (`!ctx cells ends room limit tms db.
+    ht_footprint (ht_proof_regions ctx cells ends room limit)
+      (ht_proof_store ctx cells ends room limit tms db)`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_footprint;ht_proof_regions] THEN
+  REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2
+    (MP_TAC o REWRITE_RULE[ALL] o MATCH_MP HT_AGREE_RANGES) MP_TAC) THEN
+  DISCH_THEN(LABEL_TAC "store") THEN DISCH_THEN(CONJUNCTS_THEN2
+     (fun h -> MAP_EVERY (MP_TAC o C SPEC (REWRITE_RULE[ht_same_words] h))
+         [`0`;`8`;`16`;`24`]) MP_TAC) THEN
+  REWRITE_TAC[GSYM WORD_ADD_ASSOC;GSYM WORD_ADD] THEN CONV_TAC NUM_REDUCE_CONV THEN
+  REMOVE_THEN "store" MP_TAC THEN REWRITE_TAC[ht_proof_store] THEN REPEAT STRIP_TAC THEN
   ASM_REWRITE_TAC[] THEN EXISTS_TAC `used:num` THEN ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC HT_ARCHIVE_ROOM THEN MAP_EVERY EXISTS_TAC [`s:x86state`;`room:num`;`limit:num`] THEN
-  ASM_REWRITE_TAC[] THEN CONJ_TAC THEN MATCH_MP_TAC HT_PROTECTED_WORDS THEN
-  EXISTS_TAC `writes:(int64#num)list` THEN ASM_REWRITE_TAC[]);;
+  ASM_REWRITE_TAC[]);;
+
+let HT_STORE_KEEP = prove
+ (ht_store_keep_spec,
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_proof_regions;ALL] THEN STRIP_TAC THEN
+  MATCH_MP_TAC HT_FRAME THEN MAP_EVERY EXISTS_TAC
+    [`ht_proof_regions ctx cells ends room limit`;`writes:(int64#num)list`;`s:x86state`] THEN
+  ASM_REWRITE_TAC[HT_STORE_FOOTPRINT] THEN ASM_REWRITE_TAC[ht_proof_regions;ALLPAIRS]);;
 
 let HT_PROOF_KEEP = prove
  (`!ctx pc cells ends room limit code writes s t q ps.
