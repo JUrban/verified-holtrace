@@ -181,7 +181,10 @@ within a phrase. In total, Candle checked 126,749,581 claims, resolved
 definitions and 33 type definitions. All conclusions matched. In
 227,779 cases only the hypothesis order differed. Counts and hashes
 agree with the upstream records available at snapshot time, including
-HOL Light replay through cut 9.
+HOL Light replay through cut 10. On cut 10, both Candle sessions and
+HOL Light counted 3,819 exports, 5,589 imports, 2,609 cumulative
+definitions and 31 cumulative type definitions. The upstream HOL Light
+process reported 11,907.1 CPU seconds for that cut alone.
 
 Cut 11 took 997.13 seconds in Candle and 28.72 seconds in C, a ratio of
 34.72. The sum of the replay intervals was 2,276.90 seconds, against
