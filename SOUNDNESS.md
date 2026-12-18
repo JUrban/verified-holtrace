@@ -950,3 +950,20 @@ removes the code equality using `HT_TD_IDENTICAL` in
 a parameter. We must establish it at startup and prove the record
 clause for that specific invariant. In particular, initializing the
 count alone says nothing about the contents of the 26 vectors.
+
+[HT_TD_GATE](proof/typed_dispatch.ml) moves the record premise to the
+typed gate at offset 18763. It carries the current [input suffix](proof/input_suffix.ml)
+and proves which return address is on the stack. For a monitored claim,
+the extra return slot leads to the comparison at offset 25794. Every
+other record returns to the ordinary guard at offset 54. On a failure
+either path can [return zero](proof/typed_post.ml) without any assumption
+that the logical stores survived. On success the final guard checks
+user binders for f, F and S.
+
+[HT_TD_REQUIRED_START](proof/typed_vectors.ml) starts with the actual
+array of descriptors spelling the independently calculated plan.
+HT_TD_WATCH_READ obtains the descriptor at the live cursor for a
+monitored claim. HT_TD_VECTOR_FINISH returns a cursor that still covers
+every outstanding dependency, given a published declaration theorem,
+the indexed history and the comparator's memory preconditions.
+Establishing those inputs inside the handlers is still required.

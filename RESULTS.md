@@ -1009,6 +1009,27 @@ and the 26,057-byte checker section
 This experiment has no machine proof. Run `CPU=17 make bench-filter`
 to alternate it with C on the same core for five pairs.
 
+### Paired runs of the original wide checker
+
+[Five pairs](benchmark/paired-wide.json) on CPU 17 compare the original
+25,981-byte section with C. We suspended the long HOL Light jobs during
+the experiment. Short interactive proof steps and edits continued on
+other cores. The file was warm. C ran first in pairs 1, 3 and 5. Each
+timing includes launch, input and teardown. Only the x86 run checks the
+supplied goal, axiom policy and required declarations.
+
+| Program | Median | Range | Peak RSS |
+|---|---:|---:|---:|
+| C reference | 127.341 s | 126.609–128.728 s | 23,052,332 KiB |
+| Original wide x86 | 137.329 s | 136.364–138.078 s | 22,097,236 KiB |
+
+C finished first in all five pairs. The wide checker took 7.84%
+longer by ratio of medians. Use this estimate in place of the earlier
+15.3% comparison across separate runs. Use each build's own paired C
+baseline when comparing with the filter experiment below. To reproduce,
+run `CPU=17 make bench-paired-wide` after preparing the pruned file and
+the reference checker.
+
 ### Paired runs with the absence filter
 
 [Five pairs](benchmark/paired-filter.json) ran on CPU 17. Each process
