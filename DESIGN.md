@@ -49,7 +49,7 @@ The two routines are separate entry points, each with a memory-preserving machin
 
 ## Canonical type and term records
 
-Wire distances count declarations. Internal IDs count distinct objects. An ID is the one-based index of a two-word record containing a key and a collision-chain link. The term and type dictionaries have separate storage. [The hash](src/bind.S) uses the high 24 bits of a 64-bit product to select one of 2^24 initialized 8-byte heads. Equality always compares all 64 key bits. Each dictionary uses 128 MiB of head space plus 16 bytes per distinct record. The current capacity limit is 2^31 − 1 records per dictionary, and initialization and allocation must be supplied by a caller.
+Wire distances count declarations. Internal IDs count distinct objects. An ID is the one-based index of a two-word record containing a key and a collision-chain link. The term and type dictionaries have separate storage. [The hash](src/bind.S) selects bits 32 through 55 of a 64-bit product and masks them with the low 24 bits of the pool capacity. The [runtime choice](SOUNDNESS.md#adaptive-bucket-selection) uses 12 to 24 bits and reserves 2^24 initialized 8-byte heads. Equality always compares all 64 key bits. Each dictionary uses 128 MiB of head space plus 16 bytes per distinct record. The current capacity limit is 2^31 − 1 records per dictionary, and initialization and allocation must be supplied by a caller.
 
 [Each key](proof/dag.ml) has two tag bits, followed by two 31-bit unsigned fields. The following table gives the two operands.
 

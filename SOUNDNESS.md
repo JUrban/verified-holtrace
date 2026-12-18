@@ -85,7 +85,33 @@ The semantics here gives meaning by transparent unfolding in pure HOL. The proof
 
 [HT_INTERN_CONTRACT](proof/intern.ml) for the composed routine and [HT_FAST_CONTRACT](proof/fast.ml) for the fused routine share a specification. For a dictionary satisfying ht_dictionary, the return value zero implies that the key was absent, the capacity was exhausted and the dictionary still represents the same keys. Otherwise the updated dictionary contains the key at the returned ID, all old records retain their IDs and the length grows exactly on a miss. HT_DICTIONARY_EMPTY reduces the initial invariant to zeroed heads. No condition on the uninitialized tail is required.
 
-The caller supplies the address of the bucket for the chosen hash, in range. The table and record regions are disjoint, with at most 2^61 head words and 2^60 two-word records. They must be valid at those sizes and separated from the machine code and live stack. The composed routine needs two further stack words below the return slot. The fused routine needs none. [HT_BIND_CONTRACT](proof/bind.ml) removes the supplied bucket address and proves the 24-bit hash bound and address computation.
+The caller supplies the address of the bucket for the chosen hash, in range. The table and record regions are disjoint, with at most 2^61 head words and 2^60 two-word records. They must be valid at those sizes and separated from the machine code and live stack. The composed routine needs two further stack words below the return slot. The fused routine needs none. [HT_BIND_CONTRACT](proof/bind.ml) removes the supplied bucket address and proves the 24-bit hash bound and address computation for every capacity.
+
+### Adaptive bucket selection
+
+The [interner](proof/bind.ml) extracts bits 32 through 55 of the product
+of the key and `0x61c88647`. It masks them with the low 24 bits of the
+record capacity. The capacity and hence the hash function stay fixed
+for each dictionary's lifetime. Collision checks use the entire 64-bit key.
+Read-only users can rely on the weaker property that every key is
+readable at its ID. They need no hypothesis about collision chains.
+
+The [launcher](src/unary_launch.c) takes n equal to one plus the byte
+count, capped at 2^28, and chooses the smallest b in 12 through 24
+with n ≤ 16 × 2^b. It rounds the record capacity up to the first number
+congruent to 2^b − 1 modulo 2^24. [HT_PICK_CAP and HT_PICK_HASH](proof/hash_mask.ml)
+prove the bounds and mask for the arithmetic expression, including
+unsigned wraparound. Only heads below 2^b can be touched by this indexing.
+The C implementation of the choice is external. An arbitrary capacity
+still gives an index below 2^24. The contract still requires all 2^24
+heads per pool to be initialized.
+
+This trades virtual address space for fewer physical pages touched.
+There are fewer than 2^24 extra record slots per pool. Masks, caches
+and other arrays indexed by pool IDs must cover those slots too. Dense
+slots and inference arrays stay at n. The 1 GiB adapter for the pinned
+driver can reserve about 39.25 GiB in these arrays and the input buffer,
+including 640 MiB of heads. The launcher relies on demand-zero memory.
 
 ## Typing and canonical IDs
 
@@ -215,7 +241,7 @@ This comparison accepts repeated declarations with the same canonical term and t
 
 [HT_EQUATION](proof/equation.ml) follows two application nodes and checks the equality primitive. The typed graph gives the primitive instance and Boolean result type. A successful decode yields the actual operand IDs in R8 and R9. [HT_BETA_EXACT](proof/rb_terms.ml) checks the abstraction key against the argument ID and the claimed right-hand side. It requires a literal binder match. [HT_RB_RULE](proof/rb_return.ml) combines these checks with a singleton interval and the pending left operand. Both REFL and BETA require empty assumptions.
 
-[HT_UNARY_VALIDATOR](proof/unary.ml) combines the U handler, the shared R and B handler, and a three-byte rejecting tail. For every pending opcode below 256 this establishes [ht_validator](proof/validator.ml), including termination through RET, memory preservation and ht_direct on acceptance. This covers the 438 bytes starting at offset 6,439. The full 6,877-byte section in `build/unary` has SHA-256 `38fa3c8da011924699cd4489d4db3757f1b2b399ba18e12d7a72f19e39eef583`. The build compares these bytes to the constituent routines and checks the 512-byte decoding tables separately. The [tests](tests/unary.py) include a minimal beta proof, all three rules, 10,000 reflexivity steps and every strict truncation of the three-rule fixture. Driver integration and the unverified C launcher remain outside this validator theorem.
+[HT_UNARY_VALIDATOR](proof/unary.ml) combines the U handler, the shared R and B handler, and a three-byte rejecting tail. For every pending opcode below 256 this establishes [ht_validator](proof/validator.ml), including termination through RET, memory preservation and ht_direct on acceptance. This covers the 438 bytes starting at offset 6,439. The full 6,877-byte section in `build/unary` has SHA-256 `1f0d89bad0de00bcb745879b8e055a1ab238b9b79759b2d39490629fc2242853`. The build compares these bytes to the constituent routines and checks the 512-byte decoding tables separately. The [tests](tests/unary.py) include a minimal beta proof, all three rules, 10,000 reflexivity steps and every strict truncation of the three-rule fixture. Driver integration and the unverified C launcher remain outside this validator theorem.
 
 ## The complete three-rule call
 
@@ -377,7 +403,7 @@ require initialized empty stores, the projection header at context
 offset 216, correct named storage and cache capacities, and disjoint
 buffers and stack as specified. The 7,903 bytes of the `.ht_cached`
 section have SHA-256
-`3b6756feaabca72c7cb03c7e864b21b40989da1328a850e50fff779336715a9d`.
+`f3d1481bce6b006c57c4ad6e9fe2b186d0a8db4d4ff25bbb9f40ef39abdd6932`.
 The proof gate compares every byte with the HOL code definition and
 checks the theorem's hypotheses. As in the original call theorem,
 allocation, input acquisition, the C caller and result reporting are
@@ -390,7 +416,7 @@ and an upper bound on the time to a successful return remain open.
 The [five-rule executable](src/inference.S) extends the cached driver
 with [P](proof/eqmp.ml) and [Z](proof/deduct.ml). Its 9,211-byte
 `.ht_inference` section has SHA-256
-`95259316a4fb497b3ef77a83577fa4269242f03987b88e43faa591239bc3b8ed`.
+`44e62b4149d788fbc2427c53574b4a5a3aa344274f18b7aa96d5359781221465`.
 [HT_INFERENCE_MACHINE](proof/inference_semantic.ml) starts at its first
 byte with the [specified entry state](proof/inference_code.ml) and
 covers the code through return. A return value of one entails acceptance
@@ -417,7 +443,7 @@ that its path either rejects or establishes its reference step. The
 [seven-rule instance](proof/seven_code.ml) appends 3,871 bytes of
 validators. The SHA-256 of the resulting 11,100-byte `.ht_inference`
 section of `build/seven` is
-`6e8e658f17795f76bde51ad81d93b08972aa9cc5d79314d1ce9226a02d1df2d9`.
+`5f589294da1a34e514d396642c756ecbfaf3db831177719775e5a6645cc234ff`.
 [HT_SEVEN_MACHINE](proof/seven_semantic.ml) covers that section through
 return with the same goal, caller obligations and exclusions as the
 five-rule proof.
@@ -455,7 +481,7 @@ The eight-rule executable links this pass to the equation and hypothesis checks.
 
 [HT_EIGHT_MACHINE](proof/eight_semantic.ml) covers all 12,055 bytes of
 the `.ht_inference` section in `build/eight`, SHA-256
-`ad230211e70e33a59983f85e554bc1aca3ffcda3ec9d4bdfd06d1ccc93f2e877`.
+`9801467b1ab818533b14e647daff8167c664d12a776437f4463024300421aacd`.
 Under the [entry and layout conditions](proof/eight_code.ml), return
 value one entails acceptance by the set checker on the actual input
 bytes, derivability and Model validity of the fixed beta goal. The
@@ -593,7 +619,7 @@ pending rule. These are conditional results for the new layout.
 [HT_NINE_MACHINE](proof/nine_semantic.ml) proves the same entry-to-return
 result as the eight-rule call for the 13,447-byte `.ht_inference` section of
 `build/nine`, SHA-256
-`97731a7942d8493d2c4c7bc17d2218804f6d8667a25fd57a3c8dcb985689df68`.
+`f769f93f152d0cc237e36217e9beb7e7a418da91710730a20577e8d90e72ce84`.
 Under [ht_nine_layout and ht_nine_entry](proof/nine_code.ml), return
 value one implies acceptance by the set checker on those input bytes,
 derivability and Model validity of the fixed beta sequent. There is no
@@ -622,7 +648,7 @@ checks can reject valid proofs.
 caller responsibilities as the nine-rule call. [ht_ten_layout and
 ht_ten_entry](proof/ten_code.ml) specialize the shared driver to the
 14,603-byte section in `build/ten`, SHA-256
-`587faa40221b09602a59e13fbb60071e5e7eb070fc65ec6da409f486c6ff8429`.
+`00949280409e75a797e55e4d8e942f3f7b53e6808f3961e5f34f88161957ee41`.
 The conclusion still specifies the fixed beta goal. There are no
 assumptions about the validity of any inference.
 
@@ -679,8 +705,8 @@ handler contract for the ordinary branch. HOL Light checks the changed
 object and replays the proofs. The audit compares the entire linked
 `.ht_inference` section with the concatenated program in the proof, checks
 the axioms and rejects open hypotheses or free variables in the reported
-theorems. The 24-bit section has SHA-256
-`670468585db6dd0b2eaef03327c24f02992c05e9d5bd11bebc960826e218eaa0`.
+theorems. The section with a runtime bucket mask has SHA-256
+`8e442f14703fe7da65276fc2a0e0751c9b7c1eb1a292a053302c7db681253783`.
 
 ## The separate goal comparison
 

@@ -58,7 +58,8 @@ make core              # extract and C-check the MONO_EXISTS prefix of prime.50
 make test-core         # check the real prefix and reject mutations with build/mono
 make test-prex         # requires Fermat segment 1, checks the prefix before X
 make replay-prex       # independent HOL Light replay including that prefix
-CPU=18 make core-benchmark  # C and four table sizes on the same core
+CPU=18 taskset -c 18 make core-benchmark  # C, automatic width and four forced widths
+CPU=18 taskset -c 18 make prex-benchmark  # same comparison on the prefix before X
 make replay            # HOL Light replay of fixtures, MONO_EXISTS and ONE_OR_PRIME
 build/slice < tests/derive.50
 make benchmark         # CPU=18 by default, override for a different CPU set
@@ -79,6 +80,15 @@ The example prints `verified |- (\p:bool. p) p = p`. A malformed, unsupported or
 [pure.50](tests/pure.50) uses all ten pure rules to derive the same beta equation. Run `make semantic` to evaluate it inside HOL Light. Look for HT_PURE_FILE_SEMANTIC in build/semantic.log. The machine audit also evaluates the [streaming version](proof/stream_examples.ml) and eleven rejection cases directly in HOL Light. Look for HT_STREAM_CONCLUSION in build/machine.log. Both evaluations produce proofs. The standalone slice rejects that broader grammar.
 
 For the minimal executable build use `make check`. This checks linkage only. Run `make prove` for the HOL proofs. A successful proof run writes `SEMANTIC_CHECKED`, `MACHINE_CHECKED`, `EXPORTS_CHECKED`, `SPECIFIED_CHECKED` and `OUTER_CHECKED` in `build/{semantic,machine,exports,specified,outer}.log`. The last stage (`make prove-outer`) checks the [definition-aware machine theorems](EXTENSIONS.md#extension-code-proofs) and compares all checker bytes with the linked executable. Run `make test-core` separately to check acceptance of the actual prefix. The build rejects OCaml load errors even if the toplevel exits zero. Proofs take minutes. For per-file CPU timings see [measured replay costs](RESULTS.md#cost-of-the-older-driver-proofs). `make clean` removes local executable products and preserves downloaded data and long-running traces.
+
+## Adaptive table sizes
+
+`build/mono` and `build/prex` now run the same 17,682 checker bytes at
+different table widths. The launcher chooses a [fixed mask per pool](SOUNDNESS.md#adaptive-bucket-selection)
+from the input length. The default [single-core measurements](RESULTS.md#adaptive-table-measurements)
+were 2.116 ms for MONO_EXISTS and 4.907 ms for the Fermat prefix before
+the first X. These short prefixes exercise neither type definitions nor
+axiom handling.
 
 ## Ten-rule executable
 
@@ -168,7 +178,7 @@ disjoint storage and the input in memory. Run `make prove` for both
 the proof and the linked-byte audit. Run `CPU=18 make nine-benchmark`
 after `make reference` for the [paired synthetic runs](RESULTS.md#nine-rule-executable).
 `CPU=18 make compact` repeats verification and timing with 19 bucket bits.
-The 1 GiB adapter can reserve up to about 29.5 GiB of virtual memory
+The 1 GiB adapter can reserve up to about 30.625 GiB of virtual memory
 including the separate buffer for substitution operands.
 
 ## Eight-rule executable
@@ -191,7 +201,7 @@ The default adapter caps input at 16 MiB. Use `make build/eight-large`
 for a 1 GiB input limit with byte-identical checker and lookup sections.
 It reads a private copy from stdin and limits each store to the smaller
 of input length plus one and 2^28 entries. At maximum capacity this
-reserves about 27.5 GiB of virtual address space. The launcher depends
+reserves about 28.625 GiB of virtual address space. The launcher depends
 on demand-zero allocation. See the [segment-sized synthetic
 test](RESULTS.md#large-input-adapter). Substitutions,
 definitions, names, axioms and general targets remain unsupported.

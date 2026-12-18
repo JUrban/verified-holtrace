@@ -487,9 +487,45 @@ pending-reference limit, then checks rejection one argument beyond it.
 [entry and memory assumptions](SOUNDNESS.md#the-separate-goal-comparison).
 The executable still rejects constant definitions.
 
+## Adaptive table measurements
+
+The [capacity mask](SOUNDNESS.md#adaptive-bucket-selection) lets one x86
+program use different bucket counts. Run `make reference`, provide
+Fermat segment 1, then run
+`CPU=18 taskset -c 18 make core-benchmark prex-benchmark`.
+The [harness](benchmark/core.py) ran 25 fresh processes per condition
+after a warmup, rotating the order and checking the verdict. The timer
+includes process creation, startup, input, checking and exit. Other
+cores were busy. All ten x86 conditions used identical 17,682-byte
+checker sections with SHA-256
+`2b5cdaf74c464d0e6be57858a2cbf73e504084879cb3df0eb55c62ffbc9e1f5f`.
+Only the launcher and its inputs vary. The two targets have separate
+pinned definitions and goals. C has no external target to compare.
+
+| Input | C ms | Automatic ms | Bits | C / automatic | Minor faults | Peak KiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [MONO_EXISTS](benchmark/core-adaptive.json) | 3.698 | 2.116 | 12 | 1.75 | 238 | 940 |
+| [Before first X](benchmark/prex-adaptive.json) | 8.060 | 4.907 | 14 | 1.64 | 567 | 1,836 |
+
+Times and minor faults are medians. Faults and peak memory are for
+the automatic setting. The same process measurements with the width
+forced in the launcher give the following medians in milliseconds.
+
+| Input | 24 bits | 19 bits | 14 bits | 12 bits |
+| --- | ---: | ---: | ---: | ---: |
+| MONO_EXISTS | 19.472 | 10.347 | 2.512 | 2.120 |
+| Before first X | 52.920 | 14.584 | 5.031 | 4.852 |
+
+The heuristic avoids most of the cost of first touches on small inputs.
+It also changes the record capacity and projection budget. It reserves
+additional virtual space in the launcher. These results do not measure
+the cost of long chains or memory pressure on multi-million-node inputs.
+The older fixed-width data below used a different multiplication and
+shift for indexing. Use revision `6439bde` to reproduce those builds.
+
 ## MONO_EXISTS library prefix
 
-`make reference` followed by `CPU=18 make core-benchmark` runs the
+At revision `6439bde`, `make reference` followed by `CPU=18 make core-benchmark` runs the
 [measurement script](benchmark/core.py) on the first 59,336 bytes of
 prime.50. This is the [unchanged library prefix](EXTENSIONS.md#first-named-target)
 ending at MONO_EXISTS. It has 3,953 term slots, 2,724 claims, 980 S, 14 T
@@ -522,7 +558,7 @@ collision chains on a multi-million-node graph.
 
 ## Fermat prefix before the first X
 
-With segment 1 available, run `CPU=18 taskset -c 18 make prex-benchmark`.
+At revision `6439bde` with segment 1 available, run `CPU=18 taskset -c 18 make prex-benchmark`.
 The [raw samples](benchmark/prex.json) cover 25 fresh processes for
 each binary after a warm-up, rotating order, pinned to one logical CPU.
 Proof builds and upstream FLT jobs were running on other cores.

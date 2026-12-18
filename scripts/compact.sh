@@ -1,5 +1,5 @@
 #!/bin/bash
-# Keep the normal 24-bit build and its proof artefacts intact.
+# Keep the normal adaptive build and its proof artefacts intact.
 # Replay the same machine proofs in an independent build directory.
 set -euo pipefail
 cd "$(dirname "$0")/.."

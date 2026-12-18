@@ -8,7 +8,7 @@ After the final cut, check the exact FLT conclusion and empty hypotheses, founda
 
 ## Next implementation dependencies
 
-1. Use the [matched benchmarks](RESULTS.md#eight-rule-executable) to check changes in dictionary indexing and arena sizing. A variable bucket count must stay fixed for the lifetime of each dictionary. Prove indexing, allocation bounds and collision handling for the same binary before dropping the two fixed variants.
+1. Measure the [adaptive table](RESULTS.md#adaptive-table-measurements) on larger accepted traces. Include collision-chain lengths, minor faults and peak memory. Aim to reduce virtual reservations while keeping ID bounds and fixed per-dictionary masks.
 2. Preserve the [export proof](proof/export_semantic.ml) as a regression. The name table currently enforces uniqueness. A future importer also needs a proof of which checked theorem each name denotes.
 3. Both [early targets](EXTENSIONS.md) pass. Use the [conservativity proof](proof/expansion_sound.ml) to check additional definitions from the trace while fixing only the [dependencies of the statement](proof/expansion_slice.ml). Pin ONE_OR_PRIME independently of prime.50. The complete file has 22,932 S and 373 T commands, 327 name records, 82 C definitions, six A/D pairs and three X requests.
 4. Extend the object theory with type definitions. Validate witnesses and both A and D theorems. Restrict X to the exact permitted axiom instances or proved imports. Match syntactic definitions for every symbol reachable from the target. Extend the weakening proof to types and justify the metatheory for an infinite individual domain.
