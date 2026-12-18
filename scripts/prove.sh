@@ -19,7 +19,7 @@ case $1 in
   typed)
     python3 ../../scripts/export-modules.py --typed
     file=../../proof/typed_assembly.ml
-    audit='ht_check_typed "../typed.bin"; check_axioms(); if List.exists (fun th -> hyp th <> [] || frees(concl th) <> []) [HT_TD_IDENTICAL;HT_TD_RECORD_MACHINE;HT_TD_COMPOSE;HT_TD_PREPARE_STATE;HT_TD_GUARDS;HT_TD_SETUP;HT_TD_DIRECTORY;HT_TD_EOF_MACHINE;HT_TD_ENTRY;HT_TD_SEED;HT_TD_SEED_GRAPH;HT_TD_FERMAT;HT_TD_LOOP;HT_TYPED_BYTES;HT_FLT_CHECK_PLAIN;HT_TG_A_MACHINE;HT_TG_B_MACHINE;HT_TG_D_MACHINE;HT_TG_T_MACHINE;HT_ANCHOR_FINISH;HT_MANIFEST;HT_DRIVE_BODY;HT_DRIVE_EOF] then failwith "open hypothesis or free variable" else print_endline "TYPED_CHECKED";;'
+    audit='ht_check_typed "../typed.bin"; check_axioms(); if List.exists (fun th -> hyp th <> [] || frees(concl th) <> []) [HT_TD_IDENTICAL;HT_TD_RECORD_MACHINE;HT_TD_GATE_MACHINE;HT_TD_DISPATCH;HT_TD_HANDLE;HT_TD_COMPOSE;HT_TD_PREPARE_STATE;HT_TD_GUARDS;HT_TD_SETUP;HT_TD_DIRECTORY;HT_TD_EOF_MACHINE;HT_TD_ENTRY;HT_TD_SEED;HT_TD_SEED_GRAPH;HT_TD_FERMAT;HT_TD_LOOP;HT_TYPED_BYTES;HT_FLT_CHECK_PLAIN;HT_TG_A_MACHINE;HT_TG_B_MACHINE;HT_TG_D_MACHINE;HT_TG_T_MACHINE;HT_ANCHOR_FINISH;HT_MANIFEST;HT_DRIVE_BODY;HT_DRIVE_EOF] then failwith "open hypothesis or free variable" else print_endline "TYPED_CHECKED";;'
     marker=TYPED_CHECKED
     ;;
   outer)
