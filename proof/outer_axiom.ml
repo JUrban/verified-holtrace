@@ -2,20 +2,6 @@
    following t is consumed even if the archive has reached capacity. *)
 needs "../../proof/outer_patterns.ml";;
 
-let HT_XA_TAIL = prove
- (`!more tail. more = CONS (word 116) (CONS (word 33) (CONS (word 10) tail))
-     ==> ht_take_record more = SOME(word 116,[word 33],tail)`,
-  REPEAT GEN_TAC THEN DISCH_THEN SUBST1_TAC THEN
-  REWRITE_TAC[HT_TAKE_RECORD;ht_take_line] THEN CONV_TAC WORD_REDUCE_CONV THEN
-  REWRITE_TAC[ht_print;ARITH;ht_bind]);;
-
-let HT_XA_TAIL_INPUT = prove
- (`!s v more tail.
-    more = CONS (word 116) (CONS (word 33) (CONS (word 10) tail)) /\ ht_input s v more ==>
-    ht_input s (word_add v (word 3)) tail`,
-  REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC MP_TAC) THEN
-  ASM_REWRITE_TAC[HT_INPUT_CONS;GSYM WORD_ADD_ASSOC;GSYM WORD_ADD;ARITH] THEN MESON_TAC[]);;
-
 let HT_OUTER_XREJECT = prove
  (`!pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y root pins ptr ws axs symbols nc whole u xs c args st s.

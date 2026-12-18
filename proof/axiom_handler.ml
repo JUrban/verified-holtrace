@@ -99,7 +99,8 @@ let ht_xa_handler_spec =
      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
           (read R12 s = u /\ read R13 s = word(LENGTH more) /\ read RAX s = word 0 \/
            ?rest. more = CONS (word 116) (CONS (word 33) (CONS (word 10) rest)) /\
-             xs = [word 33] /\ pending = NONE /\
+             xs = [word 33] /\ pending = NONE /\ wait = word 0 /\
+             ~(LENGTH tms = 0) /\ ht_xa_allow axs (EL 0 tms) /\
              read R12 s = word_add u (word 3) /\ read R13 s = word(LENGTH rest) /\
              (read RAX s = word 0 \/ read RAX s = word 1 /\ used < room /\ LENGTH db < limit /\
               read (memory :> bytes64 (word_add ctx (word 176))) s = word(SUC(LENGTH db)) /\
@@ -141,3 +142,17 @@ let HT_XA_HANDLER = prove
    [CONJ_TAC THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN CONJ_TAC THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
     DISJ2_TAC THEN EXISTS_TAC `rest:byte list` THEN ASM_SIMP_TAC[HT_XA_STEP];
     MATCH_MP_TAC HT_XA_JOIN THEN EXISTS_TAC `t:x86state` THEN ASM_REWRITE_TAC[]]);;
+
+let HT_XA_TAIL = prove
+ (`!more tail. more = CONS (word 116) (CONS (word 33) (CONS (word 10) tail))
+     ==> ht_take_record more = SOME(word 116,[word 33],tail)`,
+  REPEAT GEN_TAC THEN DISCH_THEN SUBST1_TAC THEN
+  REWRITE_TAC[HT_TAKE_RECORD;ht_take_line] THEN CONV_TAC WORD_REDUCE_CONV THEN
+  REWRITE_TAC[ht_print;ARITH;ht_bind]);;
+
+let HT_XA_TAIL_INPUT = prove
+ (`!s v more tail.
+    more = CONS (word 116) (CONS (word 33) (CONS (word 10) tail)) /\ ht_input s v more ==>
+    ht_input s (word_add v (word 3)) tail`,
+  REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC MP_TAC) THEN
+  ASM_REWRITE_TAC[HT_INPUT_CONS;GSYM WORD_ADD_ASSOC;GSYM WORD_ADD;ARITH] THEN MESON_TAC[]);;
