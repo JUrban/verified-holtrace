@@ -1,21 +1,12 @@
 # Verification work outstanding
 
-## Fermat after the linked reference run
+## Priority for the typed driver
 
-The [complete run](RESULTS.md#linked-fermat-replays) establishes a reference for all 20 cuts. Reproduce it in a fresh directory using the [driver instructions](README.md#fermat). The [pruned file](RESULTS.md#single-file-fermat-proof) now contains explicit references to earlier proofs. Recheck it from scratch against the exact goal and three axioms. Compare against the single-file C timings. Keep all generated summaries, restored contexts and hashes outside the trusted inputs to the machine checker.
-
-## Next implementation dependencies
-
-1. Measure the [adaptive table](RESULTS.md#adaptive-table-measurements) on larger accepted traces. Include collision-chain lengths, minor faults and peak memory. Aim to reduce virtual reservations while keeping ID bounds and fixed per-dictionary masks.
-2. Preserve the [export proof](proof/export_semantic.ml) as a regression. The name table currently enforces uniqueness. A future importer also needs a proof of which checked theorem each name denotes.
-3. The [pair existence theorem](EXTENSIONS.md#eta-and-choice) reaches the first type definition in prime.50. Target the two product bijection theorems next. Pin ONE_OR_PRIME independently of prime.50. The complete file has 22,932 S and 373 T commands, 327 name records, 82 C definitions, six A/D pairs and three X requests.
-4. Refine the [extended reference](proof/full_stream.ml) to x86. Build on the [guarded instance](proof/scheme_proper.ml) and [A reader and parameter checks](proof/ajoin.ml) proofs. Integrate the [general b path](proof/bfull.ml) into the declaration driver. Implement freshness checks, symbol installation and bijection claims. Match the [retained FLT signature](proof/fermat_goal.ml). Develop the [semantic extension](EXTENSIONS.md#model-extension) in a universe supporting infinity.
-5. Compose the full machine loop, data layout and resource failures with the return contract. Verify the input and reporting path or state and justify concrete external contracts. Ensure no path through a failed read, wrong goal, extra axiom or unknown command reports success. Expand differential and independent replay tests alongside each verified operation.
-6. Only compare general checker throughput on identical accepted inputs. Re-run the public suite and complete FLT with the exact proven executable, five fresh processes per condition. Include storage and decompression costs separately. Keep fast paths only after proving the same acceptance result and observing a repeatable gain.
-
-## Remaining limits
-
-The [current machine theorem](proof/classical_machine.ml) covers all ten rules, theorem names, constant definitions, a supplied goal and the first two axiom requests. The machine proof covers a call, under the assumptions in [SOUNDNESS.md](SOUNDNESS.md). The main dependency for library support is the unimplemented general checker and extension theory. No library or complete FLT speedup can be extrapolated from the fixed grammar or an isolated parser benchmark.
+1. Compose the [actual drive bytes](proof/typed_program.ml) with the full record checker. Track the checked history, pending requests, operator and companion directories, theorem archive and [required declarations](proof/typed_pins.ml) through every record. Prove the paired X and t path implements both reference transitions. Connect successful EOF to the fixed [direct-calculus theorem](proof/plain_fermat.ml).
+2. Discharge each handler contract. The typed gate has dispatch-through-return theorems for [b](proof/typed_b.ml), [A](proof/typed_a.ml), [D](proof/typed_d.ml) and [the two subset claims](proof/typed_t.ml). Connect the constant reader to both directories and prove the older rules preserve the extra invariants. Derive the handler layouts from a common entry condition.
+3. Prove the initialization and return contract including the manifest guard. Check the requested bytes against the exact section in the delivered ELF. Keep the system interface, mapping assumptions and the policy and goal descriptors explicit.
+4. Repeat the [single-file run](RESULTS.md#checking-the-fixed-flt-history) on that executable. Keep the experimental interner separate until its negative lookup, exact lookup, insertion and all 18 call sites are covered. Compare on identical input and the same CPU. Keep the 2^26 T comparison bound visible as a completeness limit and track exhaustion on other libraries.
+5. Keep the [linked route](RESULTS.md#linked-fermat-replays) for independent replay. Prove cross-segment imports by induction on earlier checked exports. Keep restored contexts, hashes and generated summaries outside the trusted inputs. The separate [semantic extension](EXTENSIONS.md#model-extension) needs a universe supporting infinity.
 
 ## Representation and foundations
 

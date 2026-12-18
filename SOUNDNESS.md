@@ -716,7 +716,9 @@ list lengths would be wrong. [HT_TCLAIM_STEP](proof/tclaim_step.ml)
 connects the T image test to the set-based rule. [HT_SUITE_TEN](proof/suite.ml)
 discharges the validator contract for the shared publication and return
 proof. A successful claim archives the named terms from the trace.
-The current T matcher permits 67,108,864 node visits per comparison.
+**Completeness limit for T.** The current matcher permits 2^26
+(67,108,864) node visits per comparison. Exhaustion rejects the claim,
+even when the two projected graphs represent a valid instance.
 The bound counts occurrences after unfolding sharing. An unchanged
 hypothesis in pruned Fermat needs 20,389,425 visits. The [regression
 test](tests/tmatch.c) includes a shared input just below the budget

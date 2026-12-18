@@ -35,6 +35,7 @@ needs "../../proof/bijtheorem.ml";;
 needs "../../proof/typed_goals.ml";;
 needs "../../proof/typed_pins.ml";;
 needs "../../proof/typed_program.ml";;
+needs "../../proof/typed_drive.ml";;
 needs "../../proof/typed_route.ml";;
 needs "../../proof/typed_d.ml";;
 needs "../../proof/typed_t.ml";;

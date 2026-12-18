@@ -986,3 +986,25 @@ insertion. The named store contains exactly one distinct key per term
 slot on this input. That observation does not justify assuming
 uniqueness on another input. Any optimized path must still handle a
 repeated key, including a repeated variable, soundly.
+
+### Experimental filtered interner
+
+`make typed-filter` builds `build/typed-filter` in the wide configuration.
+[The generator](scripts/filter.py) retains the hash and bucket address
+calculation at all 18 sites and replaces their remaining 55 bytes with
+a jump and padding. It checks every displacement, the unchanged bytes
+and the 76-byte shared [routine](src/filter.S). The bucket packs a
+32-bit chain head and a bitmap of the low five bits of all keys in its
+chain. The launcher seeds both bits for Bool and the private Ind leaf.
+A clear bit skips the chain on insertion. A set bit still requires exact
+64-bit comparisons. The launcher keeps the capacity below 2^31.
+
+`make test-filter` exercises full tables, deep chains, false positives
+and repeated keys. The isolated build also runs the typed regression
+suite, including prime.50 and the 26-declaration prefix when their files
+are available. A fresh build reproduced the binary with SHA-256
+`fcc16090c57b1596cdea73d8483eed38cfa9fb5da73ae914a80c9341263d1ac7`
+and the 26,057-byte checker section
+`cdd2a459c34aa40c7da5885d7f7fda8dcbbe108c20c754647976424179793f0e`.
+This experiment has no machine proof. Run `CPU=17 make bench-filter`
+to alternate it with C on the same core for five pairs.
