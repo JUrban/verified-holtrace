@@ -30,8 +30,9 @@ let HT_EV_BLANK = prove
   ASM_REWRITE_TAC[] THEN MAP_EVERY EXISTS_TAC [`\i:num x:string. F`;`[]:int64 list`] THEN
   ASM_REWRITE_TAC[HT_GRAPH_EMPTY;HT_DICTIONARY_EMPTY;GSYM ht_clear_heads;ht_marked;MEM;LENGTH]);;
 
-let ht_ev_init_spec =
- `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y s.
+let ht_ev_start_spec =
+ `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y more s.
+    ht_ev_safe more [(word_sub stack (word 32),32)] /\ more s /\
     ht_ev_layout a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids /\
     ht_suite_entry ht_ten_tail a bs pc stack ra b x y layout classes cells ends room limit pool base cap s /\
     bytes_loaded s (word(pc+14603)) ht_exportgate_mc /\
@@ -41,12 +42,12 @@ let ht_ev_init_spec =
     (!body u. bs = APPEND ht_magic body /\
               ht_drive_init_frame stack s u /\ ht_drive_saved stack ra b x y u ==>
        ht_with_exports (ht_ev_run pc stack layout classes cells ends room limit pool base cap
-          lb lc lh ids (ht_drive_saved stack ra b x y))
+          lb lc lh ids (ht_ev_extra more (ht_drive_saved stack ra b x y)))
           (word_add a (word 11)) body ht_initial u)`;;
 
 
-let HT_EV_INIT = prove
- (ht_ev_init_spec,
+let HT_EV_START = prove
+ (ht_ev_start_spec,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_ev_layout;ht_ev_place;ht_suite_layout;
     LET_DEF;LET_END_DEF;ht_suite_entry;HT_TEN_BYTES] THEN STRIP_TAC THEN
   let take name = FIRST_ASSUM (LABEL_TAC name o check (fun th ->
@@ -70,11 +71,14 @@ let HT_EV_INIT = prove
     ASM_REWRITE_TAC[ht_initial;FST;SND];
     FIRST_ASSUM (ASSUME_TAC o MATCH_MP HT_EV_BLANK) THEN
     FIRST_ASSUM (ASSUME_TAC o MATCH_MP HT_INIT_PROTECTED) THEN
+    SUBGOAL_THEN `(more:x86state->bool) u` ASSUME_TAC THENL
+     [FIRST_ASSUM (fun h -> FIRST_ASSUM (fun th ->
+        MATCH_MP_TAC(MATCH_MP (REWRITE_RULE[ht_ev_safe] h) th))) THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
     MP_TAC (INST [`\s:x86state. T`,`keep:x86state->bool`;ht_t_ctx,`ctx:int64`;
       `[]:(num list)list`,`ns:(num list)list`;`u:x86state`,`t:x86state`;
       `[(word_sub stack (word 32):int64,32)]`,`writes:(int64#num)list`]
       (SPEC_ALL HT_EV_RETAIN)) THEN
-    ASM_REWRITE_TAC[ht_ev_save;ht_initial;ht_exports_of];
+    ASM_REWRITE_TAC[ht_ev_save;ht_ev_extra;ht_initial;ht_exports_of];
     USE_THEN "frame" (fun th -> FIRST_ASSUM (MATCH_MP_TAC o MATCH_MP (SPEC_ALL th))) ] THEN
   SUBGOAL_THEN (vsubst [ht_t_ctx,`ctx:int64`] `ht_i_blank ctx pc base cap cells ends room limit
       (APPEND ht_ready_mc ht_ten_tail) s`) ASSUME_TAC THENL
@@ -90,3 +94,23 @@ let HT_EV_INIT = prove
   CONJ_TAC THENL [ASM_SIMP_TAC[HT_I_INITIAL];ALL_TAC] THEN
   REWRITE_TAC[ht_initial;FST;SND] THEN MATCH_MP_TAC HT_LINK_INITIAL THEN
   EXISTS_TAC `classes:int64` THEN ASM_REWRITE_TAC[]);;
+
+let ht_ev_init_spec =
+ `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y s.
+    ht_ev_layout a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids /\
+    ht_suite_entry ht_ten_tail a bs pc stack ra b x y layout classes cells ends room limit pool base cap s /\
+    bytes_loaded s (word(pc+14603)) ht_exportgate_mc /\
+    bytes_loaded s (word(pc+14613)) ht_slash_mc /\
+    ht_ev_blank (FST layout) lb lc lh ids s ==>
+    ht_drive_begin a bs pc stack ra b x y (FST layout) s /\
+    (!body u. bs = APPEND ht_magic body /\
+              ht_drive_init_frame stack s u /\ ht_drive_saved stack ra b x y u ==>
+       ht_with_exports (ht_ev_run pc stack layout classes cells ends room limit pool base cap
+          lb lc lh ids (ht_drive_saved stack ra b x y))
+          (word_add a (word 11)) body ht_initial u)`;;
+
+
+let HT_EV_INIT = prove
+ (ht_ev_init_spec,
+  REPEAT GEN_TAC THEN MP_TAC (INST [`\s:x86state. T`,`more:x86state->bool`] (SPEC_ALL HT_EV_START)) THEN
+  REWRITE_TAC[HT_EXTRA_TRUE]);;

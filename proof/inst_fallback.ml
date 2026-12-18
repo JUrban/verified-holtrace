@@ -84,8 +84,18 @@ let ht_i_t_contract = new_definition
 let HT_I_NOT_CLAIM = prove
  (`!k. k = 83 \/ k = 84 ==> ~(k = 116)`, ARITH_TAC);;
 
-let ht_i_fallback_spec =
- `!pool pc stack layout classes areas base cap cells ends room limit code keep.
+let ht_i_final = new_definition
+ `ht_i_final pc stack ctx run keep target <=>
+    !st a. hoare x86
+     (\s. ht_i_call a [] 0 pc stack ctx 77 s /\ run a [] st s)
+     (\s. bytes_loaded s (word pc) ht_drive_mc /\ read RIP s = word(pc + 77) /\
+          read RSP s = stack /\ keep s /\
+          ht_drive_verdict target (ht_finish_state st) (read RAX s))`;;
+
+let ht_i_driver_spec =
+ `!pool pc stack layout classes areas base cap cells ends room limit code keep target.
+    ht_i_final pc stack (FST layout)
+      (ht_i_state pool pc stack layout classes areas base cap cells ends room limit code keep) keep target /\
     ht_sq_place pool layout pc stack classes base cap cells ends room limit code /\
     (!s t. ht_protected (ht_sq_writes (word_sub stack (word 8)) (FST layout) base cap) s t ==>
            keep s ==> keep t) /\
@@ -95,11 +105,12 @@ let ht_i_fallback_spec =
       (ht_i_state pool pc stack layout classes areas base cap cells ends room limit code keep) keep ==>
     ht_claim_contract T pc stack (FST layout)
       (ht_i_state pool pc stack layout classes areas base cap cells ends room limit code keep)
-      keep ht_beta_sequent`;;
+      keep target`;;
 
-let HT_I_FALLBACK = prove
- (ht_i_fallback_spec,
+let HT_I_DRIVER = prove
+ (ht_i_driver_spec,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_claim_contract;ht_policy_live] THEN
+  DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "final" o REWRITE_RULE[ht_i_final]) MP_TAC) THEN
   DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "place")
     (CONJUNCTS_THEN2 (LABEL_TAC "preserve") (CONJUNCTS_THEN2 (LABEL_TAC "keep")
       (CONJUNCTS_THEN2 (LABEL_TAC "skip" o MATCH_MP HT_THROUGH_SQ)
@@ -116,8 +127,7 @@ let HT_I_FALLBACK = prove
       `s:x86state`] th)) THEN
     ASM_REWRITE_TAC[ARITH] THEN
     X_GEN_TAC `u:x86state` THEN STRIP_TAC THEN
-    MP_TAC(SPEC_ALL HT_I_EOF) THEN ASM_REWRITE_TAC[] THEN
-    DISCH_THEN(MATCH_MP_TAC o SPEC `u:x86state` o REWRITE_RULE[hoare] o SPEC_ALL) THEN ASM_REWRITE_TAC[];
+    USE_THEN "final" (MATCH_MP_TAC o SPEC `u:x86state` o REWRITE_RULE[hoare] o SPEC_ALL) THEN ASM_REWRITE_TAC[];
     ALL_TAC] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_CASES_TAC `val(c:byte) = 83 \/ val c = 84` THENL
    [ASM_SIMP_TAC[HT_POLICY_NONCLAIM;HT_I_NOT_CLAIM] THEN
@@ -150,6 +160,27 @@ let HT_I_FALLBACK = prove
   DISCH_THEN(CONJUNCTS_THEN2 (STRIP_ASSUME_TAC o REWRITE_RULE[ht_drive_resume]) ASSUME_TAC) THEN
   ASM_REWRITE_TAC[ht_drive_resume] THEN USE_THEN "keep" (fun th ->
     FIRST_ASSUM (fun h -> MATCH_MP_TAC(MATCH_MP th h))) THEN ASM_REWRITE_TAC[]);;
+
+let ht_i_fallback_spec =
+ `!pool pc stack layout classes areas base cap cells ends room limit code keep.
+    ht_sq_place pool layout pc stack classes base cap cells ends room limit code /\
+    (!s t. ht_protected (ht_sq_writes (word_sub stack (word 8)) (FST layout) base cap) s t ==>
+           keep s ==> keep t) /\
+    (!s t. read memory t = read memory s ==> keep s ==> keep t) /\
+    ht_i_stable stack (ht_i_state pool pc stack layout classes areas base cap cells ends room limit code keep) /\
+    ht_i_t_contract pc stack (FST layout)
+      (ht_i_state pool pc stack layout classes areas base cap cells ends room limit code keep) keep ==>
+    ht_claim_contract T pc stack (FST layout)
+      (ht_i_state pool pc stack layout classes areas base cap cells ends room limit code keep)
+      keep ht_beta_sequent`;;
+
+let HT_I_FALLBACK = prove
+ (ht_i_fallback_spec,
+  REPEAT GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC HT_I_DRIVER THEN
+  ASM_REWRITE_TAC[ht_i_final] THEN MATCH_MP_TAC HT_I_EOF THEN ASM_REWRITE_TAC[] THEN
+  FIRST_ASSUM (ACCEPT_TAC o CONJUNCT1 o REWRITE_RULE[ht_place] o CONJUNCT1 o
+    REWRITE_RULE[ht_sq_place;LET_DEF;LET_END_DEF] o
+    check (fun th -> fst(strip_comb(concl th)) = `ht_sq_place`)));;
 
 let ht_i_prefix_spec =
  `!pool areas bs a pc stack ra b x y layout classes base cap cells ends room limit code.
