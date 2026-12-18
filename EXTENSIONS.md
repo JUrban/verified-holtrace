@@ -396,9 +396,17 @@ commutes with type substitution, including repeated bindings.
 of the instance test for well-formed direct types. The reverse direction
 decodes only substitutions for variables occurring in the pattern.
 [HT_SCHEME_PLAIN](proof/scheme_plain.ml) gives the machine matcher a
-postcondition expressed directly over these types. This correspondence
-covers types. Term operations, derivations and the semantic interpretation
-of the new operators require further proofs.
+postcondition expressed directly over these types.
+
+[HT_ENCODE_TYPING](proof/term_translation.ml) gives both directions
+of the typing judgment on terms with direct types. It includes a
+reflection lemma for application. A well-typed argument can never have
+the raw marker as its type, so an operator application cannot act as
+an arrow. [HT_PLAIN_JUDGMENT](proof/plain_language.ml) recovers a
+unique direct term, well-typed in the direct signature, for every
+well-typed term in the encoded language of a valid signature. Term
+operations, derivations and the semantic interpretation of the new
+operators require further proofs.
 
 ### Machine type applications
 

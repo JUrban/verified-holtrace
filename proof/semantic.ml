@@ -70,3 +70,4 @@ needs "../proof/full_fermat.ml";;
 needs "../proof/full_examples.ml";;
 needs "../proof/type_slots.ml";;
 needs "../proof/type_instance.ml";;
+needs "../proof/plain_language.ml";;
