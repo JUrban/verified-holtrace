@@ -286,5 +286,19 @@ slot. HT_CACHE_NAMED and HT_LSTORE_EXTEND permit growth of the named
 dictionaries. The latter uses HT_LGRAPH_COVER to show that every free
 variable contributing to a mask already has a stable name ID.
 [Loop instructions](proof/project.ml) and [node construction](proof/project_nodes.ml)
-have local x86 contracts. Their composition must establish the cache
-invariant before the comparison theorem can apply to the live checker.
+have local x86 contracts. [HT_PROJECT_STEP](proof/project_step.ml)
+proves that one iteration preserves the cache and adds a correct entry.
+[HT_PROJECT_RUN](proof/project_loop.ml) inducts on the number of unfilled
+slots up to the target, including the case of a cache hit.
+
+[HT_PROJECT_SUBROUTINE](proof/project_return.ml) covers the entire 744-byte
+routine, from entry through the hardware return. Its preconditions include
+a valid named DAG, a target ID denoting a term, a valid projection store
+and cache prefix, and disjoint code, data and stack regions. It uses
+49,200 bytes of stack below the return address. A nonzero result denotes
+the empty-environment projection of the requested term. The new cache
+length is the maximum of the old length and requested ID. Every existing
+projected ID still denotes its original term. Forward references in a
+compound node cause rejection, so the proof needs no separate ordering
+assumption about the named dictionary. As with close, a zero result must
+abort verification. The checker driver does not yet invoke the routine.

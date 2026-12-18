@@ -73,5 +73,5 @@ supplies a work budget and a projected-node capacity, and the assembly
 allows 1,024 nested compound calls. Exceeding any limit can cause a
 rejection. The caller must bound the requested named ID, supply a
 valid named dictionary and size the one-based cache and mask
-arrays to include the last ID. The loop checks that neither child is a forward reference. The routine is under verification and is
-separate from the U/R/B checker. These timings do not cover proof replay.
+arrays to include the last ID. The loop checks that neither child is a forward reference. The [machine proof](../../proof/project_return.ml) covers this routine
+for valid named entries in the pure fragment. It is separate from the U/R/B checker. These timings do not cover proof replay.
