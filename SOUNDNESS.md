@@ -571,6 +571,9 @@ covers the 568 bytes following the fixed-arity dispatcher for either
 substitution opcode. On success the old pending tag was zero, a parent
 and an even number of slot indices have been decoded, and the saved
 rule agrees with a streaming step on the original payload. A successful
-decode says nothing about validity of the eventual claim. The driver
-proof must carry the pairs over declarations, show that other storage
-remains stable and connect validation to publication.
+decode says nothing about validity of the eventual claim. [HT_I_LINK_PENDING](proof/inst_link.ml)
+keeps the saved pairs and projection invariant across intervening
+declarations. Only a pending S or T can require a nonempty pair buffer.
+The next successful decode overwrites its count. The conditional
+prefix theorem HT_I_LINK_PREFIX still requires the branch at byte
+5422 to handle both substitutions, claims and EOF.
