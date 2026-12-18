@@ -28,6 +28,23 @@ if sys.argv[1:] == ["--prex"]:
         want = (0, b"accepted pre-X goal\n") if success else (100, b"")
         assert (result.returncode, result.stdout) == want and not result.stderr, result
 
+    unique = Path("build/exists-unique.50").read_bytes()
+    assert data.startswith(unique)
+    assert sha256(unique).hexdigest() == "b19166ed5bfa4274051b1cb96a455833716f5c38c528d3d1014282f7b7e21160"
+
+    def exists_unique(payload, success=False):
+        result = subprocess.run(["build/exists-unique"], input=payload, capture_output=True, timeout=10)
+        want = (0, b"accepted EXISTS_UNIQUE\n") if success else (100, b"")
+        assert (result.returncode, result.stdout) == want and not result.stderr, result
+
+    exists_unique(unique, True)
+    exists_unique(data)
+    prex(unique)
+    exists_unique(unique.removesuffix(b"P!@\nt@\n"))
+    exists_unique(unique[:-1])
+    exists_unique(replace(unique, b"C!_FALSITY_\n", b"C!T\n"))
+    exists_unique(replace(unique, b"C!?!\n", b"C!?!\nC!T\n"))
+    print("PASS: EXISTS_UNIQUE goal, wrong cut, truncation and shadowed name")
     prex(data, True)
     run(data, None, False)
     prex(Path("build/mono-exists.50").read_bytes())

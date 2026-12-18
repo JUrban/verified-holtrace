@@ -3,6 +3,8 @@
 needs "../../proof/outer.ml";;
 needs "../../proof/outer_verify.ml";;
 needs "../../proof/outer_basis.ml";;
+needs "../../proof/foundations.ml";;
+needs "../../proof/exists_unique.ml";;
 needs "../../proof/seal_return.ml";;
 
 let ht_outer_program = new_definition

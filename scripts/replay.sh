@@ -69,6 +69,12 @@ let check_mono () =
   check_axioms(); print_endline "MONO_REPLAY_OK";;
 check_mono();;
 let check_prex () =
+  let goal = `!P:A->bool. (?!x. P x) <=> (?x. P x /\ !y. P y ==> (y = x))` in
+  holtrace_restore !theorems "exists-unique.50";
+  if dest_thm (holtrace_restore_id2thm 9378) <> ([],goal) ||
+     dest_thm EXISTS_UNIQUE <> ([],goal) then failwith "wrong EXISTS_UNIQUE goal";
+  if saved <> (axioms(),definitions(),types(),constants()) then failwith "changed context";
+  check_axioms(); print_endline "EXISTS_UNIQUE_REPLAY_OK";
   holtrace_restore !theorems "ferm-pre-x.50";
   if dest_thm (holtrace_restore_id2thm 9639) <>
       ([],`(!p:bool. p ==> p) <=> (!p:bool. p ==> p)`) then failwith "wrong pre-X goal";
@@ -82,5 +88,6 @@ for marker in FLT_TARGET_OK PROBE_TARGETS_OK BETA_REPLAY_OK PURE_REPLAY_OK TRUTH
     grep -aExq "(# *)?$marker" replay.log
 done
 if [[ ${HT_REPLAY_PREX:-0} == 1 ]]; then
+    grep -aEx "(# *)?EXISTS_UNIQUE_REPLAY_OK" replay.log
     grep -aEx "(# *)?PREX_REPLAY_OK" replay.log
 fi

@@ -15,13 +15,13 @@ def cut(source, stop, out, digest, counts):
                 break
             data.extend(line)
             ops[chr(line[0])] += 1
-            if line == stop:
+            if line == stop or isinstance(stop, int) and ops["t"] == stop:
                 break
     if hashlib.sha256(data).hexdigest() != digest:
         raise ValueError(f"{source} has the wrong prefix")
     if any(ops[op] != n for op, n in counts.items()) or any(ops[op] for op in "XAD"):
         raise ValueError(ops)
-    if stop and not data.endswith(stop):
+    if isinstance(stop, bytes) and not data.endswith(stop):
         raise ValueError("missing final export")
     print(out, digest, len(data), dict(sorted(ops.items())), flush=True)
     subprocess.run(["build/holtrace-20261122/holtrace-verify"], input=data, check=True)
@@ -36,5 +36,8 @@ if __name__ == "__main__":
         cut("build/flt/run/seg.0001.50", None, "build/ferm-pre-x.50",
             "fb637fe02adb187ad34142c9cd9be40f92a3be680cbd0d201343b540fe03e0cf",
             {"C": 10, "/": 0, "S": 2919, "T": 25, "t": 9640})
+        cut("build/flt/run/seg.0001.50", 9379, "build/exists-unique.50",
+            "b19166ed5bfa4274051b1cb96a455833716f5c38c528d3d1014282f7b7e21160",
+            {"C": 10, "/": 0, "S": 2843, "T": 22, "t": 9379})
     elif sys.argv[1:]:
         raise SystemExit("usage: python3 scripts/core.py [--fermat]")
