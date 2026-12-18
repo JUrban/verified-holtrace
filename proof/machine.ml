@@ -95,3 +95,4 @@ needs "../../proof/opaque_bridge.ml";;
 needs "../../proof/qualify.ml";;
 needs "../../proof/qualify_layout.ml";;
 needs "../../proof/scheme_return.ml";;
+needs "../../proof/core_history.ml";;
