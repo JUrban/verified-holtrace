@@ -3,7 +3,7 @@
 needs "../../proof/outer_slot.ml";;
 
 let ht_outer_call_args =
-  ht_outer_args @ ht_outer_row @ [`env:(string#term)list`;`rest:(string#term)list`;`fresh:bool`] @
+  ht_outer_args @ ht_outer_row @ [`env:(string#term)list`;`rest:(string#term option)list`;`fresh:bool`] @
   striplist dest_pair ht_outer_st;;
 
 let ht_outer_d_spec =

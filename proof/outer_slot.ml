@@ -101,7 +101,7 @@ let HT_OUTER_ADDED = prove
    [MATCH_MP_TAC HT_OUTER_REJECT THEN
     RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `read RAX t = word 0`]) THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
   MATCH_MP_TAC HT_OUTER_PASS THEN
-  MAP_EVERY EXISTS_TAC [`env:(string#term)list`;`rest:(string#term)list`;`fresh:bool`;`tys:type list`;
+  MAP_EVERY EXISTS_TAC [`env:(string#term)list`;`rest:(string#term option)list`;`fresh:bool`;`tys:type list`;
    `CONS tm tms:term list`;`db:(term list#term)list`;`ns:(num list)list`;`pending:ht_rule option`;
    `read RAX t:int64`] THEN ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THENL
    [UNDISCH_TAC `val(c:byte) = 100 \/ val c = 99` THEN ITAUT_TAC;
@@ -110,7 +110,7 @@ let HT_OUTER_ADDED = prove
        `old:num->term->bool`;`s:x86state`] THEN ASM_REWRITE_TAC[];
     MATCH_MP_TAC HT_OUTER_TERM_TABLE THEN
     MP_TAC(SPECL [`pc:num`;ht_t_ctx;`root:int64`;el 22 ht_outer_params;`ptr:int64`;`ws:int16 list`;
-      `symbols:int64`;`nc:num`;`env:(string#term)list`;`rest:(string#term)list`;`fresh:bool`;
+      `symbols:int64`;`nc:num`;`env:(string#term)list`;`rest:(string#term option)list`;`fresh:bool`;
       `tms:term list`;`SOME(val(c:byte))`;`writes:(int64#num)list`] HT_OUTER_EXTRA_SAFE) THEN
     ASM_REWRITE_TAC[ht_ev_safe] THEN DISCH_THEN(MP_TAC o SPECL [`s:x86state`;`t:x86state`]) THEN
     ASM_REWRITE_TAC[] THEN

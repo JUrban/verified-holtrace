@@ -71,7 +71,7 @@ let HT_OUTER_PICK = prove
     ASM_REWRITE_TAC[ALL] THEN DISCH_TAC THEN NONOVERLAPPING_TAC;
     DISCH_THEN HT_CHAIN_TAC] THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
   X_GEN_TAC `t:x86state` THEN STRIP_TAC THEN ht_og_now THEN
-  MP_TAC(SPECL (ht_outer_params @ ht_outer_row @ [`env:(string#term)list`;`rest:(string#term)list`;
+  MP_TAC(SPECL (ht_outer_params @ ht_outer_row @ [`env:(string#term)list`;`rest:(string#term option)list`;
      `fresh:bool`] @ striplist dest_pair ht_outer_st @ [`[(word_sub (word_sub (word_sub (stack:int64) (word 24)) (word 8)) (word 24),24)]`;`s:x86state`;`t:x86state`])
       HT_OUTER_RETAIN) THEN
   ANTS_TAC THENL
@@ -99,7 +99,7 @@ let ht_outer_primitive_spec =
     u input c xs more env rest fresh tys tms db ns pending s.
     ht_outer_common a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        root pins ptr ws symbols nc whole goal /\ val c = 99 /\
-    ht_pin_progress whole env rest /\ ALL ht_wt tms /\
+    ht_fp_progress whole env rest /\ ALL ht_wt tms /\
     ht_drive_region u input pc (word_sub stack (word 24)) /\
     ht_take_record input = SOME(c,xs,more) /\
     ht_outer_return_to u xs more pc stack (FST layout) s /\ ht_input s (word_add u (word 1)) xs /\

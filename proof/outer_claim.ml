@@ -1,6 +1,7 @@
 (* The t immediately associated with an accepted C is checked against
    the definition theorem of the newest declaration. *)
 needs "../../proof/outer_archive.ml";;
+needs "../../proof/outer_more.ml";;
 
 let ht_outer_claim_place = new_definition
  `ht_outer_claim_place a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
@@ -9,7 +10,7 @@ let ht_outer_claim_place = new_definition
     let callsp = word_sub (word_sub stack (word 24)) (word 8) in
     let writes = [(ht_oc_area callsp,49544); (word_add ctx (word 176),8);
         (word_add ctx (word 392),8);(cells,8*room);(ends,8*(limit+1))] in
-    ht_outer_read_place a bs pc stack layout classes root pins /\
+    nc = ht_outer_names layout /\ ht_outer_read_place a bs pc stack layout classes root pins /\
     ht_outer_archive_place (pc+15185) callsp ctx cells ends room limit /\
     ht_ob_layout (pc+15185) callsp ctx cells ends room limit /\
     ht_outer_publish_place a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
@@ -38,6 +39,7 @@ let ht_outer_claim_spec =
 let HT_OUTER_CLAIM = prove
  (ht_outer_claim_spec,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_outer_claim_place;LET_DEF;LET_END_DEF] THEN STRIP_TAC THEN
+  FIRST_X_ASSUM (ASSUME_TAC o SYM o check (fun h -> is_eq(concl h) && lhs(concl h) = `nc:num`)) THEN
   FIRST_ASSUM (fun h -> STRIP_ASSUME_TAC(REWRITE_RULE[ht_outer_arrived;ht_opaque_live;
     HT_OUTER_SPLIT;HT_OUTER_VIEW;ht_outer_extra;ht_outer_fixed;ht_outer_position;ht_proof_store]
     (check (fun th -> fst(strip_comb(concl th)) = `ht_outer_arrived`) h))) THEN
@@ -55,10 +57,12 @@ let HT_OUTER_CLAIM = prove
     then RULE_ASSUM_TAC (REWRITE_RULE[h;ASSUME `fresh:bool`;ASSUME `pending = (NONE:ht_rule option)`]) THEN
       MAP_EVERY ASSUME_TAC [h;ASSUME `fresh:bool`;ASSUME `pending = (NONE:ht_rule option)`] else failwith "env") THEN
   let pins = el 22 ht_outer_params and s = `s:x86state` and i = `LENGTH(old:(string#term)list)` in
-  MP_TAC(SPECL [pins;`whole:(string#term)list`;old;`name:string`;`rhs:term`;
-    `rest:(string#term)list`] HT_PIN_LAST) THEN
-  ANTS_TAC THENL [ASM_REWRITE_TAC[];STRIP_TAC] THEN
-  MP_TAC(SPECL [pins;i;`name:string`;`rhs:term`] HT_OUTER_DESCRIPTOR) THEN
+  MP_TAC(SPECL [pins;`whole:(string#term option)list`;old;`name:string`;`rhs:term`;
+    `rest:(string#term option)list`] HT_FP_LAST) THEN
+  ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN (CONJUNCTS_THEN2 ASSUME_TAC
+     (CONJUNCTS_THEN2 ASSUME_TAC (X_CHOOSE_THEN `pattern:term option`
+       (CONJUNCTS_THEN2 (LABEL_TAC "fits") ASSUME_TAC))))] THEN
+  MP_TAC(SPECL [pins;i;`name:string`;`pattern:term option`] HT_OUTER_DESCRIPTOR) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];STRIP_TAC] THEN
   MP_TAC(SPECL (ht_outer_call_args @ [s;i;`F`;`na:int64`;`ys:byte list`;`ip:int64`;
     `iw:int16 list`;`tp:int64`;`tw:int16 list`]) HT_OUTER_READERS) THEN
@@ -67,6 +71,20 @@ let HT_OUTER_CLAIM = prove
   FIRST_ASSUM (fun h -> STRIP_ASSUME_TAC(REWRITE_RULE[ht_stash;option_DISTINCT]
     (check (fun th -> fst(strip_comb(concl th)) = `ht_stash`) h))) THEN
   let sp = `word_sub (word_sub stack (word 24)) (word 8):int64` in
+  MP_TAC(SPECL [`pc:num`;sp;mk_var("layout",type_of ht_layout_tm);`root:int64`;pins;
+    `symbols:int64`;`nc:num`;`CONS (name:string,rhs:term) old`;`tys:type list`;`tms:term list`;
+    `names:num->string->bool`;`types:num->type->bool`;`nodes:num->term->bool`;s;
+    `F`;i;`na:int64`;`ys:byte list`;`ip:int64`;`iw:int16 list`;`tp:int64`;`tw:int16 list`;
+    `name:string`;`ht_pin_at root (SUC(LENGTH(old:(string#term)list)))`] HT_OUTER_MORE) THEN
+  ANTS_TAC THENL
+   [FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_outer_read_place;LET_DEF;LET_END_DEF] o
+      check (fun h -> fst(strip_comb(concl h)) = `ht_outer_read_place`)) THEN
+    FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ALL] o check (fun h ->
+      fst(strip_comb(concl h)) = `ALL:((int64#num)->bool)->(int64#num)list->bool` &&
+      vfree_in `symbols:int64` (concl h))) THEN
+    FIRST_ASSUM (ASSUME_TAC o CONJUNCT1 o REWRITE_RULE[ht_fresh] o
+      check (fun h -> fst(strip_comb(concl h)) = `ht_fresh`)) THEN
+    ASM_REWRITE_TAC[];REWRITE_TAC[] THEN DISCH_TAC] THEN
   MP_TAC(SPECL [`pc+15185`;`pc+6691`;sp;`word(pc+54):int64`;ht_t_ctx;
       `ht_pin_at root (SUC(LENGTH(old:(string#term)list)))`;`nb:int64`;`tb:int64`;`mb:int64`;
       `tp:int64`;`tw:int16 list`;`names:num->string->bool`;`types:num->type->bool`;
@@ -74,7 +92,10 @@ let HT_OUTER_CLAIM = prove
       `classes:int64`;`cells:int64`;`ends:int64`;`used:num`;`room:num`;`limit:num`;
       `db:(term list#term)list`;`old:(string#term)list`;`name:string`;`rhs:term`;
       `tys:type list`;`ns:(num list)list`] HT_OT_CLAIM) THEN
-  ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL
+  ANTS_TAC THENL
+   [ASM_REWRITE_TAC[] THEN REMOVE_THEN "fits" (DISJ_CASES_THEN SUBST_ALL_TAC) THEN
+    RULE_ASSUM_TAC (REWRITE_RULE[ht_fp_format;ht_declaration_pin;MAP_EQ_NIL]) THEN ASM_REWRITE_TAC[ht_fp_format;ht_declaration_pin];
+    DISCH_THEN HT_CHAIN_TAC] THENL
    [RULE_ASSUM_TAC (REWRITE_RULE[LENGTH]) THEN ASM_REWRITE_TAC[] THEN
     X_GEN_TAC `t:x86state` THEN DISCH_TAC THEN MATCH_MP_TAC HT_OUTER_ARCHIVE THEN
     EXISTS_TAC `s:x86state` THEN ASM_REWRITE_TAC[ht_ot_data];ALL_TAC] THEN
@@ -83,7 +104,7 @@ let HT_OUTER_CLAIM = prove
   FIRST_ASSUM (fun h ->
     let writes = hd(snd(strip_comb(concl(check (fun th -> fst(strip_comb(concl th)) = `ht_protected`) h)))) in
     MATCH_MP_TAC(SPECL (ht_outer_call_args @ [`s:x86state`;writes;`t:x86state`;
-      `CONS (name:string,rhs:term) old`;`rest:(string#term)list`;`F`;
+      `CONS (name:string,rhs:term) old`;`rest:(string#term option)list`;`F`;
       `CONS ([],ht_defeq name rhs) db:(term list#term)list`]) HT_OUTER_PUBLISH)) THEN
   RULE_ASSUM_TAC (REWRITE_RULE[WORD_RULE `word_add (word_sub (a:int64) (word 8)) (word 8) = a`]) THEN
   ASM_REWRITE_TAC[] THEN

@@ -62,8 +62,9 @@ let ht_outer_checked_spec =
        root pins ptr ws symbols nc)
      (\s. ht_drive_return stack ra b x y (read RAX s) s /\
        (read RAX s = word 0 \/
-        read RAX s = word 1 /\ ht_opaque_check (MAP val bs) = SOME(whole,[],goal) /\
-        ht_history whole /\ ht_proves whole [] goal))`;;
+        read RAX s = word 1 /\ ?env. ALL2 ht_fp_fits whole env /\
+        ht_opaque_check (MAP val bs) = SOME(env,[],goal) /\
+        ht_history env /\ ht_proves env [] goal))`;;
 
 let HT_OUTER_CHECKED = prove
  (ht_outer_checked_spec,
@@ -75,7 +76,7 @@ let HT_OUTER_CHECKED = prove
     MP_TAC (MATCH_MP HT_OUTER_SOUND (CONJ (hd(CONJUNCTS storage)) contract))) THEN
   REWRITE_TAC[hoare] THEN DISCH_TAC THEN X_GEN_TAC `s:x86state` THEN DISCH_TAC THEN
   FIRST_X_ASSUM MATCH_MP_TAC THEN
-  MP_TAC(SPECL (ht_outer_params @ [`whole:(string#term)list`;`s:x86state`]) HT_OUTER_START) THEN
+  MP_TAC(SPECL (ht_outer_params @ [`whole:(string#term option)list`;`s:x86state`]) HT_OUTER_START) THEN
   ASM_REWRITE_TAC[ht_outer_active] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THENL
    [REWRITE_TAC[ht_outer_suffix] THEN EXISTS_TAC `ht_magic` THEN ASM_REWRITE_TAC[ht_magic;LENGTH_APPEND;LENGTH;ARITH];
     FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[]]);;

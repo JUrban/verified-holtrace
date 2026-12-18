@@ -45,7 +45,7 @@ let HT_OUTER_REDUCE = prove
  (ht_outer_reduce_spec,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_outer_declarations;ht_outer_cases;ht_outer_special] THEN
   DISCH_THEN(CONJUNCTS_THEN2 STRIP_ASSUME_TAC (LABEL_TAC "defs" o REWRITE_RULE[ht_outer_def_cases])) THEN
-  let fields = ht_outer_row @ [`env:(string#term)list`;`rest:(string#term)list`;`fresh:bool`] @
+  let fields = ht_outer_row @ [`env:(string#term)list`;`rest:(string#term option)list`;`fresh:bool`] @
      striplist dest_pair ht_outer_st @ [`s:x86state`] in
   MAP_EVERY X_GEN_TAC fields THEN
   DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC
@@ -66,8 +66,9 @@ let HT_OUTER_DECLARATIONS = prove
        root pins ptr ws symbols nc)
      (\s. ht_drive_return stack ra b x y (read RAX s) s /\
        (read RAX s = word 0 \/
-        read RAX s = word 1 /\ ht_opaque_check (MAP val bs) = SOME(whole,[],goal) /\
-        ht_history whole /\ ht_proves whole [] goal))`,
+        read RAX s = word 1 /\ ?env. ALL2 ht_fp_fits whole env /\
+        ht_opaque_check (MAP val bs) = SOME(env,[],goal) /\
+        ht_history env /\ ht_proves env [] goal))`,
   REPEAT GEN_TAC THEN DISCH_THEN (fun h ->
     ASSUME_TAC(MATCH_MP HT_OUTER_REDUCE h) THEN
     STRIP_ASSUME_TAC(REWRITE_RULE[ht_outer_declarations] (CONJUNCT1 h))) THEN

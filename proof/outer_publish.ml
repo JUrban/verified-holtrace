@@ -27,7 +27,7 @@ let ht_outer_publish_spec =
     read RIP t = word(pc+54) /\ read RSP t = word_sub stack (word 24) /\
     ht_claim_regs s t /\ ht_protected writes s t /\
     (read RAX t = word 0 \/
-      ht_pin_progress whole env' rest' /\
+      ht_fp_progress whole env' rest' /\
       ht_opaque_advance (CONS (val c) (MAP val xs)) (env,fresh,tys,tms,db,ns,pending) =
         SOME(env',fresh',tys,tms,db',ns,NONE) /\
       ht_outer_position (FST layout) root env' rest' fresh' t /\
@@ -58,7 +58,7 @@ let HT_OUTER_PUBLISH = prove
   FIRST_X_ASSUM (fun h -> if is_eq(concl h) && lhs(concl h) = `pending:ht_rule option`
     then SUBST_ALL_TAC h else failwith "pending") THEN
   MATCH_MP_TAC HT_OUTER_PASS THEN
-  MAP_EVERY EXISTS_TAC [`env':(string#term)list`;`rest':(string#term)list`;`fresh':bool`;`tys:type list`;
+  MAP_EVERY EXISTS_TAC [`env':(string#term)list`;`rest':(string#term option)list`;`fresh':bool`;`tys:type list`;
    `tms:term list`;`db':(term list#term)list`;`ns:(num list)list`;`NONE:ht_rule option`;
    `read RAX t:int64`] THEN ASM_REWRITE_TAC[HT_OUTER_VIEW;ht_outer_extra] THEN
   MP_TAC(ISPECL (map (fun i -> el i ht_outer_prefix_args) (3--16) @ ht_outer_row) HT_OUTER_CURSOR) THEN

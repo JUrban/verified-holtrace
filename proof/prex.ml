@@ -34,11 +34,11 @@ let HT_PREX_TARGET =
 let HT_PREX_MACHINE = prove
  (`!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y root pins ptr ws symbols nc.
-    ht_outer_layout a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_outer_layout a bs (pc+114) stack layout classes cells ends room limit pool base cap lb lc lh ids
        root pins ptr ws symbols nc /\
     (MAP val ws,MAP ht_pin_text pins) = ht_prex_target ==>
     hoare x86
-     (ht_outer_entry a bs pc stack ra b x y layout classes cells ends room limit pool base cap lb lc lh ids
+     (ht_flex_entry a bs pc stack ra b x y layout classes cells ends room limit pool base cap lb lc lh ids
        root pins ptr ws symbols nc)
      (\s. ht_drive_return stack ra b x y (read RAX s) s /\
        (read RAX s = word 0 \/

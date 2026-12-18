@@ -49,7 +49,7 @@ let ht_outer_pass_spec =
     u xs k args st env rest fresh tys tms db ns pending z s.
     (k = 100 \/ k = 99 \/ k = 67 \/ k = 116) /\
     ht_place layout pc (word_sub stack (word 24)) classes /\
-    ht_pin_progress whole env rest /\
+    ht_fp_progress whole env rest /\
     ht_drive_resume u xs pc (word_sub stack (word 24)) (FST layout) z s /\
     ht_outer_plain pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y u xs (tys,tms,db,ns,pending) s /\
     ht_outer_extra pc (FST layout) root pins ptr ws symbols nc env rest fresh tms (SOME k) s /\
@@ -63,7 +63,7 @@ let HT_OUTER_PASS = prove
   FIRST_ASSUM (ASSUME_TAC o CONJUNCT1 o MATCH_MP HT_OUTER_STASH) THEN
   FIRST_ASSUM (fun p -> FIRST_ASSUM (fun d -> ASSUME_TAC(MATCH_MP HT_OUTER_READY (CONJ p d)))) THEN
   MATCH_MP_TAC HT_OUTER_ACCEPT THEN
-  MAP_EVERY EXISTS_TAC ([`env:(string#term)list`;`rest:(string#term)list`;`fresh:bool`] @
+  MAP_EVERY EXISTS_TAC ([`env:(string#term)list`;`rest:(string#term option)list`;`fresh:bool`] @
      striplist dest_pair ht_outer_st @ [`k:num`;`z:int64`]) THEN
   ASM_REWRITE_TAC[ht_og_need] THEN REMOVE_THEN "kind" MP_TAC THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[ARITH]);;

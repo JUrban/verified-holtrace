@@ -32,7 +32,7 @@ let ht_outer_arrived = new_definition
  `ht_outer_arrived pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y root pins ptr ws symbols nc whole
         u input c xs more env rest fresh tys tms db ns pending s <=>
-    ht_opaque_live (env,fresh,tys,tms,db,ns,pending) /\ ht_pin_progress whole env rest /\
+    ht_opaque_live (env,fresh,tys,tms,db,ns,pending) /\ ht_fp_progress whole env rest /\
     ht_drive_region u input pc (word_sub stack (word 24)) /\
     ht_take_record input = SOME(c,xs,more) /\
     ht_outer_landing u c xs more pc (word_sub stack (word 24)) (FST layout) fresh s /\
@@ -72,7 +72,7 @@ let HT_OUTER_NORMAL = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_outer_special;ht_outer_arrived;ht_opaque_live;
     DE_MORGAN_THM;TAUT `~x \/ y <=> (x ==> y)`] THEN STRIP_TAC THEN
   MATCH_MP_TAC HT_OUTER_ORDINARY THEN
-  MAP_EVERY EXISTS_TAC [`a:int64`;`bs:byte list`;`goal:term`;`input:byte list`;`rest:(string#term)list`] THEN
+  MAP_EVERY EXISTS_TAC [`a:int64`;`bs:byte list`;`goal:term`;`input:byte list`;`rest:(string#term option)list`] THEN
   RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `~(val(c:byte) = 67)`]) THEN
   ASM_REWRITE_TAC[ASSUME `~(val(c:byte) = 67)`] THEN MATCH_MP_TAC HT_OUTER_REGULAR THEN EXISTS_TAC `fresh:bool` THEN ASM_REWRITE_TAC[ASSUME `~(val(c:byte) = 67)`]);;
 
@@ -101,7 +101,7 @@ let HT_OUTER_HANDLE = prove
  (ht_outer_handle_spec,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_outer_state] THEN STRIP_TAC THEN
   let row = [`u:int64`;`input:byte list`;`c:byte`;`xs:byte list`;`more:byte list`] in
-  let fields = [`env:(string#term)list`;`rest:(string#term)list`;`fresh:bool`] @ striplist dest_pair ht_outer_st in
+  let fields = [`env:(string#term)list`;`rest:(string#term option)list`;`fresh:bool`] @ striplist dest_pair ht_outer_st in
   MP_TAC(SPECL ((tl(tl ht_outer_params)) @ fields @ row) HT_OUTER_DISPATCH) THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_OUTER_PART THEN

@@ -72,7 +72,7 @@ let ht_outer_accept_spec =
  `!pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y root pins ptr ws symbols nc whole u xs line st
     env rest fresh tys tms db ns pending k z s.
-    k < 256 /\ ht_pin_progress whole env rest /\
+    k < 256 /\ ht_fp_progress whole env rest /\
     ht_drive_resume u xs pc (word_sub stack (word 24)) (FST layout) z s /\
     ht_outer_plain pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y u xs (tys,tms,db,ns,pending) s /\
     ht_outer_extra pc (FST layout) root pins ptr ws symbols nc env rest fresh tms (SOME k) s /\
@@ -110,7 +110,7 @@ let HT_OUTER_ACCEPT = prove
   CONJ_TAC THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
   EXISTS_TAC (mk_pair(`env:(string#term)list`,mk_pair(`fresh:bool`,ht_outer_st))) THEN
   CONJ_TAC THENL [ASM_SIMP_TAC[];REWRITE_TAC[ht_outer_state]] THEN
-  EXISTS_TAC `rest:(string#term)list` THEN ASM_REWRITE_TAC[HT_OUTER_SPLIT] THEN CONJ_TAC THENL
+  EXISTS_TAC `rest:(string#term option)list` THEN ASM_REWRITE_TAC[HT_OUTER_SPLIT] THEN CONJ_TAC THENL
    [MATCH_MP_TAC HT_OUTER_MEMORY THEN EXISTS_TAC `s:x86state`;
     MATCH_MP_TAC HT_OUTER_EXTRA_MEMORY THEN MAP_EVERY EXISTS_TAC [`SOME k:num option`;`s:x86state`]] THEN
   ASM_REWRITE_TAC[]);;

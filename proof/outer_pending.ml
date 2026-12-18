@@ -95,7 +95,7 @@ let HT_OUTER_RETAIN = prove
    [MATCH_MP_TAC HT_OUTER_PROTECT THEN MAP_EVERY EXISTS_TAC [`writes:(int64#num)list`;`s:x86state`] THEN
     ASM_REWRITE_TAC[];
     MP_TAC(SPECL [`pc:num`;ht_t_ctx;`root:int64`;el 22 ht_outer_params;`ptr:int64`;`ws:int16 list`;
-      `symbols:int64`;`nc:num`;`env:(string#term)list`;`rest:(string#term)list`;`fresh:bool`;
+      `symbols:int64`;`nc:num`;`env:(string#term)list`;`rest:(string#term option)list`;`fresh:bool`;
       `tms:term list`;`SOME(val(c:byte))`;`writes:(int64#num)list`] HT_OUTER_EXTRA_SAFE) THEN
     ASM_REWRITE_TAC[ht_ev_safe] THEN DISCH_THEN(MP_TAC o SPECL [`s:x86state`;`t:x86state`]) THEN
     ASM_REWRITE_TAC[]]);;

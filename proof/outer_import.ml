@@ -12,7 +12,7 @@ let ht_outer_continue_spec =
     ht_outer_common a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        root pins ptr ws symbols nc whole goal /\
     k < 256 /\ ~(k = 100) /\ ~(k = 67) /\ (k = 116 ==> ~fresh) /\
-    ht_pin_progress whole env rest /\
+    ht_fp_progress whole env rest /\
     ht_set_advance (CONS k args) (tys,tms,db,ns,pending) = SOME (tys',tms',db',ns',pending') /\
     ht_drive_resume u xs pc (word_sub stack (word 24)) (FST layout) z s /\
     ht_outer_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids
@@ -28,7 +28,7 @@ let HT_OUTER_CONTINUE = prove
   FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_OUTER_STASH) THEN
   FIRST_ASSUM (fun p -> FIRST_ASSUM (fun d -> ASSUME_TAC(MATCH_MP HT_OUTER_READY (CONJ p d)))) THEN
   MATCH_MP_TAC HT_OUTER_ACCEPT THEN
-  MAP_EVERY EXISTS_TAC ([`env:(string#term)list`;`rest:(string#term)list`;
+  MAP_EVERY EXISTS_TAC ([`env:(string#term)list`;`rest:(string#term option)list`;
      `ht_overlay_flag (CONS k args) fresh`] @ striplist dest_pair ht_outer_new @ [`k:num`;`z:int64`]) THEN
   ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THENL
    [MATCH_MP_TAC HT_OUTER_UPDATE THEN MAP_EVERY EXISTS_TAC
@@ -46,7 +46,7 @@ let ht_outer_ordinary_spec =
     ht_outer_common a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        root pins ptr ws symbols nc whole goal /\
     ~(val c = 100) /\ ~(val c = 67) /\ (val c = 116 ==> ~fresh) /\
-    ht_pin_progress whole env rest /\ ALL ht_wt tms /\
+    ht_fp_progress whole env rest /\ ALL ht_wt tms /\
     ht_drive_region u input pc (word_sub stack (word 24)) /\
     ht_take_record input = SOME(c,xs,more) /\
     ht_export_route u pc (word_sub stack (word 24)) (FST layout) (SOME(c,xs,more)) s /\
@@ -75,6 +75,6 @@ let HT_OUTER_ORDINARY = prove
     REMOVE_THEN "keep" (STRIP_ASSUME_TAC o REWRITE_RULE[ht_outer_keep;ht_ev_extra;ht_outer_extra;ht_outer_fixed]) THEN
     RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `read RAX t = word 0`]) THEN ASM_REWRITE_TAC[];
     MATCH_MP_TAC HT_OUTER_CONTINUE THEN
-    MAP_EVERY EXISTS_TAC ([`a:int64`;`bs:byte list`;`goal:term`;`rest:(string#term)list`] @
+    MAP_EVERY EXISTS_TAC ([`a:int64`;`bs:byte list`;`goal:term`;`rest:(string#term option)list`] @
        striplist dest_pair ht_outer_new @ [`read RAX t:int64`]) THEN ASM_REWRITE_TAC[] THEN
     MP_TAC(ISPEC `c:byte` VAL_BOUND) THEN REWRITE_TAC[DIMINDEX_8;ARITH]]);;

@@ -59,18 +59,19 @@ let HT_OUTER_REFS = prove
 
 let HT_OUTER_DESCRIPTOR = prove
  (`!pins i name rhs. i < LENGTH pins /\ ALL ht_pin_bounds pins /\
-    ht_pin_text (EL i pins) = ht_declaration_pin (name,rhs) ==>
+    ht_pin_text (EL i pins) = ht_fp_format rhs name ==>
     ?na ys ip iw tp tw.
        EL i pins = ((na,ys),(ip,iw),(tp,tw)) /\
        LENGTH ys < 2 EXP 64 /\ LENGTH iw < 2 EXP 64 /\ LENGTH tw < 2 EXP 64 /\
        MAP val ys = ht_text name /\
-       MAP val iw = ht_expected_term (Var (ht_user name) (typeof rhs) === rhs) /\
-       MAP val tw = ht_expected_term (ht_defeq name rhs)`,
+       MAP val iw = FST(SND(ht_fp_format rhs name)) /\
+       MAP val tw = SND(SND(ht_fp_format rhs name))`,
   REPEAT GEN_TAC THEN REWRITE_TAC[GSYM ALL_EL] THEN STRIP_TAC THEN
   FIRST_X_ASSUM(MP_TAC o SPEC `i:num`) THEN ASM_REWRITE_TAC[] THEN
-  UNDISCH_TAC `ht_pin_text (EL i pins) = ht_declaration_pin (name,rhs)` THEN
+  UNDISCH_TAC `ht_pin_text (EL i pins) = ht_fp_format rhs name` THEN
   SPEC_TAC (`EL i (pins:((int64#byte list)#(int64#int16 list)#int64#int16 list)list)`,`row:(int64#byte list)#(int64#int16 list)#int64#int16 list`) THEN
-  REWRITE_TAC[FORALL_PAIR_THM;ht_pin_bounds;ht_pin_text;ht_declaration_pin;PAIR_EQ] THEN
+  MP_TAC(ISPEC `rhs:term option` (cases "option")) THEN STRIP_TAC THEN
+  ASM_REWRITE_TAC[FORALL_PAIR_THM;ht_pin_bounds;ht_pin_text;ht_fp_format;ht_declaration_pin;PAIR_EQ] THEN
   REPEAT STRIP_TAC THEN MAP_EVERY EXISTS_TAC [`p1:int64`;`p2:byte list`;`p1':int64`;`p2':int16 list`;`p1'':int64`;`p2'':int16 list`] THEN ASM_REWRITE_TAC[]);;
 
 let ht_outer_pin_read_spec =
