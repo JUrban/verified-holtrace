@@ -2,7 +2,7 @@
    the general machine theorem and both library specializations. *)
 needs "../../proof/outer.ml";;
 needs "../../proof/outer_verify.ml";;
-needs "../../proof/prex.ml";;
+needs "../../proof/outer_semantic.ml";;
 
 let ht_outer_program = new_definition
  `ht_outer_program tail = APPEND (ht_exports_program tail) ht_opaquegate_mc`;;
