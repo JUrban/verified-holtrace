@@ -173,6 +173,9 @@ test: check build/weave-test build/merge-test build/scan-test build/index-test b
 	python3 tests/project.py
 	python3 tests/segments.py
 	python3 tests/test.py
+.PHONY: prove-exports
+prove-exports: check audit
+	scripts/prove.sh exports
 machine: check
 	scripts/prove.sh machine
 semantic:
