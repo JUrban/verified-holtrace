@@ -1,26 +1,6 @@
-(* The leading gate records the opcode for the return guard, dispatches
-   definitions and qualified terms, and drops a superseded definition
-   claim when a new inference starts. *)
+(* The original outer guard uses a one-bit pending flag. *)
 needs "../../proof/outer_import.ml";;
-
-let ht_outer_select = new_definition
- `ht_outer_select pc k fresh :int64 =
-    if k = 100 then word(pc+115)
-    else if k = 99 then word(pc+126)
-    else if k = 67 then word(pc+394)
-    else if k = 116 /\ fresh then word(pc+607)
-    else if k = 88 then word(pc+3421)
-    else word_sub (word pc) (word 582)`;;
-
-let ht_outer_changes = new_definition
- `ht_outer_changes ctx =
-   [(word_add ctx (word 400):int64,8);(word_add ctx (word 392),8)]`;;
-
-let ht_outer_writes = new_definition
- `ht_outer_writes ctx =
-    MAYCHANGE [RIP] ,, MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
-    MAYCHANGE [memory :> bytes64 (word_add ctx (word 400));
-               memory :> bytes64 (word_add ctx (word 392))]`;;
+needs "../../proof/outer_opcode.ml";;
 
 let ht_outer_select_spec =
  `!pc ctx k fresh.
@@ -37,53 +17,15 @@ let ht_outer_select_spec =
 
 let HT_OUTER_SELECT = prove
  (ht_outer_select_spec,
-  REWRITE_TAC[ht_outer_changes;ALL;ht_outer_writes;SOME_FLAGS] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
-  SUBGOAL_THEN `val (word k:int64) = k` ASSUME_TAC THENL
-   [REWRITE_TAC[VAL_WORD;DIMINDEX_64] THEN MATCH_MP_TAC MOD_LT THEN ASM_ARITH_TAC;ALL_TAC] THEN
-  ENSURES_INIT_TAC "s0" THEN X86_STEPS_TAC HT_OG_EXEC (1--3) THEN
-  X86_STEPS_TAC HT_OG_EXEC (4--6) THEN
-  let branch test =
-    ASM_CASES_TAC test THEN FIRST_X_ASSUM (fun h ->
-      RULE_ASSUM_TAC (REWRITE_RULE[h] o CONV_RULE WORD_REDUCE_CONV o
-        REWRITE_RULE[VAL_WORD_SUB_EQ_0;ASSUME `val(word k:int64) = k`]) THEN ASSUME_TAC h THEN
-      ASSUME_TAC (ASSUME `val(word k:int64) = k`)) in
-  let done_tac = ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[ht_outer_select;ht_outer_flag;BITVAL_CLAUSES;ARITH] in
-  branch `k = 100` THENL [done_tac;ALL_TAC] THEN
-  X86_STEPS_TAC HT_OG_EXEC [7;8] THEN branch `k = 99` THENL [done_tac;ALL_TAC] THEN
-  X86_STEPS_TAC HT_OG_EXEC [9;10] THEN branch `k = 67` THENL [done_tac;ALL_TAC] THEN
-  X86_STEPS_TAC HT_OG_EXEC [11;12] THEN branch `k = 116` THENL
-   [X86_STEPS_TAC HT_OG_EXEC [13;14] THEN
-    ASM_CASES_TAC `fresh:bool` THEN FIRST_X_ASSUM (fun h ->
-      RULE_ASSUM_TAC (REWRITE_RULE[ARITH_EQ] o CONV_RULE WORD_REDUCE_CONV o
-        REWRITE_RULE[h;BITVAL_CLAUSES;WORD_SUB_0]) THEN ASSUME_TAC h) THENL
-     [done_tac;X86_STEPS_TAC HT_OG_EXEC [15] THEN done_tac THEN
-       REWRITE_TAC[WORD_ADD;ht_og_neg;GSYM WORD_ADD_ASSOC] THEN CONV_TAC WORD_REDUCE_CONV];
-    X86_STEPS_TAC HT_OG_EXEC [13;14] THEN branch `k = 47` THENL
-     [X86_STEPS_TAC HT_OG_EXEC [15] THEN done_tac THEN
-      REWRITE_TAC[WORD_ADD;ht_og_neg;GSYM WORD_ADD_ASSOC] THEN CONV_TAC WORD_REDUCE_CONV;
-      X86_STEPS_TAC HT_OG_EXEC [15;16] THEN branch `97 <= k` THENL
-       [SUBGOAL_THEN `~(k = 88)` ASSUME_TAC THENL [ASM_ARITH_TAC;X86_STEPS_TAC HT_OG_EXEC [17]];
-        X86_STEPS_TAC HT_OG_EXEC (17--20) THEN branch `k = 88` THENL
-         [done_tac;X86_STEPS_TAC HT_OG_EXEC [21]]] THEN done_tac THEN
-      REWRITE_TAC[WORD_ADD;ht_og_neg;GSYM WORD_ADD_ASSOC] THEN CONV_TAC WORD_REDUCE_CONV]]);;
-
-let HT_OUTER_WRITES = prove
- (`!ctx s t. ht_outer_writes ctx s t ==>
-    (read RSP t = read RSP s /\ ht_claim_regs s t /\
-     read RCX t = read RCX s /\ read RDX t = read RDX s /\
-     read RDI t = read RDI s /\ read RSI t = read RSI s) /\
-    ht_protected (ht_outer_changes ctx) s t`,
-  REWRITE_TAC[ht_outer_writes;ht_claim_regs;ht_outer_changes] THEN
-  REPEAT GEN_TAC THEN MATCH_MP_TAC (TAUT `(p ==> q) /\ (p ==> r) ==> p ==> q /\ r`) THEN
-  CONJ_TAC THENL [HT_READ_FRAME_TAC;HT_PROTECT_TAC]);;
-
-let HT_OUTER_FORWARD = prove
- (`!pc k fresh.
-    ~(k = 100) /\ ~(k = 99) /\ ~(k = 67) /\ ~(k = 88) /\ (k = 116 ==> ~fresh) ==>
-    ht_outer_select (pc+15185) k fresh = word(pc+14603)`,
-  REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[ht_outer_select] THEN
-  SUBGOAL_THEN `~(k = 116 /\ fresh)` ASSUME_TAC THENL [ASM_MESON_TAC[];ALL_TAC] THEN
-  ASM_REWRITE_TAC[WORD_ADD;ht_og_neg;GSYM WORD_ADD_ASSOC] THEN CONV_TAC WORD_REDUCE_CONV);;
+  REPEAT GEN_TAC THEN DISCH_TAC THEN
+  MP_TAC(SPECL [`pc:num`;`ctx:int64`;`k:num`;`word(bitval fresh):int64`] HT_RAW_SELECT) THEN
+  ANTS_TAC THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
+  SUBGOAL_THEN `~(word(bitval fresh):int64 = word 0) <=> fresh` ASSUME_TAC THENL
+   [BOOL_CASES_TAC `fresh:bool` THEN REWRITE_TAC[BITVAL_CLAUSES] THEN CONV_TAC WORD_REDUCE_CONV;ALL_TAC] THEN
+  SUBGOAL_THEN `(if k = 67 \/ k = 47 \/ 97 <= k then word(bitval fresh) else word 0):int64 =
+    word(bitval (if k = 67 then fresh else ht_outer_flag k fresh))` ASSUME_TAC THENL
+   [REWRITE_TAC[ht_outer_flag] THEN ASM_CASES_TAC `k = 67` THEN
+    ASM_CASES_TAC `k = 47 \/ 97 <= k` THEN ASM_REWRITE_TAC[BITVAL_CLAUSES];ASM_REWRITE_TAC[]]);;
 
 let ht_outer_landing = new_definition
  `ht_outer_landing u c xs more pc body ctx fresh s <=>
