@@ -427,9 +427,14 @@ type and preserves the term history.
 than one and the failure sentinel agree with `ht_full_type` and can
 be interned directly. One was the old key for ind. The new
 [dispatch code](src/bfull.S) sends it through the operator directory
-alongside all introduced types. [Tests on the full type streams](RESULTS.md#type-ids-on-real-traces)
-use this code with an unverified caller. The dispatch proof, operator
-installation and driver integration remain open.
+alongside all introduced types. [HT_BFULL_MACHINE](proof/bfull.ml)
+proves both branches through publication in the 1,843-byte sequence.
+Every nonzero result appends the type decoded by `ht_full_type` to the
+type history and preserves prior IDs. This is a soundness guarantee.
+For example the direct bool path requires the exact spelling `0bool`.
+[Tests on the full type streams](RESULTS.md#type-ids-on-real-traces)
+use this code with an unverified caller. Operator installation and
+driver integration remain open.
 
 ### Declarations and witnesses
 
