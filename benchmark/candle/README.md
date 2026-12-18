@@ -24,6 +24,27 @@ In [one additional run](pruned-5120.json) with half the pruned heap, all 6,739,9
 
 Requiring literal hypothesis order first failed on line 1045 of prime.50. Checking both inclusions resolved the mismatches on all three inputs. All conclusions matched structurally. These counts compare actual Candle kernel results with wire claims. The [Model comparison](../../RESULTS.md#comparing-hypothesis-lists) uses a different hypothesis union operation.
 
+## Paired rerun
+
+The [raw pairs](pairs.json) use the same two input hashes and five fresh
+processes per implementation per input. The first pair runs C first, then
+the order alternates. Both programs run sequentially pinned to CPU 18.
+Other cores ran HOL jobs during the comparison. This controls for timing
+drift but leaves shared CPU and memory effects possible.
+
+| Segment 1 | C wall | Candle replay | Candle wall | Replay / C | Wall / C |
+|---|---:|---:|---:|---:|---:|
+| Original | 10.232 s | 59.369 s | 72.163 s | 5.80× | 7.05× |
+| Pruned | 6.433 s | 36.807 s | 49.218 s | 5.72× | 7.65× |
+
+Times are medians, and the ratios divide those medians. After the setup
+and input preparation below, reproduce both runs with
+
+```sh
+make build/measure
+CPU=18 python3 benchmark/candle/pairs.py >build/pairs.json
+```
+
 ## Reproduce
 
 Run from the repository root on x86-64 Linux. Dependencies include Bash, Python 3.10 or later, Git, curl, patch, GCC, tar and Make. Keep the CPU argument within the host's available set. Use one job at a time for the measurements.
