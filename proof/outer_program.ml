@@ -15,6 +15,7 @@ needs "../../proof/subset_names.ml";;
 needs "../../proof/anames.ml";;
 needs "../../proof/acheck.ml";;
 needs "../../proof/tystamp.ml";;
+needs "../../proof/ascheme.ml";;
 needs "../../proof/type_store.ml";;
 needs "../../proof/scheme_plain.ml";;
 needs "../../proof/manifest_fresh.ml";;

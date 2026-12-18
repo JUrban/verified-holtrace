@@ -686,6 +686,14 @@ needs no array of repeated arguments. The [tests](tests/tybuild.py)
 compare against the general fold, including collisions, saturation
 and an index of 2^64 − 1 with no free records.
 
+[HT_ASCHEME_MACHINE](proof/ascheme.ml) checks the 196 bytes that
+build `Fun stamp params`, the application `Fun Ind (Fun stamp params)`
+and the two opposite arrows between the application and the
+representation type. The routine preserves the live predicate slot,
+arity, input descriptor and earlier IDs. Tests force each of the four
+calls in turn to run out of capacity. The operator and constant
+directories are still unchanged at this stage.
+
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and
 reflects 24 defining equations from HOL Light. These are the 22 under

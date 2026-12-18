@@ -11,6 +11,8 @@ lib.test_tychain.argtypes = [ptr, ptr, word]
 lib.test_tychain.restype = word
 lib.test_tystamp.argtypes = [ptr, word, word]
 lib.test_tystamp.restype = word
+lib.test_ascheme.argtypes = [ptr, word, word, word, word, ptr]
+lib.test_ascheme.restype = word
 rng = random.Random(738716)
 
 
@@ -76,7 +78,31 @@ def run(cap, marker_first=False):
     assert stamp(2) == chain([b, b])
     stamps = [chain([b]*i) for i in range(36)]
     assert [stamp(i) for i in range(36)] == stamps
+
+    def schemes(st, params, rep):
+        out = (word * 3)()
+        got = lib.test_ascheme(ctx, st, params, marker, rep, out)
+
+        def arrow(x, y):
+            return insert((2 << 62) + (x << 31) + y) if x and y else 0
+
+        ty = arrow(marker, arrow(st, params))
+        absfn = arrow(rep, ty)
+        repfn = arrow(ty, rep) if absfn else 0
+        verify(got, repfn)
+        if got:
+            assert list(out) == [st, ty, absfn]
+        return got
+
     usable = [x for x in stamps if x]
+    if cap >= 37:
+        # Exactly 37 IDs are live. Each of these four new arrows is
+        # distinct. Capacities 37 through 40 fail at successive calls.
+        assert bool(schemes(stamps[3], b, b)) == (cap >= 41)
+        assert ctx[5] == min(cap, 41)
+    for _ in range(120):
+        st, params, rep = rng.choices(usable, k=3)
+        assert schemes(st, params, rep) == schemes(st, params, rep)
     for i in range(1500):
         xs = rng.choices(usable, k=rng.randrange(6))
         app = [marker, rng.choice(usable), *xs]
@@ -90,7 +116,7 @@ def run(cap, marker_first=False):
     assert chain([b] * 10000) == stamp(2**64 - 1) == 0
 
 
-for size in (0, 1, 2, 15, 127, 4096):
+for size in (0, 1, 2, 15, 37, 38, 39, 40, 41, 127, 4096):
     run(size)
     run(size, True)
-print("PASS: internal types, stamps, nested applications, collisions, exhaustion and wire slot isolation")
+print("PASS: internal types, stamps, nested applications, bijection schemes, collisions, exhaustion and wire slot isolation")
