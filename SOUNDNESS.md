@@ -301,7 +301,7 @@ length is the maximum of the old length and requested ID. Every existing
 projected ID still denotes its original term. Forward references in a
 compound node cause rejection, so the proof needs no separate ordering
 assumption about the named dictionary. As with close, a zero result must
-abort verification. The checker driver does not yet invoke the routine.
+abort verification. The cached checker invokes this routine before each claim.
 
 [HT_ALPHA_SUBROUTINE](proof/alpha_return.ml) covers 793 bytes, including
 the projection routine. Both input IDs must denote named terms in the
@@ -314,8 +314,7 @@ about hash collisions. On success the result is 1 exactly for
 alpha-equivalent inputs and 2 exactly for inequivalent inputs. The
 cache remains valid and earlier projected IDs retain their meanings.
 Zero indicates failure and must abort the check, including when a
-caller wants to establish inequality. The three-rule executable still
-requires exact IDs.
+caller wants to establish inequality. The original `build/unary` still requires exact IDs.
 
 [HT_ROUTE_KNOWN](proof/route.ml) strengthens declaration dispatch with
 two caller-chosen relations, one for types and one for named terms.
@@ -356,6 +355,32 @@ named term has been projected. [HT_COMPLETE](proof/refl_result.ml)
 turns this into the read-only alpha comparison property. HT_REFL_RULE
 requires exactly one claim slot, checks a typed equation and compares
 both sides with the operand. [HT_CACHED_TAIL](proof/cached_validator.ml)
-combines it with the literal U and B cases. The local contracts require
-a proof of the connection between the projection code, the validators
-and the archive before they yield a call theorem for the binary.
+combines it with the literal U and B cases. The call proof below connects these contracts to the archive.
+
+## The cached call
+
+[HT_CACHED_MACHINE](proof/cached_semantic.ml) proves the full x86 call
+for `build/cached`. It accepts the same fixed beta goal, with U, R and B
+and an alpha-aware R validator. [HT_PC_RUN](proof/cached_link.ml)
+specializes the projection proof to the actual term dictionary and
+transfers the resulting comparison guarantee to the read-only rule
+checks. [HT_PASS_FRAME](proof/cached_memory.ml) protects the staged
+archive, saved addresses, code, input suffix and declarations.
+[HT_PC_CONTINUE](proof/cached_finish.ml) checks the result before
+publication. An exhausted store can be left partially written only on
+rejection. [HT_PC_CLOSE](proof/cached_handler.ml) discharges the claim
+premise of HT_LINK_PREFIX. [HT_CACHED_SOUND](proof/cached_sound.ml)
+discharges all remaining validator premises.
+
+The layout and entry conditions in [cached_code.ml](proof/cached_code.ml)
+require initialized empty stores, the projection header at context
+offset 216, correct named storage and cache capacities, and disjoint
+buffers and stack as specified. The 7,903 bytes of the `.ht_cached`
+section have SHA-256
+`3b6756feaabca72c7cb03c7e864b21b40989da1328a850e50fff779336715a9d`.
+The proof gate compares every byte with the HOL code definition and
+checks the theorem's hypotheses. As in the original call theorem,
+allocation, input acquisition, the C caller and result reporting are
+outside this proof. A successful return implies reference acceptance
+and derivability, and the Model theorem gives validity. Completeness
+and an upper bound on the time to a successful return remain open.
