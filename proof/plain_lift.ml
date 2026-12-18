@@ -7,8 +7,8 @@ needs "../proof/type_rules.ml";;
 let ht_to_view = new_definition
  `ht_to_view p = ht_plain_view (ht_decode_tm p)`;;
 
-let ht_lifted = new_definition
- `ht_lifted ds facts h p <=>
+let ht_direct_lift = new_definition
+ `ht_direct_lift ds facts h p <=>
     ?hs t. ht_image h = IMAGE ht_view_code hs /\ ht_localize p [] = ht_view_code t /\
        ht_plain_derives (ht_arity ds) (ht_plain_symbol ds) facts hs t`;;
 
@@ -20,9 +20,9 @@ let ht_lift_db = new_definition
           ht_plain_derives (ht_arity ds) (ht_plain_symbol ds) facts hs (ht_to_view p)`;;
 
 let HT_LIFT_MATCH = prove
- (`!ds facts h p k q. ht_lifted ds facts h p /\ ht_matches (h,p) (k,q)
-    ==> ht_lifted ds facts k q`,
-  REWRITE_TAC[ht_lifted;HT_EMIT_CLAIM;ht_emit_claim] THEN MESON_TAC[]);;
+ (`!ds facts h p k q. ht_direct_lift ds facts h p /\ ht_matches (h,p) (k,q)
+    ==> ht_direct_lift ds facts k q`,
+  REWRITE_TAC[ht_direct_lift;HT_EMIT_CLAIM;ht_emit_claim] THEN MESON_TAC[]);;
 
 let HT_TO_VIEW = prove
  (`!ds t. ht_in_language ds t ==> ht_localize t [] = ht_view_code (ht_to_view t)`,
@@ -35,13 +35,13 @@ let HT_TO_VIEW_ALPHA = prove
 
 let HT_LIFT_DB = prove
  (`!policy ds facts db.
-    (!i h p. ht_get db i h p ==> ht_xproof policy ds h p /\ ht_lifted ds facts h p) ==>
+    (!i h p. ht_get db i h p ==> ht_xproof policy ds h p /\ ht_direct_lift ds facts h p) ==>
     ht_lift_db ds facts db`,
   REWRITE_TAC[ht_lift_db] THEN REPEAT GEN_TAC THEN DISCH_TAC THEN REPEAT GEN_TAC THEN
   DISCH_THEN (fun h -> FIRST_ASSUM (MP_TAC o C MATCH_MP h)) THEN
   DISCH_THEN(CONJUNCTS_THEN2
     (STRIP_ASSUME_TAC o REWRITE_RULE[ALL;GSYM HT_HAS_TYPE] o MATCH_MP HT_XPROOF_FORMED)
-    (STRIP_ASSUME_TAC o REWRITE_RULE[ht_lifted])) THEN
+    (STRIP_ASSUME_TAC o REWRITE_RULE[ht_direct_lift])) THEN
   ASM_REWRITE_TAC[] THEN EXISTS_TAC `hs:ht_view_tm->bool` THEN ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `ht_to_view p = t` SUBST1_TAC THENL
    [ONCE_REWRITE_TAC[GSYM HT_VIEW_CODE_INJ] THEN
@@ -100,33 +100,33 @@ let HT_LIFT_ORIGIN = prove
 
 let HT_LIFT_REFL = prove
  (`!ds facts t. ht_signature ds /\ ht_in_language ds t /\ ht_wt t ==>
-    ht_lifted ds facts [] (t === t)`,
+    ht_direct_lift ds facts [] (t === t)`,
   REPEAT GEN_TAC THEN DISCH_THEN (fun th ->
     STRIP_ASSUME_TAC (MATCH_MP HT_LIFT_ORIGIN (CONJUNCT2 th)) THEN
     ASSUME_TAC (MATCH_MP HT_LIFT_TERM th)) THEN
-  REWRITE_TAC[ht_lifted] THEN MAP_EVERY EXISTS_TAC
+  REWRITE_TAC[ht_direct_lift] THEN MAP_EVERY EXISTS_TAC
    [`{}:ht_view_tm->bool`;`ht_plain_eq (ht_decode_type (typeof t)) (ht_to_view t) (ht_to_view t)`] THEN
   ASM_REWRITE_TAC[HT_IMAGE_BASE;IMAGE_CLAUSES;HT_IMAGE_EQ;HT_VIEW_CODE_EQ] THEN
   REWRITE_TAC[ht_to_view] THEN MATCH_MP_TAC (ht_plain_rule 1) THEN ASM_REWRITE_TAC[]);;
 
 let HT_LIFT_ASSUME = prove
  (`!ds facts t. ht_signature ds /\ ht_in_language ds t /\ ht_wt t /\ typeof t = Bool ==>
-    ht_lifted ds facts [t] t`,
+    ht_direct_lift ds facts [t] t`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
-  REWRITE_TAC[ht_lifted] THEN MAP_EVERY EXISTS_TAC [`{ht_to_view t}`;`ht_to_view t`] THEN
+  REWRITE_TAC[ht_direct_lift] THEN MAP_EVERY EXISTS_TAC [`{ht_to_view t}`;`ht_to_view t`] THEN
   ASM_SIMP_TAC[HT_IMAGE_BASE;IMAGE_CLAUSES;SPEC `ds:ht_entry list` HT_TO_VIEW] THEN
   REWRITE_TAC[ht_to_view] THEN MATCH_MP_TAC (ht_plain_rule 2) THEN
   MP_TAC(SPECL [`ds:ht_entry list`;`t:term`] HT_LIFT_TERM) THEN ASM_REWRITE_TAC[HT_PLAIN_BOOL]);;
 
 let HT_LIFT_BETA = prove
  (`!ds facts x a t. ht_signature ds /\ ht_type_ok (ht_arity ds) a /\
-    ht_in_language ds t /\ ht_wt t ==> ht_lifted ds facts []
+    ht_in_language ds t /\ ht_wt t ==> ht_direct_lift ds facts []
      (Comb (Abs (ht_user x) a t) (Var (ht_user x) a) === t)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   MP_TAC (SPECL [`ds:ht_entry list`;`t:term`] HT_LIFT_ORIGIN) THEN
   MP_TAC (SPECL [`ht_arity ds`;`a:type`] HT_DECODE_OK) THEN
   ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN
-  REWRITE_TAC[ht_lifted] THEN MAP_EVERY EXISTS_TAC
+  REWRITE_TAC[ht_direct_lift] THEN MAP_EVERY EXISTS_TAC
    [`{}:ht_view_tm->bool`;`ht_plain_eq (ht_decode_type (typeof t))
        (HVApp (ht_plain_abs (ht_user x) (ht_decode_type a) (ht_to_view t))
               (HVFree (ht_user x) (ht_decode_type a))) (ht_to_view t)`] THEN

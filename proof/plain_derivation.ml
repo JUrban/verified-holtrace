@@ -9,8 +9,8 @@ let ht_grants = new_definition
          ?v. ht_localize p [] = ht_view_code v /\ facts v)`;;
 
 let HT_LIFT_AXIOM = prove
- (`!ds facts p v. ht_localize p [] = ht_view_code v /\ facts v ==> ht_lifted ds facts [] p`,
-  REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[ht_lifted] THEN
+ (`!ds facts p v. ht_localize p [] = ht_view_code v /\ facts v ==> ht_direct_lift ds facts [] p`,
+  REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[ht_direct_lift] THEN
   MAP_EVERY EXISTS_TAC [`{}:ht_view_tm->bool`;`v:ht_view_tm`] THEN
   ASM_REWRITE_TAC[HT_IMAGE_BASE;IMAGE_CLAUSES] THEN
   MATCH_MP_TAC (ht_plain_rule 0) THEN ASM_REWRITE_TAC[]);;
@@ -19,7 +19,7 @@ let ht_xproof_STRONG = derive_strong_induction(ht_xproof_RULES,ht_xproof_INDUCT)
 
 let HT_XPROOF_LIFT = prove
  (`!policy ds h p. ht_xproof policy ds h p ==>
-     !facts. ht_grants policy ds facts ==> ht_lifted ds facts h p`,
+     !facts. ht_grants policy ds facts ==> ht_direct_lift ds facts h p`,
   GEN_TAC THEN MATCH_MP_TAC ht_xproof_STRONG THEN
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN GEN_TAC THEN DISCH_TAC THENL
    [ASM_MESON_TAC[ht_grants;HT_TO_VIEW;HT_LIFT_AXIOM];
@@ -37,7 +37,7 @@ let HT_XPROOF_DIRECT = prove
       (IMAGE ht_to_view (set_of_list h)) (ht_to_view p)`,
   REPEAT GEN_TAC THEN DISCH_THEN (fun th ->
     STRIP_ASSUME_TAC (REWRITE_RULE[ALL] (MATCH_MP HT_XPROOF_FORMED (CONJUNCT1 th))) THEN
-    STRIP_ASSUME_TAC (REWRITE_RULE[ht_lifted] (MATCH_MP (MATCH_MP HT_XPROOF_LIFT (CONJUNCT1 th)) (CONJUNCT2 th)))) THEN
+    STRIP_ASSUME_TAC (REWRITE_RULE[ht_direct_lift] (MATCH_MP (MATCH_MP HT_XPROOF_LIFT (CONJUNCT1 th)) (CONJUNCT2 th)))) THEN
   SUBGOAL_THEN `ht_to_view p = t` SUBST1_TAC THENL
    [ASM_MESON_TAC[HT_VIEW_CODE_INJ;HT_TO_VIEW]; ALL_TAC] THEN
   SUBGOAL_THEN `IMAGE ht_to_view (set_of_list h) = hs` SUBST1_TAC THENL

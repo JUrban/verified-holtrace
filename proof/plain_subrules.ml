@@ -59,11 +59,11 @@ let HT_LIFT_INST = prove
      ht_signature ds /\ ALL (\p. ht_user_var (SND p)) sub /\
      ALL (ht_in_language ds) (MAP FST sub) /\
      (!s t. MEM (t,s) sub ==> ?x ty. s = Var x ty /\ t has_type ty) ==>
-    ht_lifted ds facts (MAP (VSUBST sub) a) (VSUBST sub l)`,
+    ht_direct_lift ds facts (MAP (VSUBST sub) a) (VSUBST sub l)`,
   REPEAT GEN_TAC THEN DISCH_THEN (fun th ->
     STRIP_ASSUME_TAC (ht_lift_elim (CONJUNCT1 th) (CONJUNCT1 (CONJUNCT2 th))) THEN
     STRIP_ASSUME_TAC (MATCH_MP HT_LIFT_SUBS (CONJUNCT2 (CONJUNCT2 th)))) THEN
-  REWRITE_TAC[ht_lifted] THEN MAP_EVERY EXISTS_TAC
+  REWRITE_TAC[ht_direct_lift] THEN MAP_EVERY EXISTS_TAC
     [`IMAGE (ht_view_subst ss) hs`;`ht_view_subst ss (ht_to_view l)`] THEN
   ASM_SIMP_TAC[HT_LIFT_IMAGES;HT_LOCAL_VSUBST;HT_VIEW_CODE_SUBST;SPEC `ds:ht_entry list` HT_TO_VIEW] THEN
   MATCH_MP_TAC (ht_plain_rule 9) THEN ASM_REWRITE_TAC[]);;
@@ -72,18 +72,18 @@ let HT_LIFT_TYPE = prove
  (`!ds facts db i a l tys. ht_lift_db ds facts db /\ ht_get db i a l /\
     ALL (\p. ht_type_ok (ht_arity ds) (FST p)) tys /\
     (!s t. MEM (t,s) tys ==> ?x. s = Tyvar x) ==>
-    ht_lifted ds facts (MAP (INST tys) a) (INST tys l)`,
+    ht_direct_lift ds facts (MAP (INST tys) a) (INST tys l)`,
   REPEAT GEN_TAC THEN DISCH_THEN (fun th ->
     STRIP_ASSUME_TAC (ht_lift_elim (CONJUNCT1 th) (CONJUNCT1 (CONJUNCT2 th))) THEN
     STRIP_ASSUME_TAC (MATCH_MP HT_LIFT_TYS (CONJUNCT2 (CONJUNCT2 th)))) THEN
-  REWRITE_TAC[ht_lifted] THEN MAP_EVERY EXISTS_TAC
+  REWRITE_TAC[ht_direct_lift] THEN MAP_EVERY EXISTS_TAC
     [`IMAGE (ht_view_inst sub) hs`;`ht_view_inst sub (ht_to_view l)`] THEN
   ASM_SIMP_TAC[HT_LIFT_IMAGES;HT_LOCAL_INST;HT_VIEW_CODE_INST;SPEC `ds:ht_entry list` HT_TO_VIEW] THEN
   MATCH_MP_TAC (ht_plain_rule 10) THEN ASM_REWRITE_TAC[]);;
 
 let HT_LIFT_STEP = prove
  (`!r ds facts db h p. ht_signature ds /\ ht_admissible ds r /\
-    ht_lift_db ds facts db /\ ht_step r db h p ==> ht_lifted ds facts h p`,
+    ht_lift_db ds facts db /\ ht_step r db h p ==> ht_direct_lift ds facts h p`,
   MATCH_MP_TAC ht_rule_INDUCT THEN
   REWRITE_TAC[ht_admissible;ht_named_permitted;ht_arguments;ht_legal_types;
     injectivity "ht_rule";distinctness "ht_rule";ALL;ALL_APPEND;ht_step;GSYM HT_WT] THEN

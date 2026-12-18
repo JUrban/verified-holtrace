@@ -21,12 +21,12 @@ let ht_lift_pair = DISCH_THEN (fun th ->
 let HT_LIFT_TRANS = prove
  (`!ds facts db i j a b l u v r. ht_lift_db ds facts db /\
     ht_get db i a (l === u) /\ ht_get db j b (v === r) /\ ACONV u v ==>
-    ht_lifted ds facts (TERM_UNION a b) (l === r)`,
+    ht_direct_lift ds facts (TERM_UNION a b) (l === r)`,
   REPEAT GEN_TAC THEN ht_lift_pair THEN
   MP_TAC (SPECL [`ds:ht_entry list`;`u:term`;`v:term`] HT_LIFT_MIDDLE) THEN
   MP_TAC (SPECL [`ds:ht_entry list`;`r:term`] HT_LIFT_ORIGIN) THEN
   ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN
-  REWRITE_TAC[ht_lifted] THEN MAP_EVERY EXISTS_TAC
+  REWRITE_TAC[ht_direct_lift] THEN MAP_EVERY EXISTS_TAC
    [`hs UNION hs':ht_view_tm->bool`;
     `ht_plain_eq (ht_decode_type (typeof l)) (ht_to_view l) (ht_to_view r)`] THEN
   ASM_SIMP_TAC[IMAGE_UNION;HT_IMAGE_UNION;HT_IMAGE_EQ;HT_VIEW_CODE_EQ;
@@ -37,11 +37,11 @@ let HT_LIFT_TRANS = prove
 let HT_LIFT_EQMP = prove
  (`!ds facts db i j a b l p m. ht_lift_db ds facts db /\
     ht_get db i a (l === p) /\ ht_get db j b m /\ ACONV l m ==>
-    ht_lifted ds facts (TERM_UNION a b) p`,
+    ht_direct_lift ds facts (TERM_UNION a b) p`,
   REPEAT GEN_TAC THEN ht_lift_pair THEN
   MP_TAC (SPECL [`ds:ht_entry list`;`l:term`;`m:term`] HT_LIFT_MIDDLE) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-  REWRITE_TAC[ht_lifted] THEN MAP_EVERY EXISTS_TAC
+  REWRITE_TAC[ht_direct_lift] THEN MAP_EVERY EXISTS_TAC
    [`hs UNION hs':ht_view_tm->bool`;`ht_to_view p`] THEN
   ASM_SIMP_TAC[IMAGE_UNION;HT_IMAGE_UNION;SPEC `ds:ht_entry list` HT_TO_VIEW] THEN
   MATCH_MP_TAC (ht_plain_rule 7) THEN EXISTS_TAC `ht_to_view m` THEN
@@ -50,12 +50,12 @@ let HT_LIFT_EQMP = prove
 let HT_LIFT_DEDUCT = prove
  (`!ds facts db i j a b l r. ht_lift_db ds facts db /\
     ht_get db i a l /\ ht_get db j b r ==>
-    ht_lifted ds facts (TERM_UNION (FILTER ((~) o ACONV r) a) (FILTER ((~) o ACONV l) b)) (l === r)`,
+    ht_direct_lift ds facts (TERM_UNION (FILTER ((~) o ACONV r) a) (FILTER ((~) o ACONV l) b)) (l === r)`,
   REPEAT GEN_TAC THEN DISCH_THEN (fun th ->
     let d,p = CONJ_PAIR th in
     STRIP_ASSUME_TAC (ht_lift_elim d (CONJUNCT1 p)) THEN
     STRIP_ASSUME_TAC (ht_lift_elim d (CONJUNCT2 p))) THEN
-  REWRITE_TAC[ht_lifted] THEN MAP_EVERY EXISTS_TAC
+  REWRITE_TAC[ht_direct_lift] THEN MAP_EVERY EXISTS_TAC
    [`(hs DELETE ht_to_view r) UNION (hs' DELETE ht_to_view l)`;`ht_plain_eq HBoolT (ht_to_view l) (ht_to_view r)`] THEN
   ASM_SIMP_TAC[IMAGE_UNION;HT_IMAGE_UNION;SPEC `ds:ht_entry list` HT_TO_VIEW;
      HT_IMAGE_EQ;HT_VIEW_CODE_EQ;ht_encode_type;HT_IMAGE_DISCHARGE;
@@ -81,11 +81,11 @@ let HT_LIFT_FUNCTION = prove
 let HT_LIFT_COMB = prove
  (`!ds facts db i j a b f g x y. ht_lift_db ds facts db /\
     ht_get db i a (f === g) /\ ht_get db j b (x === y) /\ ht_wt (Comb f x) ==>
-    ht_lifted ds facts (TERM_UNION a b) (Comb f x === Comb g y)`,
+    ht_direct_lift ds facts (TERM_UNION a b) (Comb f x === Comb g y)`,
   REPEAT GEN_TAC THEN ht_lift_pair THEN
   MP_TAC (SPECL [`ds:ht_entry list`;`f:term`;`x:term`] HT_LIFT_FUNCTION) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-  REWRITE_TAC[ht_lifted] THEN MAP_EVERY EXISTS_TAC
+  REWRITE_TAC[ht_direct_lift] THEN MAP_EVERY EXISTS_TAC
    [`hs UNION hs':ht_view_tm->bool`;
     `ht_plain_eq (ht_decode_type (typeof (Comb f x)))
        (HVApp (ht_to_view f) (ht_to_view x)) (HVApp (ht_to_view g) (ht_to_view y))`] THEN
@@ -107,14 +107,14 @@ let HT_LIFT_ABS = prove
  (`!ds facts db i h x a l r. ht_lift_db ds facts db /\
     ht_get db i h (l === r) /\ ht_type_ok (ht_arity ds) a /\
     ~(EX (VFREE_IN (Var (ht_user x) a)) h) ==>
-    ht_lifted ds facts h (Abs (ht_user x) a l === Abs (ht_user x) a r)`,
+    ht_direct_lift ds facts h (Abs (ht_user x) a l === Abs (ht_user x) a r)`,
   REPEAT GEN_TAC THEN DISCH_THEN (fun th ->
     STRIP_ASSUME_TAC (ht_lift_elim (CONJUNCT1 th) (CONJUNCT1 (CONJUNCT2 th))) THEN
     STRIP_ASSUME_TAC (CONJUNCT2 (CONJUNCT2 th))) THEN
   MP_TAC (SPECL [`ds:ht_entry list`;`r:term`] HT_LIFT_ORIGIN) THEN
   MP_TAC (SPECL [`ht_arity ds`;`a:type`] HT_DECODE_OK) THEN
   ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN
-  REWRITE_TAC[ht_lifted] THEN MAP_EVERY EXISTS_TAC
+  REWRITE_TAC[ht_direct_lift] THEN MAP_EVERY EXISTS_TAC
    [`hs:ht_view_tm->bool`;
     `ht_plain_eq (HFunT (ht_decode_type a) (ht_decode_type (typeof l)))
       (ht_plain_abs (ht_user x) (ht_decode_type a) (ht_to_view l))
