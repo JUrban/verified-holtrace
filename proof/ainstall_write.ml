@@ -17,6 +17,7 @@ let HT_AL_PIECE = prove
 
 let ht_al_done = new_definition
  `ht_al_done ctx layout ds d tys tms prior old rs p q pin rest mark cap a len s <=>
+    LENGTH(ht_operators ds) < cap /\
     read RAX s = word 1 /\ read (memory :> bytes64 (word_add ctx (word 392))) s = word 2 /\
     ?more types. (!i x. prior i x ==> types i x) /\ ht_aw_grows rs more p q a len /\
       ht_aw_live ctx (CONS d ds) tms types more p q (word_add pin (word 96)) rest mark cap s /\
