@@ -11,6 +11,7 @@ let ht_bijpublish_spec =
           read RIP s = word pc /\ read RSP s = stack /\ read RAX s = word i)
      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
           (read RAX s = word 0 \/ read RAX s = word 1 /\ ht_full_claim policy ds db req [] tm /\
+           ht_exact_claim ds req tm /\
            used < room /\ LENGTH db < limit /\
            read (memory :> bytes64 (word_add (FST layout) (word 176))) s = word(SUC(LENGTH db)) /\
            read (memory :> bytes64 (word_add (FST layout) (word 392))) s = word 0 /\

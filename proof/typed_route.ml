@@ -122,3 +122,24 @@ let HT_TG_STATUS = prove
   RULE_ASSUM_TAC (REWRITE_RULE[ht_full_replaceable;ht_subset_entry]) THEN
   ASM_REWRITE_TAC[ht_full_replaceable;ht_subset_entry;VAL_WORD_0;VAL_WORD_1;GSYM NOT_LT] THEN
   ASM_MESON_TAC[ARITH_RULE `~(1 < 0) /\ ~(1 < 1)`;VAL_WORD_0;VAL_WORD_1]);;
+
+let HT_TG_REPRESENTATION = prove
+ (`!ctx ds req s tm.
+    ht_dr_pending ctx ds req s /\
+    ~(read (memory :> bytes64 (word_add ctx (word 392))) s = word 2) /\
+    ht_exact_claim ds req tm ==>
+    ?n k a b vs pred. MEM (HSubset n k a b vs pred) ds /\
+                      tm = SND(ht_bijections k a b vs pred)`,
+  REWRITE_TAC[ht_dr_pending;ht_exact_claim] THEN REPEAT GEN_TAC THEN
+  DISCH_THEN(CONJUNCTS_THEN2 (X_CHOOSE_THEN `i:num` (X_CHOOSE_THEN `d:ht_entry`
+    (X_CHOOSE_THEN `rep:bool` (REPEAT_TCL CONJUNCTS_THEN ASSUME_TAC)))) STRIP_ASSUME_TAC) THEN
+  SUBGOAL_THEN `rep:bool` ASSUME_TAC THENL
+   [ASM_CASES_TAC `rep:bool` THEN ASM_REWRITE_TAC[] THEN
+    RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `~rep`]) THEN ASM_MESON_TAC[];ALL_TAC] THEN
+  FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_DR_MEMBER) THEN
+  MP_TAC(SPEC `d:ht_entry` (cases "ht_entry")) THEN
+  DISCH_THEN(DISJ_CASES_THEN (REPEAT_TCL CHOOSE_THEN SUBST_ALL_TAC)) THEN
+  RULE_ASSUM_TAC (REWRITE_RULE[ht_subset_entry;HT_DR_FACT;ht_bj_fact]) THENL
+   [ASM_MESON_TAC[];ALL_TAC] THEN
+  MAP_EVERY EXISTS_TAC [`a0:string`;`a1:num`;`a2:string`;`a3:string`;`a4:string list`;`a5:term`] THEN
+  ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[injectivity "ht_request"]);;

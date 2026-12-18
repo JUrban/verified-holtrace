@@ -32,6 +32,9 @@ let HT_BS_STATIC = prove
   REWRITE_TAC[ht_footprint] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
   EXISTS_TAC `s:x86state` THEN ASM_REWRITE_TAC[ht_agrees;READ_COMPONENT_COMPOSE]);;
 
+let ht_exact_claim = new_definition
+ `ht_exact_claim ds req tm <=> ?d. MEM d ds /\ req = HIntroduce d tm`;;
+
 let ht_bijselect_spec =
  `!pc stack ra layout rs q prior old us vs slot tm req ds policy db.
     ht_bj_space (pc+43) stack layout rs /\ ht_slot vs slot tm /\ slot < 2 EXP 64 /\
@@ -43,7 +46,8 @@ let ht_bijselect_spec =
           read (memory :> bytes64 (word_add (FST layout) (word 480))) s = q /\
           ht_known prior old layout us vs s /\ ht_bij_store rs prior vs q (FILTER ht_subset_entry ds) s)
      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-          (read RAX s = word 0 \/ read RAX s = word 1 /\ ht_full_claim policy ds db req [] tm))
+          (read RAX s = word 0 \/ read RAX s = word 1 /\ ht_full_claim policy ds db req [] tm /\
+           ht_exact_claim ds req tm))
      (ht_bc_frame stack)`;;
 
 let HT_BIJSELECT_MACHINE = prove
@@ -71,6 +75,8 @@ let HT_BIJSELECT_MACHINE = prove
     CONJ_TAC THEN MATCH_MP_TAC HT_BS_STATIC THENL
      [EXISTS_TAC (mk_comb(`ht_regions`,ht_chn_layout));EXISTS_TAC `rs:(int64#num)list`] THEN
     EXISTS_TAC `s:x86state` THEN ASM_REWRITE_TAC[HT_KNOWN_FOOTPRINT;HT_BIJ_ROW_FOOTPRINT];ALL_TAC] THEN
-  X_GEN_TAC `u:x86state` THEN STRIP_TAC THEN
+  X_GEN_TAC `u:x86state` THEN STRIP_TAC THENL [ALL_TAC;SUBGOAL_THEN
+    `ht_exact_claim ds (HIntroduce (HSubset n k a b params pred) (ht_bj_fact rep k a b params pred)) tm` ASSUME_TAC THENL
+     [REWRITE_TAC[ht_exact_claim] THEN EXISTS_TAC `HSubset n k a b params pred` THEN ASM_REWRITE_TAC[];ALL_TAC]] THEN
   TRY(UNDISCH_THEN `tm = ht_bj_fact rep k a b params pred` (K ALL_TAC)) THEN
   MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN ASM_REWRITE_TAC[] THEN ht_bj_join `t:x86state`);;

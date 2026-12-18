@@ -22,7 +22,8 @@ let ht_bijtheorem_spec =
           (read RAX s = word 0 \/ read RAX s = word 1 /\ used < room /\ LENGTH db < limit /\
            read (memory :> bytes64 (word_add (FST layout) (word 176))) s = word(SUC(LENGTH db)) /\
            read (memory :> bytes64 (word_add (FST layout) (word 392))) s = word 0 /\
-           ?tm. ht_full_record policy (CONS 116 (MAP val bs)) (ds,us,vs,db,names,req) =
+           ?tm. ht_exact_claim ds req tm /\
+                ht_full_record policy (CONS 116 (MAP val bs)) (ds,us,vs,db,names,req) =
                 SOME(ds,us,vs,CONS ([],tm) db,names,HIdle) /\
                 ht_archive cells ends (SUC used) vs (CONS ([],tm) db) s))
      (ht_bp_effect stack (FST layout) cells ends room limit)`;;
