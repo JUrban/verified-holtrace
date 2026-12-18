@@ -57,6 +57,7 @@ needs "../../proof/typed_vectors.ml";;
 needs "../../proof/typed_post.ml";;
 needs "../../proof/typed_memory.ml";;
 needs "../../proof/typed_agree.ml";;
+needs "../../proof/typed_ranges.ml";;
 needs "../../proof/typed_axiom.ml";;
 
 let HT_TD_IDENTICAL = prove
