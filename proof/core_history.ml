@@ -81,14 +81,16 @@ let HT_CORE_TARGET =
                          `ht_core_target` in
   TRANS th (ht_core_compute (rand(concl th)));;
 
-let ht_core_text =
+let ht_pinned_text th =
   let vector tm = String.concat " " (map (string_of_int o dest_small_numeral) (dest_list tm)) in
   let out (tm:term) =
     let name,both = dest_pair tm in
     let intro,claim = dest_pair both in
     [vector name;vector intro;vector claim] in
-  let goal,entries = dest_pair(rand(concl HT_CORE_TARGET)) in
+  let goal,entries = dest_pair(rand(concl th)) in
   String.concat "\n" (vector goal :: flat (map out (dest_list entries))) ^ "\n";;
+
+let ht_core_text = ht_pinned_text HT_CORE_TARGET;;
 
 let () =
   if ht_fixture "../../tests/mono.tokens" <> ht_core_text then

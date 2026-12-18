@@ -1,8 +1,8 @@
 (* Exact linked bytes for the definition-aware driver. The audit checks
-   the general machine theorem and the MONO_EXISTS specialization. *)
+   the general machine theorem and both library specializations. *)
 needs "../../proof/outer.ml";;
 needs "../../proof/outer_verify.ml";;
-needs "../../proof/outer_machine.ml";;
+needs "../../proof/prex.ml";;
 
 let ht_outer_program = new_definition
  `ht_outer_program tail = APPEND (ht_exports_program tail) ht_opaquegate_mc`;;

@@ -3,7 +3,11 @@
 #ifdef HT_EXPORTS_DRIVER
 #ifdef HT_OPAQUE
 #include "opaque.h"
+#ifdef HT_PREX
+#include "prex.h"
+#else
 #include "mono.h"
+#endif
 #else
 #include "exports.h"
 #endif
@@ -145,6 +149,8 @@ int main(void) {
 #endif
 #ifdef HT_OPAQUE_TEST
     if (puts("accepted test goal")<0 || fflush(stdout)) return 111;
+#elif defined(HT_PREX)
+    if (puts("accepted pre-X goal")<0 || fflush(stdout)) return 111;
 #elif defined(HT_OPAQUE)
     if (puts("accepted MONO_EXISTS")<0 || fflush(stdout)) return 111;
 #elif defined(HT_EXPECT_DRIVER)

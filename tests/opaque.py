@@ -20,6 +20,29 @@ def replace(data, old, new):
     return data.replace(old, new)
 
 
+if sys.argv[1:] == ["--prex"]:
+    data = Path("build/ferm-pre-x.50").read_bytes()
+    assert sha256(data).hexdigest() == "fb637fe02adb187ad34142c9cd9be40f92a3be680cbd0d201343b540fe03e0cf"
+    def prex(payload, success=False):
+        result = subprocess.run(["build/prex"], input=payload, capture_output=True, timeout=10)
+        want = (0, b"accepted pre-X goal\n") if success else (100, b"")
+        assert (result.returncode, result.stdout) == want and not result.stderr, result
+
+    prex(data, True)
+    run(data, None, False)
+    prex(Path("build/mono-exists.50").read_bytes())
+    prex(replace(data, b"C!_FALSITY_\n", b"C!_FALSITZ_\n"))
+    prex(data[:data.rindex(b"\nt") + 1])
+    prex(data[:-1])
+    prex(data[:data.rindex(b"\nt") + len(b"\nt!\n")], True)
+    with Path("build/flt/run/seg.0001.50").open("rb") as f:
+        f.seek(len(data))
+        axiom = f.readline()
+    assert axiom.startswith(b"X")
+    prex(data + axiom)
+    print("PASS: Fermat prefix, final statement, wrong context, truncation and first X")
+    sys.exit(0)
+
 if sys.argv[1:] == ["--core"]:
     data = Path("build/mono-exists.50").read_bytes()
     assert sha256(data).hexdigest() == "2b962f90cda08c8ad3d54ffd585199c260b8a7c1d1d4334884c1f0ae777605c2"

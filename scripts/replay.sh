@@ -68,9 +68,19 @@ let check_mono () =
   if saved <> (axioms(),definitions(),types(),constants()) then failwith "changed context";
   check_axioms(); print_endline "MONO_REPLAY_OK";;
 check_mono();;
+let check_prex () =
+  holtrace_restore !theorems "ferm-pre-x.50";
+  if dest_thm (holtrace_restore_id2thm 9639) <>
+      ([],`(!p:bool. p ==> p) <=> (!p:bool. p ==> p)`) then failwith "wrong pre-X goal";
+  if saved <> (axioms(),definitions(),types(),constants()) then failwith "changed context";
+  check_axioms(); print_endline "PREX_REPLAY_OK";;
+if Sys.getenv_opt "HT_REPLAY_PREX" = Some "1" then check_prex();;
 holtrace_restore !theorems "prime.50"; if not (equals_thm (holtrace_restore_name2thm "ONE_OR_PRIME") ONE_OR_PRIME) then failwith "wrong statement" else (check_axioms(); print_endline "PRIME_REPLAY_OK");;
 ML
 grep -aE 'FLT_TARGET_OK|PROBE_TARGETS_OK|BETA_REPLAY_OK|PURE_REPLAY_OK|TRUTH_REPLAY_OK|ORDER_REPLAY_OK|MONO_REPLAY_OK|PRIME_REPLAY_OK|^Exception|^Error' replay.log
 for marker in FLT_TARGET_OK PROBE_TARGETS_OK BETA_REPLAY_OK PURE_REPLAY_OK TRUTH_REPLAY_OK ORDER_REPLAY_OK MONO_REPLAY_OK PRIME_REPLAY_OK; do
     grep -aExq "(# *)?$marker" replay.log
 done
+if [[ ${HT_REPLAY_PREX:-0} == 1 ]]; then
+    grep -aEx "(# *)?PREX_REPLAY_OK" replay.log
+fi
