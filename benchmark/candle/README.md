@@ -277,3 +277,18 @@ Across 5,776,752,765 bytes Candle checked 185,309,201 claims, resolved
 definitions and three axioms. All 330,109 observed changes to claim
 representatives were hypothesis reordering. Total Candle replay time was
 3,405.09 s. C took 208.36 s across the individual files.
+
+### Eighteen segments
+
+[Segment 18](../segments-18.json) adds 301,835,462 bytes and 10,354,551
+claims. [Candle](follow-18.json) took 103.44 s to replay it, resolving
+6,617 imports and recording 7,776 exports. C took 17.06 s with imports
+assumed. The HOL Light replay had completed the first 17 cuts at this
+snapshot.
+
+The linked run through 18 covers 6,078,588,227 bytes and 195,663,752
+claims, with 112,701 imports resolved and 121,226 exports recorded.
+The context now has 3,989 definitions, 34 type definitions and three
+axioms. There were 349,812 changes of hypothesis order and no other
+observed differences. Candle replay took 3,508.52 s in total. The C
+checks of the 18 individual files took 225.42 s. Generation continues.
