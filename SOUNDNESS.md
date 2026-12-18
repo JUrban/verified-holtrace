@@ -508,3 +508,18 @@ table arguments, RBX, R12, R13 and memory outside scratch. The full
 eight-rule call does not execute this code. Handling S additionally
 requires decoded bindings, a parent and candidate, checking the two
 hypothesis sets and composing the result with publication.
+
+### S operand preparation
+
+[HT_SBIND](proof/sbind_loop.ml) takes the physical output of the
+list decoder and the corresponding logical slot relation. On success
+the [96-byte loop](src/sbind.S) has checked every pair and replaced
+the slot numbers in place with the two projection IDs, in wire order.
+R8 contains the disjunction of the source bits. A rejected pair can
+leave an already converted prefix in this private buffer. The buffer
+must be disjoint from the return address. The caller must supply a
+stable view of code and term slots during conversion. [HT_SB_READY](proof/soperand.ml)
+derives the slot properties from named terms and a filled projection
+cache. [HT_SB_HEAD_STEP](proof/sbind_step.ml) proves the variable tag
+and type check including repeated entries. The standalone tests also
+exercise the handoff to the comparison routine.
