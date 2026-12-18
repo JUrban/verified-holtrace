@@ -1630,3 +1630,7 @@ test-typed-multi: build/measure
 
 bench-paired-wide: typed-wide build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py build/holtrace-20261122/holtrace-verify build/typed-wide build/fermat-pruned.50 >build/paired-wide.json
+
+.PHONY: bench-triples
+bench-triples: typed-wide typed-filter build/measure
+	CPU=$${CPU:-17} python3 benchmark/triples.py build/holtrace-20261122/holtrace-verify build/typed-wide build/typed-filter build/fermat-pruned.50 >build/triples.json
