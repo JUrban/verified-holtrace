@@ -2,6 +2,7 @@
    The loop can write two stack slots below the three saved registers.
    The extension invariant owns no bytes in this area. *)
 needs "../../proof/typed_reset.ml";;
+needs "../../proof/input_suffix.ml";;
 
 let ht_td_guard = new_definition
  `ht_td_guard stack P s <=>
@@ -178,6 +179,17 @@ let HT_TD_STORAGE = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_sg_layout;ht_ev_layout;ht_ev_place;ht_suite_layout;
     ht_queue_boot;ht_boot;LET_DEF;LET_END_DEF] THEN STRIP_TAC THEN ASM_REWRITE_TAC[]);;
 
+let HT_TD_PREPARE_ACTIVE = prove
+ (`!a bs stack ra b x y pins pc ctx run extra s.
+    ht_td_prepare a bs stack ra b x y pins (ht_td_state pc stack ctx run extra) s ==>
+    ht_td_prepare a bs stack ra b x y pins
+      (ht_td_state pc stack ctx (ht_outer_active a bs run) extra) s`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_prepare;ht_full_initial;ht_td_state;ht_outer_active] THEN
+  DISCH_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
+  FIRST_X_ASSUM (MP_TAC o SPECL [`body:byte list`;`t:x86state`;`u:x86state`]) THEN
+  ANTS_TAC THENL [ASM_REWRITE_TAC[];STRIP_TAC] THEN ASM_REWRITE_TAC[ht_outer_suffix] THEN
+  EXISTS_TAC `ht_magic` THEN REWRITE_TAC[HT_HEADER_LENGTH]);;
+
 let ht_td_records_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws root pins extra.
@@ -187,8 +199,8 @@ let ht_td_records_spec =
     ht_td_space stack (FST layout) (pc+114) /\ MAP val ws = ht_expected_term ht_flt_goal /\
     ht_td_rows ht_flt_policy (pc+114) (word_sub stack (word 24)) (FST layout)
       (ht_td_state (pc+114) stack (FST layout)
-        (ht_td_run (pc+114) stack layout classes cells ends room limit pool base cap lb lc lh ids
-          ra b x y ptr ws) extra) (ht_drive_saved stack ra b x y)
+        (ht_outer_active a bs (ht_td_run (pc+114) stack layout classes cells ends room limit pool base cap lb lc lh ids
+          ra b x y ptr ws)) extra) (ht_drive_saved stack ra b x y)
     ==> hoare x86
       (\s. ht_td_entry a bs pc stack ra b x y (FST layout) root pins s /\
            ht_td_reset layout classes cells ends room limit pool base cap lb lc lh ids s /\
@@ -207,14 +219,16 @@ let HT_TD_RECORDS = prove
   SUBGOAL_THEN (vsubst [ht_at_ctx,`ctx:int64`]
     `ht_td_contract ht_flt_policy (pc+114) (word_sub stack (word 24)) ctx
       (ht_td_state (pc+114) stack ctx
-        (ht_td_run (pc+114) stack layout classes cells ends room limit pool base cap lb lc lh ids
-          ra b x y ptr ws) extra) (ht_drive_saved stack ra b x y) ht_td_fermat`)
-    ASSUME_TAC THENL [MATCH_MP_TAC HT_TD_COMPOSE THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
+        (ht_outer_active a bs (ht_td_run (pc+114) stack layout classes cells ends room limit pool base cap lb lc lh ids
+          ra b x y ptr ws)) extra) (ht_drive_saved stack ra b x y) ht_td_fermat`)
+    ASSUME_TAC THENL [MATCH_MP_TAC HT_TD_COMPOSE THEN ASM_REWRITE_TAC[] THEN
+    MATCH_MP_TAC HT_OUTER_ACTIVE THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
   FIRST_ASSUM (fun contract ->
     let state = el 4 (snd(strip_comb(concl contract))) in
     let var = find (fun t -> fst(dest_var t) = "state_ok") (frees(concl(SPEC_ALL HT_TD_ENTRY))) in
     MP_TAC(INST [ht_at_ctx,`ctx:int64`;state,var] (SPEC_ALL HT_TD_ENTRY))) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];REWRITE_TAC[hoare]] THEN
   DISCH_TAC THEN X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
-  ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_TD_PREPARE_STATE THEN
+  ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_TD_PREPARE_ACTIVE THEN
+  MATCH_MP_TAC HT_TD_PREPARE_STATE THEN
   EXISTS_TAC `root:int64` THEN ASM_REWRITE_TAC[]);;

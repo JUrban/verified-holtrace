@@ -2,10 +2,6 @@
    The remaining premise concerns only the special record paths. *)
 needs "../../proof/outer_sides.ml";;
 
-let ht_outer_active = new_definition
- `ht_outer_active a bs state_ok u input st s <=>
-    ht_outer_suffix a bs u input /\ state_ok u input st s`;;
-
 let ht_outer_next = new_definition
  `ht_outer_next pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y root pins ptr ws axs symbols nc whole v (c:byte) xs more st s <=>
@@ -27,17 +23,6 @@ let ht_outer_xcase = new_definition
       eventually x86 (ht_outer_next pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y root pins ptr ws axs symbols nc whole (word_add u (word(2 + LENGTH xs))) c xs more
        (env,fresh,tys,tms,db,ns,pending)) s`;;
-
-let HT_OUTER_NEXT_SUFFIX = prove
- (`!a bs u input c xs more tail.
-    ht_outer_suffix a bs u input /\ ht_take_record input = SOME(c,xs,more) /\
-    ht_ax_tail (val c) xs more tail ==>
-    ht_outer_suffix a bs (ht_ax_cursor (val c) xs (word_add u (word(2 + LENGTH xs)))) tail`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ht_ax_tail;ht_ax_cursor] THEN COND_CASES_TAC THEN
-  REWRITE_TAC[] THEN STRIP_TAC THENL
-   [MATCH_MP_TAC HT_OUTER_SUFFIX THEN MAP_EVERY EXISTS_TAC [`more:byte list`;`word 116:byte`] THEN
-    ASM_REWRITE_TAC[];ASM_REWRITE_TAC[]] THEN
-  MATCH_MP_TAC HT_OUTER_SUFFIX THEN MAP_EVERY EXISTS_TAC [`input:byte list`;`c:byte`] THEN ASM_REWRITE_TAC[]);;
 
 let ht_outer_next_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids

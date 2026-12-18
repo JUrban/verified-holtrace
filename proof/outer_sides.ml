@@ -2,27 +2,7 @@
    result. Retain the suffix relation so they may use the separation
    of the original input from their scratch and storage regions. *)
 needs "../../proof/outer_access.ml";;
-
-let ht_outer_suffix = new_definition
- `ht_outer_suffix a bs u input <=>
-    ?pre. bs:byte list = APPEND pre input /\ u:int64 = word_add a (word(LENGTH pre))`;;
-
-let HT_OUTER_SUFFIX = prove
- (`!a bs u input c xs more.
-    ht_outer_suffix a bs u input /\ ht_take_record input = SOME(c,xs,more) ==>
-    ht_outer_suffix a bs (word_add u (word(2 + LENGTH xs))) more`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ht_outer_suffix;HT_TAKE_RECORD;HT_TAKE_LINE] THEN
-  STRIP_TAC THEN EXISTS_TAC `APPEND pre (CONS c (APPEND xs [word 10])):byte list` THEN
-  ASM_REWRITE_TAC[GSYM APPEND_ASSOC;APPEND;LENGTH_APPEND;LENGTH;
-    GSYM WORD_ADD_ASSOC;GSYM WORD_ADD] THEN AP_TERM_TAC THEN AP_TERM_TAC THEN ARITH_TAC);;
-
-let HT_OUTER_PART = prove
- (`!a bs u input areas.
-    ht_outer_suffix a bs u input /\ ALL (nonoverlapping (a,LENGTH bs)) areas ==>
-    ALL (nonoverlapping (u,LENGTH input)) areas`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ht_outer_suffix] THEN STRIP_TAC THEN
-  ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_CURSOR_SUB THEN EXISTS_TAC `LENGTH(bs:byte list)` THEN
-  ASM_REWRITE_TAC[LENGTH_APPEND;LE_REFL] THEN ASM_REWRITE_TAC[GSYM LENGTH_APPEND]);;
+needs "../../proof/input_suffix.ml";;
 
 let ht_outer_special = new_definition
  `ht_outer_special k fresh <=>
