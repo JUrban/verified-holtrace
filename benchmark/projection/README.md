@@ -137,3 +137,26 @@ Successful return implies `ht_emit_claim` given an already checked
 conclusion. These runs do not check rule-specific conclusions. A
 reordering can cause rejection. The distinctness check is quadratic
 in the claimed width and uses no temporary arrays.
+
+## Abstraction side conditions
+
+`CPU=18 make projection-visit` replays the free-variable side condition
+of every F instruction. It runs the [140-byte x86 scan](../../src/visit.S)
+on each parent list. The [harness](visit.h) uses C-interned named keys
+and treats constants as opaque leaves. It adds the operand variable
+as a final hypothesis in a second pass. Every original scan passed
+and every perturbed scan rejected.
+
+| Input | F instructions | Parent hypotheses | Rejected perturbations |
+|---|---:|---:|---:|
+| prime.50 | 3,308 | 726 | 3,308 |
+| Fermat segment one | 451,569 | 128,646 | 451,569 |
+| Pruned segment one | 292,444 | 108,787 | 292,444 |
+
+The [instruction tests](../../tests/visit.c) include both directions of
+shadowing and the two resource limits. A scan rejects if it needs
+more than 6,144 pending siblings or 16,777,216 visits across the list.
+The [tree proof](../../proof/visit_tree.ml) covers descent and return
+from one root, including the preservation of pending siblings.
+This experiment measures the side condition independently of the
+equation and hypothesis comparisons.

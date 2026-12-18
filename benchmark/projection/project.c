@@ -229,6 +229,10 @@ static void check_sets(u32 *data, u32 nt, u32 nth, size_t words) {
 #include "sets.h"
 #endif
 
+#ifdef HT_CHECK_VISIT
+#include "visit.h"
+#endif
+
 int main(int argc, char **argv) {
     if (argc != 3) return 2;
     named = !strcmp(argv[1],"named");
@@ -261,6 +265,10 @@ int main(int argc, char **argv) {
     ids = alloc(n+1,sizeof(u32));
     project(terms,n);
     double t1 = now();
+#ifdef HT_CHECK_VISIT
+    assert(named);
+    check_visit(data,n,nth);
+#endif
 #ifdef HT_CHECK_ORDER
     if (!named) check_order(data,n,nth);
 #endif
