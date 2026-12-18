@@ -230,3 +230,20 @@ Cumulative times are 2,779.71 s for Candle and 171.19 s for C, which
 accepts imports separately. HOL Light has restored eleven segments.
 Cut 11 took 13,139.2 CPU seconds in that replay. These are intermediate
 runs. They do not establish the final goal.
+
+### Fifteen segments
+
+The [fifteenth cut](../segments-15.json) added 9,997,161 claims in
+301,403,430 bytes. [Candle](follow-15.json) took 79.28 s and resolved
+8,427 imports. C took 11.39 s with imports assumed. Across the first
+5,174,171,292 bytes the totals are 165,182,531 claims, 90,837 resolved
+imports, 101,627 exports, 3,295 definitions, 33 type definitions and
+three axioms. The 281,803 claim differences all involve hypothesis
+ordering. Cumulative replay time is 2,858.98 s for Candle. C took
+182.58 s across the individually checked files.
+
+The independent HOL Light replay has now restored 12 cuts. Cut 12
+took 7,493.0 CPU seconds, with 7,542 imports answered and 3,866 new
+exports. All twelve restored cuts agree with Candle's per-cut import,
+export, definition and type definition counts. The remaining links and
+final FLT verdict are outstanding.
