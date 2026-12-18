@@ -70,6 +70,7 @@ needs "../../proof/sbind_loop.ml";;
 needs "../../proof/scover_run.ml";;
 needs "../../proof/sclaim_run.ml";;
 needs "../../proof/sguard.ml";;
+needs "../../proof/srule_run.ml";;
 
 let HT_MACHINE_STREAM = REWRITE_RULE[GSYM HT_STREAM_CHECK] (REWRITE_RULE[GSYM HT_CHECK_EXACT] HT_MACHINE_NATIVE);;
 

@@ -539,3 +539,25 @@ same image. A failed search or exhaustion can reject. This result
 alone does not check the Boolean types or uniqueness of the claimed
 hypotheses, decode the pairs, or establish that a parent is proved.
 The eight-rule executable still rejects S.
+
+### S validator
+
+[HT_SRULE](proof/srule_run.ml) covers all 810 bytes in the
+[standalone test section](tests/srule.S). The machine audit compares
+the extracted bytes with the concatenation in HOL. The prefix checks
+duplicate projections and Boolean types for the hypotheses, checks
+the Boolean conclusion, and passes the decoded slot pairs to the
+binding loop. [HT_SRANGES](proof/sranges.ml) reads the parent and
+candidate endpoints from the archive and passes their addresses to
+the conclusion and hypothesis comparison. A return of one implies
+`ht_set_step (HInst j il) db (h,q)`. The frame allows changes only to
+the pair array, the stack scratch and permitted registers.
+
+The theorem requires a parent lookup, the relation between the decoded
+slots and logical replacements, the two ranges and stable reads from
+the dictionaries, cache, slots and archive. [HT_SL_ARCHIVE](proof/srange.ml)
+connects the abstract roots to stored sequents. The remaining driver
+work includes establishing these premises from the live store, preserving
+the pair array over intervening declarations and proving the transfer
+from the S decoder through publication. The decoder and claim buffers
+will use distinct headers in [the expanded context](src/inst.h).
