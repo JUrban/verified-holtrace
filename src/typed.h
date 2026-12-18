@@ -7,6 +7,9 @@
 #define HT_BIJECTIONS    480
 #define HT_OP_LIMIT      488
 #define HT_INSTALL_SIZE  496
+#define HT_ANCHOR        496
+#define HT_REQUIRED      504
+#define HT_PINNED_SIZE   512
 
 #ifndef __ASSEMBLER__
 struct ht_operator {

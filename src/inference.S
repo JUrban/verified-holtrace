@@ -74,6 +74,7 @@ ht_inference:
     .incbin "build/rawopaquegate.bin"
 #ifdef HT_TYPED_DRIVER
     .incbin "build/typedgate.bin"
+    .incbin "build/anchor.bin"
 #endif
 #endif
 .size ht_inference, .-ht_inference

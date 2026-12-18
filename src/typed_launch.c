@@ -16,6 +16,7 @@
 #endif
 
 struct vector { const uint16_t *words; uint64_t count; };
+#include "anchors.h"
 struct context {
     struct ht_exports ext;
     struct vector goal;
@@ -27,6 +28,8 @@ struct context {
     uint64_t nops, marker;
     struct ht_bijection *pairs;
     uint64_t limit;
+    const struct vector *anchor;
+    uint64_t required;
 };
 #define CHECK(field, offset) _Static_assert(offsetof(struct context,field)==offset,#field)
 CHECK(goal,HT_GOAL);
@@ -43,7 +46,10 @@ CHECK(nops,HT_NOPS);
 CHECK(marker,HT_TYPE_MARKER);
 CHECK(pairs,HT_BIJECTIONS);
 CHECK(limit,HT_OP_LIMIT);
-_Static_assert(sizeof(struct context)==HT_INSTALL_SIZE,"typed context");
+CHECK(anchor,HT_ANCHOR);
+CHECK(required,HT_REQUIRED);
+_Static_assert(sizeof(struct vector)==16,"anchor stride");
+_Static_assert(sizeof(struct context)==HT_PINNED_SIZE,"typed context");
 
 extern const uint8_t ht_class_data[512];
 extern uint64_t ht_cached(const uint8_t *,uint64_t,struct context *);
@@ -114,6 +120,7 @@ int main(int argc, char **argv) {
     struct vector goal;
     if (!strcmp(argv[1],"box")) goal=VECTOR(ht_box);
     else if (!strcmp(argv[1],"prime")) goal=VECTOR(ht_prime);
+    else if (!strcmp(argv[1],"anchors")) goal=ht_required[25];
     else if (!strcmp(argv[1],"fermat")) goal=VECTOR(ht_fermat);
     else return 111;
     int fd=open(argv[2],O_RDONLY);
@@ -158,12 +165,17 @@ int main(int argc, char **argv) {
         ctx.choice=VECTOR(ht_select);
         ctx.infinity=VECTOR(ht_infinity);
     }
+    if (goal.words==ht_fermat || goal.words==ht_required[25].words) {
+        ctx.anchor=ht_required;
+        ctx.required=sizeof(ht_required)/sizeof(*ht_required);
+    }
     if (!hints(&ctx,data,data+size)) return 100;
     sampling(1);
     uint64_t accepted=ht_cached(data,size,&ctx);
     sampling(0);
     if (accepted!=1) {
         if (getenv("HT_STATS")) {
+            fprintf(stderr,"required=%lu\n",ctx.required);
             const struct ht_rules *r=&ctx.ext.checker.core.rules;
             fprintf(stderr,"names=%lu types=%lu nodes=%lu projected=%lu cache=%lu fuel_used=%lu\n",
                     r->decl.names.used,r->decl.types.used,r->decl.terms.used,
@@ -174,6 +186,7 @@ int main(int argc, char **argv) {
         }
         return 100;
     }
-    if (printf("accepted %s statement in trace context\n",argv[1])<0 || fflush(stdout)) return 111;
+    const char *context=ctx.anchor ? "with 26 declaration checks" : "in trace context";
+    if (printf("accepted %s statement %s\n",argv[1],context)<0 || fflush(stdout)) return 111;
     return 0;
 }

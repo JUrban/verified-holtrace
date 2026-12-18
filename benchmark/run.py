@@ -24,7 +24,7 @@ def run(binary, path):
             command.extend(['--latency', 'fermat', path])
         child = subprocess.run(command, stdin=stream, capture_output=True)
         verdict = child.stdout.decode().strip()
-        accepted = (verdict == "accepted fermat statement in trace context"
+        accepted = (verdict == "accepted fermat statement with 26 declaration checks"
                     if typed else verdict.startswith("verified "))
         if child.returncode or not accepted:
             raise RuntimeError((child.returncode, verdict, child.stderr))

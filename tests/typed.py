@@ -1,5 +1,6 @@
 """Whole-file tests for the development driver with type definitions."""
 from hashlib import sha256
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -55,3 +56,9 @@ if sys.argv[1:] == ["--prime"]:
             path.write_bytes(data.replace(src, dst, 1))
             run("prime", path, False)
     print("PASS: prime.50 and wrong goal, type or symbol collision, changed X and final inference")
+
+for fixture, count in (("truth", 25), ("conj", 24), ("box", 26)):
+    p = subprocess.run(["build/typed", "anchors", f"tests/{fixture}.50"],
+                       env={**os.environ, "HT_STATS": "1"}, capture_output=True, timeout=20)
+    assert p.returncode == 100 and not p.stdout and p.stderr.startswith(f"required={count}\n".encode()), p
+print("PASS: declaration cursor advances on the expected equations only")

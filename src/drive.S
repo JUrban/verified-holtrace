@@ -26,7 +26,7 @@ ht_drive:
     mov %rax,%rdx
     mov %rbx,%rcx
 #ifdef HT_TYPED_DRIVER
-    call .Ldrive_start+18763
+    call .Ldrive_start+25720+17
 #elif defined(HT_OPAQUE)
     call .Ldrive_start+15185
 #elif defined(HT_EXPORTS_DRIVER)
@@ -46,7 +46,9 @@ ht_drive:
 .Ldone:
     xor %edx,%edx
     mov %rbx,%rcx
-#ifdef HT_OPAQUE
+#ifdef HT_TYPED_DRIVER
+    call .Ldrive_start+25720
+#elif defined(HT_OPAQUE)
     call .Ldrive_start+15185
 #else
     call .Ldispatch
