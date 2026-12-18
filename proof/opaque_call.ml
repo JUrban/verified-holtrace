@@ -41,7 +41,7 @@ let HT_OC_PUSH = prove
   HT_PAIR_STACK_TAC THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[]);;
 
 let ht_oc_pop_frame = new_definition
- `ht_oc_pop_frame = MAYCHANGE [RIP;RSP;R14] ,, MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events]`;;
+ `ht_oc_pop_frame = MAYCHANGE [RIP;RSP;R14;RAX] ,, MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events]`;;
 
 let HT_OC_POP_KEEP = prove
  (`!s t. ht_oc_pop_frame s t ==> ht_claim_regs s t /\ read memory t = read memory s`,
