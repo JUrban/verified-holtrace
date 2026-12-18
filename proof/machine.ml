@@ -41,6 +41,7 @@ needs "../../proof/merge.ml";;
 needs "../../proof/merge_set.ml";;
 needs "../../proof/free_mask.ml";;
 needs "../../proof/validator.ml";;
+needs "../../proof/unary.ml";;
 
 let HT_MACHINE_STREAM = REWRITE_RULE[GSYM HT_STREAM_CHECK] (REWRITE_RULE[GSYM HT_CHECK_EXACT] HT_MACHINE_NATIVE);;
 

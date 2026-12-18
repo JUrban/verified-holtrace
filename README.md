@@ -13,6 +13,7 @@ This project aims to verify a single-core x86-64 HOLTrace checker down to its ex
 | [Streaming reference](proof/drain.ml) | Forward reading and evaluation proved equivalent to the pure reference checker on every byte list |
 | [Framing](proof/record.ml) | Verified x86 routines for the file header and for splitting the next record into its opcode, payload and remaining input |
 | [General driver](proof/claim_frame.ml) | Conditional x86 soundness through declarations, eight pending rules and EOF. The proof still assumes correct handling of t, including validation of each claimed sequent |
+| [Unary validator](proof/unary.ml) | Local x86 proof for U, R and B with literal terms. A [development executable](#three-rule-executable) runs these checks without a C inference callback. |
 | [General EOF path](proof/end_check.ml) | x86 return of one from the last dispatcher on EOF implies the archive ends in the exact fixed sequent. Requires a valid archive and declaration stores. |
 | [General declaration path](proof/boot.ml) | The driver, dispatch and six x86 handlers start with empty dictionaries. The proof still assumes correct nondeclaration and end-of-input handling |
 | [Pending inferences](proof/pending.ml) | Stable operand slots for all ten pure rules, including substitution lists. [Eight fixed-arity instructions](proof/queue_route.ml) now have x86 queue handlers. A claim must still verify the inference |
@@ -63,6 +64,15 @@ The example prints `verified |- (\p:bool. p) p = p`. A malformed, unsupported or
 [pure.50](tests/pure.50) uses all ten pure rules to derive the same beta equation. Run `make semantic` to evaluate it inside HOL Light. Look for HT_PURE_FILE_SEMANTIC in build/semantic.log. The machine audit also evaluates the [streaming version](proof/stream_examples.ml) and eleven rejection cases directly in HOL Light. Look for HT_STREAM_CONCLUSION in build/machine.log. Both evaluations produce proofs. The standalone slice rejects that broader grammar.
 
 For the minimal executable build use `make check`. This checks linkage only. Run `make prove` for the HOL proofs. A successful proof run writes `SEMANTIC_CHECKED` and `MACHINE_CHECKED` in `build/{semantic,machine}.log`. The build rejects OCaml load errors even if the toplevel exits zero. Proofs take minutes. `make clean` removes local executable products and preserves downloaded data and long-running traces.
+
+## Three-rule executable
+
+```sh
+make build/unary
+build/unary <tests/unary.50
+```
+
+This separate development binary uses the general driver and accepts the fixed beta goal. It checks assumption, reflexivity and beta conversion with exact named terms. Other pending opcodes are rejected at claim validation. The [adapter](src/unary_launch.c) reads at most 16 MiB. It uses exit status 100 on rejection and 111 on handled resource or I/O errors. Success prints `accepted` and the target. [HT_UNARY_VALIDATOR](proof/unary.ml) covers the validator under its store and register assumptions. Proving the complete path from input to return still requires connecting the claim handler and its memory updates to the driver. The existing unconditional machine result is for `build/slice`.
 
 ## Incremental HOL Light sessions
 

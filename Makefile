@@ -24,7 +24,7 @@ build/scan.o: src/scan.S | build
 	$(CC) -c -o $@ $<
 build/scan.so: build/scan.o build/digits.bin src/digits.S
 	$(CC) -shared -nostdlib -o $@ build/scan.o src/digits.S
-check: build/merge-test build/rawmerge.bin build/slice build/claims-test build/sequence.so build/fixed-test build/slot.so build/duo.so build/finish.o build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so build/extendcomb.so build/extendabs.so build/name.so build/publish.so build/tyvar.so build/token.so build/fun.so build/tycon.so build/constructor.so build/atom.so build/variable.so build/unfun.so build/predicate.so build/primitive.so build/constant.so build/line.so build/header.so build/record.so build/drive-test build/declarations-test
+check: build/unary build/merge-test build/rawmerge.bin build/slice build/claims-test build/sequence.so build/fixed-test build/slot.so build/duo.so build/finish.o build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so build/extendcomb.so build/extendabs.so build/name.so build/publish.so build/tyvar.so build/token.so build/fun.so build/tycon.so build/constructor.so build/atom.so build/variable.so build/unfun.so build/predicate.so build/primitive.so build/constant.so build/line.so build/header.so build/record.so build/drive-test build/declarations-test
 	objcopy -O binary -j .ht_merge build/merge-test build/libmerge.bin
 	cmp build/rawmerge.bin build/libmerge.bin
 	objcopy -O binary -j .text build/walk.o build/proved.bin
@@ -95,7 +95,11 @@ check: build/merge-test build/rawmerge.bin build/slice build/claims-test build/s
 	cat build/assumeprefix.bin build/rawrb.bin >build/rbprefix.bin
 	head -c $$(wc -c < build/rbprefix.bin) build/librb.bin | cmp - build/rbprefix.bin
 	cat build/rbprefix.bin build/rawdeny.bin | cmp - build/libunary.bin
-	sha256sum build/libunary.bin
+	objcopy -O binary -j .ht_unary build/unary build/unary.bin
+	objcopy -O binary -j .ht_classes build/unary build/unaryclasses.bin
+	cmp build/unary.bin build/libunary.bin
+	cat build/digits.bin build/short.bin | cmp - build/unaryclasses.bin
+	sha256sum build/unary.bin
 	sha256sum build/claimprefix.bin build/queueprefix.bin
 	sha256sum build/fixedprefix.bin build/declprefix.bin build/rawdrive.bin
 	sha256sum build/{record.so,rawrecord.bin}
@@ -143,6 +147,7 @@ test: check build/merge-test build/scan-test build/index-test build/arena-test b
 	build/arena-test
 	build/index-test
 	build/scan-test
+	python3 tests/unary.py
 	python3 tests/test.py
 machine: check
 	scripts/prove.sh machine
@@ -163,7 +168,7 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{deny.o,rb.o,equation.o,assume.o,merge.o,merge-test,target.o,goal.o,claims.o,claims-test,sub.o,sequence.o,sequence.so,series.o,fixed.o,fixed-test,slot.o,slot.so,duo.o,duo.so,wrap?.o,dispatch.o,drive.o,drive-test,slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,record.so,record.o,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
+	rm -f build/{unary,deny.o,rb.o,equation.o,assume.o,merge.o,merge-test,target.o,goal.o,claims.o,claims-test,sub.o,sequence.o,sequence.so,series.o,fixed.o,fixed-test,slot.o,slot.so,duo.o,duo.so,wrap?.o,dispatch.o,drive.o,drive-test,slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,record.so,record.o,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -528,6 +533,8 @@ build/claims.o: src/claims.S src/claims.h src/rules.h src/layout.h build/rawsequ
 build/rawclaims.bin: build/claims.o
 	objcopy -O binary -j .text $< $@
 	tail -c $$(wc -c < build/rawsequence.bin) $@ | cmp - build/rawsequence.bin
+build/unary: src/unary_launch.c src/unary.S src/classes.S src/claims.h src/rules.h src/layout.h build/rawdrive.bin build/dispatch.bin build/rawfixed.bin build/rawclaims.bin build/rawtarget.bin build/rawassume.bin build/rawrb.bin build/rawdeny.bin build/digits.bin build/short.bin
+	$(CC) $(CFLAGS) -o $@ src/unary_launch.c src/unary.S src/classes.S
 build/claims-test: build/rawdeny.bin build/rawrb.bin src/unary.S build/rawassume.bin build/rawtarget.bin tests/claims.c tests/claims.S src/claims.h src/rules.h src/layout.h build/rawclaims.bin build/rawdrive.bin build/dispatch.bin build/rawfixed.bin src/classes.S build/digits.bin build/short.bin
 	$(CC) $(CFLAGS) -o $@ tests/claims.c tests/claims.S src/unary.S src/classes.S
 
