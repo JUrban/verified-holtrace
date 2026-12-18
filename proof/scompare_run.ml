@@ -6,14 +6,14 @@ let ht_sc_root = new_definition
     (nodes:num->ht_local->bool) (val(ht_weave_word slots cache a (read memory s))) l`;;
 
 let ht_sc_match = new_definition
- `ht_sc_match rev il l r <=>
-    ht_lreplace (ht_simage il) (if rev:int64 = word 0 then l else r) =
+ `ht_sc_match rev act l r <=>
+    ht_act_image act (if rev:int64 = word 0 then l else r) =
       (if rev = word 0 then r else l)`;;
 
 let ht_sc_load_spec =
  `!pc ctx slots cache a b rev m.
     ensures x86
-     (\s. bytes_loaded s (word pc) ht_scompare_mc /\ read RIP s = word(pc+11) /\
+     (\s. bytes_loaded s (word pc) ht_scompare_head /\ read RIP s = word(pc+11) /\
           read RBX s = ctx /\ read RBP s = rev /\ read R9 s = a /\ read R10 s = b /\
           read (memory :> bytes64 (word_add ctx (word 120))) s = slots /\
           read (memory :> bytes64 (word_add ctx (word 256))) s = cache /\ read memory s = m)
@@ -23,21 +23,19 @@ let ht_sc_load_spec =
      ht_sc_read_frame`;;
 
 let ht_sc_site_args =
- [`pc:num`;`stack:int64`;`ctx:int64`;`slots:int64`;`cache:int64`;`base:int64`;`masks:int64`;
-  `nodes:num->ht_local->bool`;`named:num->term->bool`;`types:num->type->bool`;
-  `p:int64`;`il:(term#term)list`];;
+ [`pc:num`;`stack:int64`;`ctx:int64`;`slots:int64`;`cache:int64`;`base:int64`;`nodes:num->ht_local->bool`;`p:int64`;`act:ht_action`];;
 
 let ht_scompare_spec =
- `!pc stack ctx slots cache base masks nodes named types p il a b x y start rev ra l r.
+ `!pc stack ctx slots cache base nodes p act a b x y start rev ra l r.
     ensures x86
-     (\s. ht_sc_site pc stack ctx slots cache base masks nodes named types p il s /\
-          ht_sc_args ctx base masks named p il s /\ ht_sc_cursors a b x y start rev s /\
+     (\s. ht_sc_site pc stack ctx slots cache base nodes p act s /\
+          ht_sc_args ctx base p act s /\ ht_sc_cursors a b x y start rev s /\
           read RIP s = word pc /\ read RSP s = stack /\ read (memory :> bytes64 stack) s = ra /\
           (!t. ht_protected [ht_sc_area stack 49208] s t ==>
               ht_sc_root slots cache nodes a l t /\ ht_sc_root slots cache nodes b r t))
      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
           ht_sc_cursors a b x y start rev s /\
-          (read RAX s = word 0 \/ read RAX s = word 1 /\ ht_sc_match rev il l r))
+          (read RAX s = word 0 \/ read RAX s = word 1 /\ ht_sc_match rev act l r))
      (ht_sc_post stack 49208)`;;
 
 let HT_SC_LOAD = prove
@@ -53,8 +51,8 @@ let HT_SC_LOAD = prove
 let HT_SCOMPARE = prove
  (ht_scompare_spec,
   REPEAT GEN_TAC THEN REWRITE_TAC[ensures] THEN X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
-  let site = ASSUME `ht_sc_site pc stack ctx slots cache base masks nodes named types p il s` in
-  let args = ASSUME `ht_sc_args ctx base masks named p il s` in
+  let site = ASSUME `ht_sc_site pc stack ctx slots cache base nodes p act s` in
+  let args = ASSUME `ht_sc_args ctx base p act s` in
   let here h =
     ASSUME_TAC h THEN STRIP_ASSUME_TAC(REWRITE_RULE[ht_sc_codes] (MATCH_MP HT_SC_CODES (CONJ site h))) THEN
     STRIP_ASSUME_TAC(REWRITE_RULE[ht_sc_args] (MATCH_MP HT_SC_ARGS (CONJ h args))) in
@@ -86,14 +84,13 @@ let HT_SCOMPARE = prove
     let win = join (ASSUME `ht_sc_post stack 49208 s v`) post in
     ASSUME_TAC (MATCH_MP HT_SC_CALL_LOW th) THEN STRIP_ASSUME_TAC ids THEN here win THEN
     ASSUME_TAC(MATCH_MP HT_SC_INNER (CONJ site win)))) THEN
-  MP_TAC(SPECL [`pc+77`;`base:int64`;`masks:int64`;`nodes:num->ht_local->bool`;
-      `named:num->term->bool`;`types:num->type->bool`;`p:int64`;`il:(term#term)list`;
+  MP_TAC(SPECL [`pc+77`;`base:int64`;`nodes:num->ht_local->bool`;`p:int64`;`act:ht_action`;
       `ht_visit_area (word_sub stack (word 56))`;`word_sub stack (word 56):int64`;
       `word(pc+65):int64`;
       `ht_weave_word slots cache (if rev:int64 = word 0 then a else b) (read memory u)`;
       `ht_weave_word slots cache (if rev:int64 = word 0 then b else a) (read memory u)`;
       `if rev:int64 = word 0 then l else (r:ht_local)`;
-      `if rev:int64 = word 0 then r else (l:ht_local)`] HT_SMATCH_SUBROUTINE) THEN
+      `if rev:int64 = word 0 then r else (l:ht_local)`] HT_ACT_MATCH) THEN
   ANTS_TAC THENL
    [RULE_ASSUM_TAC (REWRITE_RULE[ht_sc_root]) THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[];
     DISCH_THEN HT_CHAIN_TAC] THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN

@@ -3,27 +3,27 @@
 needs "../../proof/sclaim_site.ml";;
 
 let ht_sl_first_spec =
- `!pc stack ctx slots cache base masks nodes named types p il roots a b x y l r.
+ `!pc stack ctx slots cache base nodes p act roots a b x y l r.
     roots x l /\ roots y r ==>
     ensures x86
-     (\s. ht_sl_env pc stack ctx slots cache base masks nodes named types p il roots s /\
+     (\s. ht_sl_env pc stack ctx slots cache base nodes p act roots s /\
           read RIP s = word(pc+14) /\ read RSP s = stack /\ ht_sl_regs a b x y s /\ read RBP s = word 0)
      (\s. read RSP s = stack /\
           (read RIP s = word(pc+73) \/
            read RIP s = word(pc+37) /\ ht_sc_cursors a y x y b (word 0) s /\
-           ht_lreplace (ht_simage il) l = r))
+           ht_act_image act l = r))
      (ht_sc_post stack 49232)`;;
 
 let ht_sl_second_spec =
- `!pc stack ctx slots cache base masks nodes named types p il roots a b x y ls rs.
+ `!pc stack ctx slots cache base nodes p act roots a b x y ls rs.
     ht_cv_list roots a x ls /\ ht_cv_list roots b y rs ==>
     ensures x86
-     (\s. ht_sl_env pc stack ctx slots cache base masks nodes named types p il roots s /\
+     (\s. ht_sl_env pc stack ctx slots cache base nodes p act roots s /\
           read RIP s = word(pc+37) /\ read RSP s = stack /\ ht_sc_cursors a y x y b (word 0) s)
      (\s. read RSP s = stack /\
           (read RIP s = word(pc+73) \/
            read RIP s = word(pc+76) /\ ht_sc_cursors b a y x a (word 1) s /\
-           ALL (\l. EX (ht_sc_match (word 0) il l) rs) ls))
+           ALL (\l. EX (ht_sc_match (word 0) act l) rs) ls))
      (ht_sc_post stack 49232)`;;
 
 let ht_sl_begin th =

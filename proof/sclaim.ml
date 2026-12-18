@@ -12,7 +12,10 @@ let ht_sclaim_mc = define_assert_from_elf "ht_sclaim_mc" "../sclaim.o"
    0x03;0x31;0xc0;0xc3]
   @ map (dest_small_numeral o rand) (dest_list(rhs(concl ht_scover_mc))));;
 
-let HT_SCLAIM_EXEC = X86_MK_EXEC_RULE ht_sclaim_mc;;
+let ht_sclaim_head = define_word_list "ht_sclaim_head"
+  (mk_list(fst(chop_list 197 (dest_list(rhs(concl ht_sclaim_mc)))),`:byte`));;
+
+let HT_SCLAIM_EXEC = X86_MK_EXEC_RULE ht_sclaim_head;;
 
 let ht_sl_regs = new_definition
  `ht_sl_regs a b x y s <=> read R9 s = a /\ read R10 s = b /\ read R11 s = x /\ read R14 s = y`;;
@@ -35,7 +38,7 @@ let ht_sl_branch test n =
 let ht_sl_open_spec =
  `!pc stack a b x y.
     ensures x86
-     (\s. bytes_loaded s (word pc) ht_sclaim_mc /\ read RIP s = word pc /\
+     (\s. bytes_loaded s (word pc) ht_sclaim_head /\ read RIP s = word pc /\
           read RSP s = stack /\ ht_sl_regs a b x y s)
      (\s. read RIP s = word(pc + (if a = x then if b = y then 120 else 73 else 14)) /\
           read RSP s = stack /\ ht_sl_regs a b x y s /\ read RBP s = word 0)
@@ -43,9 +46,9 @@ let ht_sl_open_spec =
 
 let ht_sl_conclusion_spec =
  `!pc stack a b x y.
-    nonoverlapping (word pc,451) (word_sub stack (word 16),16) ==>
+    nonoverlapping (word pc,197) (word_sub stack (word 16),16) ==>
     ensures x86
-     (\s. bytes_loaded s (word pc) ht_sclaim_mc /\ read RIP s = word(pc+14) /\
+     (\s. bytes_loaded s (word pc) ht_sclaim_head /\ read RIP s = word(pc+14) /\
           read RSP s = stack /\ ht_sl_regs a b x y s /\ read RBP s = word 0)
      (\s. read RIP s = word(pc+120) /\ read RSP s = word_sub stack (word 16) /\
           ht_sc_cursors x y x y b (word 0) s /\
@@ -56,7 +59,7 @@ let ht_sl_conclusion_spec =
 let ht_sl_back_spec =
  `!pc stack a b x y r.
     ensures x86
-     (\s. bytes_loaded s (word pc) ht_sclaim_mc /\ read RIP s = word(pc+30) /\
+     (\s. bytes_loaded s (word pc) ht_sclaim_head /\ read RIP s = word(pc+30) /\
           read RSP s = word_sub stack (word 8) /\ ht_sc_cursors x y x y b (word 0) s /\
           read (memory :> bytes64 (word_sub stack (word 8))) s = a /\ read RAX s = r)
      (\s. read RIP s = word(pc + (if r = word 0 then 73 else 37)) /\
@@ -65,9 +68,9 @@ let ht_sl_back_spec =
 
 let ht_sl_subset_spec =
  `!pc stack a b x y.
-    nonoverlapping (word pc,451) (word_sub stack (word 16),16) ==>
+    nonoverlapping (word pc,197) (word_sub stack (word 16),16) ==>
     ensures x86
-     (\s. bytes_loaded s (word pc) ht_sclaim_mc /\ read RIP s = word(pc+37) /\
+     (\s. bytes_loaded s (word pc) ht_sclaim_head /\ read RIP s = word(pc+37) /\
           read RSP s = stack /\ ht_sc_cursors a y x y b (word 0) s)
      (\s. read RIP s = word(pc+76) /\ read RSP s = word_sub stack (word 16) /\
           ht_sc_cursors a y x y b (word 0) s /\
@@ -78,7 +81,7 @@ let ht_sl_subset_spec =
 let ht_sl_swap_spec =
  `!pc stack a b x y r.
     ensures x86
-     (\s. bytes_loaded s (word pc) ht_sclaim_mc /\ read RIP s = word(pc+44) /\
+     (\s. bytes_loaded s (word pc) ht_sclaim_head /\ read RIP s = word(pc+44) /\
           read RSP s = word_sub stack (word 8) /\ read R11 s = x /\ read R14 s = y /\
           read R15 s = b /\ read RBP s = word 0 /\
           read (memory :> bytes64 (word_sub stack (word 8))) s = a /\ read RAX s = r)
@@ -124,7 +127,7 @@ let HT_SL_SWAP = prove
 
 let HT_SL_BAD = prove
  (`!pc stack ra. ensures x86
-     (\s. bytes_loaded s (word pc) ht_sclaim_mc /\ read RIP s = word(pc+73) /\
+     (\s. bytes_loaded s (word pc) ht_sclaim_head /\ read RIP s = word(pc+73) /\
           read RSP s = stack /\ read (memory :> bytes64 stack) s = ra)
      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\ read RAX s = word 0)
      ht_sm_return_frame`,

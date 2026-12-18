@@ -4,16 +4,16 @@ needs "../../proof/sarchive.ml";;
 
 let HT_SA_TAIL = prove
  (`!pc s. bytes_loaded s (word pc) ht_srule_mc ==>
-    bytes_loaded s (word(pc+435)) ht_scover_mc /\
-    bytes_loaded s (word((pc+435)+44)) ht_scompare_mc /\
+    bytes_loaded s (word(pc+435)) ht_scover_head /\
+    bytes_loaded s (word((pc+435)+44)) ht_scompare_head /\
     bytes_loaded s (word(((pc+435)+44)+77)) ht_smatch_mc`,
   REWRITE_TAC[HT_SRULE_BYTES] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   let step code part offset =
     FIRST_ASSUM (ASSUME_TAC o REWRITE_RULE[GSYM ADD_ASSOC] o MATCH_MP
       (BYTES_LOADED_SUBPROGRAM_RULE code part offset)) in
-  step ht_sclaim_mc ht_scover_mc 76 THEN
-  step ht_scover_mc ht_scompare_mc 44 THEN
-  step ht_scompare_mc ht_smatch_mc 77 THEN
+  step ht_sclaim_mc ht_scover_head 76 THEN
+  step ht_sclaim_mc ht_scompare_head 120 THEN
+  step ht_sclaim_mc ht_smatch_mc 197 THEN
   RULE_ASSUM_TAC (CONV_RULE NUM_REDUCE_CONV) THEN
   REWRITE_TAC[GSYM ADD_ASSOC] THEN CONV_TAC NUM_REDUCE_CONV THEN ASM_REWRITE_TAC[]);;
 
@@ -24,12 +24,12 @@ let ht_sa_table_spec =
     read (memory :> bytes64 (word_add ctx (word 256))) s = cache /\
     ht_lstore named types nodes ks q cap base tbl masks s /\ cap < 2 EXP 31 /\
     (!b l. roots b l ==> ht_sc_root slots cache nodes b l s)
-    ==> ht_cv_data (pc+435) ctx slots cache base masks nodes named types p [] roots s`;;
+    ==> ht_cv_data (pc+435) ctx slots cache base nodes p (HActS masks named types []) roots s`;;
 
 let HT_SA_TABLE = prove
  (ht_sa_table_spec,
   REPEAT GEN_TAC THEN STRIP_TAC THEN FIRST_ASSUM(STRIP_ASSUME_TAC o MATCH_MP HT_SA_TAIL) THEN
-  ASM_REWRITE_TAC[ht_cv_data;ht_sc_codes;ht_sm_reads;ht_sm_pairs] THEN
+  ASM_REWRITE_TAC[ht_cv_data;ht_sc_codes;ht_act_reads;ht_sm_reads;ht_sm_pairs] THEN
   REPEAT GEN_TAC THEN DISCH_TAC THEN
   MP_TAC(SPECL [`named:num->term->bool`;`types:num->type->bool`;`nodes:num->ht_local->bool`;
       `ks:int64 list`;`q:int64`;`cap:num`;`base:int64`;`tbl:int64`;`masks:int64`;

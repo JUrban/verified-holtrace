@@ -8,7 +8,10 @@ let ht_scover_mc = define_assert_from_elf "ht_scover_mc" "../scover.o"
    0xc0;0xc3;0xb8;0x01;0x00;0x00;0x00;0xc3]
   @ map (dest_small_numeral o rand) (dest_list(rhs(concl ht_scompare_mc))));;
 
-let HT_SCOVER_EXEC = X86_MK_EXEC_RULE ht_scover_mc;;
+let ht_scover_head = define_word_list "ht_scover_head"
+  (mk_list(fst(chop_list 121 (dest_list(rhs(concl ht_scover_mc)))),`:byte`));;
+
+let HT_SCOVER_EXEC = X86_MK_EXEC_RULE ht_scover_head;;
 
 let ht_cv_ro = new_definition
  `ht_cv_ro =
@@ -23,7 +26,7 @@ let ht_cv_branch test n =
 let HT_CV_OUTER = prove
  (`!pc a b x y start rev.
     ensures x86
-     (\s. bytes_loaded s (word pc) ht_scover_mc /\ read RIP s = word pc /\
+     (\s. bytes_loaded s (word pc) ht_scover_head /\ read RIP s = word pc /\
           ht_sc_cursors a b x y start rev s)
      (\s. read RIP s = word(pc + (if a = x then 38 else 8)) /\
           ht_sc_cursors a (if a = x then b else start) x y start rev s)
@@ -36,7 +39,7 @@ let HT_CV_OUTER = prove
 let HT_CV_SEEK = prove
  (`!pc a b x y start rev.
     ensures x86
-     (\s. bytes_loaded s (word pc) ht_scover_mc /\ read RIP s = word(pc+8) /\
+     (\s. bytes_loaded s (word pc) ht_scover_head /\ read RIP s = word(pc+8) /\
           ht_sc_cursors a b x y start rev s)
      (\s. read RIP s = word(pc + (if b = y then 35 else 13)) /\
           ht_sc_cursors a b x y start rev s)
@@ -48,7 +51,7 @@ let HT_CV_SEEK = prove
 let HT_CV_TEST = prove
  (`!pc a b x y start rev r.
     ensures x86
-     (\s. bytes_loaded s (word pc) ht_scover_mc /\ read RIP s = word(pc+18) /\
+     (\s. bytes_loaded s (word pc) ht_scover_head /\ read RIP s = word(pc+18) /\
           ht_sc_cursors a b x y start rev s /\ read RAX s = r)
      (\s. if r = word 0
           then read RIP s = word(pc+8) /\ ht_sc_cursors a (word_add b (word 8)) x y start rev s
@@ -63,9 +66,9 @@ let ht_cv_call_frame = new_definition
     MAYCHANGE [memory :> bytes64 (word_sub stack (word 8))]`;;
 
 let HT_CV_CALL = prove
- (`!pc stack. nonoverlapping (word pc,375) (word_sub stack (word 8),8) ==>
+ (`!pc stack. nonoverlapping (word pc,121) (word_sub stack (word 8),8) ==>
     ensures x86
-     (\s. bytes_loaded s (word pc) ht_scover_mc /\ read RIP s = word(pc+13) /\
+     (\s. bytes_loaded s (word pc) ht_scover_head /\ read RIP s = word(pc+13) /\
           read RSP s = stack)
      (\s. read RIP s = word(pc+44) /\ read RSP s = word_sub stack (word 8) /\
           read (memory :> bytes64 (word_sub stack (word 8))) s = word(pc+18))
@@ -77,7 +80,7 @@ let HT_CV_CALL = prove
 let HT_CV_RETURN = prove
  (`!pc stack ra ok x y start rev.
     ensures x86
-     (\s. bytes_loaded s (word pc) ht_scover_mc /\
+     (\s. bytes_loaded s (word pc) ht_scover_head /\
           read RIP s = word(pc + (if ok then 38 else 35)) /\
           read RSP s = stack /\ read (memory :> bytes64 stack) s = ra /\
           read R11 s = x /\ read R14 s = y /\ read R15 s = start /\ read RBP s = rev)

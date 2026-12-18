@@ -3,16 +3,16 @@
 needs "../../proof/sclaim_checks.ml";;
 
 let ht_sclaim_spec =
- `!pc stack ctx slots cache base masks nodes named types p il roots a b x y ra ls rs l r.
+ `!pc stack ctx slots cache base nodes p act roots a b x y ra ls rs l r.
     ht_cv_list roots a x ls /\ ht_cv_list roots b y rs /\ roots x l /\ roots y r ==>
     ensures x86
-     (\s. ht_sl_env pc stack ctx slots cache base masks nodes named types p il roots s /\
+     (\s. ht_sl_env pc stack ctx slots cache base nodes p act roots s /\
           read RIP s = word pc /\ read RSP s = stack /\ read (memory :> bytes64 stack) s = ra /\
           ht_sl_regs a b x y s)
      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
           (read RAX s = word 0 \/ read RAX s = word 1 /\
-           ht_lreplace (ht_simage il) l = r /\
-           set_of_list (MAP (ht_lreplace (ht_simage il)) ls) = set_of_list rs))
+           ht_act_image act l = r /\
+           set_of_list (MAP (ht_act_image act) ls) = set_of_list rs))
      (ht_sc_post stack 49232)`;;
 
 let HT_SL_EMPTY = prove
@@ -20,10 +20,10 @@ let HT_SL_EMPTY = prove
   LIST_INDUCT_TAC THEN REWRITE_TAC[ht_cv_list]);;
 
 let HT_SL_SETS = prove
- (`!ls rs il.
-     ALL (\l. EX (ht_sc_match (word 0) il l) rs) ls /\
-     ALL (\r. EX (ht_sc_match (word 1) il r) ls) rs ==>
-     set_of_list (MAP (ht_lreplace (ht_simage il)) ls) = set_of_list rs`,
+ (`!ls rs act.
+     ALL (\l. EX (ht_sc_match (word 0) act l) rs) ls /\
+     ALL (\r. EX (ht_sc_match (word 1) act r) ls) rs ==>
+     set_of_list (MAP (ht_act_image act) ls) = set_of_list rs`,
   REWRITE_TAC[GSYM ALL_MEM;GSYM EX_MEM;ht_sc_match;EXTENSION;IN_SET_OF_LIST;MEM_MAP;
               WORD_REDUCE_CONV `word 1:int64 = word 0`] THEN MESON_TAC[]);;
 

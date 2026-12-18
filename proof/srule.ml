@@ -54,7 +54,7 @@ let ht_sr_site = new_definition
        bytes_loaded t (word pc) ht_srule_mc /\
        ht_sr_fields ctx cells ends base masks i n u v x y t /\
        ht_sb_ready wire slots cache named types nodes tms t /\
-       ht_cv_data (pc+435) ctx slots cache base masks nodes named types p [] roots t)`;;
+       ht_cv_data (pc+435) ctx slots cache base nodes p (HActS masks named types []) roots t)`;;
 
 let ht_sr_site_args =
  [`pc:num`;`stack:int64`;`ctx:int64`;`slots:int64`;`cache:int64`;`wire:int64`;`base:int64`;
@@ -122,12 +122,15 @@ let ht_sr_attach_spec =
  `!pc stack ctx slots cache wire base masks nodes named types p il roots tms cells ends i n u v x y s.
     ht_sr_site pc stack ctx slots cache wire base masks nodes named types p il roots
             tms cells ends i n u v x y s /\
-    ht_sc_args ctx base masks named p il s /\ ht_sm_pairs nodes (read memory s) p il ==>
-    ht_sl_env (pc+359) stack ctx slots cache base masks nodes named types p il roots s`;;
+    ht_sc_args ctx base p (HActS masks named types il) s /\ ht_sm_pairs nodes (read memory s) p il ==>
+    ht_sl_env (pc+359) stack ctx slots cache base nodes p (HActS masks named types il) roots s`;;
+
+let HT_SR_PREFIX = REWRITE_RULE[ADD_CLAUSES]
+  (BYTES_LOADED_SUBPROGRAM_RULE ht_sclaim_mc ht_sclaim_head 0);;
 
 let HT_SR_ATTACH = prove
  (ht_sr_attach_spec,
-  REWRITE_TAC[ht_sr_site;ht_sl_env;HT_SRULE_BYTES;ARITH_RULE `(pc+359)+76 = pc+435`] THEN
+  REWRITE_TAC[ht_sr_site;ht_sl_env;ht_act_size;ht_act_ok;ARITH_RULE `197+254 = 451`;HT_SRULE_BYTES;ARITH_RULE `(pc+359)+76 = pc+435`] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   CONJ_TAC THENL [ASM_ARITH_TAC;ALL_TAC] THEN
   X_GEN_TAC `z:x86state` THEN DISCH_TAC THEN
@@ -135,7 +138,7 @@ let HT_SR_ATTACH = prove
   ANTS_TAC THENL
    [RULE_ASSUM_TAC (REWRITE_RULE[ht_protected;ALL]) THEN
     REWRITE_TAC[ht_protected;ht_sr_area;ALL] THEN ASM_MESON_TAC[];ALL_TAC] THEN
-  REWRITE_TAC[ht_cv_data;ht_sc_codes;ht_sm_reads;ht_sm_pairs] THEN STRIP_TAC THEN
-  ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_SM_PAIR_KEEP THEN EXISTS_TAC `s:x86state` THEN
+  REWRITE_TAC[ht_cv_data;ht_sc_codes;ht_act_reads;ht_sm_reads;ht_sm_pairs] THEN STRIP_TAC THEN
+  ASM_SIMP_TAC[HT_SR_PREFIX] THEN MATCH_MP_TAC HT_SM_PAIR_KEEP THEN EXISTS_TAC `s:x86state` THEN
   ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_PROTECTED_WORDS THEN
   EXISTS_TAC `[ht_sc_area stack 49232]` THEN ASM_REWRITE_TAC[ALL]);;

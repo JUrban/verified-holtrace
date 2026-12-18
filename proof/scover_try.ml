@@ -3,15 +3,15 @@
 needs "../../proof/scover_site.ml";;
 
 let ht_cv_try_spec =
- `!pc stack ctx slots cache base masks nodes named types p il roots a b x y start rev l r.
+ `!pc stack ctx slots cache base nodes p act roots a b x y start rev l r.
     roots a l /\ roots b r ==>
     ensures x86
-     (\s. ht_cv_env pc stack ctx slots cache base masks nodes named types p il roots s /\
+     (\s. ht_cv_env pc stack ctx slots cache base nodes p act roots s /\
           read RIP s = word(pc+13) /\ read RSP s = stack /\ ht_sc_cursors a b x y start rev s)
      (\s. read RSP s = stack /\
           (read RIP s = word(pc+8) /\ ht_sc_cursors a (word_add b (word 8)) x y start rev s \/
            read RIP s = word pc /\ ht_sc_cursors (word_add a (word 8)) b x y start rev s /\
-           ht_sc_match rev il l r))
+           ht_sc_match rev act l r))
      (ht_sc_post stack 49216)`;;
 
 let ht_cv_advance h post =
@@ -62,14 +62,14 @@ let HT_CV_TRY = prove
   CONJ_TAC THENL [ASM_MESON_TAC[];MATCH_MP_TAC HT_SC_JOIN THEN EXISTS_TAC `t:x86state` THEN ASM_REWRITE_TAC[]]);;
 
 let ht_cv_seek_spec =
- `!rs pc stack ctx slots cache base masks nodes named types p il roots a b x y start rev l.
+ `!rs pc stack ctx slots cache base nodes p act roots a b x y start rev l.
     roots a l /\ ht_cv_list roots b y rs ==>
     ensures x86
-     (\s. ht_cv_env pc stack ctx slots cache base masks nodes named types p il roots s /\
+     (\s. ht_cv_env pc stack ctx slots cache base nodes p act roots s /\
           read RIP s = word(pc+8) /\ read RSP s = stack /\ ht_sc_cursors a b x y start rev s)
      (\s. read RSP s = stack /\
           ((read RIP s = word(pc+35) /\ ht_sc_cursors a y x y start rev s) \/
-           (read RIP s = word pc /\ EX (ht_sc_match rev il l) rs /\
+           (read RIP s = word pc /\ EX (ht_sc_match rev act l) rs /\
             ?b'. ht_sc_cursors (word_add a (word 8)) b' x y start rev s)))
      (ht_sc_post stack 49216)`;;
 

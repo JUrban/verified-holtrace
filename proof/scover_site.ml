@@ -7,39 +7,39 @@ let ht_cv_list = new_recursive_definition list_RECURSION
      ~(a = x) /\ roots a l /\ ht_cv_list roots (word_add a (word 8)) x ls)`;;
 
 let ht_cv_data = new_definition
- `ht_cv_data pc ctx slots cache base masks nodes named types p il roots s <=>
-    bytes_loaded s (word pc) ht_scover_mc /\
-    ht_sc_codes (pc+44) ctx slots cache base masks nodes named types p il s /\
+ `ht_cv_data pc ctx slots cache base nodes p act roots s <=>
+    bytes_loaded s (word pc) ht_scover_head /\
+    ht_sc_codes (pc+44) ctx slots cache base nodes p act s /\
     !a l. roots a l ==> ht_sc_root slots cache nodes a l s`;;
 
 let ht_cv_place = new_definition
- `ht_cv_place pc stack ctx slots cache base masks nodes named types p il roots s <=>
-    nonoverlapping (word pc,375) (ht_sc_area stack 49216) /\
-    ht_codes nodes /\ ht_codes types /\ LENGTH il < 2 EXP 64 /\
+ `ht_cv_place pc stack ctx slots cache base nodes p act roots s <=>
+    nonoverlapping (word pc,121 + ht_act_size act) (ht_sc_area stack 49216) /\
+    ht_act_ok act nodes /\
     !t. ht_protected [ht_sc_area stack 49216] s t ==>
-      ht_cv_data pc ctx slots cache base masks nodes named types p il roots t`;;
+      ht_cv_data pc ctx slots cache base nodes p act roots t`;;
 
 let ht_cv_env = new_definition
- `ht_cv_env pc stack ctx slots cache base masks nodes named types p il roots s <=>
-    ht_cv_place pc stack ctx slots cache base masks nodes named types p il roots s /\
-    ht_sc_args ctx base masks named p il s`;;
+ `ht_cv_env pc stack ctx slots cache base nodes p act roots s <=>
+    ht_cv_place pc stack ctx slots cache base nodes p act roots s /\
+    ht_sc_args ctx base p act s`;;
 
 let ht_cv_args = ht_sc_site_args @ [`roots:int64->ht_local->bool`];;
 
 let ht_cv_env_tm =
- `ht_cv_env pc stack ctx slots cache base masks nodes named types p il roots s`;;
+ `ht_cv_env pc stack ctx slots cache base nodes p act roots s`;;
 
 let HT_CV_BYTES = prove
- (`!pc stack ctx slots cache base masks nodes named types p il roots s.
-    ht_cv_env pc stack ctx slots cache base masks nodes named types p il roots s ==>
-    bytes_loaded s (word pc) ht_scover_mc`,
+ (`!pc stack ctx slots cache base nodes p act roots s.
+    ht_cv_env pc stack ctx slots cache base nodes p act roots s ==>
+    bytes_loaded s (word pc) ht_scover_head`,
   REWRITE_TAC[ht_cv_env;ht_cv_place;ht_cv_data;ht_protected] THEN MESON_TAC[]);;
 
 let HT_CV_KEEP = prove
- (`!pc stack ctx slots cache base masks nodes named types p il roots s t.
-    ht_cv_env pc stack ctx slots cache base masks nodes named types p il roots s /\
+ (`!pc stack ctx slots cache base nodes p act roots s t.
+    ht_cv_env pc stack ctx slots cache base nodes p act roots s /\
     ht_sc_post stack 49216 s t ==>
-    ht_cv_env pc stack ctx slots cache base masks nodes named types p il roots t`,
+    ht_cv_env pc stack ctx slots cache base nodes p act roots t`,
   REWRITE_TAC[ht_cv_env;ht_cv_place] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
    [X_GEN_TAC `u:x86state` THEN DISCH_TAC THEN FIRST_X_ASSUM MATCH_MP_TAC THEN
@@ -62,10 +62,10 @@ let HT_CV_CALL_KEEP = prove
     POP_ASSUM MP_TAC THEN HT_READ_FRAME_TAC]);;
 
 let HT_CV_SUB = prove
- (`!pc stack ctx slots cache base masks nodes named types p il roots a b l r s.
-    ht_cv_env pc stack ctx slots cache base masks nodes named types p il roots s /\
+ (`!pc stack ctx slots cache base nodes p act roots a b l r s.
+    ht_cv_env pc stack ctx slots cache base nodes p act roots s /\
     roots a l /\ roots b r ==>
-    ht_sc_site (pc+44) (word_sub stack (word 8)) ctx slots cache base masks nodes named types p il s /\
+    ht_sc_site (pc+44) (word_sub stack (word 8)) ctx slots cache base nodes p act s /\
     (!t. ht_protected [ht_sc_area (word_sub stack (word 8)) 49208] s t ==>
        ht_sc_root slots cache nodes a l t /\ ht_sc_root slots cache nodes b r t)`,
   REWRITE_TAC[ht_cv_env;ht_cv_place;ht_sc_site;ht_sc_area;ht_protected;ALL] THEN

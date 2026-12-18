@@ -3,31 +3,31 @@
 needs "../../proof/scover_try.ml";;
 
 let ht_cv_end = new_definition
- `ht_cv_end pc x y start rev ls rs il s <=>
+ `ht_cv_end pc x y start rev ls rs act s <=>
     read R11 s = x /\ read R14 s = y /\ read R15 s = start /\ read RBP s = rev /\
     (read RIP s = word(pc+35) \/ read RIP s = word(pc+38) /\
-       ALL (\l. EX (ht_sc_match rev il l) rs) ls)`;;
+       ALL (\l. EX (ht_sc_match rev act l) rs) ls)`;;
 
 let ht_cv_loop_spec =
- `!ls pc stack ctx slots cache base masks nodes named types p il roots a b x y start rev rs.
+ `!ls pc stack ctx slots cache base nodes p act roots a b x y start rev rs.
     ht_cv_list roots a x ls /\ ht_cv_list roots start y rs ==>
     ensures x86
-     (\s. ht_cv_env pc stack ctx slots cache base masks nodes named types p il roots s /\
+     (\s. ht_cv_env pc stack ctx slots cache base nodes p act roots s /\
           read RIP s = word pc /\ read RSP s = stack /\ ht_sc_cursors a b x y start rev s)
-     (\s. read RSP s = stack /\ ht_cv_end pc x y start rev ls rs il s)
+     (\s. read RSP s = stack /\ ht_cv_end pc x y start rev ls rs act s)
      (ht_sc_post stack 49216)`;;
 
 let ht_scover_spec =
- `!pc stack ctx slots cache base masks nodes named types p il roots a b x y start rev ra ls rs.
+ `!pc stack ctx slots cache base nodes p act roots a b x y start rev ra ls rs.
     ht_cv_list roots a x ls /\ ht_cv_list roots start y rs ==>
     ensures x86
-     (\s. ht_cv_env pc stack ctx slots cache base masks nodes named types p il roots s /\
+     (\s. ht_cv_env pc stack ctx slots cache base nodes p act roots s /\
           read RIP s = word pc /\ read RSP s = stack /\ ht_sc_cursors a b x y start rev s /\
           read (memory :> bytes64 stack) s = ra)
      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
           read R11 s = x /\ read R14 s = y /\ read R15 s = start /\ read RBP s = rev /\
           (read RAX s = word 0 \/ read RAX s = word 1 /\
-            ALL (\l. EX (ht_sc_match rev il l) rs) ls))
+            ALL (\l. EX (ht_sc_match rev act l) rs) ls))
      (ht_sc_post stack 49216)`;;
 
 let HT_CV_LOOP = prove

@@ -1,5 +1,6 @@
 (* Preserve the two scan ranges and load both projection IDs. *)
 needs "../../proof/ssite.ml";;
+needs "../../proof/action.ml";;
 needs "../../proof/unique_loop.ml";;
 
 let ht_scompare_mc = define_assert_from_elf "ht_scompare_mc" "../scompare.o"
@@ -12,7 +13,10 @@ let ht_scompare_mc = define_assert_from_elf "ht_scompare_mc" "../scompare.o"
    0x41;0x5a;0x41;0x59;0xc3]
   @ map (dest_small_numeral o rand) (dest_list(rhs(concl ht_smatch_mc))));;
 
-let HT_SCOMPARE_EXEC = X86_MK_EXEC_RULE ht_scompare_mc;;
+let ht_scompare_head = define_word_list "ht_scompare_head"
+  (mk_list(fst(chop_list 77 (dest_list(rhs(concl ht_scompare_mc)))),`:byte`));;
+
+let HT_SCOMPARE_EXEC = X86_MK_EXEC_RULE ht_scompare_head;;
 
 let ht_sc_cursors = new_definition
  `ht_sc_cursors a b x y start rev s <=>
@@ -40,9 +44,9 @@ let ht_sc_push_frame = new_definition
 
 let ht_sc_push_spec =
  `!pc stack a b x y start rev.
-    nonoverlapping (word pc,331) (word_sub stack (word 48),48) ==>
+    nonoverlapping (word pc,77) (word_sub stack (word 48),48) ==>
     ensures x86
-     (\s. bytes_loaded s (word pc) ht_scompare_mc /\ read RIP s = word pc /\
+     (\s. bytes_loaded s (word pc) ht_scompare_head /\ read RIP s = word pc /\
           read RSP s = stack /\ ht_sc_cursors a b x y start rev s)
      (\s. read RIP s = word(pc+11) /\ read RSP s = word_sub stack (word 48) /\
           ht_sc_cursors a b x y start rev s /\ ht_sc_saved stack a b x y start rev s)
@@ -54,7 +58,7 @@ let ht_sc_pop_frame = new_definition
 let ht_sc_pop_spec =
  `!pc stack a b x y start rev ra r.
     ensures x86
-     (\s. bytes_loaded s (word pc) ht_scompare_mc /\ read RIP s = word(pc+65) /\
+     (\s. bytes_loaded s (word pc) ht_scompare_head /\ read RIP s = word(pc+65) /\
           read RSP s = word_sub stack (word 48) /\ read RAX s = r /\
           read (memory :> bytes64 stack) s = ra /\ ht_sc_saved stack a b x y start rev s)
      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
@@ -97,7 +101,7 @@ let ht_sc_read_frame = new_definition
 let ht_sc_read_spec =
  `!pc ctx slots cache a b rev i j x y u v.
     ensures x86
-     (\s. bytes_loaded s (word pc) ht_scompare_mc /\ read RIP s = word(pc+11) /\
+     (\s. bytes_loaded s (word pc) ht_scompare_head /\ read RIP s = word(pc+11) /\
           read RBX s = ctx /\ read RBP s = rev /\ read R9 s = a /\ read R10 s = b /\
           read (memory :> bytes64 (word_add ctx (word 120))) s = slots /\
           read (memory :> bytes64 (word_add ctx (word 256))) s = cache /\
@@ -118,9 +122,9 @@ let ht_sc_call_frame = new_definition
 
 let ht_sc_call_spec =
  `!pc stack.
-    nonoverlapping (word pc,331) (word_sub stack (word 56),8) ==>
+    nonoverlapping (word pc,77) (word_sub stack (word 56),8) ==>
     ensures x86
-     (\s. bytes_loaded s (word pc) ht_scompare_mc /\ read RIP s = word(pc+60) /\
+     (\s. bytes_loaded s (word pc) ht_scompare_head /\ read RIP s = word(pc+60) /\
           read RSP s = word_sub stack (word 48))
      (\s. read RIP s = word(pc+77) /\ read RSP s = word_sub stack (word 56) /\
           read (memory :> bytes64 (word_sub stack (word 56))) s = word(pc+65))

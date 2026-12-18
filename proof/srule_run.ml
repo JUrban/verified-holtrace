@@ -85,8 +85,10 @@ let HT_SRULE = prove
     ht_sr_here env (MATCH_MP HT_SR_JOIN (CONJ (ASSUME sb)
        (MATCH_MP ht_sr_ro (CONJ (CONJUNCT1 keep) (CONJUNCT1(CONJUNCT2 keep)))))))) THEN
   MP_TAC(SPECL (ht_sr_site_args @ [`c:x86state`]) HT_SR_ATTACH) THEN
-  ANTS_TAC THENL [ASM_REWRITE_TAC[ht_sc_args];DISCH_TAC] THEN
-  MP_TAC(SPECL ([`pc+359`] @ tl ht_cv_args @
+  ANTS_TAC THENL [ASM_REWRITE_TAC[ht_sc_args;ht_act_extra;ht_act_count;ht_act_param];DISCH_TAC] THEN
+  MP_TAC(SPECL ([`pc+359`] @ [`stack:int64`;`ctx:int64`;`slots:int64`;`cache:int64`;`base:int64`;
+    `masks:int64`;`nodes:num->ht_local->bool`;`named:num->term->bool`;`types:num->type->bool`;
+    `p:int64`;`il:(term#term)list`;`roots:int64->ht_local->bool`] @
     [`ht_cell cells u`;`ht_cell cells x`;`ht_cell cells v`;`ht_cell cells y`;`ra:int64`;
      `db:(term list#term)list`;`j:num`;`a:term list`;`l:term`;`h:term list`;`q:term`;
      `f:ht_local->int64`]) HT_SCLAIM_STEP) THEN
@@ -101,7 +103,7 @@ let HT_SRULE = prove
 let HT_SRULE_LENGTH = prove
  (`LENGTH ht_srule_mc = 810`,
   REWRITE_TAC[ht_srule_mc;ht_sguard_mc;LENGTH_APPEND;fst HT_SETOPEN_EXEC;fst HT_UNIQUE_EXEC;
-    fst HT_SOPEN_EXEC;fst HT_SBIND_EXEC;fst HT_SRANGES_EXEC;fst HT_SCLAIM_EXEC] THEN ARITH_TAC);;
+    fst HT_SOPEN_EXEC;fst HT_SBIND_EXEC;fst HT_SRANGES_EXEC;prove (`LENGTH ht_sclaim_mc = 451`, REWRITE_TAC[ht_sclaim_mc;LENGTH] THEN ARITH_TAC)] THEN ARITH_TAC);;
 
 let ht_check_srule file =
   let th = REWRITE_CONV[ht_srule_mc;ht_sguard_mc;ht_setopen_mc;ht_unique_mc;ht_sopen_mc;
