@@ -24,7 +24,7 @@ build/scan.o: src/scan.S | build
 	$(CC) -c -o $@ $<
 build/scan.so: build/scan.o build/digits.bin src/digits.S
 	$(CC) -shared -nostdlib -o $@ build/scan.o src/digits.S
-check: build/unique-test build/weave-test build/cached build/alpha.so build/rawalpha.bin build/project.so build/rawproject.bin build/unary build/merge-test build/rawmerge.bin build/slice build/claims-test build/sequence.so build/fixed-test build/slot.so build/duo.so build/finish.o build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so build/extendcomb.so build/extendabs.so build/name.so build/publish.so build/tyvar.so build/token.so build/fun.so build/tycon.so build/constructor.so build/atom.so build/variable.so build/unfun.so build/predicate.so build/primitive.so build/constant.so build/line.so build/header.so build/record.so build/drive-test build/declarations-test
+check: build/sets-test build/unique-test build/weave-test build/cached build/alpha.so build/rawalpha.bin build/project.so build/rawproject.bin build/unary build/merge-test build/rawmerge.bin build/slice build/claims-test build/sequence.so build/fixed-test build/slot.so build/duo.so build/finish.o build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so build/extendcomb.so build/extendabs.so build/name.so build/publish.so build/tyvar.so build/token.so build/fun.so build/tycon.so build/constructor.so build/atom.so build/variable.so build/unfun.so build/predicate.so build/primitive.so build/constant.so build/line.so build/header.so build/record.so build/drive-test build/declarations-test
 	objcopy -O binary -j .text build/alpha.so build/libalpha.bin
 	cmp build/rawalpha.bin build/libalpha.bin
 	objcopy -O binary -j .text build/project.so build/libproject.bin
@@ -132,6 +132,7 @@ test: check build/weave-test build/merge-test build/scan-test build/index-test b
 	build/merge-test
 	build/weave-test
 	build/unique-test
+	build/sets-test
 	build/drive-test
 	build/fixed-test
 	build/claims-test
@@ -177,7 +178,7 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{unique.o,unique-test,weave-test,weave.o,cached,precache.o,refl.o,alpha.so,alpha.o,project.so,project.o,close.o,lintern.o,unary,deny.o,rb.o,equation.o,assume.o,merge.o,merge-test,target.o,goal.o,claims.o,claims-test,sub.o,sequence.o,sequence.so,series.o,fixed.o,fixed-test,slot.o,slot.so,duo.o,duo.so,wrap?.o,dispatch.o,drive.o,drive-test,slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,record.so,record.o,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
+	rm -f build/{setpair.o,setopen.o,sets-test,unique.o,unique-test,weave-test,weave.o,cached,precache.o,refl.o,alpha.so,alpha.o,project.so,project.o,close.o,lintern.o,unary,deny.o,rb.o,equation.o,assume.o,merge.o,merge-test,target.o,goal.o,claims.o,claims-test,sub.o,sequence.o,sequence.so,series.o,fixed.o,fixed-test,slot.o,slot.so,duo.o,duo.so,wrap?.o,dispatch.o,drive.o,drive-test,slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,record.so,record.o,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -688,3 +689,27 @@ build/unique-test: tests/unique.c tests/unique.S build/rawunique.bin
 	$(CC) $(CFLAGS) -o $@ tests/unique.c tests/unique.S
 	objcopy -O binary -j .text $@ build/test-unique.bin
 	python3 -c 'from pathlib import Path as P; assert P("build/test-unique.bin").read_bytes().count(P("build/rawunique.bin").read_bytes()) == 1'
+
+build/setopen.o build/setpair.o: build/%.o: src/%.S src/claims.h src/rules.h src/layout.h src/project.h | build
+	$(CC) -c -o $@ $<
+build/rawsetopen.bin build/rawsetpair.bin: build/raw%.bin: build/%.o
+	objcopy -O binary -j .text $< $@
+
+SETS_PARTS = build/rawsetopen.bin build/rawunique.bin build/rawsetpair.bin build/rawweave.bin
+build/rawsets.bin: $(SETS_PARTS)
+	cat $^ >$@
+build/sets-test: tests/sets.c tests/sets.S tests/sets.h build/rawsets.bin
+	$(CC) $(CFLAGS) -o $@ tests/sets.c tests/sets.S
+	objcopy -O binary -j .ht_sets $@ build/test-sets.bin
+	cmp build/rawsets.bin build/test-sets.bin
+
+build/project-sets: benchmark/projection/project.c benchmark/projection/sets.h tests/sets.S tests/sets.h build/rawsets.bin
+	$(CC) $(CFLAGS) -DHT_CHECK_ARCHIVE -o $@ $< tests/sets.S
+	objcopy -O binary -j .ht_sets $@ build/project-sets.bin
+	cmp build/rawsets.bin build/project-sets.bin
+
+.PHONY: projection-sets
+projection-sets: build/project-sets
+	python3 benchmark/projection/extract.py build/prime.50 build/flt/run/seg.0001.50 build/first-pruned.50
+	for trace in prime.50 seg.0001.50 first-pruned.50; do \
+	  taskset -c $${CPU:-18} build/project-sets skip build/$$trace.proj || exit 1; done

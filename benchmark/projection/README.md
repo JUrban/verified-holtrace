@@ -111,3 +111,29 @@ deletion choices. Among 15,353,125 calls all 130,633 successes agreed
 with the set oracle. On strictly ordered inputs both verdicts agreed.
 The test includes different slots projecting to the same key and places
 a guard page at each endpoint. The loop alone need not reject duplicates.
+
+## Checking the complete hypothesis path
+
+`CPU=18 make projection-sets` exercises the [381-byte assembly
+path](../../proof/sets.ml) with the actual hypothesis order and projected
+IDs. It uses synthetic typed slots and a Boolean type record, since the
+extract contains terms and claims without the type dictionary. For every
+nonempty result the test also changes the first hypothesis type ID to
+a non-Boolean one. For every result of length at least two it separately
+repeats the first hypothesis in place of the second. It restores each
+mutation before processing the next claim.
+
+| Extract | Accepted binary cases | Wrong types rejected | Duplicates rejected |
+|---|---:|---:|---:|
+| prime.50 | 56,595 | 22,021 | 5,939 |
+| first Fermat segment | 6,484,462 | 3,216,476 | 1,231,569 |
+| pruned first segment | 4,170,653 | 1,970,965 | 964,702 |
+
+`HT_RANGE` connects the verifier's own archive invariant to the three
+intervals. `HT_SETS_RUN` covers the load of the candidate interval,
+Boolean type and pairwise distinctness loop, setup of both parent
+intervals and deletion keys, and the forward walk through return.
+Successful return implies `ht_emit_claim` given an already checked
+conclusion. These runs do not check rule-specific conclusions. A
+reordering can cause rejection. The distinctness check is quadratic
+in the claimed width and uses no temporary arrays.

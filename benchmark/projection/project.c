@@ -225,6 +225,10 @@ static void check_sets(u32 *data, u32 nt, u32 nth, size_t words) {
 #include "order.h"
 #endif
 
+#ifdef HT_CHECK_ARCHIVE
+#include "sets.h"
+#endif
+
 int main(int argc, char **argv) {
     if (argc != 3) return 2;
     named = !strcmp(argv[1],"named");
@@ -259,6 +263,9 @@ int main(int argc, char **argv) {
     double t1 = now();
 #ifdef HT_CHECK_ORDER
     if (!named) check_order(data,n,nth);
+#endif
+#ifdef HT_CHECK_ARCHIVE
+    if (!named) check_archive(data,n,nth,offset);
 #endif
     if (!named) check_sets(data,n,nth,offset);
     double t2 = now();
