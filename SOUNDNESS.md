@@ -992,3 +992,15 @@ or to carry the appropriate updated invariant and record semantics back
 to the loop. Each path needs its own buffer separation and capacity
 arguments. No result here establishes this premise from a successful
 test or from the logical well-formedness of the input.
+
+[HT_TD_PARTIAL](proof/typed_assembly.ml) further narrows the obligation
+to [ht_td_remaining](proof/typed_cases.ml). The excluded tags come from
+the statements of the proved cases. The final proof does a case split
+on the actual byte and applies the corresponding theorem. The caller
+must supply the static separation conditions of those cases.
+
+For [D](proof/typed_companion.ml) the write set includes one nested
+stack slot and the two words at context offsets 392 and 400. A failed
+lookup can return zero. On success the new pending request names the
+second law of a type definition. The archive and both dictionaries are
+unchanged. The loop resumes on the suffix after the terminating newline.
