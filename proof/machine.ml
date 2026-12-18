@@ -39,6 +39,7 @@ needs "../../proof/claim_parse.ml";;
 needs "../../proof/claim_insert.ml";;
 needs "../../proof/merge.ml";;
 needs "../../proof/merge_set.ml";;
+needs "../../proof/free_mask.ml";;
 
 let HT_MACHINE_STREAM = REWRITE_RULE[GSYM HT_STREAM_CHECK] (REWRITE_RULE[GSYM HT_CHECK_EXACT] HT_MACHINE_NATIVE);;
 
