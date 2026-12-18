@@ -98,3 +98,4 @@ needs "../../proof/scheme_return.ml";;
 needs "../../proof/core_history.ml";;
 needs "../../proof/opaque_post_state.ml";;
 needs "../../proof/opaque_lookup.ml";;
+needs "../../proof/opaque_match.ml";;
