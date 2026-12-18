@@ -6,6 +6,7 @@ needs "../../proof/outer_basis.ml";;
 needs "../../proof/foundations.ml";;
 needs "../../proof/exists_unique.ml";;
 needs "../../proof/acover.ml";;
+needs "../../proof/ordered.ml";;
 needs "../../proof/manifest_fresh.ml";;
 needs "../../proof/defhead_equation.ml";;
 needs "../../proof/flex_dynamic.ml";;

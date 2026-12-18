@@ -503,9 +503,14 @@ against the predicate. Both traversals reuse the same 48 KiB, with
 40 extra bytes for call and saved state. [Tests](tests/seal.py) include
 40,000 comparisons of the combined routine with an independent traversal.
 
-Building the type from the descriptor, checking parameter order,
-freshness, symbol installation and both bijection claims remain open. The classical
-driver still rejects A.
+[HT_ORDERED_MACHINE](proof/ordered.ml) checks the parameter rows of the
+descriptor in 73 bytes of [x86](src/ordered.S). The unsigned comparison
+handles equal names and strict prefixes. The loop compares each pair
+of neighbors. Transitivity yields the reference condition against
+every later name.
+
+Building the type from the descriptor, freshness, symbol installation
+and both bijection claims remain open. The classical driver still rejects A.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and

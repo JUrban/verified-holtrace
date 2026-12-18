@@ -99,6 +99,10 @@ aread.argtypes = [ct.c_void_p, u64, ct.POINTER(u64), ct.POINTER(u64), u64, ct.PO
 aread.restype = u64
 
 
+ordered = ct.CDLL("build/ordered.so").ht_ordered
+ordered.argtypes, ordered.restype = [ct.c_void_p, u64], u64
+
+
 def read(raw, cap, fields=None):
     rows = (u64 * (2*cap + 2))()
     tmp = ct.cast(ct.byref(rows, 8), ct.POINTER(u64))
@@ -116,6 +120,10 @@ def read(raw, cap, fields=None):
         for i, field in enumerate(fields):
             assert rows[1 + 2*i:3 + 2*i] == [ct.addressof(src) + pos, len(field)]
             pos += len(field) + 1
+        args = fields[3:]
+        before = bytes(rows), bytes(src)
+        assert ordered(ct.byref(rows, 56), len(args)) == (args == sorted(set(args)))
+        assert before == (bytes(rows), bytes(src))
 
 
 box = [b"box", b"pack", b"unpack", b"A"]
@@ -134,7 +142,17 @@ for bad in (b"^@!", b"#!", b"#^!", b"##!", b"#@@", b"#@-0", b"#@!" + b"\x00"):
     read(bad + suffix, 8)
 for bad in (b"", b"]", b"]x]y]", b"]x]y]z", b"]x]]z]", b"x]y]z]", b"]x]y]z]]"):
     read(b"#@!" + bad, 4)
-print("PASS: linked A operands, closed witness and exact descriptor suffix")
+for args in ([], [b"A"], [b"A", b"A"], [b"XY", b"X"], [b"X", b"XY"],
+             [b"A", b"B", b"A"], [b"A", b"B", b"C"], [b"A", b"C", b"B"],
+             [b"\x00", b"\x7f", b"\x80", b"\xff"], [b"A"*2000 + b"B", b"A"*2000 + b"C"]):
+    fields = box[:3] + args
+    read(b"#@!]" + b"]".join(fields) + b"]", len(fields), fields)
+for _ in range(500):
+    args = [rng.randbytes(rng.randrange(1, 21)).replace(b"]", b"!") for _ in range(rng.randrange(12))]
+    for params in (args, sorted(args), sorted(args + args[:1])):
+        fields = box[:3] + params
+        read(b"#@!]" + b"]".join(fields) + b"]", len(fields), fields)
+print("PASS: linked A operands, closed witness, descriptor and strict byte order on parameters")
 
 # Supply box.50's type keys and term-slot types for the linked A path.
 # Slot two denotes A -> A. Predicate slot three has type (A -> A) -> bool.
