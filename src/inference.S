@@ -18,7 +18,11 @@ ht_cached:
 .global ht_inference
 .type ht_inference,@function
 ht_inference:
+#ifdef HT_EXPORTS_DRIVER
+    .incbin "build/rawexportdrive.bin"
+#else
     .incbin "build/rawdrive.bin"
+#endif
     .incbin "build/dispatch.bin"
     .incbin "build/rawfixed.bin"
 #ifdef HT_NINE
@@ -51,5 +55,9 @@ ht_inference:
     .incbin "build/rawassume.bin"
     .incbin "build/rawrb.bin"
     .incbin "build/rawdeny.bin"
+#ifdef HT_EXPORTS_DRIVER
+    .incbin "build/rawexportgate.bin"
+    .incbin "build/rawslash.bin"
+#endif
 .size ht_inference, .-ht_inference
 .section .note.GNU-stack,"",@progbits

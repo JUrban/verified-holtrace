@@ -6,6 +6,7 @@
 .global ht_drive
 .type ht_drive,@function
 ht_drive:
+.Ldrive_start:
     push %rbx
     push %r12
     push %r13
@@ -24,7 +25,11 @@ ht_drive:
     mov %rdx,%r13
     mov %rax,%rdx
     mov %rbx,%rcx
+#ifdef HT_EXPORTS_DRIVER
+    call .Ldrive_start+14603
+#else
     call .Ldispatch
+#endif
     test %rax,%rax
     je .Lexit
     mov %r12,%rdi

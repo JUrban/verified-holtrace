@@ -1,6 +1,8 @@
 /* Development adapter. Input, memory preparation and reporting are
    outside the x86 call contract. */
-#ifdef HT_NINE
+#ifdef HT_EXPORTS_DRIVER
+#include "exports.h"
+#elif defined(HT_NINE)
 #include "inst.h"
 #else
 #include "claims.h"
@@ -8,7 +10,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#ifdef HT_NINE
+#ifdef HT_EXPORTS_DRIVER
+extern uint64_t ht_cached(const unsigned char *,uint64_t,struct ht_exports *);
+#elif defined(HT_NINE)
 extern uint64_t ht_cached(const unsigned char *,uint64_t,struct ht_inst *);
 #elif defined(HT_CACHED)
 #include "project.h"
@@ -68,7 +72,14 @@ int main(void) {
         pool(n),allocate(n+1,sizeof(uint32_t)),allocate(n+1,sizeof(uint32_t)),
         0,s.rules.decl.terms.records,64*n
     }};
+#ifdef HT_EXPORTS_DRIVER
+    struct ht_exports ext={
+        .checker=ctx,.labels=pool(n),.exports=allocate(n+1,sizeof(uint64_t))
+    };
+    if (ht_cached(data,size,&ext)!=1) return 100;
+#else
     if (ht_cached(data,size,&ctx)!=1) return 100;
+#endif
 #else
     if (ht_unary(data,size,&s)!=1) return 100;
 #endif
