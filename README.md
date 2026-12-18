@@ -374,6 +374,7 @@ more traces and up to 44 GiB of address space per checking process.
 ```sh
 CPU=18 make join-fermat      # build/joined.50
 CPU=18 make prune-fermat     # build/fermat-pruned.50
+CPU=19 make verify-full      # five fresh C checks of just the joined file
 CPU=19 make verify-pruned    # five fresh C checks of just the pruned file
 CPU=18 make verify-fermat    # five fresh C checks of each, build/single-c.json
 make replay                  # install the replay kernel and exercise the controls
