@@ -54,19 +54,19 @@ let ht_name_loop_spec =
        MAYCHANGE [memory :> bytes64 (word_sub stack (word 8))] ,,
        MAYCHANGE [memory :> bytes(base,16*cap);memory :> bytes(tbl,8*(2 EXP 24))])`;;
 
-let HT_NAME_BYTE_TAC =
+let HT_NAME_BYTE_TAC code exec bind_offset =
 REWRITE_TAC[HT_INPUT_APPEND;HT_INPUT_CONS;ht_input;HT_STORAGE;ht_heads;LENGTH_REVERSE] THEN
   ENSURES_INIT_TAC "s0" THEN
-  X86_STEPS_TAC HT_NAME_EXEC [1] THEN
+  X86_STEPS_TAC exec [1] THEN
   SUBGOAL_THEN
    `~(val(word_sub (word_add a (word(SUC(LENGTH(t:byte list)))):int64) a) = 0)`
     (fun th -> RULE_ASSUM_TAC (REWRITE_RULE[th])) THENL
    [REWRITE_TAC[WORD_RULE `word_sub (word_add a x) a:int64 = x`;
                 VAL_WORD;DIMINDEX_64] THEN ASM_SIMP_TAC[MOD_LT;NOT_SUC];ALL_TAC] THEN
-  X86_STEPS_TAC HT_NAME_EXEC [2;3] THEN
+  X86_STEPS_TAC exec [2;3] THEN
   RULE_ASSUM_TAC (REWRITE_RULE[WORD_RULE
     `word_sub (word_add a (word(SUC n))) (word 1):int64 = word_add a (word n)`]) THEN
-  X86_STEPS_TAC HT_NAME_EXEC (4--9) THEN
+  X86_STEPS_TAC exec (4--9) THEN
   SUBGOAL_THEN
    `word_add (word_zx (word_zx h:int32)) (word_shl (word id) 8) =
        ht_symbol_key id (val(h:byte))`
@@ -77,9 +77,9 @@ REWRITE_TAC[HT_INPUT_APPEND;HT_INPUT_CONS;ht_input;HT_STORAGE;ht_heads;LENGTH_RE
   ASSUME_TAC(SPEC `ht_symbol_key id (val(h:byte))` HT_HASH_BOUND) THEN
   SUBGOAL_THEN `cap <= 2 EXP 60` ASSUME_TAC THENL [ASM_ARITH_TAC;ALL_TAC] THEN
   X86_SUBROUTINE_SIM_TAC
-   (ht_name_mc,HT_NAME_EXEC,75,ht_bind_mc,REWRITE_RULE[HT_STORAGE;ht_heads] HT_BIND_SUBROUTINE)
+   (code,exec,bind_offset,ht_bind_mc,REWRITE_RULE[HT_STORAGE;ht_heads] HT_BIND_SUBROUTINE)
    [`ks:int64 list`;`ht_symbol_key id (val(h:byte))`;`base:int64`;`cap:num`;`tbl:int64`;
-    `pc + 75`;`word_sub stack (word 8):int64`;`word(pc+55):int64`] 10 THEN
+    subst [mk_small_numeral bind_offset,`75`] `pc + 75`;`word_sub stack (word 8):int64`;`word(pc+55):int64`] 10 THEN
   RULE_ASSUM_TAC (REWRITE_RULE[ht_intern_result;HT_STORAGE;ht_heads;WORD_RULE
     `word_add (word_sub s (word 8)) (word 8):int64 = s`]) THEN
   REPEAT(FIRST_X_ASSUM (CONJUNCTS_THEN ASSUME_TAC));;
@@ -95,18 +95,20 @@ let HT_NAME_WIDEN_TAC =
   SPEC_TAC (`ht_hash (ht_symbol_key id (val(h:byte)))`,`d:num`) THEN
   GEN_TAC THEN DISCH_TAC THEN SUBSUMED_MAYCHANGE_TAC;;
 
-let HT_NAME_LOOP = prove
- (ht_name_loop_spec,
-  REWRITE_TAC[SOME_FLAGS;fst HT_NAME_EXEC;ALLPAIRS;ALL] THEN
+(* The namespace-aware variant extends the epilogue and moves the
+   binder call target. Both loops end at the same relative offset. *)
+let ht_replay_name_loop code exec bind_offset = prove
+ (subst [lhs(concl code),`ht_name_mc`] ht_name_loop_spec,
+  REWRITE_TAC[SOME_FLAGS;fst exec;ALLPAIRS;ALL] THEN
   LIST_INDUCT_TAC THEN REPEAT GEN_TAC THEN REWRITE_TAC[LENGTH;REVERSE;ht_name_fold] THEN
   STRIP_TAC THENL
    [REWRITE_TAC[ht_name_result;HT_STORAGE;ht_heads;WORD_ADD_0] THEN
-    ENSURES_INIT_TAC "s0" THEN X86_STEPS_TAC HT_NAME_EXEC [1;2] THEN
+    ENSURES_INIT_TAC "s0" THEN X86_STEPS_TAC exec [1;2] THEN
     ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
   ASM_CASES_TAC `ht_intern ht_hash cap ks (ht_symbol_key id (val(h:byte))) = NONE` THENL
    [ASM_REWRITE_TAC[ht_bind;ht_name_result];ALL_TAC] THENL
-   [HT_NAME_BYTE_TAC THEN
-    X86_STEPS_TAC HT_NAME_EXEC (11--14) THEN
+   [HT_NAME_BYTE_TAC code exec bind_offset THEN
+    X86_STEPS_TAC exec (11--14) THEN
     ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN HT_NAME_WIDEN_TAC;
     ALL_TAC] THEN
   SUBGOAL_THEN `?ks' j. ht_intern ht_hash cap ks (ht_symbol_key id (val(h:byte))) =
@@ -127,14 +129,16 @@ let HT_NAME_LOOP = prove
          ht_input s a (REVERSE t) /\ ht_storage ht_hash ks' base s /\
          ht_heads ht_hash ks' tbl (2 EXP 24) s` THEN
   CONJ_TAC THENL
-   [HT_NAME_BYTE_TAC THEN
+   [HT_NAME_BYTE_TAC code exec bind_offset THEN
     SUBGOAL_THEN `val(word(LENGTH(ks:int64 list)):int64) = LENGTH ks /\
                   val(word j:int64) = j /\ ~(j=0)` STRIP_ASSUME_TAC THENL
      [REWRITE_TAC[VAL_WORD;DIMINDEX_64] THEN REPEAT CONJ_TAC THEN TRY (MATCH_MP_TAC MOD_LT) THEN
       ASM_ARITH_TAC;ALL_TAC] THEN
-    X86_STEPS_TAC HT_NAME_EXEC (11--14) THEN
+    X86_STEPS_TAC exec (11--14) THEN
     ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
     CONJ_TAC THENL
      [COND_CASES_TAC THEN AP_TERM_TAC THEN ASM_ARITH_TAC; HT_NAME_WIDEN_TAC];
     FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THEN
     TRY (ASM_ARITH_TAC THEN NO_TAC) THEN NONOVERLAPPING_TAC]);;
+
+let HT_NAME_LOOP = ht_replay_name_loop ht_name_mc HT_NAME_EXEC 75;;

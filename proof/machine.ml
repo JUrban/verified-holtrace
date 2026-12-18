@@ -92,3 +92,4 @@ let HT_MACHINE_STREAM = REWRITE_RULE[GSYM HT_STREAM_CHECK] (REWRITE_RULE[GSYM HT
 
 let HT_MACHINE_FUNCTIONAL = REWRITE_RULE[GSYM HT_CHECK_EXACT] HT_MACHINE_NATIVE;;
 needs "../../proof/opaque_bridge.ml";;
+needs "../../proof/qualify.ml";;
