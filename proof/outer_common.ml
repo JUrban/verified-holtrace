@@ -15,8 +15,6 @@ let ht_outer_args = ht_outer_params @ [`whole:(string#term option)list`;`goal:te
 let ht_outer_fields =
   [`env:(string#term)list`;`rest:(string#term option)list`;`fresh:bool`;`tms:term list`];;
 
-let ht_outer_st = `(tys:type list,tms:term list,db:(term list#term)list,ns:(num list)list,pending:ht_rule option)`;;
-
 let HT_OUTER_HANDLER = prove
  (`!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y root pins ptr ws axs symbols nc whole goal env rest fresh tms tag.
@@ -113,3 +111,13 @@ let HT_OUTER_FINAL = prove
    [ASM_REWRITE_TAC[ht_outer_verdict];
     RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `rest:(string#term option)list = []`;HT_FP_END;ht_outer_verdict;HT_FP_EXACT;UNWIND_THM1]) THEN
     REWRITE_TAC[ht_outer_verdict] THEN ASM_MESON_TAC[]]);;
+
+let HT_OUTER_DATA = prove
+ (`!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+       root pins ptr ws axs symbols nc whole goal.
+    ht_outer_common a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+       root pins ptr ws axs symbols nc whole goal ==>
+    ht_place layout pc (word_sub stack (word 24)) classes /\ cap < 2 EXP 64`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_outer_common;ht_sg_layout;ht_ev_layout;ht_ev_place;
+    ht_suite_layout;ht_sq_place;LET_DEF;LET_END_DEF] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
+  UNDISCH_TAC `cap <= 2 EXP 61` THEN ARITH_TAC);;

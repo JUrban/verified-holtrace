@@ -1,6 +1,7 @@
 (* Factor out the extension fields to reuse the ordinary store and
    queue frame lemmas when updating the tag or pending-definition bit. *)
-needs "../../proof/outer_common.ml";;
+needs "../../proof/outer_boot.ml";;
+needs "../outer-proof/opaque_post_state.ml";;
 
 let ht_outer_plain = new_definition
  `ht_outer_plain pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y =
@@ -86,16 +87,6 @@ let HT_OUTER_STASH = prove
     ht_ev_save;ht_queue_aux;ht_link_aux;ht_i_aux;ht_i_hold] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   EXISTS_TAC `ps:(num#num)list` THEN ASM_REWRITE_TAC[]);;
-
-let HT_OUTER_DATA = prove
- (`!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws axs symbols nc whole goal.
-    ht_outer_common a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws axs symbols nc whole goal ==>
-    ht_place layout pc (word_sub stack (word 24)) classes /\ cap < 2 EXP 64`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ht_outer_common;ht_sg_layout;ht_ev_layout;ht_ev_place;
-    ht_suite_layout;ht_sq_place;LET_DEF;LET_END_DEF] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-  UNDISCH_TAC `cap <= 2 EXP 61` THEN ARITH_TAC);;
 
 let HT_OUTER_READY = prove
  (`!layout pc stack classes tys tms s.

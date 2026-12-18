@@ -205,7 +205,7 @@ let HT_TD_REPORT = prove
   MP_TAC(SPECL (ht_td_args @ [next;`tail:byte list`;mk_var("st'",type_of ht_td_st);
     `s:x86state`;`val(c:byte)`]) HT_TD_OG_NEED) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];STRIP_TAC] THEN
-  MATCH_MP_TAC HT_TD_ACCEPT THEN MAP_EVERY EXISTS_TAC
+  MATCH_MP_TAC HT_TD_POST_ACCEPT THEN MAP_EVERY EXISTS_TAC
     [`tail:byte list`;`post:type list#term list#(term list#term)list#(num list)list#ht_rule option`;
      `read RAX s`] THEN
   ASM_REWRITE_TAC[ht_td_active;HT_TD_SAME] THEN DISCH_TAC THEN

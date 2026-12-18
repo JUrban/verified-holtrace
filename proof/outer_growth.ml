@@ -1,5 +1,6 @@
 (* The ordinary handler either leaves the term store unchanged or
    appends one slot. The extension records still address the old slots. *)
+needs "../../proof/outer_common.ml";;
 needs "../../proof/outer_plain.ml";;
 
 let ht_outer_flag = new_definition

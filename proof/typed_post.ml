@@ -67,7 +67,7 @@ let ht_td_accept_spec =
     ==> eventually x86 (ht_td_after pc (word_sub stack (word 24)) ctx state_ok
         (ht_drive_saved stack ra b x y) a c xs more st) s`;;
 
-let HT_TD_ACCEPT = prove
+let HT_TD_POST_ACCEPT = prove
  (ht_td_accept_spec,
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "code") STRIP_ASSUME_TAC) THEN
   let v = `ht_ax_cursor (val(c:byte)) xs (word_add a (word(2 + LENGTH(xs:byte list))))` in

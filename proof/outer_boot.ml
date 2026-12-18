@@ -64,3 +64,5 @@ let HT_OUTER_START = prove
   ASM_REWRITE_TAC[ht_outer_state;ht_opaque_initial] THEN REPEAT STRIP_TAC THEN
   EXISTS_TAC `REVERSE(whole:(string#term option)list)` THEN REWRITE_TAC[HT_FP_START;ht_outer_run;ht_outer_keep] THEN
   FIRST_X_ASSUM (MP_TAC o SPECL [`body:byte list`;`u:x86state`]) THEN ASM_REWRITE_TAC[ht_initial]);;
+
+let ht_outer_st = `(tys:type list,tms:term list,db:(term list#term)list,ns:(num list)list,pending:ht_rule option)`;;
