@@ -1,5 +1,5 @@
 {
-  "scope": "closed segments only",
+  "scope": "upstream full-run logs",
   "segments": [
     {
       "file": "seg.0001.50",
@@ -33,6 +33,11 @@
         "typedef_thms": 50,
         "seconds_cpu": 364.9,
         "rss_kib": 3664072
+      },
+      "link": {
+        "axioms": 3,
+        "imports": 0,
+        "constants": 610
       }
     },
     {
@@ -67,6 +72,11 @@
         "typedef_thms": 50,
         "seconds_cpu": 1031.2,
         "rss_kib": 5252676
+      },
+      "link": {
+        "axioms": 1,
+        "imports": 2973,
+        "constants": 559
       }
     },
     {
@@ -101,6 +111,11 @@
         "typedef_thms": 52,
         "seconds_cpu": 474.4,
         "rss_kib": 6058572
+      },
+      "link": {
+        "axioms": 2,
+        "imports": 6379,
+        "constants": 690
       }
     },
     {
@@ -135,6 +150,11 @@
         "typedef_thms": 52,
         "seconds_cpu": 582.3,
         "rss_kib": 6787796
+      },
+      "link": {
+        "axioms": 2,
+        "imports": 3793,
+        "constants": 755
       }
     },
     {
@@ -169,6 +189,11 @@
         "typedef_thms": 52,
         "seconds_cpu": 1091.2,
         "rss_kib": 6788096
+      },
+      "link": {
+        "axioms": 2,
+        "imports": 6088,
+        "constants": 1413
       }
     },
     {
@@ -203,6 +228,11 @@
         "typedef_thms": 56,
         "seconds_cpu": 711.0,
         "rss_kib": 6788100
+      },
+      "link": {
+        "axioms": 2,
+        "imports": 8776,
+        "constants": 1092
       }
     },
     {
@@ -237,6 +267,11 @@
         "typedef_thms": 56,
         "seconds_cpu": 1382.4,
         "rss_kib": 6788736
+      },
+      "link": {
+        "axioms": 2,
+        "imports": 7673,
+        "constants": 1036
       }
     },
     {
@@ -271,6 +306,11 @@
         "typedef_thms": 56,
         "seconds_cpu": 7096.5,
         "rss_kib": 6789392
+      },
+      "link": {
+        "axioms": 2,
+        "imports": 7016,
+        "constants": 1526
       }
     },
     {
@@ -305,6 +345,11 @@
         "typedef_thms": 60,
         "seconds_cpu": 1012.7,
         "rss_kib": 6789412
+      },
+      "link": {
+        "axioms": 1,
+        "imports": 7323,
+        "constants": 1720
       }
     },
     {
@@ -339,6 +384,11 @@
         "typedef_thms": 62,
         "seconds_cpu": 11907.1,
         "rss_kib": 6789468
+      },
+      "link": {
+        "axioms": 1,
+        "imports": 5589,
+        "constants": 922
       }
     },
     {
@@ -374,6 +424,11 @@
         "typedef_thms": 66,
         "seconds_cpu": 13139.2,
         "rss_kib": 8737900
+      },
+      "link": {
+        "axioms": 1,
+        "imports": 5548,
+        "constants": 926
       }
     },
     {
@@ -408,6 +463,11 @@
         "typedef_thms": 66,
         "seconds_cpu": 7493.0,
         "rss_kib": 11779660
+      },
+      "link": {
+        "axioms": 2,
+        "imports": 7542,
+        "constants": 1059
       }
     },
     {
@@ -442,6 +502,11 @@
         "typedef_thms": 66,
         "seconds_cpu": 1124.9,
         "rss_kib": 7118660
+      },
+      "link": {
+        "axioms": 1,
+        "imports": 7420,
+        "constants": 1091
       }
     },
     {
@@ -476,6 +541,11 @@
         "typedef_thms": 66,
         "seconds_cpu": 940.5,
         "rss_kib": 7118660
+      },
+      "link": {
+        "axioms": 2,
+        "imports": 6290,
+        "constants": 1327
       }
     },
     {
@@ -510,6 +580,11 @@
         "typedef_thms": 66,
         "seconds_cpu": 1048.7,
         "rss_kib": 7118660
+      },
+      "link": {
+        "axioms": 2,
+        "imports": 8427,
+        "constants": 1403
       }
     },
     {
@@ -544,6 +619,11 @@
         "typedef_thms": 66,
         "seconds_cpu": 6292.4,
         "rss_kib": 7118676
+      },
+      "link": {
+        "axioms": 2,
+        "imports": 7398,
+        "constants": 1506
       }
     },
     {
@@ -578,6 +658,11 @@
         "typedef_thms": 66,
         "seconds_cpu": 1388.3,
         "rss_kib": 7118676
+      },
+      "link": {
+        "axioms": 2,
+        "imports": 7849,
+        "constants": 1704
       }
     },
     {
@@ -612,6 +697,11 @@
         "typedef_thms": 68,
         "seconds_cpu": 2178.9,
         "rss_kib": 7118716
+      },
+      "link": {
+        "axioms": 2,
+        "imports": 6617,
+        "constants": 1289
       }
     },
     {
@@ -636,6 +726,21 @@
         "typedefs": 24,
         "seconds": 11.35,
         "peak_kib": 2101164
+      },
+      "replay": {
+        "names": 7824,
+        "answered": 7393,
+        "table": 129050,
+        "axioms": 3,
+        "definitions": 4046,
+        "typedef_thms": 68,
+        "seconds_cpu": 1506.7,
+        "rss_kib": 7118736
+      },
+      "link": {
+        "axioms": 1,
+        "imports": 7393,
+        "constants": 1436
       }
     },
     {
@@ -661,7 +766,35 @@
         "typedefs": 23,
         "seconds": 1.58,
         "peak_kib": 298412
+      },
+      "replay": {
+        "names": 0,
+        "answered": 2106,
+        "table": 129050,
+        "axioms": 3,
+        "definitions": 4078,
+        "typedef_thms": 68,
+        "seconds_cpu": 100.6,
+        "rss_kib": 7118736
+      },
+      "link": {
+        "axioms": 1,
+        "imports": 2106,
+        "constants": 850
       }
     }
+  ],
+  "link": "LINK-OK segments=20 constants=4078 types=34 statements_named=127117 axioms_of_HOL_Light_met=ETA_AX,INFINITY_AX,SELECT_AX",
+  "top": "TOP FERMAT_LAST_THEOREM hypotheses=0 sha256=4d34760c29cd17491341688dcf1252acbb6642cc930536f106009f0baee8637b",
+  "witnesses": [
+    "@@FLT-EXPECTED forall n x y z. 3 <= n /\\ ~(x = 0) /\\ ~(y = 0) /\\ ~(z = 0) ==> ~(x EXP n + y EXP n = z EXP n)@@",
+    "@@NAMES written=129050 used_by_a_later_segment=33441 axiom_lines_answered=122200 link_failed=0@@",
+    "@@NAMES-CHECK listed=1 same=1 different=0 missing=0@@",
+    "@@FLT hypotheses=0 statement_equal=true statement_aconv=true@@",
+    "@@FLTTHM |- forall n x y z. 3 <= n /\\ ~(x = 0) /\\ ~(y = 0) /\\ ~(z = 0) ==> ~(x EXP n + y EXP n = z EXP n)@@",
+    "@@AXIOM exists f. ONE_ONE f /\\ ~ONTO f@@",
+    "@@AXIOM forall P x. P x ==> P ((@) P)@@",
+    "@@AXIOM forall t. (\\x. t x) = t@@",
+    "@@REPLAY-DONE ok=true segments=20 axioms=3 definitions=4078 typedef_thms=68 cpu=61483.2 rss_kb=1684108@@"
   ]
 }

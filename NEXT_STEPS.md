@@ -1,10 +1,8 @@
 # Verification work outstanding
 
-## Ongoing Fermat experiment
+## Fermat after the linked reference run
 
-The initial long run uses `scripts/fermat.sh` under `build/flt`. Consult [the monitoring commands](README.md#fermat) before starting another job. Inspect the trace and replay processes and the last confirmed segment in each log separately. Generation, checking and replay advance independently. Record hashes for closed segments only. An interrupted or errored run is incomplete even if an earlier segment passed.
-
-After the final cut, check the exact FLT conclusion and empty hypotheses, foundational axioms and import resolution. Save all segment hashes, the terminal replay and link results, and resource usage. Recheck a pruned version with all dependencies linked. Report segmented results separately from measurements of a single trace. The upstream pipeline establishes an independent comparison point. Neither its log nor restored context is an input to the verified checker.
+The [complete run](RESULTS.md#linked-fermat-replays) establishes a reference for all 20 cuts. Reproduce it in a fresh directory using the [driver instructions](README.md#fermat). Recheck a pruned proof from scratch, with each import proved earlier or replaced by an explicit reference to its derivation. Report the measurements separately for the segmented and single-file proofs. Keep all generated summaries, restored contexts and hashes outside the trusted inputs to the machine checker.
 
 ## Next implementation dependencies
 
