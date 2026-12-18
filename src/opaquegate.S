@@ -29,7 +29,8 @@ ht_opaquegate:
     /* All other successful records below 'a' start an inference. */
     cmp $97,%rdx
     jae .Linner
-    movq $0,HT_FRESH(%rbx)
+    jmp .Lupper
+    .fill 6,1,0x90
 .Linner:
     jmp .Lgate-15185+14603
 .Leof:
@@ -181,6 +182,7 @@ ht_opaquegate:
     pop %r14
     test %rax,%rax
     je .Lbad
+.Lpublish:
     mov HT_NTHMS(%rbx),%rcx
     cmp HT_LIMIT(%rbx),%rcx
     jae .Lbad
@@ -292,5 +294,57 @@ ht_opaquegate:
     .incbin "build/rawequation.bin"
     .incbin "build/rawdefhead.bin"
     .incbin "build/rawseal.bin"
+
+/* An X! must be followed immediately by t! and a newline. Match
+   the most recent term against each permitted typed statement.
+   The common publication path still checks both archive limits. */
+.Lupper:
+    movq $0,HT_FRESH(%rbx)
+    cmp $88,%rdx
+    jne .Linner
+    cmpq $0,HT_WAIT(%rbx)
+    jne .Lxbad
+    cmp $1,%rsi
+    jne .Lxbad
+    cmpb $33,(%rdi)
+    jne .Lxbad
+    cmp $3,%r13
+    jb .Lxbad
+    cmpb $116,(%r12)
+    jne .Lxbad
+    cmpb $33,1(%r12)
+    jne .Lxbad
+    cmpb $10,2(%r12)
+    jne .Lxbad
+    mov HT_NTMS(%rbx),%rax
+    test %rax,%rax
+    je .Lxbad
+    dec %rax
+    push %rax
+    lea HT_ETA(%rbx),%rsi
+    call .Lmatch
+    pop %r14
+    test %rax,%rax
+    jne .Lxok
+    mov %r14,%rax
+    push %rax
+    lea HT_SELECT(%rbx),%rsi
+    call .Lmatch
+    pop %r14
+    test %rax,%rax
+    jne .Lxok
+    mov %r14,%rax
+    push %rax
+    lea HT_INFINITY(%rbx),%rsi
+    call .Lmatch
+    pop %r14
+    test %rax,%rax
+    je .Lxbad
+.Lxok:
+    add $3,%r12
+    sub $3,%r13
+    jmp .Lpublish
+.Lxbad:
+    jmp .Lbad
 .size ht_opaquegate,.-ht_opaquegate
 .section .note.GNU-stack,"",@progbits

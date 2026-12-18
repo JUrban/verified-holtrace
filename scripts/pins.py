@@ -10,7 +10,7 @@ def array(ty, name, nums):
     return f"static const {ty} {name}[] = {{" + ",".join(map(str, nums)) + "};"
 
 
-def pins(source, limit=None):
+def pins(source, limit=None, allow_aux=False):
     rows = [list(map(int, row.split())) for row in source.splitlines()]
     if not rows or len(rows) % 3 != 1:
         raise ValueError("expected a goal and triples of name, declaration and claim")
@@ -25,6 +25,9 @@ def pins(source, limit=None):
         for j in range(3):
             name = f"ht_pin_{i+j}"
             nums = rows[i+j]
+            if allow_aux and j and not rows[i + 1] and not rows[i + 2]:
+                triple.extend(["0", "0"])
+                continue
             result.append(array("uint16_t" if j else "uint8_t", name, nums))
             triple.extend([name, str(len(nums))])
         entries.append("    {" + ", ".join(triple) + "},")
@@ -33,5 +36,14 @@ def pins(source, limit=None):
 
 
 if __name__ == "__main__":
-    count = int(sys.argv[3]) if len(sys.argv) > 3 else None
-    Path(sys.argv[2]).write_text(pins(Path(sys.argv[1]).read_text(), count))
+    source = Path(sys.argv[1]).read_text()
+    if sys.argv[3:] == ["--classical"]:
+        eta, choice = source.splitlines()
+        output = "".join(array("uint16_t", name, list(map(int, words.split()))) + "\n"
+                         for name, words in (("ht_eta", eta), ("ht_select", choice)))
+    elif sys.argv[3:] == ["--aux"]:
+        output = pins(source, allow_aux=True)
+    else:
+        count = int(sys.argv[3]) if len(sys.argv) > 3 else None
+        output = pins(source, count)
+    Path(sys.argv[2]).write_text(output)

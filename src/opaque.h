@@ -6,7 +6,10 @@
 #define HT_REMAINING    384
 #define HT_FRESH        392
 #define HT_LAST_TAG     400
-#define HT_OPAQUE_SIZE  408
+#define HT_ETA          408
+#define HT_SELECT       424
+#define HT_INFINITY     440
+#define HT_OPAQUE_SIZE  456
 #ifndef __ASSEMBLER__
 struct ht_pin {
     const uint8_t *name;

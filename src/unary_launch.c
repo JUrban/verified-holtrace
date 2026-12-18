@@ -3,7 +3,13 @@
 #ifdef HT_EXPORTS_DRIVER
 #ifdef HT_OPAQUE
 #include "opaque.h"
-#ifdef HT_FLEX
+#ifdef HT_MIDDLE
+#include "excluded-middle.h"
+#include "classical.h"
+#elif defined(HT_PAIR_EXISTS)
+#include "pair-exists.h"
+#include "classical.h"
+#elif defined(HT_FLEX)
 #include "basis.h"
 #elif defined(HT_EXISTS_UNIQUE)
 #include "exists-unique.h"
@@ -32,6 +38,7 @@ struct ht_expected {
     uint64_t *symbols;
     const struct ht_pin *next;
     uint64_t remaining, fresh, tag;
+    struct { const uint16_t *words; uint64_t count; } eta, choice, infinity;
 #endif
 };
 #ifdef HT_OPAQUE
@@ -40,6 +47,9 @@ _Static_assert(offsetof(struct ht_expected,next)==HT_NEXT_PIN,"cursor");
 _Static_assert(offsetof(struct ht_expected,remaining)==HT_REMAINING,"remaining");
 _Static_assert(offsetof(struct ht_expected,fresh)==HT_FRESH,"new definition");
 _Static_assert(offsetof(struct ht_expected,tag)==HT_LAST_TAG,"tag");
+_Static_assert(offsetof(struct ht_expected,eta)==HT_ETA,"eta");
+_Static_assert(offsetof(struct ht_expected,choice)==HT_SELECT,"choice");
+_Static_assert(offsetof(struct ht_expected,infinity)==HT_INFINITY,"infinity");
 _Static_assert(sizeof(struct ht_expected)==HT_OPAQUE_SIZE,"size");
 #endif
 _Static_assert(offsetof(struct ht_expected,goal)==352,"goal");
@@ -150,7 +160,12 @@ int main(void) {
 #ifdef HT_OPAQUE
     struct ht_expected expected={
         ext,ht_pin_goal,sizeof(ht_pin_goal)/sizeof(*ht_pin_goal),
-        allocate(cap+1,sizeof(uint64_t)),ht_pins,sizeof(ht_pins)/sizeof(*ht_pins),0,0
+        allocate(cap+1,sizeof(uint64_t)),ht_pins,sizeof(ht_pins)/sizeof(*ht_pins),0,0,
+#if defined(HT_MIDDLE) || defined(HT_PAIR_EXISTS)
+        {ht_eta,sizeof ht_eta/sizeof *ht_eta},{ht_select,sizeof ht_select/sizeof *ht_select},{0}
+#else
+        {0},{0},{0}
+#endif
     };
 #ifdef HT_FLEX
     if (!hints(&expected,data,size)) return 100;
@@ -173,6 +188,10 @@ int main(void) {
 #endif
 #ifdef HT_OPAQUE_TEST
     if (puts("accepted test goal")<0 || fflush(stdout)) return 111;
+#elif defined(HT_MIDDLE)
+    if (puts("accepted EXCLUDED_MIDDLE")<0 || fflush(stdout)) return 111;
+#elif defined(HT_PAIR_EXISTS)
+    if (puts("accepted PAIR_EXISTS_THM")<0 || fflush(stdout)) return 111;
 #elif defined(HT_EXISTS_UNIQUE)
     if (puts("accepted EXISTS_UNIQUE")<0 || fflush(stdout)) return 111;
 #elif defined(HT_PREX)
