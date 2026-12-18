@@ -114,12 +114,15 @@ static Id term(Id i) {
 
 // Count unfolded occurrences without expanding the whole tree in memory.
 static unordered_map<Id,Key> type_sizes, term_sizes;
+static Key probes;
 static Key type_size(Id i) {
+    ++probes;
     if (type_sizes.count(i)) return type_sizes.at(i);
     Key k=types.get(i);
     return type_sizes[i]=1+((k>>62)==2 ? type_size((k>>31)&mask)+type_size(k&mask) : 0);
 }
 static Key visits(Id i) {
+    ++probes;
     if (term_sizes.count(i)) return term_sizes.at(i);
     Key k=proj.pool.records[i-1].key;
     Id a=(k>>31)&mask, b=k&mask;
@@ -177,8 +180,16 @@ int main(int argc, char **argv) {
     for (int i=0;i<4;i++) {
         Id a=proj.cache[goals.at(i)], b=proj.cache[goals.at(i+4)];
         Key ok=try_tmatch(proj.pool.records,terms.nodes.data(),pairs,1,types.nodes.data(),a,b);
-        printf("pair %d source visits %lu match %lu\n",i+1,visits(a),ok);
-        assert(ok==1);
-        if (i==1) assert(a==b && visits(a)==20389425);
+        // With a fixed substitution, a successful comparison can remember
+        // the checked image for each source ID in each of the two domains.
+        // Count root and child probes, including hits, on the source DAG.
+        term_sizes.clear();
+        type_sizes.clear();
+        probes=0;
+        Key unfolded=visits(a);
+        printf("pair %d source visits %lu match %lu identical %d terms %zu types %zu probes %lu\n",
+               i+1,unfolded,ok,a==b,term_sizes.size(),type_sizes.size(),probes);
+        assert(ok==1 && probes<=unfolded);
+        if (i==1) assert(a==b && unfolded==20389425);
     }
 }

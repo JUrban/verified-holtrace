@@ -1,5 +1,5 @@
-"""Sample the exact checker section on a bounded prefix, followed by a
-deliberate syntax error. Check cursors to detect any premature failure."""
+"""Sample the checker section on a whole accepted file or on a prefix
+with a deliberate syntax error. Audit chains after sampling ends."""
 from collections import Counter
 import hashlib
 import json
@@ -12,28 +12,61 @@ import time
 
 cpu = int(os.environ.get("CPU", "17"))
 os.sched_setaffinity(0, {cpu})
-size = int(sys.argv[2]) << 20
-with Path(sys.argv[1]).open("rb") as f:
-    data = f.read(size)
-assert len(data) == size
-data = data[:data.rindex(b"\n")+1]
-cursor = [sum(data.count(b"\n"+bytes([op])) for op in ops) for ops in (b"ab", b"cdef", b"t")]
+full = sys.argv[2] == "full"
+source = Path(sys.argv[1])
+digest = hashlib.sha256()
+cursor = [0, 0, 0]
+size = 0
+
+
+def count(data):
+    global size
+    digest.update(data)
+    for i, ops in enumerate((b"ab", b"cdef", b"t")):
+        cursor[i] += sum(data.count(b"\n"+bytes([op])) for op in ops)
+    size += len(data)
+
+
+with source.open("rb") as f:
+    if full:
+        while chunk := f.read(8 << 20):
+            count(chunk+f.readline() if not chunk.endswith(b"\n") else chunk)
+    else:
+        limit = int(sys.argv[2]) << 20
+        raw = f.read(limit)
+        assert len(raw) == limit
+        data = raw[:raw.rindex(b"\n")+1]
+        count(data)
 code = Path("build/typed.bin").read_bytes()
 assert code == Path("build/typed-profile.bin").read_bytes()
 parts = [Path(f) for f in Path("build/typed-parts.txt").read_text().splitlines()]
 assert b"".join(p.read_bytes() for p in parts) == code
 with tempfile.TemporaryDirectory(dir="build") as tmp:
-    path = Path(tmp) / "prefix.50"
-    path.write_bytes(data+b"\n")
+    path = source if full else Path(tmp) / "prefix.50"
+    if not full:
+        path.write_bytes(data+b"\n")
     start = time.monotonic()
     p = subprocess.run(["build/typed-profile", "fermat", path], capture_output=True,
-                       env=dict(os.environ, HT_STATS="1"))
+                       env=dict(os.environ, HT_STATS="1", HT_CHAINS="1"))
     wall = time.monotonic()-start
-assert p.returncode == 100 and not p.stdout, (p.returncode, p.stdout)
+if full:
+    assert p.returncode == 0 and p.stdout == b"accepted fermat statement with 26 declaration checks\n", p
+else:
+    assert p.returncode == 100 and not p.stdout, p
+pools = {}
 pc = Counter()
 stats = {}
 for line in p.stderr.decode().splitlines():
-    if "=" in line:
+    if line.startswith("pool "):
+        _, pool, *fields = line.split()
+        buckets, entries, longest, misses, *hist = map(int, fields)
+        assert sum(hist) == buckets and len(hist) == min(longest, 64)+1
+        if longest <= 64:
+            assert sum(i*c for i, c in enumerate(hist)) == entries
+            assert sum(i*(i-1)//2*c for i, c in enumerate(hist)) == misses
+        pools[pool] = dict(buckets=buckets, entries=entries, longest=longest,
+                           insertion_misses=misses, lengths_64plus=hist)
+    elif "=" in line:
         for field in line.split():
             k, v = field.split("=")
             stats[k] = int(v)
@@ -43,6 +76,9 @@ for line in p.stderr.decode().splitlines():
             stats[off] = int(hits)
         else:
             pc[int(off)] += int(hits)
+assert set(pools) == {"names", "types", "terms", "projection", "labels"}
+for pool, key in zip(("names", "types", "terms", "projection"), ("names", "types", "nodes", "projected")):
+    assert pools[pool]["entries"] == stats[key]
 actual = [stats[k] for k in ("tys", "terms", "claims")]
 assert actual == cursor, (actual, cursor)
 base = 0
@@ -62,8 +98,8 @@ def samples_in(needle):
     return hits
 
 
-print(json.dumps(dict(cpu=cpu, size=len(data), sha256=hashlib.sha256(data).hexdigest(),
-                      code=hashlib.sha256(code).hexdigest(), sampled_wall_s=wall,
+print(json.dumps(dict(cpu=cpu, size=size, sha256=digest.hexdigest(), full=full,
+                      code=hashlib.sha256(code).hexdigest(), wall_including_audit_s=wall, pools=pools,
                       stats=stats, total=sum(pc.values()), binder=samples_in("build/bindcode.bin"),
                       chains=samples_in("build/fastcode.bin"), parts=groups.most_common(),
                       histogram=pc.most_common()), indent=2))

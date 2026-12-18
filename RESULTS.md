@@ -853,6 +853,22 @@ section hash is `1a8d7c7fe5e9bd59dfe82dc1dc323a3e310d719b7a61ccd676060a076cea9e0
 The reconstruction is a diagnostic on a pinned fixture. It does not
 check the earlier derivation.
 
+The same reconstruction now reports source DAG sizes per request.
+The probe count includes calls that find an already visited source ID.
+
+| Pair | Unfolded visits | Projected terms | Types | Probes with reuse |
+|---|---:|---:|---:|---:|
+| 1 | 94,455 | 1,166 | 456 | 3,013 |
+| 2 | 20,389,425 | 5,799 | 771 | 12,740 |
+| 3 | 1,102 | 37 | 75 | 200 |
+| 4 | 63,558 | 366 | 227 | 1,075 |
+
+These are work counts. The x86 T matcher still uses the visit bound.
+A match cache would need to distinguish term and type IDs, check the
+candidate image, and belong to the current substitution. All binders in
+this matcher are already projected. Closing a binder during projection
+has a different dependency on the binder variable and depth.
+
 `CPU=19 make profile-typed PROFILE_MIB=256` uses a local
 `build/fermat-pruned.50`. It checks every whole line of the prefix
 then rejects an appended empty line. The [sampler](benchmark/typed-sample.h)
@@ -918,3 +934,15 @@ The `prime` and `box` modes have no FLT dependency requirement.
 `CPU=17 make bench-typed-pruned` now records five fresh processes with
 the fixed plan in `build/typed-pruned.json`. The 109,639,392 claims
 use the single file with no imports. The x86 composition proof is open.
+
+`CPU=17 make profile-typed-wide` builds an independently sampled executable
+and checks its inference bytes against the corresponding timed build in
+the same generated directory. It requires successful acceptance and
+counts type, term and claim records independently. After stopping the
+sampler, [the adapter](benchmark/typed-sample.h) walks all five hash
+tables, checks bucket membership and descending IDs, and records the
+number of buckets at each chain length in `build/typed-wide-profile.json`.
+The last bin includes all lengths at least 64 when present. The reported
+insertion misses count the work to add distinct keys in an append-only
+table. They exclude probes for existing keys. Profile wall time includes
+the audit.

@@ -51,7 +51,9 @@ def specialize(root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--prove", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--prove", action="store_true")
+    mode.add_argument("--profile", action="store_true")
     args = parser.parse_args()
     base = Path(__file__).resolve().parents[1]
     build = base/"build"
@@ -70,6 +72,12 @@ def main():
         subprocess.run(["make", "test-typed"], cwd=root, check=True)
     else:
         subprocess.run(["python3", "tests/typed.py"], cwd=root, check=True)
+    if args.profile:
+        subprocess.run(["make", "build/typed-profile"], cwd=root, check=True)
+        with (build/"typed-wide-profile.json").open("w") as log:
+            subprocess.run(["python3", "benchmark/typed-profile.py",
+                            build/"fermat-pruned.50", "full"], cwd=root, stdout=log, check=True)
+        return
     for suffix in ("", ".bin", ".classes"):
         shutil.copy(out/("typed"+suffix), build/("typed-wide"+suffix))
     if args.prove:

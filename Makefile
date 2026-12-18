@@ -1583,3 +1583,7 @@ bench-typed-pruned: typed-wide build/measure
 .PHONY: test-anchors
 test-anchors: build/typed
 	python3 tests/anchors.py
+
+.PHONY: profile-typed-wide
+profile-typed-wide:
+	CPU=$${CPU:-17} python3 scripts/wide.py --profile
