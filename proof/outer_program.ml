@@ -1,8 +1,8 @@
 (* Literal program correspondence and the conditional loop theorem
-   are checked together. The record and EOF contract remains open. *)
+   are checked together. The record dispatch contract remains open. *)
 needs "../../proof/outer.ml";;
 needs "../../proof/outer_verify.ml";;
-needs "../../proof/outer_boot.ml";;
+needs "../../proof/outer_common.ml";;
 
 let ht_outer_program = new_definition
  `ht_outer_program tail = APPEND (ht_exports_program tail) ht_opaquegate_mc`;;
