@@ -72,15 +72,22 @@ Offsets count from the start of the 2,497-byte extension.
 | --- | --- |
 | 5 | The [post-checks](proof/opaque_post_state.ml) enforce user-variable restrictions on f, F and S when importing an ordinary step. |
 | 218 | [Resolution](proof/opaque_lookup.ml) finds a declaration with the right name and a type scheme that specializes to the requested type. The [index invariant](proof/opaque_table.ml) allows misses. |
+| 422 | [Definition](proof/opaque_origin.ml) compares the name and introduction equation, installs the slot and takes the corresponding reference step. |
 | 445 | The [suffix loop](proof/opaque_name.ml) matches the complete name following the slot reference. |
 | 554 | The [index write](proof/opaque_insert.ml) records the slot and advances the declaration cursor. Installation preserves the index invariant given the checked equation and freshness. |
+| 607 | [Pending definition claim](proof/opaque_theorem.ml) checks the expected theorem and publishes its slot. |
 | 626 | The [claim decoder](proof/opaque_decode.ml) accepts exactly one reference. The same file relates checked slots to the C and t steps of the reference checker. |
 | 655 | [Publication](proof/opaque_publish.ml) checks both capacities and appends a hypothesis-free theorem to the archive. This step assumes that the caller supplied the correct term slot. |
 | 740 | The [equation comparison](proof/opaque_match.ml) checks every token using the exact goal comparator and preserves the driver registers. |
 
-The driver proof must still connect the call sites, establish these
-invariants on each record, and connect successful return to the exact
-history and goal. The timed executable has no such combined theorem yet.
+The [outer driver proof](proof/outer_verify.ml) relates success to the
+exact history and goal given a [record and EOF contract](proof/outer_loop.ml).
+The [initial state](proof/outer_boot.ml) follows from the launcher's
+descriptor buffers, empty symbol table and other entry assumptions.
+[Ordinary steps](proof/outer_inner.ml) preserve additional data outside
+their write sets, even on rejection. The dispatch proof still has to
+establish each routine's preconditions and restore the loop invariant.
+The timed executable has no combined theorem yet.
 
 ## Target judgment
 
