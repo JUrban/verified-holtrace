@@ -1004,3 +1004,11 @@ stack slot and the two words at context offsets 392 and 400. A failed
 lookup can return zero. On success the new pending request names the
 second law of a type definition. The archive and both dictionaries are
 unchanged. The loop resumes on the suffix after the terminating newline.
+
+For [b](proof/typed_type_slot.ml) the gate may add a new public type
+slot and intern its representation. The old directory and projection
+cache use the same type IDs. [HT_TD_SLOT](proof/typed_growth.ml)
+carries this agreement across a successful insertion and reestablishes
+the full invariant. The earlier substitution packet, pending type law,
+declaration cursor and theorem archive all stay live. The reduced
+premise currently excludes bytes 98 and 68.
