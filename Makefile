@@ -174,7 +174,9 @@ test: check build/weave-test build/merge-test build/scan-test build/index-test b
 	python3 tests/project.py
 	python3 tests/segments.py
 	python3 tests/test.py
-.PHONY: prove-exports
+.PHONY: prove-exports prove-specified
+prove-specified: check audit
+	scripts/prove.sh specified
 prove-exports: check audit
 	scripts/prove.sh exports
 machine: check
@@ -183,7 +185,7 @@ semantic:
 	scripts/prove.sh semantic
 audit:
 	! grep -En '\b(new_axiom|mk_thm|CHEAT_TAC|admit|sorry|Obj\.magic)\b' proof/*.ml
-prove: audit semantic machine prove-exports
+prove: audit semantic machine prove-exports prove-specified
 build/measure: benchmark/measure.c | build
 	$(CC) $(CFLAGS) -o $@ $<
 benchmark: check build/measure

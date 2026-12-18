@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../build"
 base=$PWD
 export OCAMLPATH="$base/local" CAML_LD_LIBRARY_PATH="$base/local/zarith" LINE_EDITOR=env
-if [[ $1 == machine || $1 == exports ]]; then
+if [[ $1 == machine || $1 == exports || $1 == specified ]]; then
     # Rename two Model identifiers already used by the x86 theory.
     for model in modelset semantics; do
         sed -e 's/\belement\b/ht_model_element/g' -e 's/\bch\b/ht_model_ch/g' \
@@ -16,6 +16,12 @@ if [[ $1 == machine || $1 == exports ]]; then
     cd s2n-bignum
 fi
 case $1 in
+  specified)
+    python3 ../../scripts/export-modules.py --specified
+    file=../../proof/specified.ml
+    audit='ht_check_exports "../specified.bin"; check_axioms(); if List.exists (fun th -> hyp th <> [] || frees(concl th) <> []) [HT_SPECIFIED_MACHINE;HT_SPECIFIED_CODE;HT_SG_ENTRY_BYTES;HT_EXPORTS_LENGTH;HT_EXPORTS_BYTES;HT_SG_EQUIPPED;HT_SG_BODY;HT_SG_CONTRACT;HT_SG_EOF;HT_SG_CLAIMS;HT_SG_END;HT_EXPECT;HT_EXPECT_INJ;HT_EV_START;HT_EV_STEP;HT_EV_BODY;HT_I_DRIVER;HT_EXPORT_CONTROL;HT_SLASH;HT_DRIVE_SET_SOUND] then failwith "open specified theorem" else print_endline "SPECIFIED_CHECKED";;'
+    marker=SPECIFIED_CHECKED
+    ;;
   exports)
     python3 ../../scripts/export-modules.py
     file=../../proof/exports.ml
