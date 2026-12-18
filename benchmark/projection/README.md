@@ -99,3 +99,15 @@ results among the first segment's 6,484,462 binary inferences. The largest
 claim had 74 hypotheses. The comparison bound counts a simpler alternative
 with nested membership scans in both directions plus pairwise distinctness.
 No width bound follows for other traces.
+
+[The 136-byte x86 loop](../../src/weave.S) implements the binary walk on
+archived slot numbers. [HT_WEAVE_SUBROUTINE](../../proof/weave_set.ml)
+proves termination and set equality on success, given the three finite
+intervals. Each back edge consumes at least one parent element. The
+private calling convention uses RBP, R14 and R15 as additional registers.
+`make test` checks the linked section byte for byte and tests all triples
+of sequences of length at most three over four keys with 25 pairs of
+deletion choices. Among 15,353,125 calls all 130,633 successes agreed
+with the set oracle. On strictly ordered inputs both verdicts agreed.
+The test includes different slots projecting to the same key and places
+a guard page at each endpoint. The loop alone need not reject duplicates.
