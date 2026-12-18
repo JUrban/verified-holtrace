@@ -4,6 +4,7 @@
 needs "../../proof/scheme_proper.ml";;
 needs "../../proof/ahead_store.ml";;
 needs "../../proof/tyread.ml";;
+needs "../../proof/op_footprint.ml";;
 needs "../../proof/qualify_layout.ml";;
 needs "../../proof/opaque_bridge.ml";;
 needs "../../proof/expect_return.ml";;
