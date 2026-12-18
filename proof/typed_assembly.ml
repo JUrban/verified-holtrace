@@ -53,6 +53,7 @@ needs "../../proof/typed_eof.ml";;
 needs "../../proof/typed_reset.ml";;
 needs "../../proof/typed_state.ml";;
 needs "../../proof/typed_dispatch.ml";;
+needs "../../proof/typed_post.ml";;
 
 let HT_TD_IDENTICAL = prove
  (`ht_drive_mc = ht_typeddrive_mc`,
@@ -62,3 +63,4 @@ let HT_TD_EOF_MACHINE = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_EOF_SITE;;
 let HT_TD_SETUP = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_RUN_PREPARE;;
 let HT_TD_RECORD_MACHINE = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_RECORDS;;
 let HT_TD_GATE_MACHINE = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_GATE;;
+let HT_TD_POST_MACHINE = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_ACCEPT;;
