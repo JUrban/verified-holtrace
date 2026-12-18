@@ -8,6 +8,7 @@ needs "../../proof/exists_unique.ml";;
 needs "../../proof/acover.ml";;
 needs "../../proof/ordered.ml";;
 needs "../../proof/ajoin.ml";;
+needs "../../proof/opindex.ml";;
 needs "../../proof/type_store.ml";;
 needs "../../proof/scheme_plain.ml";;
 needs "../../proof/manifest_fresh.ml";;
