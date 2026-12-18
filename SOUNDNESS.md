@@ -477,3 +477,32 @@ for type and distinctness. It supplies the same parent twice to the
 checks and the forward walk can reject valid alternate encodings.
 Traversal and storage limits also permit rejection. All eight rule
 contracts have proofs and the remaining opcodes reject.
+
+## Projected substitution comparison
+
+[HT_SMATCH_SUBROUTINE](proof/sreturn.ml) covers all 254 bytes of
+[smatch.S](src/smatch.S), including both returns, with the private register
+convention described in the source. It takes two projected IDs and a list
+of projected source and replacement pairs. The precondition requires a
+[stable view](proof/sframe.ml) of code, keys, masks and the pairs outside
+the 49,152-byte scratch area below the return address. The caller must
+establish that view. It must also check the source variables and replacement
+types before using the result as an inference.
+
+A successful return proves the direct image equation on projected terms.
+[HT_SIMAGE](proof/simage.ml) identifies that image on a whole term with
+the projection of Model's VSUBST. Equality of projections implements
+alpha-equivalence. [HT_REPLACE_SKIP](proof/simage.ml) justifies skipping
+an entire subtree when its free mask has no bit in common with the
+substitution sources. A filter hit still requires exact checks.
+[HT_SM_LOOKUP](proof/slookup.ml) uses the first matching ID. Application
+descent saves two pending 31-bit IDs in one word. An abstraction compares
+the type ID and recurses on the closed body, with no binder-name lookup.
+
+[HT_SM_TREE](proof/stree.ml) proves the recursive comparison by induction
+on the source. A mismatch or exhaustion of 6,144 pending pairs or the
+16,777,216-node budget can return zero. The internal call preserves the
+table arguments, RBX, R12, R13 and memory outside scratch. The full
+eight-rule call does not execute this code. Handling S additionally
+requires decoded bindings, a parent and candidate, checking the two
+hypothesis sets and composing the result with publication.
