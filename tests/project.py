@@ -19,13 +19,16 @@ class Pool(c.Structure):
 project = c.CDLL('./build/project.so').ht_project
 project.argtypes = [c.POINTER(Pool), U64]
 project.restype = U64
+alpha = c.CDLL('./build/alpha.so').ht_alpha
+alpha.argtypes = [c.POINTER(Pool), U64, U64]
+alpha.restype = U64
 
 
 def pack(tag, a, b):
     return tag << 62 | a << 31 | b
 
 
-def check(nodes, *, cap=65536, fuel=1000000, failure=None, step=True):
+def check(nodes, *, cap=65536, fuel=1000000, failure=None, step=True, compare=False):
     n = len(nodes)
     records = (U64 * (2 * cap + 1))()
     masks = (U32 * (cap + 2))()
@@ -37,13 +40,23 @@ def check(nodes, *, cap=65536, fuel=1000000, failure=None, step=True):
     with mmap.mmap(-1, 8 << 24) as heads:
         p = Pool(records, 0, cap, c.addressof(U64.from_buffer(heads)),
                  masks, cache, 0, named, fuel)
+        assert alpha(p, n, n) == 1 and p.filled == p.used == 0
         if failure is not None:
-            assert project(p, n) == 0 and p.filled == failure-1
+            result = alpha(p, 1, n) if compare else project(p, n)
+            assert result == 0 and p.filled == failure-1
             if p.filled:
                 assert project(p, p.filled) == cache[p.filled] != 0
         else:
-            for i in range(1 if step else n, n+1):
-                assert project(p, i) == cache[i] != 0 and p.filled == i
+            if compare:
+                # Exercise a growing cache and both argument orders.
+                for i in range(2, n+1):
+                    left, right = (i-1, i) if i % 2 else (i, i-1)
+                    result = alpha(p, left, right)
+                    assert p.filled == i
+                    assert result == (1 if cache[left] == cache[right] else 2)
+            else:
+                for i in range(1 if step else n, n+1):
+                    assert project(p, i) == cache[i] != 0 and p.filled == i
             counts = (p.fuel, p.used, p.filled)
             for i in reversed(range(1, n+1)):
                 assert project(p, i) == cache[i]
@@ -86,6 +99,9 @@ def check(nodes, *, cap=65536, fuel=1000000, failure=None, step=True):
 
             for i in range(1, n+1):
                 assert forms[cache[i]] == expected(i), (i, nodes[i-1])
+                for j in range(1, n+1) if n < 100 else (1, (983*i) % n + 1):
+                    assert alpha(p, i, j) == (1 if expected(i) == expected(j) else 2)
+            assert counts == (p.fuel, p.used, p.filled)
         assert records[-1] == masks[0] == masks[-1] == cache[0] == cache[-1] == GUARD
         return list(cache)
 
@@ -96,6 +112,7 @@ atoms = [(0,i,1) for i in range(1,34)] + [(0,1,2), (1,0,1), (1,1,2)]
 special = atoms + [(3,1,1), (3,33,33), (3,1,33), (3,1,37), (3,33,37),
                    (2,1,33), (3,1,42), (3,33,43), (3,34,1), (3,1,45)]
 ids = check(special)
+assert ids == check(special, compare=True)
 assert ids[37] == ids[38] != ids[39] and ids[40] == ids[41]
 rng = random.Random(43)
 nodes = special.copy()
@@ -105,11 +122,13 @@ for _ in range(4000):
         nodes.append((2, rng.randint(1, len(nodes)), i))
     else:
         nodes.append((3, rng.randint(1, 34), i))
-check(nodes, step=False)
+assert check(nodes, step=False) == check(nodes, compare=True)
 check(atoms, cap=len(atoms))
 check(atoms, cap=0, failure=1)
 check(special, cap=len(atoms)+1, failure=37)
 check(special, fuel=0, failure=37)
+check(special, fuel=0, failure=37, compare=True)
+check(special, cap=len(atoms)+1, failure=37, compare=True)
 check(atoms+[(3,1,2)], fuel=0)
 for tag in (2, 3):
     for a, b in ((2, 1), (1, 2), (LIMIT, 1), (1, LIMIT)):
@@ -117,4 +136,4 @@ for tag in (2, 3):
 check([(0,1,1)] + [(2,1,i) for i in range(1,1101)] + [(3,1,1101)], failure=1102)
 # Shared subtrees must fail safely on fuel exhaustion.
 check([(0,1,1)] + [(2,i,i) for i in range(1,60)] + [(3,1,60)], fuel=500, failure=61)
-print('PASS: x86 projection IDs, masks, shadowing, collisions and resource limits')
+print('PASS: x86 alpha comparison, projection IDs, masks, shadowing, collisions and limits')

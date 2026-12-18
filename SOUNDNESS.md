@@ -302,3 +302,17 @@ projected ID still denotes its original term. Forward references in a
 compound node cause rejection, so the proof needs no separate ordering
 assumption about the named dictionary. As with close, a zero result must
 abort verification. The checker driver does not yet invoke the routine.
+
+[HT_ALPHA_SUBROUTINE](proof/alpha_return.ml) covers 793 bytes, including
+the projection routine. Both input IDs must denote named terms in the
+same typed DAG. The caller supplies a valid cache prefix and 49,216
+bytes below the return address. Identical IDs return 1 immediately.
+Otherwise the comparator requests the larger ID, so a successful call
+also covers the smaller ID. [HT_ALPHA_VALUE](proof/alpha_result.ml)
+relates the two 32-bit values to Model's `ACONV` without any assumption
+about hash collisions. On success the result is 1 exactly for
+alpha-equivalent inputs and 2 exactly for inequivalent inputs. The
+cache remains valid and earlier projected IDs retain their meanings.
+Zero indicates failure and must abort the check, including when a
+caller wants to establish inequality. The three-rule executable still
+requires exact IDs.

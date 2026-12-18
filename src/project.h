@@ -24,4 +24,5 @@ _Static_assert(offsetof(struct ht_projection,filled)==LP_FILLED,"filled");
 _Static_assert(offsetof(struct ht_projection,named)==LP_NAMED,"named");
 _Static_assert(offsetof(struct ht_projection,fuel)==LP_FUEL,"fuel");
 extern uint64_t ht_project(struct ht_projection *,uint64_t);
+extern uint64_t ht_alpha(struct ht_projection *,uint64_t,uint64_t);
 #endif

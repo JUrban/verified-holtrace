@@ -49,6 +49,7 @@ needs "../../proof/project_nodes.ml";;
 needs "../../proof/project_cache.ml";;
 needs "../../proof/project_step.ml";;
 needs "../../proof/project_return.ml";;
+needs "../../proof/alpha_return.ml";;
 needs "../../proof/validator.ml";;
 needs "../../proof/unary.ml";;
 needs "../../proof/claim_place.ml";;
