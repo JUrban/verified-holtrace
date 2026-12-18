@@ -967,3 +967,28 @@ monitored claim. HT_TD_VECTOR_FINISH returns a cursor that still covers
 every outstanding dependency, given a published declaration theorem,
 the indexed history and the comparator's memory preconditions.
 Establishing those inputs inside the handlers is still required.
+
+[HT_TD_CONDITIONAL](proof/typed_instance.ml) instantiates the invariant
+and discharges startup from the actual entry predicates. The theorem
+[HT_TD_CHECKER](proof/typed_assembly.ml) removes the drive byte equality
+in the typed process. The adapter supplies the initialized memories,
+buffer sizes, layout and independently specified vectors. The machine
+checks the proposed manifest for uniqueness. The proof uses that result
+only on the branch that passes the guard.
+
+The [extra state](proof/typed_book.ml) records the current operator and
+bijection tables, the C-equation index, the manifest suffix, the cursor
+for required facts and the pending C equation. [HT_TD_RANGES_A](proof/typed_ranges.ml)
+keeps references inside the initial input, the name of ind and the
+two growing tables. The [dictionary agreement proof](proof/typed_agree.ml)
+recovers the same name and type IDs for the directory and projection
+cache from the keys in memory. [HT_TD_XA_HANDLER](proof/typed_axiom.ml)
+covers the axiom subroutine with the three required vectors and the
+two logical steps for a successful X and t.
+
+The remaining behavioral premise is `ht_td_handlers`. For every parsed
+record it requires the code at the typed gate either to reject safely
+or to carry the appropriate updated invariant and record semantics back
+to the loop. Each path needs its own buffer separation and capacity
+arguments. No result here establishes this premise from a successful
+test or from the logical well-formedness of the input.

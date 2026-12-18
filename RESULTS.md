@@ -1048,7 +1048,7 @@ The filtered binary accepted every run and finished first in all five
 pairs. Its median elapsed time was 8.82% lower. This is the first
 full-file comparison in which the experimental checker beats C.
 The published typed machine theorem uses the earlier section and still
-has premises for initialization and the handler contract.
+requires a concrete initial layout and a proof of the record-handler contract.
 
 ### A second library under the T visit limit
 
