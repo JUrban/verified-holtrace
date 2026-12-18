@@ -834,7 +834,10 @@ At `4e2c68a` the same x86 section used for prime.50 stopped on pruned
 claim 88,971,859 at byte 3,235,235,669 (zero based). The tag was t,
 with a pending T request. The run used one core for 435.64 s wall
 time and peaked at 15,769,672 KiB. It is a rejection, so it supplies
-no full-file throughput result. The request `T!73G-PNN` maps the
+no full-file throughput result. At 81.15% of claims a linear extrapolation
+gives 537 s or about 3.9 times the C median. Claim costs and chain
+lengths vary. The [full run](#single-core-extended-fermat-run) below
+uses larger tables. The request `T!73G-PNN` maps the
 variable P to type slot 463540. Reconstructing the projected terms
 of its parent gives 20,389,425 visits for the second hypothesis alone,
 above the original type matcher's 16,777,216 visits. The hypothesis is
@@ -875,21 +878,43 @@ Names, types and theorem labels use 2^24. Capacity remains below
 2^31. `make prove-wide` starts a separate outer replay for that build.
 The ordinary and wide proof directories are independent.
 
-On CPU 17 the wider checker with the 67,108,864-visit T limit accepted
+At `f824b59` on CPU 17 the wider checker with the 67,108,864-visit T limit accepted
 all 3,915,837,298 pruned bytes in **163.50 s** wall time, 147.98 s
 user and 15.50 s system. Peak RSS was 22,097,224 KiB. The checker
 section SHA-256 was
 `96e5fd0f4f6f7a00826bc80dd2a0e4efba6d7986ea1b5d4aed7e976fa4fe6b1b`.
 An earlier experiment with a 4,294,967,295-visit limit took 158.64 s.
-Other cores ran proof jobs. Neither single observation beats the
-earlier C median. `CPU=17 make bench-typed-pruned` records five
-fresh processes in `build/typed-pruned.json`.
+The [five-process series](benchmark/typed-unpinned.json) at that commit
+gave a median of **155.57 s** (154.06 to 159.29 s), or 25.17 MB/s and
+704,758 claims/s. That was 13.3% longer than the [C median](benchmark/single-pruned.json)
+of 137.36 s for the same file. These are separate runs on CPU 17 and
+CPU 19 with other cores busy. The C checker accepts arbitrary X records
+and does not require the independent FLT conclusion. The extended
+checker at that commit checked the conclusion and the three axiom
+vectors but still interpreted constants relative to the input.
 
-The [adapter](src/typed_launch.c) takes the exact typed goal and axiom
-vectors from [HOL Light](proof/typed_goals.ml). The 109,639,392 claims
-use the single file with no imports. The run is experimental. The
-x86 driver still needs a composition proof, and the launcher proposes
-name-only rows even for dependencies of the statement and axioms.
-Matching the final syntax therefore leaves the meaning of its names
-relative to the trace. The [fixed-history reference theorem](proof/full_fermat.ml)
-does require the dependency slice.
+### Checking the fixed FLT history
+
+Starting at `2a9552a` the [extended driver](src/anchor.S) requires all
+26 declarations in [the specification](proof/fermat_goal.ml) on the
+`fermat` path. Only checked C and D claims can advance its separate
+list of expected formulas. For C the formula is the defining equation.
+For D the second bijection law contains the predicate, both conversion
+functions and the new type with its parameters. The operator index
+policy reserves 1 and 2 for prod and num. [HT_ANCHOR_IDENTIFIES](proof/typed_pins.ml)
+proves that matching one of the vectors identifies the whole declaration
+in an indexed history. HT_ANCHORS_DONE connects an exhausted list and
+a successful reference check of the target to `ht_flt_check`. This
+implementation requires exact named claims in the expected order.
+It may reject an equivalent presentation or a file that omits an
+otherwise unused definition claim.
+
+`make test-anchors` uses the first 812,942 bytes of the pruned file,
+through the defining equation of <=. All 32,667 claims pass. Four
+[coherent renamings](tests/anchors.py) retain that last equation and
+reach the same archive size but fail the earlier dependency checks.
+The `prime` and `box` modes have no FLT dependency requirement.
+
+`CPU=17 make bench-typed-pruned` now records five fresh processes with
+the fixed plan in `build/typed-pruned.json`. The 109,639,392 claims
+use the single file with no imports. The x86 composition proof is open.
