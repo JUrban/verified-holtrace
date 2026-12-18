@@ -78,3 +78,74 @@ vector(list(type_ids))
 vector([b"A", b"BA", b"ABA", b"B", b"A"]*100)
 assert list(nb) == names and list(tb) == types
 print("PASS: A parameter vector, unknown names, order, empty and long lists, output canaries")
+
+intern = ct.CDLL("build/avector.so").test_avector
+intern.argtypes = resolve.argtypes
+intern.restype = word
+
+
+def exercise(cap):
+    # Both hashes use the context's capacity as a mask. With cap a power
+    # of two this puts the whole table in at most two chains.
+    table = (word * (2*cap))()
+    heads = (word * (cap+1))()
+    state = (word * 19)(*[rng.getrandbits(64) for _ in range(19)])
+    state[0] = ct.addressof(nb)
+    state[4:8] = ct.addressof(table), n, cap, ct.addressof(heads)
+    indices = {}
+    links = [0]*(cap+1)
+    records = []
+
+    def node(k):
+        if k not in indices and len(indices) < cap:
+            h = (k*0x61C88647 >> 32) & cap
+            records.extend([k, links[h]])
+            indices[k] = links[h] = len(indices)+1
+        return indices.get(k, 0)
+
+    for i, key in enumerate(types[::2]):
+        assert node(key) == i+1
+    table[:2*n] = records
+    heads[:] = links
+
+    def check(args):
+        data = [ct.create_string_buffer(v) for v in args]
+        rows = (word * (2*len(args)))()
+        for i, v in enumerate(data):
+            rows[2*i:2*i+2] = ct.addressof(v), len(args[i])
+        buf = (word * (len(args)+2))(*([2**64-1]*(len(args)+2)))
+        prior = list(state)
+        before = bytes(rows)
+        got = intern(state, rows, len(args), ct.byref(buf, 8))
+        expected = 0
+        if args != sorted(set(args)):
+            assert all(i == 2**64-1 for i in buf)
+        elif all(v in type_ids for v in args):
+            assert buf[1:-1] == [type_ids[v] for v in args]
+            expected = node(0)
+            for v in reversed(args):
+                if not expected:
+                    break
+                expected = node(2 << 62 | type_ids[v] << 31 | expected)
+        prior[5] = len(indices)
+        assert before == bytes(rows) and buf[0] == buf[-1] == 2**64-1
+        assert got == expected and list(state) == prior
+        assert table[:len(records)] == records and list(heads) == links
+
+    check([])
+    check([b"A", b"A"])
+    check([b"B", b"A"])
+    check([b"A", b"B", b"missing"])
+    check([b"A", b"B", b"BA"])
+    check([b"A", b"B", b"BA"])
+    check(sorted(type_ids))
+    for _ in range(120):
+        args = rng.sample(list(type_ids), rng.randrange(8))
+        check(args)
+        check(sorted(args))
+    assert list(nb) == names
+
+
+for capacity in (n, n+1, 2048):
+    exercise(capacity)
+print("PASS: ordered parameter types, exact hash chains, partial exhaustion and interning")

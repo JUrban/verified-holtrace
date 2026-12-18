@@ -522,8 +522,19 @@ vector in wire order and the registers for HT_TYARGS_MACHINE. The
 [frame proof](proof/tvargs_frame.ml) uses the descriptor and arena
 footprints to preserve unread rows and already written IDs.
 
-Linking to the type builder and coverage check, checking freshness,
-symbol installation and both bijection claims remain open. The classical driver still rejects A.
+[HT_AVECTOR_MACHINE](proof/avector.ml) links the order check, lookup
+and type builder in [412 bytes](src/avector.S). It takes the original
+descriptor rows and live tables. On success the returned ID denotes
+`Tyvar v1 -> ... -> Tyvar vn -> Bool`, with the names in strictly
+increasing order. HT_VA_CONTRACT recovers the physical graph at entry
+so the caller need only supply its known subset. The postcondition
+preserves that subset and adds the result. A failed allocation can
+leave a partially built type in memory, so the caller must reject.
+[Tests](tests/parameters.py) compare the IDs, links and bucket heads
+against a separate reconstruction, including partial exhaustion.
+
+Linking to the coverage check, checking freshness, symbol installation
+and both bijection claims remain open. The classical driver still rejects A.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and
