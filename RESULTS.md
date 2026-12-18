@@ -961,3 +961,28 @@ The last bin includes all lengths at least 64 when present. The reported
 insertion misses count the work to add distinct keys in an append-only
 table. They exclude probes for existing keys. Profile wall time includes
 the audit.
+
+### Whole-file chain lengths
+
+The [pinned 28-bit profile](benchmark/typed-wide-profile.json) accepted
+the complete file with the same checker section hash as the timed
+executable. The three cursors agreed with 568,791 type records,
+212,606,319 term records and 109,639,392 claims counted independently.
+No required declaration or manifest row remained.
+
+| Store | Entries | Buckets | Longest chain | Insertion misses |
+|---|---:|---:|---:|---:|
+| Names | 77,376 | 16,777,216 | 3 | 5,254 |
+| Types | 608,044 | 16,777,216 | 5 | 26,791 |
+| Named terms | 212,606,319 | 268,435,456 | 12 | 88,702,231 |
+| Projected terms | 274,946,835 | 268,435,456 | 12 | 146,568,681 |
+| Export labels | 19 | 16,777,216 | 1 | 0 |
+
+For n distinct keys assigned independently and uniformly to b buckets
+the expected number of colliding pairs is n(n−1)/(2b). The two term
+stores exceeded that value by 5.35% and 4.09%. The binder still drew
+91,494 of 150,661 samples (60.7%), with 91,116 inside lookup and
+insertion. The named store contains exactly one distinct key per term
+slot on this input. That observation does not justify assuming
+uniqueness on another input. Any optimized path must still handle a
+repeated key, including a repeated variable, soundly.
