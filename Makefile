@@ -200,6 +200,7 @@ machine: check
 semantic:
 	scripts/prove.sh semantic
 audit:
+	python3 scripts/check-audit.py
 	! grep -En '\b(new_axiom|mk_thm|CHEAT_TAC|admit|sorry|Obj\.magic)\b' proof/*.ml
 prove: audit semantic machine prove-exports prove-specified prove-outer
 build/measure: benchmark/measure.c | build
