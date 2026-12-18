@@ -29,6 +29,7 @@ needs "../../proof/bijlaw.ml";;
 needs "../../proof/bijclaim_pred.ml";;
 needs "../../proof/bijclaim.ml";;
 needs "../../proof/dread.ml";;
+needs "../../proof/bijselect.ml";;
 needs "../../proof/type_store.ml";;
 needs "../../proof/scheme_plain.ml";;
 needs "../../proof/manifest_fresh.ml";;

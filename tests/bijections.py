@@ -115,7 +115,9 @@ print("PASS: A and D equality roots, wrong predicate argument, select in place o
 
 claim = ct.CDLL("build/bijclaim.so").test_bijclaim
 claim.argtypes, claim.restype = [ptr, ptr, u64, u64], u64
-for pair in examples:
+
+
+def build_claims(pair):
     g = Example(*pair)
     slots = (u64 * 8)()
     g.ctx[15] = ct.addressof(slots)
@@ -129,6 +131,11 @@ for pair in examples:
     eq_bool = g.put(1 << 62 | 1)
     left = g.app(pred, g.r)
     second = g.app(g.app(eq_bool, left), inner)
+    return g, slots, eq, pred, first, second, inner, eq_bool, left
+
+
+for pair in examples:
+    g, slots, eq, pred, first, second, inner, eq_bool, left = build_claims(pair)
     for wrong in [g.app(pred, g.a), g.app(g.abs, g.r), pred, g.ara]:
         g.app(g.app(eq_bool, wrong), inner)
     g.app(g.app(eq_bool, left), first)
@@ -178,3 +185,28 @@ for count in [0, 1, 2, 9, 10, 11, 25, 34, 1025, 2**40+3]:
     for bad in [b"", b"! ", b"!!", b"0#", b"00", b"-0", b"-01", b"-", b"0\n", b"V"*15]:
         check_d(count, bad)
 print("PASS: newest-first D indices, ind exclusion, long distances and suffix rejection")
+
+
+select = ct.CDLL("build/bijselect.so").test_bijselect
+select.argtypes, select.restype = [ptr, u64], u64
+for pair in examples:
+    g, slots, _, _, first, second, *_ = build_claims(pair)
+    slots[4:6] = first << 32 | 1, second << 32 | 1
+    g.ctx[18], g.ctx[49] = ct.addressof(classes), 2
+    g.ctx[60] = ct.addressof(g.rows)
+    assert select(g.ctx, 4) and not select(g.ctx, 5)
+    # A single matching pair among 34 declarations with other schemes.
+    rows = (u64 * (8*34))()
+    for i in range(34):
+        rows[8*i:8*i+8] = g.rows
+        rows[8*i+3] = 100+i
+    g.ctx[58], g.ctx[60] = 35, ct.addressof(rows)
+    for i in range(34):
+        rows[8*i+3] = g.rows[3]
+        for j in range(34):
+            operand = index(33-j)
+            assert dread(operand, len(operand), g.ctx)
+            assert select(g.ctx, 5) == (i == j)
+            assert not select(g.ctx, 4)
+        rows[8*i+3] = 100+i
+print("PASS: pending A and 34-by-34 D row selection, absolute references and wrong direction")
