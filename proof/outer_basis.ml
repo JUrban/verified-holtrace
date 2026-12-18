@@ -31,13 +31,13 @@ let HT_MONO_SLICE = prove
 
 let HT_MONO_BASIS_MACHINE = prove
  (`!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc.
+       ra b x y root pins ptr ws axs symbols nc.
     ht_outer_layout a bs (pc+114) stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc /\
+       root pins ptr ws axs symbols nc /\
     (MAP val ws,MAP ht_pin_text pins) = ht_core_target ==>
     hoare x86
      (ht_flex_entry a bs pc stack ra b x y layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc)
+       root pins ptr ws axs symbols nc)
      (\s. ht_drive_return stack ra b x y (read RAX s) s /\
        (read RAX s = word 0 \/
         read RAX s = word 1 /\ ht_opaque_check (MAP val bs) = SOME(ht_core_history,[],ht_core_goal) /\

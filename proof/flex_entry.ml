@@ -20,22 +20,22 @@ let HT_FLEX_MEMORY = prove
 
 let ht_flex_entry = new_definition
  `ht_flex_entry a bs pc stack ra b x y layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc s <=>
+       root pins ptr ws axs symbols nc s <=>
     bytes_loaded s (word pc) ht_manifest_mc /\ read RIP s = word pc /\
     ht_outer_entry a bs (pc+114) stack ra b x y layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc (write RIP (word(pc+114)) s)`;;
+       root pins ptr ws axs symbols nc (write RIP (word(pc+114)) s)`;;
 
 let ht_flex_fields =
- [ht_outer_entry;ht_sg_entry;ht_ev_entry;ht_suite_entry;ht_outer_blank];;
+ [ht_outer_entry;ht_sg_entry;ht_ev_entry;ht_suite_entry;ht_outer_blank;ht_xa_views];;
 
 let HT_FLEX_PASS = prove
  (`!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc s t.
+       ra b x y root pins ptr ws axs symbols nc s t.
     ht_flex_entry a bs pc stack ra b x y layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc s /\
+       root pins ptr ws axs symbols nc s /\
     read RIP t = word(pc+114) /\ read RSP t = stack /\ ht_mf_preserved s t ==>
     ht_outer_entry a bs (pc+114) stack ra b x y layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc t`,
+       root pins ptr ws axs symbols nc t`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_flex_entry;ht_mf_preserved;ht_claim_regs] THEN
   STRIP_TAC THEN
   SUBGOAL_THEN `read memory t = read memory (write RIP (word(pc+114)) s)`
@@ -51,9 +51,9 @@ let HT_FLEX_PASS = prove
 
 let HT_FLEX_READY = prove
  (`!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc s.
+       ra b x y root pins ptr ws axs symbols nc s.
     ht_flex_entry a bs pc stack ra b x y layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc s ==>
+       root pins ptr ws axs symbols nc s ==>
     bytes_loaded s (word pc) ht_manifest_mc /\ read RIP s = word pc /\
     read RSP s = stack /\ read (memory :> bytes64 stack) s = ra /\ read RDX s = FST layout /\
     read (memory :> bytes64 (word_add (FST layout) (word 376))) s = root /\

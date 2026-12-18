@@ -5,15 +5,15 @@ needs "../../proof/flex_slice.ml";;
 
 let ht_flex_semantic_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole goal.
+       ra b x y root pins ptr ws axs symbols nc whole goal.
     ht_outer_layout a bs (pc+114) stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc /\
+       root pins ptr ws axs symbols nc /\
     ht_history (ht_fp_extract whole) /\ ht_in_scope (ht_fp_extract whole) goal /\
     (MAP val ws,MAP ht_pin_text pins) =
       (ht_expected_term goal,MAP ht_fp_row (REVERSE whole)) ==>
     hoare x86
      (ht_flex_entry a bs pc stack ra b x y layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc)
+       root pins ptr ws axs symbols nc)
      (\s. ht_drive_return stack ra b x y (read RAX s) s /\
        (read RAX s = word 0 \/
         read RAX s = word 1 /\ ?env. ALL2 ht_fp_fits whole env /\
@@ -62,14 +62,14 @@ let HT_BASIS_PLAN = prove
 
 let HT_BASIS_SEMANTIC = prove
  (`!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc extra.
+       ra b x y root pins ptr ws axs symbols nc extra.
     ht_outer_layout a bs (pc+114) stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc /\
+       root pins ptr ws axs symbols nc /\
     MAP val ws = FST ht_basis_target /\
     MAP ht_pin_text pins = APPEND (SND ht_basis_target) (MAP (\name. ht_text name,[],[]) extra) ==>
     hoare x86
      (ht_flex_entry a bs pc stack ra b x y layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc)
+       root pins ptr ws axs symbols nc)
      (\s. ht_drive_return stack ra b x y (read RAX s) s /\
        (read RAX s = word 0 \/
         read RAX s = word 1 /\ ?env. ALL2 ht_fp_fits (ht_basis_plan extra) env /\
