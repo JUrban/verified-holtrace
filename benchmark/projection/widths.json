@@ -1,0 +1,47 @@
+[
+  {
+    "input": "prime.50",
+    "claims": 91068,
+    "max_hypotheses": 20,
+    "binary": 56595,
+    "binary_widths_0_1_2_3_4_5plus": [
+      34574,
+      16082,
+      3706,
+      1334,
+      409,
+      490
+    ],
+    "comparison_bound": 237311
+  },
+  {
+    "input": "seg.0001.50",
+    "claims": 11161282,
+    "max_hypotheses": 74,
+    "binary": 6484462,
+    "binary_widths_0_1_2_3_4_5plus": [
+      3267986,
+      1984907,
+      557981,
+      277633,
+      136713,
+      259242
+    ],
+    "comparison_bound": 107592563
+  },
+  {
+    "input": "first-pruned.50",
+    "claims": 6739925,
+    "max_hypotheses": 74,
+    "binary": 4170653,
+    "binary_widths_0_1_2_3_4_5plus": [
+      2199688,
+      1006263,
+      420843,
+      224151,
+      108226,
+      211482
+    ],
+    "comparison_bound": 82686162
+  }
+]

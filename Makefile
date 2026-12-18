@@ -658,3 +658,13 @@ build/cached: src/unary_launch.c src/cached.S src/classes.S src/claims.h src/rul
 	cat $(CACHED_PARTS) | cmp - build/cached.bin
 	objcopy -O binary -j .ht_classes $@ build/cachedclasses.bin
 	cat build/digits.bin build/short.bin | cmp - build/cachedclasses.bin
+
+build/project-order: benchmark/projection/project.c benchmark/projection/order.h | build
+	$(CC) $(CFLAGS) -DHT_CHECK_ORDER -o $@ $<
+
+.PHONY: projection-order
+projection-order: build/project-order
+	python3 benchmark/projection/extract.py build/prime.50 build/flt/run/seg.0001.50 build/first-pruned.50
+	for trace in prime.50 seg.0001.50 first-pruned.50; do \
+	  taskset -c $${CPU:-18} build/project-order skip build/$$trace.proj || exit 1; done
+	taskset -c $${CPU:-18} python3 benchmark/projection/widths.py build/{prime,seg.0001,first-pruned}.50.proj

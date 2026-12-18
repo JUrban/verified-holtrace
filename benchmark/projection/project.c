@@ -221,6 +221,10 @@ static void check_sets(u32 *data, u32 nt, u32 nth, size_t words) {
 #include "x86.h"
 #endif
 
+#ifdef HT_CHECK_ORDER
+#include "order.h"
+#endif
+
 int main(int argc, char **argv) {
     if (argc != 3) return 2;
     named = !strcmp(argv[1],"named");
@@ -253,6 +257,9 @@ int main(int argc, char **argv) {
     ids = alloc(n+1,sizeof(u32));
     project(terms,n);
     double t1 = now();
+#ifdef HT_CHECK_ORDER
+    if (!named) check_order(data,n,nth);
+#endif
     if (!named) check_sets(data,n,nth,offset);
     double t2 = now();
 #ifdef HT_CHECK_PROJECT

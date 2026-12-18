@@ -74,4 +74,28 @@ allows 1,024 nested compound calls. Exceeding any limit can cause a
 rejection. The caller must bound the requested named ID, supply a
 valid named dictionary and size the one-based cache and mask
 arrays to include the last ID. The loop checks that neither child is a forward reference. The [machine proof](../../proof/project_return.ml) covers this routine
-for valid named entries in the pure fragment. It is separate from the U/R/B checker. These timings do not cover proof replay.
+for valid named entries in the pure fragment. The cached U/R/B checker uses the same routine. These timings do not cover proof replay.
+
+## Walking the original hypothesis lists
+
+`make projection-order` tries a read-only walk over the three sequences
+before the sorting pass. The pinned verifier checks strict alpha ordering
+in `tag_t` before extraction. It records the original wire order. Drop each
+opposite conclusion on Z, consume all parent heads matching the next
+claimed key, and require at least one match and simultaneous exhaustion.
+F uses the same parent twice for this experiment. Distinctness and Boolean
+types require their own checks. Success witnesses equality as sets without
+assuming any ordering on the input. This can reject reordered sets that
+the reference relation accepts.
+
+| Extract | E | P | V | Z | F | Walk failures |
+|---|---:|---:|---:|---:|---:|---:|
+| prime.50 | 20,238 | 23,535 | 4,943 | 7,879 | 3,308 | 0 |
+| first Fermat segment | 2,129,839 | 2,367,300 | 449,925 | 1,537,398 | 451,569 | 0 |
+| pruned first segment | 1,388,806 | 1,704,086 | 385,850 | 691,911 | 292,444 | 0 |
+
+[Widths](widths.json) show 3,267,986 empty and 1,984,907 singleton
+results among the first segment's 6,484,462 binary inferences. The largest
+claim had 74 hypotheses. The comparison bound counts a simpler alternative
+with nested membership scans in both directions plus pairwise distinctness.
+No width bound follows for other traces.
