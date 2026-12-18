@@ -4,7 +4,7 @@ needs "../outer-proof/equation.ml";;
 needs "../../proof/manifest_return.ml";;
 needs "../../proof/seal_return.ml";;
 
-needs "../../proof/auxiliary_bytes.ml";;
+needs "../outer-proof/auxiliary_bytes.ml";;
 
 let HT_DH_EXEC = X86_MK_EXEC_RULE ht_defhead_mc;;
 

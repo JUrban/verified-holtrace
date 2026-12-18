@@ -4,7 +4,7 @@ needs "../../proof/defhead_equation.ml";;
 needs "../outer-proof/opaque_address.ml";;
 needs "../outer-proof/opaque_table.ml";;
 
-needs "../../proof/auxiliary_bytes.ml";;
+needs "../outer-proof/auxiliary_bytes.ml";;
 
 let HT_FX_EXEC = X86_MK_EXEC_RULE ht_flex_mc;;
 
