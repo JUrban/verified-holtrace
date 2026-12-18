@@ -3,7 +3,8 @@
    and term substitution sources are user variables. *)
 needs "../../proof/scheme_proper.ml";;
 needs "../../proof/ahead_store.ml";;
-needs "../../proof/aread.ml";;
+needs "../../proof/apred.ml";;
+needs "../../proof/dframe.ml";;
 needs "../../proof/qualify_layout.ml";;
 needs "../../proof/opaque_bridge.ml";;
 needs "../../proof/expect_return.ml";;

@@ -135,3 +135,46 @@ for bad in (b"^@!", b"#!", b"#^!", b"##!", b"#@@", b"#@-0", b"#@!" + b"\x00"):
 for bad in (b"", b"]", b"]x]y]", b"]x]y]z", b"]x]]z]", b"x]y]z]", b"]x]y]z]]"):
     read(b"#@!" + bad, 4)
 print("PASS: linked A operands, closed witness and exact descriptor suffix")
+
+# Supply box.50's type keys and term-slot types for the linked A path.
+# Slot two denotes A -> A. Predicate slot three has type (A -> A) -> bool.
+intro = ct.CDLL("build/aintro.so").test_aintro
+intro.argtypes, intro.restype = aread.argtypes, u64
+tyslots = (u64 * 5)(1, 2, 3, 4, 5)
+tykeys = (u64 * 10)()
+tykeys[2] = 1 << 62 | 1 << 31
+for r, (left, right) in enumerate([(2, 2), (3, 1), (3, 4)]):
+    tykeys[4+2*r] = 2 << 62 | left << 31 | right
+ctx[32 // 8], ctx[96 // 8] = ct.addressof(tykeys), ct.addressof(tyslots)
+slots[3] = 4 << 32 | 4
+
+
+def accept(raw, expected, k=4):
+    rows = (u64 * (2*k + 2))()
+    tmp = ct.cast(ct.byref(rows, 8), ct.POINTER(u64))
+    src = ct.create_string_buffer(raw)
+    arrays = (ctx, records, slots, cells, ends, classes, src, tyslots, tykeys)
+    before = [bytes(a) for a in arrays]
+    ok = intro(src, len(raw), ctx, tmp, k, out)
+    assert rows[0] == rows[-1] == 0
+    assert before == [bytes(a) for a in arrays]
+    assert ok == expected, (raw, expected, ok)
+    if ok:
+        assert tuple(out) == (2, 3, len(suffix), 4)
+
+
+accept(payload, 1)
+accept(b"2 3 0 " + suffix, 1)
+accept(payload, 0, 3)
+for short in b"!@$%":
+    accept(bytes([short]) + payload[1:], 0)
+for i in [1, 2, 3, 5]:
+    slots[3] = 4 << 32 | i
+    accept(payload, 0)
+slots[3] = 4 << 32 | 4
+tykeys[0] = 1
+accept(payload, 0)
+tykeys[0] = 0
+for short in [b"#@!", b"#!@" + suffix, b"##!" + suffix, payload[:-1]]:
+    accept(short, 0)
+print("PASS: A descriptor, witness, predicate type tag, domain ID and Boolean result")
