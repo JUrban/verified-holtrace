@@ -2,7 +2,7 @@
    are checked together. The record dispatch contract remains open. *)
 needs "../../proof/outer.ml";;
 needs "../../proof/outer_verify.ml";;
-needs "../../proof/outer_import.ml";;
+needs "../../proof/outer_access.ml";;
 
 let ht_outer_program = new_definition
  `ht_outer_program tail = APPEND (ht_exports_program tail) ht_opaquegate_mc`;;
