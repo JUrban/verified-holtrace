@@ -1,6 +1,7 @@
 (* Recover the symbol key from the very equation compared at C.
    The R14 slot is restored by the match caller. *)
 needs "../../proof/opaque_theorem.ml";;
+needs "../../proof/flex_body.ml";;
 
 let ht_ou_call_spec =
  `!pc stack ctx slots i packed.
@@ -218,28 +219,33 @@ let ht_ou_step = new_definition
 
 let ht_ou_define_spec =
  `!pc entry stack ra ctx symbols nc env tms names types nodes pin leftn name rhs
-    nb tb mb ptr ws a bs b ys tbl fresh tys db labels.
-    ht_intro env name rhs /\ MAP val ys = ht_text name /\
-    MAP val ws = ht_expected_term (Var (ht_user name) (typeof rhs) === rhs) ==>
+    nb tb mb ptr ws a bs b ys tbl fresh tys db labels body.
+    ALL ht_wt tms /\ ALL (ht_in_scope env) tms /\ ht_fresh env name /\
+    ht_fp_side (name,body) /\ MAP val ys = ht_text name /\
+    MAP val ws = FST(SND(ht_fp_format body name)) /\ rhs = ht_fz_rhs name tms bs ==>
     ensures x86
      (\s. ht_ou_live pc stack ra ctx symbols nc env tms names types nodes pin leftn s /\
           ht_oc_ready T pc entry stack ctx pin nb tb mb ptr ws names types nodes tms s /\
+          ht_fz_more T stack ctx pin name env tms names types nodes s /\
           ht_ox_source T pc stack ctx pin a bs b ys tbl (LENGTH tms) s /\
           read RIP s = word(pc+422) /\
           read RSP s = stack /\ read RDI s = a /\ read RSI s = word(LENGTH bs))
      (\s. ht_ou_result stack ra ctx symbols nc env tms pin leftn name rhs s /\
-          (read RAX s = word 1 ==> ht_ou_step env fresh tys tms db labels name rhs bs))
+          (read RAX s = word 1 ==> ht_ou_step env fresh tys tms db labels name rhs bs /\
+            (body = NONE \/ body = SOME rhs)))
      (ht_ou_frame stack ctx symbols nc)`;;
 
 let HT_OU_DEFINE = prove
  (ht_ou_define_spec,
   REPEAT GEN_TAC THEN REWRITE_TAC[ensures] THEN STRIP_TAC THEN X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
   ht_ou_facts `s:x86state` THEN
+  UNDISCH_THEN `rhs = ht_fz_rhs name tms bs` (LABEL_TAC "body") THEN
   MP_TAC(SPECL [`T`;`pc:num`;`entry:num`;`stack:int64`;`ctx:int64`;`pin:int64`;
     `nb:int64`;`tb:int64`;`mb:int64`;`ptr:int64`;`ws:int16 list`;`names:num->string->bool`;
     `types:num->type->bool`;`nodes:num->term->bool`;`tms:term list`;`a:int64`;`bs:byte list`;
-    `b:int64`;`ys:byte list`;`tbl:int64`;`Var (ht_user name) (typeof rhs) === rhs`] HT_OX_MATCH) THEN
-  ASM_REWRITE_TAC[] THEN DISCH_THEN HT_CHAIN_TAC THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
+    `b:int64`;`ys:byte list`;`tbl:int64`;`name:string`;`env:(string#term)list`] HT_FZ_MATCH) THEN
+  ANTS_TAC THENL [MATCH_MP_TAC HT_FZ_FORMAT THEN MAP_EVERY EXISTS_TAC [`name:string`;`body:term option`] THEN
+    ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
   X_GEN_TAC `t:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 MP_TAC ASSUME_TAC) THEN
   ht_ou_advance `s:x86state` `t:x86state` THEN STRIP_TAC THENL
    [HT_CHAIN_TAC(SPECL [`pc:num`;`stack:int64`;`ra:int64`] HT_OD_BAD) THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
@@ -247,6 +253,9 @@ let HT_OU_DEFINE = prove
     ASM_REWRITE_TAC[ht_ou_result;EQT_ELIM(WORD_REDUCE_CONV `~(word 0:int64 = word 1)`)] THEN
     MATCH_MP_TAC HT_OU_JOIN THEN EXISTS_TAC `t:x86state` THEN ASM_REWRITE_TAC[] THEN
     MATCH_MP_TAC HT_OU_REJECT THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
+  MP_TAC(SPECL [`env:(string#term)list`;`tms:term list`;`name:string`;`body:term option`;
+    `ws:int16 list`;`bs:byte list`;`i:num`;`tm:term`;`rhs:term`] HT_FZ_BODY) THEN
+  ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN (MAP_EVERY ASSUME_TAC o CONJUNCTS)] THEN
   SUBGOAL_THEN `ht_ou_step env fresh tys tms db labels name rhs bs` ASSUME_TAC THENL
    [REWRITE_TAC[ht_ou_step] THEN MATCH_MP_TAC HT_OP_DEFINE THEN EXISTS_TAC `i:num` THEN
     ASM_REWRITE_TAC[];ALL_TAC] THEN

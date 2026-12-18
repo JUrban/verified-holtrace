@@ -1,6 +1,7 @@
 (* The active definition claim. Decode one term, check the exact
    theorem, then append its slot to the theorem store. *)
 needs "../../proof/opaque_read_slot.ml";;
+needs "../../proof/flex_match.ml";;
 
 let ht_ot_frame = new_definition
  `ht_ot_frame stack ctx cells ends room limit s t <=>
@@ -40,13 +41,27 @@ let ht_ot_step = new_definition
     ht_opaque_advance (CONS 116 (MAP val (bs:byte list))) (CONS (name,rhs) env,T,tys,tms,db,labels,NONE) =
     SOME(CONS (name,rhs) env,F,tys,tms,CONS ([],ht_defeq name rhs) db,labels,NONE)`;;
 
+let HT_FZ_CLAIM_CASE = prove
+ (`!ws env name rhs tm.
+    (ws = [] \/ MAP val ws = ht_expected_term (ht_defeq name rhs)) /\
+    ht_fz_valid F (CONS (name,rhs) env) name ws tm ==>
+    tm = ht_defeq name rhs`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_fz_valid;ht_fx_valid;ht_origin;option_INJ] THEN
+  SUBGOAL_THEN `!t. ~(ht_expected_term t = [])` ASSUME_TAC THENL
+   [MATCH_MP_TAC term_INDUCT THEN REWRITE_TAC[ht_expected_term;NOT_CONS_NIL];ALL_TAC] THEN
+  DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "pattern") (DISJ_CASES_THEN MP_TAC)) THENL
+   [REMOVE_THEN "pattern" (DISJ_CASES_THEN2 SUBST1_TAC ASSUME_TAC) THEN
+    ASM_REWRITE_TAC[MAP;HT_EXPECT_INJ] THEN ASM_MESON_TAC[];
+    STRIP_TAC THEN ASM_REWRITE_TAC[ht_defeq]]);;
+
 let ht_ot_claim_spec =
  `!pc entry stack ra ctx pin nb tb mb ptr ws names types nodes tms a bs tbl
     cells ends used room limit db env name rhs tys labels.
     ht_ob_layout pc stack ctx cells ends room limit /\ used <= room /\ LENGTH db <= limit /\
-    ht_history (CONS (name,rhs) env) /\ MAP val ws = ht_expected_term (ht_defeq name rhs) ==>
+    ht_history (CONS (name,rhs) env) /\ (ws = [] \/ MAP val ws = ht_expected_term (ht_defeq name rhs)) ==>
     ensures x86
      (\s. ht_oc_ready F pc entry stack ctx pin nb tb mb ptr ws names types nodes tms s /\
+          ht_fz_more F stack ctx pin name (CONS (name,rhs) env) tms names types nodes s /\
           ht_ox_source F pc stack ctx pin a bs (word 0) [] tbl (LENGTH tms) s /\
           (!t. ht_protected [(ht_oc_area stack,49544)] s t ==>
                ht_ot_data pc stack ra ctx cells ends used room limit tms db t) /\
@@ -62,13 +77,13 @@ let ht_ot_claim_spec =
 
 let HT_OT_CLAIM = prove
  (ht_ot_claim_spec,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ensures] THEN STRIP_TAC THEN X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
-  let p = `ht_defeq name rhs` in
+  REPEAT GEN_TAC THEN REWRITE_TAC[ensures] THEN DISCH_THEN (MAP_EVERY ASSUME_TAC o CONJUNCTS) THEN
+  X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
   MP_TAC(SPECL [`F`;`pc:num`;`entry:num`;`stack:int64`;`ctx:int64`;`pin:int64`;
     `nb:int64`;`tb:int64`;`mb:int64`;`ptr:int64`;`ws:int16 list`;`names:num->string->bool`;
     `types:num->type->bool`;`nodes:num->term->bool`;`tms:term list`;`a:int64`;`bs:byte list`;
-    `word 0:int64`;`[]:byte list`;`tbl:int64`;p] HT_OX_MATCH) THEN
-  REWRITE_TAC[] THEN ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL
+    `word 0:int64`;`[]:byte list`;`tbl:int64`;`name:string`;`CONS (name:string,rhs:term) env`] HT_FZ_MATCH) THEN
+  REWRITE_TAC[] THEN ANTS_TAC THENL [ASM_MESON_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL
    [ASM_REWRITE_TAC[];ALL_TAC] THEN
   X_GEN_TAC `t:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 MP_TAC ASSUME_TAC) THEN
   STRIP_ASSUME_TAC(REWRITE_RULE[ht_oc_saved;ht_claim_regs](ASSUME `ht_oc_saved stack s t`)) THEN
@@ -79,6 +94,9 @@ let HT_OT_CLAIM = prove
     GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN
     ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_OT_REJECT THEN EXISTS_TAC `t:x86state` THEN ASM_REWRITE_TAC[];
     ALL_TAC] THEN
+  SUBGOAL_THEN `tm = ht_defeq name rhs` SUBST_ALL_TAC THENL
+   [MATCH_MP_TAC HT_FZ_CLAIM_CASE THEN MAP_EVERY EXISTS_TAC [`ws:int16 list`;`env:(string#term)list`] THEN
+    ASM_REWRITE_TAC[];ALL_TAC] THEN
   SUBGOAL_THEN `ht_ot_step env name rhs tys tms db labels bs` ASSUME_TAC THENL
    [REWRITE_TAC[ht_ot_step] THEN MATCH_MP_TAC HT_OP_PUBLISH THEN EXISTS_TAC `i:num` THEN
     ASM_REWRITE_TAC[];ALL_TAC] THEN
