@@ -41,8 +41,9 @@ let ht_rb_rule_spec =
      (\s t. read memory t = read memory s /\ ht_claim_regs s t)`;;
 
 
-let HT_RB_RULE = prove
- (ht_rb_rule_spec,
+(* Both the literal and the cached paths decode one claim slot and
+   destruct its equation before checking the two sides. *)
+let ht_one_equation_tac route shape reject load equation offset =
   REPEAT GEN_TAC THEN REWRITE_TAC[ensures] THEN DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "op") STRIP_ASSUME_TAC) THEN
   X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
   MP_TAC (SPEC_ALL HT_RB_LOOKUP) THEN ASM_REWRITE_TAC[] THEN
@@ -57,12 +58,12 @@ let HT_RB_RULE = prove
    [MATCH_MP_TAC (ISPECL [`tms:term list`;`ht_reference types nodes`;`ws:int64 list`;
         `slots:int64`;`s:x86state`;`left:num`;`x:term`] HT_SLOT_READ) THEN ASM_REWRITE_TAC[];
     ALL_TAC] THEN
-  HT_CHAIN_TAC (SPECL [`pc:num`;`ctx:int64`;`op:int64`] HT_RB_ROUTE) THENL
+  HT_CHAIN_TAC (SPECL [`pc:num`;`ctx:int64`;`op:int64`] route) THENL
    [ASM_REWRITE_TAC[];ALL_TAC] THEN
   X_GEN_TAC `u:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 (fun th -> USE_THEN "op" (fun h -> ASSUME_TAC (REWRITE_RULE[h] th)))
     (STRIP_ASSUME_TAC o REWRITE_RULE[ht_at_branch] o MATCH_MP HT_AT_BRANCH)) THEN
   MP_TAC (SPECL [`pc:num`;`ctx:int64`;`ends:int64`;`n:num`;`word start:int64`;
-    `word used:int64`] HT_RB_SHAPE) THEN
+    `word used:int64`] shape) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL
    [RULE_ASSUM_TAC (REWRITE_RULE[ht_boundary;bytes_loaded;READ_COMPONENT_COMPOSE]) THEN
     ASM_REWRITE_TAC[bytes_loaded;ht_boundary;READ_COMPONENT_COMPOSE];ALL_TAC] THEN
@@ -70,7 +71,7 @@ let HT_RB_RULE = prove
     (STRIP_ASSUME_TAC o REWRITE_RULE[ht_claim_regs] o MATCH_MP HT_ASSUME_SHAPE_FRAME)) THEN
   COND_CASES_TAC THENL
    [STRIP_TAC; DISCH_TAC THEN HT_CHAIN_TAC(SPECL [`pc:num`;`stack:int64`;`ra:int64`]
-      HT_RB_REJECT) THENL
+      reject) THENL
      [RULE_ASSUM_TAC (REWRITE_RULE[bytes_loaded;READ_COMPONENT_COMPOSE]) THEN
       ASM_REWRITE_TAC[bytes_loaded;READ_COMPONENT_COMPOSE];
       GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 STRIP_ASSUME_TAC
@@ -80,14 +81,14 @@ let HT_RB_RULE = prove
   let w = `read (memory :> bytes64 (word_add slots (word(8*left)))) s` in
   MP_TAC (SPECL [`pc:num`;`ctx:int64`;`cells:int64`;`slots:int64`;`mb:int64`;`start:num`;
       `left:num`;w;`read (memory :> bytes64 (word_add cells (word(8*start)))) s`;
-      `ht_claim_word cells slots start s`] HT_RB_LOAD) THEN
+      `ht_claim_word cells slots start s`] load) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL
    [RULE_ASSUM_TAC (REWRITE_RULE[bytes_loaded;READ_COMPONENT_COMPOSE]) THEN
     ASM_REWRITE_TAC[bytes_loaded;ht_claim_word;READ_COMPONENT_COMPOSE];ALL_TAC] THEN
   X_GEN_TAC `z:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 STRIP_ASSUME_TAC
     (STRIP_ASSUME_TAC o REWRITE_RULE[ht_claim_regs] o MATCH_MP HT_RB_LOAD_FRAME)) THEN
-  FIRST_ASSUM (ASSUME_TAC o MATCH_MP HT_RB_EQUATION) THEN
-  MP_TAC (SPECL [`pc+95`;`stack:int64`;`ra:int64`;`nb:int64`;`tb:int64`;`mb:int64`;
+  FIRST_ASSUM (ASSUME_TAC o MATCH_MP equation) THEN
+  MP_TAC (SPECL [offset;`stack:int64`;`ra:int64`;`nb:int64`;`tb:int64`;`mb:int64`;
     `names:num->string->bool`;`types:num->type->bool`;`nodes:num->term->bool`;
     `ht_claim_word cells slots start s`;`p:term`] HT_EQUATION) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL
@@ -100,7 +101,11 @@ let HT_RB_RULE = prove
    [MATCH_MP_TAC (CONJUNCT1 (SPEC_ALL eventually_RULES)) THEN ASM_REWRITE_TAC[ht_claim_regs];
     ALL_TAC] THEN
   USE_THEN "operand" (fun v -> FIRST_ASSUM (fun g ->
-    ASSUME_TAC (MATCH_MP HT_GOAL_ROOT (CONJ g v)))) THEN
+    ASSUME_TAC (MATCH_MP HT_GOAL_ROOT (CONJ g v))));;
+
+let HT_RB_RULE = prove
+ (ht_rb_rule_spec,
+  ht_one_equation_tac HT_RB_ROUTE HT_RB_SHAPE HT_RB_REJECT HT_RB_LOAD HT_RB_EQUATION `pc+95` THEN
   let id = `word_ushr (read (memory :> bytes64 (word_add slots (word(8*left)))) s) 32` in
   MP_TAC (SPECL [`pc:num`;`stack:int64`;`ctx:int64`;`ra:int64`;`nb:int64`;`tb:int64`;`mb:int64`;
     `names:num->string->bool`;`types:num->type->bool`;`nodes:num->term->bool`;`op:int64`;id;

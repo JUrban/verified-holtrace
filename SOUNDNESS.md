@@ -346,3 +346,16 @@ allows read-only validators to use two array loads for alpha comparison.
 The cache and interning tables are writable only during projection. A
 failed projection must stop checking. The original unconditional call
 theorem applies to `build/unary`.
+
+[HT_PRECACHE](proof/precache.ml) covers all 790 bytes from the claim
+validator entry to an early failure return or the start of rule
+checking. It requires the projection state and named DAG invariants,
+the actual named count at offset 72, and the specified layout. It uses
+49,208 bytes of stack below the return address. On continuation, every
+named term has been projected. [HT_COMPLETE](proof/refl_result.ml)
+turns this into the read-only alpha comparison property. HT_REFL_RULE
+requires exactly one claim slot, checks a typed equation and compares
+both sides with the operand. [HT_CACHED_TAIL](proof/cached_validator.ml)
+combines it with the literal U and B cases. The local contracts require
+a proof of the connection between the projection code, the validators
+and the archive before they yield a call theorem for the binary.
