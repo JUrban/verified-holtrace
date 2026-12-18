@@ -1,0 +1,91 @@
+# Library targets and context extensions
+
+## First named target
+
+After `make reference`, `make core` copies the first 9,465 lines of
+`prime.50` unchanged through `/!MONO_EXISTS`. [The extractor](scripts/core.py)
+pins the bytes and checks the counts and C result. With the HOL Light
+dependencies installed, `make replay` checks theorem 2723 (zero-based),
+the named export, HOL Light's MONO_EXISTS and this separately written goal
+for exact agreement, with no hypotheses.
+
+```
+(!x:A. P x ==> Q x) ==> ((?x. P x) ==> (?x. Q x))
+```
+
+Here P and Q have type A → bool. The term has free variables as is customary
+for a HOL theorem. The checker must require empty hypotheses, while retaining
+the exact identities of these free variables.
+
+| Input | Bytes | Claims | S | T | Definitions | Names |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| prime through MONO_EXISTS | 59,336 | 2,724 | 980 | 14 | 9 | 17 |
+| Fermat first cut before first X | 194,232 | 9,640 | 2,919 | 25 | 10 | 0 |
+
+With the first Fermat segment available, `make core-fermat` also extracts
+and C-checks the second row, ending immediately before line 31,325.
+Going all the way to the first A (line 51,785) would require two X steps.
+There is no named export in that interval. Both rows are test inputs.
+The x86 driver cannot yet check either. Once supported, include startup
+in timings and measure multiple fresh runs. Both prefixes are small.
+
+## Target judgment
+
+The primary result will be **syntactic derivability** relative to an
+explicit ordered context. A successful call must identify a well-formed
+extension history and derive the independent target with empty hypotheses
+in that history. Each step may use only earlier declarations and proved
+sequents. Prove a weakening lemma for *fresh* extensions so previously
+published sequents retain their meaning. A name resolves to a checked
+slot. The final statement, the transitive definitions of all symbols
+in it and the permitted axioms must match the independent specification.
+An input which also supplies a goal only proves the theorem for that
+particular goal. A fixed benchmark needs its own pinned specification.
+
+## Constant definitions
+
+1. Start with the primitive types, equality and choice. Keep user
+   variables and constants in disjoint namespaces even if their printed
+   names agree. Abstraction and S may bind or replace only user variables.
+2. For C check the fresh left variable, the equation type, closure of the
+   right side in the old context and inclusion of its type variables in
+   the declared type. Install the symbol before reading further declarations.
+   Publish the definition theorem only after checking its claim. The
+   optional omitted claim creates no theorem slot.
+3. At each use check that the entire requested type is an instance of the
+   declared scheme, including repeated type parameters. T also acts on
+   the instance type of a constant. It must preserve its symbol.
+4. Keep opaque symbols and definition DAGs during replay. For the first
+   prefix prove a simulation by the expansion of [context.ml](proof/context.ml)
+   and [named.ml](proof/named.ml). The key lemmas needed are stability of
+   old expansions, commutation with substitution and instantiation modulo
+   alpha, and preservation of inference under expansion. A definition
+   theorem then expands to reflexivity. The existing named checker uses
+   two passes and exact equality. Its theorem alone does not establish
+   that simulation for the [set checker](proof/projected.ml).
+
+## Type definitions, axioms and semantics
+
+For A require a checked theorem without hypotheses of the form P w,
+with P closed in the old context. Derive the new type parameters from
+the sorted distinct type variables in P. Check the fresh type constructor
+and two fresh, distinct constants abs and rep with the appropriate types.
+Record the first result `abs (rep a) = a` and the companion
+`P r = (rep (abs r) = r)` as one extension. D must select the matching
+A entry. Check both claims against the derived terms. This needs general
+type applications beyond Model's Bool, Ind, Tyvar and Fun.
+
+For X admit only the exact typed instances of eta, choice and infinity
+specified for the foundational run, checking all referenced definitions.
+A segmented replay may also resolve imports against previously checked
+exports under compatible contexts. Prove the link by induction over
+segments from the empty history. No segment digest can provide a premise.
+
+The syntactic theorem must include all side conditions for each extension.
+A separate semantic justification must interpret a fresh constant by its
+closed right side and a fresh type by the nonempty subset selected by P,
+using the witness to interpret abs off that subset. For infinity it needs
+a metatheory supporting an infinite individual domain and appropriate
+function spaces and choice. The existing finite-individual model does
+not supply this result. The extension and semantic proofs described here
+remain open.

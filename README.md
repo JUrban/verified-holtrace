@@ -22,7 +22,7 @@ This project aims to verify a single-core x86-64 HOLTrace checker down to its ex
 | [General EOF path](proof/end_check.ml) | x86 return of one from the last dispatcher on EOF implies the archive ends in the exact fixed sequent. Requires a valid archive and declaration stores. |
 | [General declaration path](proof/boot.ml) | The driver, dispatch and six x86 handlers start with empty dictionaries. The proof still assumes correct nondeclaration and end-of-input handling |
 | [Pending inferences](proof/pending.ml) | Stable operand slots for all ten pure rules, including substitution lists. [Eight fixed-arity instructions](proof/queue_route.ml) now have x86 queue handlers. A claim must still verify the inference |
-| [Definition reader](proof/named.ml) | A HOL function with exact user and constant names, transparent definitions and a second check of the expansion in pure HOL |
+| [Definition reader](proof/named.ml) and [extension design](EXTENSIONS.md) | A HOL function with exact user and constant names, transparent definitions and a second check of the expansion in pure HOL |
 | [Native specification](proof/native.ml) | A relation over complete ASCII byte sequences, typed declarations, numeric references, inference lines, claims and names in pure HOL |
 | [Machine proof](proof/bridge.ml) | x86-64 success implies acceptance by the native specification, derivability and model validity for the fixed goal, with no object axioms |
 | [ID decoder](proof/index_contract.ml) | A separate verified x86 subroutine for all three ID encodings, including [base-32 scanning](proof/scan.ml), overflow, range checks and suffix length |
@@ -49,7 +49,8 @@ Use x86-64 Linux. The tested host has Ubuntu 24.04, GCC 13.3, binutils 2.42, GNU
 make setup             # fetch pinned sources, build HOL Light and C, unpack public inputs
 make test              # build, compare linked code and data, run regressions and fuzz
 make -j2 prove         # separate fresh HOL processes for semantics and machine proofs
-make replay            # independent replay of the small fixtures and ONE_OR_PRIME
+make core              # extract and C-check the MONO_EXISTS prefix of prime.50
+make replay            # HOL Light replay of fixtures, MONO_EXISTS and ONE_OR_PRIME
 build/slice < tests/derive.50
 make benchmark         # CPU=18 by default, override for a different CPU set
 make profile

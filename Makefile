@@ -185,7 +185,12 @@ profile:
 	benchmark/profile.sh >build/profile.txt
 fermat:
 	taskset -c 1-16 scripts/fermat.sh
-replay:
+.PHONY: core core-fermat
+core:
+	python3 scripts/core.py
+core-fermat:
+	python3 scripts/core.py --fermat
+replay: core
 	scripts/replay.sh
 clean:
 	rm -f build/{nine,nine.bin,nine.classes,bodyinst.bin,guardinst.o,rawguardinst.bin,sopen.o,sranges.o,rawsopen.bin,rawsranges.bin,rawsrule.bin,srule-test,test-srule.bin,eight-large,eight-large.bin,eight-large.classes,sclaim-test,scompare.o,scover.o,sclaim.o,rawscompare.bin,rawscover.bin,rawsclaim.bin,project-sclaim,sbind-test,sbind.o,rawsbind.bin,smatch-test,smatch.o,rawsmatch.bin,project-smatch,project-inst,eight,absload.o,absmatch.o,setone.o,seven,absopen.o,visit-test,project-visit,visit.o,trans.o,holdleft.o,holdclaim.o,mkcomb.o,inference,triple.o,twice.o,guard*.o,orient.o,setpair.o,setopen.o,sets-test,unique.o,unique-test,weave-test,weave.o,cached,precache.o,refl.o,alpha.so,alpha.o,project.so,project.o,close.o,lintern.o,unary,deny.o,rb.o,equation.o,assume.o,merge.o,merge-test,target.o,goal.o,claims.o,claims-test,sub.o,sequence.o,sequence.so,series.o,fixed.o,fixed-test,slot.o,slot.so,duo.o,duo.so,wrap?.o,dispatch.o,drive.o,drive-test,slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,record.so,record.o,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}

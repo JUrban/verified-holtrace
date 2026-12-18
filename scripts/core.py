@@ -1,0 +1,40 @@
+"""Reproduce early, axiom-free library targets from pinned input bytes."""
+from collections import Counter
+import hashlib
+from pathlib import Path
+import subprocess
+import sys
+
+
+def cut(source, stop, out, digest, counts):
+    data = bytearray()
+    ops = Counter()
+    with Path(source).open("rb") as f:
+        for line in f:
+            if line.startswith(b"X"):
+                break
+            data.extend(line)
+            ops[chr(line[0])] += 1
+            if line == stop:
+                break
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError(f"{source} has the wrong prefix")
+    if any(ops[op] != n for op, n in counts.items()) or any(ops[op] for op in "XAD"):
+        raise ValueError(ops)
+    if stop and not data.endswith(stop):
+        raise ValueError("missing final export")
+    print(out, digest, len(data), dict(sorted(ops.items())), flush=True)
+    subprocess.run(["build/holtrace-20261122/holtrace-verify"], input=data, check=True)
+    Path(out).write_bytes(data)
+
+
+if __name__ == "__main__":
+    cut("build/prime.50", b"/!MONO_EXISTS\n", "build/mono-exists.50",
+        "2b962f90cda08c8ad3d54ffd585199c260b8a7c1d1d4334884c1f0ae777605c2",
+        {"C": 9, "/": 17, "S": 980, "T": 14, "t": 2724})
+    if sys.argv[1:] == ["--fermat"]:
+        cut("build/flt/run/seg.0001.50", None, "build/ferm-pre-x.50",
+            "fb637fe02adb187ad34142c9cd9be40f92a3be680cbd0d201343b540fe03e0cf",
+            {"C": 10, "/": 0, "S": 2919, "T": 25, "t": 9640})
+    elif sys.argv[1:]:
+        raise SystemExit("usage: python3 scripts/core.py [--fermat]")
