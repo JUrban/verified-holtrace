@@ -10,7 +10,6 @@ ht_unary:
     .incbin "build/rawtarget.bin"
     .incbin "build/rawassume.bin"
     .incbin "build/rawrb.bin"
-    xor %eax,%eax
-    ret
+    .incbin "build/rawdeny.bin"
 .size ht_unary, .-ht_unary
 .section .note.GNU-stack,"",@progbits
