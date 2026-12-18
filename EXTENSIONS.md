@@ -469,9 +469,15 @@ Given the suffix, the routine checks both outer delimiters, nonempty
 fields, a minimum of three names and the output capacity. It records
 a pointer and length per name. [HT_DS_DESCRIPTOR](proof/drows.ml) proves
 that these slices account for the entire suffix and yield the reference
-reader's names. Parameter ordering and coverage, predicate closure and
-type checks, freshness, symbol installation and both bijection claims
-remain outside this proof. The classical driver still rejects A.
+reader's names.
+
+[HT_AREAD_MACHINE](proof/aread.ml) links the two operations in 692 bytes.
+The theorem supplies the operand slots, the earlier closed sequent
+and the exact descriptor rows for the remaining input. It allows
+88 bytes below the stack pointer and a caller-supplied row buffer.
+Parameter ordering and coverage, predicate closure and type checks,
+freshness, symbol installation and both bijection claims remain outside
+this proof. The classical driver still rejects A.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and

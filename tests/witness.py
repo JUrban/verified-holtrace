@@ -91,3 +91,47 @@ header(b"#@@", (2, 3, 0, 0))
 header(b"#@!", None)
 header(b"2 3 0 ]", (2, 3, 0, 1))
 print("PASS: A operands from box.50, truncations, incorrect references, descriptor boundary")
+
+# Linked operand, proof and descriptor reader. Rejection may write a
+# prefix of the caller's scratch array, but cannot update the stores.
+aread = ct.CDLL("build/aread.so").test_aread
+aread.argtypes = [ct.c_void_p, u64, ct.POINTER(u64), ct.POINTER(u64), u64, ct.POINTER(u64)]
+aread.restype = u64
+
+
+def read(raw, cap, fields=None):
+    rows = (u64 * (2*cap + 2))()
+    tmp = ct.cast(ct.byref(rows, 8), ct.POINTER(u64))
+    src = ct.create_string_buffer(raw)
+    before = [bytes(a) for a in (ctx, records, slots, cells, ends, classes, src)]
+    result = aread(src, len(raw), ctx, tmp, cap, out)
+    assert rows[0] == rows[-1] == 0
+    assert before == [bytes(a) for a in (ctx, records, slots, cells, ends, classes, src)]
+    assert result == (len(fields) if fields else 0), (raw, fields, result)
+    if fields:
+        descriptor = b"]" + b"]".join(fields) + b"]"
+        assert raw.endswith(descriptor)
+        assert tuple(out[:3]) == (2, 3, len(descriptor))
+        pos = len(raw) - len(descriptor) + 1
+        for i, field in enumerate(fields):
+            assert rows[1 + 2*i:3 + 2*i] == [ct.addressof(src) + pos, len(field)]
+            pos += len(field) + 1
+
+
+box = [b"box", b"pack", b"unpack", b"A"]
+suffix = payload[3:]
+read(b"#@!" + suffix, 4)  # second theorem has hypotheses
+read(b"#@@" + suffix, 4, box)
+read(b"2 3 0 " + suffix, 4, box)
+ctx[176 // 8] = 1
+read(payload, 4, box)
+read(b"-3-2-1" + suffix, 12, box)
+for cap in range(4):
+    read(payload, cap)
+for cut in range(3 + len(b"]box]pack]unpack")):
+    read(payload[:cut], 6)
+for bad in (b"^@!", b"#!", b"#^!", b"##!", b"#@@", b"#@-0", b"#@!" + b"\x00"):
+    read(bad + suffix, 8)
+for bad in (b"", b"]", b"]x]y]", b"]x]y]z", b"]x]]z]", b"x]y]z]", b"]x]y]z]]"):
+    read(b"#@!" + bad, 4)
+print("PASS: linked A operands, closed witness and exact descriptor suffix")
