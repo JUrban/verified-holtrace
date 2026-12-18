@@ -840,6 +840,16 @@ of its parent gives 20,389,425 visits for the second hypothesis alone,
 above the original type matcher's 16,777,216 visits. The hypothesis is
 unchanged but even identical inputs to T can require inspection.
 
+`make test-typed-case` verifies the pruned file hash, reconstructs the
+[small reachable graph](benchmark/typed-case.cpp), calls the actual x86
+projection and T matcher and counts visits independently. The four
+counts were 94,455, 20,389,425, 1,102 and 63,558. All four matched after
+raising the T limit to 67,108,864 at `28716d7`. This changes the bytes
+of the ten-rule checker and all its descendants. The new extended
+section hash is `1a8d7c7fe5e9bd59dfe82dc1dc323a3e310d719b7a61ccd676060a076cea9e07`.
+The reconstruction is a diagnostic on a pinned fixture. It does not
+check the earlier derivation.
+
 `CPU=19 make profile-typed PROFILE_MIB=256` uses a local
 `build/fermat-pruned.50`. It checks every whole line of the prefix
 then rejects an appended empty line. The [sampler](benchmark/typed-sample.h)
