@@ -1,4 +1,7 @@
 #!/bin/bash
+# Parse the audit and its log check together before starting HOL Light.
+# An edit to the source during a long replay cannot shift the next read.
+{
 set -euo pipefail
 cd "$(dirname "$0")/../build"
 base=$PWD
@@ -8,7 +11,8 @@ case $1 in
     # Rename two Model identifiers already used by the x86 theory.
     for model in modelset semantics; do
         sed -e 's/\belement\b/ht_model_element/g' -e 's/\bch\b/ht_model_ch/g' \
-            "hol-light/Model/$model.ml" > "$model.ml"
+            "hol-light/Model/$model.ml" > "$model.ml.$$"
+        mv -f "$model.ml.$$" "$model.ml"
     done
     cd s2n-bignum
     file=../../proof/machine.ml
@@ -29,3 +33,4 @@ if grep -aE '(^|# *)(Error|Exception)(:| in)|Parse error|Unbound (value|module)'
     tail -40 "$log"
     exit 1
 fi
+}
