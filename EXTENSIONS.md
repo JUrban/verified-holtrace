@@ -516,7 +516,13 @@ keys and reads no input slot hints. A nonzero result identifies
 `Tyvar v` for exactly the requested name. [Tests](tests/parameters.py)
 include IDs at the count limit and names with shared suffixes.
 
-Assembling those IDs into the parameter type, checking freshness,
+[HT_TVARGS_MACHINE](proof/tvargs_loop.ml) iterates this lookup over
+the decoded rows. A successful call supplies the complete canonical ID
+vector in wire order and the registers for HT_TYARGS_MACHINE. The
+[frame proof](proof/tvargs_frame.ml) uses the descriptor and arena
+footprints to preserve unread rows and already written IDs.
+
+Linking to the type builder and coverage check, checking freshness,
 symbol installation and both bijection claims remain open. The classical driver still rejects A.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
