@@ -914,7 +914,7 @@ remaining input bytes. A successful X consumes its adjacent claim.
 [HT_TD_ADVANCE](proof/typed_stream.ml) requires both logical transitions
 on those bytes, including the original claim argument.
 
-The proof is conditional on `ht_td_boot` and `ht_td_contract`. Boot must
+The proof is conditional on `ht_td_prepare` and `ht_td_contract`. Boot must
 establish the invariant from the initial memory, the checked names and
 the driver's stack writes. The contract must preserve the caller's
 saved words, tolerate the driver's frame, handle EOF and either reject

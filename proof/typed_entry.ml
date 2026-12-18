@@ -30,11 +30,11 @@ let HT_TD_PASS = prove
   RULE_ASSUM_TAC (REWRITE_RULE[bytes_loaded;ht_input;READ_COMPONENT_COMPOSE]) THEN
   ASM_REWRITE_TAC[ht_td_begin;bytes_loaded;ht_input;READ_COMPONENT_COMPOSE]);;
 
-let ht_td_boot = new_definition
- `ht_td_boot a bs stack ra b x y pins state_ok s <=>
-    !body u. bs = APPEND ht_magic body /\
+let ht_td_prepare = new_definition
+ `ht_td_prepare a bs stack ra b x y pins state_ok s <=>
+    !body t u. bs = APPEND ht_magic body /\
              ht_names_ready [] (MAP SND (MAP FST pins)) /\
-             ht_protected [(word_sub stack (word 32),32)] s u /\ ht_drive_saved stack ra b x y u
+             read memory t = read memory s /\ ht_drive_init_frame stack t u /\ ht_drive_saved stack ra b x y u
         ==> state_ok (word_add a (word 11)) body ht_full_initial u`;;
 
 let ht_td_entry_spec =
@@ -45,7 +45,7 @@ let ht_td_entry_spec =
                       (ht_drive_saved stack ra b x y) ht_td_fermat
     ==> hoare x86
       (\s. ht_td_entry a bs pc stack ra b x y ctx root pins s /\
-           ht_td_boot a bs stack ra b x y pins state_ok s)
+           ht_td_prepare a bs stack ra b x y pins state_ok s)
       (\s. ht_drive_return stack ra b x y (read RAX s) s /\
            (read RAX s = word 0 \/ read RAX s = word 1 /\
             ?ds. ht_flt_check (MAP val bs) = SOME ds /\ ht_pflt_result (MAP ht_translate ds)))`;;
@@ -70,10 +70,7 @@ let HT_TD_ENTRY = prove
       [`root:int64`;`pins:((int64#byte list)#(int64#int16 list)#int64#int16 list)list`;`s:x86state`] THEN
     ASM_REWRITE_TAC[];ALL_TAC] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN
-  FIRST_ASSUM (ASSUME_TAC o MATCH_MP HT_INIT_PROTECTED) THEN
   FIRST_ASSUM (ASSUME_TAC o MATCH_MP HT_NAMES_BEGIN) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [ht_mf_preserved]) THEN
-  FIRST_ASSUM (MATCH_MP_TAC o GEN_REWRITE_RULE I [ht_td_boot]) THEN
-  RULE_ASSUM_TAC (REWRITE_RULE[ht_protected;READ_COMPONENT_COMPOSE]) THEN
-  ASM_REWRITE_TAC[ht_protected;READ_COMPONENT_COMPOSE] THEN
-  FIRST_ASSUM (fun h -> ACCEPT_TAC (REWRITE_RULE[ASSUME `read memory t = read memory s`] h)));;
+  FIRST_ASSUM (MATCH_MP_TAC o GEN_REWRITE_RULE I [ht_td_prepare]) THEN
+  EXISTS_TAC `t:x86state` THEN ASM_REWRITE_TAC[]);;
