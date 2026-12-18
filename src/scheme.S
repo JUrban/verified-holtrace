@@ -15,23 +15,23 @@ ht_scheme:
     xor %ecx,%ecx
     mov $16777216,%ebp
 .Lpair:
-    test %rbp,%rbp
-    je .Lbad
-    dec %rbp
-    mov %rsi,%rax
-    dec %rax
+    sub $1,%rbp
+    jb .Lbad
+    lea -1(%rsi),%rax
     shl $4,%rax
     mov (%rdi,%rax),%r8
-    mov %r8,%rax
-    shr $62,%rax
-    test %rax,%rax
-    je .Lground
-    cmp $1,%rax
-    je .Lvariable
-    mov %rdx,%rax
-    dec %rax
+    lea -1(%rdx),%rax
     shl $4,%rax
     mov (%rdi,%rax),%r9
+    mov %r8,%rax
+    shr $62,%rax
+    je .Lground
+    /* Key 1 is the raw Ind leaf inside a type constructor. Ground
+       markers may match each other. Never bind a variable to one. */
+    cmp $1,%r9
+    je .Lbad
+    dec %rax
+    je .Lvariable
     mov %r9,%rax
     shr $62,%rax
     cmp $2,%rax

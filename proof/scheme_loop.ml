@@ -70,7 +70,8 @@ let HT_POLY_DONE = prove
     HT_CHAIN_TAC(SPEC `pc:num` HT_POLY_END) THENL [ASM_REWRITE_TAC[LENGTH];ALL_TAC] THEN
     GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC
      (fun th -> ASSUME_TAC(SPEC `stack:int64` (MATCH_MP HT_POLY_SAVED (MATCH_MP HT_POLY_SAVE th))))) THEN
-    MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN ASM_REWRITE_TAC[ht_poly_post;ht_poly_sat;ALL];
+    MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN ASM_REWRITE_TAC[ht_poly_post;ht_poly_sat;ALL] THEN
+    DISJ2_TAC THEN EXISTS_TAC `[]:(type#type)list` THEN REWRITE_TAC[ALL];
     ALL_TAC] THEN
   REWRITE_TAC[ensures] THEN X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
   ht_poly_facts (hd ht_poly_lists) `APPEND (rest:(type#type)list) [(y,x)]` `s:x86state` THEN

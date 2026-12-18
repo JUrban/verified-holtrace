@@ -35,7 +35,7 @@ def matches(x, y):
         tag, a, b = nodes[i]
         t, c, d = nodes[j]
         if tag == 1:
-            return bindings.setdefault(i, j) == j
+            return j != ind and bindings.setdefault(i, j) == j
         if tag == 0:
             return i == j
         return t == 2 and visit(a, c) and visit(b, d)
@@ -53,6 +53,12 @@ same = fun(a, a)
 test(same, same, True)
 test(boolean, ind, False)
 test(ind, a, False)
+# The constructor for the surface type ind has the raw leaf as its tag.
+individual = fun(ind, fun(boolean, boolean))
+test(a, ind, False)
+test(a, individual, True)
+test(fun(a, fun(boolean, boolean)), individual, False)
+test(fun(ind, fun(boolean, a)), individual, True)
 test(same, boolean, False)
 for bad in (fun(a, boolean), fun(boolean, a), fun(boolean, ind)):
     test(same, bad, False)
@@ -74,7 +80,8 @@ for _ in range(8000):
             memo[i] = fun(instantiate(l), instantiate(r)) if tag == 2 else sub.get(i, i)
         return memo[i]
 
-    test(x, instantiate(x), True)
+    y = instantiate(x)
+    test(x, y, matches(x, y))
     y = rng.choice(pool)
     test(x, y, matches(x, y))
 
