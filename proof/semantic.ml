@@ -59,3 +59,4 @@ needs "../proof/local_subst.ml";;
 needs "../proof/local_inst.ml";;
 needs "../proof/projected.ml";;
 needs "../proof/opaque_archive.ml";;
+needs "../proof/opaque_examples.ml";;
