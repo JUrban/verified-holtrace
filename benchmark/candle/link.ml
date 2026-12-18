@@ -24,20 +24,28 @@ let rec link_thm t xs =
   | [] -> None
   | p::rest -> if hyp p = [] && concl p = t then Some p else link_thm t rest;;
 
-let replay_segments files =
+let start_segments () =
   let table = Array.make 131071 [] in
   let defs = ref [] in let typedefs = ref [] in
-  let rec segment number remaining =
-    match remaining with
-    | [] -> failwith "no segment"
-    | (file,nt,nm,np,expected)::rest ->
+  let k = ref 0 in let finished = ref false in
+  let segment (file,nt,nm,np,expected,target) =
+      require (not (!finished)) "after last";
+      k := !k + 1;
+      let number = !k in
+      let goal = ref None in
       let pending = ref [] in let exports = ref 0 in let imports = ref 0 in
       let export name p =
         if String.length name >= 4 && String.sub name 0 4 = "HTL_" then
           (require (hyp p = [] && name = "HTL_" ^ string_of_int (!exports+1)) "HTL export";
            exports := !exports+1;
            pending := p::(!pending))
-        else failwith "unexpected name" in
+        else
+          match target with
+          | None -> failwith "unexpected name"
+          | Some text ->
+             (require (name = "FERMAT_LAST_THEOREM" && !goal = None) "unexpected name";
+              require (hyp p = [] && ht_tm (concl p) = text) "wrong FLT target";
+              goal := Some p) in
       let resolve t =
         match link_thm t (axioms ()) with
         | Some p -> p
@@ -69,9 +77,24 @@ let replay_segments files =
             let i = link_hash 9 (concl p) mod 131071 in
             Array.set table i (p::Array.get table i);
             commit more in
+      let output =
+        match target,!goal with
+        | None,None -> result
+        | Some text,Some th -> (finished := true; th)
+        | _ -> failwith "missing FLT target" in
       commit (!pending);
       print_endline ("LINKED_CUT " ^ string_of_int number ^ " " ^ string_of_int (!exports) ^
           " " ^ string_of_int (!imports) ^ " " ^ string_of_int (List.length (!defs)) ^
           " " ^ string_of_int (List.length (!typedefs)));
-      if rest = [] then result else segment (number+1) rest in
-  segment 1 files;;
+      output in
+  segment;;
+
+let replay_segments files =
+  let segment = start_segments () in
+  let rec loop xs =
+    match xs with
+    | [] -> failwith "no segment"
+    | (file,nt,nm,np,expected)::rest ->
+      let th = segment (file,nt,nm,np,expected,None) in
+      if rest = [] then th else loop rest in
+  loop files;;

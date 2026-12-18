@@ -15,6 +15,12 @@ export HOLLIGHT_DIR=$base/replay-hol
 let saved = axioms(),definitions(),types(),constants();;
 loadt "../benchmark/candle/identity.ml";;
 loadt "../benchmark/candle/expected.ml";;
+loadt "../benchmark/candle/flt.ml";;
+let expected_flt = `!(n:num) (x:num) (y:num) (z:num).
+       3 <= n /\ ~(x = 0) /\ ~(y = 0) /\ ~(z = 0)
+       ==> ~(x EXP n + y EXP n = z EXP n)`;;
+if ht_tm expected_flt <> flt_target then failwith "incorrect FLT statement"
+else print_endline "FLT_TARGET_OK";;
 let check_probe_statement (th,text) =
   if hyp th <> [] || ht_tm (concl th) <> text then failwith "incorrect probe statement";;
 List.iter check_probe_statement
@@ -54,7 +60,7 @@ let check_truth () =
 check_truth();;
 holtrace_restore !theorems "prime.50"; if not (equals_thm (holtrace_restore_name2thm "ONE_OR_PRIME") ONE_OR_PRIME) then failwith "wrong statement" else (check_axioms(); print_endline "PRIME_REPLAY_OK");;
 ML
-grep -aE 'PROBE_TARGETS_OK|BETA_REPLAY_OK|PURE_REPLAY_OK|TRUTH_REPLAY_OK|ORDER_REPLAY_OK|PRIME_REPLAY_OK|^Exception|^Error' replay.log
-for marker in PROBE_TARGETS_OK BETA_REPLAY_OK PURE_REPLAY_OK TRUTH_REPLAY_OK ORDER_REPLAY_OK PRIME_REPLAY_OK; do
+grep -aE 'FLT_TARGET_OK|PROBE_TARGETS_OK|BETA_REPLAY_OK|PURE_REPLAY_OK|TRUTH_REPLAY_OK|ORDER_REPLAY_OK|PRIME_REPLAY_OK|^Exception|^Error' replay.log
+for marker in FLT_TARGET_OK PROBE_TARGETS_OK BETA_REPLAY_OK PURE_REPLAY_OK TRUTH_REPLAY_OK ORDER_REPLAY_OK PRIME_REPLAY_OK; do
     grep -aExq "(# *)?$marker" replay.log
 done

@@ -121,3 +121,29 @@ CPU=17 python3 benchmark/candle/linked.py benchmark/segments-9.json >build/linke
 ```
 
 [linked.py](linked.py) verifies the trace hashes and checks the counts returned by the reader. It passes filenames and allocation and export counts to Candle. No theorem, import mapping or mathematical result comes from the manifest. The run that produced the recorded data started before the ninth HOL Light replay finished. Its ninth row was compared to the completed HOL Light log afterwards. The harness now checks all nine automatically with the published snapshot. The ordinary interactive probes use the same reader with the original single-file behavior. The five-run results above predate the addition of the reader hooks, at commit 6d0829c.
+
+## Following new segments
+
+The [follower](follow.py) keeps the import table, definition checks and kernel in one Candle session. It reads completed manifest records once the C check is present, checks hashes and counts, and submits one file at a time. The C check is a readiness signal and source of counts. Candle builds the theorems itself. Run after setup with a local upstream trace in progress or already complete.
+
+```sh
+make replay
+CPU=17 python3 benchmark/candle/follow.py >build/follow.json
+```
+
+For a finite test add `--limit 2`. The unbounded form waits for new C records until the manifest marks the last cut. If upstream stops without a last cut, stop the follower too. Check `build/candle-progress.json`, `build/candle-follow.log` and stderr while running. Only the completed JSON includes the final export check. When HOL Light trails Candle, run the following check once the corresponding HOL replay has completed.
+
+```sh
+PYTHONPATH=benchmark python3 - <<'PY'
+import json
+from candle.follow import run, snapshot, validate
+rows = json.load(open("build/follow.json"))["segments"]
+refs = snapshot(run, None)["segments"]
+assert all("replay" in r for r in refs[:len(rows)])
+validate(rows, refs)
+PY
+```
+
+The standard upstream FLT driver requests exactly one final name. On the last cut, the follower requires a unique `FERMAT_LAST_THEOREM` with no hypotheses and the [expected typed syntax](flt.ml). It exports this named theorem even if it is not the last stored theorem. HOL Light checks that serialization against an independently parsed statement during `make replay`. The statement is the target to be checked. It supplies no proof.
+
+`python3 benchmark/candle/check_link.py` tests the selection logic by labeling a copy of the prime proof with the final name. Candle rejects the prime theorem when asked for FLT. It accepts when asked for the prime statement, rejects missing and duplicate labels, and rejects input after the final cut. This regression does not exercise a real final FLT cut. All reader, FFI and reporting caveats above still apply.
