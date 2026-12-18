@@ -719,3 +719,23 @@ the goal file to 16 MiB and rejects partial tokens. The [tests](tests/specified.
 exercise the last usable scratch cell and exhaustion on the next push,
 capture avoidance, choice, individual and variable types, truncated
 streams, changed bytes and trailing tokens.
+
+[HT_SPECIFIED_MACHINE](proof/specified_semantic.ml) composes the comparator
+with the actual export-enabled driver. Its premises are [ht_sg_layout](proof/specified_body.ml)
+and `MAP val ws = ht_expected_term goal`. Its [entry state](proof/specified_code.ml)
+adds the buffer and two context words to the export-enabled call. These
+locations must be disjoint from the listed writes, including the pushes
+at startup and the scratch used by the final traversal. The equality
+premise identifies the requested theorem. The caller must independently
+check which term its file encodes.
+
+[HT_SG_EQUIPPED](proof/specified_code.ml) extracts the comparator bytes
+from the actual target slot. [HT_SG_EOF](proof/specified_eof.ml) checks
+the final archived conclusion with no hypotheses and no pending rule.
+[HT_SG_CONTRACT](proof/specified_contract.ml) joins ordinary and name
+records while preserving the goal. The result restores the caller's saved
+state and returns 0 or 1. In the latter case the reference set checker
+returns exactly `SOME ([],goal)` and both `ht_derives [] goal` and
+`[] |= goal` hold. The logical theorem has no validator premises.
+`make prove-specified` runs the separate proof and checks the linked
+section against the HOL definitions. It is included in `make prove`.

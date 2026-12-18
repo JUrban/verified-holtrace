@@ -1,6 +1,6 @@
 # verified-holtrace
 
-This project aims to verify a single-core x86-64 HOLTrace checker down to its executable instructions using Harrison's HOL Light and s2n-bignum framework. See the [project specification](HANDOFF.md). The [ten-rule executable](#ten-rule-executable) checks all pure inference rules with a fixed Boolean beta goal. The earlier machine proofs share that goal. The earlier `build/slice` uses a restricted grammar. None handles library traces or Fermat's Last Theorem (FLT).
+This project aims to verify a single-core x86-64 HOLTrace checker down to its executable instructions using Harrison's HOL Light and s2n-bignum framework. See the [project specification](HANDOFF.md). The [supplied-goal executable](#separate-typed-goal) checks all ten pure rules and name records against an independently supplied term. The machine proof covers the call from entry through return, under [explicit memory and input assumptions](SOUNDNESS.md#the-separate-goal-comparison). Earlier builds check a fixed beta goal. Library extensions and Fermat's Last Theorem (FLT) remain open.
 
 **[One-page status](STATUS.md)** · [Claim comparisons on real traces](RESULTS.md#comparing-hypothesis-lists) · [Candle timings](benchmark/candle/README.md#measurements) · [Next executable milestone](NEXT_STEPS.md)
 
@@ -13,6 +13,7 @@ This project aims to verify a single-core x86-64 HOLTrace checker down to its ex
 | [Streaming reference](proof/drain.ml) | Forward reading and evaluation proved equivalent to the pure reference checker on every byte list |
 | [Framing](proof/record.ml) | Verified x86 routines for the file header and for splitting the next record into its opcode, payload and remaining input |
 | [General driver](proof/claim_handler.ml) | The driver proof now covers claim parsing, validation, publication, state preservation and EOF given a validator contract for each opcode |
+| [Supplied goal](proof/specified_semantic.ml) | The caller chooses a typed term. Returning 1 implies derivability and Model validity for the exact term, with no hypotheses. |
 | [Theorem names](proof/export_semantic.ml) | The [15,185-byte checker](SOUNDNESS.md#the-export-enabled-call) checks all ten rules and name records through return. It accepts pure.50 unchanged with the fixed beta goal. |
 | [Ten-rule machine proof](proof/ten_semantic.ml) | Adds type instantiation (T). The [14,603-byte checker](SOUNDNESS.md#the-ten-rule-call) verifies capture avoidance and collapse of hypotheses through return. |
 | [Nine-rule machine proof](proof/nine_semantic.ml) | Adds simultaneous term substitution (S) through publication and EOF. The [13,447-byte checker](SOUNDNESS.md#the-nine-rule-call) retains no external validator premises. |
@@ -71,7 +72,7 @@ The example prints `verified |- (\p:bool. p) p = p`. A malformed, unsupported or
 
 [pure.50](tests/pure.50) uses all ten pure rules to derive the same beta equation. Run `make semantic` to evaluate it inside HOL Light. Look for HT_PURE_FILE_SEMANTIC in build/semantic.log. The machine audit also evaluates the [streaming version](proof/stream_examples.ml) and eleven rejection cases directly in HOL Light. Look for HT_STREAM_CONCLUSION in build/machine.log. Both evaluations produce proofs. The standalone slice rejects that broader grammar.
 
-For the minimal executable build use `make check`. This checks linkage only. Run `make prove` for the HOL proofs. A successful proof run writes `SEMANTIC_CHECKED`, `MACHINE_CHECKED` and `EXPORTS_CHECKED` in `build/{semantic,machine,exports}.log`. The build rejects OCaml load errors even if the toplevel exits zero. Proofs take minutes. For per-file CPU timings see [measured replay costs](RESULTS.md#cost-of-the-older-driver-proofs). `make clean` removes local executable products and preserves downloaded data and long-running traces.
+For the minimal executable build use `make check`. This checks linkage only. Run `make prove` for the HOL proofs. A successful proof run writes `SEMANTIC_CHECKED`, `MACHINE_CHECKED`, `EXPORTS_CHECKED` and `SPECIFIED_CHECKED` in `build/{semantic,machine,exports,specified}.log`. The build rejects OCaml load errors even if the toplevel exits zero. Proofs take minutes. For per-file CPU timings see [measured replay costs](RESULTS.md#cost-of-the-older-driver-proofs). `make clean` removes local executable products and preserves downloaded data and long-running traces.
 
 ## Ten-rule executable
 
@@ -119,6 +120,7 @@ make build/specified
 python3 scripts/goal.py tests/tcapture.json build/tcapture.goal
 build/specified build/tcapture.goal <tests/tcapture.50
 python3 tests/specified.py
+make prove-specified
 ```
 
 This build takes the expected goal from a second file. [The example](tests/tcapture.json)
@@ -129,12 +131,12 @@ no hypotheses on the final theorem.
 
 [The encoder](scripts/goal.py) translates a JSON syntax tree to 16-bit
 little-endian tokens. Its input is independent of the trace, and it has no
-role in checking proofs. The [machine theorem for the comparator](proof/expect_return.ml)
-takes arbitrary tokens and proves that a successful return implies the
-[exact encoding](proof/expect_tokens.ml) of the named term. This theorem
-does not yet extend to the surrounding driver. The adapter, translation
-from JSON and success message remain external. See [the comparison
-contract](SOUNDNESS.md#the-separate-goal-comparison).
+role in checking proofs. [HT_SPECIFIED_MACHINE](proof/specified_semantic.ml)
+covers the entire 15,185-byte checker call. For tokens encoding a term
+`goal`, returning 1 proves reference acceptance of the same trace with
+last sequent `([],goal)`, syntactic derivability and Model validity.
+The adapter, translation from JSON and success message remain external.
+See [the call contract](SOUNDNESS.md#the-separate-goal-comparison).
 
 ## Nine-rule executable
 

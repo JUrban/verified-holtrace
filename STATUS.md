@@ -1,6 +1,6 @@
 # Verification status
 
-**The ten-rule x86 driver checks all pure inference rules from entry through return, with no remaining validator premises.** All end-to-end machine theorems so far share the fixed beta goal. They assume the launcher's input and memory contract. No executable in this repository has verified Fermat's Last Theorem from the foundational axioms.
+**The ten-rule x86 driver checks all pure inference rules from entry through return, with no remaining validator premises.** The latest build takes a separate goal and requires the exact conclusion with no hypotheses. The machine proofs assume the launcher's input and memory contract. No executable in this repository has verified Fermat's Last Theorem from the foundational axioms.
 
 | Evidence | Scope | Boundary |
 |---|---|---|
@@ -13,7 +13,7 @@
 | Proved in HOL Light | [Claim intervals](proof/candidate.ml) and [EOF](proof/end_check.ml) | The x86 EOF path starting at byte 5,422 returns one only for the exact beta goal with no hypotheses, given the theorem store and dictionary invariants. |
 | Proved in HOL Light | [744-byte x86 projection](proof/project_return.ml) | Covers the cache loop, [recursive close](proof/close_verify.ml) and interning. [Differential tests](benchmark/projection/README.md#differential-check-of-the-assembly) matched C on all slots, intermediate keys and masks on prime.50 and the first cut, pruned and unpruned. |
 | Proved in HOL Light | [793-byte x86 alpha comparison](proof/alpha_return.ml) | Includes projection. Given two valid named IDs and initialized storage, returns 1 for alpha-equivalence, 2 for inequality or 0 on failure. The cached driver fills all IDs at once. |
-| Proved in HOL Light | [Separate typed goal](proof/expect_return.ml) | The 316-byte comparator returns 1 only for the entire exact [encoding](proof/expect_tokens.ml) of the actual named term. Requires the graph, root and scratch contract. [Driver integration](tests/specified.py) is tested only. |
+| Proved in HOL Light | [Separate typed goal](proof/specified_semantic.ml) | All ten rules, names and the [316-byte comparator](proof/expect_return.ml) in one [15,185-byte call](SOUNDNESS.md#the-separate-goal-comparison). The caller supplies the [encoding](proof/expect_tokens.ml) of the expected term. |
 | Proved in HOL Light | [Theorem names](proof/export_semantic.ml) | All ten rules and name records in [15,185 bytes](SOUNDNESS.md#the-export-enabled-call), with the fixed goal and adapter obligations. [Tests](tests/exports.py) include the complete [pure.50](tests/pure.50). No name-based import or target selection. |
 | Proved in HOL Light | [Ten-rule driver](proof/ten_semantic.ml) | [14,603 bytes](README.md#ten-rule-executable), all ten rules through publication and EOF. Fixed beta goal. The [1,142-byte T validator](SOUNDNESS.md#the-ten-rule-call) resolves operands and checks the full sequent. |
 | Proved in HOL Light | [T comparison](proof/treturn.ml) | The 616-byte comparator checks one projected term against its type instance given a valid dictionary and pair table. |
@@ -37,6 +37,6 @@
 | Tested in an assembly harness | [All ten operand forms](tests/fixed.c) | The 5990-byte prefix adds S and T. A C observer checks operand identities and advances the theorem count. It skips inference validation. |
 | Independent checks | [Claim diagnostic](RESULTS.md#comparing-hypothesis-lists) and [Fermat run](README.md#fermat) | Measurements use upstream tools. Segment checks leave dependencies to be linked. |
 | Timing experiment | [Candle kernel replay](benchmark/candle/README.md#measurements) | Replays prime.50 and the first Fermat cut, pruned and unpruned. The [live replay](benchmark/candle/README.md#fourteen-segments) linked fourteen cuts in one session. The reader and its report are unverified. |
-| Missing | General proof-checking executable | General goals, extension theory, complete executable and FLT replay with measured single-core performance. |
+| Missing | General proof-checking executable | Machine support for definitions, type definitions, axioms, linking and FLT replay with measured single-core performance. |
 
 The next named library target is [MONO_EXISTS](EXTENSIONS.md). Unsupported instructions must reject. See [implementation order](NEXT_STEPS.md), [trust boundary](SOUNDNESS.md) and [reproduction instructions](README.md).
