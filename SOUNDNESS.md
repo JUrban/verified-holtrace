@@ -832,6 +832,15 @@ instantiates that rule for the polymorphic matcher. The [A reader](proof/ahead_s
 combines the [declaration footprint](proof/decl_footprint.ml) with the
 theorem store to survive writes in its 72-byte stack region.
 
+[HT_B_CONTRACT](proof/bcontract.ml) exposes seven write ranges for
+the 1,843-byte constructor call. They cover 80 bytes below the stack
+pointer, the argument array with two prefix words, two counters,
+the type dictionary, its bucket heads and the type slots. The directory
+footprint includes three header words, every operator row and its
+name bytes. The proof preserves the directory on both success and
+failure. On success it also preserves the meanings of prior IDs.
+The caller still has to supply a directory faithful to the signature.
+
 HT_ARENA_REUSE allows writes across a discarded suffix of a word
 arena while keeping the live prefix intact. It requires the combined
 byte count to fit in the address space. The statement concerns the

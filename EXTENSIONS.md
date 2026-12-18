@@ -432,6 +432,9 @@ proves both branches through publication in the 1,843-byte sequence.
 Every nonzero result appends the type decoded by `ht_full_type` to the
 type history and preserves prior IDs. This is a soundness guarantee.
 For example the direct bool path requires the exact spelling `0bool`.
+[HT_B_CONTRACT](proof/bcontract.ml) discharges the slot-map assumptions
+from the declaration store. It checks the nested memory obligations
+against a single caller layout and preserves the operator directory.
 [Tests on the full type streams](RESULTS.md#type-ids-on-real-traces)
 use this code with an unverified caller. Operator installation and
 driver integration remain open.
