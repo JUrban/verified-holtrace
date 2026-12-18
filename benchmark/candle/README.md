@@ -217,3 +217,16 @@ definitions and 33 type definitions. The cumulative times are
 2,689.98 s and 160.27 s respectively for Candle and C, with different
 import checks. HOL Light had restored ten segments at capture.
 Neither the closing segment nor the final goal is in this snapshot.
+
+### Fourteen segments
+
+[Cut 14](../segments-14.json) adds 9,490,249 claims, with C taking
+10.92 s and [the same Candle session](follow-14.json) taking 89.72 s.
+Across 4,872,767,862 bytes, Candle has checked 155,185,370 claims,
+resolved 82,410 imports and retained 95,056 exports. All 266,300
+differences were changes in hypothesis order. Its context contains
+3,198 definitions, 33 type definitions and the three permitted axioms.
+Cumulative times are 2,779.71 s for Candle and 171.19 s for C, which
+accepts imports separately. HOL Light has restored eleven segments.
+Cut 11 took 13,139.2 CPU seconds in that replay. These are intermediate
+runs. They do not establish the final goal.
