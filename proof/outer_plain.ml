@@ -110,3 +110,9 @@ let HT_OUTER_READY = prove
   MATCH_MP_TAC HT_OG_READY THEN MAP_EVERY EXISTS_TAC
     [`nb:int64`;`tb:int64`;`mb:int64`;`names:num->string->bool`;`types:num->type->bool`;
      `nodes:num->term->bool`;`slots:int64`;`raw:int64 list`] THEN ASM_REWRITE_TAC[]);;
+
+let HT_OUTER_WORD = prove
+ (`!a writes s t. ht_protected writes s t /\ ALL (nonoverlapping (a,8)) writes ==>
+    read (memory :> bytes64 a) t = read (memory :> bytes64 a) s`,
+  REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o SPEC `0` o REWRITE_RULE[ht_same_words] o
+    MATCH_MP HT_PROTECTED_WORDS) THEN REWRITE_TAC[WORD_ADD_0;ARITH]);;

@@ -60,6 +60,7 @@ needs "../../proof/typed_agree.ml";;
 needs "../../proof/typed_ranges.ml";;
 needs "../../proof/typed_axiom.ml";;
 needs "../../proof/typed_instance.ml";;
+needs "../../proof/typed_transition.ml";;
 
 let HT_TD_IDENTICAL = prove
  (`ht_drive_mc = ht_typeddrive_mc`,

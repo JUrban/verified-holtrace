@@ -1,7 +1,7 @@
 (* A qualified declaration changes the term store and a definition
    claim changes the archive. Both preserve the static code, names,
    substitution packet, and caller's saved registers. *)
-needs "../../proof/outer_join.ml";;
+needs "../../proof/outer_plain.ml";;
 
 let ht_outer_cursor = new_definition
  `ht_outer_cursor stack layout classes cells ends room limit pool base cap lb lc lh ids u xs <=>

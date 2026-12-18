@@ -106,12 +106,6 @@ let HT_OUTER_REGULAR = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_outer_landing;ht_export_route;ht_export_call;FST;SND] THEN
   STRIP_TAC THEN ASM_SIMP_TAC[HT_OUTER_FORWARD]);;
 
-let HT_OUTER_WORD = prove
- (`!a writes s t. ht_protected writes s t /\ ALL (nonoverlapping (a,8)) writes ==>
-    read (memory :> bytes64 a) t = read (memory :> bytes64 a) s`,
-  REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o SPEC `0` o REWRITE_RULE[ht_same_words] o
-    MATCH_MP HT_PROTECTED_WORDS) THEN REWRITE_TAC[WORD_ADD_0;ARITH]);;
-
 let ht_outer_landing_spec =
  `!u input c xs more pc body ctx fresh s t.
     ht_take_record input = SOME(c,xs,more) /\
