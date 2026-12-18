@@ -1,6 +1,6 @@
 # Verification status
 
-**The ten-rule x86 driver checks all pure inference rules from entry through return, with no remaining validator premises.** The latest build takes a separate goal and requires the exact conclusion with no hypotheses. The machine proofs assume the launcher's input and memory contract. No executable in this repository has verified Fermat's Last Theorem from the foundational axioms.
+**The ten-rule x86 driver checks all pure inference rules from entry through return, with no remaining validator premises.** The latest proved build takes a separate goal and requires the exact conclusion with no hypotheses. The machine proofs assume the launcher's input and memory contract. No executable in this repository has verified Fermat's Last Theorem from the foundational axioms.
 
 | Evidence | Scope | Boundary |
 |---|---|---|
@@ -10,6 +10,8 @@
 | Proved in HOL Light | [Locally nameless terms](proof/local.ml) and [direct checks](proof/direct.ml) | Equality implements Model alpha equivalence. [All ten projected tests](proof/projected.ml) agree with the set checker, including term and type substitution with no fresh-name search. [Packed keys](proof/local_graph.ml) and [safe filter misses](proof/free_mask.ml) are proved. The [x86 interner](proof/lintern.ml) preserves the projected graph and its masks on success. |
 | Proved in HOL Light | [Transparent constants](proof/named.ml) | The named checker validates fresh definitions and proves the expanded pure statement. No type definitions or infinity. |
 | Proved in HOL Light | [Opaque constants](EXTENSIONS.md#implemented-constant-rules) | The streaming reader proves syntactic derivability in its checked history. A fresh declaration preserves earlier proofs. Model validity for nonempty histories and the machine implementation are open. |
+| Proved in HOL Light | [Constant uses](proof/scheme_return.ml) and [pinned history](proof/core_history.ml) | A successful 300-byte x86 comparison supplies a simultaneous type instance. All nine definitions in the MONO_EXISTS target pass the object-logic history check. |
+| Tested in an executable | [MONO_EXISTS](EXTENSIONS.md#first-named-target) | [17,682 bytes](src/opaquegate.S) check a real prefix with all ten rules, C and names. The gate, context updates and new driver composition still need proofs. |
 | Proved in HOL Light | [Machine routines](SOUNDNESS.md) | Header, records, IDs, interned type and term construction, six declaration handlers, eight fixed-arity queues and a bounded reference-list decoder have local machine contracts. |
 | Proved in HOL Light | [Claim intervals](proof/candidate.ml) and [EOF](proof/end_check.ml) | The x86 EOF path starting at byte 5,422 returns one only for the exact beta goal with no hypotheses, given the theorem store and dictionary invariants. |
 | Proved in HOL Light | [744-byte x86 projection](proof/project_return.ml) | Covers the cache loop, [recursive close](proof/close_verify.ml) and interning. [Differential tests](benchmark/projection/README.md#differential-check-of-the-assembly) matched C on all slots, intermediate keys and masks on prime.50 and the first cut, pruned and unpruned. |
@@ -40,4 +42,4 @@
 | Timing experiment | [Candle kernel replay](benchmark/candle/README.md#measurements) | Replays prime.50 and the first Fermat cut, pruned and unpruned. The [live replay](benchmark/candle/README.md#fifteen-segments) linked fifteen cuts in one session. The reader and its report are unverified. |
 | Missing | General proof-checking executable | Machine support for definitions, type definitions, axioms, linking and FLT replay with measured single-core performance. |
 
-The next named library target is [MONO_EXISTS](EXTENSIONS.md). Unsupported instructions must reject. See [implementation order](NEXT_STEPS.md), [trust boundary](SOUNDNESS.md) and [reproduction instructions](README.md).
+The next end-to-end machine proof targets [MONO_EXISTS](EXTENSIONS.md). Unsupported instructions must reject. See [implementation order](NEXT_STEPS.md), [trust boundary](SOUNDNESS.md) and [reproduction instructions](README.md).

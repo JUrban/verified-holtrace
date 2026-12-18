@@ -26,8 +26,42 @@ With the first Fermat segment available, `make core-fermat` also extracts
 and C-checks the second row, ending immediately before line 31,325.
 Going all the way to the first A (line 51,785) would require two X steps.
 There is no named export in that interval. Both rows are test inputs.
-The x86 driver cannot yet check either. Once supported, include startup
-in timings and measure multiple fresh runs. Both prefixes are small.
+The experimental x86 driver accepts the first row. Run `make test-core`
+after `make reference`. The Fermat prefix needs its own independent
+goal and history. Both prefixes are small. See the [paired timings](RESULTS.md#mono_exists-library-prefix).
+
+### Independent statement and definitions
+
+[core_history.ml](proof/core_history.ml) translates the nine definition
+equations in HOL Light's bool.ml, starting with T_DEF and ending with
+EXISTS_UNIQUE_DEF, and a separately written goal checked against
+MONO_EXISTS. This translation reads no trace. HT_CORE_HISTORY proves
+freshness, well-typedness, scope, closure and type variable inclusion in
+the object calculus. HT_CORE_GOAL proves that the target is well typed,
+Boolean and in scope. This does not assume a proof of the target.
+
+HT_CORE_TARGET evaluates the expected token vectors. The machine proof
+build compares them with [mono.tokens](tests/mono.tokens). Its first row
+encodes the goal. Each subsequent triple holds the name bytes and the
+two complete equations with a variable and a constant on the left,
+respectively. [pins.py](scripts/pins.py) converts these rows into the
+C adapter's read-only data. The adapter and memory setup remain external.
+
+The [extension gate](src/opaquegate.S) consumes the next pin only when C
+matches both the name and the exact equation. Its symbol table maps the
+interned name suffix to the original equation slot. A use checks the name
+again and calls the [type scheme matcher](proof/scheme_return.ml).
+A definition claim must contain one conclusion matching the second equation.
+A new inference can supersede an omitted claim. EOF requires a consumed
+history, no pending proof and the exact target with no hypotheses. The
+target is the last statement. The final export label can be absent.
+The machine comparison of the definition equations requires exact names
+even for binders, which can reject alpha-equivalent presentations.
+
+`build/mono` is a test of this design. It checks a fixed history supplied
+by the adapter. The proof of the gate and its integration with the pure
+driver is pending. The program does not accept arbitrary new definitions,
+type definitions, axioms or imported results.
 
 ## Target judgment
 
@@ -96,9 +130,10 @@ The [ordinary-step lemma](proof/opaque_bridge.ml) states the extra checks
 needed when reusing the pure handler. It covers successful steps and
 requires explicit guards for binders, S and F. The [namespace
 routine](proof/qualify.ml) interns a leading byte for a nonempty symbol,
-with 118 for variables and 99 for constants. These are building blocks.
-The supplied-goal executable still lacks the extension layer, and
-the proof of expansion into Model for nonempty histories is open.
+with 118 for variables and 99 for constants. The [qualified wrapper](proof/qualify_layout.ml)
+and [type instance proof](proof/scheme_return.ml) handle the two
+namespaces and repeated type parameters. The proof of expansion into
+Model for nonempty histories is open.
 
 ## Type definitions, axioms and semantics
 

@@ -13,6 +13,7 @@ This project aims to verify a single-core x86-64 HOLTrace checker down to its ex
 | [Streaming reference](proof/drain.ml) | Forward reading and evaluation proved equivalent to the pure reference checker on every byte list |
 | [Framing](proof/record.ml) | Verified x86 routines for the file header and for splitting the next record into its opcode, payload and remaining input |
 | [General driver](proof/claim_handler.ml) | The driver proof now covers claim parsing, validation, publication, state preservation and EOF given a validator contract for each opcode |
+| [MONO_EXISTS experiment](EXTENSIONS.md#first-named-target) | A new x86 driver accepts the unchanged 2,724-claim prefix of prime.50. The [goal and nine definitions](proof/core_history.ml) are checked independently in HOL Light. The combined machine proof is open. [Fresh-process measurements](RESULTS.md#mono_exists-library-prefix) |
 | [Supplied goal](proof/specified_semantic.ml) | The caller chooses a typed term. Returning 1 implies derivability and Model validity for the exact term, with no hypotheses. |
 | [Theorem names](proof/export_semantic.ml) | The [15,185-byte checker](SOUNDNESS.md#the-export-enabled-call) checks all ten rules and name records through return. It accepts pure.50 unchanged with the fixed beta goal. |
 | [Ten-rule machine proof](proof/ten_semantic.ml) | Adds type instantiation (T). The [14,603-byte checker](SOUNDNESS.md#the-ten-rule-call) verifies capture avoidance and collapse of hypotheses through return. |
@@ -54,6 +55,8 @@ make setup             # fetch pinned sources, build HOL Light and C, unpack pub
 make test              # build, compare linked code and data, run regressions and fuzz
 make -j2 prove         # separate fresh HOL processes for semantics and machine proofs
 make core              # extract and C-check the MONO_EXISTS prefix of prime.50
+make test-core         # check the real prefix and reject mutations with build/mono
+CPU=18 make core-benchmark  # C and four table sizes on the same core
 make replay            # HOL Light replay of fixtures, MONO_EXISTS and ONE_OR_PRIME
 build/slice < tests/derive.50
 make benchmark         # CPU=18 by default, override for a different CPU set

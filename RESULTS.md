@@ -486,3 +486,35 @@ pending-reference limit, then checks rejection one argument beyond it.
 [The proof](proof/specified_semantic.ml) covers this call with its
 [entry and memory assumptions](SOUNDNESS.md#the-separate-goal-comparison).
 The executable still rejects constant definitions.
+
+## MONO_EXISTS library prefix
+
+`make reference` followed by `CPU=18 make core-benchmark` runs the
+[measurement script](benchmark/core.py) on the first 59,336 bytes of
+prime.50. This is the [unchanged library prefix](EXTENSIONS.md#first-named-target)
+ending at MONO_EXISTS. It has 3,953 term slots, 2,724 claims, 980 S, 14 T
+and nine C records. The new x86 driver also compares the declarations
+and the final goal with separate typed inputs. The upstream C checker
+validates the trace without these independent targets.
+
+**The new driver has passed tests. Its machine proof is incomplete.**
+Neither the ratios nor the memory use predict full-library performance.
+
+| Executable | Median wall ms | Median system ms | Median minor faults | Peak KiB | C time / time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bernstein C | 3.629 | 1.175 | 510 | 2,732 | 1.00 |
+| x86 24-bit | 37.661 | 28.298 | 15,946 | 32,300 | 0.10 |
+| x86 19-bit | 12.142 | 7.962 | 4,722 | 9,900 | 0.30 |
+| x86 14-bit | 2.553 | 1.191 | 462 | 1,836 | 1.42 |
+| x86 12-bit | 2.058 | 0.963 | 236 | 940 | 1.76 |
+
+[Raw samples and hashes](benchmark/core.json) include 25 fresh processes
+per condition on CPU 18, rotating the order after each round, following
+one warmup per condition. Other cores were busy. The [timer](benchmark/measure.c)
+runs from just before fork to the return of wait4. This includes exec,
+allocation, input, checking and exit. It excludes extraction and opening
+the input. The verdict is checked on every run. Only the 13 hash shift
+immediates differ in the linked x86 sections. All variants reserve the
+same virtual memory. The reduction in minor faults and system time
+accounts for most of the improvement. A table this small would have long
+collision chains on a multi-million-node graph.
