@@ -93,3 +93,21 @@ for pair in examples:
         assert not core(g.ctx, first, second, name, left, right)
         g.terms[2*right-2] = saved
 print("PASS: A and D inverse checks, exact schemes, repeated argument and variable namespace")
+
+
+law = ct.CDLL("build/bijlaw.so").test_bijlaw
+law.argtypes, law.restype = core.argtypes, u64
+for pair in examples:
+    g = Example(*pair)
+    for left, right, first, second, name, ty in [
+            (g.ara, g.a, g.first, g.second, b"a", 13),
+            (g.rar, g.r, g.second, g.first, b"r", 3)]:
+        eq = g.put(1 << 62 | ty)
+        root = g.app(g.app(eq, left), right)
+        for i in range(1, g.count+1):
+            for arg in (0, g.a, g.r):
+                result = law(g.ctx, first, second, name, i << 32 | 1, arg)
+                assert result == (i == root and arg in (0, right))
+        g.terms[2*eq-2] |= 1 << 31
+        assert not law(g.ctx, first, second, name, root << 32 | 1, right)
+print("PASS: A and D equality roots, wrong predicate argument, select in place of equal")

@@ -745,8 +745,21 @@ the direct language development. Only the matcher's 48 KiB of stack
 scratch may change in memory. The fixture checks both directions of
 `box` at the original scheme and at `bool`, repeated-variable
 disagreement, the reserved marker and an empty directory.
-Validating the two bijection claims and integrating the stream
-driver remain open.
+
+[HT_BIJLAW_MACHINE](proof/bijlaw.ml) takes the packed root of an
+equation and checks `f (g x) = x` in [415 bytes](src/bijlaw.S).
+This covers the whole A equation and the inner D equation given
+the two selected rows and a one-byte variable name. It uses
+[HT_BIJAPP_MACHINE](proof/bijapp.ml) twice for full name comparison
+and checks both type IDs against the original schemes. The exact
+variable type follows from well-typedness of the decoded equality.
+A nonzero argument ID must match the right operand. D needs this
+check because the same variable also occurs under the predicate.
+[Tests](tests/bijections.py) exercise both directions and include
+wrong types, encodings, namespaces, long shared suffixes and
+substitution of selection for equality. The caller still needs to
+choose the rows and name, verify the predicate application in D,
+check the empty hypothesis list and publish the claim.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and
