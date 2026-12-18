@@ -88,7 +88,9 @@ inference validation. See [the proof boundary](SOUNDNESS.md#the-eight-rule-call)
 The development adapter caps input at 16 MiB. Substitutions,
 definitions, names, axioms and general targets remain unsupported.
 [Matched timings](RESULTS.md#eight-rule-executable) include shared
-and distinct terms and a nonempty hypothesis case.
+and distinct terms and a nonempty hypothesis case. `make compact`
+replays the proofs and repeats the benchmark with [fewer hash
+buckets](RESULTS.md#fewer-hash-buckets) for small dictionaries.
 
 ## Seven-rule executable
 

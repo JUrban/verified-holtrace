@@ -321,3 +321,30 @@ of distinct terms and the pages touched by dictionary operations.
 The third repeats [the nonempty ABS fixture](tests/abs.50) 80,000
 times. These workloads are small proofs with high structural repetition.
 They cannot predict the cost of substitution, extensions or FLT.
+
+### Fewer hash buckets
+
+`CPU=18 make compact` builds in a [separate directory](scripts/compact.sh).
+The index uses 19 high bits of the same multiply instead of 24. This
+concentrates bucket accesses in fewer pages. Collisions still require
+a key comparison. The virtual reservation is unchanged. Before timing,
+the script runs the regression suite and both proof replays from scratch,
+including the byte check on the new 12,055-byte section. The section
+SHA-256 is `05378830aaffac7bca997ea48f63b11b7a20063f4d1dfd16ca365ab0c749cb19`.
+
+The [second run](benchmark/eight-compact.json) used the same input hashes,
+counts, verdicts and reference executable as above. Each row has its own
+five paired runs. Both experiments shared the host with other jobs.
+
+| Synthetic input | x86 median | C median | C / x86 | x86 peak KiB | C peak KiB |
+|---|---:|---:|---:|---:|---:|
+| Shared | 0.1142 s | 0.4101 s | 3.59 | 37,676 | 108,460 |
+| Distinct | 0.2340 s | 0.4159 s | 1.78 | 80,684 | 109,356 |
+| Nonempty | 0.1221 s | 0.3830 s | 3.14 | 42,156 | 146,092 |
+
+The distinct-name case used 82.5% less peak resident memory and its
+median wall time fell by 66.8%. This variant is intended for small
+dictionaries. The first unpruned Fermat segment alone has over 23 million
+projected nodes. A 19-bit table would average over 44 nodes per bucket
+at that size. The default remains 24 bits pending a scale-sensitive
+choice and a measurement on real library traces.
