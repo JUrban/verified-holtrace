@@ -96,3 +96,4 @@ needs "../../proof/qualify.ml";;
 needs "../../proof/qualify_layout.ml";;
 needs "../../proof/scheme_return.ml";;
 needs "../../proof/core_history.ml";;
+needs "../../proof/opaque_post_state.ml";;
