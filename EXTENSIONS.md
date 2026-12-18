@@ -420,9 +420,15 @@ uses the set of translated hypotheses and the translated conclusion.
 published premise has a well-formed representative in the signature.
 The immediate result of an inference only needs a matching alpha class,
 so fresh names introduced by Model need no special namespace assumption.
-The remaining premise `ht_grants` asks for exactly the policy and
-declaration facts in the new syntax. Interpreting new operators in a
-model is a separate obligation.
+[HT_XPROOF_PLAIN](proof/plain_context.ml) discharges the `ht_grants`
+premise with direct axiom statements, defining equations, and both
+bijection laws. The independently defined direct signature maps
+each declared name to a direct scheme and each type operator to its
+arity. [HT_TRANSLATE_THEORY](proof/plain_theory.ml) proves the
+translated history meets its own update rules for freshness, typing,
+closure and type variables. Every subset introduction includes a
+direct derivation of a witness in the earlier theory. Interpreting new
+operators in a model is a separate obligation.
 
 ### Machine type applications
 
