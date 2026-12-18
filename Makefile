@@ -1129,3 +1129,7 @@ replay-prex: core-fermat
 .PHONY: prex-benchmark
 prex-benchmark: core-fermat build/prex build/measure
 	CPU=$${CPU:-18} python3 benchmark/core.py --prex >build/prex.json
+
+.PHONY: unique-benchmark
+unique-benchmark: core-fermat build/exists-unique build/measure
+	CPU=$${CPU:-18} python3 benchmark/core.py --exists-unique >build/exists-unique.json

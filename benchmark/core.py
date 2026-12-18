@@ -20,6 +20,13 @@ if sys.argv[1:] == ["--prex"]:
     C_REPORT = (b"verified 194232 bytes, 31324 lines, 60 types, 11983 terms, "
                 b"9640 infs, 9640 thms, 0 typedefs\n")
     REPORT = b"accepted pre-X goal\n"
+elif sys.argv[1:] == ["--exists-unique"]:
+    DRIVER = "exists-unique"
+    TRACE = Path("build/exists-unique.50")
+    TRACE_HASH = "b19166ed5bfa4274051b1cb96a455833716f5c38c528d3d1014282f7b7e21160"
+    C_REPORT = (b"verified 188709 bytes, 30425 lines, 59 types, 11607 terms, "
+                b"9379 infs, 9379 thms, 0 typedefs\n")
+    REPORT = b"accepted EXISTS_UNIQUE\n"
 elif not sys.argv[1:]:
     DRIVER = "mono"
     TRACE = Path("build/mono-exists.50")
@@ -28,7 +35,7 @@ elif not sys.argv[1:]:
                 b"2724 infs, 2724 thms, 0 typedefs\n")
     REPORT = b"accepted MONO_EXISTS\n"
 else:
-    raise SystemExit("usage: python3 benchmark/core.py [--prex]")
+    raise SystemExit("usage: python3 benchmark/core.py [--prex|--exists-unique]")
 
 REF = Path("build/holtrace-20261122/holtrace-verify")
 
