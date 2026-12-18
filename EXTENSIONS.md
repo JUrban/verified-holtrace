@@ -404,9 +404,15 @@ reflection lemma for application. A well-typed argument can never have
 the raw marker as its type, so an operator application cannot act as
 an arrow. [HT_PLAIN_JUDGMENT](proof/plain_language.ml) recovers a
 unique direct term, well-typed in the direct signature, for every
-well-typed term in the encoded language of a valid signature. Term
-operations, derivations and the semantic interpretation of the new
-operators require further proofs.
+well-typed term in the encoded language of a valid signature.
+
+[HT_PLAIN_ALPHA and HT_PLAIN_SUBSTITUTIONS](proof/plain_view.ml)
+translate alpha comparison, term substitution and type instantiation
+to locally nameless terms carrying direct types. Bound variables keep
+their indices through substitution. The results agree with Model's
+capture-avoiding operations modulo alpha, independently of its fresh
+names. Derivations and the semantic interpretation of the new operators
+require further proofs.
 
 ### Machine type applications
 
