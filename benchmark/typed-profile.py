@@ -2,6 +2,7 @@
 with a deliberate syntax error. Audit chains after sampling ends."""
 from collections import Counter
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -23,20 +24,28 @@ def count(data):
     global size
     digest.update(data)
     for i, ops in enumerate((b"ab", b"cdef", b"t")):
-        cursor[i] += sum(data.count(b"\n"+bytes([op])) for op in ops)
+        # Each chunk starts at a record boundary. Its first opcode has
+        # no preceding newline inside this chunk.
+        cursor[i] += (data[0] in ops) + sum(data.count(b"\n"+bytes([op])) for op in ops)
     size += len(data)
+
+
+def stream_counts(f, block):
+    while chunk := f.read(block):
+        count(chunk+f.readline() if not chunk.endswith(b"\n") else chunk)
 
 
 with source.open("rb") as f:
     if full:
-        while chunk := f.read(8 << 20):
-            count(chunk+f.readline() if not chunk.endswith(b"\n") else chunk)
+        stream_counts(f, 8 << 20)
     else:
         limit = int(sys.argv[2]) << 20
         raw = f.read(limit)
         assert len(raw) == limit
         data = raw[:raw.rindex(b"\n")+1]
-        count(data)
+        # Exercise many block boundaries even in the small smoke test.
+        stream_counts(io.BytesIO(data), 65536)
+        assert size == len(data) and digest.digest() == hashlib.sha256(data).digest()
 code = Path("build/typed.bin").read_bytes()
 assert code == Path("build/typed-profile.bin").read_bytes()
 parts = [Path(f) for f in Path("build/typed-parts.txt").read_text().splitlines()]
