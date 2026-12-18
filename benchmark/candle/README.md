@@ -242,9 +242,23 @@ three axioms. The 281,803 claim differences all involve hypothesis
 ordering. Cumulative replay time is 2,858.98 s for Candle. C took
 182.58 s across the individually checked files.
 
-The independent HOL Light replay restored all fifteen closed cuts.
+The independent HOL Light replay restored the first fifteen closed cuts.
 Cuts 13, 14 and 15 took 1,124.9, 940.5 and 1,048.7 CPU seconds.
 All fifteen agree with Candle's per-cut import, export, definition
-and type definition counts. Both replays have three axioms. The
-sixteenth cut is still open. The remaining links and final FLT verdict
-are outstanding.
+and type definition counts. Both replays have three axioms.
+
+### Sixteen segments
+
+The [sixteenth cut](../segments-16.json) added 9,753,193 claims in
+301,217,103 bytes. [Candle](follow-16.json) resolved 7,398 imports,
+recorded 6,154 exports and took 470.71 s. The separate C check assumed
+imports and took 14.92 s. Comparing with the similar-sized fifteenth cut
+shows why byte count alone is a poor predictor of replay time.
+
+Across 5,475,388,395 bytes the totals are 174,935,724 claims, 98,235
+resolved imports, 107,781 exports, 3,445 definitions, 33 type definitions
+and three axioms. The 313,062 claim differences all involve hypothesis
+ordering. Cumulative replay time is 3,329.70 s for Candle. C took 197.50 s
+across the individually checked files. The snapshot includes HOL Light
+replay data through cut 15. Cut 17 is open and the final link and FLT
+verdict remain outstanding.
