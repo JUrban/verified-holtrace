@@ -101,7 +101,7 @@ A fresh Git archive of 3cfb24b reproduced the slice, scan.so, index.so and their
 
 ## Segmented Fermat progress
 
-[The first eight closed segments](benchmark/segments-8.json) total 2,433,960,841 bytes and 84,036,529 C-reported inferences. The independent HOL session restored them with a running table of 70,719 exported names, three axioms, 2,132 definitions and 56 type-definition theorems. Each C measurement in the snapshot is one invocation in the concurrent upstream run, outside the five-run protocol above. The manifest counts inferences differently from C, particularly for imported theorems. The replay hook counts resolved axiom requests separately. The [reporting script](benchmark/segments.py) records these as distinct fields. The snapshot establishes neither the final links nor the FLT conclusion.
+[The first nine closed segments](benchmark/segments-9.json) total 2,736,023,463 bytes and 93,959,623 C-reported inferences. The independent HOL session restored them with a running table of 76,423 exported names, three axioms, 2,408 definitions and 60 type-definition theorems. Each C measurement in the snapshot is one invocation in the concurrent upstream run, outside the five-run protocol above. The manifest counts inferences differently from C, particularly for imported theorems. The replay hook counts resolved axiom requests separately. The [reporting script](benchmark/segments.py) records these as distinct fields. The snapshot establishes neither the final links nor the FLT conclusion.
 
 ## Definition fixtures
 
