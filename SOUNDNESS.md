@@ -646,3 +646,38 @@ discharges the validator contract for the shared publication and return
 proof. A successful claim archives the named terms from the trace.
 The comparison stack and traversal budgets are finite. A valid claim
 can be rejected on exhaustion.
+
+## The export-enabled call
+
+[HT_EXPORTS_MACHINE](proof/export_semantic.ml) takes arbitrary input bytes,
+[layout conditions](proof/export_contract.ml) and an [entry state](proof/export_code.ml).
+A successful return implies that `ht_set_check` on those bytes returns the
+exact beta sequent, which is derivable and valid in Model. The statement
+has no handler premise. It concerns the last theorem regardless of its name.
+
+The record call at offset 49 now targets a [ten-byte gate](proof/export_gate.ml)
+at offset 14,603. EOF still goes to 229. The gate sends ordinary records
+to 229 and slash records to the [572-byte routine](proof/slash_run.ml).
+The latter reads an existing theorem index and a nonempty name, interns
+its suffixes separately and rejects reuse of a full name. Distinct names
+can refer to one theorem. The [invariant](proof/marks.ml) requires a
+nonzero mark for each name already used. No theorem is imported on the
+strength of a mark. [Ordinary records](proof/export_inner.ml) preserve the
+label data. [Slash records](proof/export_step.ml) preserve the declarations,
+archive, pending inference and unread suffix.
+
+The [adapter](src/unary_launch.c) additionally provides the five words
+at offsets 312 through 351, separate label storage and zeroed hash heads.
+The initial label count must be zero. Marks are zeroed for usability.
+A stray nonzero mark can reject a fresh label.
+
+Run `make prove-exports` for the separate [proof session](proof/exports.ml).
+[The module selector](scripts/export-modules.py) specializes the asserted
+driver bytes and record route, skips proofs of superseded entry points
+and redirects dependencies in `build/exp-proof`. It keeps the original
+handler contract for the ordinary branch. HOL Light checks the changed
+object and replays the proofs. The audit compares the entire linked
+`.ht_inference` section with the concatenated program in the proof, checks
+the axioms and rejects open hypotheses or free variables in the reported
+theorems. The 24-bit section has SHA-256
+`670468585db6dd0b2eaef03327c24f02992c05e9d5bd11bebc960826e218eaa0`.

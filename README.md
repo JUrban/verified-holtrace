@@ -13,6 +13,7 @@ This project aims to verify a single-core x86-64 HOLTrace checker down to its ex
 | [Streaming reference](proof/drain.ml) | Forward reading and evaluation proved equivalent to the pure reference checker on every byte list |
 | [Framing](proof/record.ml) | Verified x86 routines for the file header and for splitting the next record into its opcode, payload and remaining input |
 | [General driver](proof/claim_handler.ml) | The driver proof now covers claim parsing, validation, publication, state preservation and EOF given a validator contract for each opcode |
+| [Theorem names](proof/export_semantic.ml) | The [15,185-byte checker](SOUNDNESS.md#the-export-enabled-call) checks all ten rules and name records through return. It accepts pure.50 unchanged with the fixed beta goal. |
 | [Ten-rule machine proof](proof/ten_semantic.ml) | Adds type instantiation (T). The [14,603-byte checker](SOUNDNESS.md#the-ten-rule-call) verifies capture avoidance and collapse of hypotheses through return. |
 | [Nine-rule machine proof](proof/nine_semantic.ml) | Adds simultaneous term substitution (S) through publication and EOF. The [13,447-byte checker](SOUNDNESS.md#the-nine-rule-call) retains no external validator premises. |
 | [Eight-rule machine proof](proof/eight_semantic.ml) | Covers R, U, B, V, E, F, P and Z with no external inference callback. A successful return entails acceptance, derivability and Model validity for the fixed goal. |
@@ -70,7 +71,7 @@ The example prints `verified |- (\p:bool. p) p = p`. A malformed, unsupported or
 
 [pure.50](tests/pure.50) uses all ten pure rules to derive the same beta equation. Run `make semantic` to evaluate it inside HOL Light. Look for HT_PURE_FILE_SEMANTIC in build/semantic.log. The machine audit also evaluates the [streaming version](proof/stream_examples.ml) and eleven rejection cases directly in HOL Light. Look for HT_STREAM_CONCLUSION in build/machine.log. Both evaluations produce proofs. The standalone slice rejects that broader grammar.
 
-For the minimal executable build use `make check`. This checks linkage only. Run `make prove` for the HOL proofs. A successful proof run writes `SEMANTIC_CHECKED` and `MACHINE_CHECKED` in `build/{semantic,machine}.log`. The build rejects OCaml load errors even if the toplevel exits zero. Proofs take minutes. For per-file CPU timings see [measured replay costs](RESULTS.md#cost-of-the-older-driver-proofs). `make clean` removes local executable products and preserves downloaded data and long-running traces.
+For the minimal executable build use `make check`. This checks linkage only. Run `make prove` for the HOL proofs. A successful proof run writes `SEMANTIC_CHECKED`, `MACHINE_CHECKED` and `EXPORTS_CHECKED` in `build/{semantic,machine,exports}.log`. The build rejects OCaml load errors even if the toplevel exits zero. Proofs take minutes. For per-file CPU timings see [measured replay costs](RESULTS.md#cost-of-the-older-driver-proofs). `make clean` removes local executable products and preserves downloaded data and long-running traces.
 
 ## Ten-rule executable
 
@@ -95,19 +96,21 @@ The checker accepts [pure.50](tests/pure.50) up to its last line. The final
 `/!HT_PURE_BETA` name record still causes rejection. Library traces also
 need definitions, axiom handling and a way to specify a different goal.
 
-### Theorem-name experiment
+### Theorem names
 
 ```sh
 make build/exports
 build/exports <tests/pure.50
 python3 tests/exports.py
+make prove-exports
 ```
 
 This separate build checks theorem references and interns names in a
 dedicated dictionary. It rejects a repeated name, allows multiple names
-for one theorem, and still checks the exact beta goal at EOF. [The name
-handler](proof/slash_run.ml) is proved separately. The entry-to-return
-proof for `build/ten` does not cover this experimental executable.
+for one theorem, and still checks the exact beta goal at EOF. [HT_EXPORTS_MACHINE](proof/export_semantic.ml)
+covers this build from entry to return. The theorem names are annotations.
+Its conclusion concerns the last sequent. The launcher and external memory
+contract have the same role as in the ten-rule build.
 
 ## Nine-rule executable
 
