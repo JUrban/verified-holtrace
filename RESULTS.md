@@ -25,13 +25,33 @@ and [Candle instructions](benchmark/candle/README.md#fermats-last-theorem).
 
 The linker's [printed goal and dependencies](benchmark/fermat-target.txt)
 identify 22 constant equations and the types num and prod under the
-statement. This output is a diagnostic. An independent goal specification
-must also fix the meaning of symbols used by the axiom policy, including
-ONE_ONE and ONTO.
+statement. This output is a diagnostic. The [independent HOL specification](proof/fermat_goal.ml)
+also fixes the meaning of ONE_ONE and ONTO for the axiom policy.
+
+## Single-file Fermat proof
+
+[Conversion](README.md#single-file-conversion) retained 207,386,250 claims
+in 6,775,192,809 bytes. The SHA-256 of joined.50 is
+`cbcc78988ae79518a2a15759b0d2c2f085ea616a8126a61fa10c1a37830b0a2a`.
+Pruning for FERMAT_LAST_THEOREM took 545.57 s and peaked at 15,725,740 KiB.
+The resulting 3,915,837,298 bytes have SHA-256
+`6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36`.
+They contain three X requests, 3,558 C records and 25 A/D pairs.
+The C checker counts 109,639,393 inferences and 109,639,392 claims.
+One definition has no subsequent t record.
+
+[Five fresh runs](benchmark/single-pruned.json) of Bernstein's C checker
+all accepted. The wall median was **137.356 s** (135.895–138.711 s)
+with a peak of 23,052,332 KiB. Reproduce with `CPU=19 make verify-pruned`
+after conversion and pruning. This excludes preparation, uses warm files
+and includes reading the entire proof. Proof builds ran on other cores.
+These are baseline measurements. The C program accepts X statements
+as supplied and does not check the meaning of the final label. The x86
+checker cannot yet process the file.
 
 ## Conditions
 
-Ubuntu 24.04.3, Linux 7.0.0-44-generic x86-64, glibc 2.39. Intel Xeon Platinum 8173M, nominal 2 GHz, 56 physical cores and 112 logical processors exposed by /proc/cpuinfo. MemTotal 263665776 KiB. No control over frequency or turbo and no exclusive host access. CPU 18 was pinned for each benchmark, with concurrent proof work on the host. Hardware cycles were unavailable under perf_event_paranoid=4.
+Ubuntu 24.04.3, Linux 7.0.0-44-generic x86-64, glibc 2.39. Intel Xeon Platinum 8173M, nominal 2 GHz, 56 physical cores and 112 logical processors exposed by /proc/cpuinfo. MemTotal 263665776 KiB. No control over frequency or turbo and no exclusive host access. CPU 18 was pinned unless specified otherwise, with concurrent proof work on the host. Hardware cycles were unavailable under perf_event_paranoid=4.
 
 GCC 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.2), GNU binutils 2.42. [Source revisions](README.md#source-lock) and [input hashes](scripts/setup.sh) are pinned. The reference build runs `make -B -j4 DSECCOMP= LIBSECCOMP= holtrace-verify holtrace-prune` in the release tree, with upstream `gcc -O3 -fwrapv -Wall -Wextra -g -march=native -mtune=native`. Debug paths and native CPU tuning can change the reference binary hash. [Makefile](Makefile) records all slice flags. The x86 implementation is assembled directly.
 
@@ -57,9 +77,10 @@ Each row uses five fresh processes reading identical uncompressed local files th
 | multi.50 | 878,049,841 | 28,085,600 | 28.54291 (28.29788–28.70519) | 24.77240 / 3.77408 | 5938732 | reject |
 | Fermat segment 1 | 303,846,857 | 11,161,282 | 10.13003 (10.01041–10.24622) | 8.93298 / 1.18494 | 2008876 | reject |
 | Same segment pruned | 193,188,431 | 6,739,926 | 6.35690 (6.32591–6.44034) | 5.60841 / 0.75692 | 1264300 | reject |
-| Full FLT, pruned and unpruned | pending | pending | pending | pending | pending | unsupported |
+| [Single-file FLT, pruned](benchmark/single-pruned.json) | 3,915,837,298 | 109,639,393 | 137.35619 (135.89522–138.71096) | 120.71649 / 16.66969 | 23052332 | unsupported |
+| Single-file FLT, unpruned | pending | pending | pending | pending | pending | unsupported |
 
-C accepted all five available rows. It takes axiom statements as given. Independent replay confirmed ONE_OR_PRIME for prime.50. The two library files are collections of theorems. The first generated segment is a prefix of the FLT development, with no imported theorems. A fresh HOL Light session restored this segment with three axioms, 610 definitions, 50 type-definition theorems and 18,413 exported names. The pruned segment retains dependencies of all exported names. The pruner was idempotent on this file. The cut points and live theorem names may change across OCaml runtimes. Full FLT remains unmeasured, including the historical trace described in the handoff.
+C accepted all six measured rows. It takes axiom statements as given. Independent replay confirmed ONE_OR_PRIME for prime.50. The two library files are collections of theorems. The first generated segment is a prefix of the FLT development, with no imported theorems. A fresh HOL Light session restored this segment with three axioms, 610 definitions, 50 type-definition theorems and 18,413 exported names. The pruned segment retains dependencies of all exported names. The pruner was idempotent on this file. The cut points and live theorem names may change across OCaml runtimes. The historical trace described in the handoff remains unmeasured.
 
 Run `make benchmark` and, after the first cut is complete, `benchmark/segment.sh`. Raw samples with SHA-256 and exact outputs are in [reference.json](benchmark/reference.json), [native.json](benchmark/native.json), [slice.json](benchmark/slice.json) and [segment.json](benchmark/segment.json). Regenerated results go under build/.
 

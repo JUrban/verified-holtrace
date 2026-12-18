@@ -26,9 +26,13 @@ case "$1" in
         mv "$tmp" "$small"
         sha256sum "$small"
         ;;
+    verify-pruned)
+        python3 benchmark/run.py "$tools/holtrace-verify" "$small" >"$tmp"
+        mv "$tmp" build/single-pruned.json
+        ;;
     verify)
         python3 benchmark/run.py "$tools/holtrace-verify" "$small" "$full" >"$tmp"
         mv "$tmp" build/single-c.json
         ;;
-    *) echo 'expected join, prune or verify' >&2; exit 2 ;;
+    *) echo 'expected join, prune, verify-pruned or verify' >&2; exit 2 ;;
 esac

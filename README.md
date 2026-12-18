@@ -374,6 +374,7 @@ more traces and up to 44 GiB of address space per checking process.
 ```sh
 CPU=18 make join-fermat      # build/joined.50
 CPU=18 make prune-fermat     # build/fermat-pruned.50
+CPU=19 make verify-pruned    # five fresh C checks of just the pruned file
 CPU=18 make verify-fermat    # five fresh C checks of each, build/single-c.json
 make replay                  # install the replay kernel and exercise the controls
 CPU=18 make replay-single    # independent kernel check, build/single-hol.log
@@ -387,6 +388,9 @@ claim, an empty term substitution puts the same sequent last.
 [Tests](tests/join.py) cover repeated declarations, imports, changed
 statements and both types of goal position. Run them with `make test-join`
 after `make reference`.
+
+[Five C checks](RESULTS.md#single-file-fermat-proof) took a median of
+137.36 seconds on the 3.92 GB pruned file.
 
 Treat both output files as untrusted proof inputs. The converter counts
 three initial axioms and retains the requested name. A separate replay

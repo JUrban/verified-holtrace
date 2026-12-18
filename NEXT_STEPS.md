@@ -2,7 +2,7 @@
 
 ## Fermat after the linked reference run
 
-The [complete run](RESULTS.md#linked-fermat-replays) establishes a reference for all 20 cuts. Reproduce it in a fresh directory using the [driver instructions](README.md#fermat). Recheck a pruned proof from scratch, with each import proved earlier or replaced by an explicit reference to its derivation. Report the measurements separately for the segmented and single-file proofs. Keep all generated summaries, restored contexts and hashes outside the trusted inputs to the machine checker.
+The [complete run](RESULTS.md#linked-fermat-replays) establishes a reference for all 20 cuts. Reproduce it in a fresh directory using the [driver instructions](README.md#fermat). The [pruned file](RESULTS.md#single-file-fermat-proof) now contains explicit references to earlier proofs. Recheck it from scratch against the exact goal and three axioms. Compare against the single-file C timings. Keep all generated summaries, restored contexts and hashes outside the trusted inputs to the machine checker.
 
 ## Next implementation dependencies
 
