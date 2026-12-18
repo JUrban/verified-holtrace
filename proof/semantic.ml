@@ -62,3 +62,4 @@ needs "../proof/opaque_archive.ml";;
 needs "../proof/opaque_examples.ml";;
 needs "../proof/expansion.ml";;
 needs "../proof/expansion_subst.ml";;
+needs "../proof/expansion_sound.ml";;
