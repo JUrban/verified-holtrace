@@ -51,25 +51,25 @@ let ht_wrapd_spec =
                   memory :> bytes64 (word_add ctx (word 72));
                   memory :> bytes64 (word_add ctx (word 128))])`;;
 
-let HT_WRAPD = prove
- (ht_wrapd_spec,
-  REWRITE_TAC[ALL;ALLPAIRS;fst HT_WRAPD_EXEC;C_ARGUMENTS;SOME_FLAGS;ht_term_fields;
+let ht_run_wrapd spec code exec variable declaration extra result post rewrites =
+  prove (spec,
+  REWRITE_TAC[ALL;ALLPAIRS;fst exec;C_ARGUMENTS;SOME_FLAGS;ht_term_fields;
               ht_name_fields;ht_input;HT_DIGITS_BOUND;HT_SHORTS_BOUND;ht_arena;HT_STORAGE;ht_heads] THEN
   REPEAT STRIP_TAC THEN ENSURES_INIT_TAC "s0" THEN
-  ht_wrap_push_tac HT_WRAPD_EXEC 11 THEN
-  X86_STEPS_TAC HT_WRAPD_EXEC (23--26) THEN HT_WRAP_STACK_TAC THEN
+  ht_wrap_push_tac exec 11 THEN
+  X86_STEPS_TAC exec (23--26) THEN HT_WRAP_STACK_TAC THEN
   X86_SUBROUTINE_SIM_TAC
-   (ht_wrapd_mc,HT_WRAPD_EXEC,115,ht_variable_mc,ht_wrap_term_rule HT_VARIABLE_DECLARATION)
-   [`names:num->string->bool`;`types:num->type->bool`;`nodes:num->term->bool`;
+   (code,exec,115,variable,ht_wrap_term_rule declaration)
+   (extra @ [`names:num->string->bool`;`types:num->type->bool`;`nodes:num->term->bool`;
     `us:type list`;`vs:term list`;`ns:int64 list`;`ks:int64 list`;`ts:int64 list`;
     `bs:byte list`;`a:int64`;`tbl:int64`;`tb:int64`;`tys:int64 list`;
     `nb:int64`;`nc:num`;`nh:int64`;`mb:int64`;`tms:int64 list`;`slots:num`;
     `base:int64`;`cap:num`;`heads:int64`;`pc + 115`;
-    `word_sub stack (word 96):int64`;`word(pc+80):int64`] 27 THENL
+    `word_sub stack (word 96):int64`;`word(pc+80):int64`]) 27 THENL
    [ASM_REWRITE_TAC(map (ht_wrap_offset 12) (1--11));ALL_TAC] THEN
-  ht_wrap_branch HT_WRAPD_EXEC 27 96 144 THEN
-  UNDISCH_TAC `ht_variable_post names types nodes us vs ns ts bs nb nc nh mb slots cap base heads s27` THEN
-  ASM_REWRITE_TAC[ht_variable_post] THEN
+  ht_wrap_branch exec 27 96 144 THEN
+  UNDISCH_TAC result THEN
+  ASM_REWRITE_TAC[post] THEN
   DISCH_THEN(X_CHOOSE_THEN `names':num->string->bool`
     (X_CHOOSE_THEN `ns':int64 list` (X_CHOOSE_THEN `text:string`
       (X_CHOOSE_THEN `ty:type` STRIP_ASSUME_TAC)))) THEN
@@ -103,16 +103,21 @@ let HT_WRAPD = prove
    [ASM_MESON_TAC[];ALL_TAC] THEN
   SUBGOAL_THEN `~(val(word(LENGTH(ts':int64 list)):int64) = 0)` ASSUME_TAC THENL
    [ASM_REWRITE_TAC[VAL_EQ_0];ALL_TAC] THEN
-  X86_STEPS_TAC HT_WRAPD_EXEC [28] THEN
+  X86_STEPS_TAC exec [28] THEN
   RULE_ASSUM_TAC (REWRITE_RULE
    [WORD_RULE `word_add (word_sub s (word 88)) (word 88):int64 = s`]) THEN
-  X86_STEPS_TAC HT_WRAPD_EXEC (29--36) THEN
+  X86_STEPS_TAC exec (29--36) THEN
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN
   CONJ_TAC THENL
    [MAP_EVERY EXISTS_TAC [`tm:term`;`names':num->string->bool`] THEN
-    ASM_REWRITE_TAC[ht_name_commit;ht_term_commit] THEN CONJ_TAC THENL
+    ASM_REWRITE_TAC(ht_name_commit::ht_term_commit::rewrites) THEN CONJ_TAC THENL
      [EXISTS_TAC `ns':int64 list` THEN
       ASM_REWRITE_TAC[ht_dictionary;HT_STORAGE;ht_heads;ht_name_fields];
       MAP_EVERY EXISTS_TAC [`nodes':num->term->bool`;`ts':int64 list`;`ws':int64 list`] THEN
       ASM_REWRITE_TAC[ht_dictionary;HT_STORAGE;ht_heads;ht_arena;ht_term_fields;ADD1;GSYM WORD_ADD]];
     ht_wrap_frame_tac 144]);;
+
+let HT_WRAPD = ht_run_wrapd ht_wrapd_spec ht_wrapd_mc HT_WRAPD_EXEC
+  ht_variable_mc HT_VARIABLE_DECLARATION []
+  `ht_variable_post names types nodes us vs ns ts bs nb nc nh mb slots cap base heads s27`
+  ht_variable_post [];;

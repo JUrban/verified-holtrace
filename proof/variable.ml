@@ -88,14 +88,17 @@ let ht_variable_spec =
                   memory :> bytes(base,16*cap);memory :> bytes(heads,8*(2 EXP 24));
                   memory :> bytes(mb,8*slots)])`;;
 
-let HT_VARIABLE_DECLARATION = prove
- (ht_variable_spec,
-  REWRITE_TAC[ALL;ALLPAIRS;fst HT_VARIABLE_EXEC;C_ARGUMENTS;SOME_FLAGS;
+(* Both variants resolve the same d-shaped payload. The variable and
+   constant namespace bytes affect only the name returned to ht_atom. *)
+let ht_run_variable spec code exec post name_mc contract extra result symbol_post written =
+  let tagged = vsubst [written,`text:string`] in
+  prove (spec,
+  REWRITE_TAC[ALL;ALLPAIRS;fst exec;C_ARGUMENTS;SOME_FLAGS;
               ht_input;HT_DIGITS_BOUND;HT_SHORTS_BOUND;ht_arena;HT_STORAGE;ht_heads] THEN
   REPEAT STRIP_TAC THEN ENSURES_INIT_TAC "s0" THEN
-  X86_STEPS_TAC HT_VARIABLE_EXEC [1;2;3] THEN HT_PAIR_STACK_TAC THEN
+  X86_STEPS_TAC exec [1;2;3] THEN HT_PAIR_STACK_TAC THEN
   X86_SUBROUTINE_SIM_TAC
-   (ht_variable_mc,HT_VARIABLE_EXEC,252,ht_fetch_mc,
+   (code,exec,252,ht_fetch_mc,
     REWRITE_RULE[ht_input;HT_DIGITS_BOUND;HT_SHORTS_BOUND;ht_arena] HT_FETCH_SUBROUTINE)
    [`bs:byte list`;`a:int64`;`tbl:int64`;`tys:int64 list`;`tb:int64`;
     `pc + 252`;`word_sub stack (word 16):int64`;`word(pc+11):int64`] 4 THEN
@@ -105,14 +108,14 @@ let HT_VARIABLE_DECLARATION = prove
   ASM_REWRITE_TAC[] THEN DISCH_THEN(DISJ_CASES_THEN2 STRIP_ASSUME_TAC
     (X_CHOOSE_THEN `typeid:num` (X_CHOOSE_THEN `ty:type` (X_CHOOSE_THEN `ds:byte list`
      (X_CHOOSE_THEN `zs:byte list` STRIP_ASSUME_TAC))))) THENL
-   [X86_STEPS_TAC HT_VARIABLE_EXEC [5] THEN HT_PAIR_STACK_TAC THEN
-    X86_STEPS_TAC HT_VARIABLE_EXEC (6--9) THEN ENSURES_FINAL_STATE_TAC THEN
-    ASM_REWRITE_TAC[ht_variable_post];ALL_TAC] THEN
-  X86_STEPS_TAC HT_VARIABLE_EXEC [5] THEN HT_PAIR_STACK_TAC THEN
-  X86_STEPS_TAC HT_VARIABLE_EXEC [6] THEN
+   [X86_STEPS_TAC exec [5] THEN HT_PAIR_STACK_TAC THEN
+    X86_STEPS_TAC exec (6--9) THEN ENSURES_FINAL_STATE_TAC THEN
+    ASM_REWRITE_TAC[post];ALL_TAC] THEN
+  X86_STEPS_TAC exec [5] THEN HT_PAIR_STACK_TAC THEN
+  X86_STEPS_TAC exec [6] THEN
   FIRST_ASSUM (fun th -> let c = MATCH_MP HT_TYPED_SPACE th in
     ASSUME_TAC(CONJUNCT1 c) THEN RULE_ASSUM_TAC (REWRITE_RULE[CONJUNCT2 c])) THEN
-  X86_STEPS_TAC HT_VARIABLE_EXEC (7--15) THEN HT_PAIR_STACK_TAC THEN
+  X86_STEPS_TAC exec (7--15) THEN HT_PAIR_STACK_TAC THEN
   SUBGOAL_THEN
    `word_sub (word_add a (word (LENGTH (APPEND (ds:byte list) zs))))
              (word (LENGTH zs)):int64 = word_add a (word(LENGTH ds))`
@@ -131,22 +134,22 @@ let HT_VARIABLE_DECLARATION = prove
        `nonoverlapping (nh:int64,8*2 EXP 24) (a:int64,LENGTH(bs:byte list))`]) THENL
    [ASM_REWRITE_TAC[LENGTH_APPEND] THEN REPEAT STRIP_TAC THEN NONOVERLAPPING_TAC;ALL_TAC] THEN
   X86_SUBROUTINE_SIM_TAC
-   (ht_variable_mc,HT_VARIABLE_EXEC,571,ht_name_mc,
-       REWRITE_RULE[ht_input;HT_STORAGE;ht_heads] HT_NAME_CONTRACT)
-   [`names:num->string->bool`;`zs:byte list`;`word_add a (word(LENGTH (ds:byte list))):int64`;
+   (code,exec,571,name_mc,
+       REWRITE_RULE[ht_input;HT_STORAGE;ht_heads] contract)
+   ([`names:num->string->bool`] @ extra @ [`zs:byte list`;`word_add a (word(LENGTH (ds:byte list))):int64`;
     `ns:int64 list`;`nb:int64`;`nc:num`;`nh:int64`;`pc + 571`;
-    `word_sub stack (word 16):int64`;`word(pc+54):int64`] 16 THEN
+    `word_sub stack (word 16):int64`;`word(pc+54):int64`]) 16 THEN
   HT_ARGS_STACK_TAC THEN
-  UNDISCH_TAC `ht_symbol_post names (ns:int64 list) (zs:byte list) nc nb nh s16` THEN
-  ASM_CASES_TAC `val(read RAX s16) = 0` THEN ASM_REWRITE_TAC[ht_symbol_post] THEN
+  UNDISCH_TAC result THEN
+  ASM_CASES_TAC `val(read RAX s16) = 0` THEN ASM_REWRITE_TAC[symbol_post] THEN
   UNDISCH_TAC `bs = APPEND (ds:byte list) zs` THEN
   DISCH_THEN (fun th -> REWRITE_TAC[GSYM th] THEN ASSUME_TAC th) THENL
    [DISCH_TAC THEN
     SUBGOAL_THEN `read RAX s16 = word 0` ASSUME_TAC THENL
      [ASM_REWRITE_TAC[GSYM VAL_EQ_0];ALL_TAC] THEN
-    X86_STEPS_TAC HT_VARIABLE_EXEC [17] THEN HT_PAIR_STACK_TAC THEN
-    X86_STEPS_TAC HT_VARIABLE_EXEC (18--21) THEN ENSURES_FINAL_STATE_TAC THEN
-    REWRITE_TAC[ht_variable_post] THEN CONJ_TAC THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
+    X86_STEPS_TAC exec [17] THEN HT_PAIR_STACK_TAC THEN
+    X86_STEPS_TAC exec (18--21) THEN ENSURES_FINAL_STATE_TAC THEN
+    REWRITE_TAC[post] THEN CONJ_TAC THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
     CONJ_TAC THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN DISJ1_TAC THEN CONJ_TAC THENL
      [ASM_REWRITE_TAC[];ALL_TAC] THEN
     FIRST_X_ASSUM (DISJ_CASES_TAC o check (is_disj o concl)) THENL
@@ -166,14 +169,14 @@ let HT_VARIABLE_DECLARATION = prove
   UNDISCH_TAC `val(read RAX s16) = id` THEN DISCH_THEN(K ALL_TAC) THEN
   RULE_ASSUM_TAC (REWRITE_RULE[ht_dictionary;HT_STORAGE;ht_heads]) THEN
   REPEAT(FIRST_X_ASSUM (CONJUNCTS_THEN ASSUME_TAC)) THEN
-  X86_STEPS_TAC HT_VARIABLE_EXEC [17] THEN HT_PAIR_STACK_TAC THEN
-  X86_STEPS_TAC HT_VARIABLE_EXEC (18--26) THEN
+  X86_STEPS_TAC exec [17] THEN HT_PAIR_STACK_TAC THEN
+  X86_STEPS_TAC exec (18--26) THEN
   SUBGOAL_THEN `id <= LENGTH(ks':int64 list)` ASSUME_TAC THENL
    [ACCEPT_TAC(CONJUNCT2(MATCH_MP HT_GRAPH_BOUND
        (CONJ (ASSUME `ht_graph ht_namekey names' ks'`)
-             (ASSUME `(names':num->string->bool) id text`))));ALL_TAC] THEN
-  SUBGOAL_THEN `ht_dag names' types nodes ts /\
-                ht_key names' types nodes (ht_pack 0 id typeid) (Var text ty)`
+             (ASSUME (tagged `(names':num->string->bool) id text`)))));ALL_TAC] THEN
+  SUBGOAL_THEN (tagged `ht_dag names' types nodes ts /\
+                ht_key names' types nodes (ht_pack 0 id typeid) (Var text ty)`)
     STRIP_ASSUME_TAC THENL
    [CONJ_TAC THENL
      [MATCH_MP_TAC HT_DAG_EXTEND THEN
@@ -186,15 +189,15 @@ let HT_VARIABLE_DECLARATION = prove
     (fun th -> RULE_ASSUM_TAC (REWRITE_RULE[MULT_CLAUSES;WORD_VAL;th])) THENL
    [REWRITE_TAC[ht_pack;WORD_SHL_WORD;GSYM WORD_ADD;MULT_CLAUSES;ADD_CLAUSES] THEN
     AP_TERM_TAC THEN ARITH_TAC;ALL_TAC] THEN
-  SUBGOAL_THEN `(types:num->type->bool) typeid (typeof (Var text ty))` ASSUME_TAC THENL
+  SUBGOAL_THEN (tagged `(types:num->type->bool) typeid (typeof (Var text ty))`) ASSUME_TAC THENL
    [ASM_REWRITE_TAC[typeof];ALL_TAC] THEN
   X86_SUBROUTINE_SIM_TAC
-   (ht_variable_mc,HT_VARIABLE_EXEC,96,ht_atom_mc,REWRITE_RULE[ht_arena;HT_STORAGE;ht_heads] HT_ATOM_TERM)
+   (code,exec,96,ht_atom_mc,REWRITE_RULE[ht_arena;HT_STORAGE;ht_heads] HT_ATOM_TERM)
    [`names':num->string->bool`;`types:num->type->bool`;`nodes:num->term->bool`;
-    `vs:term list`;`ts:int64 list`;`Var text ty`;`ht_pack 0 id typeid`;`typeid:num`;
+    `vs:term list`;`ts:int64 list`;tagged `Var text ty`;`ht_pack 0 id typeid`;`typeid:num`;
     `base:int64`;`cap:num`;`heads:int64`;`mb:int64`;`tms:int64 list`;`slots:num`;
     `pc + 96`;`stack:int64`;`ra:int64`] 27 THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[ht_variable_post] THEN
+  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[post] THEN
   DISJ2_TAC THEN MAP_EVERY EXISTS_TAC
    [`names':num->string->bool`;`ks':int64 list`;`text:string`;`ty:type`] THEN
   REWRITE_TAC[GSYM (ASSUME `bs = APPEND (ds:byte list) zs`)] THEN
@@ -203,3 +206,8 @@ let HT_VARIABLE_DECLARATION = prove
   ASM_REWRITE_TAC[HT_TYPED_VARIABLE;ht_bind;ht_dictionary;HT_STORAGE;ht_heads] THEN
   REWRITE_TAC[VAL_WORD;DIMINDEX_64] THEN CONV_TAC SYM_CONV THEN MATCH_MP_TAC MOD_LT THEN
   ASM_ARITH_TAC);;
+
+let HT_VARIABLE_DECLARATION = ht_run_variable ht_variable_spec ht_variable_mc HT_VARIABLE_EXEC
+  ht_variable_post ht_name_mc HT_NAME_CONTRACT []
+  `ht_symbol_post names (ns:int64 list) (zs:byte list) nc nb nh s16`
+  ht_symbol_post `text:string`;;

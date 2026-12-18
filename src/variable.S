@@ -4,6 +4,9 @@
    distinct suffix count, capacity and heads. Return term count in RAX,
    updated name count in R11. Zero RAX rejects. */
 .text
+#ifdef HT_QUALIFY
+#define ht_variable ht_qvar
+#endif
 .global ht_variable
 .type ht_variable,@function
 ht_variable:
@@ -38,6 +41,10 @@ ht_variable:
 .Lfetch:
     .incbin "build/fetchcode.bin"
 .Lname:
+#ifdef HT_QUALIFY
+    .incbin "build/qualifycode.bin"
+#else
     .incbin "build/namecode.bin"
+#endif
 .size ht_variable, .-ht_variable
 .section .note.GNU-stack,"",@progbits
