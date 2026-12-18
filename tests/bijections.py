@@ -187,6 +187,21 @@ for count in [0, 1, 2, 9, 10, 11, 25, 34, 1025, 2**40+3]:
 print("PASS: newest-first D indices, ind exclusion, long distances and suffix rejection")
 
 
+publish = ct.CDLL("build/bijpublish.so").test_bijpublish
+publish.argtypes, publish.restype = [ptr, u64], u64
+
+
+def check_publish(ctx, slot, valid, room=3, limit=2):
+    cells, ends = (u64*4)(2, 1, 81, 82), (u64*4)(0, 2, 91, 92)
+    ctx[22:27] = 1, ct.addressof(cells), room, ct.addressof(ends), limit
+    want, expect_cells, expect_ends = list(ctx), list(cells), list(ends)
+    if valid:
+        want[22], want[49] = 2, 0
+        expect_cells[2], expect_ends[2] = slot, 3
+    assert publish(ctx, slot) == valid
+    assert (list(ctx), list(cells), list(ends)) == (want, expect_cells, expect_ends)
+
+
 select = ct.CDLL("build/bijselect.so").test_bijselect
 select.argtypes, select.restype = [ptr, u64], u64
 for pair in examples:
@@ -195,6 +210,10 @@ for pair in examples:
     g.ctx[18], g.ctx[49] = ct.addressof(classes), 2
     g.ctx[60] = ct.addressof(g.rows)
     assert select(g.ctx, 4) and not select(g.ctx, 5)
+    check_publish(g.ctx, 5, False)
+    check_publish(g.ctx, 4, False, room=2)
+    check_publish(g.ctx, 4, False, limit=1)
+    check_publish(g.ctx, 4, True)
     # A single matching pair among 34 declarations with other schemes.
     rows = (u64 * (8*34))()
     for i in range(34):
@@ -208,5 +227,7 @@ for pair in examples:
             assert dread(operand, len(operand), g.ctx)
             assert select(g.ctx, 5) == (i == j)
             assert not select(g.ctx, 4)
+            check_publish(g.ctx, 4, False)
+            check_publish(g.ctx, 5, i == j)
         rows[8*i+3] = 100+i
-print("PASS: pending A and 34-by-34 D row selection, absolute references and wrong direction")
+print("PASS: pending A and 34-by-34 D row selection, publication, capacity and direction")

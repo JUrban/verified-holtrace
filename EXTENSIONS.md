@@ -779,8 +779,16 @@ meanings. A installs two, for the first law of the newest declaration.
 D installs three plus the newest-first distance, for the second law
 of a selected subset. Constant entries do not count. A successful D
 transition gives exactly the pending request of `ht_full_record`.
-The claim caller still needs to select the corresponding row, check
-that the claim has no hypotheses and publish it in the stream.
+
+[HT_BIJSELECT_MACHINE](proof/bijselect.ml) recovers the right companion
+and direction from the pending request. Given a singleton term slot,
+[HT_BIJPUBLISH_MACHINE](proof/bijpublish.ml) proves that success of
+the [793-byte call](src/bijpublish.S) implies the reference claim
+with empty hypotheses, extends the physical archive by that theorem
+and clears the pending value. It uses the same [85-byte publisher](src/fact.inc)
+as constant definitions. [Tests](tests/bijections.py) exercise all
+34 by 34 combinations of requested and matching row plus capacity
+failures. Decoding the claim argument and stream integration remain open.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and
