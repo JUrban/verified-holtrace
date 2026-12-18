@@ -44,6 +44,7 @@ needs "../../proof/lintern.ml";;
 needs "../../proof/close_terms.ml";;
 needs "../../proof/close_join.ml";;
 needs "../../proof/close_body.ml";;
+needs "../../proof/close_verify.ml";;
 needs "../../proof/validator.ml";;
 needs "../../proof/unary.ml";;
 needs "../../proof/claim_place.ml";;

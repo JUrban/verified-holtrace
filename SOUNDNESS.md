@@ -262,3 +262,18 @@ calls the verified interner. It reaches the register restore at byte
 215 with failure or an extended projected store. It assumes that the
 pending operator or binder type and the new child already have the
 required meanings.
+
+[HT_CLOSE_SUBROUTINE](proof/close_verify.ml) composes those local results
+into a machine contract for all 348 bytes, including recursive calls
+and the embedded interner. Its proof inducts on the frame count. The
+[application case](proof/close_first.ml) carries the operator result
+through the operand call, and the [lambda case](proof/close_body.ml)
+increments the depth. [The call invariant](proof/close_call.ml) allows
+48 bytes per frame plus 16 for interning, within a 65,536-byte scratch
+bound. The depth plus the remaining frame count must fit in 31 bits.
+Given a valid store, an input projection ID and a positive named ID for
+the variable to close, a nonzero return denotes exactly `ht_close v d t`
+and preserves all earlier projected IDs and masks. Failure can leave a
+partial store and must abort the check. The outer loop must establish
+those preconditions and check for zero. No bound on successful replay
+time follows from this theorem.
