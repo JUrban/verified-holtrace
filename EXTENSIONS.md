@@ -536,9 +536,19 @@ against a separate reconstruction, including partial exhaustion.
 [HT_APCHECK_MACHINE](proof/apcheck.ml) proves the [slot lookup and
 coverage check](src/apcheck.S) from this postcondition and a valid
 predicate slot. The proof fixes the same physical graph across all
-visits while the scratch stack changes. The [caller](src/aparam.S)
-is under test. Verifying its calls, checking freshness, symbol
-installation and both bijection claims remain open. The classical driver still rejects A.
+visits while the scratch stack changes.
+
+[HT_APARAM_MACHINE](proof/aparam.ml) links the two calls in
+[1,129 bytes](src/aparam.S). Starting from the decoded parameter rows
+and a predicate slot, success establishes `ht_parameters vs p` and
+`ht_closed_rhs p`. The proof returns the interned parameter type in R11
+and restores both input slots. The stack extends 49,224 bytes below
+the incoming return word. In addition the caller supplies one temporary
+word per parameter. Tests vary the slot, infer hidden variables from
+the predicate body and check missing and surplus names.
+
+Linking to the A reader, checking freshness, installing symbols and
+checking both bijection claims remain open. The classical driver still rejects A.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and
