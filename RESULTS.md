@@ -448,9 +448,19 @@ lists limit what these results say about library performance.
 | Synthetic trace | Bucket bits | Bytes | Inferences | C seconds | Ten seconds | C / Ten | C KiB | Ten KiB |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Shared | 24 | 15,799,211 | 800,000 | 0.4717 | 0.1367 | 3.45 | 127,276 | 42,156 |
+| Shared | 19 | 15,799,211 | 800,000 | 0.4730 | 0.1370 | 3.45 | 127,276 | 42,156 |
 | Distinct names | 24 | 16,110,797 | 800,000 | 0.4785 | 0.7177 | 0.67 | 128,172 | 465,068 |
+| Distinct names | 19 | 16,110,797 | 800,000 | 0.4774 | 0.2772 | 1.72 | 128,172 | 84,268 |
 | S capture | 24 | 14,720,191 | 320,009 | 0.4106 | 0.1202 | 3.42 | 161,324 | 37,676 |
+| S capture | 19 | 14,720,191 | 320,009 | 0.4102 | 0.1204 | 3.41 | 161,324 | 37,676 |
 | T capture | 24 | 10,560,261 | 320,009 | 0.4679 | 0.1091 | 4.29 | 132,652 | 29,612 |
+| T capture | 19 | 10,560,261 | 320,009 | 0.4656 | 0.1086 | 4.29 | 132,652 | 29,612 |
 
-`CPU=18 make compact` now repeats the comparison for the ten-rule driver
-after the isolated proof run.
+`CPU=18 make compact` reproduces the [19-bit comparison](benchmark/ten-compact.json).
+Both sizes passed separate clean HOL Light replays, linked byte checks and
+regression tests. The 14,603-byte sections differ only in ten right shift
+immediates. The C executable, measurement harness and four input hashes
+match between runs. On distinct names, reducing the bucket count cuts
+peak RSS from 465,068 to 84,268 KiB and wall time from 0.718 to 0.277 s.
+On the other three inputs the median times are within 1% of each other.
+The bucket count is still a build choice.
