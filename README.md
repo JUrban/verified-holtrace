@@ -60,6 +60,7 @@ make test-core         # check the real prefix and reject mutations with build/m
 make test-prex         # requires segment 1, checks EXISTS_UNIQUE and the prefix before X
 make replay-prex       # independent HOL Light replay including that prefix
 CPU=18 taskset -c 18 make core-benchmark  # C, automatic width and four forced widths
+CPU=18 taskset -c 18 make unique-benchmark  # EXISTS_UNIQUE in segment 1
 CPU=18 taskset -c 18 make prex-benchmark  # same comparison on the prefix before X
 make replay            # HOL Light replay of fixtures, MONO_EXISTS and ONE_OR_PRIME
 build/slice < tests/derive.50
@@ -84,11 +85,11 @@ For the minimal executable build use `make check`. This checks linkage only. Run
 
 ## Adaptive table sizes
 
-`build/mono` and `build/prex` now run the same 17,682 checker bytes at
+`build/mono`, `build/exists-unique` and `build/prex` run the same 17,682 checker bytes at
 different table widths. The launcher chooses a [fixed mask per pool](SOUNDNESS.md#adaptive-bucket-selection)
 from the input length. The default [single-core measurements](RESULTS.md#adaptive-table-measurements)
-were 2.116 ms for MONO_EXISTS and 4.907 ms for the Fermat prefix before
-the first X. These short prefixes exercise neither type definitions nor
+were 2.116 ms for MONO_EXISTS, 4.525 ms for EXISTS_UNIQUE and 4.907 ms
+for the Fermat prefix before the first X. These short prefixes exercise neither type definitions nor
 axiom handling.
 
 ## Ten-rule executable

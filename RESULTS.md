@@ -492,19 +492,20 @@ The executable still rejects constant definitions.
 The [capacity mask](SOUNDNESS.md#adaptive-bucket-selection) lets one x86
 program use different bucket counts. Run `make reference`, provide
 Fermat segment 1, then run
-`CPU=18 taskset -c 18 make core-benchmark prex-benchmark`.
+`CPU=18 taskset -c 18 make core-benchmark prex-benchmark unique-benchmark`.
 The [harness](benchmark/core.py) ran 25 fresh processes per condition
 after a warmup, rotating the order and checking the verdict. The timer
 includes process creation, startup, input, checking and exit. Other
-cores were busy. All ten x86 conditions used identical 17,682-byte
+cores were busy. All fifteen x86 conditions used identical 17,682-byte
 checker sections with SHA-256
 `2b5cdaf74c464d0e6be57858a2cbf73e504084879cb3df0eb55c62ffbc9e1f5f`.
-Only the launcher and its inputs vary. The two targets have separate
-pinned definitions and goals. C has no external target to compare.
+Only the launcher and its inputs vary. The three targets have separate
+pinned goals and two different definition histories. C has no external target to compare.
 
 | Input | C ms | Automatic ms | Bits | C / automatic | Minor faults | Peak KiB |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | [MONO_EXISTS](benchmark/core-adaptive.json) | 3.698 | 2.116 | 12 | 1.75 | 238 | 940 |
+| [EXISTS_UNIQUE](benchmark/exists-unique.json) | 7.463 | 4.525 | 14 | 1.65 | 562 | 1,836 |
 | [Before first X](benchmark/prex-adaptive.json) | 8.060 | 4.907 | 14 | 1.64 | 567 | 1,836 |
 
 Times and minor faults are medians. Faults and peak memory are for
@@ -514,6 +515,7 @@ forced in the launcher give the following medians in milliseconds.
 | Input | 24 bits | 19 bits | 14 bits | 12 bits |
 | --- | ---: | ---: | ---: | ---: |
 | MONO_EXISTS | 19.472 | 10.347 | 2.512 | 2.120 |
+| EXISTS_UNIQUE | 48.870 | 13.488 | 4.689 | 4.495 |
 | Before first X | 52.920 | 14.584 | 5.031 | 4.852 |
 
 The heuristic avoids most of the cost of first touches on small inputs.
