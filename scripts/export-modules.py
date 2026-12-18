@@ -9,17 +9,21 @@ records to 229, and EOF still calls 229 directly.
 The drive, drive_loop and drive_verify modules change the route.
 With --specified, target and goal_return also use the comparator from
 specified.o. Remaining edits select shared lemmas and redirect needs
-paths. No inference validator, stream specification or Model is rewritten.
+paths. With --opaque both calls go to 15185. The five bytes after the
+record call jump to 15190. The outer loop has its own proof and uses
+the original two calls only as internal interfaces. No inference
+validator, stream specification or Model is rewritten.
 """
 from pathlib import Path
 import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-SPECIFIED = sys.argv[1:] == ["--specified"]
+OPAQUE = sys.argv[1:] == ["--opaque"]
+SPECIFIED = OPAQUE or sys.argv[1:] == ["--specified"]
 if sys.argv[1:] and not SPECIFIED:
-    raise SystemExit("usage: export-modules.py [--specified]")
-OUT = ROOT / "build" / ("spec-proof" if SPECIFIED else "exp-proof")
+    raise SystemExit("usage: export-modules.py [--specified | --opaque]")
+OUT = ROOT / "build" / ("outer-proof" if OPAQUE else "spec-proof" if SPECIFIED else "exp-proof")
 NEEDS = re.compile(r'needs "(?:\.\./)+proof/(\w+)\.ml";;')
 
 # Earlier end-to-end proofs instantiate the old call contract. Omit
@@ -67,6 +71,9 @@ if SPECIFIED:
         "inst_fallback": [("ht_i_eof_spec", "HT_I_DROP")],
     })
 
+if OPAQUE:
+    STOP["specified_code"] = "ht_specified_code_spec"
+
 
 def once(source, before, after):
     if source.count(before) != 1:
@@ -85,8 +92,30 @@ def section(source, first, last=None):
     return source[offset(source, first):offset(source, last) if last else None]
 
 
+def outer_drive(source):
+    source = once(source, "../drive.o", "../opaquedrive.o")
+    source = once(source, "0xe8;0xaf;0x00;0x00;0x00;0x48;0x85;0xc0;0x74;0x16;",
+                  "0xe8;0x1b;0x3b;0x00;0x00;0xe9;0x1b;0x3b;0x00;0x00;")
+    source = once(source, "0xe8;0x98;0x00;", "0xe8;0x04;0x3b;")
+    call = section(source, "ht_drive_call", "ht_drive_out")
+    route = section(source, "ht_drive_route", "HT_RECORD_SPANS")
+    interfaces = ""
+    for kind, address in [("export", 14603), ("outer", 15185)]:
+        interface = once(call + route, "pc + 229", f"pc + {address}")
+        interfaces += interface.replace("ht_drive_call", f"ht_{kind}_call").replace(
+            "ht_drive_route", f"ht_{kind}_route")
+    eof = section(source, "HT_DRIVE_EOF", "ht_drive_route")
+    body = section(source, "ht_drive_body_spec", "ht_drive_resume")
+    source = once(source, eof, "")
+    source = once(source, body, interfaces + (eof + body).replace(
+        "ht_drive_call", "ht_outer_call").replace("ht_drive_route", "ht_outer_route"))
+    return once(source, section(source, "HT_DRIVE_RESUME", "HT_DRIVE_FINISH"), "")
+
+
 def specialize(name, source):
     if name == "drive":
+        if OPAQUE:
+            return outer_drive(source)
         source = once(source, "../drive.o", "../exportdrive.o")
         source = once(source, "0xd9;0xe8;0xaf;0x00;", "0xd9;0xe8;0xd5;0x38;")
         call = section(source, "ht_drive_call", "ht_drive_out")
@@ -97,11 +126,15 @@ def specialize(name, source):
         return source[:start] + body.replace("ht_drive_route", "ht_export_route").replace(
             "ht_drive_call", "ht_export_call")
     if name == "drive_loop":
+        if OPAQUE:
+            source = source[:offset(source, "ht_drive_empty_spec")]
         contract = section(source, "ht_drive_contract", "ht_drive_result")
         loop = source.replace("ht_drive_contract", "ht_export_contract").replace(
             "ht_drive_route", "ht_export_route")
         return once(loop, "let ht_export_contract =", contract + "let ht_export_contract =")
     if name == "drive_verify":
+        if OPAQUE:
+            return source[:offset(source, "ht_drive_verify_spec")]
         return source.replace("ht_drive_contract", "ht_export_contract")
     if SPECIFIED and name == "target":
         source = 'needs "../../proof/expect.ml";;\n' + source
@@ -145,7 +178,11 @@ def main():
                 path.write_text(source)
         return changed[name]
 
-    if not visit("specified_semantic" if SPECIFIED else "export_semantic"):
+    entry = "specified_code" if OPAQUE else "specified_semantic" if SPECIFIED else "export_semantic"
+    if OPAQUE:
+        for component in ("opaque_origin", "opaque_post_state", "core_history"):
+            visit(component)
+    if not visit(entry):
         raise ValueError("the export driver was not selected")
     for name in {*STOP, *SKIP, "drive", "drive_loop", "drive_verify"}:
         if not changed.get(name):

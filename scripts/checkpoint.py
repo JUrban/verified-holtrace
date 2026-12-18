@@ -71,17 +71,22 @@ def stamp(files):
     return dict(root=str(ROOT), pins=pins, files={f: digest(ROOT / f) for f in sorted(files)})
 
 
+def proof_directories():
+    return [ROOT / "proof", *(BUILD / name for name in ("exp-proof", "spec-proof", "outer-proof"))]
+
+
 def dependencies(loaded):
     # HOL Light records basename and content digest for each successful needs.
     files = {"build/hol-light/ocaml-hol", "build/dmtcp-local/bin/dmtcp_restart"}
     for row in loaded.read_text().splitlines():
         name, md5 = row.split("\t")
-        path = ROOT / "proof" / name
-        if not path.is_file() or hashlib.md5(path.read_bytes()).hexdigest() != md5:
-            continue
-        files.add(str(path.relative_to(ROOT)))
-        for obj in re.findall(r'"\.\./([a-z0-9_]+\.o)"', path.read_text()):
-            files.add("build/" + obj)
+        for directory in proof_directories():
+            path = directory / name
+            if not path.is_file() or hashlib.md5(path.read_bytes()).hexdigest() != md5:
+                continue
+            files.add(str(path.relative_to(ROOT)))
+            for obj in re.findall(r'"\.\./([a-z0-9_]+\.o)"', path.read_text()):
+                files.add("build/" + obj)
     if "proof/combined.ml" in files:
         files.update(["build/modelset.ml", "build/semantics.ml"])
     return files
@@ -147,7 +152,7 @@ def main():
     phrases.append(f'check_axioms(); print_endline "{SUCCESS}";;')
     phrases.append(f'print_endline "{END}";;')
     initial = {str(f.relative_to(ROOT)): digest(f)
-               for directory, pattern in [(ROOT/"proof","*.ml"),(BUILD,"*.o")]
+               for directory, pattern in [*((p, "*.ml") for p in proof_directories()), (BUILD,"*.o")]
                for f in directory.glob(pattern)}
     print("Development log", work/"log", flush=True)
     start = time.monotonic()
