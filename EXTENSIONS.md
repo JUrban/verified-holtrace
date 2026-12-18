@@ -70,7 +70,10 @@ Offsets count from the start of the 2,497-byte extension.
 
 | Entry | What successful execution establishes |
 | --- | --- |
+| 0 | [Dispatch](proof/outer_select.ml) distinguishes EOF and new records, saves the tag and updates the pending-definition flag. |
 | 5 | The [post-checks](proof/opaque_post_state.ml) enforce user-variable restrictions on f, F and S when importing an ordinary step. |
+| 82 | [EOF](proof/outer_finish.ml) requires every descriptor consumed and no pending definition, then hands off to the typed goal comparator. |
+| 115 | The [user-variable path](proof/outer_var.ml) enters the qualified wrapper with the variable prefix and appends the checked term on success. |
 | 218 | [Resolution](proof/opaque_lookup.ml) finds a declaration with the right name and a type scheme that specializes to the requested type. The [index invariant](proof/opaque_table.ml) allows misses. |
 | 422 | [Definition](proof/opaque_origin.ml) compares the name and introduction equation, installs the slot and takes the corresponding reference step. |
 | 445 | The [suffix loop](proof/opaque_name.ml) matches the complete name following the slot reference. |
@@ -80,14 +83,16 @@ Offsets count from the start of the 2,497-byte extension.
 | 655 | [Publication](proof/opaque_publish.ml) checks both capacities and appends a hypothesis-free theorem to the archive. This step assumes that the caller supplied the correct term slot. |
 | 740 | The [equation comparison](proof/opaque_match.ml) checks every token using the exact goal comparator and preserves the driver registers. |
 
-The [outer driver proof](proof/outer_verify.ml) relates success to the
-exact history and goal given a [record and EOF contract](proof/outer_loop.ml).
-The [initial state](proof/outer_boot.ml) follows from the launcher's
-descriptor buffers, empty symbol table and other entry assumptions.
-[Ordinary steps](proof/outer_inner.ml) preserve additional data outside
-their write sets, even on rejection. The dispatch proof still has to
-establish each routine's preconditions and restore the loop invariant.
-The timed executable has no combined theorem yet.
+[HT_OUTER_CHECKED](proof/outer_join.ml) covers entry to return **conditionally**.
+It includes [initialization](proof/outer_boot.ml), [dispatch](proof/outer_access.ml),
+the [ordinary checker and post-checks](proof/outer_import.ml) and
+[EOF](proof/outer_common.ml). The theorem assumes the caller supplies the
+correct memory layout, explicit goal and definition descriptors. Its remaining
+[handler premise](proof/outer_sides.ml) applies only to d, c, C and t with a
+pending definition. For these paths the proof must establish the local
+contracts above from the driver state and restore the invariant after
+success. The audit compares the complete linked section with the proof
+bytes. A successful audit still leaves that premise in place.
 
 ## Target judgment
 
