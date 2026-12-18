@@ -196,3 +196,66 @@ tykeys[0] = 0
 for short in [b"#@!", b"#!@" + suffix, b"##!" + suffix, payload[:-1]]:
     accept(short, 0)
 print("PASS: A descriptor, witness, predicate type tag, domain ID and Boolean result")
+
+# Use the actual variables, binding structure, equality type, term slots
+# and witness of box.50 through its first A. The parameter check extends
+# the internal graph while keeping every wire slot unchanged.
+join = ct.CDLL("build/ajoin.so").test_ajoin
+join.argtypes, join.restype = aread.argtypes, u64
+namekeys = (u64 * 8)(ord("A"), 0, ord("x"), 0, 2 << 8 | ord("v"), 0, ord("B"), 0)
+keys = (u64 * 30)()
+heads = (u64 * 16)()
+ctx[0] = ct.addressof(namekeys)
+ctx[4:8] = ct.addressof(keys), 5, 15, ct.addressof(heads)
+for i in range(5):
+    key = tykeys[2*i]
+    h = (key * 0x61C88647 >> 32) & 15
+    keys[2*i:2*i+2] = key, heads[h]
+    heads[h] = i+1
+for i, (tag, a, b) in enumerate([(0, 3, 2), (3, 1, 1), (1, 0, 3), (2, 3, 2), (2, 4, 2)]):
+    records[2*i] = tag << 62 | a << 31 | b
+    slots[i] = (i+1) << 32 | [2, 3, 5, 4, 1][i]
+
+
+def joined(raw, expected, k=5):
+    src = ct.create_string_buffer(raw)
+    scratch = (u64 * (3*k + 2))()
+    tmp = ct.cast(ct.byref(scratch, 8), ct.POINTER(u64))
+    arrays = (records, slots, cells, ends, classes, src, tyslots, namekeys)
+    before = [bytes(a) for a in arrays]
+    ok = join(src, len(raw), ctx, tmp, k, out)
+    assert scratch[0] == scratch[-1] == 0
+    assert before == [bytes(a) for a in arrays]
+    assert ok == expected, (raw, expected, ok)
+    if ok:
+        assert tuple(out) == (2, 3, 6, 1)
+        assert keys[10] == 2 << 62 | 2 << 31 | 1
+        assert ctx[5] == 6 and scratch[2*k+1] == 2
+        for i, field in enumerate(box):
+            assert ct.string_at(scratch[1+2*i], scratch[2+2*i]) == field
+
+
+joined(payload, 1, 4)
+joined(b"2 3 0 " + suffix, 1)
+joined(b"-3-2-1" + suffix, 1)
+joined(payload, 0, 3)
+for cut in range(len(payload)):
+    joined(payload[:cut], 0)
+for raw in [b"#!@" + suffix, b"##!" + suffix, payload[:-2], payload+b"A]", payload+b"B]",
+            payload[:-2]+b"B]", payload[:-2]+b"Z]", payload[:-2]+b"B]A]"]:
+    joined(raw, 0)
+# Make B a known type. This exercises the check against the actual term,
+# after both ordered names have been resolved successfully.
+keys[12] = 1 << 62 | 4 << 31
+h = (keys[12] * 0x61C88647 >> 32) & 15
+keys[13], heads[h], ctx[5] = heads[h], 7, 7
+joined(payload+b"B]", 0)
+joined(payload[:-2]+b"B]", 0)
+joined(payload[:-2]+b"B]A]", 0)
+ends[1] = 2
+joined(payload, 0)
+ends[1] = 1
+records[2] = 2 << 62 | 1 << 31 | 1  # free occurrences of x
+joined(payload, 0)
+records[2] = 3 << 62 | 1 << 31 | 1
+print("PASS: A payload to closed predicate, witness and exact parameter type on box.50")

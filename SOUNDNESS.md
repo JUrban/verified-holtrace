@@ -847,3 +847,10 @@ byte count to fit in the address space. The statement concerns the
 surviving cells. A separate liveness proof must rule out surviving
 references to the discarded suffix, including hash links and cached
 IDs, before a checker can safely reuse those IDs.
+
+[Write region inclusion](proof/write_regions.ml) is defined by the
+ranges that stay disjoint. HT_SUBWRITES_PAIRS specializes the caller's
+separation facts to a smaller callee write set. HT_SUBWRITES_FRAME
+lifts the callee's guarantee back to the caller. The [linked A
+check](proof/ajoin_space.ml) uses both directions for a shared stack
+and parameter arrays shorter than their capacity.

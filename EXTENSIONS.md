@@ -547,8 +547,21 @@ the incoming return word. In addition the caller supplies one temporary
 word per parameter. Tests vary the slot, infer hidden variables from
 the predicate body and check missing and surplus names.
 
-Linking to the A reader, checking freshness, installing symbols and
-checking both bijection claims remain open. The classical driver still rejects A.
+[HT_AJOIN_MACHINE](proof/ajoin.ml) covers the linked [1,965-byte
+subroutine](src/ajoin.S) from an A payload to the witness, predicate
+and exact parameter result. It preserves the proof archive and the
+descriptor rows needed for the name checks. The caller supplies one
+16-byte row and one 8-byte ID per available field, plus 49,232 bytes
+of stack below the return word. [Tests](tests/witness.py) use the payload
+and reconstructed graph of `box.50`, including an independently interned
+extra variable and a mutation that removes a binder.
+
+[HT_AJ_EXTEND](proof/ajoin_fact.ml) derives the extended `ht_theory`
+from the old theory, the successful result's `ht_aj_fact` and the
+remaining name and index freshness tests. The earlier theorem supplies
+typing and language membership of the predicate. The machine still
+needs to check freshness, install the symbols and check both bijection
+claims. The classical driver still rejects A.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and
