@@ -182,26 +182,7 @@ ht_opaquegate:
     pop %r14
     test %rax,%rax
     je .Lbad
-.Lpublish:
-    mov HT_NTHMS(%rbx),%rcx
-    cmp HT_LIMIT(%rbx),%rcx
-    jae .Lbad
-    mov HT_ENDS(%rbx),%rdi
-    mov (%rdi,%rcx,8),%rdx
-    cmp HT_ROOM(%rbx),%rdx
-    jae .Lbad
-    mov HT_CELLS(%rbx),%rsi
-    mov %r14,(%rsi,%rdx,8)
-    inc %rdx
-    mov %rdx,8(%rdi,%rcx,8)
-    inc %rcx
-    mov %rcx,HT_NTHMS(%rbx)
-    movq $0,HT_FRESH(%rbx)
-    mov $1,%eax
-    ret
-.Lbad:
-    xor %eax,%eax
-    ret
+#include "fact.inc"
 
 /* Borrow the same goal comparator with five private context fields. */
 .Lmatch:

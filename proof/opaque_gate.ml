@@ -122,11 +122,13 @@ let ht_opaquegate_mc = define_assert_from_elf "ht_opaquegate_mc" "../opaquegate.
 
 let HT_OG_EXEC = X86_MK_EXEC_RULE ht_opaquegate_mc;;
 
-let ht_og_branch test n =
+let ht_og_branch_tac exec test n =
   RULE_ASSUM_TAC (REWRITE_RULE[VAL_WORD_SUB_EQ_0;VAL_EQ;VAL_EQ_0;HT_MERGE_ZX]) THEN
   ASM_CASES_TAC test THEN
   FIRST_X_ASSUM (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th]) THEN ASSUME_TAC th) THEN
-  X86_STEPS_TAC HT_OG_EXEC [n];;
+  X86_STEPS_TAC exec [n];;
+
+let ht_og_branch = ht_og_branch_tac HT_OG_EXEC;;
 
 let ht_og_ro = new_definition
  `ht_og_ro = MAYCHANGE [RIP;RAX;RDX;RCX;RSI] ,,
