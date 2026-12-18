@@ -292,3 +292,17 @@ The context now has 3,989 definitions, 34 type definitions and three
 axioms. There were 349,812 changes of hypothesis order and no other
 observed differences. Candle replay took 3,508.52 s in total. The C
 checks of the 18 individual files took 225.42 s. Generation continues.
+
+### Nineteen segments
+
+[Segment 19](../segments-19.json) adds 300,866,402 bytes and 10,362,186
+claims. [Candle](follow-19.json) took 79.77 s, resolved 7,393 imports and
+recorded 7,824 exports. C took 11.35 s with imports assumed. At this
+snapshot the independent HOL Light replay had completed segment 18.
+
+The linked Candle run covers 6,379,454,629 bytes and 206,025,938 claims,
+with 120,094 imports resolved and 129,050 exports recorded. The context
+has 4,046 definitions, 34 type definitions and three axioms. All 363,800
+observed differences involved the order of hypotheses. Total replay time
+was 3,588.29 s. C checked the individual files in 236.77 s. The FLT run
+is incomplete.
