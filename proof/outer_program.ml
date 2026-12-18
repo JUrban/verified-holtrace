@@ -10,6 +10,7 @@ needs "../../proof/manifest_fresh.ml";;
 needs "../../proof/defhead_equation.ml";;
 needs "../../proof/flex_dynamic.ml";;
 needs "../../proof/flex_slice.ml";;
+needs "../../proof/flex_semantic.ml";;
 
 let ht_outer_program = new_definition
  `ht_outer_program tail = APPEND ht_manifest_mc (APPEND (ht_exports_program tail) ht_opaquegate_mc)`;;
