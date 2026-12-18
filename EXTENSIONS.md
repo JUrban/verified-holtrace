@@ -20,17 +20,36 @@ the exact identities of these free variables.
 | Input | Bytes | Claims | S | T | Definitions | Names |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | prime through MONO_EXISTS | 59,336 | 2,724 | 980 | 14 | 9 | 17 |
+| Fermat first cut through EXISTS_UNIQUE | 188,709 | 9,379 | 2,843 | 22 | 10 | 0 |
 | Fermat first cut before first X | 194,232 | 9,640 | 2,919 | 25 | 10 | 0 |
 
-With the first Fermat segment available, `make core-fermat` also extracts
-and C-checks the second row, ending immediately before line 31,325.
-Going all the way to the first A (line 51,785) would require two X steps.
-There is no named export in that interval. Both rows are test inputs.
-The [two builds](RESULTS.md#fermat-prefix-before-the-first-x) share the exact
-checker section. After `make reference`, use `make test-core` for the first row.
-With segment 1 available, use `make test-prex` for the second and
-`make replay-prex` for the independent HOL Light replay. The first
-axiom record appended to the prefix must be rejected.
+With the first Fermat segment available, `make core-fermat` extracts and
+C-checks both Fermat rows. No name records occur in that interval.
+All three builds share the exact checker section. After `make reference`
+run `make test-core` for MONO_EXISTS. With segment 1 available, run
+`make test-prex` for both Fermat cuts and `make replay-prex` for
+[independent HOL Light replay](scripts/replay.sh).
+
+The substantive target is [HT_EXISTS_UNIQUE_SEMANTIC](proof/exists_unique.ml)
+in `build/exists-unique`. The unmodified prefix ends at line 30,425.
+The independent statement is the usual characterization of unique
+existence, for arbitrary P of type A → bool.
+
+```
+|- !P:A->bool. (?!x. P x) <=> (?x. P x /\ !y. P y ==> (y = x))
+```
+
+The check compares slot 9,378 (zero-based) against that exact term with
+no hypotheses. The host theorem EXISTS_UNIQUE identifies the intended
+statement. Its proof supplies no premise for the machine theorem.
+The same ten definitions apply to both cuts. Each executable rejects
+the other's input. Tests also replace a later name with T and insert
+a second declaration of T.
+
+The longer cut ends immediately before the first X at line 31,325.
+It preserves the boundary test, including rejection when the first
+axiom record is appended. Reaching the first A (line 51,785) requires
+two X steps.
 
 [HT_PREX_MACHINE](proof/prex.ml) uses the same nine definitions plus
 HOL Light's `_FALSITY_ = F`. Replay identifies the last claim at slot
@@ -251,17 +270,34 @@ Record the first result `abs (rep a) = a` and the companion
 A entry. Check both claims against the derived terms. This needs general
 type applications beyond Model's Bool, Ind, Tyvar and Fun.
 
-For X admit only the exact typed instances of eta, choice and infinity
-specified for the foundational run, checking all referenced definitions.
+### Foundation policy
+
+The FLT machine theorem will state **syntactic derivability from the
+three permitted HOL axioms** in the checked extension context. A request
+to use an axiom must match the complete typed statement and the definitions
+on which it depends. [foundations.ml](proof/foundations.ml) independently
+reflects ETA_AX, SELECT_AX and INFINITY_AX from HOL Light. HT_X_CORE and
+HT_X_INFINITY check their types, scopes and definition histories.
+HT_X_IDENTITY proves that expanding a permitted statement in an extended
+history gives the same term as expanding it in the pinned history.
+In particular, changing the meaning of ONE_ONE or ONTO is forbidden.
+This is the reference policy. The executable currently rejects every X.
+
 A segmented replay may also resolve imports against previously checked
 exports under compatible contexts. Prove the link by induction over
 segments from the empty history. No segment digest can provide a premise.
 
-The syntactic theorem must include all side conditions for each extension.
-A separate semantic justification must interpret a fresh constant by its
-closed right side and a fresh type by the nonempty subset selected by P,
-using the witness to interpret abs off that subset. For infinity it needs
-a metatheory supporting an infinite individual domain and appropriate
-function spaces and choice. The existing finite-individual model does
-not supply this result. The extension and semantic proofs described here
-remain open.
+The existing semantic theorems use the default finite carrier in
+`Model/modelset.ml`. HT_FINITE_INDIVIDUALS and HT_NO_FINITE_INFINITY
+prove that this carrier admits no injective, nonsurjective self-map.
+The latter statement concerns `ind_model`, distinct from the host type
+`ind`. The default proof build keeps the upstream finite model and
+does not enable its commented universe axiom. We retain Model validity
+for the present axiom-free fragment, including expanded constants.
+
+A separate semantic bridge for all of FLT remains open. It must state
+the requisite universe assumptions explicitly, interpret an infinite
+individual domain, support function spaces and choice, and interpret
+each checked type extension by the nonempty subset selected by its
+predicate. The witness supplies a default for abstraction outside
+that subset. A syntactic result alone would not establish this bridge.

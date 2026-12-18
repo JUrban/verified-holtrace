@@ -13,6 +13,7 @@ This project aims to verify a single-core x86-64 HOLTrace checker down to its ex
 | [Streaming reference](proof/drain.ml) | Forward reading and evaluation proved equivalent to the pure reference checker on every byte list |
 | [Framing](proof/record.ml) | Verified x86 routines for the file header and for splitting the next record into its opcode, payload and remaining input |
 | [General driver](proof/claim_handler.ml) | The driver proof now covers claim parsing, validation, publication, state preservation and EOF given a validator contract for each opcode |
+| [EXISTS_UNIQUE](proof/exists_unique.ml) | `build/exists-unique` checks the first 9,379 claims of the Fermat trace, ending at the characterization of unique existence. The longer pre-X prefix remains a boundary test. |
 | [MONO_EXISTS checker](EXTENSIONS.md#first-named-target) | A new x86 driver accepts the unchanged 2,724-claim prefix of prime.50. The [goal and nine definitions](proof/core_history.ml) are checked independently in HOL Light. The [machine proof](proof/outer_machine.ml) covers entry through return. [Fresh-process measurements](RESULTS.md#mono_exists-library-prefix) |
 | [Supplied goal](proof/specified_semantic.ml) | The caller chooses a typed term. Returning 1 implies derivability and Model validity for the exact term, with no hypotheses. |
 | [Theorem names](proof/export_semantic.ml) | The [15,185-byte checker](SOUNDNESS.md#the-export-enabled-call) checks all ten rules and name records through return. It accepts pure.50 unchanged with the fixed beta goal. |
@@ -56,7 +57,7 @@ make test              # build, compare linked code and data, run regressions an
 make -j2 prove         # separate fresh HOL processes for semantics and machine proofs
 make core              # extract and C-check the MONO_EXISTS prefix of prime.50
 make test-core         # check the real prefix and reject mutations with build/mono
-make test-prex         # requires Fermat segment 1, checks the prefix before X
+make test-prex         # requires segment 1, checks EXISTS_UNIQUE and the prefix before X
 make replay-prex       # independent HOL Light replay including that prefix
 CPU=18 make core-benchmark  # C and four table sizes on the same core
 make replay            # HOL Light replay of fixtures, MONO_EXISTS and ONE_OR_PRIME
