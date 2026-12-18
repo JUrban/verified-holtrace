@@ -661,8 +661,8 @@ build/rawproject.bin: build/project.o
 build/project.so: build/project.o
 	$(CC) -shared -nostdlib -o $@ $<
 
-build/project-diff: benchmark/projection/project.c benchmark/projection/x86.h src/project.h build/linked-project.o build/rawproject.bin build/linked-bind.o build/bindcode.bin
-	$(CC) $(CFLAGS) -DHT_CHECK_PROJECT -o $@ $< build/linked-project.o build/linked-bind.o
+build/project-diff: benchmark/projection/project.c benchmark/projection/x86.h benchmark/projection/pages.h src/project.h build/linked-project.o build/rawproject.bin build/linked-bind.o build/bindcode.bin
+	$(CC) $(CFLAGS) -D_DEFAULT_SOURCE -DHT_CHECK_PROJECT -o $@ $< build/linked-project.o build/linked-bind.o
 	objcopy -O binary -j .ht_project $@ build/project-diff.bin
 	cmp build/rawproject.bin build/project-diff.bin
 	objcopy -O binary -j .ht_bind $@ build/project-bind.bin
