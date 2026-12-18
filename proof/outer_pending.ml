@@ -13,12 +13,12 @@ let ht_outer_return_to = new_definition
 
 let ht_outer_abort_spec =
  `!pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole u xs more line st s.
+       ra b x y root pins ptr ws axs symbols nc whole u xs more line st s.
     ht_outer_return_to u xs more pc stack (FST layout) s /\
     read RIP s = word((pc+15185)+737) /\ read RSP s = word_sub (word_sub stack (word 24)) (word 8) /\
     ht_drive_saved stack ra b x y s ==>
     eventually x86 (ht_outer_after pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole (word_add u (word(2 + LENGTH xs))) more line st) s`;;
+       ra b x y root pins ptr ws axs symbols nc whole (word_add u (word(2 + LENGTH xs))) more line st) s`;;
 
 let HT_OUTER_ABORT = prove
  (ht_outer_abort_spec,
@@ -63,26 +63,26 @@ let HT_OUTER_RETURN_TO = prove
 
 let ht_outer_scratch = new_definition
  `ht_outer_scratch a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc writes <=>
+       root pins ptr ws axs symbols nc writes <=>
     ht_outer_exit_clear a bs pc stack writes /\
     ALL (nonoverlapping (word_sub (word_sub stack (word 24)) (word 8),8)) writes /\
     ht_outer_isolated pc stack layout classes cells ends room limit pool base cap lb lc lh ids writes /\
-    ht_outer_clear pc (FST layout) root pins ptr ws symbols nc writes`;;
+    ht_outer_clear pc (FST layout) root pins ptr ws axs symbols nc writes`;;
 
 let ht_outer_retain_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc
+       ra b x y root pins ptr ws axs symbols nc
     u input c xs more env rest fresh tys tms db ns pending writes s t.
     ht_outer_scratch a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc writes /\
+       root pins ptr ws axs symbols nc writes /\
     ht_outer_suffix a bs u input /\ ht_take_record input = SOME(c,xs,more) /\
     ht_outer_landing u c xs more pc (word_sub stack (word 24)) (FST layout) fresh s /\
     ht_outer_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc env rest fresh tms (SOME(val c)) u input (tys,tms,db,ns,pending) s /\
+       ra b x y root pins ptr ws axs symbols nc env rest fresh tms (SOME(val c)) u input (tys,tms,db,ns,pending) s /\
     ht_claim_regs s t /\ ht_protected writes s t ==>
     ht_outer_return_to u xs more pc stack (FST layout) t /\ ht_input t (word_add u (word 1)) xs /\
     ht_outer_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc env rest fresh tms (SOME(val c)) u input (tys,tms,db,ns,pending) t`;;
+       ra b x y root pins ptr ws axs symbols nc env rest fresh tms (SOME(val c)) u input (tys,tms,db,ns,pending) t`;;
 
 let HT_OUTER_RETAIN = prove
  (ht_outer_retain_spec,
@@ -94,7 +94,7 @@ let HT_OUTER_RETAIN = prove
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
    [MATCH_MP_TAC HT_OUTER_PROTECT THEN MAP_EVERY EXISTS_TAC [`writes:(int64#num)list`;`s:x86state`] THEN
     ASM_REWRITE_TAC[];
-    MP_TAC(SPECL [`pc:num`;ht_t_ctx;`root:int64`;el 22 ht_outer_params;`ptr:int64`;`ws:int16 list`;
+    MP_TAC(SPECL [`pc:num`;ht_t_ctx;`root:int64`;el 22 ht_outer_params;`ptr:int64`;`ws:int16 list`;`axs:num->int64#int16 list`;
       `symbols:int64`;`nc:num`;`env:(string#term)list`;`rest:(string#term option)list`;`fresh:bool`;
       `tms:term list`;`SOME(val(c:byte))`;`writes:(int64#num)list`] HT_OUTER_EXTRA_SAFE) THEN
     ASM_REWRITE_TAC[ht_ev_safe] THEN DISCH_THEN(MP_TAC o SPECL [`s:x86state`;`t:x86state`]) THEN

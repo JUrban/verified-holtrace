@@ -3,7 +3,8 @@
 needs "../../proof/outer_extra.ml";;
 
 let ht_outer_blank = new_definition
- `ht_outer_blank ctx root pins symbols nc s <=>
+ `ht_outer_blank ctx root pins axs symbols nc s <=>
+    ht_xa_views ctx axs s /\
     ht_pins root pins s /\
     read (memory :> bytes64 (word_add ctx (word 368))) s = symbols /\
     read (memory :> bytes64 (word_add ctx (word 376))) s = root /\
@@ -13,16 +14,16 @@ let ht_outer_blank = new_definition
 
 let ht_outer_entry = new_definition
  `ht_outer_entry a bs pc stack ra b x y layout classes cells ends room limit pool base cap lb lc lh ids
-      root pins ptr ws symbols nc s <=>
+      root pins ptr ws axs symbols nc s <=>
     ht_sg_entry a bs pc stack ra b x y layout classes cells ends room limit pool base cap lb lc lh ids ptr ws s /\
     bytes_loaded s (word(pc+15185)) ht_opaquegate_mc /\
-    ht_outer_blank (FST layout) root pins symbols nc s`;;
+    ht_outer_blank (FST layout) root pins axs symbols nc s`;;
 
 let HT_OUTER_BLANK = prove
- (`!pc ctx root pins ptr ws symbols nc whole s.
-    ht_fp_plan pins whole /\ ht_outer_blank ctx root pins symbols nc s /\
+ (`!pc ctx root pins ptr ws axs symbols nc whole s.
+    ht_fp_plan pins whole /\ ht_outer_blank ctx root pins axs symbols nc s /\
     bytes_loaded s (word(pc+15185)) ht_opaquegate_mc /\ ht_sg_goal ctx ptr ws s ==>
-    ht_outer_extra pc ctx root pins ptr ws symbols nc [] (REVERSE whole) F [] NONE s`,
+    ht_outer_extra pc ctx root pins ptr ws axs symbols nc [] (REVERSE whole) F [] NONE s`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_outer_blank;ht_outer_extra;ht_outer_fixed;
     ht_outer_position;ht_outer_tag;ht_pin_at;LENGTH;MULT_CLAUSES;WORD_ADD_0;BITVAL_CLAUSES] THEN
   STRIP_TAC THEN ASM_SIMP_TAC[HT_OD_EMPTY] THEN
@@ -36,28 +37,28 @@ let ht_outer_prefix_args =
 
 let ht_outer_params = ht_outer_prefix_args @
   [`root:int64`;`pins:((int64#byte list)#(int64#int16 list)#int64#int16 list)list`;
-   `ptr:int64`;`ws:int16 list`;`symbols:int64`;`nc:num`];;
+   `ptr:int64`;`ws:int16 list`;`axs:num->int64#int16 list`;`symbols:int64`;`nc:num`];;
 
 let ht_outer_start_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-    ra b x y root pins ptr ws symbols nc whole s.
+    ra b x y root pins ptr ws axs symbols nc whole s.
     ht_sg_layout a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids ptr ws /\
-    ht_outer_space pc stack layout cells ends room limit pool base cap lb lc lh ids root pins ptr ws symbols nc /\
+    ht_outer_space pc stack layout cells ends room limit pool base cap lb lc lh ids root pins ptr ws axs symbols nc /\
     ht_fp_plan pins whole /\
     ht_outer_entry a bs pc stack ra b x y layout classes cells ends room limit pool base cap lb lc lh ids
-      root pins ptr ws symbols nc s ==>
+      root pins ptr ws axs symbols nc s ==>
     ht_drive_begin a bs pc stack ra b x y (FST layout) s /\
     (!body u. bs = APPEND ht_magic body /\
               ht_drive_init_frame stack s u /\ ht_drive_saved stack ra b x y u ==>
        ht_outer_state pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-        ra b x y root pins ptr ws symbols nc whole (word_add a (word 11)) body ht_opaque_initial u)`;;
+        ra b x y root pins ptr ws axs symbols nc whole (word_add a (word 11)) body ht_opaque_initial u)`;;
 
 let HT_OUTER_START = prove
  (ht_outer_start_spec,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_outer_entry;ht_sg_entry;ht_ev_entry;ht_sg_layout;
     ht_outer_space;LET_DEF;LET_END_DEF] THEN STRIP_TAC THEN
   let more = vsubst [ht_t_ctx,`ctx:int64`]
-    `ht_outer_extra pc ctx root pins ptr ws symbols nc [] (REVERSE whole) F [] NONE` in
+    `ht_outer_extra pc ctx root pins ptr ws axs symbols nc [] (REVERSE whole) F [] NONE` in
   MP_TAC(SPECL (ht_outer_prefix_args@[more;`s:x86state`]) HT_EV_START) THEN
   ANTS_TAC THENL [ASM_SIMP_TAC[HT_OUTER_EXTRA_SAFE;HT_OUTER_BLANK];STRIP_TAC] THEN
   ASM_REWRITE_TAC[ht_outer_state;ht_opaque_initial] THEN REPEAT STRIP_TAC THEN

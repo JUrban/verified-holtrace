@@ -7,19 +7,19 @@ let ht_outer_new = vsubst
 
 let ht_outer_continue_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole goal
+       ra b x y root pins ptr ws axs symbols nc whole goal
     u xs k args env rest fresh tys tms db ns pending tys' tms' db' ns' pending' z s.
     ht_outer_common a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc whole goal /\
-    k < 256 /\ ~(k = 100) /\ ~(k = 67) /\ (k = 116 ==> ~fresh) /\
+       root pins ptr ws axs symbols nc whole goal /\
+    k < 256 /\ ~(k = 100) /\ ~(k = 67) /\ ~(k = 88) /\ (k = 116 ==> ~fresh) /\
     ht_fp_progress whole env rest /\
     ht_set_advance (CONS k args) (tys,tms,db,ns,pending) = SOME (tys',tms',db',ns',pending') /\
     ht_drive_resume u xs pc (word_sub stack (word 24)) (FST layout) z s /\
     ht_outer_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc env rest (ht_outer_flag k fresh) tms (SOME k)
+       ra b x y root pins ptr ws axs symbols nc env rest (ht_outer_flag k fresh) tms (SOME k)
        u xs (tys',tms',db',ns',pending') s ==>
     eventually x86 (ht_outer_after pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole u xs (CONS k args) (env,fresh,tys,tms,db,ns,pending)) s`;;
+       ra b x y root pins ptr ws axs symbols nc whole u xs (CONS k args) (env,fresh,tys,tms,db,ns,pending)) s`;;
 
 let HT_OUTER_CONTINUE = prove
  (ht_outer_continue_spec,
@@ -37,24 +37,24 @@ let HT_OUTER_CONTINUE = prove
     MATCH_MP_TAC HT_OG_NEED THEN MAP_EVERY EXISTS_TAC
      [ht_outer_st;`args:num list`;`ps:(num#num)list`;`base:int64`;`cap:num`] THEN ASM_REWRITE_TAC[];
     MP_TAC(SPECL [`env:(string#term)list`;`fresh:bool`;`k:num`;`args:num list`;ht_outer_st;ht_outer_new]
-      HT_IMPORT_STEP) THEN ASM_REWRITE_TAC[ht_attach]]);;
+      HT_IMPORT_STEP) THEN ASM_REWRITE_TAC[ht_attach;ht_ax_step;HD;NOT_CONS_NIL]]);;
 
 let ht_outer_ordinary_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole goal
+       ra b x y root pins ptr ws axs symbols nc whole goal
     u input c xs more env rest fresh tys tms db ns pending s.
     ht_outer_common a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc whole goal /\
-    ~(val c = 100) /\ ~(val c = 67) /\ (val c = 116 ==> ~fresh) /\
+       root pins ptr ws axs symbols nc whole goal /\
+    ~(val c = 100) /\ ~(val c = 67) /\ ~(val c = 88) /\ (val c = 116 ==> ~fresh) /\
     ht_fp_progress whole env rest /\ ALL ht_wt tms /\
     ht_drive_region u input pc (word_sub stack (word 24)) /\
     ht_take_record input = SOME(c,xs,more) /\
     ht_export_route u pc (word_sub stack (word 24)) (FST layout) (SOME(c,xs,more)) s /\
     ht_outer_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc env rest
+       ra b x y root pins ptr ws axs symbols nc env rest
        (ht_outer_flag (val c) fresh) tms (SOME(val c)) u input (tys,tms,db,ns,pending) s ==>
     eventually x86 (ht_outer_after pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole (word_add u (word(2 + LENGTH xs))) more
+       ra b x y root pins ptr ws axs symbols nc whole (word_add u (word(2 + LENGTH xs))) more
        (CONS (val c) (MAP val xs)) (env,fresh,tys,tms,db,ns,pending)) s`;;
 
 let HT_OUTER_ORDINARY = prove

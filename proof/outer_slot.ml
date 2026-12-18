@@ -14,10 +14,10 @@ let ht_outer_qplace = new_definition
 
 let ht_outer_slot_place = new_definition
  `ht_outer_slot_place a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc writes <=>
+       root pins ptr ws axs symbols nc writes <=>
     ht_outer_exit_clear a bs pc stack writes /\
     ht_outer_slot_clear pc stack layout classes cells ends room limit pool base cap lb lc lh ids writes /\
-    ht_outer_clear pc (FST layout) root pins ptr ws symbols nc writes`;;
+    ht_outer_clear pc (FST layout) root pins ptr ws axs symbols nc writes`;;
 
 let HT_OUTER_PAYLOAD = prove
  (`!a bs u input c xs more areas.
@@ -59,22 +59,22 @@ let HT_OUTER_TERM = prove
   ASM_REWRITE_TAC[ht_opaque_advance;NOT_CONS_NIL;ht_kind;HD;ARITH_EQ] THEN SIMP_TAC[ht_bind]);;
 
 let HT_OUTER_TERM_TABLE = prove
- (`!pc ctx root pins ptr ws symbols nc env rest fresh tms tag tm s.
-    ht_outer_extra pc ctx root pins ptr ws symbols nc env rest fresh tms tag s ==>
-    ht_outer_extra pc ctx root pins ptr ws symbols nc env rest fresh (CONS tm tms) tag s`,
+ (`!pc ctx root pins ptr ws axs symbols nc env rest fresh tms tag tm s.
+    ht_outer_extra pc ctx root pins ptr ws axs symbols nc env rest fresh tms tag s ==>
+    ht_outer_extra pc ctx root pins ptr ws axs symbols nc env rest fresh (CONS tm tms) tag s`,
   REWRITE_TAC[ht_outer_extra] THEN MESON_TAC[HT_OD_GROW]);;
 
 let ht_outer_added_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole goal
+       ra b x y root pins ptr ws axs symbols nc whole goal
     u input c xs more env rest fresh tys tms db ns pending writes prior old tm s t.
     ht_outer_common a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc whole goal /\
+       root pins ptr ws axs symbols nc whole goal /\
     ht_outer_slot_place a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc writes /\
+       root pins ptr ws axs symbols nc writes /\
     ht_outer_suffix a bs u input /\ (val c = 100 \/ val c = 99) /\
     ht_outer_arrived pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole
+       ra b x y root pins ptr ws axs symbols nc whole
         u input c xs more env rest fresh tys tms db ns pending s /\
     ht_claim_regs s t /\ ht_protected writes s t /\
     read RIP t = word(pc+54) /\ read RSP t = word_sub stack (word 24) /\
@@ -82,7 +82,7 @@ let ht_outer_added_spec =
       ht_projection pool prior old s /\ ht_known prior old layout tys (CONS tm tms) t /\
       ht_opaque_term env tys tms (CONS (val c) (MAP val xs)) = SOME tm) ==>
     eventually x86 (ht_outer_after pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole (word_add u (word(2 + LENGTH xs))) more
+       ra b x y root pins ptr ws axs symbols nc whole (word_add u (word(2 + LENGTH xs))) more
        (CONS (val c) (MAP val xs)) (env,fresh,tys,tms,db,ns,pending)) t`;;
 
 let HT_OUTER_ADDED = prove
@@ -109,7 +109,7 @@ let HT_OUTER_ADDED = prove
       [`writes:(int64#num)list`;`input:byte list`;`c:byte`;`prior:num->type->bool`;
        `old:num->term->bool`;`s:x86state`] THEN ASM_REWRITE_TAC[];
     MATCH_MP_TAC HT_OUTER_TERM_TABLE THEN
-    MP_TAC(SPECL [`pc:num`;ht_t_ctx;`root:int64`;el 22 ht_outer_params;`ptr:int64`;`ws:int16 list`;
+    MP_TAC(SPECL [`pc:num`;ht_t_ctx;`root:int64`;el 22 ht_outer_params;`ptr:int64`;`ws:int16 list`;`axs:num->int64#int16 list`;
       `symbols:int64`;`nc:num`;`env:(string#term)list`;`rest:(string#term option)list`;`fresh:bool`;
       `tms:term list`;`SOME(val(c:byte))`;`writes:(int64#num)list`] HT_OUTER_EXTRA_SAFE) THEN
     ASM_REWRITE_TAC[ht_ev_safe] THEN DISCH_THEN(MP_TAC o SPECL [`s:x86state`;`t:x86state`]) THEN

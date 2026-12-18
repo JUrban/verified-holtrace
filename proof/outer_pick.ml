@@ -8,39 +8,39 @@ let ht_outer_c_writes = new_definition
 
 let ht_outer_c_space = new_definition
  `ht_outer_c_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc <=>
+       root pins ptr ws axs symbols nc <=>
     let callsp = word_sub (word_sub stack (word 24)) (word 8) in
     ht_outer_scratch a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc [(word_sub callsp (word 24),24)] /\
+       root pins ptr ws axs symbols nc [(word_sub callsp (word 24),24)] /\
     nonoverlapping (word_sub callsp (word 24),24) (classes,512) /\
     ht_outer_qplace a bs pc layout (word_sub callsp (word 8)) classes /\
     ht_oq_space (pc+15185) callsp layout symbols nc /\
     ht_outer_slot_place a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc (ht_outer_c_writes layout callsp)`;;
+       root pins ptr ws axs symbols nc (ht_outer_c_writes layout callsp)`;;
 
 let ht_outer_pick = new_definition
  `ht_outer_pick pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc u input xs more env rest fresh tys tms db ns pending s <=>
+       ra b x y root pins ptr ws axs symbols nc u input xs more env rest fresh tys tms db ns pending s <=>
     ht_outer_return_to u xs more pc stack (FST layout) s /\ ht_input s (word_add u (word 1)) xs /\
     ht_outer_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc env rest fresh tms (SOME 99) u input (tys,tms,db,ns,pending) s /\
+       ra b x y root pins ptr ws axs symbols nc env rest fresh tms (SOME 99) u input (tys,tms,db,ns,pending) s /\
     ht_oq_selected (pc+15185) (word_sub (word_sub stack (word 24)) (word 8)) (FST layout) (word_add u (word 1)) (word(LENGTH xs)) s`;;
 
 let ht_outer_pick_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole goal
+       ra b x y root pins ptr ws axs symbols nc whole goal
     u input c xs more env rest fresh tys tms db ns pending.
     ht_outer_common a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc whole goal /\
+       root pins ptr ws axs symbols nc whole goal /\
     ht_outer_c_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc /\
+       root pins ptr ws axs symbols nc /\
     ht_outer_suffix a bs u input /\ ht_take_record input = SOME(c,xs,more) /\ val c = 99 ==>
     ensures x86
      (ht_outer_arrived pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole
+       ra b x y root pins ptr ws axs symbols nc whole
         u input c xs more env rest fresh tys tms db ns pending)
      (ht_outer_pick pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc u input xs more env rest fresh tys tms db ns pending)
+       ra b x y root pins ptr ws axs symbols nc u input xs more env rest fresh tys tms db ns pending)
      (\s t. ht_claim_regs s t /\ ht_protected [(word_sub (word_sub (word_sub stack (word 24)) (word 8)) (word 24),24)] s t)`;;
 
 let HT_OUTER_PICK = prove
@@ -95,21 +95,21 @@ let HT_OUTER_C_OFFSET = prove
 
 let ht_outer_primitive_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole goal
+       ra b x y root pins ptr ws axs symbols nc whole goal
     u input c xs more env rest fresh tys tms db ns pending s.
     ht_outer_common a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc whole goal /\ val c = 99 /\
+       root pins ptr ws axs symbols nc whole goal /\ val c = 99 /\
     ht_fp_progress whole env rest /\ ALL ht_wt tms /\
     ht_drive_region u input pc (word_sub stack (word 24)) /\
     ht_take_record input = SOME(c,xs,more) /\
     ht_outer_return_to u xs more pc stack (FST layout) s /\ ht_input s (word_add u (word 1)) xs /\
     ht_outer_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc env rest fresh tms (SOME 99) u input (tys,tms,db,ns,pending) s /\
+       ra b x y root pins ptr ws axs symbols nc env rest fresh tms (SOME 99) u input (tys,tms,db,ns,pending) s /\
     read RDI s = word_add u (word 1) /\ read RSI s = word(LENGTH xs) /\
     read RSP s = word_sub (word_sub stack (word 24)) (word 8) /\ read RIP s = word_sub (word(pc+15185)) (word 582) /\
     read RCX s = FST layout /\ read RDX s = word 99 ==>
     eventually x86 (ht_outer_after pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole (word_add u (word(2 + LENGTH xs))) more
+       ra b x y root pins ptr ws axs symbols nc whole (word_add u (word(2 + LENGTH xs))) more
        (CONS (val c) (MAP val xs)) (env,fresh,tys,tms,db,ns,pending)) s`;;
 
 let HT_OUTER_PRIMITIVE = prove

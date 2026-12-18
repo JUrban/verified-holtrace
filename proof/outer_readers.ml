@@ -13,13 +13,13 @@ let ht_outer_read_place = new_definition
 
 let ht_outer_readers_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole goal
+       ra b x y root pins ptr ws axs symbols nc whole goal
     u input c xs more env rest fresh tys tms db ns pending s i intro na ys ip iw tp tw.
     ht_outer_common a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc whole goal /\
+       root pins ptr ws axs symbols nc whole goal /\
     ht_outer_read_place a bs pc stack layout classes root pins /\
     ht_outer_suffix a bs u input /\ ht_outer_arrived pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole
+       ra b x y root pins ptr ws axs symbols nc whole
         u input c xs more env rest fresh tys tms db ns pending s /\
     i < LENGTH pins /\ EL i pins = ((na,ys),(ip,iw),(tp,tw)) /\
     LENGTH env = (if intro then i else SUC i) /\

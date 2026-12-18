@@ -30,46 +30,46 @@ let ht_outer_special = new_definition
 
 let ht_outer_arrived = new_definition
  `ht_outer_arrived pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole
+       ra b x y root pins ptr ws axs symbols nc whole
         u input c xs more env rest fresh tys tms db ns pending s <=>
-    ht_opaque_live (env,fresh,tys,tms,db,ns,pending) /\ ht_fp_progress whole env rest /\
+    ht_ledger (ht_xa_allow axs) (env,fresh,tys,tms,db,ns,pending) /\ ht_fp_progress whole env rest /\
     ht_drive_region u input pc (word_sub stack (word 24)) /\
     ht_take_record input = SOME(c,xs,more) /\
     ht_outer_landing u c xs more pc (word_sub stack (word 24)) (FST layout) fresh s /\
     ht_outer_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc env rest
+       ra b x y root pins ptr ws axs symbols nc env rest
       (if val c = 67 then fresh else ht_outer_flag (val c) fresh) tms (SOME(val c)) u input (tys,tms,db,ns,pending) s`;;
 
 let ht_outer_cases = new_definition
  `ht_outer_cases a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole goal <=>
+       ra b x y root pins ptr ws axs symbols nc whole goal <=>
     !u input c xs more env rest fresh tys tms db ns pending s.
       ht_outer_suffix a bs u input /\
       ht_outer_special (val c) fresh /\
       ht_outer_arrived pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole
+       ra b x y root pins ptr ws axs symbols nc whole
         u input c xs more env rest fresh tys tms db ns pending s ==>
       eventually x86 (ht_outer_after pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole (word_add u (word(2 + LENGTH xs))) more
+       ra b x y root pins ptr ws axs symbols nc whole (word_add u (word(2 + LENGTH xs))) more
        (CONS (val c) (MAP val xs)) (env,fresh,tys,tms,db,ns,pending)) s`;;
 
 let ht_outer_regular_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole goal
+       ra b x y root pins ptr ws axs symbols nc whole goal
     u input c xs more env rest fresh tys tms db ns pending s.
     ht_outer_common a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc whole goal /\
-    ~(ht_outer_special (val c) fresh) /\
+       root pins ptr ws axs symbols nc whole goal /\
+    ~(val c = 88) /\ ~(ht_outer_special (val c) fresh) /\
     ht_outer_arrived pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole
+       ra b x y root pins ptr ws axs symbols nc whole
         u input c xs more env rest fresh tys tms db ns pending s ==>
     eventually x86 (ht_outer_after pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole (word_add u (word(2 + LENGTH xs))) more
+       ra b x y root pins ptr ws axs symbols nc whole (word_add u (word(2 + LENGTH xs))) more
        (CONS (val c) (MAP val xs)) (env,fresh,tys,tms,db,ns,pending)) s`;;
 
 let HT_OUTER_NORMAL = prove
  (ht_outer_regular_spec,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ht_outer_special;ht_outer_arrived;ht_opaque_live;
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_outer_special;ht_outer_arrived;ht_ledger;
     DE_MORGAN_THM;TAUT `~x \/ y <=> (x ==> y)`] THEN STRIP_TAC THEN
   MATCH_MP_TAC HT_OUTER_ORDINARY THEN
   MAP_EVERY EXISTS_TAC [`a:int64`;`bs:byte list`;`goal:term`;`input:byte list`;`rest:(string#term option)list`] THEN
@@ -78,23 +78,23 @@ let HT_OUTER_NORMAL = prove
 
 let ht_outer_handle_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole goal
+       ra b x y root pins ptr ws axs symbols nc whole goal
     u input c xs more env fresh tys tms db ns pending s.
     ht_outer_common a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc whole goal /\
+       root pins ptr ws axs symbols nc whole goal /\
     ht_outer_access pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc /\
+       root pins ptr ws axs symbols nc /\
     ALL (nonoverlapping (a,LENGTH bs)) (ht_outer_changes (FST layout)) /\
     ht_outer_cases a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole goal /\
-    ht_outer_suffix a bs u input /\ ht_opaque_live (env,fresh,tys,tms,db,ns,pending) /\
+       ra b x y root pins ptr ws axs symbols nc whole goal /\
+    ~(val c = 88) /\ ht_outer_suffix a bs u input /\ ht_ledger (ht_xa_allow axs) (env,fresh,tys,tms,db,ns,pending) /\
     ht_drive_region u input pc (word_sub stack (word 24)) /\
     ht_take_record input = SOME(c,xs,more) /\
     ht_outer_route u pc (word_sub stack (word 24)) (FST layout) (SOME(c,xs,more)) s /\
     ht_outer_state pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole u input (env,fresh,tys,tms,db,ns,pending) s ==>
+       ra b x y root pins ptr ws axs symbols nc whole u input (env,fresh,tys,tms,db,ns,pending) s ==>
     eventually x86 (ht_outer_after pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole (word_add u (word(2 + LENGTH xs))) more
+       ra b x y root pins ptr ws axs symbols nc whole (word_add u (word(2 + LENGTH xs))) more
        (CONS (val c) (MAP val xs)) (env,fresh,tys,tms,db,ns,pending)) s`;;
 
 let HT_OUTER_HANDLE = prove

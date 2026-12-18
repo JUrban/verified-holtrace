@@ -8,11 +8,11 @@ let ht_outer_plain = new_definition
 
 let HT_OUTER_SPLIT = prove
  (`!pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc env rest fresh tms tag u xs st s.
+       ra b x y root pins ptr ws axs symbols nc env rest fresh tms tag u xs st s.
     ht_outer_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc env rest fresh tms tag u xs st s <=>
+       ra b x y root pins ptr ws axs symbols nc env rest fresh tms tag u xs st s <=>
     ht_outer_plain pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y u xs st s /\
-    ht_outer_extra pc (FST layout) root pins ptr ws symbols nc env rest fresh tms tag s`,
+    ht_outer_extra pc (FST layout) root pins ptr ws axs symbols nc env rest fresh tms tag s`,
   REWRITE_TAC[FORALL_PAIR_THM;ht_outer_run;ht_outer_keep;ht_ev_save;ht_ev_extra;
     ht_outer_plain;ht_with_exports;ht_ev_run;ht_ev_restrict;LET_DEF;LET_END_DEF;
     ht_i_state;ht_ready;ht_exports_of] THEN MESON_TAC[]);;
@@ -89,9 +89,9 @@ let HT_OUTER_STASH = prove
 
 let HT_OUTER_DATA = prove
  (`!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc whole goal.
+       root pins ptr ws axs symbols nc whole goal.
     ht_outer_common a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc whole goal ==>
+       root pins ptr ws axs symbols nc whole goal ==>
     ht_place layout pc (word_sub stack (word 24)) classes /\ cap < 2 EXP 64`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_outer_common;ht_sg_layout;ht_ev_layout;ht_ev_place;
     ht_suite_layout;ht_sq_place;LET_DEF;LET_END_DEF] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN

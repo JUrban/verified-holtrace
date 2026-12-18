@@ -5,26 +5,26 @@ needs "../../proof/outer_select.ml";;
 
 let ht_outer_access = new_definition
  `ht_outer_access pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc <=>
+       root pins ptr ws axs symbols nc <=>
     let ctx = FST layout in
     let body = word_sub stack (word 24) in
     let writes = ht_outer_changes ctx in
     ALL (nonoverlapping (word pc,LENGTH ht_drive_mc)) writes /\
     ALL (nonoverlapping (word_sub body (word 8),8)) writes /\
     ALL (nonoverlapping (symbols,8*SUC nc)) writes /\
-    ht_outer_fixed_clear pc ctx root pins ptr ws writes /\
+    ht_outer_fixed_clear pc ctx root pins ptr ws axs writes /\
     ht_outer_isolated pc stack layout classes cells ends room limit pool base cap lb lc lh ids writes`;;
 
 let ht_outer_tagged_spec =
- `!pc ctx root pins ptr ws symbols nc env rest fresh tms k s t.
-    ht_outer_extra pc ctx root pins ptr ws symbols nc env rest fresh tms NONE s /\
+ `!pc ctx root pins ptr ws axs symbols nc env rest fresh tms k s t.
+    ht_outer_extra pc ctx root pins ptr ws axs symbols nc env rest fresh tms NONE s /\
     ALL (nonoverlapping (symbols,8*SUC nc)) (ht_outer_changes ctx) /\
-    ht_outer_fixed_clear pc ctx root pins ptr ws (ht_outer_changes ctx) /\
+    ht_outer_fixed_clear pc ctx root pins ptr ws axs (ht_outer_changes ctx) /\
     ht_protected (ht_outer_changes ctx) s t /\
     read (memory :> bytes64 (word_add ctx (word 400))) t = word k /\
     read (memory :> bytes64 (word_add ctx (word 392))) t =
        word(bitval(if k = 67 then fresh else ht_outer_flag k fresh)) ==>
-    ht_outer_extra pc ctx root pins ptr ws symbols nc env rest
+    ht_outer_extra pc ctx root pins ptr ws axs symbols nc env rest
        (if k = 67 then fresh else ht_outer_flag k fresh) tms (SOME k) t`;;
 
 let HT_OUTER_TAGGED = prove
@@ -44,19 +44,19 @@ let HT_OUTER_TAGGED = prove
 
 let ht_outer_dispatch_spec =
  `!pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc env rest fresh tys tms db ns pending
+       ra b x y root pins ptr ws axs symbols nc env rest fresh tys tms db ns pending
     u input c xs more.
     ht_outer_access pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc /\
+       root pins ptr ws axs symbols nc /\
     ALL (nonoverlapping (u,LENGTH input)) (ht_outer_changes (FST layout)) /\
     ht_take_record input = SOME(c,xs,more) ==>
     ensures x86
      (\s. ht_outer_route u pc (word_sub stack (word 24)) (FST layout) (SOME(c,xs,more)) s /\
           ht_outer_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc env rest fresh tms NONE u input (tys,tms,db,ns,pending) s)
+       ra b x y root pins ptr ws axs symbols nc env rest fresh tms NONE u input (tys,tms,db,ns,pending) s)
      (\s. ht_outer_landing u c xs more pc (word_sub stack (word 24)) (FST layout) fresh s /\
           ht_outer_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc env rest
+       ra b x y root pins ptr ws axs symbols nc env rest
       (if val c = 67 then fresh else ht_outer_flag (val c) fresh) tms (SOME(val c)) u input (tys,tms,db,ns,pending) s)
      (ht_outer_writes (FST layout))`;;
 

@@ -41,12 +41,12 @@ let HT_OUTER_GROW = prove
   REWRITE_TAC[HT_BIND;HT_OPTION_GUARD;option_INJ;option_DISTINCT;PAIR_EQ] THEN MESON_TAC[]);;
 
 let HT_OUTER_UPDATE = prove
- (`!pc ctx root pins ptr ws symbols nc env rest fresh k args tys tms db ns pending
+ (`!pc ctx root pins ptr ws axs symbols nc env rest fresh k args tys tms db ns pending
     tys' tms' db' ns' pending' s.
     (k = 116 ==> ~fresh) /\
     ht_set_advance (CONS k args) (tys,tms,db,ns,pending) = SOME(tys',tms',db',ns',pending') /\
-    ht_outer_extra pc ctx root pins ptr ws symbols nc env rest (ht_outer_flag k fresh) tms (SOME k) s ==>
-    ht_outer_extra pc ctx root pins ptr ws symbols nc env rest
+    ht_outer_extra pc ctx root pins ptr ws axs symbols nc env rest (ht_outer_flag k fresh) tms (SOME k) s ==>
+    ht_outer_extra pc ctx root pins ptr ws axs symbols nc env rest
        (ht_overlay_flag (CONS k args) fresh) tms' (SOME k) s`,
   REPEAT GEN_TAC THEN DISCH_THEN (fun h ->
     let step = CONJUNCT1(CONJUNCT2 h) in

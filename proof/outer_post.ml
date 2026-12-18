@@ -44,21 +44,21 @@ let HT_OUTER_POST = prove
 
 let ht_outer_after = new_definition
  `ht_outer_after pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole u xs line st s <=>
+       ra b x y root pins ptr ws axs symbols nc whole u xs line st s <=>
     (ht_drive_out pc (word_sub stack (word 24)) (word 0) s /\ ht_drive_saved stack ra b x y s) \/
     (ht_outer_resume u xs pc (word_sub stack (word 24)) (FST layout) s /\
-      ?st'. ht_opaque_advance line st = SOME st' /\
+      ?st'. ht_ax_step (ht_xa_allow axs) line st = SOME st' /\
         ht_outer_state pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole u xs st' s)`;;
+       ra b x y root pins ptr ws axs symbols nc whole u xs st' s)`;;
 
 let HT_OUTER_REJECT = prove
  (`!pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole u xs line st s.
+       ra b x y root pins ptr ws axs symbols nc whole u xs line st s.
     bytes_loaded s (word(pc+15185)) ht_opaquegate_mc /\
     ht_drive_resume u xs pc (word_sub stack (word 24)) (FST layout) (word 0) s /\
     ht_drive_saved stack ra b x y s ==>
     eventually x86 (ht_outer_after pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole u xs line st) s`,
+       ra b x y root pins ptr ws axs symbols nc whole u xs line st) s`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   let body = `word_sub stack (word 24):int64` in
   MP_TAC(SPECL [`u:int64`;`xs:byte list`;`pc:num`;body;ht_t_ctx;`0`;`ht_initial`;`word 0:int64`]
@@ -70,27 +70,27 @@ let HT_OUTER_REJECT = prove
 
 let ht_outer_accept_spec =
  `!pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole u xs line st
+       ra b x y root pins ptr ws axs symbols nc whole u xs line st
     env rest fresh tys tms db ns pending k z s.
     k < 256 /\ ht_fp_progress whole env rest /\
     ht_drive_resume u xs pc (word_sub stack (word 24)) (FST layout) z s /\
     ht_outer_plain pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y u xs (tys,tms,db,ns,pending) s /\
-    ht_outer_extra pc (FST layout) root pins ptr ws symbols nc env rest fresh tms (SOME k) s /\
+    ht_outer_extra pc (FST layout) root pins ptr ws axs symbols nc env rest fresh tms (SOME k) s /\
     ht_og_need k (FST layout) (tys,tms,db,ns,pending) s /\
-    (ht_overlay_filter k (tys,tms,db,ns,pending) ==> ht_opaque_advance line st = SOME (env,fresh,tys,tms,db,ns,pending)) ==>
+    (ht_overlay_filter k (tys,tms,db,ns,pending) ==> ht_ax_step (ht_xa_allow axs) line st = SOME (env,fresh,tys,tms,db,ns,pending)) ==>
     eventually x86 (ht_outer_after pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole u xs line st) s`;;
+       ra b x y root pins ptr ws axs symbols nc whole u xs line st) s`;;
 
 let HT_OUTER_EXTRA_MEMORY = prove
- (`!pc ctx root pins ptr ws symbols nc env rest fresh tms tag s t.
+ (`!pc ctx root pins ptr ws axs symbols nc env rest fresh tms tag s t.
     read memory t = read memory s /\
-    ht_outer_extra pc ctx root pins ptr ws symbols nc env rest fresh tms tag s ==>
-    ht_outer_extra pc ctx root pins ptr ws symbols nc env rest fresh tms NONE t`,
+    ht_outer_extra pc ctx root pins ptr ws axs symbols nc env rest fresh tms tag s ==>
+    ht_outer_extra pc ctx root pins ptr ws axs symbols nc env rest fresh tms NONE t`,
   REPEAT GEN_TAC THEN DISCH_THEN (CONJUNCTS_THEN2 ASSUME_TAC MP_TAC) THEN
   MP_TAC(SPECL [`pc:num`;`ctx:int64`;`root:int64`;el 22 ht_outer_params;
-     `ptr:int64`;`ws:int16 list`;`symbols:int64`;`nc:num`] HT_OUTER_EXTRA_SAFE) THEN
+     `ptr:int64`;`ws:int16 list`;`axs:num->int64#int16 list`;`symbols:int64`;`nc:num`] HT_OUTER_EXTRA_SAFE) THEN
   DISCH_THEN (MP_TAC o SPECL (ht_outer_fields @ [`NONE:num option`;`[]:(int64#num)list`])) THEN
-  REWRITE_TAC[ht_outer_clear;ht_outer_fixed_clear;ht_sg_clear;ht_pins_clear;ALL;ALLPAIRS;
+  REWRITE_TAC[ht_outer_clear;ht_outer_fixed_clear;ht_xa_safe;ht_sg_clear;ht_pins_clear;ALL;ALLPAIRS;
      GSYM ALLPAIRS_MEM;MEM;ht_ev_safe] THEN
   DISCH_THEN(MP_TAC o SPECL [`s:x86state`;`t:x86state`]) THEN
   ASM_REWRITE_TAC[ht_protected;READ_COMPONENT_COMPOSE;ht_outer_extra;ht_outer_tag] THEN MESON_TAC[]);;

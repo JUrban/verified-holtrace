@@ -5,34 +5,34 @@ needs "../../proof/outer_pick.ml";;
 
 let ht_outer_defined_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole goal
+       ra b x y root pins ptr ws axs symbols nc whole goal
     u input c xs more env rest fresh tys tms db ns pending s r.
     ht_outer_common a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc whole goal /\
+       root pins ptr ws axs symbols nc whole goal /\
     ht_outer_c_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc /\
+       root pins ptr ws axs symbols nc /\
     ht_outer_suffix a bs u input /\ val c = 99 /\
     ht_outer_arrived pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole
+       ra b x y root pins ptr ws axs symbols nc whole
         u input c xs more env rest fresh tys tms db ns pending s /\
     ht_claim_regs s r /\ ht_protected [(word_sub (word_sub (word_sub stack (word 24)) (word 8)) (word 24),24)] s r /\
     ht_outer_return_to u xs more pc stack (FST layout) r /\ ht_input r (word_add u (word 1)) xs /\
     ht_outer_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc env rest fresh tms (SOME 99) u input (tys,tms,db,ns,pending) r /\
+       ra b x y root pins ptr ws axs symbols nc env rest fresh tms (SOME 99) u input (tys,tms,db,ns,pending) r /\
     read RDI r = word_add u (word 1) /\ read RSI r = word(LENGTH xs) /\
     read RIP r = word((pc+15185)+1328) /\
     read RSP r = word_sub (word_sub (word_sub stack (word 24)) (word 8)) (word 8) /\
     read R14 r = word 99 /\
     read (memory :> bytes64 (word_sub (word_sub (word_sub stack (word 24)) (word 8)) (word 8))) r = word((pc+15185)+209) ==>
     eventually x86 (ht_outer_after pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole (word_add u (word(2 + LENGTH xs))) more
+       ra b x y root pins ptr ws axs symbols nc whole (word_add u (word(2 + LENGTH xs))) more
        (CONS (val c) (MAP val xs)) (env,fresh,tys,tms,db,ns,pending)) r`;;
 
 let HT_OUTER_DEFINED = prove
  (ht_outer_defined_spec,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_outer_c_space;ht_outer_return_to;ht_claim_regs;LET_DEF;LET_END_DEF] THEN
   STRIP_TAC THEN FIRST_ASSUM (ASSUME_TAC o CONJUNCT1 o MATCH_MP HT_OUTER_DATA) THEN
-  FIRST_ASSUM (fun h -> STRIP_ASSUME_TAC(REWRITE_RULE[ht_outer_arrived;ht_opaque_live;ht_outer_landing;
+  FIRST_ASSUM (fun h -> STRIP_ASSUME_TAC(REWRITE_RULE[ht_outer_arrived;ht_ledger;ht_outer_landing;
     HT_OUTER_SPLIT;HT_OUTER_VIEW;ht_linked]
     (check (fun th -> fst(strip_comb(concl th)) = `ht_outer_arrived`) h))) THEN
   FIRST_ASSUM (fun h -> STRIP_ASSUME_TAC(REWRITE_RULE[HT_OUTER_SPLIT;HT_OUTER_VIEW;ht_outer_base;
@@ -65,24 +65,24 @@ let HT_OUTER_DEFINED = prove
 
 let ht_outer_c_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole goal
+       ra b x y root pins ptr ws axs symbols nc whole goal
     u input c xs more env rest fresh tys tms db ns pending s.
     ht_outer_common a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc whole goal /\
+       root pins ptr ws axs symbols nc whole goal /\
     ht_outer_c_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc /\
+       root pins ptr ws axs symbols nc /\
     ht_outer_suffix a bs u input /\ val c = 99 /\
     ht_outer_arrived pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole
+       ra b x y root pins ptr ws axs symbols nc whole
         u input c xs more env rest fresh tys tms db ns pending s ==>
     eventually x86 (ht_outer_after pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole (word_add u (word(2 + LENGTH xs))) more
+       ra b x y root pins ptr ws axs symbols nc whole (word_add u (word(2 + LENGTH xs))) more
        (CONS (val c) (MAP val xs)) (env,fresh,tys,tms,db,ns,pending)) s`;;
 
 let HT_OUTER_C = prove
  (ht_outer_c_spec,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
-  FIRST_ASSUM (fun h -> STRIP_ASSUME_TAC(REWRITE_RULE[ht_outer_arrived;ht_opaque_live]
+  FIRST_ASSUM (fun h -> STRIP_ASSUME_TAC(REWRITE_RULE[ht_outer_arrived;ht_ledger]
     (check (fun th -> fst(strip_comb(concl th)) = `ht_outer_arrived`) h))) THEN
   MP_TAC(SPECL ht_outer_call_args HT_OUTER_PICK) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN

@@ -4,11 +4,11 @@ needs "../../proof/outer_finish.ml";;
 
 let ht_outer_common = new_definition
  `ht_outer_common a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc whole goal <=>
+       root pins ptr ws axs symbols nc whole goal <=>
     ht_sg_layout a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids ptr ws /\
     MAP val ws = ht_expected_term goal /\ ht_sg_equipped pc /\
-    ht_outer_space pc stack layout cells ends room limit pool base cap lb lc lh ids root pins ptr ws symbols nc /\
-    ht_fp_plan pins whole /\ ALL ht_pin_bounds pins`;;
+    ht_outer_space pc stack layout cells ends room limit pool base cap lb lc lh ids root pins ptr ws axs symbols nc /\
+    ht_fp_plan pins whole /\ ALL ht_pin_bounds pins /\ ht_xa_welltyped axs`;;
 
 let ht_outer_args = ht_outer_params @ [`whole:(string#term option)list`;`goal:term`];;
 
@@ -19,13 +19,13 @@ let ht_outer_st = `(tys:type list,tms:term list,db:(term list#term)list,ns:(num 
 
 let HT_OUTER_HANDLER = prove
  (`!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole goal env rest fresh tms tag.
+       ra b x y root pins ptr ws axs symbols nc whole goal env rest fresh tms tag.
     ht_outer_common a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc whole goal ==>
+       root pins ptr ws axs symbols nc whole goal ==>
     ht_export_contract T pc (word_sub stack (word 24)) (FST layout)
       (ht_outer_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc env rest fresh tms tag)
-      (ht_outer_keep pc stack (FST layout) ra b x y root pins ptr ws symbols nc env rest fresh tms tag)
+       ra b x y root pins ptr ws axs symbols nc env rest fresh tms tag)
+      (ht_outer_keep pc stack (FST layout) ra b x y root pins ptr ws axs symbols nc env rest fresh tms tag)
       ([],goal)`,
   REWRITE_TAC[ht_outer_common] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   MATCH_MP_TAC HT_OUTER_INNER THEN MAP_EVERY EXISTS_TAC [`a:int64`;`bs:byte list`] THEN
@@ -35,12 +35,12 @@ let ht_outer_handler tag = SPECL (ht_outer_args @ ht_outer_fields @ [tag]) HT_OU
 
 let ht_outer_frame_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole goal.
+       ra b x y root pins ptr ws axs symbols nc whole goal.
     ht_outer_common a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc whole goal ==>
+       root pins ptr ws axs symbols nc whole goal ==>
     let body = word_sub stack (word 24) in
     let state_ok = ht_outer_state pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole in
+       ra b x y root pins ptr ws axs symbols nc whole in
     let keep = ht_drive_saved stack ra b x y in
     (!s u xs st. state_ok u xs st s ==> keep s) /\
     (!s t. ht_drive_frame body s t ==>
@@ -75,15 +75,15 @@ let HT_PIN_REMAINING = prove
 
 let ht_outer_final_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole goal
+       ra b x y root pins ptr ws axs symbols nc whole goal
     env fresh tys tms db ns pending u.
     ht_outer_common a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc whole goal /\
+       root pins ptr ws axs symbols nc whole goal /\
     ht_policy_live T (tys,tms,db,ns,pending) /\ ht_drive_region u [] pc (word_sub stack (word 24)) ==>
     hoare x86
      (\s. ht_outer_call u [] 0 pc (word_sub stack (word 24)) (FST layout) 77 s /\
           ht_outer_state pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole u [] (env,fresh,tys,tms,db,ns,pending) s)
+       ra b x y root pins ptr ws axs symbols nc whole u [] (env,fresh,tys,tms,db,ns,pending) s)
      (\s. bytes_loaded s (word pc) ht_drive_mc /\ read RIP s = word(pc+77) /\
           read RSP s = word_sub stack (word 24) /\ ht_drive_saved stack ra b x y s /\
           ht_outer_verdict (whole,[],goal) (ht_opaque_finish (env,fresh,tys,tms,db,ns,pending)) (read RAX s))`;;

@@ -5,7 +5,7 @@ needs "../../proof/outer_more.ml";;
 
 let ht_outer_claim_place = new_definition
  `ht_outer_claim_place a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc <=>
+       root pins ptr ws axs symbols nc <=>
     let ctx = FST layout in
     let callsp = word_sub (word_sub stack (word 24)) (word 8) in
     let writes = [(ht_oc_area callsp,49544); (word_add ctx (word 176),8);
@@ -14,7 +14,7 @@ let ht_outer_claim_place = new_definition
     ht_outer_archive_place (pc+15185) callsp ctx cells ends room limit /\
     ht_ob_layout (pc+15185) callsp ctx cells ends room limit /\
     ht_outer_publish_place a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc writes /\
+       root pins ptr ws axs symbols nc writes /\
     ALL (nonoverlapping (symbols,8*SUC nc)) writes /\
     ALL (nonoverlapping (word_add ctx (word 184),32)) writes /\
     ALL (nonoverlapping (word_add ctx (word 376),8)) writes /\
@@ -22,25 +22,25 @@ let ht_outer_claim_place = new_definition
 
 let ht_outer_claim_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole goal
+       ra b x y root pins ptr ws axs symbols nc whole goal
     u input c xs more env rest fresh tys tms db ns pending s.
     ht_outer_common a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc whole goal /\
+       root pins ptr ws axs symbols nc whole goal /\
     ht_outer_claim_place a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       root pins ptr ws symbols nc /\
+       root pins ptr ws axs symbols nc /\
     ht_outer_suffix a bs u input /\ val c = 116 /\ fresh /\
     ht_outer_arrived pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole
+       ra b x y root pins ptr ws axs symbols nc whole
         u input c xs more env rest fresh tys tms db ns pending s ==>
     eventually x86 (ht_outer_after pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-       ra b x y root pins ptr ws symbols nc whole (word_add u (word(2 + LENGTH xs))) more
+       ra b x y root pins ptr ws axs symbols nc whole (word_add u (word(2 + LENGTH xs))) more
        (CONS (val c) (MAP val xs)) (env,fresh,tys,tms,db,ns,pending)) s`;;
 
 let HT_OUTER_CLAIM = prove
  (ht_outer_claim_spec,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_outer_claim_place;LET_DEF;LET_END_DEF] THEN STRIP_TAC THEN
   FIRST_X_ASSUM (ASSUME_TAC o SYM o check (fun h -> is_eq(concl h) && lhs(concl h) = `nc:num`)) THEN
-  FIRST_ASSUM (fun h -> STRIP_ASSUME_TAC(REWRITE_RULE[ht_outer_arrived;ht_opaque_live;
+  FIRST_ASSUM (fun h -> STRIP_ASSUME_TAC(REWRITE_RULE[ht_outer_arrived;ht_ledger;
     HT_OUTER_SPLIT;HT_OUTER_VIEW;ht_outer_extra;ht_outer_fixed;ht_outer_position;ht_proof_store]
     (check (fun th -> fst(strip_comb(concl th)) = `ht_outer_arrived`) h))) THEN
   FIRST_ASSUM (fun h -> STRIP_ASSUME_TAC(REWRITE_RULE[ht_outer_common]
