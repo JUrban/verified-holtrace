@@ -22,3 +22,16 @@ drive_target:
     .incbin "build/rawtarget.bin"
     jmp validate
 .size drive_target, .-drive_target
+
+.section .ht_assume,"ax",@progbits
+.global drive_assume
+.type drive_assume,@function
+drive_assume:
+    .incbin "build/rawdrive.bin"
+    .incbin "build/dispatch.bin"
+    .incbin "build/rawfixed.bin"
+    .incbin "build/rawclaims.bin"
+    .incbin "build/rawtarget.bin"
+    .incbin "build/rawassume.bin"
+    jmp validate
+.size drive_assume, .-drive_assume

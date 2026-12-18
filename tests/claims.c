@@ -10,6 +10,7 @@ typedef uint64_t word;
 typedef struct ht_claims state;
 extern const unsigned char ht_class_data[512];
 extern word drive_claims(const char *,size_t,state *);
+extern word drive_assume(const char *,size_t,state *);
 extern word drive_target(const char *,size_t,state *);
 static word (*run)(const char *,size_t,state *);
 
@@ -111,6 +112,7 @@ static int goal(const state *s) {
     return tag(f)==3 && left(f)==p && right(f)==p;
 }
 word validate(state *s, word is_claim) {
+    assert(run!=drive_assume || (is_claim && s->rules.pending!='U'));
     if (!is_claim) return goal(s);
     word op=s->rules.pending, i=s->rules.left, j=s->rules.right;
     struct span h=hypotheses(s,s->rules.nthms);
@@ -211,6 +213,11 @@ static void suite(void) {
        lambda equation because p is free in the assumption. */
     check("HOLTrace 1\nb0bool\nb2!!fun\nb2@!fun\nc!=\nd#p\ne@@!\ne#!@\n"
           "U!\nt!!\nF#!\nb2@#fun\nb2#!fun\nc!=\nf$$$\ne@@!\ne%!@\nt%!\n",N,N,0,1);
+    check("HOLTrace 1\nb0bool\nd!p\nd!p\nU!\nt@@\n",N,N,0,1);
+    check("HOLTrace 1\nb0ind\nd!p\nU!\nt!!\n",N,N,0,0);
+    check("HOLTrace 1\nb0bool\nd!p\nd!q\nU!\nt@!\n",N,N,0,0);
+    check("HOLTrace 1\nb0bool\nd!p\nd!q\nU!\nt!@\n",N,N,0,0);
+    check("HOLTrace 1\nb0bool\nd!p\nU!\nt!!!\n",N,N,0,0);
     fixture("tests/eight.50",text);
     check(text,11,9,1,9);
     check(text,10,9,0,8);
@@ -240,5 +247,7 @@ int main(void) {
     suite();
     run=drive_target;
     suite();
-    puts("PASS: fixed-arity claims, order and alpha, capacities, C and x86 EOF goals (C rules)");
+    run=drive_assume;
+    suite();
+    puts("PASS: fixed-arity claims, order and alpha, capacities, x86 U and EOF (other rules in C)");
 }
