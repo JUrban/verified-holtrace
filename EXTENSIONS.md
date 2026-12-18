@@ -411,8 +411,18 @@ translate alpha comparison, term substitution and type instantiation
 to locally nameless terms carrying direct types. Bound variables keep
 their indices through substitution. The results agree with Model's
 capture-avoiding operations modulo alpha, independently of its fresh
-names. Derivations and the semantic interpretation of the new operators
-require further proofs.
+names.
+
+[HT_XPROOF_DIRECT](proof/plain_derivation.ml) translates a derivation
+to the [direct inference rules](proof/plain_rules.ml). Its conclusion
+uses the set of translated hypotheses and the translated conclusion.
+[HT_LIFT_STEP](proof/plain_subrules.ml) covers all ten inferences. Each
+published premise has a well-formed representative in the signature.
+The immediate result of an inference only needs a matching alpha class,
+so fresh names introduced by Model need no special namespace assumption.
+The remaining premise `ht_grants` asks for exactly the policy and
+declaration facts in the new syntax. Interpreting new operators in a
+model is a separate obligation.
 
 ### Machine type applications
 
