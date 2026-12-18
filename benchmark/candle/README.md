@@ -203,3 +203,17 @@ Cut 12 alone took 330.02 s of Candle replay and 9.93 s in the separate
 C check. The totals are 2,606.92 s for Candle and 149.68 s for C. These
 are single runs with different import checks, excluding the time spent
 waiting for traces. The final target has yet to be checked.
+
+### Thirteen segments
+
+[Cut 13](../segments-13.json) adds 9,387,612 claims. The C check took
+10.59 s and [the same Candle session](follow-13.json) took 83.06 s.
+Candle resolved 7,420 theorem imports in that cut and retained 3,687
+exports. It has checked 145,695,121 claims across 4,571,981,381 bytes,
+resolved 76,120 imports and retained 90,710 exports. It recorded
+251,488 changes of hypothesis order and no other hypothesis or
+conclusion differences. The context has three axioms, 3,011
+definitions and 33 type definitions. The cumulative times are
+2,689.98 s and 160.27 s respectively for Candle and C, with different
+import checks. HOL Light had restored ten segments at capture.
+Neither the closing segment nor the final goal is in this snapshot.
