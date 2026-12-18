@@ -26,7 +26,7 @@ let verify file i =
   if dest_thm th <> ([],`(\p:bool. p) p = p`) then failwith "wrong statement";
   if saved <> (axioms(),definitions(),types(),constants()) then failwith "changed context";
   print_thm th; print_newline();;
-verify "../tests/derive.50" 4; verify "../tests/refl.50" 2; verify "../tests/eight.50" 8; check_axioms(); print_endline "BETA_REPLAY_OK";;
+verify "../tests/derive.50" 4; verify "../tests/refl.50" 2; verify "../tests/eight.50" 8; verify "../tests/unary.50" 2; check_axioms(); print_endline "BETA_REPLAY_OK";;
 verify "../tests/pure.50" 10; if not (equals_thm (holtrace_restore_name2thm "HT_PURE_BETA") (holtrace_restore_id2thm 10)) then failwith "wrong pure export" else (check_axioms(); print_endline "PURE_REPLAY_OK");;
 let check_order () =
   holtrace_restore !theorems "../tests/order.50";

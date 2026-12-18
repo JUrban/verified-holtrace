@@ -35,3 +35,20 @@ drive_assume:
     .incbin "build/rawassume.bin"
     jmp validate
 .size drive_assume, .-drive_assume
+
+.macro unary_prefix
+    .incbin "build/rawdrive.bin"
+    .incbin "build/dispatch.bin"
+    .incbin "build/rawfixed.bin"
+    .incbin "build/rawclaims.bin"
+    .incbin "build/rawtarget.bin"
+    .incbin "build/rawassume.bin"
+    .incbin "build/rawrb.bin"
+.endm
+.section .ht_rb,"ax",@progbits
+.global drive_rb
+.type drive_rb,@function
+drive_rb:
+    unary_prefix
+    jmp validate
+.size drive_rb, .-drive_rb

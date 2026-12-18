@@ -10,6 +10,8 @@ typedef uint64_t word;
 typedef struct ht_claims state;
 extern const unsigned char ht_class_data[512];
 extern word drive_claims(const char *,size_t,state *);
+extern word ht_unary(const char *,size_t,state *);
+extern word drive_rb(const char *,size_t,state *);
 extern word drive_assume(const char *,size_t,state *);
 extern word drive_target(const char *,size_t,state *);
 static word (*run)(const char *,size_t,state *);
@@ -112,6 +114,8 @@ static int goal(const state *s) {
     return tag(f)==3 && left(f)==p && right(f)==p;
 }
 word validate(state *s, word is_claim) {
+    assert(run!=drive_rb || (is_claim && s->rules.pending!='R' &&
+                             s->rules.pending!='B' && s->rules.pending!='U'));
     assert(run!=drive_assume || (is_claim && s->rules.pending!='U'));
     if (!is_claim) return goal(s);
     word op=s->rules.pending, i=s->rules.left, j=s->rules.right;
@@ -204,7 +208,7 @@ static void suite(void) {
     fixture("tests/order.50",text); check(text,N,N,0,3);
     change(text,"t$!#","t!#",2);
     change(text,"t$!#","t$$!#",2);
-    fixture("tests/alpha.50",text); check(text,N,N,0,1);
+    fixture("tests/alpha.50",text); check(text,N,N,0,run==drive_rb ? 0 : 1);
     change(text,"f#!!","f#@!",0);
     fixture("tests/pure.50",text); check(text,N,N,0,1);
     check("HOLTrace 1\n",N,N,0,0);
@@ -242,6 +246,29 @@ static void suite(void) {
     change(text,"d#p","d#q",9);
     change(text,"d#p","d#pp",9);
 }
+static void unary_suite(void) {
+    char text[1024];
+    fixture("tests/unary.50",text);
+    check(text,4,3,1,3);
+    check(text,3,3,0,2);
+    check(text,4,2,0,2);
+    change(text,"U&","U#",0);
+    change(text,"R&","R#",1);
+    change(text,"t%","t%%",1);
+    change(text,"t%","t&",1);
+    change(text,"t%","t!",1);
+    change(text,"B#","B&",2);
+    change(text,"B#\nt!","B#\nt%",2);
+    change(text,"d#p","d#q",3);
+    fixture("tests/eight.50",text);
+    check(text,N,N,0,1);
+    fixture("tests/derive.50",text);
+    check(text,N,N,0,1);
+    fixture("tests/refl.50",text);
+    check(text,N,N,0,2);
+    fixture("tests/alpha.50",text);
+    check(text,N,N,0,0);
+}
 int main(void) {
     run=drive_claims;
     suite();
@@ -249,5 +276,9 @@ int main(void) {
     suite();
     run=drive_assume;
     suite();
-    puts("PASS: fixed-arity claims, order and alpha, capacities, x86 U and EOF (other rules in C)");
+    run=drive_rb;
+    suite();
+    run=ht_unary;
+    unary_suite();
+    puts("PASS: x86 U R B and EOF with no oracle, five additional rules with C oracle");
 }
