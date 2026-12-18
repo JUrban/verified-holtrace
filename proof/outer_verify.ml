@@ -3,9 +3,9 @@
 needs "../../proof/outer_loop.ml";;
 
 let HT_OUTER_HEADER = prove
- (`!bs body a pc stack. ht_drive_storage a bs pc stack /\ bs = APPEND ht_magic body
+ (`!allowed bs body a pc stack. ht_drive_storage a bs pc stack /\ bs = APPEND ht_magic body
     ==> ht_drive_region (word_add a (word 11):int64) body pc (word_sub stack (word 24)) /\
-        ht_outer_stream bs = ht_outer_drain body ht_opaque_initial`,
+        ht_outer_stream allowed bs = ht_outer_drain allowed body ht_opaque_initial`,
   REWRITE_TAC[ht_drive_storage;ht_drive_region;ALL] THEN REPEAT GEN_TAC THEN
   DISCH_THEN(CONJUNCTS_THEN2 MP_TAC SUBST1_TAC) THEN
   REWRITE_TAC[LENGTH_APPEND;HT_HEADER_LENGTH;
@@ -29,9 +29,9 @@ let HT_OUTER_RETURN = prove
   ASM_MESON_TAC[ht_drive_return]);;
 
 let ht_outer_verify_spec =
- `!bs a pc stack ra b x y ctx state_ok goal.
+ `!allowed bs a pc stack ra b x y ctx state_ok goal.
     ht_drive_storage a bs pc stack /\
-    ht_outer_contract pc (word_sub stack (word 24)) ctx state_ok
+    ht_outer_contract allowed pc (word_sub stack (word 24)) ctx state_ok
                       (ht_drive_saved stack ra b x y) goal
     ==> hoare x86
       (\s. ht_drive_begin a bs pc stack ra b x y ctx s /\
@@ -39,7 +39,7 @@ let ht_outer_verify_spec =
                      ht_drive_init_frame stack s u /\ ht_drive_saved stack ra b x y u
                 ==> state_ok (word_add a (word 11)) body ht_opaque_initial u))
       (\s. ht_drive_return stack ra b x y (read RAX s) s /\
-           ht_outer_verdict goal (ht_outer_stream bs) (read RAX s))`;;
+           ht_outer_verdict goal (ht_outer_stream allowed bs) (read RAX s))`;;
 
 let HT_OUTER_VERIFY = prove
  (ht_outer_verify_spec,
@@ -58,20 +58,20 @@ let HT_OUTER_VERIFY = prove
     STRIP_TAC THEN MATCH_MP_TAC HT_OUTER_RETURN THEN EXISTS_TAC `pc:num` THEN
     MATCH_MP_TAC HT_OUTER_ZERO THEN ASM_REWRITE_TAC[]] THEN
   USE_THEN "region" (fun r -> USE_THEN "split" (fun h ->
-    MP_TAC(MATCH_MP HT_OUTER_HEADER (CONJ r h)))) THEN
+    MP_TAC(MATCH_MP (SPEC `allowed:term->bool` HT_OUTER_HEADER) (CONJ r h)))) THEN
   DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC SUBST1_TAC) THEN
   USE_THEN "loop" (fun th ->
     MP_TAC(SPECL [`body:byte list`;`word_add a (word 11):int64`;`ht_opaque_initial`;`u:x86state`] th)) THEN
-  ANTS_TAC THENL [ASM_SIMP_TAC[HT_OPAQUE_INITIAL];ALL_TAC] THEN
+  ANTS_TAC THENL [ASM_SIMP_TAC[HT_AX_INITIAL];ALL_TAC] THEN
   SPEC_TAC (`u:x86state`,`u:x86state`) THEN
   GEN_REWRITE_TAC I [EVENTUALLY_IMP_EVENTUALLY] THEN
   GEN_TAC THEN DISCH_TAC THEN MATCH_MP_TAC HT_OUTER_RETURN THEN
   EXISTS_TAC `pc:num` THEN ASM_REWRITE_TAC[]);;
 
 let HT_OUTER_SOUND = prove
- (`!bs a pc stack ra b x y ctx state_ok whole h p.
+ (`!allowed bs a pc stack ra b x y ctx state_ok whole h p.
     ht_drive_storage a bs pc stack /\
-    ht_outer_contract pc (word_sub stack (word 24)) ctx state_ok
+    ht_outer_contract allowed pc (word_sub stack (word 24)) ctx state_ok
                       (ht_drive_saved stack ra b x y) (whole,h,p)
     ==> hoare x86
       (\s. ht_drive_begin a bs pc stack ra b x y ctx s /\
@@ -81,10 +81,10 @@ let HT_OUTER_SOUND = prove
       (\s. ht_drive_return stack ra b x y (read RAX s) s /\
            (read RAX s = word 0 \/
             read RAX s = word 1 /\ ?env. ALL2 ht_fp_fits whole env /\
-            ht_opaque_check (MAP val bs) = SOME(env,h,p) /\
-            ht_history env /\ ht_proves env h p))`,
+            ht_ax_check allowed (MAP val bs) = SOME(env,h,p) /\
+            ht_history env /\ ht_from allowed env h p))`,
   REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o MATCH_MP HT_OUTER_VERIFY) THEN
   REWRITE_TAC[hoare;ht_outer_verdict;HT_OUTER_STREAM] THEN
   MATCH_MP_TAC MONO_FORALL THEN GEN_TAC THEN MATCH_MP_TAC MONO_IMP THEN
   REWRITE_TAC[] THEN SPEC_TAC(`s:x86state`,`s:x86state`) THEN
-  MATCH_MP_TAC EVENTUALLY_MONO THEN MESON_TAC[HT_OPAQUE_SOUND]);;
+  MATCH_MP_TAC EVENTUALLY_MONO THEN MESON_TAC[HT_AX_SOUND]);;
