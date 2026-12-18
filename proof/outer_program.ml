@@ -1,8 +1,8 @@
 (* Literal program correspondence and the conditional loop theorem
-   are checked together. Four extension cases remain open. *)
+   are checked together. Definition installation and publication remain open. *)
 needs "../../proof/outer.ml";;
 needs "../../proof/outer_verify.ml";;
-needs "../../proof/outer_user.ml";;
+needs "../../proof/outer_declarations.ml";;
 
 let ht_outer_program = new_definition
  `ht_outer_program tail = APPEND (ht_exports_program tail) ht_opaquegate_mc`;;
