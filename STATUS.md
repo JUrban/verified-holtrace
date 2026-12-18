@@ -1,6 +1,6 @@
 # Verification status
 
-**The ten-rule x86 driver checks all pure inference rules from entry through return, with no remaining validator premises.** The latest proved build takes a separate goal and requires the exact conclusion with no hypotheses. The machine proofs assume the launcher's input and memory contract. No executable in this repository has verified Fermat's Last Theorem from the foundational axioms.
+**Current target is `build/mono` with [HT_MONO_MACHINE](proof/outer_machine.ml).** Its 17,682-byte x86 checker accepts the MONO_EXISTS prefix. The call theorem covers all ten rules, names, nine checked definitions and the exact goal. No validator premises remain. The C launcher, memory layout, descriptor encoding and I/O remain external. Full FLT verification is open.
 
 | Evidence | Scope | Boundary |
 |---|---|---|
@@ -9,10 +9,10 @@
 | Proved in HOL Light | [Set comparison](proof/claim_set_semantic.ml) and [streaming equivalence](proof/set_stream.ml) | All ten rules and changes of sequent representatives. Checks both inclusions modulo alpha and rejects duplicate claimed assumptions. A separate reference function with its own soundness theorem. |
 | Proved in HOL Light | [Locally nameless terms](proof/local.ml) and [direct checks](proof/direct.ml) | Equality implements Model alpha equivalence. [All ten projected tests](proof/projected.ml) agree with the set checker, including term and type substitution with no fresh-name search. [Packed keys](proof/local_graph.ml) and [safe filter misses](proof/free_mask.ml) are proved. The [x86 interner](proof/lintern.ml) preserves the projected graph and its masks on success. |
 | Proved in HOL Light | [Transparent constants](proof/named.ml) | The named checker validates fresh definitions and proves the expanded pure statement. No type definitions or infinity. |
-| Proved in HOL Light | [Opaque constants](EXTENSIONS.md#implemented-constant-rules) | The streaming reader proves syntactic derivability in its checked history. A fresh declaration preserves earlier proofs. Model validity for nonempty histories and the machine implementation are open. |
+| Proved in HOL Light | [Opaque constants](EXTENSIONS.md#implemented-constant-rules) | The streaming reader proves syntactic derivability in its checked history. A fresh declaration preserves earlier proofs. Expansion to pure HOL and Model validity for nonempty histories remain open. |
 | Proved in HOL Light | [Constant uses](proof/scheme_return.ml) and [pinned history](proof/core_history.ml) | A successful 300-byte x86 comparison supplies a simultaneous type instance. All nine definitions in the MONO_EXISTS target pass the object-logic history check. |
 | Local x86 proofs | [Extension routines](EXTENSIONS.md#extension-code-proofs) | Covers the ordinary-step guards, lookup, suffix and equation comparison, declaration index writes and theorem publication under their respective entry conditions. |
-| Tested in an executable | [MONO_EXISTS](EXTENSIONS.md#first-named-target) | [17,682 bytes](src/opaquegate.S) check a real prefix with all ten rules, C and names. The [conditional call theorem](proof/outer_declarations.ml) includes dispatch, ordinary records, d, c and EOF. The C and definition-claim paths remain as premises. |
+| Proved in HOL Light | [MONO_EXISTS](EXTENSIONS.md#first-named-target) | [HT_OUTER_MACHINE](proof/outer_machine.ml) covers the call from entry through return for any supplied, well-formed definition history and goal. The specialization checks the [fixed inputs](proof/core_history.ml). Success implies syntactic derivability with no hypotheses in that history. |
 | Proved in HOL Light | [Machine routines](SOUNDNESS.md) | Header, records, IDs, interned type and term construction, six declaration handlers, eight fixed-arity queues and a bounded reference-list decoder have local machine contracts. |
 | Proved in HOL Light | [Claim intervals](proof/candidate.ml) and [EOF](proof/end_check.ml) | The x86 EOF path starting at byte 5,422 returns one only for the exact beta goal with no hypotheses, given the theorem store and dictionary invariants. |
 | Proved in HOL Light | [744-byte x86 projection](proof/project_return.ml) | Covers the cache loop, [recursive close](proof/close_verify.ml) and interning. [Differential tests](benchmark/projection/README.md#differential-check-of-the-assembly) matched C on all slots, intermediate keys and masks on prime.50 and the first cut, pruned and unpruned. |
@@ -41,6 +41,6 @@
 | Tested in an assembly harness | [All ten operand forms](tests/fixed.c) | The 5990-byte prefix adds S and T. A C observer checks operand identities and advances the theorem count. It skips inference validation. |
 | Independent checks | [Claim diagnostic](RESULTS.md#comparing-hypothesis-lists) and [Fermat run](README.md#fermat) | Measurements use upstream tools. Segment checks leave dependencies to be linked. |
 | Timing experiment | [Candle kernel replay](benchmark/candle/README.md#measurements) | Replays prime.50 and the first Fermat cut, pruned and unpruned. The [live replay](benchmark/candle/README.md#sixteen-segments) linked sixteen cuts in one session. The reader and its report are unverified. |
-| Missing | General proof-checking executable | Machine support for definitions, type definitions, axioms, linking and FLT replay with measured single-core performance. |
+| Missing | General proof-checking executable | Machine support for unpinned definitions, type definitions, axioms, linking and FLT replay with measured single-core performance. |
 
-The next end-to-end machine proof targets [MONO_EXISTS](EXTENSIONS.md). Unsupported instructions must reject. See [implementation order](NEXT_STEPS.md), [trust boundary](SOUNDNESS.md) and [reproduction instructions](README.md).
+Unsupported instructions must reject. See [implementation order](NEXT_STEPS.md), [trust boundary](SOUNDNESS.md) and [reproduction instructions](README.md).

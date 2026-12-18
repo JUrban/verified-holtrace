@@ -26,7 +26,7 @@ With the first Fermat segment available, `make core-fermat` also extracts
 and C-checks the second row, ending immediately before line 31,325.
 Going all the way to the first A (line 51,785) would require two X steps.
 There is no named export in that interval. Both rows are test inputs.
-The experimental x86 driver accepts the first row. Run `make test-core`
+The definition-aware x86 driver accepts the first row. Run `make test-core`
 after `make reference`. The Fermat prefix needs its own independent
 goal and history. Both prefixes are small. See the [paired timings](RESULTS.md#mono_exists-library-prefix).
 
@@ -84,17 +84,23 @@ Offsets count from the start of the 2,497-byte extension.
 | 655 | [Publication](proof/opaque_publish.ml) checks both capacities and appends a hypothesis-free theorem to the archive. This step assumes that the caller supplied the correct term slot. |
 | 740 | The [equation comparison](proof/opaque_match.ml) checks every token using the exact goal comparator and preserves the driver registers. |
 
-[HT_OUTER_DECLARATIONS](proof/outer_declarations.ml) covers entry to return **conditionally**.
-It includes [initialization](proof/outer_boot.ml), [dispatch](proof/outer_access.ml),
-the [ordinary checker and post-checks](proof/outer_import.ml) and
-[EOF](proof/outer_common.ml). The theorem assumes the caller supplies the
-correct memory layout, explicit goal and definition descriptors. Its remaining
-[handler premise](proof/outer_declarations.ml) applies only to C and t with
-a pending definition. The [d](proof/outer_user.ml) and [c](proof/outer_defined.ml)
-paths now cover both rejection and return to the loop. For C and the corresponding t the proof must establish the local
-contracts above from the driver state and restore the invariant after
-success. The audit compares the complete linked section with the proof
-bytes. A successful audit still leaves that premise in place.
+[HT_OUTER_MACHINE and HT_MONO_MACHINE](proof/outer_machine.ml) cover
+entry through return. The [guard](proof/outer_guard.ml) rejects an
+outstanding inference or an exhausted descriptor list. The [C path](proof/outer_install.ml)
+and [definition claim](proof/outer_claim.ml) establish their local contracts
+from the driver invariant. They [restore the invariant](proof/outer_publish.ml)
+on success. This discharges the last two premises of
+[HT_OUTER_DECLARATIONS](proof/outer_declarations.ml).
+
+For any supplied well-formed history and exact goal, a return of one implies
+that `ht_opaque_check` on the original input bytes yields that history,
+no hypotheses and that goal. It also implies `ht_proves` in the same history.
+The MONO_EXISTS specialization discharges the history check in HOL Light.
+The [audit](scripts/prove.sh) checks closure, axioms and equality of all
+17,682 bytes in the linked checker section. The caller must provide
+`ht_outer_layout`, `ht_outer_entry` and the matching descriptor and goal
+encodings. Reading the file, allocating and initializing memory and
+reporting the result remain outside the verified call.
 
 ## Target judgment
 

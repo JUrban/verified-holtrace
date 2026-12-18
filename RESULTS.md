@@ -497,7 +497,8 @@ and nine C records. The new x86 driver also compares the declarations
 and the final goal with separate typed inputs. The upstream C checker
 validates the trace without these independent targets.
 
-**The new driver has passed tests. Its machine proof is incomplete.**
+[HT_MONO_MACHINE](proof/outer_machine.ml) covers the default checker call.
+The table reports separate fixed-width builds.
 Neither the ratios nor the memory use predict full-library performance.
 
 | Executable | Median wall ms | Median system ms | Median minor faults | Peak KiB | C time / time |
