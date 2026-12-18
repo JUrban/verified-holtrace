@@ -863,3 +863,33 @@ in the checker, 5,929 (60%) fell inside copies of the 77-byte binder,
 including 5,903 in its chain lookup and insertion code. This is a
 profile of the prefix with the original code hash above. Samples do
 not cover manifest construction in C or measure full-file latency.
+
+## Single-core extended Fermat run
+
+After [joining and pruning](#single-file-fermat-proof) use
+`CPU=17 make run-typed-pruned`. The [separate build](scripts/wide.py)
+changes the maximum dictionary width from 24 to 28 bits and updates
+the corresponding HOL table sizes, mask bounds and instruction literal.
+The term and projection pools have 2^28 buckets at this input size.
+Names, types and theorem labels use 2^24. Capacity remains below
+2^31. `make prove-wide` starts a separate outer replay for that build.
+The ordinary and wide proof directories are independent.
+
+On CPU 17 the wider checker with the 67,108,864-visit T limit accepted
+all 3,915,837,298 pruned bytes in **163.50 s** wall time, 147.98 s
+user and 15.50 s system. Peak RSS was 22,097,224 KiB. The checker
+section SHA-256 was
+`96e5fd0f4f6f7a00826bc80dd2a0e4efba6d7986ea1b5d4aed7e976fa4fe6b1b`.
+An earlier experiment with a 4,294,967,295-visit limit took 158.64 s.
+Other cores ran proof jobs. Neither single observation beats the
+earlier C median. `CPU=17 make bench-typed-pruned` records five
+fresh processes in `build/typed-pruned.json`.
+
+The [adapter](src/typed_launch.c) takes the exact typed goal and axiom
+vectors from [HOL Light](proof/typed_goals.ml). The 109,639,392 claims
+use the single file with no imports. The run is experimental. The
+x86 driver still needs a composition proof, and the launcher proposes
+name-only rows even for dependencies of the statement and axioms.
+Matching the final syntax therefore leaves the meaning of its names
+relative to the trace. The [fixed-history reference theorem](proof/full_fermat.ml)
+does require the dependency slice.

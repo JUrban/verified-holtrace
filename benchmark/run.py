@@ -19,19 +19,28 @@ def digest(path):
 def run(binary, path):
     with open(path, 'rb') as stream:
         start = time.monotonic_ns()
-        child = subprocess.run(['build/measure', binary], stdin=stream, capture_output=True)
+        command = ['build/measure', binary]
+        if typed:
+            command.extend(['--latency', 'fermat', path])
+        child = subprocess.run(command, stdin=stream, capture_output=True)
         verdict = child.stdout.decode().strip()
-        if child.returncode or not verdict.startswith("verified "):
+        accepted = (verdict == "accepted fermat statement in trace context"
+                    if typed else verdict.startswith("verified "))
+        if child.returncode or not accepted:
             raise RuntimeError((child.returncode, verdict, child.stderr))
         elapsed = (time.monotonic_ns() - start) / 1e9
-        user, system, rss = child.stderr.split()
+        user, system, rss = child.stderr.split()[-3:]
         return verdict, dict(wall_s=elapsed, user_s=float(user), sys_s=float(system),
                              rss_kib=int(rss))
 
 
 def bench(binary, path):
     sha = digest(path)  # warm the file before timing
-    records = [run(binary, path) for _ in range(5)]
+    records = []
+    for i in range(5):
+        records.append(run(binary, path))
+        if typed:
+            print(path, i+1, records[-1], file=sys.stderr, flush=True)
     verdict, = {v for v, _ in records}
     results = [r for _, r in records]
     wall = [r["wall_s"] for r in results]
@@ -43,6 +52,9 @@ def bench(binary, path):
 cpu = int(os.environ.get("CPU", min(os.sched_getaffinity(0))))
 os.sched_setaffinity(0, [cpu])
 proc = Path('/proc/cpuinfo').read_text()
+typed = sys.argv[1] == "--typed"
+if typed:
+    del sys.argv[1]
 binary = sys.argv[1]
 print(json.dumps(dict(
     cpu=cpu, model=re.search(r'model name\s*: (.*)', proc)[1],

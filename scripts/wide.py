@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Build a separate typed driver with a 28-bit maximum table width.
+
+Only dictionary array sizes, the low-bit mask and its encoding change
+in HOL. Keep the 24-bit build and all instruction lengths intact.
+"""
+from pathlib import Path
+import argparse
+import re
+import shutil
+import subprocess
+import tempfile
+
+
+def once(path, old, new):
+    text = path.read_text()
+    if text.count(old) != 1:
+        raise ValueError(f"{path}: expected exactly one instance of {old}")
+    path.write_text(text.replace(old, new))
+
+
+def specialize(root):
+    once(root/"src/bind.S", "and $0xffffff,%eax", "and $0xfffffff,%eax")
+    once(root/"src/bind.S", "2^24 initialized chain heads", "2^28 initialized chain heads")
+    once(root/"src/bind.S", "32..55 of the product are masked by the low 24",
+         "32..59 of the product are masked by the low 28")
+    once(root/"Makefile", "-DHT_TYPED_DRIVER -o $@ src/typed_launch.c",
+         "-DHT_TYPED_DRIVER -DHT_WIDE -o $@ src/typed_launch.c")
+    once(root/"Makefile", "-DHT_TYPED_DRIVER -DHT_SAMPLE", "-DHT_TYPED_DRIVER -DHT_WIDE -DHT_SAMPLE")
+    # Keep other proof targets' launchers compatible with the new region size.
+    once(root/"src/unary_launch.c", "allocate(1u<<24,sizeof(uint64_t))",
+         "allocate(1u<<28,sizeof(uint64_t))")
+    once(root/"src/unary_launch.c", "(mask-n)&0xffffffu", "(mask-n)&0xfffffffu")
+    once(root/"proof/bind.ml", "0x25;0xff;0xff;0xff;0x00;", "0x25;0xff;0xff;0xff;0x0f;")
+    for path in (root/"proof").glob("*.ml"):
+        src = out = path.read_text()
+        if path.name in ("bind.ml", "hash_mask.ml"):
+            out = out.replace("16777215", "268435455")
+        if path.name == "hash_mask.ml":
+            out = out.replace("2 EXP 40 * 2 EXP 24", "2 EXP 36 * 2 EXP 24")
+            out = out.replace("MIN 64 24 = 24", "MIN 64 28 = 28").replace("b <= 24", "b <= 28")
+        # No changes to visit budgets or other 24-bit quantities.
+        for line in src.splitlines():
+            if "2 EXP 24" in line and path.name != "hash_mask.ml":
+                if not re.search(r"heads|tbl|ht_dict|ht_hash|8\s*\*", line):
+                    raise ValueError(f"unclassified bound in {path}: {line}")
+        out = re.sub(r"2 EXP 24\b", "2 EXP 28", out)
+        if src != out:
+            path.write_text(out)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--prove", action="store_true")
+    args = parser.parse_args()
+    base = Path(__file__).resolve().parents[1]
+    build = base/"build"
+    build.mkdir(exist_ok=True)
+    root = Path(tempfile.mkdtemp(prefix="wide28-", dir=build))
+    print(f"Wide build {root}", flush=True)
+    shutil.copy(base/"Makefile", root)
+    for name in ("src", "tests", "proof", "scripts", "benchmark"):
+        shutil.copytree(base/name, root/name)
+    specialize(root)
+    out = root/"build"
+    out.mkdir()
+    subprocess.run(["make", "-j2", "build/typed", "audit"], cwd=root, check=True)
+    if (build/"prime.50").exists():
+        (out/"prime.50").symlink_to(build/"prime.50")
+        subprocess.run(["make", "test-typed"], cwd=root, check=True)
+    else:
+        subprocess.run(["python3", "tests/typed.py"], cwd=root, check=True)
+    for suffix in ("", ".bin", ".classes"):
+        shutil.copy(out/("typed"+suffix), build/("typed-wide"+suffix))
+    if args.prove:
+        for directory in ("local", "hol-light", "holtrace-20261122"):
+            (out/directory).symlink_to(build/directory)
+        subprocess.run(["cp", "-R", "--reflink=auto", build/"s2n-bignum", out], check=True)
+        subprocess.run(["make", "-j2", "prove-outer"], cwd=root, check=True)
+
+
+if __name__ == "__main__":
+    main()

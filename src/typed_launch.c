@@ -54,9 +54,15 @@ static void *allocate(size_t n, size_t width) {
     return p;
 }
 
+#ifdef HT_WIDE
+enum { bucket_bits=28 };
+#else
+enum { bucket_bits=24 };
+#endif
+
 static struct ht_pool pool(size_t n) {
     return (struct ht_pool){
-        allocate(n,sizeof(struct ht_record)),0,n,allocate(1u<<24,sizeof(uint64_t))
+        allocate(n,sizeof(struct ht_record)),0,n,allocate(1u<<bucket_bits,sizeof(uint64_t))
     };
 }
 
@@ -119,10 +125,14 @@ int main(int argc, char **argv) {
     if (close(fd) || data==MAP_FAILED) return 111;
     size_t n=size>=(1u<<29)?1u<<29:size+1;
     unsigned width=12;
-    while (width<24 && n>(16u<<width)) ++width;
-    size_t cap=n+(((1u<<width)-1-n)&0xffffffu);
+    while (width<bucket_bits && n>((bucket_bits==28 ? 8ull : 16ull)<<width)) ++width;
+    size_t cap=n+(((1u<<width)-1-n)&((1u<<bucket_bits)-1));
+    if (bucket_bits==28 && size>=(1u<<29)) cap=(1u<<29)-1;
+    /* Symbols, types and theorem labels have much smaller populations
+       than the two term stores on the joined traces. */
+    size_t small=bucket_bits==28 && cap>0xffffff ? 0xffffff : cap;
     struct ht_claims s={
-        .rules.decl={pool(cap),pool(cap),pool(cap),slots(n),slots(n),ht_class_data},
+        .rules.decl={pool(small),pool(small),pool(cap),slots(n),slots(n),ht_class_data},
         .cells=allocate(n,sizeof(uint64_t)),.room=n,
         .ends=allocate(n+1,sizeof(uint64_t)),.limit=n
     };
@@ -139,7 +149,7 @@ int main(int argc, char **argv) {
             pool(cap),allocate(cap+1,sizeof(uint32_t)),allocate(cap+1,sizeof(uint32_t)),
             0,s.rules.decl.terms.records,64*cap
         },.ids=allocate(n,sizeof(uint64_t)),.capacity=n},
-        .ext.labels=pool(cap),.ext.exports=allocate(cap+1,sizeof(uint64_t)),
+        .ext.labels=pool(small),.ext.exports=allocate(cap+1,sizeof(uint64_t)),
         .goal=goal,.symbols=allocate(cap+1,sizeof(uint64_t)),
         .ops=ops+max_ops-1,.nops=1,.marker=2,.pairs=pairs+max_ops,.limit=max_ops
     };
