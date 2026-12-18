@@ -360,6 +360,44 @@ python3 benchmark/segments.py --final-log build/fermat.log >build/complete.json
 
 Check the actual processes as well as the logs. The last open segment is incomplete until listed in the manifest. The full upstream result requires exit 0, the full `GOOD END` marker, every C check, cross-segment links and a replay matching the exact closed FLT statement under the three allowed axioms. Earlier theorems appear as axiom lines in later segments. Accepting individual segments in C cannot validate their dependencies.
 
+### Single-file conversion
+
+After a complete run, the optional [converter](benchmark/join-fermat.cpp)
+produces one native HOLTrace proof. It uses a C++17 compiler and the
+standard library. Run the following in sequence with enough disk for two
+more traces and up to 44 GiB of address space per checking process.
+
+```sh
+CPU=18 make join-fermat      # build/joined.50
+CPU=18 make prune-fermat     # build/fermat-pruned.50
+CPU=18 make verify-fermat    # five fresh C checks of each, build/single-c.json
+make replay                  # install the replay kernel and exercise the controls
+CPU=18 make replay-single    # independent kernel check, build/single-hol.log
+```
+
+The converter renumbers all four ID spaces, interns exact named terms,
+retains the first definition of each symbol and replaces later cut imports
+with references to earlier proofs. Only the initial cut may introduce X.
+It exports just FERMAT_LAST_THEOREM. When the label points to an earlier
+claim, an empty term substitution puts the same sequent last.
+[Tests](tests/join.py) cover repeated declarations, imports, changed
+statements and both types of goal position. Run them with `make test-join`
+after `make reference`.
+
+Treat both output files as untrusted proof inputs. The converter counts
+three initial axioms and retains the requested name. A separate replay
+must check their actual statements, the definitions and the final goal.
+C accepts arbitrary X lines. A malicious label alone can name any theorem.
+
+[The independent replay](scripts/replay-single.sh) starts a new HOL Light
+process with no theorem imports. The restore worker can introduce checked
+definitions. It compares all the claims, forbids new axioms and fails on
+an unresolved X. After restoring, the script checks the exact closed
+statement written before replay and checks the axioms again. A negative
+control with the FERMAT_LAST_THEOREM label attached to ONE_OR_PRIME passed
+the C checker and the kernel inference checks. The final statement
+comparison rejected it.
+
 ## Source lock
 
 The authority for downloads is [scripts/setup.sh](scripts/setup.sh), with SHA-256 checks on each archive and trace.

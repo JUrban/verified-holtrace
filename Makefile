@@ -1160,3 +1160,21 @@ build/basis: src/unary_launch.c src/flex_hints.h src/inference.S src/classes.S s
 	cat $(OPAQUE_PARTS) | cmp - $@.bin
 	objcopy -O binary -j .ht_classes $@ $@.classes
 	cat build/digits.bin build/short.bin | cmp - $@.classes
+
+.PHONY: test-join
+build/join-fermat: benchmark/join-fermat.cpp | build
+	$(CXX) -std=c++17 -O3 -Wall -Wextra -Werror -o $@ $<
+test-join: build/join-fermat
+	python3 tests/join.py
+
+.PHONY: join-fermat prune-fermat verify-fermat
+join-fermat: test-join
+	CPU=$${CPU:-18} scripts/single.sh join
+prune-fermat:
+	CPU=$${CPU:-18} scripts/single.sh prune
+verify-fermat: build/measure
+	CPU=$${CPU:-18} scripts/single.sh verify
+
+.PHONY: replay-single
+replay-single:
+	CPU=$${CPU:-18} scripts/replay-single.sh
