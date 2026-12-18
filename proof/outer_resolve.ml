@@ -28,7 +28,7 @@ let ht_oq_resolve_spec =
             ht_read_qualified (word 99) tys tms args = SOME tm /\
             ?ptr nc tb names types nodes.
              ht_od_site pc stack ra ctx ptr nc tb env (CONS tm tms) names types nodes s))
-     (ht_od_accept stack ra (ht_opaque_term env tys tms (CONS 99 args) = SOME tm))
+     (ht_od_accept stack ra (~(z = word 0) /\ ht_opaque_term env tys tms (CONS 99 args) = SOME tm))
      (ht_visit_post stack)`;;
 
 let HT_OQ_RESOLVE = prove
