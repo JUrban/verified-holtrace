@@ -475,9 +475,16 @@ reader's names.
 The theorem supplies the operand slots, the earlier closed sequent
 and the exact descriptor rows for the remaining input. It allows
 88 bytes below the stack pointer and a caller-supplied row buffer.
-Parameter ordering and coverage, predicate closure and type checks,
-freshness, symbol installation and both bijection claims remain outside
-this proof. The classical driver still rejects A.
+
+[HT_AINTRO_MACHINE](proof/aintro.ml) covers the 805-byte [combined routine](src/aintro.S).
+It also checks that the predicate has type `Fun ty Bool` using the
+canonical IDs in the term store. Its stack footprint grows to 96 bytes.
+[HT_DS_ROWS_FOOTPRINT](proof/dframe.ml) preserves the decoded slices
+across this final check. With a valid theorem database, a successful
+return implies that `ht_full_subset` decodes the same entry and witness
+index and that `ht_subset_test` and `ht_inhabited` both hold.
+Parameter ordering and coverage, predicate closure, freshness, symbol
+installation and both bijection claims remain outside this proof. The classical driver still rejects A.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and
