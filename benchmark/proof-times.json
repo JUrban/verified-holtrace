@@ -1,0 +1,25 @@
+{
+  "scope": "exclusive CPU seconds within timed HOL Light needs calls",
+  "total_s": 1318.167636,
+  "old_driver_only_s": 0.666786,
+  "old_driver_only_percent": 0.05058,
+  "old_driver_only_files": {
+    "proof/cached_semantic.ml": 0.094172,
+    "proof/inference_semantic.ml": 0.095194,
+    "proof/seven_semantic.ml": 0.096408,
+    "proof/unary_code.ml": 0.296587,
+    "proof/unary_semantic.ml": 0.084425
+  },
+  "largest": {
+    "x86/proofs/base.ml": 162.16987,
+    "proof/wrapterm.ml": 56.697092,
+    "proof/slice.ml": 37.676196,
+    "proof/wrapd.ml": 36.680471,
+    "proof/extend.ml": 33.627262,
+    "proof/abs.ml": 29.00806,
+    "proof/constant.ml": 26.516899,
+    "proof/wrapa.ml": 24.36795,
+    "proof/layout.ml": 22.935668,
+    "proof/comb.ml": 22.478152
+  }
+}

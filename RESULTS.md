@@ -368,3 +368,28 @@ input. Both peaked at 1,885,228 KiB RSS. Other cores were busy. These
 are addressing and capacity tests only. They give no estimate of real
 library checking speed. The default tests repeat the positive and
 negative cases at 16 MiB plus one byte.
+
+### Cost of the older driver proofs
+
+A fresh timed machine replay through [the S comparison](proof/sclaim_run.ml)
+at the proof revision in `79aad8a` passed both proof gates. The
+[exclusive CPU times](benchmark/proof-times.json) sum to 1,318.17 s
+inside HOL Light's `needs` calls. The files reachable only through
+the four older driver imports in `proof/machine.ml` took 0.67 s in
+total (0.051%). The eight-rule proof itself imports the cached,
+five-rule and seven-rule code proofs. Removing the earlier top-level
+theorems would leave those costs in place. The regression theorems
+remain in the default gate.
+
+```sh
+PROOF_TIMING=1 PROOF_LOG_SUFFIX=-timed make -j2 prove
+python3 scripts/proof-times.py build/machine-timed.log
+```
+
+The timing hook delegates each request to the original loader and
+subtracts nested loads. The script follows the source tree's explicit
+proof imports. Use the same checkout as the replay log. This measures
+proof-file loading only. HOL startup, the separate semantic process,
+compilation, standalone tests and the final linked-byte and theorem
+audits are outside that total. The largest timed loads on this run
+were the x86 base (162.17 s) and the shared term wrapper (56.70 s).
