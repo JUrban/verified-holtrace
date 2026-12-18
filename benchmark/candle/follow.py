@@ -35,13 +35,12 @@ def inputs(rows):
         k = len(rows)+1
         while not any(line.startswith(f"CHECK {k} ") for line in complete_lines(run/"ccheck.txt")):
             time.sleep(15)
-        lines = complete_lines(run/"seg.manifest")
         refs = snapshot(run, None)["segments"]
         validate(rows, refs)
-        for ref, line in zip(refs[k-1:], lines[k-1:]):
+        for ref in refs[k-1:]:
             if "c" not in ref:
                 break
-            yield ref, line.endswith(" last")
+            yield ref, ref.get("cut") == "last"
 
 
 def send(p, command):

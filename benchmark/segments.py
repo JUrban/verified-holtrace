@@ -46,17 +46,28 @@ def snapshot(run, final_log):
     data = []
     table = 0
     for k, line in enumerate(manifest, 1):
-        fields = line.removesuffix(" last").split()
+        fields = line.split()
         require(fields[:2] == ["SEG", str(k)], f"bad segment order at {k}")
+        # holtrace_save.ml marks a hard cut within a phrase with "inside".
+        # Its HTL exports have the same meaning as at a phrase boundary.
+        marker = fields.pop() if fields[-1] in ("inside", "last") else None
+        require(marker != "last" or k == len(manifest), "segments after last")
         name = f"seg.{k:04d}.50"
-        require(Path(fields[2]).name == name, f"bad segment file at {k}")
-        stat = {key: int(count) for key, count in (v.split("=") for v in fields[3:])}
-        require("redecl" in stat, f"missing manifest fields at {k}")
+        require(len(fields) >= 3 and Path(fields[2]).name == name, f"bad segment file at {k}")
+        stat = {}
+        for field in fields[3:]:
+            key, _, count = field.partition("=")
+            require(key and key not in stat and count.isdecimal(), f"bad field at {k}: {field}")
+            stat[key] = int(count)
+        require(stat.keys() == {"bytes", "types", "terms", "thms", "infs", "alive",
+                "named", "hyp", "imports", "hypimports", "redecl"}, f"bad manifest fields at {k}")
         path = run / name
         require(path.stat().st_size == stat["bytes"], f"file length mismatch at {k}")
         with path.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
         row = dict(file=name, sha256=digest, trace=stat)
+        if marker:
+            row["cut"] = marker
         if k in checks:
             c = checks[k]
             require(c[2] == fields[2] and all(int(c[i]) == stat[col]

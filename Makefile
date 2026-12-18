@@ -153,6 +153,7 @@ test: check build/merge-test build/scan-test build/index-test build/arena-test b
 	build/scan-test
 	python3 tests/unary.py
 	python3 tests/project.py
+	python3 tests/segments.py
 	python3 tests/test.py
 machine: check
 	scripts/prove.sh machine

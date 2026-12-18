@@ -164,3 +164,10 @@ and 13.95 s in C. The C checks take imports as given. Candle checks the
 links against its live export table. The timing excludes waiting for
 the next cut, kernel startup and the final export. This snapshot records
 an unfinished run. It gives no result for the final theorem.
+
+That 20 GiB session ended after cut 10. The upstream tracer closed cut
+11 at 900,601,949 bytes within a phrase and added the marker `inside`.
+The original Python manifest parser stopped before submitting that cut.
+The parser now recognizes this marker, which uses ordinary HTL exports,
+and reserves the target check for `last`. The rerun starts at cut 1
+with `CPU=17 CANDLE_HEAP_MIB=24576`. It rederives the entire prefix.
