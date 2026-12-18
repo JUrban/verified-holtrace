@@ -372,3 +372,21 @@ for i, key in enumerate(names):
     assert lookup(key, 4097, table, 70) == i+1
 assert not lookup(b"x"*4097, 4097, table, 70)
 print("PASS: exact abstraction and representation lookup, long shared suffixes and directory bounds")
+
+# Use both polymorphic symbols with A := bool. Mutating a repeated
+# occurrence, using the other direction, or substituting the private
+# marker for the variable must fail.
+use = ct.CDLL("build/bijuse.so").test_bijuse
+use.argtypes, use.restype = [ct.c_char_p, u64, ct.c_void_p, u64], u64
+extra = [(1, 1), (11, 16), (8, 17), (16, 18), (18, 16), (3, 18), (8, 1),
+         (11, 22), (8, 23), (8, 8), (25, 24), (24, 25), (16, 13)]
+store = (u64 * (2*(15+len(extra))))(*keys)
+for i, (x, y) in enumerate(extra, 15):
+    store[2*i] = 2 << 62 | x << 31 | y
+live[4:7] = ct.addressof(store), len(store)//2, len(store)//2
+for name, good in [(b"pack", [14, 19]), (b"unpack", [15, 20]), (b"pack!", []), (b"Box", [])]:
+    for i in range(1, live[5]+1):
+        assert use(name, len(name), live, i) == (i in good), (name, i)
+live[58] = 1
+assert not use(b"pack", 4, live, 14)
+print("PASS: type instances of installed bijections, inconsistent bindings and private marker")

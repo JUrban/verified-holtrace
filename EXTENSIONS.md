@@ -732,8 +732,21 @@ stop the stream on a zero result.
 The [fixture](tests/witness.py) calls this routine, clears scratch,
 then uses the actual b scanner to resolve `1$box` to the installed ID.
 It checks malformed input, a full directory and failure on each of
-the seven allocations. Resolving the new constant names, validating
-both bijection claims and integrating the stream driver remain open.
+the seven allocations.
+
+[HT_BIJLOOKUP_MACHINE](proof/bijlookup.ml) checks the 55 bytes that
+search the companion rows. The [396-byte caller](src/bijuse.S)
+skips the initial ind entry in the count and tail-calls the type
+matcher on a hit. [HT_BIJUSE_MACHINE](proof/bijuse.ml) assumes a
+proper requested type, the live companion table and a valid signature.
+Success gives the exact raw name and a valid instance of a declared
+scheme in that signature. The proof uses HT_SIGNATURE_SCHEMES from
+the direct language development. Only the matcher's 48 KiB of stack
+scratch may change in memory. The fixture checks both directions of
+`box` at the original scheme and at `bool`, repeated-variable
+disagreement, the reserved marker and an empty directory.
+Validating the two bijection claims and integrating the stream
+driver remain open.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and
