@@ -788,7 +788,16 @@ with empty hypotheses, extends the physical archive by that theorem
 and clears the pending value. It uses the same [85-byte publisher](src/fact.inc)
 as constant definitions. [Tests](tests/bijections.py) exercise all
 34 by 34 combinations of requested and matching row plus capacity
-failures. Decoding the claim argument and stream integration remain open.
+failures.
+
+[HT_BIJTHEOREM_MACHINE](proof/bijtheorem.ml) covers the entire
+[1,130-byte claim handler](src/bijtheorem.S) from the native payload
+through return. It decodes the term reference and requires an empty
+suffix after the reference. Numeric indices may consume one separating
+space. Extra hypotheses fail. Given the pending state and live tables,
+success implies exactly the corresponding `ht_full_record` transition,
+including the change to HIdle and the archived theorem. Stream dispatch
+and preservation across intervening records remain open.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and

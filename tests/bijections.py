@@ -191,14 +191,21 @@ publish = ct.CDLL("build/bijpublish.so").test_bijpublish
 publish.argtypes, publish.restype = [ptr, u64], u64
 
 
-def check_publish(ctx, slot, valid, room=3, limit=2):
+theorem = ct.CDLL("build/bijtheorem.so").test_bijtheorem
+theorem.argtypes, theorem.restype = [ct.c_char_p, u64, ptr], u64
+
+
+def check_publish(ctx, slot, valid, room=3, limit=2, raw=None):
     cells, ends = (u64*4)(2, 1, 81, 82), (u64*4)(0, 2, 91, 92)
     ctx[22:27] = 1, ct.addressof(cells), room, ct.addressof(ends), limit
     want, expect_cells, expect_ends = list(ctx), list(cells), list(ends)
     if valid:
         want[22], want[49] = 2, 0
         expect_cells[2], expect_ends[2] = slot, 3
-    assert publish(ctx, slot) == valid
+    if raw is None:
+        assert publish(ctx, slot) == valid
+    else:
+        assert theorem(raw, len(raw), ctx) == valid, (raw, slot, valid)
     assert (list(ctx), list(cells), list(ends)) == (want, expect_cells, expect_ends)
 
 
@@ -214,6 +221,19 @@ for pair in examples:
     check_publish(g.ctx, 4, False, room=2)
     check_publish(g.ctx, 4, False, limit=1)
     check_publish(g.ctx, 4, True)
+    g.ctx[16] = 6
+    for direction, slot in enumerate([4, 5]):
+        for key in [index(slot), b"-"+index(6-slot), b"@" if slot == 4 else b"!"]:
+            g.ctx[49] = 2+direction
+            for bad in [b"", b"6", b"-7", b"00", b" "+key, key+b"!", key+b"  ", key+b" 0",
+                        key+b"\n", key+b"\x00", key+b"0", b"V"*15]:
+                check_publish(g.ctx, slot, False, raw=bad)
+            check_publish(g.ctx, slot, False, room=2, raw=key)
+            check_publish(g.ctx, slot, False, limit=1, raw=key)
+            check_publish(g.ctx, slot, True, raw=key)
+            # Numeric references consume one optional separating space.
+            g.ctx[49] = 2+direction
+            check_publish(g.ctx, slot, key[-1:].isdigit(), raw=key+b" ")
     # A single matching pair among 34 declarations with other schemes.
     rows = (u64 * (8*34))()
     for i in range(34):
@@ -228,6 +248,6 @@ for pair in examples:
             assert select(g.ctx, 5) == (i == j)
             assert not select(g.ctx, 4)
             check_publish(g.ctx, 4, False)
-            check_publish(g.ctx, 5, i == j)
+            check_publish(g.ctx, 5, i == j, raw=b"!")
         rows[8*i+3] = 100+i
-print("PASS: pending A and 34-by-34 D row selection, publication, capacity and direction")
+print("PASS: pending A and 34-by-34 D row selection, native singleton claims, publication and capacity")
