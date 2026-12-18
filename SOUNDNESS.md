@@ -384,3 +384,27 @@ allocation, input acquisition, the C caller and result reporting are
 outside this proof. A successful return implies reference acceptance
 and derivability, and the Model theorem gives validity. Completeness
 and an upper bound on the time to a successful return remain open.
+
+## The inference call
+
+The [five-rule executable](src/inference.S) extends the cached driver
+with [P](proof/eqmp.ml) and [Z](proof/deduct.ml). Its 9,211-byte
+`.ht_inference` section has SHA-256
+`95259316a4fb497b3ef77a83577fa4269242f03987b88e43faa591239bc3b8ed`.
+[HT_INFERENCE_MACHINE](proof/inference_semantic.ml) starts at its first
+byte with the [specified entry state](proof/inference_code.ml) and
+covers the code through return. A return value of one entails acceptance
+by the reference set checker, derivability and Model validity of the
+fixed closed beta goal. This uses the same allocation, input, and table
+assumptions as the cached call. The System V adapter saves RBP, R14
+and R15 outside that section. The internal call can clobber these
+registers. The adapter, file I/O and reporting are outside the theorem.
+
+For each binary claim [HT_BINARY_VALIDATOR](proof/binary.ml) reads both
+parent slots from the archive and applies the [hypothesis
+check](proof/sets.ml) after the conclusion check. The cache represents
+alpha classes on the live DAG. [HT_ENCODED](proof/encoded.ml) constructs
+an inverse on these represented terms in the proof. Neither injectivity
+of a hash function nor hypothesis ordering is assumed. The walk can
+reject valid reorderings. Each binary case has a copy of the same
+verified hypothesis code.

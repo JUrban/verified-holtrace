@@ -1,0 +1,34 @@
+/* The internal checker is allowed to use RBP, R14 and R15 as additional
+   temporaries. Save them at the System V adapter boundary. */
+.text
+.global ht_cached
+.type ht_cached,@function
+ht_cached:
+    push %rbp
+    push %r14
+    push %r15
+    call ht_inference
+    pop %r15
+    pop %r14
+    pop %rbp
+    ret
+.size ht_cached, .-ht_cached
+
+.section .ht_inference,"ax",@progbits
+.global ht_inference
+.type ht_inference,@function
+ht_inference:
+    .incbin "build/rawdrive.bin"
+    .incbin "build/dispatch.bin"
+    .incbin "build/rawfixed.bin"
+    .incbin "build/rawclaims.bin"
+    .incbin "build/rawtarget.bin"
+    .incbin "build/rawprecache.bin"
+    .incbin "build/raweqmp.bin"
+    .incbin "build/rawdeduct.bin"
+    .incbin "build/rawrefl.bin"
+    .incbin "build/rawassume.bin"
+    .incbin "build/rawrb.bin"
+    .incbin "build/rawdeny.bin"
+.size ht_inference, .-ht_inference
+.section .note.GNU-stack,"",@progbits
