@@ -651,8 +651,18 @@ record transition. [HT_APINS_DESCRIPTOR](proof/apins.ml) proves the
 70-byte x86 comparison checks both entries against the decoded
 descriptor and rejects a short manifest. [Tests](tests/apins.py)
 include swapped rows and byte differences after a long common prefix.
-Linking these checks, writing the new symbols and checking both
-bijection claims remain open. The classical driver still rejects A.
+
+[HT_ANAMES_MACHINE](proof/anames.ml) links the three name and index
+checks in a 328-byte [subroutine](src/anames.S). It reads the live
+directory and pin cursor from the context and writes one stack word.
+HT_NM_INSTALL derives the reference transition from the two successful
+subroutine results, the earlier history and manifest invariants, and a
+replaceable pending request. It also recovers the exact residual pin
+list after the two names. The [linked tests](tests/anames.py) cover
+the first four type names in the single-file trace and preservation of
+the parameter ID. The call from the payload checker to the name guard,
+writing the new symbols and checking both bijection claims remain open.
+The classical driver still rejects A.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and
