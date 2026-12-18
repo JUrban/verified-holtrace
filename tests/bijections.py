@@ -111,3 +111,34 @@ for pair in examples:
         g.terms[2*eq-2] |= 1 << 31
         assert not law(g.ctx, first, second, name, root << 32 | 1, right)
 print("PASS: A and D equality roots, wrong predicate argument, select in place of equal")
+
+
+claim = ct.CDLL("build/bijclaim.so").test_bijclaim
+claim.argtypes, claim.restype = [ptr, ptr, u64, u64], u64
+for pair in examples:
+    g = Example(*pair)
+    slots = (u64 * 8)()
+    g.ctx[15] = ct.addressof(slots)
+    x = g.var(b"vx", 2)
+    identity = g.put(3 << 62 | x << 31 | x)
+    eq = g.put(1 << 62 | 3)
+    pred = g.app(eq, identity)
+    slots[3] = pred << 32 | 4
+    first = g.app(g.app(g.put(1 << 62 | 13), g.ara), g.a)
+    inner = g.app(g.app(eq, g.rar), g.r)
+    eq_bool = g.put(1 << 62 | 1)
+    left = g.app(pred, g.r)
+    second = g.app(g.app(eq_bool, left), inner)
+    for wrong in [g.app(pred, g.a), g.app(g.abs, g.r), pred, g.ara]:
+        g.app(g.app(eq_bool, wrong), inner)
+    g.app(g.app(eq_bool, left), first)
+    for direction, expected in enumerate([first, second]):
+        for i in range(1, g.count+1):
+            assert claim(g.ctx, g.rows, i << 32 | 1, direction) == (i == expected)
+    slots[3] = eq << 32 | 4
+    assert not claim(g.ctx, g.rows, second << 32 | 1, 1)
+    assert claim(g.ctx, g.rows, first << 32 | 1, 0)
+    slots[2] = pred << 32 | 4
+    g.rows[2] = 2
+    assert claim(g.ctx, g.rows, second << 32 | 1, 1)
+print("PASS: both subset conclusions, wrong predicate or argument, saved slot and alias")
