@@ -678,6 +678,14 @@ The transition describes what the installer must write. Installing
 the symbols, checking the two bijection claims and integration with
 the stream driver remain open. The classical driver still rejects A.
 
+[HT_TYSTAMP_MACHINE](proof/tystamp.ml) constructs the new operator's
+stamp from its index and the live Bool ID. Each iteration calls
+[HT_TYFUN_MACHINE](proof/tyfun.ml) to intern one arrow without taking
+a wire slot. The 152-byte routine accepts any existing Bool ID. It
+needs no array of repeated arguments. The [tests](tests/tybuild.py)
+compare against the general fold, including collisions, saturation
+and an index of 2^64 − 1 with no free records.
+
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and
 reflects 24 defining equations from HOL Light. These are the 22 under

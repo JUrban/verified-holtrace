@@ -9,10 +9,12 @@ lib.test_tybuild.argtypes = [ptr, word]
 lib.test_tybuild.restype = word
 lib.test_tychain.argtypes = [ptr, ptr, word]
 lib.test_tychain.restype = word
+lib.test_tystamp.argtypes = [ptr, word, word]
+lib.test_tystamp.restype = word
 rng = random.Random(738716)
 
 
-def run(cap):
+def run(cap, marker_first=False):
     # The mask is cap for these tests. A power of two forces two buckets.
     records = (word * (2 * cap))()
     heads = (word * (1 << 24))()
@@ -51,15 +53,29 @@ def run(cap):
         assert list(a) == xs
         return verify(got, key)
 
+    def stamp(n):
+        got = lib.test_tystamp(ctx, b, n)
+        k = b
+        for _ in range(n):
+            k = insert((2 << 62) + (b << 31) + k)
+            if not k:
+                break
+        return verify(got, k)
+
+    if marker_first:
+        node(1)
     b = chain([])
     assert node(0) == b
-    if cap == 0:
+    if not b:
         return
+    assert stamp(0) == b
     marker = node(1)
     if not marker:
         assert cap == 1 and not chain([b]) and chain([]) == b
         return
+    assert stamp(2) == chain([b, b])
     stamps = [chain([b]*i) for i in range(36)]
+    assert [stamp(i) for i in range(36)] == stamps
     usable = [x for x in stamps if x]
     for i in range(1500):
         xs = rng.choices(usable, k=rng.randrange(6))
@@ -71,9 +87,10 @@ def run(cap):
     assert ctx[5] == cap and chain([]) == b and node(1) == marker
     for k, i in ids.items():
         assert records[2*i-2] == k
-    assert chain([b] * 10000) == 0
+    assert chain([b] * 10000) == stamp(2**64 - 1) == 0
 
 
 for size in (0, 1, 2, 15, 127, 4096):
     run(size)
+    run(size, True)
 print("PASS: internal types, stamps, nested applications, collisions, exhaustion and wire slot isolation")
