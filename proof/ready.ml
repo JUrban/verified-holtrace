@@ -50,7 +50,7 @@ let ht_ready_pairs_spec =
           read RIP s = word(pc+1031) /\ read RSP s = stack /\
           read RDI s = FST layout /\ read RSI s = word 1 /\
           ht_linked pool layout us vs s /\ ht_indexed_view (FST layout) vs s /\
-          ht_permitted db pending)
+          ht_permitted db pending /\ ht_pc_filled (FST layout) s)
      (\s t. ht_claim_regs s t /\ ht_protected (ht_pc_writes stack pool) s t)`;;
 
 let HT_READY_RUN_PAIRS = prove

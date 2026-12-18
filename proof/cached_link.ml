@@ -98,6 +98,23 @@ let HT_PC_INPUT = prove
     `nodes:num->term->bool`;`ts:int64 list`;`ps:num->ht_local->bool`;`ks:int64 list`;`used:num`] THEN
   ASM_REWRITE_TAC[ht_maps] THEN EXISTS_TAC `names:num->string->bool` THEN ASM_REWRITE_TAC[]);;
 
+let ht_pc_filled = new_definition
+ `ht_pc_filled ctx s <=>
+    read (memory :> bytes64 (word_add (word_add ctx (word 216)) (word 48))) s =
+    read (memory :> bytes64 (word_add ctx (word 72))) s`;;
+
+let HT_PC_COUNT = prove
+ (`!layout writes s t. ht_known_clear layout writes /\ ht_protected writes s t ==>
+    read (memory :> bytes64 (word_add (FST layout) (word 72))) t =
+    read (memory :> bytes64 (word_add (FST layout) (word 72))) s`,
+  REWRITE_TAC[FORALL_PAIR_THM;ht_known_clear;ht_term_regions;FST;ALLPAIRS] THEN
+  REPEAT GEN_TAC THEN STRIP_TAC THEN
+  FIRST_ASSUM(fun th -> FIRST_ASSUM(fun h ->
+     let th' = MATCH_MP HT_PROTECTED_WORDS (CONJ th h) in
+     let _ = find_term (fun x -> x = `64`) (concl th') in
+     MP_TAC(SPEC `8` (REWRITE_RULE[ht_same_words] th')))) THEN
+  REWRITE_TAC[GSYM WORD_ADD_ASSOC;GSYM WORD_ADD] THEN CONV_TAC NUM_REDUCE_CONV THEN SIMP_TAC[]);;
+
 let ht_pc_run_spec =
  `!pc stack layout pool us vs ra.
     ht_pc_place pc stack layout pool ==>
@@ -108,7 +125,7 @@ let ht_pc_run_spec =
      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\ read RAX s = word 0 \/
           read RIP s = word(pc+790) /\ read RSP s = stack /\
           read RDI s = FST layout /\ read RSI s = word 1 /\
-          ht_linked pool layout us vs s /\ ht_indexed_view (FST layout) vs s)
+          ht_linked pool layout us vs s /\ ht_indexed_view (FST layout) vs s /\ ht_pc_filled (FST layout) s)
      (\s t. ht_claim_regs s t /\ ht_protected (ht_pc_writes stack pool) s t)`;;
 
 let HT_PC_RUN = prove
@@ -146,6 +163,11 @@ let HT_PC_RUN = prove
     MATCH_MP_TAC HT_PROJECTION_SAVE THEN
     MAP_EVERY EXISTS_TAC [`names:num->string->bool`;`ts:int64 list`;`nodes':num->ht_local->bool`;
       `ks':int64 list`;`LENGTH(ts:int64 list)`] THEN ASM_REWRITE_TAC[LE_REFL];
+    CONJ_TAC THENL [ALL_TAC;
+      FIRST_ASSUM(fun th -> FIRST_ASSUM(fun h -> ASSUME_TAC(MATCH_MP HT_PC_COUNT (CONJ th h)))) THEN
+      FIRST_ASSUM(STRIP_ASSUME_TAC o REWRITE_RULE[ht_project_live] o
+        check (fun th -> fst(strip_comb(concl th)) = `ht_project_live` && rand(concl th) = `t:x86state`)) THEN
+      ASM_REWRITE_TAC[ht_pc_filled]] THEN
     MATCH_MP_TAC HT_MAPS_VIEW THEN
     MAP_EVERY EXISTS_TAC [`us:type list`;`types:num->type->bool`;`named:num->term->bool`] THEN
     ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_COMPLETE THEN
