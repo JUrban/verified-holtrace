@@ -24,6 +24,10 @@ ht_inference:
     .incbin "build/rawclaims.bin"
     .incbin "build/rawtarget.bin"
     .incbin "build/rawprecache.bin"
+#ifdef HT_SEVEN
+    .incbin "build/rawtransrule.bin"
+    .incbin "build/rawmkcombrule.bin"
+#endif
     .incbin "build/raweqmp.bin"
     .incbin "build/rawdeduct.bin"
     .incbin "build/rawrefl.bin"

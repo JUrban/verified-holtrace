@@ -408,3 +408,25 @@ an inverse on these represented terms in the proof. Neither injectivity
 of a hash function nor hypothesis ordering is assumed. The walk can
 reject valid reorderings. Each binary case has a copy of the same
 verified hypothesis code.
+
+## The seven-rule call
+
+The [program theorem](proof/program.ml) combines the first 7,229 bytes
+of the driver with a table of validators. Each opcode needs a proof
+that its path either rejects or establishes its reference step. The
+[seven-rule instance](proof/seven_code.ml) appends 3,871 bytes of
+validators. The SHA-256 of the resulting 11,100-byte `.ht_inference`
+section of `build/seven` is
+`6e8e658f17795f76bde51ad81d93b08972aa9cc5d79314d1ce9226a02d1df2d9`.
+[HT_SEVEN_MACHINE](proof/seven_semantic.ml) covers that section through
+return with the same goal, caller obligations and exclusions as the
+five-rule proof.
+
+[Transitivity](proof/trans.ml) compares the middle terms of the two
+parents and checks the two outer endpoints against the proposed
+equation. [Application congruence](proof/mkcomb.ml) decomposes the
+two proposed applications and compares their operators and arguments
+against the corresponding parents. Both paths use the
+[three equation checks](proof/equations.ml) and the existing binary
+hypothesis check. All comparisons of these endpoints use projection
+IDs, so a change of bound variable alone preserves the match.
