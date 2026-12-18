@@ -1,0 +1,30 @@
+"""One core, same input, warm page cache and alternating order in successive pairs."""
+import json
+from pathlib import Path
+import statistics
+import sys
+from run import digest, machine, run
+
+info = machine()
+c, candidate, path = sys.argv[1:]
+fingerprint = digest(path)
+assert fingerprint == "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36"
+assert digest(c) == "89f5ba894c30aabfec4fdee70f940fbb6b2d94d1f5803225e4c3915ff60ef0b4"
+programs = [dict(binary=b, sha256=digest(b)) for b in (c, candidate)]
+pairs = []
+for i in range(5):
+    order = [i % 2, 1 - i % 2]
+    pair = []
+    for j in order:
+        program = programs[j]
+        verdict, timing = run(program["binary"], path, bool(j))
+        assert verdict == program.setdefault("verdict", verdict)
+        pair.append(dict(program=j, **timing))
+        print(i+1, pair[-1], file=sys.stderr, flush=True)
+    pairs.append(pair)
+for j, program in enumerate(programs):
+    assert digest(program["binary"]) == program["sha256"]
+    times = [r["wall_s"] for pair in pairs for r in pair if r["program"] == j]
+    program.update(median_s=statistics.median(times), range_s=[min(times), max(times)])
+print(json.dumps(dict(**info, programs=programs, pairs=pairs, file=path, size=Path(path).stat().st_size,
+                      sha256=fingerprint), indent=2))

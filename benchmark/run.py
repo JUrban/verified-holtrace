@@ -16,7 +16,7 @@ def digest(path):
         return hashlib.file_digest(f, 'sha256').hexdigest()
 
 
-def run(binary, path):
+def run(binary, path, typed):
     with open(path, 'rb') as stream:
         start = time.monotonic_ns()
         command = ['build/measure', binary]
@@ -34,11 +34,11 @@ def run(binary, path):
                              rss_kib=int(rss))
 
 
-def bench(binary, path):
+def bench(binary, path, typed):
     sha = digest(path)  # warm the file before timing
     records = []
     for i in range(5):
-        records.append(run(binary, path))
+        records.append(run(binary, path, typed))
         if typed:
             print(path, i+1, records[-1], file=sys.stderr, flush=True)
     verdict, = {v for v, _ in records}
@@ -49,17 +49,20 @@ def bench(binary, path):
                 range_s=[min(wall), max(wall)])
 
 
-cpu = int(os.environ.get("CPU", min(os.sched_getaffinity(0))))
-os.sched_setaffinity(0, [cpu])
-proc = Path('/proc/cpuinfo').read_text()
-typed = sys.argv[1] == "--typed"
-if typed:
-    del sys.argv[1]
-binary = sys.argv[1]
-print(json.dumps(dict(
-    cpu=cpu, model=re.search(r'model name\s*: (.*)', proc)[1],
-    cores=len(set(re.findall(r'physical id\s*: (\d+).*?core id\s*: (\d+)', proc, re.S))),
-    threads=proc.count('processor\t'), memory=Path('/proc/meminfo').read_text().splitlines()[0],
-    os=platform.platform(), gcc=subprocess.check_output(['gcc', '--version'], text=True).splitlines()[0],
-    binary=binary, sha256=digest(binary),
-    inputs=[bench(binary, path) for path in sys.argv[2:]]), indent=2))
+def machine():
+    cpu = int(os.environ.get("CPU", min(os.sched_getaffinity(0))))
+    os.sched_setaffinity(0, {cpu})
+    proc = Path('/proc/cpuinfo').read_text()
+    return dict(cpu=cpu, model=re.search(r'model name\s*: (.*)', proc)[1],
+                cores=len(set(re.findall(r'physical id\s*: (\d+).*?core id\s*: (\d+)', proc, re.S))),
+                threads=proc.count('processor\t'), memory=Path('/proc/meminfo').read_text().splitlines()[0],
+                os=platform.platform(), gcc=subprocess.check_output(['gcc', '--version'], text=True).splitlines()[0])
+
+
+if __name__ == "__main__":
+    typed = sys.argv[1] == "--typed"
+    if typed:
+        del sys.argv[1]
+    binary = sys.argv[1]
+    print(json.dumps(dict(**machine(), binary=binary, sha256=digest(binary),
+                          inputs=[bench(binary, path, typed) for path in sys.argv[2:]]), indent=2))

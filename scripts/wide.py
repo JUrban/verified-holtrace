@@ -54,6 +54,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--prove", action="store_true")
     mode.add_argument("--profile", action="store_true")
+    mode.add_argument("--filter", action="store_true")
     args = parser.parse_args()
     base = Path(__file__).resolve().parents[1]
     build = base/"build"
@@ -67,6 +68,13 @@ def main():
     out = root/"build"
     out.mkdir()
     subprocess.run(["make", "-j2", "build/typed", "audit"], cwd=root, check=True)
+    if args.filter:
+        subprocess.run(["make", "build/try-filter"], cwd=root, check=True)
+        for suffix in ("", ".bin", ".classes"):
+            shutil.copy(out/("try-filter"+suffix), out/("typed"+suffix))
+        if (build/"fermat-pruned.50").exists():
+            (out/"fermat-pruned.50").symlink_to(build/"fermat-pruned.50")
+            subprocess.run(["python3", "tests/anchors.py"], cwd=root, check=True)
     if (build/"prime.50").exists():
         (out/"prime.50").symlink_to(build/"prime.50")
         subprocess.run(["make", "test-typed"], cwd=root, check=True)
@@ -78,8 +86,9 @@ def main():
             subprocess.run(["python3", "benchmark/typed-profile.py",
                             build/"fermat-pruned.50", "full"], cwd=root, stdout=log, check=True)
         return
+    target = "typed-filter" if args.filter else "typed-wide"
     for suffix in ("", ".bin", ".classes"):
-        shutil.copy(out/("typed"+suffix), build/("typed-wide"+suffix))
+        shutil.copy(out/("typed"+suffix), build/(target+suffix))
     if args.prove:
         for directory in ("local", "hol-light", "holtrace-20261122"):
             (out/directory).symlink_to(build/directory)
