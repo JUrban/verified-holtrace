@@ -95,6 +95,20 @@ The checker accepts [pure.50](tests/pure.50) up to its last line. The final
 `/!HT_PURE_BETA` name record still causes rejection. Library traces also
 need definitions, axiom handling and a way to specify a different goal.
 
+### Theorem-name experiment
+
+```sh
+make build/exports
+build/exports <tests/pure.50
+python3 tests/exports.py
+```
+
+This separate build checks theorem references and interns names in a
+dedicated dictionary. It rejects a repeated name, allows multiple names
+for one theorem, and still checks the exact beta goal at EOF. [The name
+handler](proof/slash_run.ml) is proved separately. The entry-to-return
+proof for `build/ten` does not cover this experimental executable.
+
 ## Nine-rule executable
 
 ```sh
