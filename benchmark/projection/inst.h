@@ -59,6 +59,9 @@ static int match_image(u32 a, u32 b, u32 depth) {
 
 #ifdef HT_CHECK_SMATCH
 #include "smatch.h"
+#ifdef HT_CHECK_SCLAIM
+#include "sclaim.h"
+#endif
 #else
 static int compare_image(u32 a, u32 b) { return match_image(a,b,0); }
 #endif
@@ -98,6 +101,9 @@ static void check_inst(const u32 *data, u32 n, u32 nth, const u32 *p, const u32 
     p += n;
 #ifdef HT_CHECK_SMATCH
     prepare_smatch();
+#ifdef HT_CHECK_SCLAIM
+    prepare_sclaim(n);
+#endif
 #endif
     double start = now();
     if (getenv("HT_TYPE_MASK")) build_type_filter(nt);
@@ -148,6 +154,9 @@ static void check_inst(const u32 *data, u32 n, u32 nth, const u32 *p, const u32 
             }
         }
 #endif
+#ifdef HT_CHECK_SCLAIM
+        if (!type_mode) check_sclaim(n,old,q);
+#endif
         u32 a = ids[old[3]], b = ids[q[3]];
         assert(compare_image(a,b));
         if (mutate) {
@@ -187,6 +196,12 @@ static void check_inst(const u32 *data, u32 n, u32 nth, const u32 *p, const u32 
     assert(reject_count == (mutate ? stats[0].calls : 0) + stats[0].attempts - stats[0].hyps);
     fprintf(stderr,"smatch agreed on %"PRIu64" matches and %"PRIu64" mismatches\n",
             accept_count,reject_count);
+#ifdef HT_CHECK_SCLAIM
+    assert(claims_ok == stats[0].calls);
+    fprintf(stderr,"sclaim agreed on %"PRIu64" claims, rejected %"PRIu64
+            " omissions and %"PRIu64" extra hypotheses\n",claims_ok,omitted,extra);
+    free(left); free(right); free(term_slots);
+#endif
     free(records); free(masks); free(pairs);
 #endif
     for (int i = 0; i < 2; ++i) {

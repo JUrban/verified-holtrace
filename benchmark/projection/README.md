@@ -217,3 +217,26 @@ This checks one pair of projected terms at a time. The harness supplies
 projected nodes, masks, validated bindings and control over hypothesis
 matching. `make test` also exercises collisions, binding, repeated
 sources, simultaneous substitution, and exhaustion of fuel or scratch.
+
+### Checking both inclusions after S
+
+`CPU=18 make projection-sclaim` runs the [451-byte x86 comparison](../../src/sclaim.S).
+It checks the conclusion and uses the same [search](../../src/scover.S)
+in both directions. Each pass looks for an image witness for every
+hypothesis in one list. The work is quadratic in the worst case.
+The [harness](sclaim.h) supplies the original hypothesis order, decoded
+pairs, two cell ranges, synthetic named slots and projected records.
+It repeats comparisons with one omitted hypothesis whenever possible
+and with one extra, distinct projected hypothesis. The conclusion
+remains unchanged during these mutations.
+
+| Input | Matched claims | Rejected omissions | Rejected additions |
+|---|---:|---:|---:|
+| prime.50 | 22,932 | 10,161 | 22,932 |
+| Fermat segment one | 2,650,301 | 1,174,910 | 2,650,301 |
+| Pruned segment one | 1,685,456 | 802,962 | 1,685,456 |
+
+The [small tests](../../tests/sclaim.c) include a reversed list of 84
+hypotheses and many-to-one substitution. Repeating an existing hypothesis
+preserves the set and is accepted by this component. The separate
+uniqueness and Boolean checks are necessary before publishing a claim.
