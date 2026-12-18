@@ -31,3 +31,14 @@ assert not lookup(b"prod", 4, rows, 2, 2)
 assert lookup(b"prod", 4, rows, 3, 2) == expected[b"prod", 2]
 assert bytes(rows) == before
 print("PASS: operator lookup, similar and long names, embedded zeros, row visibility and arity")
+
+fresh = ct.CDLL("build/opfresh.so").ht_opfresh
+fresh.argtypes = [ct.c_char_p, word, ct.c_void_p, word]
+fresh.restype = word
+for n in (0, 1, 2, 20, len(operators)):
+    live = {k for k, _ in operators[:n]}
+    for name, _ in operators:
+        for alt in (name, name + b"x", name[1:], name[:-1], name[::-1], b"fun", b"bool"):
+            assert fresh(alt, len(alt), rows, n) == (alt not in live)
+assert bytes(rows) == before
+print("PASS: operator freshness across all arities and row prefixes")

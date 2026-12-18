@@ -1,12 +1,7 @@
 (* The byte loop exits to the next row only upon a mismatch. *)
 needs "../../proof/manifest_code.ml";;
 
-let HT_MF_SNOC = prove
- (`!xs ys (x:byte) y. APPEND xs [x] = APPEND ys [y] <=> x = y /\ xs = ys`,
-  REPEAT GEN_TAC THEN EQ_TAC THENL
-   [DISCH_THEN (MP_TAC o AP_TERM `REVERSE:byte list->byte list`) THEN
-    REWRITE_TAC[REVERSE_APPEND;REVERSE;APPEND;CONS_11] THEN MESON_TAC[REVERSE_REVERSE];
-    SIMP_TAC[]]);;
+needs "../../proof/byte_tail.ml";;
 
 let ht_mf_frames = [ht_mf_inner;ht_mf_outer;ht_mf_fixed;ht_claim_regs];;
 

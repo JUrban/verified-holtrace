@@ -42,6 +42,21 @@ let HT_TLU_ZERO = prove
      ht_tlu_bytes`,
   REWRITE_TAC[ht_tlu_bytes;SOME_FLAGS] THEN GEN_TAC THEN X86_SIM_TAC HT_TYLOOKUP_EXEC [1;2]);;
 
+let ht_tlu_char_tac exec =
+  REWRITE_TAC[ht_tlu_bytes;SOME_FLAGS] THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
+  SUBGOAL_THEN `~(word(SUC n):int64 = word 0)` ASSUME_TAC THENL
+   [ASM_SIMP_TAC[GSYM VAL_EQ;VAL_WORD;DIMINDEX_64;MOD_LT;NOT_SUC;VAL_WORD_0];ALL_TAC] THEN
+  ENSURES_INIT_TAC "s0" THEN X86_STEPS_TAC exec [1] THEN
+  RULE_ASSUM_TAC (REWRITE_RULE[VAL_EQ_0;ASSUME `~(word(SUC n):int64 = word 0)`]) THEN
+  X86_STEPS_TAC exec [2;3] THEN
+  RULE_ASSUM_TAC(REWRITE_RULE[ARITH_RULE `SUC n = n+1`;WORD_SUB_ADD]) THEN
+  X86_STEPS_TAC exec [4;5] THEN RULE_ASSUM_TAC (REWRITE_RULE[HT_ON_BYTE]) THEN
+  RULE_ASSUM_TAC(REWRITE_RULE[VAL_WORD_SUB_EQ_0;VAL_EQ;VAL_EQ_0]) THEN
+  ASM_CASES_TAC `(x:byte) = y` THEN
+  FIRST_X_ASSUM (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th]) THEN ASSUME_TAC th) THEN
+  X86_STEPS_TAC exec [6] THENL
+   [X86_STEPS_TAC exec [7];ALL_TAC] THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[];;
+
 let HT_TLU_CHAR = prove
  (`!pc a b x y n. SUC n < 2 EXP 64 ==>
     ensures x86
@@ -52,19 +67,7 @@ let HT_TLU_CHAR = prove
      (\s. if x = y then read RIP s = word(pc+23) /\ read R10 s = word n
           else read RIP s = word(pc+44))
      ht_tlu_bytes`,
-  REWRITE_TAC[ht_tlu_bytes;SOME_FLAGS] THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
-  SUBGOAL_THEN `~(word(SUC n):int64 = word 0)` ASSUME_TAC THENL
-   [ASM_SIMP_TAC[GSYM VAL_EQ;VAL_WORD;DIMINDEX_64;MOD_LT;NOT_SUC;VAL_WORD_0];ALL_TAC] THEN
-  ENSURES_INIT_TAC "s0" THEN X86_STEPS_TAC HT_TYLOOKUP_EXEC [1] THEN
-  RULE_ASSUM_TAC (REWRITE_RULE[VAL_EQ_0;ASSUME `~(word(SUC n):int64 = word 0)`]) THEN
-  X86_STEPS_TAC HT_TYLOOKUP_EXEC [2;3] THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[ARITH_RULE `SUC n = n+1`;WORD_SUB_ADD]) THEN
-  X86_STEPS_TAC HT_TYLOOKUP_EXEC [4;5] THEN RULE_ASSUM_TAC (REWRITE_RULE[HT_ON_BYTE]) THEN
-  RULE_ASSUM_TAC(REWRITE_RULE[VAL_WORD_SUB_EQ_0;VAL_EQ;VAL_EQ_0]) THEN
-  ASM_CASES_TAC `(x:byte) = y` THEN
-  FIRST_X_ASSUM (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th]) THEN ASSUME_TAC th) THEN
-  X86_STEPS_TAC HT_TYLOOKUP_EXEC [6] THENL
-   [X86_STEPS_TAC HT_TYLOOKUP_EXEC [7];ALL_TAC] THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[]);;
+  ht_tlu_char_tac HT_TYLOOKUP_EXEC);;
 
 let ht_tlu_pass =
   MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN
@@ -73,18 +76,10 @@ let ht_tlu_pass =
 let ht_tlu_keep th =
   ASSUME_TAC th THEN STRIP_ASSUME_TAC(REWRITE_RULE[ht_tlu_inner;ht_tlu_base] th);;
 
-let HT_TLU_NAME = prove
- (`!n xs ys pc a b.
-    LENGTH xs = n /\ LENGTH ys = n /\ n < 2 EXP 64 ==>
-    ensures x86
-     (\s. bytes_loaded s (word pc) ht_tylookup_mc /\
-          read RIP s = word(pc+23) /\ read RDI s = a /\ read R9 s = b /\ read R10 s = word n /\
-          ht_input s a xs /\ ht_input s b ys)
-     (\s. read RIP s = word(pc+44) \/ read RIP s = word(pc+53) /\ xs = ys)
-     ht_tlu_inner`,
+let ht_tlu_name_tac zero charth =
   INDUCT_TAC THEN REPEAT GEN_TAC THEN REWRITE_TAC[ensures;LENGTH_EQ_NIL] THEN STRIP_TAC THEN
   X_GEN_TAC `s:x86state` THEN STRIP_TAC THENL
-   [HT_CHAIN_TAC(SPEC `pc:num` HT_TLU_ZERO) THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
+   [HT_CHAIN_TAC(SPEC `pc:num` zero) THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
     X_GEN_TAC `t:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC
      (ht_tlu_keep o MATCH_MP HT_TLU_BYTES)) THEN ht_tlu_pass;ALL_TAC] THEN
   let split xs ts x =
@@ -100,11 +95,11 @@ let HT_TLU_NAME = prove
     MP_TAC(SPECL [`n:num`;us;`s:x86state`;a;x] HT_ON_READ) THEN
     ANTS_TAC THENL [ASM_REWRITE_TAC[];STRIP_TAC] in
   look `us:byte list` `a:int64` `x:byte` THEN look `vs:byte list` `b:int64` `y:byte` THEN
-  MP_TAC(SPECL [`pc:num`;`a:int64`;`b:int64`;`x:byte`;`y:byte`;`n:num`] HT_TLU_CHAR) THEN
+  MP_TAC(SPECL [`pc:num`;`a:int64`;`b:int64`;`x:byte`;`y:byte`;`n:num`] charth) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
   X_GEN_TAC `t:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 MP_TAC
      (ht_tlu_keep o MATCH_MP HT_TLU_BYTES)) THEN
-  COND_CASES_TAC THEN STRIP_TAC THENL [ALL_TAC;ht_tlu_pass] THEN
+  COND_CASES_TAC THEN STRIP_TAC THENL [ALL_TAC;ht_tlu_pass THEN ASM_REWRITE_TAC[HT_MF_SNOC]] THEN
   FIRST_X_ASSUM (MP_TAC o SPECL [`us:byte list`;`vs:byte list`;`pc:num`;`a:int64`;`b:int64`]) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL
    [RULE_ASSUM_TAC (REWRITE_RULE[bytes_loaded;ht_input;READ_COMPONENT_COMPOSE;
@@ -112,7 +107,18 @@ let HT_TLU_NAME = prove
     ASM_REWRITE_TAC[bytes_loaded;ht_input;READ_COMPONENT_COMPOSE;
       ASSUME `LENGTH(us:byte list) = n`;ASSUME `LENGTH(vs:byte list) = n`];ALL_TAC] THEN
   X_GEN_TAC `u:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 MP_TAC ht_tlu_keep) THEN
-  DISCH_THEN(DISJ_CASES_THEN STRIP_ASSUME_TAC) THEN ht_tlu_pass);;
+  DISCH_THEN(DISJ_CASES_THEN STRIP_ASSUME_TAC) THEN ht_tlu_pass THEN ASM_REWRITE_TAC[HT_MF_SNOC];;
+
+let HT_TLU_NAME = prove
+ (`!n xs ys pc a b.
+    LENGTH xs = n /\ LENGTH ys = n /\ n < 2 EXP 64 ==>
+    ensures x86
+     (\s. bytes_loaded s (word pc) ht_tylookup_mc /\
+          read RIP s = word(pc+23) /\ read RDI s = a /\ read R9 s = b /\ read R10 s = word n /\
+          ht_input s a xs /\ ht_input s b ys)
+     (\s. read RIP s = word(pc+44) /\ ~(xs = ys) \/ read RIP s = word(pc+53) /\ xs = ys)
+     ht_tlu_inner`,
+  ht_tlu_name_tac HT_TLU_ZERO HT_TLU_CHAR);;
 
 let ht_tlu_head = new_definition
  `ht_tlu_head = MAYCHANGE [RIP;R9;R10] ,, MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events]`;;
