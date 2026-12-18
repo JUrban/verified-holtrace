@@ -16,6 +16,7 @@ let ht_ex_move = new_definition
         ht_ex_stack (ht_visit_area stack) ps s /\ ht_ex_action pc kids s ==>
         eventually x86
          (\t. ht_protected [(ht_visit_area stack,49152)] s t /\
+              read RBX t = read RBX s /\ read R12 t = read R12 s /\ read R13 t = read R13 s /\
               read RSP t = stack /\
               (read RIP t = word(pc+306) \/
                (LENGTH (APPEND kids ps) <= 6145 /\

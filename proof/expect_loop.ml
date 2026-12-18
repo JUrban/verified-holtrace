@@ -33,7 +33,9 @@ let HT_EX_SITE_ADVANCE = prove
 
 let ht_ex_exit = new_definition
  `ht_ex_exit pc stack s ok t <=>
-    ht_protected [(ht_visit_area stack,49152)] s t /\ read RSP t = stack /\
+    ht_protected [(ht_visit_area stack,49152)] s t /\
+    read RBX t = read RBX s /\ read R12 t = read R12 s /\ read R13 t = read R13 s /\
+    read RSP t = stack /\
     (read RIP t = word(pc+306) \/ ok /\ read RIP t = word(pc+300))`;;
 
 let HT_EX_REJECT = prove
@@ -111,7 +113,7 @@ let HT_EX_LOOP = prove
     `nodes:num->term->bool`;`qs:(num#int64)list`;`tail:num list`;`u:x86state`]) THENL
    [ASM_REWRITE_TAC[];ALL_TAC] THEN
   X_GEN_TAC `v:x86state` THEN
-  REWRITE_TAC[ht_ex_exit] THEN DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "last") ASSUME_TAC) THEN
+  REWRITE_TAC[ht_ex_exit] THEN DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "last") (fun h -> MAP_EVERY ASSUME_TAC (CONJUNCTS h))) THEN
   MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN
   ASM_REWRITE_TAC[ht_ex_exit;MAP;CONS_11] THEN
   REMOVE_THEN "last" MP_TAC THEN

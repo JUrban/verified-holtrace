@@ -4,12 +4,14 @@ needs "../../proof/expect_loop.ml";;
 
 let HT_EX_BEGIN_KEEP = prove
  (`!s t. (MAYCHANGE [RIP;RAX;RDX;RSI;R11;R14;R15] ,, MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events]) s t
-    ==> read memory t = read memory s /\ read RSP t = read RSP s /\ read RDI t = read RDI s`,
+    ==> read RBX t = read RBX s /\ read R12 t = read R12 s /\ read R13 t = read R13 s /\
+    read memory t = read memory s /\ read RSP t = read RSP s /\ read RDI t = read RDI s`,
   REWRITE_TAC[SOME_FLAGS] THEN HT_READ_FRAME_TAC);;
 
 let HT_EX_RETURN_KEEP = prove
  (`!s t. (MAYCHANGE [RIP;RSP;RAX] ,, MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events]) s t
-    ==> read memory t = read memory s`,
+    ==> read RBX t = read RBX s /\ read R12 t = read R12 s /\ read R13 t = read R13 s /\
+    read memory t = read memory s`,
   REWRITE_TAC[SOME_FLAGS] THEN HT_READ_FRAME_TAC);;
 
 let HT_EX_RA = prove
@@ -45,7 +47,7 @@ let ht_expect_spec =
           ht_ex_site pc ctx stack ptr ws names types nodes s)
      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
           (read RAX s = word 0 \/ read RAX s = word 1 /\ MAP val ws = ht_expected_term p))
-     (ht_protected [(ht_visit_area stack,49152)])`;;
+     (ht_visit_post stack)`;;
 
 let HT_EXPECT = prove
  (ht_expect_spec,
@@ -64,7 +66,8 @@ let HT_EXPECT = prove
     ASM_REWRITE_TAC[ht_ex_site;ht_protected;READ_COMPONENT_COMPOSE];
     ALL_TAC] THEN
   X_GEN_TAC `v:x86state` THEN REWRITE_TAC[ht_ex_exit] THEN
-  DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "uv") (CONJUNCTS_THEN2 ASSUME_TAC (LABEL_TAC "ok"))) THEN
+  DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "uv")
+    (fun h -> MAP_EVERY ASSUME_TAC (butlast(CONJUNCTS h)) THEN LABEL_TAC "ok" (last(CONJUNCTS h)))) THEN
   SUBGOAL_THEN `ht_protected [(ht_visit_area stack,49152)] s v` ASSUME_TAC THENL
    [REMOVE_THEN "uv" MP_TAC THEN ASM_REWRITE_TAC[ht_protected;READ_COMPONENT_COMPOSE];ALL_TAC] THEN
   FIRST_ASSUM (fun h -> FIRST_ASSUM (fun k ->
@@ -75,8 +78,8 @@ let HT_EXPECT = prove
     HT_CHAIN_TAC(SPECL [`pc:num`;`stack:int64`;`ra:int64`;ok] HT_EX_RETURN) THENL
      [ASM_REWRITE_TAC[];ALL_TAC] THEN
     X_GEN_TAC `t:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 STRIP_ASSUME_TAC
-       (ASSUME_TAC o MATCH_MP HT_EX_RETURN_KEEP)) THEN
-    MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN ASM_REWRITE_TAC[] THEN
+       (STRIP_ASSUME_TAC o MATCH_MP HT_EX_RETURN_KEEP)) THEN
+    MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN ASM_REWRITE_TAC[ht_visit_post;ht_claim_regs] THEN
     UNDISCH_TAC `ht_protected [(ht_visit_area stack,49152)] s v` THEN
     ASM_REWRITE_TAC[ht_protected;READ_COMPONENT_COMPOSE] in
   REMOVE_THEN "ok" (DISJ_CASES_THEN STRIP_ASSUME_TAC) THENL [finish `F`;finish `T`]);;

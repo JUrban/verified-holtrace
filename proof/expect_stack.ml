@@ -22,6 +22,7 @@ let HT_EX_STACK_MEM = prove
 
 let HT_EX_PUSH_KEEP = prove
  (`!w n s t. n < 6144 /\ ht_ex_push_frame w n s t ==>
+    read RBX t = read RBX s /\ read R12 t = read R12 s /\ read R13 t = read R13 s /\
     read RAX t = read RAX s /\ read RDX t = read RDX s /\ read RDI t = read RDI s /\
     read RSP t = read RSP s /\ read RSI t = read RSI s /\ read R11 t = read R11 s /\
     read R15 t = read R15 s /\ ht_protected [(w,49152)] s t /\
@@ -40,6 +41,7 @@ let HT_EX_PUSH_KEEP = prove
 
 let HT_EX_POP_KEEP = prove
  (`!s t. ht_ex_pop_frame s t ==>
+    read RBX t = read RBX s /\ read R12 t = read R12 s /\ read R13 t = read R13 s /\
     read RDI t = read RDI s /\ read RSP t = read RSP s /\ read RSI t = read RSI s /\
     read R11 t = read R11 s /\ read R15 t = read R15 s /\ read memory t = read memory s`,
   REWRITE_TAC[ht_ex_pop_frame;SOME_FLAGS] THEN HT_READ_FRAME_TAC);;

@@ -9,31 +9,33 @@ let ht_ex_cursor = new_definition
 
 let HT_EX_LOAD_KEEP = prove
  (`!s t. (MAYCHANGE [RIP;RAX;R8;R10;R11;RSI;RCX] ,, MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events]) s t
-    ==> read memory t = read memory s /\ read RDI t = read RDI s /\ read RSP t = read RSP s /\
+    ==> read RBX t = read RBX s /\ read R12 t = read R12 s /\ read R13 t = read R13 s /\
+    read memory t = read memory s /\ read RDI t = read RDI s /\ read RSP t = read RSP s /\
         read R14 t = read R14 s /\ read R15 t = read R15 s /\ read RDX t = read RDX s`,
   REWRITE_TAC[SOME_FLAGS] THEN HT_READ_FRAME_TAC);;
 
 let HT_EX_MAP_KEEP = prove
  (`!s t. (MAYCHANGE [RIP;RAX;RDX;RCX;R8;R9] ,, MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events]) s t
-    ==> read memory t = read memory s /\ read RDI t = read RDI s /\ read RSP t = read RSP s /\
+    ==> read RBX t = read RBX s /\ read R12 t = read R12 s /\ read R13 t = read R13 s /\
+    read memory t = read memory s /\ read RDI t = read RDI s /\ read RSP t = read RSP s /\
         read R14 t = read R14 s /\ read R15 t = read R15 s /\ read RSI t = read RSI s /\
         read R11 t = read R11 s /\ read R10 t = read R10 s`,
   REWRITE_TAC[SOME_FLAGS] THEN HT_READ_FRAME_TAC);;
 
 let ht_ex_peek_spec =
- `!pc ctx stack ptr n depth d i k tok kids w mem.
+ `!pc ctx stack ptr n depth d i k tok kids w mem orig.
     SUC n < 2 EXP 64 /\ ht_ex_map pc d k tok kids ==>
     hoare x86
      (\s. bytes_loaded s (word pc) ht_expect_mc /\ read RIP s = word(pc+34) /\
-          read memory s = mem /\ ht_ex_cursor ctx stack ptr (SUC n) depth s /\
+          read memory s = mem /\ ht_claim_regs orig s /\ ht_ex_cursor ctx stack ptr (SUC n) depth s /\
           read RDX s = word d /\ read RAX s = i /\
           read (memory :> bytes16 ptr) s = w /\ ht_ex_read ctx d i s = k)
-     (\s. read memory s = mem /\ ht_ex_cursor ctx stack (word_add ptr (word 2)) n depth s /\
+     (\s. read memory s = mem /\ ht_claim_regs orig s /\ ht_ex_cursor ctx stack (word_add ptr (word 2)) n depth s /\
           read R10 s = word_zx w /\ ht_ex_emit pc tok kids s)`;;
 
 let HT_EX_PEEK = prove
  (ht_ex_peek_spec,
-  REPEAT GEN_TAC THEN REWRITE_TAC[hoare;ht_ex_cursor;ht_ex_map;ht_ex_read] THEN
+  REPEAT GEN_TAC THEN REWRITE_TAC[hoare;ht_claim_regs;ht_ex_cursor;ht_ex_map;ht_ex_read] THEN
   DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC (CONJUNCTS_THEN2 ASSUME_TAC (LABEL_TAC "map"))) THEN
   X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
   HT_CHAIN_TAC (MATCH_MP (SPECL [`pc:num`;`ctx:int64`;`d:num`;`i:int64`;`k:int64`;

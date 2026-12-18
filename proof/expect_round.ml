@@ -28,7 +28,9 @@ let ht_ex_round_spec =
     read (memory :> bytes16 ptr) s = w /\
     ht_ex_ready pc ctx stack ptr (SUC n) (CONS (d,i) ps) s ==>
     eventually x86
-      (\t. ht_protected [(ht_visit_area stack,49152)] s t /\ read RSP t = stack /\
+      (\t. ht_protected [(ht_visit_area stack,49152)] s t /\
+           read RBX t = read RBX s /\ read R12 t = read R12 s /\ read R13 t = read R13 s /\
+           read RSP t = stack /\
            (read RIP t = word(pc+306) \/
             ?qs tail. zs = CONS (val w) tail /\
                 ht_ex_refs names types nodes qs tail /\ LENGTH qs <= 6145 /\
@@ -46,17 +48,17 @@ let HT_EX_ROUND = prove
      (CONJUNCTS_THEN2 (LABEL_TAC "map") ASSUME_TAC))))) THEN
   MP_TAC(SPECL [`pc:num`;`ctx:int64`;`stack:int64`;`ptr:int64`;`n:num`;
     `LENGTH(ps:(num#int64)list)`;`d:num`;`i:int64`;key;`tok:num`;
-    `kids:(num#int64)list`;`w:int16`;`read memory s`] HT_EX_PEEK) THEN
-  ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CALL_TAC] THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
+    `kids:(num#int64)list`;`w:int16`;`read memory s`;`s:x86state`] HT_EX_PEEK) THEN
+  ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CALL_TAC] THENL [ASM_REWRITE_TAC[ht_claim_regs];ALL_TAC] THEN
   X_GEN_TAC `u:x86state` THEN STRIP_TAC THEN
   USE_THEN "map" (ASSUME_TAC o CONJUNCT1 o REWRITE_RULE[ht_ex_map]) THEN
   MP_TAC(SPECL [`pc:num`;`ctx:int64`;`stack:int64`;`word_add ptr (word 2):int64`;`n:num`;
     `LENGTH(ps:(num#int64)list)`;`tok:num`;`kids:(num#int64)list`;
-    `w:int16`;`read memory s`] HT_EX_CHECK) THEN
+    `w:int16`;`read memory s`;`s:x86state`] HT_EX_CHECK) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CALL_TAC] THENL
    [RULE_ASSUM_TAC (REWRITE_RULE[bytes_loaded;READ_COMPONENT_COMPOSE]) THEN
     ASM_REWRITE_TAC[bytes_loaded;READ_COMPONENT_COMPOSE];ALL_TAC] THEN
-  X_GEN_TAC `v:x86state` THEN STRIP_TAC THENL
+  X_GEN_TAC `v:x86state` THEN REWRITE_TAC[ht_claim_regs] THEN STRIP_TAC THENL
    [MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN
     RULE_ASSUM_TAC (REWRITE_RULE[ht_ex_cursor]) THEN ASM_REWRITE_TAC[ht_protected;READ_COMPONENT_COMPOSE];
     ALL_TAC] THEN
