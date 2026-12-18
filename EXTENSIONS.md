@@ -383,6 +383,23 @@ array. HT_B_PROPER lifts the extended b subroutine to a reference
 directory's graph relation. These results still require a valid entry
 state. The x86 proof for the complete stream is open.
 
+### Direct type syntax
+
+[HT_ENCODE_BIJECTION](proof/type_translation.ml) gives each proper
+encoded type a unique well-formed direct type. The four constructors
+are `HBoolT`, `HVarT`, `HFunT` and `HAppT k args`. The last carries an
+operator index and a list of types. Formation checks its arity against
+the signature. Encoding preserves variable occurrences in order and
+commutes with type substitution, including repeated bindings.
+
+[HT_PLAIN_INSTANCE](proof/type_instance.ml) proves both directions
+of the instance test for well-formed direct types. The reverse direction
+decodes only substitutions for variables occurring in the pattern.
+[HT_SCHEME_PLAIN](proof/scheme_plain.ml) gives the machine matcher a
+postcondition expressed directly over these types. This correspondence
+covers types. Term operations, derivations and the semantic interpretation
+of the new operators require further proofs.
+
 ### Machine type applications
 
 The extended type path uses the existing 31-bit ID space and the same

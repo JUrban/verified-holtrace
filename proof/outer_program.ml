@@ -9,6 +9,7 @@ needs "../../proof/acover.ml";;
 needs "../../proof/ordered.ml";;
 needs "../../proof/ajoin.ml";;
 needs "../../proof/type_store.ml";;
+needs "../../proof/scheme_plain.ml";;
 needs "../../proof/manifest_fresh.ml";;
 needs "../../proof/defhead_equation.ml";;
 needs "../../proof/flex_dynamic.ml";;
