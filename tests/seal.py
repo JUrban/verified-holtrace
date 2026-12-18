@@ -10,6 +10,9 @@ check.restype = word
 mention = ct.CDLL("build/mention.so").test_mention
 mention.argtypes = [ct.POINTER(word)]*2 + [word, word]
 mention.restype = word
+cover = ct.CDLL("build/acover.so").test_acover
+cover.argtypes = check.argtypes
+cover.restype = word
 
 
 class Pool:
@@ -95,7 +98,10 @@ def parameters(vs, tm):
     for v in reversed(vs):
         args = fun(v, args)
     abstract = fun(ind, fun(fun(boolean, boolean), args))
-    return run(abstract, tm) and all(occurs(v, tm) for v in vs)
+    expected = run(abstract, tm) and all(occurs(v, tm) for v in vs)
+    actual = cover(types.data, terms.data, names, args, tm)
+    assert expected == actual
+    return actual
 
 
 # Hidden A occurs only at internal nodes in this closed bool -> bool
@@ -149,6 +155,11 @@ for _ in range(10000):
     for v in [a, b, c]:
         assert occurs(v, tm) == (v in used)
 
+    # Compare against a separately computed set, with and without
+    # missing or spurious variables. Ordering is checked separately.
+    for vs in (sorted(used), [a], [b, c], []):
+        assert parameters(vs, tm) == (used == set(vs) and accepts(tm, used, set()))
+
 # Fill each half of the 48 KiB workspace independently, then overflow.
 ty = a
 for _ in range(3071):
@@ -165,4 +176,4 @@ assert not occurs(b, tm)
 assert not occurs(a, app(k, tm))  # Too deep, left operand still pending.
 assert occurs(a, terms.add(1, 0, ty))
 assert not occurs(b, terms.add(1, 0, ty))
-print("PASS: RHS scope, hidden parameters, 10000 graphs, 30000 occurrence checks and stack limits")
+print("PASS: RHS scope, hidden parameters, 10000 graphs, 30000 occurrence and 40000 coverage checks")

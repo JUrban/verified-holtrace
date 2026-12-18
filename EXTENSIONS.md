@@ -494,10 +494,17 @@ variable inside it is declared. This includes unused binders.
 [HT_MENTION_MACHINE](proof/mention.ml) proves the reverse check for
 one supplied parameter. The [153-byte walk](src/mention.S) only succeeds
 when its canonical type ID is reached while traversing a type.
-[Tests](tests/seal.py) compare both directions on generated graphs.
 
-Linking these calls, checking parameter order, freshness, symbol
-installation and both bijection claims remain open. The classical
+[HT_ACOVER_MACHINE](proof/acover.ml) proves the complete 659-byte
+[coverage check](src/acover.S). Its input is a canonical type ID for
+`Tyvar v1 -> ... -> Tyvar vn -> Bool` and the predicate ID. It calls
+the closure walk with that type, then checks each arrow's domain
+against the predicate. Both traversals reuse the same 48 KiB, with
+40 extra bytes for call and saved state. [Tests](tests/seal.py) include
+40,000 comparisons of the combined routine with an independent traversal.
+
+Building the type from the descriptor, checking parameter order,
+freshness, symbol installation and both bijection claims remain open. The classical
 driver still rejects A.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
