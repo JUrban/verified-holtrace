@@ -630,9 +630,26 @@ extra variable and a mutation that removes a binder.
 [HT_AJ_EXTEND](proof/ajoin_fact.ml) derives the extended `ht_theory`
 from the old theory, the successful result's `ht_aj_fact` and the
 remaining name and index freshness tests. The earlier theorem supplies
-typing and language membership of the predicate. The machine still
-needs to check freshness, install the symbols and check both bijection
-claims. The classical driver still rejects A.
+typing and language membership of the predicate.
+
+[HT_OPINDEX_MACHINE](proof/opindex.ml) checks 128 bytes that reject
+the empty name, bool, fun and ind, assign prod and num indices 1 and
+2 in either order, and otherwise add two to the live operator count
+including ind. HT_INDEXED_SUBSET preserves the bound and the two
+reserved indices. [HT_OPFRESH_MACHINE](proof/opfresh.ml) checks a
+56-byte scan of the existing operator table, rejecting duplicates
+even at different arities. Its inner byte loop shares the proof for
+application lookup, strengthened to prove that a mismatch really
+means unequal strings.
+
+[HT_AJ_INSTALL](proof/subset_names.ml) combines these results at the
+reference level. The existing constant manifest must contain the two
+names in order, abstraction then representation, interleaved with
+ordinary definitions. This rules out aliases with earlier constants
+and with one another. The theorem gives the extended theory and exact
+record transition. The machine still needs to compare these two
+manifest entries, link the checks, write the new symbols and check
+both bijection claims. The classical driver still rejects A.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and
