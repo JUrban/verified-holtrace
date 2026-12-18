@@ -1,6 +1,6 @@
 (* These four code fragments are concatenated at the end of the gate.
    Assert each object separately before checking the linked copy. *)
-needs "../outer-proof/equation.ml";;
+needs "../../proof/equation.ml";;
 
 let ht_flex_mc = define_assert_from_elf "ht_flex_mc" "../flex.o"
   [0xeb;0x37;0x48;0x83;0x7e;0x08;0x00;0x0f;0x85;0x16;0xf9;0xff;
