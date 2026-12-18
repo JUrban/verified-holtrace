@@ -674,9 +674,8 @@ store and both cursors. The stronger [frame rule](proof/decl_footprint.ml)
 carries all previously known IDs, including directory stamps, through
 the parameter-type allocation. [Linked tests](tests/witness.py) cover
 the box declaration and mutations that reach the name checks.
-The transition describes what the installer must write. Installing
-the symbols, checking the two bijection claims and integration with
-the stream driver remain open. The classical driver still rejects A.
+The transition describes what the installer must write. The classical
+driver still rejects A.
 
 [HT_TYSTAMP_MACHINE](proof/tystamp.ml) constructs the new operator's
 stamp from its index and the live Bool ID. Each iteration calls
@@ -703,6 +702,28 @@ the private Ind marker only to build the new type. The [box test](tests/witness.
 passes the guard's output registers directly into this routine,
 checks all seven new keys, and repeats with a full dictionary.
 It checks that no wire slot or manifest cursor moves.
+
+[HT_AINSERT_MACHINE](proof/ainsert.ml) covers the 168-byte
+[publication routine](src/ainsert.S) on its own. Given the descriptor,
+validated predicate slot, previous tables and the four type IDs,
+it checks directory capacity before writing. Success prepends one
+32-byte operator row, one [64-byte companion](proof/bijection_store.ml)
+for the two functions, consumes two manifest entries and sets the
+pending request to 2. The capacity includes the initial ind row, which
+has no companion. Each companion holds input slices for the two names,
+the two scheme IDs, the new type ID and a stable physical predicate
+slot. HT_BIJ_EL gives indexed access in D order even after later
+constant declarations. HT_BIJ_SCHEMES places both types in the
+symbol list. The frame covers both rows and their name slices even
+when the scratch descriptor is overwritten.
+
+The [fixture](tests/witness.py) calls the guard, builder and
+publication routine, clears scratch, then uses the actual b scanner
+to resolve `1$box` to the installed ID. It also checks rejection
+with a full directory. The call sequence is still a test adapter.
+Linking these stages into one proof, resolving the new constant
+names, validating both bijection claims and integrating the stream
+driver remain open.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and

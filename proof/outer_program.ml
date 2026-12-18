@@ -18,6 +18,7 @@ needs "../../proof/tystamp.ml";;
 needs "../../proof/ascheme.ml";;
 needs "../../proof/atypes.ml";;
 needs "../../proof/ainsert_code.ml";;
+needs "../../proof/ainsert.ml";;
 needs "../../proof/type_store.ml";;
 needs "../../proof/scheme_plain.ml";;
 needs "../../proof/manifest_fresh.ml";;
