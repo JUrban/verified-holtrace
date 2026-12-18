@@ -23,14 +23,20 @@ let HT_DECL_HEADER = prove
   MATCH_MP_TAC HT_SAME_SUBWORDS THEN EXISTS_TAC `152` THEN
   ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV);;
 
-let HT_KNOWN_FOOTPRINT = prove
- (`!prior old layout us vs. ht_footprint (ht_regions layout) (ht_known prior old layout us vs)`,
-  REWRITE_TAC[FORALL_PAIR_THM;ht_footprint;ht_regions;ht_known] THEN
+let ht_live_graph = new_definition
+ `ht_live_graph names types nodes (ctx,nb,nc,nh,tybase,tc,th,tb,tymax,base,cap,heads,mb,slots) us vs s <=>
+    ht_names_store names ctx nb nc nh s /\
+    ht_types_store names types us ctx tybase tc th tb tymax s /\
+    ht_terms_store names types nodes vs ctx base cap heads mb slots s`;;
+
+let HT_LIVE_GRAPH_FOOTPRINT = prove
+ (`!names types nodes layout us vs.
+    ht_footprint (ht_regions layout) (ht_live_graph names types nodes layout us vs)`,
+  REWRITE_TAC[FORALL_PAIR_THM;ht_footprint;ht_regions;ht_live_graph] THEN
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2
     (STRIP_ASSUME_TAC o REWRITE_RULE[ALL] o MATCH_MP HT_AGREE_RANGES) STRIP_ASSUME_TAC) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_DECL_HEADER) THEN
-  MAP_EVERY EXISTS_TAC [`names:num->string->bool`;`types:num->type->bool`;`nodes:num->term->bool`] THEN
-  ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THENL
+  REPEAT CONJ_TAC THENL
    [FIRST_ASSUM (MP_TAC o REWRITE_RULE[ht_names_store] o check (fun th ->
        fst(strip_comb(concl th)) = `ht_names_store`)) THEN
     REWRITE_TAC[ht_names_store] THEN STRIP_TAC THEN EXISTS_TAC `ns:int64 list` THEN
@@ -54,6 +60,19 @@ let HT_KNOWN_FOOTPRINT = prove
       MATCH_MP_TAC HT_KEEP_ARENA THEN FIRST_ASSUM(fun th ->
        if is_comb(concl th) && fst(strip_comb(concl th)) = `(<=):num->num->bool`
        then EXISTS_TAC (rand(concl th)) else failwith "capacity")]] THEN
+  EXISTS_TAC `s:x86state` THEN ASM_REWRITE_TAC[]);;
+
+let HT_KNOWN_LIVE = prove
+ (`!prior old layout us vs s. ht_known prior old layout us vs s <=>
+    ?names types nodes. ht_live_graph names types nodes layout us vs s /\
+        (!i x. prior i x ==> types i x) /\ (!i x. old i x ==> nodes i x)`,
+  REWRITE_TAC[FORALL_PAIR_THM;ht_known;ht_live_graph;CONJ_ASSOC]);;
+
+let HT_KNOWN_FOOTPRINT = prove
+ (`!prior old layout us vs. ht_footprint (ht_regions layout) (ht_known prior old layout us vs)`,
+  REWRITE_TAC[ht_footprint;HT_KNOWN_LIVE] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
+  MAP_EVERY EXISTS_TAC [`names:num->string->bool`;`types:num->type->bool`;`nodes:num->term->bool`] THEN
+  ASM_REWRITE_TAC[] THEN MATCH_MP_TAC(REWRITE_RULE[ht_footprint] HT_LIVE_GRAPH_FOOTPRINT) THEN
   EXISTS_TAC `s:x86state` THEN ASM_REWRITE_TAC[]);;
 
 let HT_DECLS_FOOTPRINT = prove

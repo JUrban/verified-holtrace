@@ -757,9 +757,21 @@ A nonzero argument ID must match the right operand. D needs this
 check because the same variable also occurs under the predicate.
 [Tests](tests/bijections.py) exercise both directions and include
 wrong types, encodings, namespaces, long shared suffixes and
-substitution of selection for equality. The caller still needs to
-choose the rows and name, verify the predicate application in D,
-check the empty hypothesis list and publish the claim.
+substitution of selection for equality.
+
+[HT_BIJCLAIM_MACHINE](proof/bijclaim.ml) verifies the enclosing
+[651-byte routine](src/bijclaim.S) for either direction. Given a term
+slot and an installed companion for a declaration in the history,
+success implies exact equality to that declaration's A or D fact and
+the reference `ht_full_claim` judgment with empty hypotheses. The
+two literal variable names are bytes of the verified text. In the D
+direction the code decodes the outer equality, fetches the saved
+predicate slot and checks the application head and argument ID. An
+alias slot containing the same predicate is safe. The 40-byte stack
+frame is disjoint from the [live graph](proof/decl_footprint.ml) and
+the companion's inputs. The caller still needs to resolve the D
+reference, check that the claim actually has no hypotheses and
+publish it in the stream.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and
