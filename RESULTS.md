@@ -1008,3 +1008,23 @@ and the 26,057-byte checker section
 `cdd2a459c34aa40c7da5885d7f7fda8dcbbe108c20c754647976424179793f0e`.
 This experiment has no machine proof. Run `CPU=17 make bench-filter`
 to alternate it with C on the same core for five pairs.
+
+### Paired runs with the absence filter
+
+[Five pairs](benchmark/paired-filter.json) ran on CPU 17. Each process
+started from scratch with the same warm file. C went first in pairs 1,
+3 and 5. The other cores were running HOL proofs. C read from stdin
+and the x86 launcher mapped the input. Both times include launch, input
+access and teardown. Only the x86 run checks the supplied axiom policy,
+26 required declarations and final goal.
+
+| Program | Median | Range | Peak RSS |
+|---|---:|---:|---:|
+| C reference | 137.416 s | 136.619–137.739 s | 23,052,332 KiB |
+| Experimental filtered x86 | 125.299 s | 125.169–127.092 s | 22,097,236 KiB |
+
+The filtered binary accepted every run and finished first in all five
+pairs. Its median elapsed time was 8.82% lower. This is the first
+full-file comparison in which the experimental checker beats C.
+The published typed machine theorem uses the earlier section and still
+has premises for initialization and the handler contract.

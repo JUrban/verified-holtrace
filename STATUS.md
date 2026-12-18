@@ -4,6 +4,7 @@
 
 | Evidence | Scope | Boundary |
 |---|---|---|
+| Tested in an executable | [Filtered interner](RESULTS.md#paired-runs-with-the-absence-filter) | Five alternating pairs on CPU 17. The experimental checker accepted in 125.30 s median, 8.82% less time than C at 137.42 s. Other cores were busy. The new instructions have no machine proof. |
 | Tested in an executable | [Single-core pruned Fermat](RESULTS.md#checking-the-fixed-flt-history) | `build/typed-wide` accepted the full 3,915,837,298 bytes in all five runs with the FLT goal, axiom policy and 26 required declarations. The median was 158.41 s against 137.36 s for C. No end-to-end x86 FLT theorem yet. The [T matcher](SOUNDNESS.md#the-ten-rule-call) can reject a valid comparison above 2^26 visits after unfolding sharing. |
 | Conditional machine theorem | [Typed entry through return](proof/typed_entry.ml) | HT_TD_ENTRY connects the 25,981 bytes to [direct-calculus FLT](proof/plain_fermat.ml). The initial memory invariant and [handler and frame obligations](proof/typed_loop.ml) remain premises. This excludes the experimental filtered interner. |
 | Proved in HOL Light | [Fixed FLT declarations](proof/typed_pins.ml) | The 26 expected formulas identify the required entries in an indexed history. [HT_ANCHOR_FINISH](proof/anchor_finish.ml) checks the cursor update after publication of a declaration fact. [Dispatch and EOF](proof/anchor_route.ml) are checked against the x86 bytes. |
