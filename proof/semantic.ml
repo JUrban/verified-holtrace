@@ -72,3 +72,4 @@ needs "../proof/type_slots.ml";;
 needs "../proof/type_instance.ml";;
 needs "../proof/plain_language.ml";;
 needs "../proof/plain_view.ml";;
+needs "../proof/plain_binary.ml";;
