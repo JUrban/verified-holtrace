@@ -486,7 +486,9 @@ convention described in the source. It takes two projected IDs and a list
 of projected source and replacement pairs. The precondition requires a
 [stable view](proof/sframe.ml) of code, keys, masks and the pairs outside
 the 49,152-byte scratch area below the return address. The caller must
-establish that view. It must also check the source variables and replacement
+establish that view. [HT_SMATCH_MODEL](proof/ssite.ml) derives it from
+the projected store, pair array and nonoverlap conditions, and proves
+that returning one implies `ACONV (VSUBST il l) r`. The caller must also check the source variables and replacement
 types before using the result as an inference.
 
 A successful return proves the direct image equation on projected terms.
