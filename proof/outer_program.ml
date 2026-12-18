@@ -13,6 +13,7 @@ needs "../../proof/opfresh.ml";;
 needs "../../proof/apins.ml";;
 needs "../../proof/subset_names.ml";;
 needs "../../proof/anames.ml";;
+needs "../../proof/acheck.ml";;
 needs "../../proof/type_store.ml";;
 needs "../../proof/scheme_plain.ml";;
 needs "../../proof/manifest_fresh.ml";;

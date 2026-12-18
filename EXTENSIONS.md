@@ -660,9 +660,23 @@ subroutine results, the earlier history and manifest invariants, and a
 replaceable pending request. It also recovers the exact residual pin
 list after the two names. The [linked tests](tests/anames.py) cover
 the first four type names in the single-file trace and preservation of
-the parameter ID. The call from the payload checker to the name guard,
-writing the new symbols and checking both bijection claims remain open.
-The classical driver still rejects A.
+the parameter ID.
+
+[HT_ACHECK_RECORD](proof/acheck.ml) covers the entire 2,304-byte
+[guard](src/acheck.S), including the call from the payload checker
+to the name guard. It takes the A payload without the opcode and line
+feed. The caller provides a live theory, indexed directory, validated
+constant manifest prefix, replaceable request and the memory layout
+including 49,240 stack bytes below the return word. A nonzero return
+gives the new operator index, the extended theory and the exact
+`ht_full_record` transition for opcode 65. It preserves the theorem
+store and both cursors. The stronger [frame rule](proof/decl_footprint.ml)
+carries all previously known IDs, including directory stamps, through
+the parameter-type allocation. [Linked tests](tests/witness.py) cover
+the box declaration and mutations that reach the name checks.
+The transition describes what the installer must write. Installing
+the symbols, checking the two bijection claims and integration with
+the stream driver remain open. The classical driver still rejects A.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and

@@ -6,7 +6,7 @@ u64 = ct.c_uint64
 witness = ct.CDLL("build/witness.so").ht_witness
 witness.argtypes = [ct.POINTER(u64), u64, u64]
 witness.restype = u64
-ctx = (u64 * 27)()
+ctx = (u64 * 60)()
 records = (u64 * 16)()
 slots = (u64 * 8)()
 cells = (u64 * 9)()
@@ -217,13 +217,13 @@ for i, (tag, a, b) in enumerate([(0, 3, 2), (3, 1, 1), (1, 0, 3), (2, 3, 2), (2,
     slots[i] = (i+1) << 32 | [2, 3, 5, 4, 1][i]
 
 
-def joined(raw, expected, k=5):
+def joined(raw, expected, k=5, run=join):
     src = ct.create_string_buffer(raw)
     scratch = (u64 * (3*k + 2))()
     tmp = ct.cast(ct.byref(scratch, 8), ct.POINTER(u64))
     arrays = (records, slots, cells, ends, classes, src, tyslots, namekeys)
     before = [bytes(a) for a in arrays]
-    ok = join(src, len(raw), ctx, tmp, k, out)
+    ok = run(src, len(raw), ctx, tmp, k, out)
     assert scratch[0] == scratch[-1] == 0
     assert before == [bytes(a) for a in arrays]
     assert ok == expected, (raw, expected, ok)
@@ -244,6 +244,29 @@ for cut in range(len(payload)):
 for raw in [b"#!@" + suffix, b"##!" + suffix, payload[:-2], payload+b"A]", payload+b"B]",
             payload[:-2]+b"B]", payload[:-2]+b"Z]", payload[:-2]+b"B]A]"]:
     joined(raw, 0)
+# The complete guard also reads the operator directory and two
+# declaration-name rows. It returns box's new operator index.
+guard = ct.CDLL("build/acheck.so").test_acheck
+guard.argtypes, guard.restype = aread.argtypes, u64
+ind, pack, unpack = map(ct.create_string_buffer, [b"ind", b"pack", b"unpack"])
+ops = (u64 * 4)(ct.addressof(ind), 3, 0, 1)
+pins = (u64 * 12)()
+pins[:2] = ct.addressof(pack), 4
+pins[6:8] = ct.addressof(unpack), 6
+ctx[47:49] = ct.addressof(pins), 2
+ctx[57:59] = ct.addressof(ops), 1
+ctx_before = bytes(ctx)
+joined(payload, 3, 4, guard)
+for raw in [payload.replace(b"box", b"ind"), payload.replace(b"box", b"bool"),
+            payload.replace(b"pack", b"pock"), payload.replace(b"unpack", b"pack"),
+            payload.replace(b"pack]unpack", b"unpack]pack"), payload+b"B]",
+            payload[:-1], payload[:-2]+b"Z]", b"#!@" + suffix]:
+    joined(raw, 0, run=guard)
+assert bytes(ctx) == ctx_before
+ctx[48] = 1
+joined(payload, 0, run=guard)
+ctx[48] = 2
+print("PASS: linked A guard including both constant keys, operator and pinned indices")
 # Make B a known type. This exercises the check against the actual term,
 # after both ordered names have been resolved successfully.
 keys[12] = 1 << 62 | 4 << 31
