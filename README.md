@@ -369,6 +369,8 @@ more traces and up to 44 GiB of address space per checking process.
 CPU=18 make join-fermat      # build/joined.50
 CPU=18 make prune-fermat     # build/fermat-pruned.50
 CPU=18 make verify-fermat    # five fresh C checks of each, build/single-c.json
+make replay                  # install the replay kernel and exercise the controls
+CPU=18 make replay-single    # independent kernel check, build/single-hol.log
 ```
 
 The converter renumbers all four ID spaces, interns exact named terms,
@@ -384,6 +386,15 @@ Treat both output files as untrusted proof inputs. The converter counts
 three initial axioms and retains the requested name. A separate replay
 must check their actual statements, the definitions and the final goal.
 C accepts arbitrary X lines. A malicious label alone can name any theorem.
+
+[The independent replay](scripts/replay-single.sh) starts a new HOL Light
+process with no theorem imports. The restore worker can introduce checked
+definitions. It compares all the claims, forbids new axioms and fails on
+an unresolved X. After restoring, the script checks the exact closed
+statement written before replay and checks the axioms again. A negative
+control with the FERMAT_LAST_THEOREM label attached to ONE_OR_PRIME passed
+the C checker and the kernel inference checks. The final statement
+comparison rejected it.
 
 ## Source lock
 

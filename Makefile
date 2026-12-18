@@ -1173,3 +1173,7 @@ prune-fermat:
 	CPU=$${CPU:-18} scripts/single.sh prune
 verify-fermat: build/measure
 	CPU=$${CPU:-18} scripts/single.sh verify
+
+.PHONY: replay-single
+replay-single:
+	CPU=$${CPU:-18} scripts/replay-single.sh
