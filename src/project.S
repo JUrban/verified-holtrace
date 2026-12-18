@@ -1,5 +1,5 @@
-/* Extend the projection cache up to named node RSI. The named DAG
-   is in insertion order. No parent ever refers to a later node. */
+/* Extend the projection cache up to named node RSI. Check that the
+   children of each compound node are already in the filled prefix. */
 #include "project.h"
 .text
 .global ht_project
@@ -27,9 +27,13 @@ ht_project:
     mov LP_CACHE(%rdi),%r8
     mov %esi,%eax
     and $0x7fffffff,%eax
+    cmp %ebx,%eax
+    ja .Linvalid
     mov (%r8,%rax,4),%eax
     shr $31,%rsi
     and $0x7fffffff,%esi
+    cmp %ebx,%esi
+    ja .Linvalid
     cmp $3,%r10
     je .Llam
     mov (%r8,%rsi,4),%esi
@@ -75,6 +79,9 @@ ht_project:
     mov %eax,(%rcx,%rbx,4)
     mov %rbx,LP_FILLED(%rdi)
     jmp .Lloop
+.Linvalid:
+    xor %eax,%eax
+    jmp .Lexit
 .Lanswer:
     mov LP_CACHE(%rdi),%rcx
     mov (%rcx,%r12,4),%eax

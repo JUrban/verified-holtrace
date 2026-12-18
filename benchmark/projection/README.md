@@ -49,7 +49,7 @@ After `make reference`, use `make projection-test` to check the fixtures and pri
 ## Differential check of the assembly
 
 `CPU=18 make projection-diff` prepares the same three extracts and compares
-the 724-byte assembly implementation in `src/project.S` with C in skip
+the 744-byte assembly implementation in `src/project.S` with C in skip
 mode. It checks all named slots, all intermediate projected keys and the
 free-variable masks. The harness compares the linked sections byte for
 byte with the build objects. It uses opaque exact IDs for all extracted
@@ -64,14 +64,14 @@ decoder are outside the clock.
 
 | Extract | Matched slots | Matched nodes | Work units spent | Seconds |
 |---|---:|---:|---:|---:|
-| prime.50 | 176,338 | 198,228 | 68,323 | 0.141 |
-| first Fermat segment | 20,114,456 | 23,525,484 | 12,472,379 | 3.074 |
-| pruned first segment | 12,852,049 | 15,604,589 | 9,172,369 | 1.758 |
+| prime.50 | 176,338 | 198,228 | 68,323 | 0.140 |
+| first Fermat segment | 20,114,456 | 23,525,484 | 12,472,379 | 2.957 |
+| pruned first segment | 12,852,049 | 15,604,589 | 9,172,369 | 1.718 |
 
 A work unit is one visit to a node whose mask bit is set. The caller
 supplies a work budget and a projected-node capacity, and the assembly
 allows 1,024 nested compound calls. Exceeding any limit can cause a
 rejection. The caller must bound the requested named ID, supply a
-topologically ordered dictionary and size the one-based cache and mask
-arrays to include the last ID. The routine is under verification and is
+valid named dictionary and size the one-based cache and mask
+arrays to include the last ID. The loop checks that neither child is a forward reference. The routine is under verification and is
 separate from the U/R/B checker. These timings do not cover proof replay.

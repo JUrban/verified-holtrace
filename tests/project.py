@@ -111,6 +111,9 @@ check(atoms, cap=0, failure=1)
 check(special, cap=len(atoms)+1, failure=37)
 check(special, fuel=0, failure=37)
 check(atoms+[(3,1,2)], fuel=0)
+for tag in (2, 3):
+    for a, b in ((2, 1), (1, 2), (LIMIT, 1), (1, LIMIT)):
+        check([(0,1,1), (tag,a,b)], failure=2)
 check([(0,1,1)] + [(2,1,i) for i in range(1,1101)] + [(3,1,1101)], failure=1102)
 # Shared subtrees must fail safely on fuel exhaustion.
 check([(0,1,1)] + [(2,i,i) for i in range(1,60)] + [(3,1,60)], fuel=500, failure=61)
