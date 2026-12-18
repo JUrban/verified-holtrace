@@ -62,7 +62,7 @@ let HT_PROGRAM_CODE = prove
   FIRST_X_ASSUM MATCH_MP_TAC THEN
   ASM_REWRITE_TAC[ht_drive_begin;ht_static;ht_claims_blank]);;
 
-let ht_check_program extra tail file =
+let ht_check_section def extra tail file =
   let leaves = [ht_drive_mc;ht_dispatch_mc;ht_fixed_mc;ht_claims_mc;ht_target_mc;
                 ht_precache_mc;ht_refl_mc;ht_assume_mc;ht_rb_mc;ht_deny_mc;
                 ht_guardeqmp_mc;ht_guarddeduct_mc;ht_triple_mc;ht_orient_mc;
@@ -77,9 +77,11 @@ let ht_check_program extra tail file =
       then bytes(hd args) @ bytes(last args)
       else map (dest_small_numeral o rand) (dest_list t)
     else bytes(rhs(concl(find (fun th -> lhs(concl th) = t && hyp th = []) defs))) in
-  let expected = bytes (rhs(concl(SPEC tail ht_program))) in
+  let expected = bytes (rhs(concl(SPEC tail def))) in
   let ic = open_in_bin file in
   if in_channel_length ic <> length expected then failwith "program length";
   List.iteri (fun i b -> if input_byte ic <> b then
     failwith ("mismatched program byte " ^ string_of_int i)) expected;
   close_in ic;;
+
+let ht_check_program = ht_check_section ht_program;;

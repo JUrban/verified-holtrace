@@ -1,6 +1,6 @@
 # verified-holtrace
 
-This project aims to verify a single-core x86-64 HOLTrace checker down to its executable instructions using Harrison's HOL Light and s2n-bignum framework. See the [project specification](HANDOFF.md). Five machine proofs cover the same fixed Boolean beta goal. The [seven-rule executable](#seven-rule-executable) uses the general driver and typed term dictionaries. The earlier `build/slice` uses a restricted grammar. None handles library traces or Fermat's Last Theorem (FLT).
+This project aims to verify a single-core x86-64 HOLTrace checker down to its executable instructions using Harrison's HOL Light and s2n-bignum framework. See the [project specification](HANDOFF.md). Six machine proofs cover the same fixed Boolean beta goal. The [eight-rule executable](#eight-rule-executable) uses the general driver and typed term dictionaries. The earlier `build/slice` uses a restricted grammar. None handles library traces or Fermat's Last Theorem (FLT).
 
 **[One-page status](STATUS.md)** · [Claim comparisons on real traces](RESULTS.md#comparing-hypothesis-lists) · [Candle timings](benchmark/candle/README.md#measurements) · [Next executable milestone](NEXT_STEPS.md)
 
@@ -13,6 +13,7 @@ This project aims to verify a single-core x86-64 HOLTrace checker down to its ex
 | [Streaming reference](proof/drain.ml) | Forward reading and evaluation proved equivalent to the pure reference checker on every byte list |
 | [Framing](proof/record.ml) | Verified x86 routines for the file header and for splitting the next record into its opcode, payload and remaining input |
 | [General driver](proof/claim_handler.ml) | The driver proof now covers claim parsing, validation, publication, state preservation and EOF given a validator contract for each opcode |
+| [Eight-rule machine proof](proof/eight_semantic.ml) | Covers R, U, B, V, E, F, P and Z with no external inference callback. A successful return entails acceptance, derivability and Model validity for the fixed goal. |
 | [Seven-rule machine proof](proof/seven_semantic.ml) | Adds V and E to the five-rule driver. Both compare all three equations and validate the claimed hypothesis union. |
 | [Five-rule machine proof](proof/inference_semantic.ml) | U, R, B, P and Z with projected hypothesis comparison. A successful return implies reference acceptance, derivability and Model validity for the fixed goal. |
 | [Cached reflexivity proof](proof/cached_semantic.ml) | U, R, B with R modulo alpha, verified from empty tables through return. The target is still the exact beta theorem. |
@@ -67,6 +68,25 @@ The example prints `verified |- (\p:bool. p) p = p`. A malformed, unsupported or
 [pure.50](tests/pure.50) uses all ten pure rules to derive the same beta equation. Run `make semantic` to evaluate it inside HOL Light. Look for HT_PURE_FILE_SEMANTIC in build/semantic.log. The machine audit also evaluates the [streaming version](proof/stream_examples.ml) and eleven rejection cases directly in HOL Light. Look for HT_STREAM_CONCLUSION in build/machine.log. Both evaluations produce proofs. The standalone slice rejects that broader grammar.
 
 For the minimal executable build use `make check`. This checks linkage only. Run `make prove` for the HOL proofs. A successful proof run writes `SEMANTIC_CHECKED` and `MACHINE_CHECKED` in `build/{semantic,machine}.log`. The build rejects OCaml load errors even if the toplevel exits zero. Proofs take minutes. `make clean` removes local executable products and preserves downloaded data and long-running traces.
+
+## Eight-rule executable
+
+```sh
+make build/eight
+build/eight <tests/eight.50
+build/eight <tests/abs.50
+python3 tests/eight.py
+```
+
+This driver verifies the eight fixed-arity pure rules. It adds
+abstraction (F) to the seven-rule driver. The [first input](tests/eight.50)
+exercises all eight. The [second](tests/abs.50) uses F with a nonempty
+parent hypothesis. Both finish at the exact beta goal
+`|- (\p:bool. p) p = p`. A successful return from the
+[12,055-byte section](proof/eight_semantic.ml) uses no external
+inference validation. See [the proof boundary](SOUNDNESS.md#the-eight-rule-call).
+The development adapter caps input at 16 MiB. Substitutions,
+definitions, names, axioms and general targets remain unsupported.
 
 ## Seven-rule executable
 

@@ -449,4 +449,31 @@ A successful fallthrough establishes the free-variable side condition
 of the pending rule. The frame confines writes to 49,152 bytes below
 RSP and preserves the three saved driver registers. See the [limits
 and tests](benchmark/projection/README.md#abstraction-side-conditions).
-This pass still needs to be linked to the equation and hypothesis checks.
+The eight-rule executable links this pass to the equation and hypothesis checks.
+
+## The eight-rule call
+
+[HT_EIGHT_MACHINE](proof/eight_semantic.ml) covers all 12,055 bytes of
+the `.ht_inference` section in `build/eight`, SHA-256
+`ad230211e70e33a59983f85e554bc1aca3ffcda3ec9d4bdfd06d1ccc93f2e877`.
+Under the [entry and layout conditions](proof/eight_code.ml), return
+value one entails acceptance by the set checker on the actual input
+bytes, derivability and Model validity of the fixed beta goal. The
+caller supplies disjoint storage and initialized tables. The adapter,
+file I/O, allocation and success report are outside the theorem.
+
+The [preparation proof](proof/ready.ml) combines the ABS precheck
+with projection. Both borrow scratch below RSP. Their writes must
+preserve the input, code, saved registers, return addresses, declarations
+and theorem archive. The precheck also preserves the projection tables.
+The [claim handler](proof/ready_handler.ml) carries its conclusion through
+validation and publication. A claim becomes a parent only after both passes
+succeed.
+
+The [F validator](proof/abs_rule.ml) checks the literal named lambda
+keys for both sides of the equation. It checks the candidate hypotheses
+for type and distinctness. It supplies the same parent twice to the
+[union walk](proof/setone.ml), using idempotence of set union. Literal
+checks and the forward walk can reject valid alternate encodings.
+Traversal and storage limits also permit rejection. All eight rule
+contracts have proofs and the remaining opcodes reject.
