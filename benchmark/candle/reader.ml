@@ -96,7 +96,7 @@ let claim s terms nt th =
     require (covers h hs && covers hs h) "claim hypotheses";
     hyp_alpha := !hyp_alpha + 1;;
 
-let replay file type_limit term_limit theorem_limit =
+let replay_with export resolve define define_type file type_limit term_limit theorem_limit =
   hyp_order := 0; hyp_alpha := 0; concl_alpha := 0;
   let dummy = mk_const ("=",[]) in
   let dummy_th = REFL dummy in
@@ -144,6 +144,7 @@ let replay file type_limit term_limit theorem_limit =
            pending := None)
     else if tag = '/' then
       let i,j = slot s 1 (!np) in
+      export (tail_name s i) (Array.get proofs j);
       names := !names + 1;
       if j = !np - 1 then latest_name := tail_name s i else ()
     else if tag = 'S' || tag = 'T' then
@@ -162,21 +163,21 @@ let replay file type_limit term_limit theorem_limit =
       let i,t = tm 1 in let v,rhs = dest_eq t in
       let name,ty = dest_var v in
       require (name = tail_name s i) "definition name";
-      queue (new_basic_definition t)
+      queue (define name t)
     else if tag = 'A' then
       let i,ty = at s 1 types (!nt) in
       let j,r = tm i in let k,p = th j in
       let body,arg = dest_comb (concl p) in
       let name,a,b,rest = type_names s k in
       require (hyp p = [] && body = r && type_of arg = ty) "type witness";
-      let u,v = new_basic_type_definition name (a,b) p in
+      let u,v = define_type name a b rest ty r p in
       append_entry typedefs nd v; queue u
     else if tag = 'D' then
       let i,p = at s 1 typedefs (!nd) in finish i; queue p
     else
       let i,v = tm 1 in finish i;
       queue (if tag = 'U' then ASSUME v else if tag = 'R' then REFL v
-             else if tag = 'B' then BETA v else if tag = 'X' then typed_axiom v
+             else if tag = 'B' then BETA v else if tag = 'X' then resolve v
              else failwith "unsupported opcode") in
   let rec loop () =
     match Text_io.inputLine fd with
@@ -197,3 +198,8 @@ let replay file type_limit term_limit theorem_limit =
   print_endline ("DIFFERENCES " ^ string_of_int (!hyp_order) ^ " " ^
     string_of_int (!hyp_alpha) ^ " " ^ string_of_int (!concl_alpha));
   result,!latest_name;;
+
+let replay file type_limit term_limit theorem_limit =
+  replay_with (fun name th -> ()) typed_axiom (fun name t -> new_basic_definition t)
+    (fun name a b rest ty r p -> new_basic_type_definition name (a,b) p)
+    file type_limit term_limit theorem_limit;;

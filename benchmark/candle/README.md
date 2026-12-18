@@ -69,3 +69,34 @@ Candle's hypothesis order can differ from the input. The reader first tries exac
 [Candle's guarantee](https://cakeml.org/candle/) concerns the kernel-controlled output of Kernel.print_thm together with its logical context. The harness calls that function and saves the combined output in `build/candle-*.log`. The process also writes ordinary text to stdout. Timing markers and string checks on a combined log are not proof certificates. We did not reproduce the upstream HOL4 machine-code proof or establish its applicability to this exact build.
 
 The reader is restricted to fixed, independently checked inputs with known allocation bounds. It does not enforce every grammar, pending-rule, typedef metadata, name or import constraint. For instance, an incoming rule can replace an unclaimed rule. It has no proof connecting acceptance on arbitrary bytes to the requested target and permitted context. Such a proof and a verified executable would be required to use this route for the project.
+
+## Linked prefix in one session
+
+[The linked run](linked-9.json) checked **93,959,623 claims** across the first nine closed segments. It took 887.77 seconds from process launch through the final export, with 870.82 seconds inside the nine replay intervals. This was a single run on CPU 17 with a 20 GiB heap and a peak RSS of 20,993,400 KiB. Other cores were running proof and trace jobs.
+
+| Segment | Imports resolved | Closed exports | Candle replay, s | C segment check, s |
+|---|---:|---:|---:|---:|
+| 1 | 0 | 18,413 | 58.49 | 10.28 |
+| 2 | 2,973 | 12,283 | 65.20 | 10.36 |
+| 3 | 6,379 | 12,282 | 56.97 | 10.29 |
+| 4 | 3,793 | 6,356 | 65.89 | 11.06 |
+| 5 | 6,088 | 6,468 | 76.74 | 11.09 |
+| 6 | 8,776 | 4,097 | 61.72 | 10.67 |
+| 7 | 7,673 | 4,457 | 89.39 | 11.23 |
+| 8 | 7,016 | 6,363 | 321.49 | 11.44 |
+| 9 | 7,323 | 5,704 | 74.94 | 10.66 |
+| Total | 50,021 | 76,423 | 870.82 | 97.08 |
+
+The last column comes from the [upstream logs](../segments-9.json), one earlier invocation per segment. C checks each file in isolation and accepts its axiom lines as given. Candle checks the links. The aggregate ratio of 8.97 and the segment-eight ratio of 28.1 describe these particular workloads. A single first-cut ratio is a poor predictor of later costs.
+
+[link.ml](link.ml) retains closed HTL_ theorems across cuts. An X line must match an existing axiom or a previously exported theorem with the exact typed conclusion and no hypotheses. Only the first segment can introduce one of the three allowed axioms. The hash selects a bucket and full term equality decides the match. The current cut's exports are added after replay. Repeated definitions must agree with the recorded input, and repeated type definitions must match the predicate, representation type, names and parameter list. In each case the kernel theorem from the earlier definition is reused. Each cut checks its witness before a type definition. The cumulative context after cut nine had three axioms, 2,408 definitions and 30 type definitions.
+
+Candle observed 220,966 reordered hypothesis lists. All conclusions matched structurally. Import resolutions, export counts and cumulative context counts agree with the separate HOL Light logs on every cut. This checks a prefix only. The reader accepts the HTL_ naming pattern in these cuts and has no check of the final FLT statement yet.
+
+Use the same pinned inputs and setup as above, then run
+
+```sh
+CPU=17 python3 benchmark/candle/linked.py benchmark/segments-9.json >build/linked.json
+```
+
+[linked.py](linked.py) verifies the trace hashes and checks the counts returned by the reader. It passes filenames and allocation and export counts to Candle. No theorem, import mapping or mathematical result comes from the manifest. The run that produced the recorded data started before the ninth HOL Light replay finished. Its ninth row was compared to the completed HOL Light log afterwards. The harness now checks all nine automatically with the published snapshot. The ordinary interactive probes use the same reader with the original single-file behavior. The five-run results above predate the addition of the reader hooks, at commit 6d0829c.

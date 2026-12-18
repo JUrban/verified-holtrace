@@ -289,3 +289,7 @@ A second harness entry includes the [x86 EOF path](src/target.S) and [exact goal
 ## Projected terms and sets
 
 [Five-run measurements](benchmark/projection/README.md) on already decoded segment 1 found a median of 2.489 seconds to project 20,114,456 declarations using a free-variable filter and 0.288 seconds to sort hypotheses and check the sets for 8,435,605 fixed-rule claims. Adding a direct-mapped cache halved the remaining binder visits but increased median projection time to 2.622 seconds. These C experiments omit several checking steps and have no machine proof.
+
+## Independent Candle replay of linked cuts
+
+[The first nine segments](benchmark/candle/README.md#linked-prefix-in-one-session) passed in one Candle session with 50,021 imports resolved from earlier closed exports. Candle took 887.77 seconds wall time including startup. Segment eight took 321.49 seconds of replay alone. The logs agree on context counts and import resolutions. The Candle harness remains unverified and this prefix contains no final FLT verdict.

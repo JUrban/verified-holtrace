@@ -16,7 +16,7 @@
 | Tested with a C validator | [Eight rules](tests/claims.c) and [claim staging](src/claims.S) | The 6,439-byte prefix stages claims and checks EOF. Its callback still checks the rule and assumptions in unverified C. |
 | Tested in an assembly harness | [All ten operand forms](tests/fixed.c) | The 5990-byte prefix adds S and T. A C observer checks operand identities and advances the theorem count. It skips inference validation. |
 | Independent checks | [Claim diagnostic](RESULTS.md#comparing-hypothesis-lists) and [Fermat run](README.md#fermat) | Measurements use upstream tools. Segment checks leave dependencies to be linked. |
-| Timing experiment | [Candle kernel replay](benchmark/candle/README.md#measurements) | Replays prime.50 and the first Fermat cut, pruned and unpruned. The reader and its report are unverified. |
+| Timing experiment | [Candle kernel replay](benchmark/candle/README.md#measurements) | Replays prime.50 and the first Fermat cut, pruned and unpruned. A [linked prefix](benchmark/candle/README.md#linked-prefix-in-one-session) covers nine cuts in one session. The reader and its report are unverified. |
 | Missing | General proof-checking executable | Machine inference validation, claim publication and preservation, names, general goals, extension theory, complete executable and FLT replay with measured single-core performance. |
 
 The next executable target uses the general driver for R, U, B, V, E, F, P and Z with checked claims and a fixed end goal. Unsupported instructions must reject. See [implementation order](NEXT_STEPS.md), [trust boundary](SOUNDNESS.md) and [reproduction instructions](README.md).
