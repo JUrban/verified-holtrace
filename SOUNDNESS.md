@@ -523,3 +523,19 @@ derives the slot properties from named terms and a filled projection
 cache. [HT_SB_HEAD_STEP](proof/sbind_step.ml) proves the variable tag
 and type check including repeated entries. The standalone tests also
 exercise the handoff to the comparison routine.
+
+### S claim comparison
+
+[HT_SCLAIM](proof/sclaim_run.ml) covers the 451 bytes starting at
+[ht_sclaim](src/sclaim.S), including the comparison helper. It assumes
+two ranges ending at the two conclusions, a stable mapping from the
+slots to projected terms, checked replacement pairs, and 49,232 bytes
+of stack scratch. A return of one implies the claimed conclusion is
+the image of the parent conclusion and the claimed hypothesis set
+equals the image of the parent set. The empty case compares only the
+conclusions if both lists are empty. Otherwise the routine checks
+each inclusion separately. Distinct parent hypotheses can have the
+same image. A failed search or exhaustion can reject. This result
+alone does not check the Boolean types or uniqueness of the claimed
+hypotheses, decode the pairs, or establish that a parent is proved.
+The eight-rule executable still rejects S.

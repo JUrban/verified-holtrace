@@ -1,6 +1,6 @@
 # Verification status
 
-**Only the fixed beta target currently has an unconditional machine-code soundness theorem.** The general checker is under construction. No executable in this repository has verified Fermat's Last Theorem from the foundational axioms.
+**The eight-rule x86 driver checks general traces in its fragment from entry through return, with no remaining validator premises.** All end-to-end machine theorems so far share the fixed beta goal. They assume the launcher's input and memory contract. No executable in this repository has verified Fermat's Last Theorem from the foundational axioms.
 
 | Evidence | Scope | Boundary |
 |---|---|---|
@@ -19,6 +19,7 @@
 | Proved in HOL Light | [Five-rule driver](proof/inference_semantic.ml) | [9,211 bytes](README.md#five-rule-executable), U, R, B, P and Z. Covers the conditional branches, projection, parents, conclusions, hypotheses and EOF through return. No rule premises remain. The same fixed goal and external adapter obligations apply. |
 | Proved in HOL Light | [Driver with cached reflexivity](proof/cached_semantic.ml) | [7,903 bytes](README.md#cached-reflexivity-executable) from entry to return. U, R, B with R modulo alpha. Starts with empty tables. No validator or claim-handler premise remains. Same fixed goal and external adapter as before. |
 | Proved in HOL Light | [S operands](proof/sbind_loop.ml) | [96 bytes](SOUNDNESS.md#s-operand-preparation) from an array of decoded slot pairs to checked projected bindings and mask. Requires a stable view of the term store. |
+| Proved in HOL Light | [S conclusion and hypothesis comparison](proof/sclaim_run.ml) | [451 bytes](SOUNDNESS.md#s-claim-comparison) through return. Assumes valid bindings, projections and list ranges. Success gives equality of the conclusion image and both hypothesis sets after substitution. Separate from the driver. |
 | Proved in HOL Light | [S comparison](proof/sreturn.ml) | [254 bytes](SOUNDNESS.md#projected-substitution-comparison) through return. A match implies the projected substitution equation. Requires valid keys, masks and pairs. |
 | Tested on extracted claims | [S and T comparison](benchmark/projection/README.md#substitution-on-projections) | The C prototype checks images directly. The [S assembly](src/smatch.S) agrees on individual comparisons. Operand validation and the hypothesis search are outside that routine. Neither S nor T is integrated in the eight-rule driver. |
 | Tested in C | [Projection and hypothesis operations](benchmark/projection/README.md) | Five runs per configuration on decoded declarations and claims. The separate assembly pass exercises the same binary-rule cases. |
