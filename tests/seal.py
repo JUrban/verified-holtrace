@@ -7,6 +7,9 @@ table = word * 400000
 check = ct.CDLL("build/seal.so").test_seal
 check.argtypes = [ct.POINTER(word)]*3 + [word, word]
 check.restype = word
+mention = ct.CDLL("build/mention.so").test_mention
+mention.argtypes = [ct.POINTER(word)]*2 + [word, word]
+mention.restype = word
 
 
 class Pool:
@@ -77,6 +80,37 @@ def tyvars(i):
     return {i} if tag == 1 else set()
 
 
+def tmvars(i):
+    tag, d, r = terms.get(i)
+    return tmvars(d) | tmvars(r) if tag >= 2 else tyvars(r)
+
+
+def occurs(v, tm):
+    return mention(types.data, terms.data, v, tm)
+
+
+def parameters(vs, tm):
+    # The stamp and marker add no variables to the abstract type.
+    args = boolean
+    for v in reversed(vs):
+        args = fun(v, args)
+    abstract = fun(ind, fun(fun(boolean, boolean), args))
+    return run(abstract, tm) and all(occurs(v, tm) for v in vs)
+
+
+# Hidden A occurs only at internal nodes in this closed bool -> bool
+# predicate. Looking at just its result type loses the parameter.
+hidden = lam(z, app(lam(x, z), k))
+assert not run(fun(boolean, boolean), hidden)
+assert parameters([a], hidden)
+assert not parameters([], hidden)
+assert not parameters([b], hidden)
+assert not parameters([a, b], hidden)
+assert not parameters([a], app(lam(x, z), k))
+assert parameters([], lam(z, z))
+assert not parameters([a], lam(z, z))
+
+
 def accepts(i, allowed, bound):
     tag, d, r = terms.get(i)
     if tag == 2:
@@ -111,6 +145,9 @@ for _ in range(10000):
     ty = rng.choice(choices)
     tm = tree(6, [])
     assert run(ty, tm) == accepts(tm, tyvars(ty), set())
+    used = tmvars(tm)
+    for v in [a, b, c]:
+        assert occurs(v, tm) == (v in used)
 
 # Fill each half of the 48 KiB workspace independently, then overflow.
 ty = a
@@ -123,4 +160,9 @@ for _ in range(3072):
     tm = app(k, tm)
 assert run(a, tm)
 assert not run(a, app(k, tm))
-print("PASS: RHS scope, type variables, shadowing, 10000 graph comparisons and both stack limits")
+assert occurs(a, tm)
+assert not occurs(b, tm)
+assert not occurs(a, app(k, tm))  # Too deep, left operand still pending.
+assert occurs(a, terms.add(1, 0, ty))
+assert not occurs(b, terms.add(1, 0, ty))
+print("PASS: RHS scope, hidden parameters, 10000 graphs, 30000 occurrence checks and stack limits")

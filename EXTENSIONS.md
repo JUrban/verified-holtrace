@@ -483,8 +483,22 @@ canonical IDs in the term store. Its stack footprint grows to 96 bytes.
 across this final check. With a valid theorem database, a successful
 return implies that `ht_full_subset` decodes the same entry and witness
 index and that `ht_subset_test` and `ht_inhabited` both hold.
-Parameter ordering and coverage, predicate closure, freshness, symbol
-installation and both bijection claims remain outside this proof. The classical driver still rejects A.
+
+Two further calls check the predicate's free variables. For example,
+in `\z:bool. (\x:A. z) c` with constant `c:A` the variable A is hidden
+from the predicate type `bool -> bool`. [HT_ASEAL_MACHINE](proof/aseal.ml)
+applies the existing 417-byte [closure walk](src/seal.S) to the predicate
+and the abstract type carrying the declared parameters. Success means
+that the predicate has no free user variables and that every type
+variable inside it is declared. This includes unused binders.
+[HT_MENTION_MACHINE](proof/mention.ml) proves the reverse check for
+one supplied parameter. The [153-byte walk](src/mention.S) only succeeds
+when its canonical type ID is reached while traversing a type.
+[Tests](tests/seal.py) compare both directions on generated graphs.
+
+Linking these calls, checking parameter order, freshness, symbol
+installation and both bijection claims remain open. The classical
+driver still rejects A.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and
