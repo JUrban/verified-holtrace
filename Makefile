@@ -128,8 +128,9 @@ check: build/cached build/alpha.so build/rawalpha.bin build/project.so build/raw
 	sha256sum build/{slice,walk.o,code.bin,table.bin,scan.so,rawscan.bin,digits.bin}
 build/scan-test: tests/scan.c build/scan.o src/digits.S build/digits.bin
 	$(CC) $(CFLAGS) -o $@ tests/scan.c build/scan.o src/digits.S
-test: check build/merge-test build/scan-test build/index-test build/arena-test build/find-test build/intern-test build/fast-test build/node-test build/app-test build/apply-test build/publish-test build/tyvar-test build/token-test build/constructor-test build/variable-test build/primitive-test build/declarations-test build/line-test
+test: check build/weave-test build/merge-test build/scan-test build/index-test build/arena-test build/find-test build/intern-test build/fast-test build/node-test build/app-test build/apply-test build/publish-test build/tyvar-test build/token-test build/constructor-test build/variable-test build/primitive-test build/declarations-test build/line-test
 	build/merge-test
+	build/weave-test
 	build/drive-test
 	build/fixed-test
 	build/claims-test
@@ -175,7 +176,7 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{cached,precache.o,refl.o,alpha.so,alpha.o,project.so,project.o,close.o,lintern.o,unary,deny.o,rb.o,equation.o,assume.o,merge.o,merge-test,target.o,goal.o,claims.o,claims-test,sub.o,sequence.o,sequence.so,series.o,fixed.o,fixed-test,slot.o,slot.so,duo.o,duo.so,wrap?.o,dispatch.o,drive.o,drive-test,slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,record.so,record.o,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
+	rm -f build/{weave-test,weave.o,cached,precache.o,refl.o,alpha.so,alpha.o,project.so,project.o,close.o,lintern.o,unary,deny.o,rb.o,equation.o,assume.o,merge.o,merge-test,target.o,goal.o,claims.o,claims-test,sub.o,sequence.o,sequence.so,series.o,fixed.o,fixed-test,slot.o,slot.so,duo.o,duo.so,wrap?.o,dispatch.o,drive.o,drive-test,slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,record.so,record.o,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -668,3 +669,12 @@ projection-order: build/project-order
 	for trace in prime.50 seg.0001.50 first-pruned.50; do \
 	  taskset -c $${CPU:-18} build/project-order skip build/$$trace.proj || exit 1; done
 	taskset -c $${CPU:-18} python3 benchmark/projection/widths.py build/{prime,seg.0001,first-pruned}.50.proj
+
+build/weave.o: src/weave.S | build
+	$(CC) -c -o $@ $<
+build/rawweave.bin: build/weave.o
+	objcopy -O binary -j .text $< $@
+build/weave-test: tests/weave.c tests/weave.S build/linked-weave.o build/rawweave.bin
+	$(CC) $(CFLAGS) -o $@ tests/weave.c tests/weave.S build/linked-weave.o
+	objcopy -O binary -j .ht_weave $@ build/test-weave.bin
+	cmp build/rawweave.bin build/test-weave.bin
