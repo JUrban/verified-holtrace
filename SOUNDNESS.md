@@ -681,3 +681,41 @@ object and replays the proofs. The audit compares the entire linked
 the axioms and rejects open hypotheses or free variables in the reported
 theorems. The 24-bit section has SHA-256
 `670468585db6dd0b2eaef03327c24f02992c05e9d5bd11bebc960826e218eaa0`.
+
+## The separate goal comparison
+
+[HT_EXPECT](proof/expect_return.ml) covers all 316 bytes replacing the
+fixed comparison at section offset 6,691 in `build/specified`. It takes
+the packed root from the trace's named DAG and a separate list of 16-bit
+words. Context offsets 352 and 360 hold the address and word count.
+[The traversal proof](proof/expect_loop.ml) counts down the remaining
+tokens while maintaining a stack of at most 6,144 pending references.
+Its scratch is 49,152 bytes immediately below the return address. The
+caller must supply [stable reads](proof/expect_graph.ml) of the graph,
+goal and code outside that scratch.
+
+The encoding uses prefix order. A variable carries a name followed by a
+type. An abstraction encodes the binder as a complete variable. Each
+name byte other than the last has its ordinary value. The last has 256
+added. The HOL encoding reserves 521 for an empty name. The executable
+graph uses only nonempty names.
+
+| Token | Constructor | Children in traversal order |
+|---:|---|---|
+| 512 | Var | name, type |
+| 513 | Equal | operand type |
+| 514 | Comb | function, argument |
+| 515 | Abs | binder, body |
+| 516 | Bool | |
+| 517 | Tyvar | name |
+| 518 | Fun | domain, codomain |
+| 519 | Ind | |
+| 520 | Select | result type |
+
+[HT_EXPECT_INJ](proof/expect_tokens.ml) gives exact named equality from
+equal encodings. The stored conclusion can be alpha-equivalent to a rule
+result. It must still match the supplied goal exactly. The adapter limits
+the goal file to 16 MiB and rejects partial tokens. The [tests](tests/specified.py)
+exercise the last usable scratch cell and exhaustion on the next push,
+capture avoidance, choice, individual and variable types, truncated
+streams, changed bytes and trailing tokens.

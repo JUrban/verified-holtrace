@@ -112,6 +112,30 @@ covers this build from entry to return. The theorem names are annotations.
 Its conclusion concerns the last sequent. The launcher and external memory
 contract have the same role as in the ten-rule build.
 
+### Separate typed goal
+
+```sh
+make build/specified
+python3 scripts/goal.py tests/tcapture.json build/tcapture.goal
+build/specified build/tcapture.goal <tests/tcapture.50
+python3 tests/specified.py
+```
+
+This build takes the expected goal from a second file. [The example](tests/tcapture.json)
+specifies the equality of two copies of `\x':bool. x` where `x` remains free.
+Changing the binder name changes the exact goal. The proposed conclusion
+and all intermediate inferences still come from the trace. There must be
+no hypotheses on the final theorem.
+
+[The encoder](scripts/goal.py) translates a JSON syntax tree to 16-bit
+little-endian tokens. Its input is independent of the trace, and it has no
+role in checking proofs. The [machine theorem for the comparator](proof/expect_return.ml)
+takes arbitrary tokens and proves that a successful return implies the
+[exact encoding](proof/expect_tokens.ml) of the named term. This theorem
+does not yet extend to the surrounding driver. The adapter, translation
+from JSON and success message remain external. See [the comparison
+contract](SOUNDNESS.md#the-separate-goal-comparison).
+
 ## Nine-rule executable
 
 ```sh
