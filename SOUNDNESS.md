@@ -6,10 +6,31 @@ uses a write to RIP only to express the body precondition at pc + 114.
 The [machine proof](proof/outer_machine.ml) executes the manifest and
 proves that a fallthrough establishes this precondition. A zero return
 can indicate rejection or resource exhaustion. A one return establishes
-the [specified statement](proof/flex_semantic.ml) with no hypotheses,
+the [specified statement](proof/classical_machine.ml) with no hypotheses,
 given the layout, supplied patterns and target encoding. The launcher
 and its interpretation of the exit status are external. Earlier stages
 of the development are documented below.
+
+## Axiom policy at entry
+
+[HT_PAIR_MACHINE](proof/classical_machine.ml) assumes `ht_ax_layout`
+at pc + 114 and `ht_flex_entry` at pc. The [456-byte context](src/opaque.h)
+holds three pairs of a pointer and a 64-bit count, at offsets 408/416,
+424/432 and 440/448. The counts measure 16-bit words. Each vector
+identifies a complete typed term, with zero length disabling that slot.
+[HT_OUTER_PATTERNS](proof/outer_patterns.ml) and the memory invariants
+preserve the supplied vectors throughout the call. The [audit](scripts/prove.sh)
+checks the exact bytes of all six linked checker sections.
+
+For the [two classical targets](EXTENSIONS.md#eta-and-choice) the
+[policy](tests/classical.tokens) must encode ETA_AX, SELECT_AX and an
+empty third vector. The goal and descriptor words must equal the
+[respective target](proof/classical_goal.ml). Given these conditions,
+success proves a derivation in the checked history with no hypotheses
+and only the permitted axioms. [HT_AX_MACHINE](proof/outer_machine.ml)
+alone gives a derivation relative to the supplied policy, so a caller
+cannot replace those vectors arbitrarily and claim the same result.
+The four axiom-free adapters disable all three slots.
 
 ## Machine boundary for the original slice
 

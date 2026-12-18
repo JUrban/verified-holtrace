@@ -20,13 +20,15 @@ the exact identities of these free variables.
 | Input | Bytes | Claims | S | T | Definitions | Names |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | prime through MONO_EXISTS | 59,336 | 2,724 | 980 | 14 | 9 | 17 |
+| prime through EXCLUDED_MIDDLE | 80,125 | 3,666 | 1,229 | 21 | 9 | 21 |
+| prime through PAIR_EXISTS_THM | 243,033 | 9,963 | 2,610 | 89 | 12 | 30 |
 | Fermat first cut through EXISTS_UNIQUE | 188,709 | 9,379 | 2,843 | 22 | 10 | 0 |
 | Fermat first cut before first X | 194,232 | 9,640 | 2,919 | 25 | 10 | 0 |
 
 With the first Fermat segment available, `make core-fermat` extracts and
 C-checks both Fermat rows. No name records occur in that interval.
-All three builds share the exact checker section. After `make reference`
-run `make test-core` for MONO_EXISTS. With segment 1 available, run
+All six adapters share the exact checker section. After `make reference`
+run `make test-core` for all three prime prefixes. With segment 1 available, run
 `make test-prex` for both Fermat cuts and `make replay-prex` for
 [independent HOL Light replay](scripts/replay.sh).
 
@@ -58,6 +60,45 @@ type declarations follow the last claim. The machine comparison checks
 the last statement independently of these trailing declarations. This
 reflexive goal exercises the full scan without showing that every checked
 claim was necessary for the conclusion.
+
+### Eta and choice
+
+`build/excluded-middle` and `build/pair-exists` check the unchanged
+prime prefixes ending at the two [independent goals](proof/classical_goal.ml).
+
+```
+|- !t. t \/ ~t
+|- ?x. ?(a:A) (b:B). x = mk_pair a b
+```
+
+The second prefix ends at line 38,771. The first A is on line 38,800.
+`make replay` checks eta and choice at theorem slots 3,118 and 3,193 and
+the named results at 3,665 and 9,962 using independent HOL Light replay.
+The first target retains the nine core equations. The second additionally
+fixes the definition of mk_pair. The intervening COND and I descriptors
+fix only the names. The checker validates both bodies and claims.
+
+The [reference check](proof/axiom_stream.ml) pairs X with an immediately
+following t that has the same payload. It requires a single well-typed
+Boolean conclusion, empty hypotheses, no pending inference and an allowed
+statement. The [machine path](proof/axiom_handler.ml) accepts the encoding
+`X!\nt!\n`, with ! denoting the latest term. It consumes both records and
+publishes one theorem. Other valid encodings can be rejected. Labels have
+no authority to introduce axioms. A [regression](tests/classical.py)
+constructs the exact target in the latest slot and requests it as an
+axiom in place of its final inference. The C checker accepts that trace
+under its general X policy. The two-statement policy rejects it.
+
+[HT_AX_MACHINE](proof/outer_machine.ml) derives a reference result and
+`ht_from` derivation in the actual declaration history for any well-typed
+policy given by three statement vectors. It assumes no external validator.
+[HT_FOUNDATION_MACHINE](proof/classical_machine.ml) additionally requires
+a well-formed retained history and a proof that every enabled statement
+is foundational there. It derives the result under the foundational
+policy in the final history. HT_MIDDLE_MACHINE and HT_PAIR_MACHINE
+discharge those requirements for the exact target and policy vectors.
+Their conclusions are syntactic. The [axiom-free case](proof/flex_semantic.ml)
+uses HT_AX_EMPTY and HT_FROM_EMPTY to recover the prior semantic results.
 
 ### Independent statement and definitions
 
@@ -95,7 +136,7 @@ imported results.
 
 The following are local contracts on parts of the [extension](src/opaquegate.S).
 The caller has to establish the corresponding memory and graph invariants.
-Offsets count from the start of the 3,400-byte extension, which follows a 114-byte manifest check and the 15,185-byte supplied-goal checker.
+Offsets count from the start of the 3,578-byte extension, which follows a 114-byte manifest check and the 15,185-byte supplied-goal checker.
 
 | Entry | What successful execution establishes |
 | --- | --- |
@@ -115,6 +156,7 @@ Offsets count from the start of the 3,400-byte extension, which follows a 114-by
 | 2497 | The [mixed comparison](proof/flex_match.ml) selects a pinned equation or checks an auxiliary body. |
 | 2752 | The [equation decoder](proof/defhead_equation.ml) checks typed equality and identifies the body. |
 | 2983 | The [body check](proof/seal_return.ml) establishes closure and type variable coverage. |
+| 3400 | The [axiom handler](proof/axiom_handler.ml) checks the opcode, paired claim and typed statement against the three supplied patterns. |
 
 [HT_FLEX_MACHINE](proof/outer_machine.ml) covers the whole call.
 [HT_FLEX_PASS](proof/flex_entry.ml) transfers memory and register facts
@@ -131,7 +173,7 @@ that `ht_opaque_check` on the original input bytes yields that history,
 no hypotheses and that goal. It also implies `ht_proves` in the same history.
 The MONO_EXISTS specialization discharges the history check in HOL Light.
 The [audit](scripts/prove.sh) checks closure, axioms and equality of all
-18,699 bytes in the linked checker section. The caller must provide
+18,877 bytes in the linked checker section. The caller must provide
 `ht_outer_layout` at pc + 114, `ht_flex_entry` at pc and the matching descriptor and goal
 encodings. Reading the file, allocating and initializing memory and
 reporting the result remain outside the verified call.
@@ -317,7 +359,8 @@ HT_X_INFINITY check their types, scopes and definition histories.
 HT_X_IDENTITY proves that expanding a permitted statement in an extended
 history gives the same term as expanding it in the pinned history.
 In particular, changing the meaning of ONE_ONE or ONTO is forbidden.
-This is the reference policy. The executable currently rejects every X.
+The [classical targets](#eta-and-choice) exercise the first two statements.
+The third slot is disabled in all current launchers.
 
 A segmented replay may also resolve imports against previously checked
 exports under compatible contexts. Prove the link by induction over

@@ -654,3 +654,31 @@ Each row has its own C samples. The difference between the MONO_EXISTS
 rows includes run-to-run variation and both the extra input scan and
 the different checking paths. The two Fermat inputs end before X.
 These results cannot establish performance at FLT scale.
+
+## Classical library prefixes
+
+The [classical targets](EXTENSIONS.md#eta-and-choice) both allow just eta
+and choice. Each trace uses both axioms. The C checker validates the
+same input with a general X policy and no independent target.
+All tested table widths use the same 18,877 checker bytes with SHA-256
+`8ebfe8e97fb15c67b9256e8e9b29ddac4c6f85d8b957d01e3cf520e0270dd72b`.
+
+| Input | C ms | Automatic ms | Bits | C / automatic | Minor faults | Peak KiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [EXCLUDED_MIDDLE](benchmark/excluded-middle.json) | 4.360 | 2.643 | 13 | 1.65 | 344 | 1,836 |
+| [PAIR_EXISTS_THM](benchmark/pair-exists.json) | 10.199 | 6.521 | 14 | 1.56 | 739 | 2,732 |
+
+Run `CPU=18 taskset -c 18 make classical-benchmark` after setup.
+The [harness](benchmark/core.py) rotates six conditions over 25 rounds
+after warmup. Each sample covers a fresh process including input and
+launcher work. Times and minor faults are medians. Memory and faults
+refer to automatic sizing. Other cores were busy.
+
+| Input | 12 bits ms | 14 bits ms | 19 bits ms | 24 bits ms |
+| --- | ---: | ---: | ---: | ---: |
+| EXCLUDED_MIDDLE | 2.548 | 2.976 | 11.423 | 26.302 |
+| PAIR_EXISTS_THM | 6.646 | 6.606 | 16.758 | 82.315 |
+
+For PAIR_EXISTS_THM the 24-bit table incurred 33,169 minor faults.
+Both prefixes stop before the first type definition. The 14-bit
+automatic and forced rows for that input measure the same table size.

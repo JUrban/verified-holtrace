@@ -1,6 +1,6 @@
 # Verification status
 
-**Current target is `build/basis` with [HT_BASIS_SEMANTIC](proof/flex_semantic.ml).** Its 18,699-byte x86 checker accepts the MONO_EXISTS prefix. The call theorem covers all ten rules, name records, five fixed equations and fresh auxiliary definitions supplied by the trace. Success implies a pure derivation and Model validity after expanding the goal using only those five definitions. No validator premises remain. The C launcher, memory layout, descriptor encoding and I/O remain external. Full FLT verification is open.
+**Current target is `build/pair-exists` with [HT_PAIR_MACHINE](proof/classical_machine.ml).** Its 18,877-byte checker accepts the first 9,963 claims of prime.50 through PAIR_EXISTS_THM, the last named result before the first type definition. The call theorem covers all ten rules, names, definitions and the exact eta and choice statements. Success implies syntactic derivability with empty hypotheses. No validator premises remain. The C launcher, memory layout, descriptor encodings and I/O remain external. Full x86 FLT verification is open.
 
 | Evidence | Scope | Boundary |
 |---|---|---|
@@ -16,7 +16,9 @@
 | Local x86 proofs | [Extension routines](EXTENSIONS.md#extension-code-proofs) | Covers the ordinary-step guards, lookup, suffix and equation comparison, declaration index writes and theorem publication under their respective entry conditions. |
 | Proved in HOL Light | [MONO_EXISTS](EXTENSIONS.md#first-named-target) | [HT_OUTER_MACHINE](proof/outer_machine.ml) covers the call from entry through return for any supplied, well-formed definition history and goal. The specialization checks the [fixed inputs](proof/core_history.ml). Success implies syntactic derivability with no hypotheses in that history. |
 | Proved in HOL Light | [EXISTS_UNIQUE](proof/exists_unique.ml) | `build/exists-unique` checks 9,379 claims of the first Fermat cut. HT_EXISTS_UNIQUE_SEMANTIC gives pure derivability and Model validity for the expanded unique-existence characterization. |
-| Reference policy | [Foundation statements](EXTENSIONS.md#foundation-policy) | Typed eta, choice and infinity statements, checked dependencies and finite-domain obstruction proved. Executable X support and the full semantic bridge remain open. |
+| Reference policy | [Foundation statements](EXTENSIONS.md#foundation-policy) | Typed eta, choice and infinity statements, checked dependencies and finite-domain obstruction proved. The general machine theorem requires the supplied policy to satisfy these constraints. The full semantic bridge remains open. |
+| Proved in HOL Light | [Eta and choice](EXTENSIONS.md#eta-and-choice) | [HT_MIDDLE_MACHINE and HT_PAIR_MACHINE](proof/classical_machine.ml) specialize the x86 policy to the two exact typed statements. The launcher disables the infinity slot. Only paired latest-slot X and t encodings are supported. |
+| Proved in HOL Light | [Five retained equations](proof/flex_semantic.ml) | `build/basis` checks MONO_EXISTS with four auxiliary definitions. HT_BASIS_SEMANTIC gives pure derivability and Model validity after expanding with five fixed equations. |
 | Proved in HOL Light | [Fermat prefix before the first X](proof/prex.ml) | `build/prex` uses identical checker bytes. [HT_PREX_SEMANTIC](proof/outer_semantic.ml) pins ten definitions and an unnamed reflexivity goal. [9,640 claims](RESULTS.md#fermat-prefix-before-the-first-x) end before any axiom or type definition. |
 | Proved in HOL Light | [Machine routines](SOUNDNESS.md) | Header, records, IDs, interned type and term construction, six declaration handlers, eight fixed-arity queues and a bounded reference-list decoder have local machine contracts. |
 | Proved in HOL Light | [Claim intervals](proof/candidate.ml) and [EOF](proof/end_check.ml) | The x86 EOF path starting at byte 5,422 returns one only for the exact beta goal with no hypotheses, given the theorem store and dictionary invariants. |
@@ -48,6 +50,6 @@
 | Timing experiment | [Candle kernel replay](benchmark/candle/README.md#measurements) | Replays prime.50 and the first Fermat cut, pruned and unpruned. The [full replay](benchmark/candle/README.md#fermats-last-theorem) linked all 20 cuts and matched the closed FLT statement and three axioms. The reader and its report are unverified. |
 | Proved in HOL Light | [Name freshness](proof/manifest_fresh.ml) and [equation decoding](proof/defhead_equation.ml) | The 114-byte manifest guard rejects repeated or reserved names. The 231-byte equation test identifies the typed body and checks the name. |
 | Proved in HOL Light | [Auxiliary definitions](EXTENSIONS.md#auxiliary-declarations) | [HT_FLEX_MACHINE](proof/outer_machine.ml) checks arbitrary mixtures of pinned and name-only rows. [HT_FLEX_SEMANTIC](proof/flex_semantic.ml) identifies the expanded goal using a well-formed retained history covering its dependencies. |
-| Missing | General proof-checking executable | Machine support for type definitions, axioms, linking and FLT replay with measured single-core performance. |
+| Missing | General proof-checking executable | Type definitions, an infinity-enabled target, linking and FLT replay with measured single-core performance. |
 
 Unsupported instructions must reject. See [implementation order](NEXT_STEPS.md), [trust boundary](SOUNDNESS.md) and [reproduction instructions](README.md).
