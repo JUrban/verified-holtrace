@@ -357,3 +357,18 @@ for bad in (b"0box", b"2!!box", b"1$Box"):
     assert not bfull(bad, len(bad), live, scratch, 4)
 assert bfull(b"1$box", 5, live, scratch, 4) == 13 and grown[5] == 13
 print("PASS: A installation, directory saturation and next b record of box.50")
+
+lookup = ct.CDLL("build/atypes.so").ht_bijlookup
+lookup.argtypes, lookup.restype = [ct.c_char_p, u64, ct.c_void_p, u64], u64
+for name, want in [(b"pack", 14), (b"unpack", 15), (b"pacK", 0), (b"unpack!", 0), (b"box", 0)]:
+    assert lookup(name, len(name), live[60], 2*(live[58]-1)) == want
+names = [ct.create_string_buffer(bytes([i])+b"x"*4096) for i in range(70)]
+table = (u64 * (4*len(names)))()
+for i, key in enumerate(names):
+    table[4*i:4*i+4] = ct.addressof(key), 4097, i*17, i+1
+for i, key in enumerate(names):
+    assert not lookup(key, 4097, table, i)
+    assert lookup(key, 4097, table, i+1) == i+1
+    assert lookup(key, 4097, table, 70) == i+1
+assert not lookup(b"x"*4097, 4097, table, 70)
+print("PASS: exact abstraction and representation lookup, long shared suffixes and directory bounds")

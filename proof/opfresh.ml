@@ -68,6 +68,17 @@ let HT_OF_LATER = prove
   REWRITE_TAC[ht_tlu_step;SOME_FLAGS;ADD1] THEN REPEAT GEN_TAC THEN
   X86_SIM_TAC HT_OPFRESH_EXEC [1;2;3] THEN CONV_TAC WORD_RULE);;
 
+let ht_of_head_tac exec =
+  REWRITE_TAC[ht_tlu_head;SOME_FLAGS] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
+  SUBGOAL_THEN `~(val(word(SUC n):int64) = 0) /\
+    (val(word_sub (word l) (word m):int64) = 0 <=> l = m)` STRIP_ASSUME_TAC THENL
+   [ASM_SIMP_TAC[VAL_WORD_SUB_EQ_0;VAL_WORD;DIMINDEX_64;MOD_LT;NOT_SUC];ALL_TAC] THEN
+  ENSURES_INIT_TAC "s0" THEN X86_STEPS_TAC exec [1;2;3] THEN
+  ASM_CASES_TAC `l:num = m` THEN FIRST_X_ASSUM (fun th ->
+    RULE_ASSUM_TAC (REWRITE_RULE[th]) THEN ASSUME_TAC th) THEN
+  X86_STEPS_TAC exec [4] THENL [X86_STEPS_TAC exec [5;6];ALL_TAC] THEN
+  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[];;
+
 let HT_OF_HEAD = prove
  (`!pc p n m l b.
     SUC n < 2 EXP 64 /\ m < 2 EXP 64 /\ l < 2 EXP 64 ==>
@@ -79,15 +90,7 @@ let HT_OF_HEAD = prove
      (\s. read RIP s = word(pc+38) /\ ~(l = m) \/
           read RIP s = word(pc+17) /\ read R9 s = b /\ read R10 s = word m /\ l = m)
      ht_tlu_head`,
-  REWRITE_TAC[ht_tlu_head;SOME_FLAGS] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
-  SUBGOAL_THEN `~(val(word(SUC n):int64) = 0) /\
-    (val(word_sub (word l) (word m):int64) = 0 <=> l = m)` STRIP_ASSUME_TAC THENL
-   [ASM_SIMP_TAC[VAL_WORD_SUB_EQ_0;VAL_WORD;DIMINDEX_64;MOD_LT;NOT_SUC];ALL_TAC] THEN
-  ENSURES_INIT_TAC "s0" THEN X86_STEPS_TAC HT_OPFRESH_EXEC [1;2;3] THEN
-  ASM_CASES_TAC `l:num = m` THEN FIRST_X_ASSUM (fun th ->
-    RULE_ASSUM_TAC (REWRITE_RULE[th]) THEN ASSUME_TAC th) THEN
-  X86_STEPS_TAC HT_OPFRESH_EXEC [4] THENL [X86_STEPS_TAC HT_OPFRESH_EXEC [5;6];ALL_TAC] THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[]);;
+  ht_of_head_tac HT_OPFRESH_EXEC);;
 
 let HT_OF_DISTINCT = prove
  (`!xs ys n m. ht_symbol (MAP val (xs:byte list)) = SOME n /\

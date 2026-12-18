@@ -1,5 +1,9 @@
 /* Reject redefinition of any operator, even at a different arity.
-   The row and byte layout agrees with ht_tylookup. */
+   Bijection lookup scans two 32-byte rows per subset and returns
+   the matching scheme ID instead. Both paths compare exact bytes. */
+#ifdef HT_BIJ_LOOKUP
+#define ht_opfresh ht_bijlookup
+#endif
 .text
 .global ht_opfresh
 .type ht_opfresh,@function
@@ -24,10 +28,17 @@ ht_opfresh:
     dec %rcx
     jmp .Lrow
 .Lfound:
+#ifdef HT_BIJ_LOOKUP
+    mov 24(%rdx),%rax
+    ret
+.Lfresh:
+    xor %eax,%eax
+#else
     xor %eax,%eax
     ret
 .Lfresh:
     mov $1,%eax
+#endif
     ret
 .size ht_opfresh, .-ht_opfresh
 .section .note.GNU-stack,"",@progbits
