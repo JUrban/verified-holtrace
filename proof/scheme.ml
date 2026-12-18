@@ -1,4 +1,4 @@
-(* Instance checking. Equal roots admit the identity substitution.
+(* Instance checking. Equal roots use the identity substitution.
    Equal proper subtrees must still contribute all their bindings. *)
 needs "../../proof/ttype.ml";;
 

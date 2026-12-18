@@ -94,3 +94,4 @@ let HT_MACHINE_FUNCTIONAL = REWRITE_RULE[GSYM HT_CHECK_EXACT] HT_MACHINE_NATIVE;
 needs "../../proof/opaque_bridge.ml";;
 needs "../../proof/qualify.ml";;
 needs "../../proof/qualify_layout.ml";;
+needs "../../proof/scheme_return.ml";;
