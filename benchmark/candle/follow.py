@@ -11,6 +11,7 @@ import time
 base = Path(__file__).resolve().parent
 sys.path.insert(0, str(base.parent))
 from segments import complete_lines, require, snapshot
+from candle.check_export import check_export
 
 run = Path("build/flt/run")
 log = Path("build/candle-follow.log")
@@ -127,6 +128,8 @@ let submit args = recent := step args;;
     require(b"FOLLOW_EXPORTED" in text and b"(Sequent " in text and
             text.count(b"(NewAxiom") == 3 and b"ERROR:" not in text and b"EXCEPTION:" not in text,
             "missing export, unexpected context or Candle error")
+    if final:
+        check_export(text)
     validate(rows, snapshot(run, None)["segments"])
     summary.update(scope="unverified Candle replay of " + ("FLT" if final else "a closed prefix"),
                    peak_kib=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,

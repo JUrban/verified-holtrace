@@ -103,5 +103,6 @@ needs "../../proof/opaque_decode.ml";;
 needs "../../proof/opaque_insert.ml";;
 needs "../../proof/opaque_publish.ml";;
 needs "../../proof/opaque_call.ml";;
-needs "../../proof/opaque_theorem.ml";;
-needs "../../proof/opaque_origin.ml";;
+(* The declaration handlers depend on the extension driver image.
+   Load and audit those in outer_program, in their own HOL process. *)
+needs "../../proof/opaque_read_slot.ml";;
