@@ -33,6 +33,7 @@ needs "../../proof/bijselect.ml";;
 needs "../../proof/bijpublish.ml";;
 needs "../../proof/bijtheorem.ml";;
 needs "../../proof/typed_goals.ml";;
+needs "../../proof/typed_program.ml";;
 needs "../../proof/type_store.ml";;
 needs "../../proof/scheme_plain.ml";;
 needs "../../proof/manifest_fresh.ml";;
