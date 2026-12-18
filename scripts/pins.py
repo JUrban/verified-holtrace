@@ -41,6 +41,13 @@ if __name__ == "__main__":
         eta, choice = source.splitlines()
         output = "".join(array("uint16_t", name, list(map(int, words.split()))) + "\n"
                          for name, words in (("ht_eta", eta), ("ht_select", choice)))
+    elif sys.argv[3:] == ["--typed"]:
+        names = ["ht_box", "ht_prime", "ht_fermat", "ht_eta", "ht_select", "ht_infinity"]
+        rows = source.splitlines()
+        if len(rows) != len(names):
+            raise ValueError("expected three goals and three axiom vectors")
+        output = "".join(array("uint16_t", name, list(map(int, words.split()))) + "\n"
+                         for name, words in zip(names, rows))
     elif sys.argv[3:] == ["--aux"]:
         output = pins(source, allow_aux=True)
     else:
