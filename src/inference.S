@@ -18,6 +18,9 @@ ht_cached:
 .global ht_inference
 .type ht_inference,@function
 ht_inference:
+#ifdef HT_FLEX
+    .incbin "build/rawmanifest.bin"
+#endif
 #ifdef HT_OPAQUE
     .incbin "build/rawopaquedrive.bin"
 #elif defined(HT_EXPORTS_DRIVER)
@@ -65,7 +68,13 @@ ht_inference:
     .incbin "build/rawexportgate.bin"
     .incbin "build/rawslash.bin"
 #endif
-#ifdef HT_OPAQUE
+#ifdef HT_FLEX
+    .incbin "build/rawflexgate.bin"
+    .incbin "build/rawflex.bin"
+    .incbin "build/rawequation.bin"
+    .incbin "build/rawdefhead.bin"
+    .incbin "build/rawseal.bin"
+#elif defined(HT_OPAQUE)
     .incbin "build/rawopaquegate.bin"
 #endif
 .size ht_inference, .-ht_inference

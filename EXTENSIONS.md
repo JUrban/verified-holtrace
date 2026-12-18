@@ -251,13 +251,33 @@ The [loop proof](proof/seal_visit.ml) works for any visit limit. This
 routine permits 16,777,216 visits. Exhaustion can reject a valid input.
 
 Run `make test` for the [differential and limit tests](tests/seal.py)
-and `make prove-outer` for the proof and ELF byte check. The routine
-is separate from the pinned driver. Integrating it requires checking
-the introduction equation, pairing the resulting theorem with the
-same definition and proving name freshness. The existing
-[symbol invariant](proof/opaque_table.ml) describes the meaning of
-nonzero entries. Its converse is needed to deduce freshness from an
-empty entry. Exact binder names are still required by the pin format.
+and `make prove-outer` for the proof and ELF byte check. The fully proved
+driver still compares all equations to exact pins, including binder names.
+
+### Auxiliary declarations
+
+`build/basis` is an experimental second driver for MONO_EXISTS. Its
+[adapter](src/flex_hints.h) fixes only the first five definitions
+and proposes the remaining names from the input, with both equation
+lengths set to zero. It allows up to 8,192 descriptors in total.
+[The manifest guard](proof/manifest_return.ml) checks all names for
+duplicates, empty names and reserved primitives in 114 bytes. Each C
+record must match the next name exactly, and EOF requires exhaustion.
+[HT_MANIFEST_FRESH](proof/manifest_fresh.ml) derives freshness from the
+checked list and the consumed prefix. This avoids inferring freshness
+from a zero in the [symbol table](proof/opaque_table.ml), whose invariant
+only explains nonzero entries.
+
+[HT_DEFEQ](proof/defhead_equation.ml) covers 231 bytes decoding a typed
+equation. It checks the namespace and name on the left and identifies
+the right operand and its type. The [new paths](src/flex.S) use this
+on C before the body test and on t before reopening the original
+declaration. They compare both the suffix ID and the right operand ID.
+The checks require exact terms, so an alpha-renamed claim can fail.
+Run `make test-core` for [integration tests](tests/basis.py), including
+an extra definition with the same name as a dependency and another
+whose name hashes to the same bucket. The full composition proof for
+the 18,699-byte section is still in progress.
 
 ## Type definitions, axioms and semantics
 

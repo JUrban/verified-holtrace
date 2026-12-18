@@ -3,7 +3,9 @@
 #ifdef HT_EXPORTS_DRIVER
 #ifdef HT_OPAQUE
 #include "opaque.h"
-#ifdef HT_EXISTS_UNIQUE
+#ifdef HT_FLEX
+#include "basis.h"
+#elif defined(HT_EXISTS_UNIQUE)
 #include "exists-unique.h"
 #elif defined(HT_PREX)
 #include "prex.h"
@@ -65,6 +67,9 @@ static void *allocate(size_t n, size_t width) {
     if (!p) exit(111);
     return p;
 }
+#ifdef HT_FLEX
+#include "flex_hints.h"
+#endif
 /* Keep the low 24 capacity bits fixed throughout a dictionary's life.
    Select roughly one bucket per 16 bytes, bounded to 12..24 bits.
    Wrapping unsigned subtraction gives the smallest nonnegative increment
@@ -147,6 +152,9 @@ int main(void) {
         ext,ht_pin_goal,sizeof(ht_pin_goal)/sizeof(*ht_pin_goal),
         allocate(cap+1,sizeof(uint64_t)),ht_pins,sizeof(ht_pins)/sizeof(*ht_pins),0,0
     };
+#ifdef HT_FLEX
+    if (!hints(&expected,data,size)) return 100;
+#endif
 #ifdef HT_OPAQUE_TEST
 #include "pin_fixture.h"
 #endif

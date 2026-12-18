@@ -46,6 +46,8 @@
 | Tested in an assembly harness | [All ten operand forms](tests/fixed.c) | The 5990-byte prefix adds S and T. A C observer checks operand identities and advances the theorem count. It skips inference validation. |
 | Independent checks | [Claim diagnostic](RESULTS.md#comparing-hypothesis-lists) and [Fermat run](README.md#fermat) | Measurements use upstream tools. Segment checks leave dependencies to be linked. |
 | Timing experiment | [Candle kernel replay](benchmark/candle/README.md#measurements) | Replays prime.50 and the first Fermat cut, pruned and unpruned. The [live replay](benchmark/candle/README.md#eighteen-segments) linked eighteen cuts in one session. The reader and its report are unverified. |
-| Missing | General proof-checking executable | Machine support for unpinned definitions, type definitions, axioms, linking and FLT replay with measured single-core performance. |
+| Proved in HOL Light | [Name freshness](proof/manifest_fresh.ml) and [equation decoding](proof/defhead_equation.ml) | The 114-byte manifest guard rejects repeated or reserved names. The 231-byte equation test identifies the typed body and checks the name. |
+| Tested only | [Auxiliary definitions](EXTENSIONS.md#auxiliary-declarations) | `build/basis` accepts MONO_EXISTS with only five equations pinned. The combined machine theorem is open. |
+| Missing | General proof-checking executable | Full proof for unpinned definitions, machine support for type definitions, axioms, linking and FLT replay with measured single-core performance. |
 
 Unsupported instructions must reject. See [implementation order](NEXT_STEPS.md), [trust boundary](SOUNDNESS.md) and [reproduction instructions](README.md).

@@ -10,10 +10,14 @@ def array(ty, name, nums):
     return f"static const {ty} {name}[] = {{" + ",".join(map(str, nums)) + "};"
 
 
-def pins(source):
+def pins(source, limit=None):
     rows = [list(map(int, row.split())) for row in source.splitlines()]
     if not rows or len(rows) % 3 != 1:
         raise ValueError("expected a goal and triples of name, declaration and claim")
+    if limit is not None:
+        if limit < 0 or len(rows) < 1+3*limit:
+            raise ValueError("invalid pinned prefix length")
+        rows = rows[:1+3*limit]
     result = [array("uint16_t", "ht_pin_goal", rows[0])]
     entries = []
     for i in range(1, len(rows), 3):
@@ -29,4 +33,5 @@ def pins(source):
 
 
 if __name__ == "__main__":
-    Path(sys.argv[2]).write_text(pins(Path(sys.argv[1]).read_text()))
+    count = int(sys.argv[3]) if len(sys.argv) > 3 else None
+    Path(sys.argv[2]).write_text(pins(Path(sys.argv[1]).read_text(), count))
