@@ -128,7 +128,7 @@ The [follower](follow.py) keeps the import table, definition checks and kernel i
 
 ```sh
 make replay
-CPU=17 python3 benchmark/candle/follow.py >build/follow.json
+CPU=17 CANDLE_HEAP_MIB=24576 python3 benchmark/candle/follow.py >build/follow.json
 ```
 
 For a finite test add `--limit 2`. The unbounded form waits for new C records until the manifest marks the last cut. If upstream stops without a last cut, stop the follower too. Check `build/candle-progress.json`, `build/candle-follow.log` and stderr while running. Only the completed JSON includes the final export check. When HOL Light trails Candle, run the following check once the corresponding HOL replay has completed.
@@ -292,3 +292,53 @@ The context now has 3,989 definitions, 34 type definitions and three
 axioms. There were 349,812 changes of hypothesis order and no other
 observed differences. Candle replay took 3,508.52 s in total. The C
 checks of the 18 individual files took 225.42 s. Generation continues.
+
+### Nineteen segments
+
+[Segment 19](../segments-19.json) adds 300,866,402 bytes and 10,362,186
+claims. [Candle](follow-19.json) took 79.77 s, resolved 7,393 imports and
+recorded 7,824 exports. C took 11.35 s with imports assumed. At this
+snapshot the independent HOL Light replay had completed segment 18.
+
+The linked Candle run covers 6,379,454,629 bytes and 206,025,938 claims,
+with 120,094 imports resolved and 129,050 exports recorded. The context
+has 4,046 definitions, 34 type definitions and three axioms. All 363,800
+observed differences involved the order of hypotheses. Total replay time
+was 3,588.29 s. C checked the individual files in 236.77 s. The FLT run
+is incomplete.
+
+### Fermat's Last Theorem
+
+The [complete Candle run](follow-20.json) reached the closed, typed
+`FERMAT_LAST_THEOREM` in a single kernel session. The last cut contains
+1,502,214 claims and resolved 2,106 imports from earlier cuts. Its replay
+took 8.82 s. The [20 files](../segments-20.json) together contain
+6,423,149,474 bytes and 207,528,152 claims. The reader saved 129,050
+closed exports, answered 122,200 imports and checked 4,078 distinct
+definitions and 34 type definitions. All 365,878 observed differences
+were in hypothesis order.
+
+The sum of active replay intervals was 3,597.11 s on CPU 17. This omits
+startup, time waiting for trace generation and the final printing of
+the theorem and context. Peak RSS was 25,187,560 KiB with a 24 GiB heap.
+Other cores were busy. Bernstein's C checker took 238.35 s summed across
+the 20 separate invocations. It accepts imports locally. Candle also
+checks them against earlier exports. The elapsed times measure different
+workloads.
+
+[fermat.sexp](fermat.sexp) contains the printed sequent and the three
+printed axiom declarations extracted from the session log. An independent
+[output check](check_export.py) reads their types, names, binders and
+application structure and compares them with the independently supplied
+HOL Light encodings. It also checks the empty hypothesis list. This
+additional check was run on the original log after the replay and is now
+part of the follower. To repeat the comparison after a full run, use
+
+```sh
+python3 benchmark/candle/check_export.py build/candle-follow.log --extract build/fermat.sexp
+cmp build/fermat.sexp benchmark/candle/fermat.sexp
+```
+
+The recorded forms omit the definition history. Checking those forms
+alone cannot establish the result. The reader, FFI changes, link logic,
+target comparison and output check remain outside the machine proof.
