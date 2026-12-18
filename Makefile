@@ -1113,7 +1113,11 @@ test-core: check core
 	python3 tests/basis.py
 	python3 tests/classical.py
 
-.PHONY: basis-benchmark
+.PHONY: classical-benchmark basis-benchmark
+classical-benchmark: core build/excluded-middle build/pair-exists build/mono build/measure
+	python3 benchmark/core.py --excluded-middle >build/excluded-middle.json
+	python3 benchmark/core.py --pair-exists >build/pair-exists.json
+
 basis-benchmark: core build/basis build/mono build/measure
 	CPU=$${CPU:-18} python3 benchmark/core.py --basis >build/basis.json
 

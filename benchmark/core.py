@@ -27,6 +27,20 @@ elif sys.argv[1:] == ["--exists-unique"]:
     C_REPORT = (b"verified 188709 bytes, 30425 lines, 59 types, 11607 terms, "
                 b"9379 infs, 9379 thms, 0 typedefs\n")
     REPORT = b"accepted EXISTS_UNIQUE\n"
+elif sys.argv[1:] == ["--excluded-middle"]:
+    DRIVER = "excluded-middle"
+    TRACE = Path("build/excluded-middle.50")
+    TRACE_HASH = "be6e398d2d6d4247ff6db4cd0c6e3e3d94f4747310c10c6b6f61528ef9f6c402"
+    C_REPORT = (b"verified 80125 bytes, 12884 lines, 52 types, 5478 terms, "
+                b"3666 infs, 3666 thms, 0 typedefs\n")
+    REPORT = b"accepted EXCLUDED_MIDDLE\n"
+elif sys.argv[1:] == ["--pair-exists"]:
+    DRIVER = "pair-exists"
+    TRACE = Path("build/pair-exists.50")
+    TRACE_HASH = "fe2cc136ce76388eee3058e81e2acae9184dbb9b181ae4191ec872db8b0ec9d2"
+    C_REPORT = (b"verified 243033 bytes, 38771 lines, 134 types, 18680 terms, "
+                b"9963 infs, 9963 thms, 0 typedefs\n")
+    REPORT = b"accepted PAIR_EXISTS_THM\n"
 elif sys.argv[1:] in ([], ["--basis"]):
     DRIVER = "basis" if sys.argv[1:] else "mono"
     TRACE = Path("build/mono-exists.50")
@@ -35,7 +49,7 @@ elif sys.argv[1:] in ([], ["--basis"]):
                 b"2724 infs, 2724 thms, 0 typedefs\n")
     REPORT = b"accepted MONO_EXISTS\n"
 else:
-    raise SystemExit("usage: python3 benchmark/core.py [--basis|--prex|--exists-unique]")
+    raise SystemExit("usage: python3 benchmark/core.py [--basis|--prex|--exists-unique|--excluded-middle|--pair-exists]")
 
 REF = Path("build/holtrace-20261122/holtrace-verify")
 
@@ -102,8 +116,10 @@ def measure():
     pins = Path(f"tests/{fixture}.tokens").read_bytes()
     if DRIVER == "basis":
         pins = b"".join(pins.splitlines(keepends=True)[:16])
+    policy = (dict(axiom_vectors=digest(Path("tests/classical.tokens")))
+              if DRIVER in ("excluded-middle", "pair-exists") else {})
     return dict(input=TRACE.name, sha256=digest(TRACE), pins=sha256(pins).hexdigest(),
-                driver=DRIVER, pinned_equations=(len(pins.splitlines()) - 1) // 3,
+                driver=DRIVER, pinned_equations=sum(bool(x) for x in pins.splitlines()[2::3]), **policy,
                 bytes=TRACE.stat().st_size, cpu=cpu, platform=platform.platform(),
                 adaptive_bits=max(12, min(24, TRACE.stat().st_size.bit_length()-4)), timer="fork through wait4", runs=data)
 
