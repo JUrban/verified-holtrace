@@ -1,5 +1,34 @@
 # Measured results
 
+## Linked Fermat replays
+
+The [upstream run](README.md#fermat) exited successfully with the exact
+closed FERMAT_LAST_THEOREM conclusion and only ETA_AX, SELECT_AX and
+INFINITY_AX. The [20 segments](benchmark/segments-20.json) contain
+6,423,149,474 bytes, 821,039,030 lines and 207,528,152 claims. HOL Light
+answered all 122,200 import requests using earlier proofs. It exported
+129,050 names, of which 33,441 were used later. The independent Python
+linker agreed on the imports, the three axioms, 4,078 constant definitions
+and 34 type definitions.
+
+| Check | Time reported | Scope |
+| --- | ---: | --- |
+| C | 238.35 s | Sum of 20 elapsed times, peak 5,357,228 KiB. Imports treated as axioms |
+| HOL Light | 61,483.2 s | Final replay CPU time including the linked context and goal check |
+| [Candle](benchmark/candle/follow-20.json) | 3,597.114 s | Sum of timed linked replays, excluding startup, waiting and the final print |
+
+Each checker used one thread. Other jobs overlapped on the host. The
+upstream Python linker used four workers in a separate pass. These figures
+exclude its cost and measure different work. The verified x86 checker
+cannot yet replay FLT. For reproduction see the [upstream commands](README.md#fermat)
+and [Candle instructions](benchmark/candle/README.md#fermats-last-theorem).
+
+The linker's [printed goal and dependencies](benchmark/fermat-target.txt)
+identify 22 constant equations and the types num and prod under the
+statement. This output is a diagnostic. An independent goal specification
+must also fix the meaning of symbols used by the axiom policy, including
+ONE_ONE and ONTO.
+
 ## Conditions
 
 Ubuntu 24.04.3, Linux 7.0.0-44-generic x86-64, glibc 2.39. Intel Xeon Platinum 8173M, nominal 2 GHz, 56 physical cores and 112 logical processors exposed by /proc/cpuinfo. MemTotal 263665776 KiB. No control over frequency or turbo and no exclusive host access. CPU 18 was pinned for each benchmark, with concurrent proof work on the host. Hardware cycles were unavailable under perf_event_paranoid=4.
