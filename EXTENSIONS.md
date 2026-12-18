@@ -359,6 +359,16 @@ shows how to check type instances. Matching must exclude the raw Ind
 leaf as a substitution for a polymorphic variable. HT_TYPE_SENTINEL_TEST
 gives a counterexample to using the earlier matcher unmodified.
 
+[HT_SCHEME_PROPER](proof/scheme_proper.ml) covers the guarded
+300-byte x86 matcher. When both input types are well formed, every
+successful match gives a proper type instance. HT_SCHEME_STORES
+preserves the theorem store on success and failure. The [tests](tests/scheme.py)
+include the marker and a genuine constructor application. The earlier
+driver still maps `b0ind` to the raw leaf, so an otherwise valid
+polymorphic use that binds a variable to this leaf can now fail.
+Neither classical prefix uses it. The extended path needs to intern
+the encoded individual type instead.
+
 ### Declarations and witnesses
 
 The [extended calculus](proof/type_rules.ml) separates the signature
@@ -372,6 +382,20 @@ fresh. Its two theorems are `abs (rep a) = a` and
 `P r = (rep (abs r) = r)`. D selects a previous A entry. Each claim
 must match the corresponding result. HT_SUBSET_BEFORE recovers the
 earlier derivation for every such entry.
+
+The 555-byte [x86 A routine](src/ahead.S) starts at the payload after
+the opcode. [HT_AHEAD_MACHINE](proof/ahead_store.ml) covers reading a
+type slot, a predicate slot and an earlier theorem slot against their
+respective bounds. On success it identifies the remaining bytes and
+proves that the theorem has no hypotheses and conclusion `Comb p w`
+for the supplied predicate p. The call uses the [named frame](SOUNDNESS.md#named-regions)
+to preserve both stores during parsing. HT_AH_SUBSET relates success
+to the functional reader and inhabitation check given a valid database,
+the decoded descriptor and the type equation `typeof p = Fun ty Bool`.
+The routine leaves the descriptor unchecked. [Tests](tests/witness.py)
+exercise this boundary. Predicate closure, type and parameter checks,
+freshness, symbol installation and both bijection claims remain outside
+this machine proof. The classical driver still rejects A.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and

@@ -811,3 +811,30 @@ returns exactly `SOME ([],goal)` and both `ht_derives [] goal` and
 `[] |= goal` hold. The logical theorem has no validator premises.
 `make prove-specified` runs the separate proof and checks the linked
 section against the HOL definitions. It is included in `make prove`.
+
+## Named regions
+
+[HT_NAMED_ENSURES](proof/footprint.ml) lifts an x86 call contract
+to preserve a predicate P. A layout maps names of any type to byte
+ranges. Only the finite list of names participating in the proof
+needs a pairwise nonoverlap assumption. The proof checks that the
+read and write names are listed and disjoint. The frame relation must
+imply `ht_protected` outside the writes. The footprint proof for P
+shows that agreement on every subrange of the read regions suffices
+to preserve P. HT_FOOTPRINT_AND combines predicates by concatenating
+their footprints. HT_NAMED_FRAME provides the corresponding rule for
+an individual state transition.
+
+The [theorem store](proof/claim_frame.ml) has a header, cells and
+end offsets. [HT_STORE_SCRATCH](proof/live_regions.ml) preserves it
+across a call using 49,152 bytes of private scratch. [HT_SCHEME_STORES](proof/scheme_proper.ml)
+instantiates that rule for the polymorphic matcher. The [A reader](proof/ahead_store.ml)
+combines the [declaration footprint](proof/decl_footprint.ml) with the
+theorem store to survive writes in its 72-byte stack region.
+
+HT_ARENA_REUSE allows writes across a discarded suffix of a word
+arena while keeping the live prefix intact. It requires the combined
+byte count to fit in the address space. The statement concerns the
+surviving cells. A separate liveness proof must rule out surviving
+references to the discarded suffix, including hash links and cached
+IDs, before a checker can safely reuse those IDs.

@@ -9,6 +9,17 @@ duo_test:
     mov %rcx,(%r9)
     ret
 .size duo_test, .-duo_test
+.global trio_test
+.type trio_test,@function
+trio_test:
+    sub $8,%rsp
+    call ht_trio
+    mov 16(%rsp),%r9
+    mov %r8,(%r9)
+    mov %rcx,8(%r9)
+    add $8,%rsp
+    ret
+.size trio_test, .-trio_test
 .global pair_test
 .type pair_test,@function
 pair_test:

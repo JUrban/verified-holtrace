@@ -2,6 +2,7 @@
    be the substitute for a type variable in the extended language. *)
 needs "../../proof/scheme_return.ml";;
 needs "../../proof/type_stamp.ml";;
+needs "../../proof/live_regions.ml";;
 
 let HT_GUARDED_LEAF = prove
  (`!sub. ALL (\p. ~(FST p = Ind)) sub ==>
@@ -34,3 +35,8 @@ let HT_SCHEME_PROPER = prove
   CONJ_TAC THENL
    [ASM_MESON_TAC[HT_GUARDED_PROPER];
     MATCH_MP_TAC HT_SCHEME_SUBROUTINE THEN ASM_REWRITE_TAC[]]);;
+
+(* Frame the entire theorem store across either return from the matcher. *)
+let HT_SCHEME_STORES =
+  GEN_ALL(DISCH_ALL(BETA_RULE (MATCH_MP HT_STORE_SCRATCH
+    (UNDISCH(SPEC_ALL HT_SCHEME_PROPER)))));;
