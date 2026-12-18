@@ -1,7 +1,7 @@
 """Differential replay of type declarations only. No theorem checking here.
 
 The input contains a, b and A rows in file order. Python supplies the
-declaration context, wire slot publication and control flow.
+declaration context, a / bool / fun slot publication and control flow.
 Only the local routines and the combined resolver run as assembly. On each row, check
 operand positions independently and compare ID equality in both directions
 with a dictionary keyed by flat, named surface syntax and earlier IDs.
@@ -34,7 +34,7 @@ count_args.restype = Magnitude
 build = ct.CDLL("build/tybuild.so")
 read = ct.CDLL("build/typaram.so")
 ops = ct.CDLL("build/tylookup.so")
-resolve = routine(ct.CDLL("build/tyresolve.so"), "test_tyresolve",
+extend = routine(ct.CDLL("build/tyextend.so"), "test_tyextend",
                   [ct.c_void_p, word, ptr, ptr, word])
 intern = routine(build, "test_tybuild", [ptr, word])
 chain = routine(build, "test_tychain", [ptr, ptr, word])
@@ -126,9 +126,9 @@ def apply(line):
     uses[name.decode("ascii")] += 1
     scratch[0], scratch[1] = marker, stamp
     # Run the combined routine first, so that lookup and insertion both run.
-    got = resolve(ct.addressof(buf) + 1, len(line) - 1, ctx, workspace, len(workspace) - 2)
+    got = extend(ct.addressof(buf) + 1, len(line) - 1, ctx, workspace, len(workspace) - 2)
     assert got and got == chain(ctx, scratch, n + 2)
-    assert workspace[:n+2] == scratch[:n+2] and ctx[13] == count
+    assert workspace[:n+2] == scratch[:n+2] and ctx[13] == count + 1 and slots[count] == got
     return key, got
 
 
@@ -159,8 +159,9 @@ for raw in sys.stdin.buffer:
         assert got not in codes
         surface[key] = got
         codes.add(got)
-    slots[ctx[13]] = got
-    ctx[13] += 1
+    if opcode == b"a" or key[1] in (b"bool", b"fun"):
+        slots[ctx[13]] = got
+        ctx[13] += 1
 
 assert ctx[13] > 0
 print(json.dumps(dict(type_rows_sha256=digest.hexdigest(), records=stats,

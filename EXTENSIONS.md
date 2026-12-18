@@ -415,10 +415,18 @@ The [directory footprint](proof/op_footprint.ml) includes the rows
 and the name slices they reference. The call proof also shows that
 writing the two prefix words preserves every argument ID.
 
+[HT_TYEXTEND_MACHINE](proof/tyextend.ml) covers the 1,101-byte
+resolver and slot writer together. The [writer](proof/tycommit.ml)
+accepts a previously interned ID or a newly allocated one, and requires
+a free slot in either case. A zero result skips publication even when
+construction stopped partway through and the dictionary cannot be
+used again. Success extends the type slots by exactly the resolved
+type and preserves the term history.
+
 [Tests on the full type streams](RESULTS.md#type-ids-on-real-traces)
 use an unverified caller. Installing the operators, dispatching bool
-and fun separately and appending the returned ID to the wire slots
-remain to be integrated into the machine checker.
+and fun separately and integrating this path into the machine checker
+are still open.
 
 ### Declarations and witnesses
 
