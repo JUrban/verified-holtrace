@@ -1,8 +1,8 @@
-(* Literal program correspondence and the conditional loop theorem
-   are checked together. Definition installation and publication remain open. *)
+(* Exact linked bytes for the definition-aware driver. The audit checks
+   the general machine theorem and the MONO_EXISTS specialization. *)
 needs "../../proof/outer.ml";;
 needs "../../proof/outer_verify.ml";;
-needs "../../proof/outer_claim.ml";;
+needs "../../proof/outer_machine.ml";;
 
 let ht_outer_program = new_definition
  `ht_outer_program tail = APPEND (ht_exports_program tail) ht_opaquegate_mc`;;
