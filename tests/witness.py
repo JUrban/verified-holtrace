@@ -319,6 +319,26 @@ snapshot = bytes(live), bytes(directory), bytes(pairs)
 assert not insert(src, len(payload), live, scratch, 4, result)
 assert snapshot == (bytes(live), bytes(directory), bytes(pairs))
 live[61] = 2
+for bad in (payload[:-1], payload.replace(b"box", b"bool"), payload.replace(b"pack", b"lack"),
+            payload[:-2]+b"B]", b"#!@" + suffix):
+    before = bytes(live), bytes(directory), bytes(pairs)
+    assert not insert(bad, len(bad), live, scratch, 4, result)
+    assert before == (bytes(live), bytes(directory), bytes(pairs))
+# Fail independently on each of the seven allocations. The type pool
+# may grow before rejection. Neither directory may publish a partial row.
+for capacity in range(8, 15):
+    limited = (u64 * 62)(*live)
+    store, links = (u64 * (2*capacity))(), (u64 * 16)()
+    for i in range(8):
+        key = keys[2*i]
+        bucket = (key * 0x61C88647 >> 32) & capacity
+        store[2*i:2*i+2] = key, links[bucket]
+        links[bucket] = i+1
+    limited[4:8] = ct.addressof(store), 8, capacity, ct.addressof(links)
+    before = list(limited)
+    assert not insert(src, len(payload), limited, scratch, 4, result)
+    before[5] = capacity
+    assert list(limited) == before and snapshot[1:] == (bytes(directory), bytes(pairs))
 assert insert(src, len(payload), live, scratch, 4, result) == 1
 assert live[47:50] == [ct.addressof(pins)+96, 0, 2]
 assert live[57:62] == [ct.addressof(directory)+8, 2, 8, ct.addressof(pairs)+8, 2]

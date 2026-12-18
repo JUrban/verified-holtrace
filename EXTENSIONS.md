@@ -717,13 +717,23 @@ constant declarations. HT_BIJ_SCHEMES places both types in the
 symbol list. The frame covers both rows and their name slices even
 when the scratch descriptor is overwritten.
 
-The [fixture](tests/witness.py) calls the guard, builder and
-publication routine, clears scratch, then uses the actual b scanner
-to resolve `1$box` to the installed ID. It also checks rejection
-with a full directory. The call sequence is still a test adapter.
-Linking these stages into one proof, resolving the new constant
-names, validating both bijection claims and integrating the stream
-driver remain open.
+[HT_AINSTALL_MACHINE](proof/ainstall.ml) combines these stages
+for the exact [2,899-byte routine](src/ainstall.S), from entry to
+return. Its input is the payload of an A line. The caller must supply
+the current live tables, a checked earlier archive, a replaceable
+request, a valid indexed theory, a manifest satisfying `ht_names_ready`
+and the memory layout. A successful return entails both the exact
+[reference transition](proof/ainstall_finish.ml) and the [updated
+stores](proof/ainstall_write.ml). All earlier type and term IDs and the
+theorem archive survive. The new request is for the first bijection.
+Rejection may consume type dictionary space, so the caller should
+stop the stream on a zero result.
+
+The [fixture](tests/witness.py) calls this routine, clears scratch,
+then uses the actual b scanner to resolve `1$box` to the installed ID.
+It checks malformed input, a full directory and failure on each of
+the seven allocations. Resolving the new constant names, validating
+both bijection claims and integrating the stream driver remain open.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and

@@ -1,4 +1,4 @@
-/* Exercise the actual return registers from the linked guard. */
+/* Test the complete A installer with its internal register interface. */
 .text
 .global test_ainsert
 .type test_ainsert,@function
@@ -15,14 +15,7 @@ test_ainsert:
     lea (%r8,%r8),%rax
     lea (%r13,%rax,8),%r15
     mov %r8,%rcx
-    call ht_acheck@PLT
-    test %rax,%rax
-    je 1f
-    call ht_atypes@PLT
-    test %rax,%rax
-    je 1f
-    call ht_ainsert@PLT
-1:
+    call ht_ainstall@PLT
     pop %r9
     pop %r15
     pop %r14
