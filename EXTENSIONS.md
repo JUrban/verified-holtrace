@@ -694,6 +694,16 @@ arity, input descriptor and earlier IDs. Tests force each of the four
 calls in turn to run out of capacity. The operator and constant
 directories are still unchanged at this stage.
 
+[HT_ATYPES_MACHINE](proof/atypes.ml) covers the [406-byte
+composition](src/atypes.S) including the lookups on both sides
+of the stamp call. It recovers the Bool ID from the last row of
+the live operator directory, which the proof identifies with ind.
+It reads the representation ID from the wire type table and uses
+the private Ind marker only to build the new type. The [box test](tests/witness.py)
+passes the guard's output registers directly into this routine,
+checks all seven new keys, and repeats with a full dictionary.
+It checks that no wire slot or manifest cursor moves.
+
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and
 reflects 24 defining equations from HOL Light. These are the 22 under

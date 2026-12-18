@@ -282,3 +282,25 @@ records[2] = 2 << 62 | 1 << 31 | 1  # free occurrences of x
 joined(payload, 0)
 records[2] = 3 << 62 | 1 << 31 | 1
 print("PASS: A payload to closed predicate, witness and exact parameter type on box.50")
+
+# Leave B present. Add the private marker, then run the guard and
+# constructor with precisely enough room for box's three stamp arrows,
+# two application nodes and two function schemes.
+types = ct.CDLL("build/atypes.so").test_atypes
+types.argtypes, types.restype = aread.argtypes, u64
+keys[14] = 1
+h = (keys[14] * 0x61C88647 >> 32) & 15
+keys[15], heads[h], ctx[5], ctx[59] = heads[h], 8, 8, 8
+src = ct.create_string_buffer(payload)
+scratch = (u64 * 12)()
+result = (u64 * 6)()
+for attempt in range(2):
+    rep = types(src, len(payload), ctx, scratch, 4, result)
+    assert rep == 15 and list(result) == [11, 13, 14, 3, 1, ct.addressof(scratch)]
+    assert ctx[5] == ctx[6] == 15
+    for i, (x, y) in enumerate([(1, 1), (1, 9), (1, 10), (11, 6), (8, 12), (3, 13), (13, 3)]):
+        assert keys[16 + 2*i] == 2 << 62 | x << 31 | y
+assert not types(src, len(payload)-1, ctx, scratch, 4, result)
+assert list(tyslots) == [1, 2, 3, 4, 5]
+assert ctx[48] == 2 and ctx[58] == 1
+print("PASS: A guard through stamp, applied type and both schemes, no new slots")
