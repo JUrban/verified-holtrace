@@ -277,3 +277,14 @@ and preserves all earlier projected IDs and masks. Failure can leave a
 partial store and must abort the check. The outer loop must establish
 those preconditions and check for zero. No bound on successful replay
 time follows from this theorem.
+
+[HT_CACHE_ALPHA](proof/project_cache.ml) relates equality of two 32-bit
+cache loads directly to Model alpha conversion. It requires the cache
+invariant, which associates every filled named slot with its projection
+in the empty environment. HT_CACHE_PUBLISH extends this invariant by one
+slot. HT_CACHE_NAMED and HT_LSTORE_EXTEND permit growth of the named
+dictionaries. The latter uses HT_LGRAPH_COVER to show that every free
+variable contributing to a mask already has a stable name ID.
+[Loop instructions](proof/project.ml) and [node construction](proof/project_nodes.ml)
+have local x86 contracts. Their composition must establish the cache
+invariant before the comparison theorem can apply to the live checker.
