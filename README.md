@@ -45,7 +45,7 @@ This project aims to verify a single-core x86-64 HOLTrace checker down to its ex
 | [Term variables](proof/variable.ml) | x86 type lookup, exact name lookup and publication of d payloads |
 | [Executable](src/launch.c) | The launcher reads stdin, calls the verified subroutine and reports success. Its I/O and allocation remain trusted |
 | [Measurements](RESULTS.md) | Five single-core repetitions on shared inputs and three public C baselines |
-| [FLT pipeline](scripts/fermat.sh) | Upstream segmented trace generation and independent checks in progress. No full FLT result yet |
+| [FLT pipeline](scripts/fermat.sh) | [All 20 segments](RESULTS.md#linked-fermat-replays) checked by C, replayed in HOL Light and independently linked. Candle also replayed the full proof. The verified x86 checker still handles prefixes only |
 
 ## Reproduce
 
@@ -339,7 +339,12 @@ These images contain live process memory and are executable local artifacts. Use
 
 ## Fermat
 
-After setup, run `make fermat > build/fermat.log 2>&1` once from the repository root. This is a long-running experiment based on [Fermat's upstream driver](https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/holtrace/README.md). It starts an instrumented HOL session, a C checker following completed segments, and a separate HOL replay. It then runs the upstream link check. It uses a pool during setup and limits the run to CPUs 1–16. Each individual checker is single-threaded. On another CPU set, run `taskset -c <available-list> scripts/fermat.sh` with at most 16 CPUs. The script caps each process address space at 28 GiB. Keep total consumption below 80 GB. Use a fresh work directory for each run, e.g. `scripts/fermat.sh trial2` under `build/`. Set `HT_FILES=2` only for a shortened diagnostic run.
+The full reference run succeeded. [Segment hashes and witnesses](benchmark/segments-20.json)
+record the closed FLT conclusion, all three axioms and resolution of
+122,200 imports. The [Candle replay](benchmark/candle/README.md#fermats-last-theorem)
+used the same bytes. See [measurements and scope](RESULTS.md#linked-fermat-replays).
+
+After setup, run `make fermat > build/fermat.log 2>&1` once from the repository root. This is a long-running experiment based on [Fermat's upstream driver](https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/holtrace/README.md). It starts an instrumented HOL session, a C checker following completed segments, and a separate HOL replay. It then runs the independent Python link check with four workers. It uses a pool during setup and limits the run to CPUs 1–16. Each individual checker is single-threaded. On another CPU set, run `taskset -c <available-list> scripts/fermat.sh` with at most 16 CPUs. The script caps each process address space at 28 GiB. Keep total consumption below 80 GB. Use a fresh work directory for each run, e.g. `scripts/fermat.sh trial2` under `build/`. Set `HT_FILES=2` only for a shortened diagnostic run.
 
 ```sh
 cat build/flt/run/pids

@@ -6,6 +6,12 @@ from pathlib import Path
 import re
 
 
+FLT = (r"forall n x y z. 3 <= n /\ ~(x = 0) /\ ~(y = 0) /\ ~(z = 0) "
+       r"==> ~(x EXP n + y EXP n = z EXP n)")
+AXIOMS = {r"exists f. ONE_ONE f /\ ~ONTO f", "forall P x. P x ==> P ((@) P)",
+          r"forall t. (\x. t x) = t"}
+
+
 def require(test, message):
     if not test:
         raise ValueError(message)
@@ -78,7 +84,7 @@ def snapshot(run, final_log):
         if k in restored:
             r = restored[k]
             table += int(r[3])
-            require(r[2] == fields[2] and table == int(r[5]) and int(r[6]) == 3,
+            require(r[2] == fields[2] and stat["named"] == int(r[3]) and table == int(r[5]) and int(r[6]) == 3,
                     f"replay filename, name count or axiom count mismatch at {k}")
             row["replay"] = dict(names=int(r[3]), answered=int(r[4]), table=table,
                                  axioms=int(r[6]), definitions=int(r[7]), typedef_thms=int(r[8]),
@@ -91,17 +97,51 @@ def snapshot(run, final_log):
                 "incomplete manifest, C verification or restore")
         require(f"GOOD END: FERMAT_LAST_THEOREM re-checked in {n} segments" in complete_lines(final_log),
                 "full-run driver did not report success")
-        require(any(s.startswith("LINK-OK ") for s in complete_lines(run / "link.log")),
-                "missing independent link check")
-        for marker in (f"@@REPLAY-DONE ok=true segments={n} axioms=3 ",
-                       "@@FLT hypotheses=0 statement_equal=true statement_aconv=true@@",
-                       "@@FLTTHM ", "@@FLT-EXPECTED "):
-            require(sum(s.startswith(marker) for s in replay) == 1, f"missing/duplicate {marker}")
-        require(sum(s.startswith("@@AXIOM ") for s in replay) == 3, "missing axiom statements")
-        require(any(s.startswith("@@NAMES ") and s.endswith(" link_failed=0@@") for s in replay),
-                "replay import resolution incomplete")
-        report.update(scope="upstream full-run logs",
-                      witnesses=[s for s in replay if s.startswith(("@@FLT","@@NAMES ","@@AXIOM ",
+        last = data[-1]["replay"]
+        log = complete_lines(run / "link.log")
+        link = [s for s in log if s.startswith("LINK-")]
+        require(len(link) == 1 and re.fullmatch(
+            rf"LINK-OK segments={n} constants={last['definitions']} types={last['typedef_thms']//2} "
+            r"statements_named=\d+ axioms_of_HOL_Light_met=ETA_AX,INFINITY_AX,SELECT_AX", link[0]),
+            "missing or inconsistent independent link report")
+        linked = entries(log, r"SEG (\d+) (\S+) lines=(\d+) thms=(\d+) axiom_lines=(\d+) "
+            r"\(HOL Light axioms (\d+), linked (\d+)\) names=(\d+) \(without hypotheses (\d+)\) "
+            r"constants=(\d+) types=(\d+)", "SEG ")
+        require(set(linked) == set(range(1, n+1)), "incomplete link rows")
+        for k, row in enumerate(data, 1):
+            m = linked[k]
+            c, r = row["c"], row["replay"]
+            names = r["names"] + int(k == n)
+            require(m[2] == checks[k][2] and
+                    [int(m[i]) for i in (3, 4, 5, 7, 8, 9, 11)] ==
+                    [c["lines"], c["inferences"], int(m[6])+r["answered"], r["answered"],
+                     names, names, c["typedefs"]], f"independent linker mismatch at {k}")
+            row["link"] = dict(axioms=int(m[6]), imports=int(m[7]), constants=int(m[10]))
+        top = [s for s in log if s.startswith("TOP ")]
+        require(len(top) == 1 and re.fullmatch(
+            r"TOP FERMAT_LAST_THEOREM hypotheses=0 sha256=[0-9a-f]{64}", top[0]),
+            "missing or incorrect linked theorem")
+        done = (f"@@REPLAY-DONE ok=true segments={n} axioms=3 definitions={last['definitions']} "
+                f"typedef_thms={last['typedef_thms']} ")
+        require([s.startswith(done) for s in replay if s.startswith("@@REPLAY-DONE")] == [True],
+                "missing or inconsistent replay report")
+        for marker, expected in {
+            "@@FLT ": ["@@FLT hypotheses=0 statement_equal=true statement_aconv=true@@"],
+            "@@FLTTHM ": [f"@@FLTTHM |- {FLT}@@"],
+            "@@FLT-EXPECTED ": [f"@@FLT-EXPECTED {FLT}@@"],
+            "@@AXIOM ": sorted(f"@@AXIOM {a}@@" for a in AXIOMS),
+            "@@NAMES-CHECK ": ["@@NAMES-CHECK listed=1 same=1 different=0 missing=0@@"],
+        }.items():
+            require(sorted(s for s in replay if s.startswith(marker)) == expected,
+                    f"missing, duplicate or incorrect {marker}")
+        answered = sum(r["replay"]["answered"] for r in data)
+        names = [s for s in replay if s.startswith("@@NAMES ")]
+        require(len(names) == 1 and re.fullmatch(
+            rf"@@NAMES written={table} used_by_a_later_segment=\d+ "
+            rf"axiom_lines_answered={answered} link_failed=0@@", names[0]),
+            "replay import resolution incomplete")
+        report.update(scope="upstream full-run logs", link=link[0], top=top[0],
+                      witnesses=[s for s in replay if s.startswith(("@@FLT","@@NAMES ","@@NAMES-CHECK ","@@AXIOM ",
                                                                   "@@REPLAY-DONE "))])
     return report
 
