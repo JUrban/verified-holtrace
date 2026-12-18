@@ -935,3 +935,18 @@ pending ordinary inference checked by the common code. It requires the
 actual goal vector, live archive and remaining-declaration invariant at
 EOF. Supplying these for every reachable state remains part of the
 composition proof.
+
+[HT_TD_RECORDS](proof/typed_state.ml) specializes the invariant and
+reduces the contract to the record clause `ht_td_rows`. It obtains the
+shared initial state from [the two seed records](proof/typed_seed.ml),
+[reset fields](proof/typed_reset.ml) and actual code and goal bytes.
+`ht_td_guard` requires the extra state to survive any writes in the
+40 bytes below the caller's stack pointer. This covers both the
+initialization and loop frames. The proof checks the initial empty
+pending slots and the count of 26, then uses the live archive, pending
+request and remaining declarations at EOF. The isolated typed build
+removes the code equality using `HT_TD_IDENTICAL` in
+`HT_TD_RECORD_MACHINE`. The extra declaration invariant is still
+a parameter. We must establish it at startup and prove the record
+clause for that specific invariant. In particular, initializing the
+count alone says nothing about the contents of the 26 vectors.
