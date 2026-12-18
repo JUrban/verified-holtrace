@@ -748,12 +748,12 @@ independent decoder. For every surface type it checks that equivalent
 keys have the same x86 ID and distinct keys never share an ID.
 The [five local routines](EXTENSIONS.md#machine-type-applications)
 cover interning, arity and operand decoding, operator lookup and construction.
-For introduced operators and ind the harness also calls the linked
-[1,101-byte routine](src/tyextend.S) on the payload after b. It checks
-the published slot and count, and compares the ID and scratch contents
-with the individual calls. Python cross-checks arities, creates the operator
-table and publishes the slots for type variables, bool and fun. It assumes the declarations and
-does not check witnesses, terms, claims or goals.
+The harness also calls the linked [1,843-byte path](src/bfull.S)
+on every b payload, including bool and fun. It checks each published
+slot and count and compares IDs with the individual calls. Python
+supplies the operator table and publishes type-variable slots. It
+assumes the declarations and does not check witnesses, terms, claims
+or goals.
 
 | Input | Type slots | Distinct surface types | Dictionary nodes | Operator applications | Operators used |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -771,7 +771,7 @@ pruning, reproduce in Bash with
 
 ```sh
 set -eo pipefail
-make build/tybuild.so build/tyarity.so build/typaram.so build/tylookup.so build/tyextend.so
+make build/tybuild.so build/tyarity.so build/typaram.so build/tylookup.so build/bfull.so
 for f in prime fermat-pruned joined
 do
     LC_ALL=C grep -aE '^[abA]' "build/$f.50" >"build/$f.types"

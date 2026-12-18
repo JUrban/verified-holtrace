@@ -9,6 +9,8 @@ resolve.argtypes = [ct.c_char_p, word, ptr, ptr, word]
 resolve.restype = word
 extend = ct.CDLL("build/tyextend.so").test_tyextend
 extend.argtypes, extend.restype = resolve.argtypes, word
+bfull = ct.CDLL("build/bfull.so").test_bfull
+bfull.argtypes, bfull.restype = resolve.argtypes, word
 intern = ct.CDLL("build/tybuild.so").test_tybuild
 intern.argtypes = [ptr, word]
 intern.restype = word
@@ -92,6 +94,20 @@ assert extend(b"2!!prod", 7, ctx, space, 3) == app(1, box, box)
 assert extend(b"1 0box", 6, ctx, space, 3) == box
 assert slots[:] == [a, b, box, app(1, box, box), box] and ctx[13] == 5
 assert not extend(b"0ind", 4, ctx, space, 3)
+slots[2:], ctx[13], ctx[14] = [0xfeed, 0xaced, 0x3344], 2, 2
+# The common b operation handles primitives and installed operators.
+ctx[14] = 5
+space = (word * 5)()
+for payload in [b"0", b"0boolX", b"0Bool", b"0bool\0", b"2!!fu", b"2!!funX",
+                b"1@fun", b"2#!fun", b"0fun", b"2@!bool", b"0unknown", b"2!!prodX"]:
+    assert not bfull(payload, len(payload), ctx, space, 3)
+    assert ctx[13] == 2 and slots[2] == 0xfeed
+assert bfull(b"0bool", 5, ctx, space, 3) == b
+assert bfull(b"0ind", 4, ctx, space, 3) == app(0) != 2
+result = fun(app(0), b)
+assert bfull(b"2!@fun", 6, ctx, space, 3) == result
+assert slots[:] == [a, b, b, app(0), result] and ctx[13] == 5
+assert not bfull(b"0bool", 5, ctx, space, 3)
 slots[2:], ctx[13], ctx[14] = [0xfeed, 0xaced, 0x3344], 2, 2
 # Leave space for only the argument list, then no room for the stamp pair.
 while ctx[5] < 63:

@@ -1,7 +1,7 @@
 """Differential replay of type declarations only. No theorem checking here.
 
 The input contains a, b and A rows in file order. Python supplies the
-declaration context, a / bool / fun slot publication and control flow.
+declaration context, type-variable slot publication and control flow.
 Only the local routines and the combined resolver run as assembly. On each row, check
 operand positions independently and compare ID equality in both directions
 with a dictionary keyed by flat, named surface syntax and earlier IDs.
@@ -34,7 +34,7 @@ count_args.restype = Magnitude
 build = ct.CDLL("build/tybuild.so")
 read = ct.CDLL("build/typaram.so")
 ops = ct.CDLL("build/tylookup.so")
-extend = routine(ct.CDLL("build/tyextend.so"), "test_tyextend",
+bfull = routine(ct.CDLL("build/bfull.so"), "test_bfull",
                   [ct.c_void_p, word, ptr, ptr, word])
 intern = routine(build, "test_tybuild", [ptr, word])
 chain = routine(build, "test_tychain", [ptr, ptr, word])
@@ -114,21 +114,22 @@ def apply(line):
     assert out[0] == ct.addressof(buf) + pos and out[1] == len(line) - pos
     name = line[pos:]
     key = (b"b", name, *scratch[2:2+n])
+    got = bfull(ct.addressof(buf) + 1, len(line) - 1, ctx, workspace, len(workspace) - 2)
+    assert got and ctx[13] == count + 1 and slots[count] == got
     if name == b"bool":
-        assert n == 0
+        assert n == 0 and got == bool_id
         return key, bool_id
     if name == b"fun":
         assert n == 2
-        return key, intern(ctx, 2 << 62 | scratch[2] << 31 | scratch[3])
+        assert got == intern(ctx, 2 << 62 | scratch[2] << 31 | scratch[3])
+        return key, got
     start = ct.addressof(rows) + ct.sizeof(rows) - 32 * len(operators)
     stamp = lookup(out[0], out[1], start, len(operators), n)
     assert stamp and (n, stamp) == operators[name][:2]
     uses[name.decode("ascii")] += 1
     scratch[0], scratch[1] = marker, stamp
-    # Run the combined routine first, so that lookup and insertion both run.
-    got = extend(ct.addressof(buf) + 1, len(line) - 1, ctx, workspace, len(workspace) - 2)
-    assert got and got == chain(ctx, scratch, n + 2)
-    assert workspace[:n+2] == scratch[:n+2] and ctx[13] == count + 1 and slots[count] == got
+    assert got == chain(ctx, scratch, n + 2)
+    assert workspace[:n+2] == scratch[:n+2]
     return key, got
 
 
@@ -159,7 +160,7 @@ for raw in sys.stdin.buffer:
         assert got not in codes
         surface[key] = got
         codes.add(got)
-    if opcode == b"a" or key[1] in (b"bool", b"fun"):
+    if opcode == b"a":
         slots[ctx[13]] = got
         ctx[13] += 1
 

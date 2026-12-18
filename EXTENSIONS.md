@@ -423,10 +423,13 @@ construction stopped partway through and the dictionary cannot be
 used again. Success extends the type slots by exactly the resolved
 type and preserves the term history.
 
-[Tests on the full type streams](RESULTS.md#type-ids-on-real-traces)
-use an unverified caller. Installing the operators, dispatching bool
-and fun separately and integrating this path into the machine checker
-are still open.
+[HT_BKEY](proof/bkey.ml) shows that the legacy decoder's keys other
+than one and the failure sentinel agree with `ht_full_type` and can
+be interned directly. One was the old key for ind. The new
+[dispatch code](src/bfull.S) sends it through the operator directory
+alongside all introduced types. [Tests on the full type streams](RESULTS.md#type-ids-on-real-traces)
+use this code with an unverified caller. The dispatch proof, operator
+installation and driver integration remain open.
 
 ### Declarations and witnesses
 
