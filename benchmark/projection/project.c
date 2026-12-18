@@ -26,6 +26,11 @@ static u32 *heads, *ids, count, bucket_mask, cache_mask, limit;
 static int skip, memo, named;
 static u64 visits, hits, skips, collisions, probes, full, abstractions, checked, deletes, free_checks;
 
+#ifdef HT_CHECK_MERGE
+extern u64 ht_merge(const u32 *, const u32 *, const u32 *, u32, u32);
+static u64 merge_calls[256], merge_bad;
+#endif
+
 static void *alloc(size_t n, size_t size) {
     void *p = calloc(n, size);
     if (!p) { perror("calloc"); exit(111); }
@@ -136,7 +141,13 @@ static void estimate(const u32 *terms, u32 n) {
 /* In-place sort of each claim's projection IDs. Check the two-parent
    operations with a single forward merge, optionally skipping one key
    per list. The conclusion representation stays separate. */
-static void check_sets(u32 *data, u32 nt, u32 nth) {
+static void check_sets(u32 *data, u32 nt, u32 nth, size_t words) {
+#ifdef HT_CHECK_MERGE
+    u32 **lists = alloc(nth+1,sizeof(*lists));
+    u32 *pool = alloc(words+1,sizeof(*pool)), *next = pool;
+#else
+    (void)words;
+#endif
     u32 **db = alloc(nth+1,sizeof(*db)), *p = data;
     for (u32 i = 0; i < nth; ++i) {
         db[i] = p;
@@ -150,11 +161,29 @@ static void check_sets(u32 *data, u32 nt, u32 nth) {
             assert(!k || h[k-1] != v);
             h[k] = v;
         }
+#ifdef HT_CHECK_MERGE
+        assert((size_t)(next-pool)+n+1 <= words);
+        lists[i] = next;
+        memcpy(next,h,n*sizeof(*h));
+        next += n;
+        *next++ = UINT32_MAX;
+#endif
         p += 5+n;
         if (op == 'E' || op == 'P' || op == 'V' || op == 'Z') {
             assert(a < i && b < i);
             u32 *l = db[a], *r = db[b], u = 0, v = 0, j = 0;
             u32 drop_l = op == 'Z' ? r[3] : 0, drop_r = op == 'Z' ? l[3] : 0;
+#ifdef HT_CHECK_MERGE
+            assert(ht_merge(lists[a],lists[b],lists[i],drop_l,drop_r) == 1);
+            ++merge_calls[op];
+            /* Zero never denotes a projected term. Change the first word,
+               even for an empty claim. Restore it before checking any child. */
+            u32 saved = lists[i][0];
+            lists[i][0] = 0;
+            assert(ht_merge(lists[a],lists[b],lists[i],drop_l,drop_r) == 0);
+            lists[i][0] = saved;
+            ++merge_bad;
+#endif
             while (u < l[4] || v < r[4]) {
                 u32 x = u < l[4] ? l[5+u] : UINT32_MAX;
                 u32 y = v < r[4] ? r[5+v] : UINT32_MAX;
@@ -180,6 +209,12 @@ static void check_sets(u32 *data, u32 nt, u32 nth) {
     }
     assert(!*p);
     free(db);
+#ifdef HT_CHECK_MERGE
+    free(lists); free(pool);
+    fprintf(stderr,"verified merge calls E=%"PRIu64" P=%"PRIu64" V=%"PRIu64
+            " Z=%"PRIu64" mutations_rejected=%"PRIu64"\n",
+            merge_calls['E'],merge_calls['P'],merge_calls['V'],merge_calls['Z'],merge_bad);
+#endif
 }
 
 int main(int argc, char **argv) {
@@ -214,7 +249,7 @@ int main(int argc, char **argv) {
     ids = alloc(n+1,sizeof(u32));
     project(terms,n);
     double t1 = now();
-    if (!named) check_sets(data,n,nth);
+    if (!named) check_sets(data,n,nth,offset);
     double t2 = now();
     u64 digest = 0;
     for (u32 i = 0; i < n; ++i) digest = 1000003*digest+ids[i];

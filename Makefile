@@ -549,3 +549,14 @@ build/rawmerge.bin: build/merge.o
 	objcopy -O binary --only-section=.text $< $@
 build/merge-test: tests/merge.c build/linked-merge.o
 	$(CC) $(CFLAGS) -o $@ $^
+
+build/project-merge: benchmark/projection/project.c build/linked-merge.o build/rawmerge.bin
+	gcc -O3 -Wall -Wextra -Werror -DHT_CHECK_MERGE -o $@ $< build/linked-merge.o
+	objcopy -O binary -j .ht_merge $@ build/project-merge.bin
+	cmp build/rawmerge.bin build/project-merge.bin
+
+.PHONY: projection-merge
+projection-merge: build/project-merge
+	python3 benchmark/projection/extract.py build/prime.50 build/flt/run/seg.0001.50 build/first-pruned.50
+	for trace in prime.50 seg.0001.50 first-pruned.50; do \
+	  taskset -c $${CPU:-18} build/project-merge skip build/$$trace.proj || exit 1; done

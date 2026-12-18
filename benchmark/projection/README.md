@@ -33,3 +33,15 @@ The hypothesis pass sorts the projection IDs of every claim, rejects duplicates,
 ## Reproduce
 
 After `make reference`, use `make projection-test` to check the fixtures and prime.50. It also checks synthetic alpha renaming, shadowing, binder type differences, capture, shared bodies and intentionally unequal singleton sets. With the recorded first segment and the output of [the pruning benchmark](../segment.sh) available, run `CPU=18 make projection-benchmark`. The output is `build/projection.json`. This requires GCC, Python 3.11 or later, and Linux x86-64.
+
+## Machine-code comparison on the same lists
+
+`CPU=19 make projection-merge` reruns extraction and checks the four binary operations with the [71-byte x86 routine](../../src/merge.S). The executable's extracted bytes must equal the object loaded by HOL Light, SHA-256 `9cb8f0f434b7290aca917a5ee0faca86e2ba7d46ac65b2c19a835e06a463fe16`. Each parent's hypotheses and the proposed set are sorted projection IDs terminated by UINT32_MAX. The harness also replaces the first word of each proposed list with zero and requires rejection. Zero never represents a term. The ordinary C merge runs on the original data as a cross-check.
+
+| Input | E | P | V | Z | Accepted | Mutations rejected |
+|---|---:|---:|---:|---:|---:|---:|
+| prime.50 | 20,238 | 23,535 | 4,943 | 7,879 | 56,595 | 56,595 |
+| Fermat segment 1 | 2,129,839 | 2,367,300 | 449,925 | 1,537,398 | 6,484,462 | 6,484,462 |
+| Segment 1 pruned | 1,388,806 | 1,704,086 | 385,850 | 691,911 | 4,170,653 | 4,170,653 |
+
+[HT_MERGE_SUBROUTINE](../../proof/merge_set.ml) covers the assembly comparison. Extraction, projection and sorting in this harness are unverified. These counts measure hypothesis checks, with no machine verification of conclusions. The timings above precede the extra assembly pass.
