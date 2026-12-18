@@ -430,3 +430,23 @@ against the corresponding parents. Both paths use the
 [three equation checks](proof/equations.ml) and the existing binary
 hypothesis check. All comparisons of these endpoints use projection
 IDs, so a change of bound variable alone preserves the match.
+
+## Abstraction precheck
+
+[HT_FREE_RUN](proof/free_run.ml) verifies a conditional 241-byte pass.
+The [first 101 bytes](src/absopen.S) skip every non-F opcode.
+For F they check the tag of the variable, resolve the parent's interval
+and pass its hypotheses to [HT_VISIT_RUN](proof/visit_run.ml). The
+[140-byte traversal](src/visit.S) uses a private stack below RSP. On an
+application it saves the operator and processes the argument first.
+A matching binder hides the variable throughout its body. A matching
+free variable, an exhausted visit budget or a full stack on a push
+causes rejection.
+
+The [archive lookup proof](proof/visit_range.ml) identifies the roots
+of the scan and proves that they remain readable despite scratch writes.
+A successful fallthrough establishes the free-variable side condition
+of the pending rule. The frame confines writes to 49,152 bytes below
+RSP and preserves the three saved driver registers. See the [limits
+and tests](benchmark/projection/README.md#abstraction-side-conditions).
+This pass still needs to be linked to the equation and hypothesis checks.
