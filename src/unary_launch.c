@@ -32,12 +32,20 @@ static struct ht_slots slots(size_t n) {
 }
 
 int main(void) {
-    /* Fixed limit for this small, one-shot development executable. */
+#ifdef HT_LARGE
+    const size_t max_bytes=1u<<30;
+#else
     const size_t max_bytes=1u<<24;
+#endif
     unsigned char *data=allocate(max_bytes+1,1);
     size_t size=fread(data,1,max_bytes+1,stdin);
     if (ferror(stdin) || size>max_bytes || !feof(stdin)) return 111;
     size_t n=size+1;
+#ifdef HT_LARGE
+    /* Separate the byte limit from dictionary and slot limits. Each
+       store checks its own capacity. Demand-zero memory is important. */
+    if (n>(1u<<28)) n=1u<<28;
+#endif
     struct ht_claims s={
         .rules.decl={pool(n),pool(n),pool(n),slots(n),slots(n),ht_class_data},
         .cells=allocate(n,sizeof(uint64_t)),.room=n,

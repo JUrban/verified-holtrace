@@ -348,3 +348,23 @@ dictionaries. The first unpruned Fermat segment alone has over 23 million
 projected nodes. A 19-bit table would average over 44 nodes per bucket
 at that size. The default remains 24 bits pending a scale-sensitive
 choice and a measurement on real library traces.
+
+### Large input adapter
+
+`CPU=18 make eight-large` generates a 900,601,949-byte **synthetic**
+trace in a temporary file. This matches the length of Fermat segment
+11. [The test](tests/large.py) inserts repeated type declarations before
+the body of the eight-rule fixture. It exercises long input offsets and
+large slot counts with very few distinct keys. The adapter checks for
+EOF and keeps the bytes in a private buffer through return. The build
+compares both the executable checker section and the lookup data with
+the 16 MiB build. The external memory and I/O contract is unchanged.
+
+In [one single-core run](benchmark/eight-large.json) the checker accepted
+the complete trace, rejected after a one-byte change to the final claim,
+and the launcher returned 111 for a file one byte over 1 GiB. CPU time
+was 4.25 s for the valid file and 4.22 s for the wrong claim, including
+input. Both peaked at 1,885,228 KiB RSS. Other cores were busy. These
+are addressing and capacity tests only. They give no estimate of real
+library checking speed. The default tests repeat the positive and
+negative cases at 16 MiB plus one byte.

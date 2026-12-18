@@ -85,7 +85,13 @@ parent hypothesis. Both finish at the exact beta goal
 `|- (\p:bool. p) p = p`. A successful return from the
 [12,055-byte section](proof/eight_semantic.ml) uses no external
 inference validation. See [the proof boundary](SOUNDNESS.md#the-eight-rule-call).
-The development adapter caps input at 16 MiB. Substitutions,
+The default adapter caps input at 16 MiB. Use `make build/eight-large`
+for a 1 GiB input limit with byte-identical checker and lookup sections.
+It reads a private copy from stdin and limits each store to the smaller
+of input length plus one and 2^28 entries. At maximum capacity this
+reserves about 27.5 GiB of virtual address space. The launcher depends
+on demand-zero allocation. See the [segment-sized synthetic
+test](RESULTS.md#large-input-adapter). Substitutions,
 definitions, names, axioms and general targets remain unsupported.
 [Matched timings](RESULTS.md#eight-rule-executable) include shared
 and distinct terms and a nonempty hypothesis case. `make compact`
