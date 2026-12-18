@@ -1,7 +1,12 @@
 /* Development adapter. Input, memory preparation and reporting are
    outside the x86 call contract. */
 #ifdef HT_EXPORTS_DRIVER
+#ifdef HT_OPAQUE
+#include "opaque.h"
+#include "mono.h"
+#else
 #include "exports.h"
+#endif
 #elif defined(HT_NINE)
 #include "inst.h"
 #else
@@ -15,7 +20,20 @@ struct ht_expected {
     struct ht_exports ext;
     const uint16_t *goal;
     uint64_t count;
+#ifdef HT_OPAQUE
+    uint64_t *symbols;
+    const struct ht_pin *next;
+    uint64_t remaining, fresh, tag;
+#endif
 };
+#ifdef HT_OPAQUE
+_Static_assert(offsetof(struct ht_expected,symbols)==HT_SYMBOLS,"symbols");
+_Static_assert(offsetof(struct ht_expected,next)==HT_NEXT_PIN,"cursor");
+_Static_assert(offsetof(struct ht_expected,remaining)==HT_REMAINING,"remaining");
+_Static_assert(offsetof(struct ht_expected,fresh)==HT_FRESH,"new definition");
+_Static_assert(offsetof(struct ht_expected,tag)==HT_LAST_TAG,"tag");
+_Static_assert(sizeof(struct ht_expected)==HT_OPAQUE_SIZE,"size");
+#endif
 _Static_assert(offsetof(struct ht_expected,goal)==352,"goal");
 _Static_assert(offsetof(struct ht_expected,count)==360,"goal length");
 extern uint64_t ht_cached(const unsigned char *,uint64_t,struct ht_expected *);
@@ -50,7 +68,7 @@ static struct ht_slots slots(size_t n) {
     return (struct ht_slots){allocate(n,sizeof(uint64_t)),0,n};
 }
 
-#ifdef HT_EXPECT_DRIVER
+#if defined(HT_EXPECT_DRIVER) && !defined(HT_OPAQUE)
 int main(int argc, char **argv) {
     if (argc!=2) return 111;
     FILE *goal=fopen(argv[1],"rb");
@@ -62,7 +80,12 @@ int main(int argc, char **argv) {
     if (fclose(goal) || bad) return 111;
     if (!bytes || bytes%2) return 100;
 #else
+#ifdef HT_OPAQUE_TEST
+int main(int argc, char **argv) {
+    if (argc!=2) return 111;
+#else
 int main(void) {
+#endif
 #endif
 #ifdef HT_LARGE
     const size_t max_bytes=1u<<30;
@@ -99,7 +122,17 @@ int main(void) {
         .checker=ctx,.labels=pool(n),.exports=allocate(n+1,sizeof(uint64_t))
     };
 #ifdef HT_EXPECT_DRIVER
+#ifdef HT_OPAQUE
+    struct ht_expected expected={
+        ext,ht_pin_goal,sizeof(ht_pin_goal)/sizeof(*ht_pin_goal),
+        allocate(n+1,sizeof(uint64_t)),ht_pins,sizeof(ht_pins)/sizeof(*ht_pins),0,0
+    };
+#ifdef HT_OPAQUE_TEST
+#include "pin_fixture.h"
+#endif
+#else
     struct ht_expected expected={ext,tokens,bytes/2};
+#endif
     if (ht_cached(data,size,&expected)!=1) return 100;
 #else
     if (ht_cached(data,size,&ext)!=1) return 100;
@@ -110,7 +143,11 @@ int main(void) {
 #else
     if (ht_unary(data,size,&s)!=1) return 100;
 #endif
-#ifdef HT_EXPECT_DRIVER
+#ifdef HT_OPAQUE_TEST
+    if (puts("accepted test goal")<0 || fflush(stdout)) return 111;
+#elif defined(HT_OPAQUE)
+    if (puts("accepted MONO_EXISTS")<0 || fflush(stdout)) return 111;
+#elif defined(HT_EXPECT_DRIVER)
     if (puts("accepted supplied goal")<0 || fflush(stdout)) return 111;
 #else
     if (puts("accepted |- (\\p:bool. p) p = p")<0 || fflush(stdout)) return 111;

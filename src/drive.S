@@ -25,20 +25,30 @@ ht_drive:
     mov %rdx,%r13
     mov %rax,%rdx
     mov %rbx,%rcx
-#ifdef HT_EXPORTS_DRIVER
+#ifdef HT_OPAQUE
+    call .Ldrive_start+15185
+#elif defined(HT_EXPORTS_DRIVER)
     call .Ldrive_start+14603
 #else
     call .Ldispatch
 #endif
+#ifdef HT_OPAQUE
+    jmp .Ldrive_start+15190
+#else
     test %rax,%rax
     je .Lexit
+#endif
     mov %r12,%rdi
     mov %r13,%rsi
     jmp .Lnext
 .Ldone:
     xor %edx,%edx
     mov %rbx,%rcx
+#ifdef HT_OPAQUE
+    call .Ldrive_start+15185
+#else
     call .Ldispatch
+#endif
     jmp .Lexit
 .Lreject:
     xor %eax,%eax
