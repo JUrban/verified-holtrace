@@ -935,3 +935,7 @@ build/nine: src/unary_launch.c src/inference.S src/classes.S $(INST_HEADERS) $(N
 	cat $(NINE_PARTS) | cmp - $@.bin
 	objcopy -O binary -j .ht_classes $@ $@.classes
 	cat build/digits.bin build/short.bin | cmp - $@.classes
+
+.PHONY: nine-benchmark
+nine-benchmark: build/nine build/measure
+	CPU=$${CPU:-18} python3 benchmark/nine.py >build/nine.json

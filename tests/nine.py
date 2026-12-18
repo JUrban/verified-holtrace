@@ -36,6 +36,7 @@ check(data + b"S!\nt!\nT!\nt!\n", False)
 # leave x free. A different fresh binder still gives the same claim.
 capture = append_beta(fixture("scapture"), b"B")
 check(capture, True)
+check(append_beta(fixture("scapture-rel"), b"B"), True)
 check(capture.replace(b"d0x'", b"d0z"), True)
 check(capture.replace(b"f1 3 1", b"f1 1 1"), False)
 # One distinct hypothesis remains when two have the same image.

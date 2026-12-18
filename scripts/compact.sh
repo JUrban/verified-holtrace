@@ -34,4 +34,5 @@ PY
 make -j2 test audit build/measure
 make -j2 prove
 CPU=${CPU:-18} python3 benchmark/eight.py >build/eight.json
-echo "Results $dest/build/eight.json"
+CPU=${CPU:-18} python3 benchmark/nine.py >build/nine.json
+echo "Results $dest/build/eight.json $dest/build/nine.json"

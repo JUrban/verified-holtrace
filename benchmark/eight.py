@@ -45,13 +45,13 @@ def generate(case, count):
     return target, claims * count, terms * count
 
 
-def sample(key, path, claims, terms):
+def sample(key, path, claims, terms, exes):
     with path.open("rb") as f:
         start = time.monotonic_ns()
-        child = subprocess.run(["build/measure", EXES[key]], stdin=f,
+        child = subprocess.run(["build/measure", exes[key]], stdin=f,
                                capture_output=True, check=True, timeout=30)
         wall = (time.monotonic_ns() - start) / 1e9
-    if key == "eight":
+    if key != "reference":
         assert child.stdout == GOAL
     else:
         assert child.stdout.startswith(f"verified {path.stat().st_size} bytes,".encode())
@@ -63,21 +63,25 @@ def sample(key, path, claims, terms):
 
 def measure(case, count):
     path, claims, terms = generate(case, count)
+    return compare(EXES, "eight", case, count, path, claims, terms)
+
+
+def compare(exes, driver, case, count, path, claims, terms):
     result = dict(case=case, copies=count, input=path.name, bytes=path.stat().st_size,
                   sha256=digest(path), claims=claims, term_slots=terms)
-    assert 0 < result["bytes"] <= 1 << 24
-    for key in EXES:
+    assert 0 < result["bytes"] <= 1 << (24 if driver == "eight" else 30)
+    for key in exes:
         result[key] = dict(samples=[])
     for run in range(5):
-        for key in (list(EXES) if run % 2 == 0 else list(reversed(EXES))):
-            verdict, row = sample(key, path, claims, terms)
+        for key in (list(exes) if run % 2 == 0 else list(reversed(exes))):
+            verdict, row = sample(key, path, claims, terms, exes)
             assert result[key].setdefault("verdict", verdict) == verdict
             result[key]["samples"].append(row)
-    for key in EXES:
+    for key in exes:
         rows = result[key]["samples"]
         result[key]["median_s"] = statistics.median(r["wall_s"] for r in rows)
         result[key]["peak_kib"] = max(r["rss_kib"] for r in rows)
-    result["reference_over_eight"] = result["reference"]["median_s"] / result["eight"]["median_s"]
+    result["reference_over_" + driver] = result["reference"]["median_s"] / result[driver]["median_s"]
     return result
 
 
