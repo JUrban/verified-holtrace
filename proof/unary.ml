@@ -45,7 +45,7 @@ let HT_VALIDATOR_MEMORY = prove
     read memory t = read memory s /\ ht_goal_view ctx tms s /\
     ht_proof_store ctx cells ends room limit tms db s
     ==> ht_goal_view ctx tms t /\ ht_proof_store ctx cells ends room limit tms db t`,
-  REWRITE_TAC[ht_goal_view;ht_goal_graph;ht_storage;ht_chain;ht_proof_store;ht_archive;
+  REWRITE_TAC[ht_goal_view;ht_goal_graph;ht_key_reads;ht_proof_store;ht_archive;
               ht_interval;ht_arena;ht_boundary;READ_COMPONENT_COMPOSE] THEN
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC MP_TAC) THEN ASM_REWRITE_TAC[]);;
 

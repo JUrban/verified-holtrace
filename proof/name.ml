@@ -3,10 +3,10 @@ needs "../../proof/name_loop.ml";;
 needs "../../proof/pair.ml";;
 
 let ht_name_return = new_recursive_definition option_RECURSION
- `(ht_name_return base tbl NONE s <=> read RAX s = word 0) /\
-  (ht_name_return base tbl (SOME p) s <=>
+ `(ht_name_return cap base tbl NONE s <=> read RAX s = word 0) /\
+  (ht_name_return cap base tbl (SOME p) s <=>
      read RAX s = word(SND p) /\ read RDX s = word(LENGTH(FST p)) /\
-     ht_storage ht_hash (FST p) base s /\ ht_heads ht_hash (FST p) tbl (2 EXP 24) s)`;;
+     ht_storage (ht_hash cap) (FST p) base s /\ ht_heads (ht_hash cap) (FST p) tbl (2 EXP 24) s)`;;
 
 let HT_NAME_CORE = GEN `bs:byte list`
   (REWRITE_RULE[REVERSE_REVERSE;LENGTH_REVERSE;ht_input;HT_STORAGE;ht_heads]
@@ -25,9 +25,9 @@ let HT_NAME_SUBROUTINE = prove
            read (memory :> bytes64 stack) s = ra /\
            C_ARGUMENTS [a;word(LENGTH bs);base;word(LENGTH ks);word cap;tbl] s /\
            ht_input s a bs /\
-           ht_storage ht_hash ks base s /\ ht_heads ht_hash ks tbl (2 EXP 24) s)
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-           ht_name_return base tbl (ht_name_fold (REVERSE bs) cap ks 0) s)
+           ht_name_return cap base tbl (ht_name_fold (REVERSE bs) cap ks 0) s)
       (MAYCHANGE [RIP;RSP;RAX;RDI;RSI;RDX;RCX;R8;R9;R10;R11] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
        MAYCHANGE [memory :> bytes64 (word_sub stack (word 8));
@@ -46,7 +46,7 @@ let HT_NAME_SUBROUTINE = prove
    [`bs:byte list`;`a:int64`;`ks:int64 list`;`0`;`base:int64`;`cap:num`;`tbl:int64`;
     `pc:num`;`word_sub stack (word 24):int64`] 11 THEN
   HT_PAIR_STACK_TAC THEN
-  UNDISCH_TAC `ht_name_result base tbl (ht_name_fold (REVERSE bs) cap ks 0) s11` THEN
+  UNDISCH_TAC `ht_name_result cap base tbl (ht_name_fold (REVERSE bs) cap ks 0) s11` THEN
   SPEC_TAC (`ht_name_fold (REVERSE bs) cap ks 0`,`p:(int64 list#num)option`) THEN
   MATCH_MP_TAC option_INDUCT THEN
   REWRITE_TAC[FORALL_PAIR_THM;ht_name_result;ht_name_return;HT_STORAGE;ht_heads] THEN
@@ -59,9 +59,9 @@ let HT_NAME_ROOM = prove
      ~(ht_name_fold bs cap ks id = NONE)`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[ht_name_fold;option_DISTINCT;LENGTH] THEN
   REPEAT GEN_TAC THEN DISCH_TAC THEN
-  SUBGOAL_THEN `~(ht_intern ht_hash cap ks (ht_symbol_key id (val(h:byte))) = NONE)`
+  SUBGOAL_THEN `~(ht_intern (ht_hash cap) cap ks (ht_symbol_key id (val(h:byte))) = NONE)`
    MP_TAC THENL [REWRITE_TAC[HT_INTERN_FULL] THEN ASM_ARITH_TAC;ALL_TAC] THEN
-  MP_TAC(ISPEC `ht_intern ht_hash cap ks (ht_symbol_key id (val(h:byte)))`
+  MP_TAC(ISPEC `ht_intern (ht_hash cap) cap ks (ht_symbol_key id (val(h:byte)))`
     (prove (`!p:(int64 list#num)option. p = NONE \/ ?ks j. p = SOME(ks,j)`,
       MATCH_MP_TAC option_INDUCT THEN REWRITE_TAC[FORALL_PAIR_THM] THEN MESON_TAC[]))) THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[ht_bind;option_DISTINCT] THEN
@@ -75,13 +75,13 @@ let ht_symbol_post = new_definition
       ?names' ks' text.
         ht_symbol (MAP val bs) = SOME text /\
         ht_graph ht_namekey names' ks' /\ names' (val(read RAX s)) text /\
-        ht_dictionary ht_hash cap base tbl (2 EXP 24) ks' s /\
+        ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks' s /\
         LENGTH ks' = val(read RDX s) /\ (!i x. names i x ==> names' i x))`;;
 
 let HT_NAME_OUTPUT = prove
  (`!names ks bs cap base tbl s.
      ht_graph ht_namekey names ks /\ LENGTH ks <= cap /\ cap < 2 EXP 31 /\
-     ht_name_return base tbl (ht_name_fold (REVERSE bs) cap ks 0) s ==>
+     ht_name_return cap base tbl (ht_name_fold (REVERSE bs) cap ks 0) s ==>
      ht_symbol_post names ks bs cap base tbl s`,
   REPEAT GEN_TAC THEN ASM_CASES_TAC `bs:byte list = []` THENL
    [ASM_REWRITE_TAC[REVERSE;ht_name_fold;ht_name_return;ht_symbol_post] THEN
@@ -125,7 +125,7 @@ let HT_NAME_CONTRACT = prove
            read (memory :> bytes64 stack) s = ra /\
            C_ARGUMENTS [a;word(LENGTH bs);base;word(LENGTH ks);word cap;tbl] s /\
            ht_input s a bs /\
-           ht_storage ht_hash ks base s /\ ht_heads ht_hash ks tbl (2 EXP 24) s)
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_symbol_post names ks bs cap base tbl s)
       (MAYCHANGE [RIP;RSP;RAX;RDI;RSI;RDX;RCX;R8;R9;R10;R11] ,,
@@ -138,7 +138,7 @@ let HT_NAME_CONTRACT = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   ENSURES_POSTCONDITION_TAC
     `\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-         ht_name_return base tbl (ht_name_fold (REVERSE bs) cap ks 0) s` THEN
+         ht_name_return cap base tbl (ht_name_fold (REVERSE bs) cap ks 0) s` THEN
   BETA_TAC THEN CONJ_TAC THENL
    [REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
     MATCH_MP_TAC HT_NAME_OUTPUT THEN ASM_REWRITE_TAC[];

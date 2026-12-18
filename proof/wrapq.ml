@@ -47,8 +47,8 @@ let ht_wrapq_spec =
            ht_name_fields ctx nb nc nh (LENGTH ns) s /\
            ht_term_fields ctx base cap heads mb slots (LENGTH ts) (LENGTH tms) s /\
            ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s /\ ht_arena tb tys s /\
-           ht_storage ht_hash ns nb s /\ ht_heads ht_hash ns nh (2 EXP 24) s /\
-           ht_storage ht_hash ts base s /\ ht_heads ht_hash ts heads (2 EXP 24) s /\
+           ht_storage (ht_hash nc) ns nb s /\ ht_heads (ht_hash nc) ns nh (2 EXP 24) s /\
+           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s /\
            ht_arena mb tms s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            (read RAX s = word 0 \/

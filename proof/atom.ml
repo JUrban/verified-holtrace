@@ -43,7 +43,7 @@ let ht_atom_spec =
            read (memory :> bytes64 (word_add stack (word 16))) s = word(LENGTH ws) /\
            read (memory :> bytes64 (word_add stack (word 24))) s = word slots /\
            C_ARGUMENTS [base;word(LENGTH ts);word cap;k;heads;word y] s /\
-           ht_storage ht_hash ts base s /\ ht_heads ht_hash ts heads (2 EXP 24) s /\
+           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s /\
            ht_arena mb ws s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_emit_post names types nodes vs ts (SOME tm) mb slots cap base heads s)
@@ -65,7 +65,7 @@ let HT_ATOM_TERM = prove
   ENSURES_INIT_TAC "s0" THEN ASM_CASES_TAC `LENGTH(ws:int64 list) < slots` THENL
    [ALL_TAC; X86_STEPS_TAC HT_ATOM_EXEC (1--5) THEN ENSURES_FINAL_STATE_TAC THEN
     ASM_REWRITE_TAC[ht_emit_post;VAL_WORD_0] THEN ASM_MESON_TAC[ht_entries;LE_ANTISYM;NOT_LT]] THEN
-  ASSUME_TAC(SPEC `k:int64` HT_HASH_BOUND) THEN
+  ASSUME_TAC(SPECL [`cap:num`;`k:int64`] HT_HASH_BOUND) THEN
   X86_STEPS_TAC HT_ATOM_EXEC (1--5) THEN HT_PAIR_STACK_TAC THEN
   X86_SUBROUTINE_SIM_TAC
    (ht_atom_mc,HT_ATOM_EXEC,76,ht_bind_mc,REWRITE_RULE[HT_STORAGE;ht_heads] HT_BIND_SUBROUTINE)
@@ -74,14 +74,14 @@ let HT_ATOM_TERM = prove
   HT_PAIR_STACK_TAC THEN
   SUBGOAL_THEN `?id mem. read RAX s6 = id /\ read memory s6 = mem`
     (REPEAT_TCL CHOOSE_THEN STRIP_ASSUME_TAC) THENL [MESON_TAC[];ALL_TAC] THEN
-  UNDISCH_TAC `ht_intern_result ht_hash ts base heads (2 EXP 24)
-                (ht_intern ht_hash cap ts k) s6` THEN
+  UNDISCH_TAC `ht_intern_result (ht_hash cap) ts base heads (2 EXP 24)
+                (ht_intern (ht_hash cap) cap ts k) s6` THEN
   ASM_REWRITE_TAC[HT_INTERN_FRAME;HT_STORAGE;ht_heads;READ_COMPONENT_COMPOSE] THEN
   DISCH_THEN(fun snap ->
     X86_STEPS_TAC HT_ATOM_EXEC [7] THEN HT_PAIR_STACK_TAC THEN
     X86_STEPS_TAC HT_ATOM_EXEC (8--11) THEN
-    SUBGOAL_THEN `ht_intern_result ht_hash ts base heads (2 EXP 24)
-                   (ht_intern ht_hash cap ts k) s11` ASSUME_TAC THENL
+    SUBGOAL_THEN `ht_intern_result (ht_hash cap) ts base heads (2 EXP 24)
+                   (ht_intern (ht_hash cap) cap ts k) s11` ASSUME_TAC THENL
      [ASM_REWRITE_TAC[HT_INTERN_FRAME;HT_STORAGE;ht_heads;READ_COMPONENT_COMPOSE] THEN
       ACCEPT_TAC snap;ALL_TAC]) THEN
   SUBGOAL_THEN `ht_decl_post names types nodes ts (SOME tm) cap base heads s11` ASSUME_TAC THENL

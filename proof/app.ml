@@ -81,7 +81,7 @@ let HT_APP_CORRECT = prove
            read RIP s = word pc /\ read RSP s = stack /\
            read (memory :> bytes64 stack) s = ra /\
            C_ARGUMENTS [base;ht_ref i f;ht_ref j x;word y] s /\
-           ht_storage ht_hash ks base s)
+           ht_key_reads ks base s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            read RAX s = (if Comb fn arg has_type ty then ht_pack 2 i j else word 0))
       (MAYCHANGE [RIP;RSP;RAX;RSI;RDX;RCX;R8;R9] ,,
@@ -103,7 +103,7 @@ let HT_APP_CORRECT = prove
    [ASM_SIMP_TAC[HT_COMB_TYPE] THEN
     MP_TAC(SPECL [`names:num->string->bool`;`types:num->type->bool`;`ks:int64 list`;
          `SUC l`;`x:num`;`y:num`;`typeof fn`;`typeof arg`;`ty:type`;
-         `ht_hash:int64->num`;`base:int64`;`s:x86state`] HT_FUN_READ) THEN
+         `base:int64`;`s:x86state`] HT_FUN_READ) THEN
     ASM_REWRITE_TAC[SUC_SUB1];ALL_TAC] THEN
   MP_TAC(SPECL [`base:int64`;`i:num`;`j:num`;`l:num`;`x:num`;`y:num`;
       `read (memory :> bytes64 (word_add base (word(16*l)))) s`;
@@ -155,7 +155,7 @@ let HT_APP_DECLARATION = prove
            read RIP s = word pc /\ read RSP s = stack /\
            read (memory :> bytes64 stack) s = ra /\
            C_ARGUMENTS [base;EL p ws;EL q ws;word y] s /\
-           ht_storage ht_hash ks base s)
+           ht_key_reads ks base s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            (read RAX s = word 0 <=> ht_typed_node tms 101 ty xs = NONE) /\
            (!tm. ht_typed_node tms 101 ty xs = SOME tm ==>

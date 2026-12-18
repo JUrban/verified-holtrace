@@ -106,7 +106,7 @@ let HT_PRECACHE_FINISH = prove
   MAP_EVERY EXISTS_TAC [`ns:num->ht_local->bool`;`ws:int64 list`] THEN
   FIRST_X_ASSUM (MP_TAC o check (fun th -> fst(strip_comb(concl th)) = `ht_project_live`)) THEN
   ASM_REWRITE_TAC[ht_project_live;ht_lstore;ht_dictionary;ht_lmasks;
-                  HT_STORAGE;ht_heads;ht_cache;READ_COMPONENT_COMPOSE]);;
+                  HT_STORAGE;ht_key_reads;ht_heads;ht_cache;READ_COMPONENT_COMPOSE]);;
 
 let ht_precache_place = new_definition
  `ht_precache_place pc stack ctx cap base tbl masks cache wire limit <=>
@@ -142,7 +142,7 @@ let HT_PRECACHE = prove
   FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_project_place;ht_project_layout;
      ht_project_site;ht_close_place;fst HT_PROJECT_EXEC;fst HT_CLOSE_EXEC;ALLPAIRS;ALL] o
      check (fun th -> fst(strip_comb(concl th)) = `ht_project_place`)) THEN
-  REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_heads;ht_cache] THEN
+  REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] THEN
   ASM_CASES_TAC `LENGTH(ts:int64 list) = 0` THENL
    [ENSURES_INIT_TAC "s0" THEN
     X86_SUBROUTINE_SIM_TAC
@@ -163,7 +163,7 @@ let HT_PRECACHE = prove
   X86_SUBROUTINE_SIM_TAC
    (ht_precache_mc,HT_PRECACHE_EXEC,46,ht_project_mc,REWRITE_RULE
     [ht_close_regs;ht_close_changes;ht_project_live;ht_lstore;ht_dictionary;
-      ht_lmasks;HT_STORAGE;ht_heads;ht_cache] HT_PROJECT_SUBROUTINE)
+      ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] HT_PROJECT_SUBROUTINE)
    [`pc+46`;`word_sub stack (word 8):int64`;`word(pc+24):int64`;
     `rbx0:int64`;`h:int64`;`i:int64`;`j:int64`;`k:int64`;`word_add ctx (word 216):int64`;
     `cap:num`;`base:int64`;`tbl:int64`;`masks:int64`;`names:num->string->bool`;

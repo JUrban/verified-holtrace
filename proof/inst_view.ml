@@ -6,7 +6,7 @@ needs "../../proof/svalidator.ml";;
 let ht_si_project_keep_spec =
  `!p cap base tbl masks cache wire limit old prior ts nodes ks s t writes.
     ht_project_live p cap base tbl masks cache wire old prior ts nodes ks (LENGTH ts) s /\
-    LENGTH ts <= limit /\ ht_storage ht_hash ts wire t /\
+    LENGTH ts <= limit /\ ht_key_reads ts wire t /\
     ht_protected writes s t /\
     ALLPAIRS nonoverlapping (ht_projection_regions (p,cap,base,tbl,masks,cache,wire,limit)) writes
     ==> ht_project_live p cap base tbl masks cache wire old prior ts nodes ks (LENGTH ts) t`;;
@@ -43,22 +43,22 @@ let HT_SI_PROJECT_KEEP = prove
 
 let HT_SI_STORAGE = prove
  (`!cap base tbl ks s t writes.
-    ht_dictionary ht_hash cap base tbl (2 EXP 24) ks s /\
+    ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks s /\
     ht_protected writes s t /\ ALL (nonoverlapping (base,16*cap)) writes /\
     ALL (nonoverlapping (tbl,8*(2 EXP 24))) writes ==>
-    ht_storage ht_hash ks base t`,
+    ht_key_reads ks base t`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   MP_TAC(SPEC_ALL HT_KEEP_DICTIONARY) THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[] THEN CONJ_TAC THEN MATCH_MP_TAC HT_PROTECTED_WORDS THEN
     EXISTS_TAC `writes:(int64#num)list` THEN ASM_REWRITE_TAC[];
-    SIMP_TAC[ht_dictionary]]);;
+    REWRITE_TAC[ht_dictionary] THEN MESON_TAC[HT_STORAGE_READS]]);;
 
 let ht_si_decl_keep_spec =
  `!ctx nb nc nh tybase tc th tb tymax base cap heads mb slots names types named ns ks ts tys tms s t writes.
-    ht_dictionary ht_hash nc nb nh (2 EXP 24) ns s /\
-    ht_dictionary ht_hash tc tybase th (2 EXP 24) ks s /\
-    ht_dictionary ht_hash cap base heads (2 EXP 24) ts s /\
+    ht_dictionary (ht_hash nc) nc nb nh (2 EXP 24) ns s /\
+    ht_dictionary (ht_hash tc) tc tybase th (2 EXP 24) ks s /\
+    ht_dictionary (ht_hash cap) cap base heads (2 EXP 24) ts s /\
     ht_type_fields ctx tybase tc th tb tymax (LENGTH ks) (LENGTH(tys:int64 list)) s /\
     ht_term_fields ctx base cap heads mb slots (LENGTH ts) (LENGTH tms) s /\
     LENGTH tms <= slots /\ ht_arena mb tms s /\
@@ -70,7 +70,7 @@ let ht_si_decl_keep_spec =
     read (memory :> bytes64 (word_add ctx (word 64))) t = base /\
     read (memory :> bytes64 (word_add ctx (word 120))) t = mb /\
     ht_goal_graph nb tybase base names types named t /\
-    ht_storage ht_hash ts base t /\ ht_arena mb tms t`;;
+    ht_key_reads ts base t /\ ht_arena mb tms t`;;
 
 let HT_SI_DECL_KEEP = prove
  (ht_si_decl_keep_spec,

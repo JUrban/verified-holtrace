@@ -4,7 +4,7 @@ needs "../../proof/project_pair.ml";;
 
 let ht_project_key_spec =
  `!names types named ts wire i t s.
-    ht_dag names types named ts /\ ht_storage ht_hash ts wire s /\ named (SUC i) t
+    ht_dag names types named ts /\ ht_key_reads ts wire s /\ named (SUC i) t
     ==> ?tag a b. tag < 4 /\ a < 2 EXP 31 /\ b < 2 EXP 31 /\
                   ht_shape names types named t tag a b /\
                   read (memory :> bytes64 (word_add wire (word(16*i)))) s = ht_pack tag a b`;;
@@ -28,8 +28,8 @@ let HT_PROJECT_KEY = prove
   FIRST_X_ASSUM (MP_TAC o SPECL [`SUC i`;`t:term`]) THEN
   ASM_REWRITE_TAC[SUC_INJ;ht_key] THEN STRIP_TAC THEN
   MAP_EVERY EXISTS_TAC [`tag:num`;`a:num`;`b:num`] THEN
-  ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_RECORD_READ THEN
-  MAP_EVERY EXISTS_TAC [`ts:int64 list`;`ht_hash:int64->num`] THEN
+  ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_KEYS_READ THEN
+  EXISTS_TAC `ts:int64 list` THEN
   ASM_MESON_TAC[]);;
 
 let HT_PROJECT_ATOM = prove
@@ -60,7 +60,7 @@ let ht_project_prepare_spec =
           read RBX s = word used /\ read R12 s = target /\ read R14 s = h /\ read R15 s = k /\
           read (memory :> bytes64 (word_add p (word 40))) s = cache /\
           read (memory :> bytes64 (word_add p (word 56))) s = wire /\
-          ht_storage ht_hash ts wire s /\ ht_cache named nodes cache used s /\
+          ht_key_reads ts wire s /\ ht_cache named nodes cache used s /\
           ht_lstore named types nodes ks p cap base tbl masks s)
      (\s. read RSP s = stack /\ read RDI s = p /\ read RBX s = word used /\
           read R12 s = target /\ read R14 s = h /\ read R15 s = k /\
@@ -76,12 +76,12 @@ let HT_PROJECT_PREPARE = prove
   FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_dag] o
        check (fun th -> fst(strip_comb(concl th)) = `ht_dag`)) THEN
   SUBGOAL_THEN `used < 2 EXP 31` ASSUME_TAC THENL [ASM_ARITH_TAC;ALL_TAC] THEN
-  REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_heads;ht_cache] THEN
+  REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] THEN
   ENSURES_INIT_TAC "s0" THEN
   MP_TAC(SPECL [`names:num->string->bool`;`types:num->type->bool`;
       `named:num->term->bool`;`ts:int64 list`;`wire:int64`;`used:num`;`t:term`;
       `s0:x86state`] HT_PROJECT_KEY) THEN
-  ANTS_TAC THENL [ASM_REWRITE_TAC[HT_STORAGE];STRIP_TAC] THEN
+  ANTS_TAC THENL [ASM_REWRITE_TAC[HT_STORAGE;ht_key_reads];STRIP_TAC] THEN
   MP_TAC(SPECL [`tag:num`;`a:num`;`b:num`] HT_UNPACK) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   MP_TAC(SPECL [`names:num->string->bool`;`types:num->type->bool`;`named:num->term->bool`;
@@ -97,21 +97,21 @@ let HT_PROJECT_PREPARE = prove
      [`pc:num`;`used:num`] 2 THEN
     ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[ht_project_staged] THEN
     DISJ2_TAC THEN MAP_EVERY EXISTS_TAC [`nodes:num->ht_local->bool`;`ks:int64 list`] THEN
-    ASM_REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_heads;HT_MERGE_ZX] THEN
+    ASM_REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;HT_MERGE_ZX] THEN
     ASM_MESON_TAC[];ALL_TAC] THEN
   ASM_CASES_TAC `tag = 1` THENL
    [RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `tag = 1`;ARITH_RULE `~(1=0)`]) THEN
     REPEAT(FIRST_X_ASSUM (CONJUNCTS_THEN ASSUME_TAC)) THEN
     ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[ht_project_staged] THEN
     DISJ2_TAC THEN MAP_EVERY EXISTS_TAC [`nodes:num->ht_local->bool`;`ks:int64 list`] THEN
-    ASM_REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_heads;WORD_ZX_0] THEN
+    ASM_REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;WORD_ZX_0] THEN
     ASM_MESON_TAC[];ALL_TAC] THEN
   SUBGOAL_THEN `tag = 2 \/ tag = 3` ASSUME_TAC THENL [ASM_ARITH_TAC;ALL_TAC] THEN
   RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `~(tag = 0)`;ASSUME `~(tag = 1)`]) THEN
   REPEAT(FIRST_X_ASSUM (CONJUNCTS_THEN ASSUME_TAC)) THEN
   X86_SUBROUTINE_SIM_TAC
    (ht_project_mc,HT_PROJECT_EXEC,0,ht_project_mc,REWRITE_RULE
-    [ht_close_changes;ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_heads;ht_cache]
+    [ht_close_changes;ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache]
     HT_PROJECT_PAIR)
    [`pc:num`;`stack:int64`;`p:int64`;`cap:num`;`base:int64`;`tbl:int64`;`masks:int64`;
     `names:num->string->bool`;`named:num->term->bool`;`types:num->type->bool`;

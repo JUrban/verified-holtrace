@@ -12,7 +12,7 @@ let ht_name_fields = new_definition
 
 let ht_name_commit = new_definition
  `ht_name_commit names names' ctx nb nc nh s <=>
-    ?ns'. ht_dictionary ht_hash nc nb nh (2 EXP 24) ns' s /\
+    ?ns'. ht_dictionary (ht_hash nc) nc nb nh (2 EXP 24) ns' s /\
           ht_graph ht_namekey names' ns' /\ (!i x. names i x ==> names' i x) /\
           ht_name_fields ctx nb nc nh (LENGTH ns') s`;;
 
@@ -41,8 +41,8 @@ let ht_wrapa_spec =
            ht_name_fields ctx nb nc nh (LENGTH ns) s /\
            ht_type_fields ctx base cap tbl slots limit (LENGTH ks) (LENGTH ws) s /\
            ht_input s a bs /\
-           ht_storage ht_hash ns nb s /\ ht_heads ht_hash ns nh (2 EXP 24) s /\
-           ht_storage ht_hash ks base s /\ ht_heads ht_hash ks tbl (2 EXP 24) s /\
+           ht_storage (ht_hash nc) ns nb s /\ ht_heads (ht_hash nc) ns nh (2 EXP 24) s /\
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s /\
            ht_arena slots ws s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            (read RAX s = word 0 \/
@@ -94,7 +94,7 @@ let HT_WRAPA = prove
         else ASSUME_TAC th))))) THEN
   SUBGOAL_THEN `LENGTH(ns':int64 list) <= nc` ASSUME_TAC THENL
    [ASM_MESON_TAC[ht_dictionary];ALL_TAC] THEN
-  UNDISCH_TAC `ht_dictionary ht_hash nc nb nh (2 EXP 24) ns' s20` THEN
+  UNDISCH_TAC `ht_dictionary (ht_hash nc) nc nb nh (2 EXP 24) ns' s20` THEN
   REWRITE_TAC[ht_dictionary;HT_STORAGE;ht_heads] THEN STRIP_TAC THEN
   SUBGOAL_THEN `read R11 s20 = word(LENGTH(ns':int64 list))` ASSUME_TAC THENL
    [ASM_REWRITE_TAC[WORD_VAL];ALL_TAC] THEN
@@ -105,7 +105,7 @@ let HT_WRAPA = prove
                   LENGTH(ws:int64 list) = LENGTH us` STRIP_ASSUME_TAC THENL
      [ASM_MESON_TAC[ht_entries;LENGTH];ALL_TAC] THEN
     ASM_REWRITE_TAC[LE_SUC_LT] THEN ASM_MESON_TAC[ht_dictionary;ARITH_RULE `n < k ==> SUC n <= k`];ALL_TAC] THEN
-  UNDISCH_TAC `ht_dictionary ht_hash cap base tbl (2 EXP 24) ks' s20` THEN
+  UNDISCH_TAC `ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks' s20` THEN
   REWRITE_TAC[ht_dictionary;HT_STORAGE;ht_heads] THEN STRIP_TAC THEN
   RULE_ASSUM_TAC (REWRITE_RULE[ht_arena]) THEN
   SUBGOAL_THEN `read RDX s20 = word(LENGTH(ks':int64 list))` ASSUME_TAC THENL

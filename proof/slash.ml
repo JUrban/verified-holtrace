@@ -44,7 +44,7 @@ let ht_slash_read_spec =
            read (memory :> bytes64 (word_add ctx (word 328))) s = word cap /\
            read (memory :> bytes64 (word_add ctx (word 336))) s = heads /\
            ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s /\
-           ht_storage ht_hash ks base s /\ ht_heads ht_hash ks heads (2 EXP 24) s)
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks heads (2 EXP 24) s)
       (\s. (read RAX s = word 0 /\ read RIP s = ra /\ read RSP s = word_add stack (word 8)) \/
            (read RIP s = word(pc+72) /\ read RSP s = stack /\
             ?i (zs:byte list). ht_abs_index n (MAP val bs) i (MAP val zs) /\

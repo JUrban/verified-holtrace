@@ -13,7 +13,7 @@ let HT_PREDICATE_EXEC = X86_MK_EXEC_RULE ht_predicate_mc;;
 let HT_BOOL_READ = prove
  (`!names types ks f ft base s.
     ht_codes names /\ ht_graph (ht_tykey names) types ks /\
-    types f ft /\ ht_storage ht_hash ks base s
+    types f ft /\ ht_key_reads ks base s
     ==> (read (memory :> bytes64 (word_add base (word(16*(f-1))))) s =
          word 0 <=> ft = Bool)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -21,7 +21,7 @@ let HT_BOOL_READ = prove
    [REWRITE_TAC[ht_tykey] THEN MAP_EVERY EXISTS_TAC [`0`;`0`;`0`] THEN
     REWRITE_TAC[ht_tyshape;ht_pack] THEN CONV_TAC NUM_REDUCE_CONV;ALL_TAC] THEN
   MP_TAC(SPECL [`names:num->string->bool`;`types:num->type->bool`;`ks:int64 list`;
-        `f:num`;`ft:type`;`ht_hash:int64->num`;`base:int64`;`s:x86state`] HT_TYPE_READ) THEN
+        `f:num`;`ft:type`;`base:int64`;`s:x86state`] HT_TYPE_READ) THEN
   ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
   SUBGOAL_THEN `ht_codes (types:num->type->bool) /\ ht_codec (ht_tykey names)` MP_TAC THENL
    [ASM_MESON_TAC[ht_graph;HT_TY_CODEC];ALL_TAC] THEN
@@ -47,7 +47,7 @@ let ht_predicate_spec =
       (\s. bytes_loaded s (word pc) ht_predicate_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
            read (memory :> bytes64 stack) s = ra /\
-           C_ARGUMENTS [base;word f;word d] s /\ ht_storage ht_hash ks base s)
+           C_ARGUMENTS [base;word f;word d] s /\ ht_key_reads ks base s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            read RAX s = if ft = Fun dt Bool then word 1 else word 0)
       (MAYCHANGE [RIP;RSP;RAX;RCX] ,, MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
@@ -55,7 +55,7 @@ let ht_predicate_spec =
 
 let HT_PREDICATE = prove
  (ht_predicate_spec,
-  REWRITE_TAC[ALL;fst HT_PREDICATE_EXEC;C_ARGUMENTS;SOME_FLAGS;HT_STORAGE] THEN
+  REWRITE_TAC[ALL;fst HT_PREDICATE_EXEC;C_ARGUMENTS;SOME_FLAGS;HT_STORAGE;ht_key_reads] THEN
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `0 < d /\ d < 2 EXP 31` ASSUME_TAC THENL
    [ASM_MESON_TAC[HT_GRAPH_BOUND;LET_TRANS];ALL_TAC] THEN
@@ -63,7 +63,7 @@ let HT_PREDICATE = prove
   ENSURES_INIT_TAC "s0" THEN
   X86_STEPS_TAC HT_PREDICATE_EXEC [1] THEN
   X86_SUBROUTINE_SIM_TAC
-   (ht_predicate_mc,HT_PREDICATE_EXEC,31,ht_unfun_mc,REWRITE_RULE[HT_STORAGE] HT_UNFUN)
+   (ht_predicate_mc,HT_PREDICATE_EXEC,31,ht_unfun_mc,REWRITE_RULE[HT_STORAGE;ht_key_reads] HT_UNFUN)
    [`names:num->string->bool`;`types:num->type->bool`;`ks:int64 list`;`f:num`;
     `ft:type`;`base:int64`;`pc + 31`;`word_sub stack (word 8):int64`;`word(pc+5):int64`] 2 THEN
   HT_PAIR_STACK_TAC THEN
@@ -100,7 +100,7 @@ let HT_PREDICATE = prove
   X86_VSTEPS_TAC HT_PREDICATE_EXEC [6] THEN
   MP_TAC(SPECL [`names:num->string->bool`;`types:num->type->bool`;`ks:int64 list`;
         `SUC l`;`v:type`;`base:int64`;`s5:x86state`] HT_BOOL_READ) THEN
-  ASM_REWRITE_TAC[HT_STORAGE;SUC_SUB1] THEN
+  ASM_REWRITE_TAC[HT_STORAGE;ht_key_reads;SUC_SUB1] THEN
   DISCH_THEN (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[VAL_WORD_SUB_EQ_0;VAL_EQ;th])) THEN
   DISCARD_OLDSTATE_TAC "s6" THEN
   ASM_CASES_TAC `v = Bool` THEN

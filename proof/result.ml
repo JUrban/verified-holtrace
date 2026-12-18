@@ -21,10 +21,10 @@ let ht_decl_post = new_definition
  `ht_decl_post names types nodes ts result cap base heads s <=>
     (if val(read RAX s) = 0 then
        (result = NONE \/ LENGTH ts = cap) /\
-       ht_dictionary ht_hash cap base heads (2 EXP 24) ts s
+       ht_dictionary (ht_hash cap) cap base heads (2 EXP 24) ts s
      else
        ?tm ts' nodes'. result = SOME tm /\
-         ht_dictionary ht_hash cap base heads (2 EXP 24) ts' s /\
+         ht_dictionary (ht_hash cap) cap base heads (2 EXP 24) ts' s /\
          ht_dag names types nodes' ts' /\ nodes' (val(read RAX s)) tm /\
          types (val(read RDX s)) (typeof tm) /\
          (!i x. nodes i x ==> nodes' i x) /\
@@ -36,8 +36,8 @@ let HT_DECL_OUTPUT = prove
     ht_dag names types nodes ts /\ types y ty /\ y < 2 EXP 31 /\
     (!tm. r = SOME tm ==> tm has_type ty /\ ht_key names types nodes k tm) /\
     LENGTH ts <= cap /\ cap < 2 EXP 31 /\ read RDX s = word y /\
-    ht_intern_result ht_hash ts base heads (2 EXP 24)
-       (if ~(r = NONE) then ht_intern ht_hash cap ts k else NONE) s
+    ht_intern_result (ht_hash cap) ts base heads (2 EXP 24)
+       (if ~(r = NONE) then ht_intern (ht_hash cap) cap ts k else NONE) s
     ==> ht_decl_post names types nodes ts r cap base heads s`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `val(read RDX s) = y` ASSUME_TAC THENL
@@ -52,7 +52,7 @@ let HT_DECL_OUTPUT = prove
     MATCH_MP_TAC option_INDUCT THEN MESON_TAC[];ALL_TAC] THEN
   FIRST_X_ASSUM (MP_TAC o SPEC `tm:term`) THEN ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   MP_TAC(SPECL [`names:num->string->bool`;`types:num->type->bool`;`nodes:num->term->bool`;
-      `ts:int64 list`;`ht_hash:int64->num`;`cap:num`;`k:int64`;`tm:term`;
+      `ts:int64 list`;`ht_hash cap:int64->num`;`cap:num`;`k:int64`;`tm:term`;
       `base:int64`;`heads:int64`;`2 EXP 24`;`s:x86state`] HT_DAG_INTERN_POST) THEN
   RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `~(r:term option = NONE)`]) THEN
   ASM_REWRITE_TAC[ht_decl_post] THEN
@@ -61,7 +61,7 @@ let HT_DECL_OUTPUT = prove
   SUBGOAL_THEN `MAX (LENGTH (ts:int64 list)) (val(read RAX s)) =
       (if MEM k ts then LENGTH ts else SUC(LENGTH ts))` ASSUME_TAC THENL
    [MATCH_MP_TAC HT_INTERN_MAX THEN
-    MAP_EVERY EXISTS_TAC [`ht_hash:int64->num`;`cap:num`;`base:int64`;`heads:int64`;`2 EXP 24`] THEN
+    MAP_EVERY EXISTS_TAC [`ht_hash cap:int64->num`;`cap:num`;`base:int64`;`heads:int64`;`2 EXP 24`] THEN
     ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC;ALL_TAC] THEN
   STRIP_TAC THEN EXISTS_TAC `tm:term` THEN
   MAP_EVERY EXISTS_TAC [`ks':int64 list`;`nodes':num->term->bool`] THEN

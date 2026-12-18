@@ -15,7 +15,7 @@ let ht_project_live = new_definition
     read (memory :> bytes64 (word_add p (word 40))) s = cache /\
     read (memory :> bytes64 (word_add p (word 48))) s = word used /\
     read (memory :> bytes64 (word_add p (word 56))) s = wire /\
-    ht_storage ht_hash ts wire s /\ ht_cache named nodes cache used s /\
+    ht_key_reads ts wire s /\ ht_cache named nodes cache used s /\
     ht_lstore named types nodes ks p cap base tbl masks s`;;
 
 let ht_project_changes = new_definition
@@ -78,11 +78,11 @@ let HT_PROJECT_STEP = prove
   SUBGOAL_THEN `SUC used < 2 EXP 31` ASSUME_TAC THENL [ASM_ARITH_TAC;ALL_TAC] THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_dag] o
        check (fun th -> fst(strip_comb(concl th)) = `ht_dag`)) THEN
-  REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_heads;ht_cache] THEN
+  REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] THEN
   ENSURES_INIT_TAC "s0" THEN
   X86_SUBROUTINE_SIM_TAC
    (ht_project_mc,HT_PROJECT_EXEC,0,ht_project_mc,REWRITE_RULE
-    [ht_close_changes;ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_heads;ht_cache]
+    [ht_close_changes;ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache]
     HT_PROJECT_PREPARE)
    [`pc:num`;`stack:int64`;`p:int64`;`cap:num`;`base:int64`;`tbl:int64`;`masks:int64`;
     `names:num->string->bool`;`named:num->term->bool`;`types:num->type->bool`;
@@ -92,14 +92,14 @@ let HT_PROJECT_STEP = prove
   REWRITE_TAC[ht_project_staged] THEN
   DISCH_THEN(DISJ_CASES_THEN STRIP_ASSUME_TAC) THENL
    [ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
-  RULE_ASSUM_TAC (REWRITE_RULE[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_heads]) THEN
+  RULE_ASSUM_TAC (REWRITE_RULE[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads]) THEN
   REPEAT(FIRST_X_ASSUM (CONJUNCTS_THEN ASSUME_TAC)) THEN
   X86_SUBROUTINE_SIM_TAC
    (ht_project_mc,HT_PROJECT_EXEC,0,ht_project_mc,HT_PROJECT_CALL)
    [`pc:num`;`stack:int64`] 2 THEN
   X86_SUBROUTINE_SIM_TAC
    (ht_project_mc,HT_PROJECT_EXEC,621,ht_lintern_mc,
-    REWRITE_RULE[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_heads] HT_LINTERN)
+    REWRITE_RULE[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads] HT_LINTERN)
    [`named:num->term->bool`;`types:num->type->bool`;`ns:num->ht_local->bool`;
     `ks':int64 list`;`p:int64`;`cap:num`;`base:int64`;`tbl:int64`;`masks:int64`;
     `ht_localize t []`;`read RSI s`;`read RDX s`;
@@ -126,7 +126,7 @@ let HT_PROJECT_STEP = prove
       `tbl:int64`;`masks:int64`;`i:num`;`ht_localize t []`;
       `s3:x86state`] HT_CLOSE_READ) THEN
     ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_ARITH_TAC;ALL_TAC] THEN
-  RULE_ASSUM_TAC (REWRITE_RULE[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_heads]) THEN
+  RULE_ASSUM_TAC (REWRITE_RULE[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads]) THEN
   REPEAT(FIRST_X_ASSUM (CONJUNCTS_THEN ASSUME_TAC)) THEN
   X86_SUBROUTINE_SIM_TAC
    (ht_project_mc,HT_PROJECT_EXEC,0,ht_project_mc,HT_PROJECT_PUBLISH)

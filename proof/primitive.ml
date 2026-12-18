@@ -65,7 +65,7 @@ let ht_primitive_spec =
            read RIP s = word pc /\ read RSP s = stack /\
            read (memory :> bytes64 stack) s = ra /\
            C_ARGUMENTS [base;word f;word(if sel then 1 else 0)] s /\
-           ht_storage ht_hash ks base s)
+           ht_key_reads ks base s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_primitive_result names types nodes vs ft sel s)
       (MAYCHANGE [RIP;RSP;RAX;RCX;RDX;RSI;R8] ,, MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
@@ -74,11 +74,11 @@ let ht_primitive_spec =
 
 let HT_PRIMITIVE = prove
  (ht_primitive_spec,
-  REWRITE_TAC[ALL;fst HT_PRIMITIVE_EXEC;C_ARGUMENTS;SOME_FLAGS;HT_STORAGE] THEN
+  REWRITE_TAC[ALL;fst HT_PRIMITIVE_EXEC;C_ARGUMENTS;SOME_FLAGS;HT_STORAGE;ht_key_reads] THEN
   REPEAT STRIP_TAC THEN ENSURES_INIT_TAC "s0" THEN
   X86_STEPS_TAC HT_PRIMITIVE_EXEC [1] THEN
   X86_SUBROUTINE_SIM_TAC
-   (ht_primitive_mc,HT_PRIMITIVE_EXEC,95,ht_unfun_mc,REWRITE_RULE[HT_STORAGE] HT_UNFUN)
+   (ht_primitive_mc,HT_PRIMITIVE_EXEC,95,ht_unfun_mc,REWRITE_RULE[HT_STORAGE;ht_key_reads] HT_UNFUN)
    [`names:num->string->bool`;`types:num->type->bool`;`ks:int64 list`;`f:num`;
     `ft:type`;`base:int64`;`pc + 95`;`word_sub stack (word 8):int64`;`word(pc+5):int64`] 2 THEN
   HT_PAIR_STACK_TAC THEN
@@ -105,7 +105,7 @@ let HT_PRIMITIVE = prove
     types (if sel then j else i) (if sel then v else u)` STRIP_ASSUME_TAC THENL
    [BOOL_CASES_TAC `sel:bool` THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
   X86_SUBROUTINE_SIM_TAC
-   (ht_primitive_mc,HT_PRIMITIVE_EXEC,64,ht_predicate_mc,REWRITE_RULE[HT_STORAGE] HT_PREDICATE)
+   (ht_primitive_mc,HT_PRIMITIVE_EXEC,64,ht_predicate_mc,REWRITE_RULE[HT_STORAGE;ht_key_reads] HT_PREDICATE)
    [`names:num->string->bool`;`types:num->type->bool`;`ks:int64 list`;
     `if sel then i:num else j`;`if sel then u:type else v`;
     `if sel then j:num else i`;`if sel then v:type else u`;

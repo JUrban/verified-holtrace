@@ -15,10 +15,10 @@ let ht_name_mc = define_assert_from_elf "ht_name_mc" "../name.o"
 let HT_NAME_EXEC = X86_MK_EXEC_RULE ht_name_mc;;
 
 let HT_NAME_BOUNDS = prove
- (`!ks cap k ks' j. LENGTH ks <= cap /\ ht_intern ht_hash cap ks k = SOME(ks',j)
+ (`!ks cap k ks' j. LENGTH ks <= cap /\ ht_intern (ht_hash cap) cap ks k = SOME(ks',j)
    ==> LENGTH ks' <= cap /\ 0 < j /\ j <= LENGTH ks' /\
        MAX (LENGTH ks) j = LENGTH ks'`,
-  REPEAT GEN_TAC THEN MP_TAC(SPECL [`ht_hash:int64->num`;`ks:int64 list`;`k:int64`] HT_ID_BOUND) THEN
+  REPEAT GEN_TAC THEN MP_TAC(SPECL [`ht_hash cap:int64->num`;`ks:int64 list`;`k:int64`] HT_ID_BOUND) THEN
   REWRITE_TAC[ht_intern;LET_DEF;LET_END_DEF] THEN REPEAT COND_CASES_TAC THEN
   ASM_REWRITE_TAC[option_DISTINCT;option_INJ;PAIR_EQ] THEN REPEAT STRIP_TAC THEN
   FIRST_X_ASSUM (fun th ->
@@ -27,10 +27,10 @@ let HT_NAME_BOUNDS = prove
   REWRITE_TAC[LENGTH] THEN ASM_ARITH_TAC);;
 
 let ht_name_result = new_recursive_definition option_RECURSION
- `(ht_name_result base tbl NONE s <=> read RAX s = word 0) /\
-  (ht_name_result base tbl (SOME p) s <=>
+ `(ht_name_result cap base tbl NONE s <=> read RAX s = word 0) /\
+  (ht_name_result cap base tbl (SOME p) s <=>
      read RAX s = word(SND p) /\ read RSI s = word(LENGTH(FST p)) /\
-     ht_storage ht_hash (FST p) base s /\ ht_heads ht_hash (FST p) tbl (2 EXP 24) s)`;;
+     ht_storage (ht_hash cap) (FST p) base s /\ ht_heads (ht_hash cap) (FST p) tbl (2 EXP 24) s)`;;
 
 let ht_name_loop_spec =
  `!bs a ks id base cap tbl pc stack.
@@ -46,9 +46,9 @@ let ht_name_loop_spec =
            read RDI s = base /\ read RSI s = word(LENGTH ks) /\
            read R12 s = word cap /\ read RBP s = tbl /\ read RAX s = word id /\
            ht_input s a (REVERSE bs) /\
-           ht_storage ht_hash ks base s /\ ht_heads ht_hash ks tbl (2 EXP 24) s)
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s)
       (\s. read RIP s = word(pc + 67) /\ read RSP s = stack /\
-           ht_name_result base tbl (ht_name_fold bs cap ks id) s)
+           ht_name_result cap base tbl (ht_name_fold bs cap ks id) s)
       (MAYCHANGE [RIP;RSP;RAX;RSI;RDX;RCX;R8;R9;R10;R11] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
        MAYCHANGE [memory :> bytes64 (word_sub stack (word 8))] ,,
@@ -74,7 +74,7 @@ REWRITE_TAC[HT_INPUT_APPEND;HT_INPUT_CONS;ht_input;HT_STORAGE;ht_heads;LENGTH_RE
    [SUBGOAL_THEN `word_zx (word_zx h:int32):int64 = word_zx (h:byte)` SUBST1_TAC THENL
      [BITBLAST_TAC;REWRITE_TAC[word_zx;WORD_SHL_WORD;GSYM WORD_ADD;ht_symbol_key] THEN
        AP_TERM_TAC THEN ARITH_TAC];ALL_TAC] THEN
-  ASSUME_TAC(SPEC `ht_symbol_key id (val(h:byte))` HT_HASH_BOUND) THEN
+  ASSUME_TAC(SPECL [`cap:num`;`ht_symbol_key id (val(h:byte))`] HT_HASH_BOUND) THEN
   SUBGOAL_THEN `cap <= 2 EXP 60` ASSUME_TAC THENL [ASM_ARITH_TAC;ALL_TAC] THEN
   X86_SUBROUTINE_SIM_TAC
    (code,exec,bind_offset,ht_bind_mc,REWRITE_RULE[HT_STORAGE;ht_heads] HT_BIND_SUBROUTINE)
@@ -91,8 +91,8 @@ let HT_FRAME_WIDEN = prove
 let HT_NAME_WIDEN_TAC =
   FIRST_ASSUM(MATCH_MP_TAC o MATCH_MP HT_FRAME_WIDEN o check (maychange_term o concl)) THEN
   REWRITE_TAC[ETA_AX] THEN POP_ASSUM_LIST (K ALL_TAC) THEN
-  MP_TAC(SPEC `ht_symbol_key id (val(h:byte))` HT_HASH_BOUND) THEN
-  SPEC_TAC (`ht_hash (ht_symbol_key id (val(h:byte)))`,`d:num`) THEN
+  MP_TAC(SPECL [`cap:num`;`ht_symbol_key id (val(h:byte))`] HT_HASH_BOUND) THEN
+  SPEC_TAC (`ht_hash cap (ht_symbol_key id (val(h:byte)))`,`d:num`) THEN
   GEN_TAC THEN DISCH_TAC THEN SUBSUMED_MAYCHANGE_TAC;;
 
 (* The namespace-aware variant extends the epilogue and moves the
@@ -105,17 +105,17 @@ let ht_replay_name_loop code exec bind_offset = prove
    [REWRITE_TAC[ht_name_result;HT_STORAGE;ht_heads;WORD_ADD_0] THEN
     ENSURES_INIT_TAC "s0" THEN X86_STEPS_TAC exec [1;2] THEN
     ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
-  ASM_CASES_TAC `ht_intern ht_hash cap ks (ht_symbol_key id (val(h:byte))) = NONE` THENL
+  ASM_CASES_TAC `ht_intern (ht_hash cap) cap ks (ht_symbol_key id (val(h:byte))) = NONE` THENL
    [ASM_REWRITE_TAC[ht_bind;ht_name_result];ALL_TAC] THENL
    [HT_NAME_BYTE_TAC code exec bind_offset THEN
     X86_STEPS_TAC exec (11--14) THEN
     ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] THEN HT_NAME_WIDEN_TAC;
     ALL_TAC] THEN
-  SUBGOAL_THEN `?ks' j. ht_intern ht_hash cap ks (ht_symbol_key id (val(h:byte))) =
+  SUBGOAL_THEN `?ks' j. ht_intern (ht_hash cap) cap ks (ht_symbol_key id (val(h:byte))) =
                             SOME(ks',j)` (X_CHOOSE_THEN `ks':int64 list`
                                                (X_CHOOSE_THEN `j:num` ASSUME_TAC)) THENL
-   [UNDISCH_TAC `~(ht_intern ht_hash cap ks (ht_symbol_key id (val(h:byte))) = NONE)` THEN
-    SPEC_TAC (`ht_intern ht_hash cap ks (ht_symbol_key id (val(h:byte)))`,
+   [UNDISCH_TAC `~(ht_intern (ht_hash cap) cap ks (ht_symbol_key id (val(h:byte))) = NONE)` THEN
+    SPEC_TAC (`ht_intern (ht_hash cap) cap ks (ht_symbol_key id (val(h:byte)))`,
               `p:(int64 list#num)option`) THEN MATCH_MP_TAC option_INDUCT THEN
     REWRITE_TAC[FORALL_PAIR_THM] THEN MESON_TAC[];ALL_TAC] THEN
   MP_TAC(SPECL [`ks:int64 list`;`cap:num`;`ht_symbol_key id (val(h:byte))`;
@@ -126,8 +126,8 @@ let ht_replay_name_loop code exec bind_offset = prove
          read R11 s = word_add a (word(LENGTH t)) /\
          read RDI s = base /\ read RSI s = word(LENGTH ks') /\
          read R12 s = word cap /\ read RBP s = tbl /\ read RAX s = word j /\
-         ht_input s a (REVERSE t) /\ ht_storage ht_hash ks' base s /\
-         ht_heads ht_hash ks' tbl (2 EXP 24) s` THEN
+         ht_input s a (REVERSE t) /\ ht_storage (ht_hash cap) ks' base s /\
+         ht_heads (ht_hash cap) ks' tbl (2 EXP 24) s` THEN
   CONJ_TAC THENL
    [HT_NAME_BYTE_TAC code exec bind_offset THEN
     SUBGOAL_THEN `val(word(LENGTH(ks:int64 list)):int64) = LENGTH ks /\

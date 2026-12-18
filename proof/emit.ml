@@ -66,11 +66,11 @@ let HT_EMIT_STORE = prove
             read (memory :> bytes64 stack) s = ra /\
             read RDI s = base /\ read RSI s = word(LENGTH ws) /\ read RCX s = word cap /\
             read R8 s = word count /\ read RAX s = word i /\ read RDX s = word ty /\
-            ht_dictionary ht_hash dc db heads (2 EXP 24) ts s /\
+            ht_dictionary (ht_hash dc) dc db heads (2 EXP 24) ts s /\
             ht_arena base ws s)
        (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
             read RAX s = word(MAX count i) /\
-            ht_dictionary ht_hash dc db heads (2 EXP 24) ts s /\
+            ht_dictionary (ht_hash dc) dc db heads (2 EXP 24) ts s /\
             ht_arena base (CONS (ht_ref i ty) ws) s)
        (MAYCHANGE [RIP;RSP;RAX;R9] ,, MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
         MAYCHANGE [memory :> bytes64 (word_add base (word(8 * LENGTH ws)))])`,
@@ -96,7 +96,7 @@ let ht_emit_post = new_definition
      LENGTH vs < cap /\
      ?tm ws' ts' nodes'.
        r = SOME tm /\ ht_arena base ws' s /\
-       ht_dictionary ht_hash dc db heads (2 EXP 24) ts' s /\
+       ht_dictionary (ht_hash dc) dc db heads (2 EXP 24) ts' s /\
        ht_entries (ht_reference types nodes') (CONS tm vs) ws' /\
        ht_dag names types nodes' ts' /\ LENGTH ts' = val(read RAX s) /\
        (!i x. nodes i x ==> nodes' i x))`;;

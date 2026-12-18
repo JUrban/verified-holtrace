@@ -19,7 +19,7 @@ let ht_term_commit = new_definition
  `ht_term_commit names types nodes vs tm ctx base cap heads mb slots s <=>
     ?nodes' ts' ws'.
        LENGTH ws' <= slots /\
-       ht_dictionary ht_hash cap base heads (2 EXP 24) ts' s /\
+       ht_dictionary (ht_hash cap) cap base heads (2 EXP 24) ts' s /\
        ht_dag names types nodes' ts' /\ (!i x. nodes i x ==> nodes' i x) /\
        ht_arena mb ws' s /\ ht_entries (ht_reference types nodes') (CONS tm vs) ws' /\
        ht_term_fields ctx base cap heads mb slots (LENGTH ts') (LENGTH ws') s`;;
@@ -50,8 +50,8 @@ let ht_wrap_term_spec =
            read (memory :> bytes64 (word_add ctx (word 32))) s = tybase /\
            ht_term_fields ctx base cap heads mb slots (LENGTH ts) (LENGTH tms) s /\
            ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s /\ ht_arena tb tys s /\
-           ht_storage ht_hash ks tybase s /\
-           ht_storage ht_hash ts base s /\ ht_heads ht_hash ts heads (2 EXP 24) s /\
+           ht_key_reads ks tybase s /\
+           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s /\
            ht_arena mb tms s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            (read RAX s = word 0 \/
@@ -74,11 +74,11 @@ let ht_wrapf_spec = ht_wrap_term_goal ht_wrapf_mc 102;;
 
 let ht_wrap_term_start exec =
   REWRITE_TAC[ALL;ALLPAIRS;fst exec;C_ARGUMENTS;SOME_FLAGS;ht_term_fields;
-              ht_input;HT_DIGITS_BOUND;HT_SHORTS_BOUND;ht_arena;HT_STORAGE;ht_heads] THEN
+              ht_input;HT_DIGITS_BOUND;HT_SHORTS_BOUND;ht_arena;HT_STORAGE;ht_key_reads;ht_heads] THEN
   REPEAT STRIP_TAC THEN ENSURES_INIT_TAC "s0";;
 
 let ht_wrap_term_rule =
-  REWRITE_RULE[ht_input;HT_DIGITS_BOUND;HT_SHORTS_BOUND;ht_arena;HT_STORAGE;ht_heads];;
+  REWRITE_RULE[ht_input;HT_DIGITS_BOUND;HT_SHORTS_BOUND;ht_arena;HT_STORAGE;ht_key_reads;ht_heads];;
 
 let ht_wrap_branch exec idx size scratch =
   let st = mk_var("s"^string_of_int idx,`:x86state`)
@@ -108,8 +108,8 @@ let ht_wrap_term_success exec idx size =
                   LENGTH(tms:int64 list) = LENGTH vs` STRIP_ASSUME_TAC THENL
      [ASM_MESON_TAC[ht_entries;LENGTH];ALL_TAC] THEN
     ASM_REWRITE_TAC[LE_SUC_LT] THEN ASM_MESON_TAC[ht_dictionary;ARITH_RULE `n < k ==> SUC n <= k`];ALL_TAC] THEN
-  UNDISCH_TAC (vsubst [st,`s:x86state`] `ht_dictionary ht_hash cap base heads (2 EXP 24) ts' s`) THEN
-  REWRITE_TAC[ht_dictionary;HT_STORAGE;ht_heads] THEN STRIP_TAC THEN
+  UNDISCH_TAC (vsubst [st,`s:x86state`] `ht_dictionary (ht_hash cap) cap base heads (2 EXP 24) ts' s`) THEN
+  REWRITE_TAC[ht_dictionary;HT_STORAGE;ht_key_reads;ht_heads] THEN STRIP_TAC THEN
   RULE_ASSUM_TAC (REWRITE_RULE[ht_arena]) THEN
   SUBGOAL_THEN (vsubst [st,`s:x86state`] `read RAX s = word(LENGTH(ts':int64 list))`) ASSUME_TAC THENL
    [ASM_REWRITE_TAC[WORD_VAL];ALL_TAC] THEN
@@ -126,7 +126,7 @@ let ht_wrap_term_success exec idx size =
   CONJ_TAC THENL
    [EXISTS_TAC `tm:term` THEN REWRITE_TAC[ht_term_commit] THEN
     MAP_EVERY EXISTS_TAC [`nodes':num->term->bool`;`ts':int64 list`;`ws':int64 list`] THEN
-    ASM_REWRITE_TAC[ht_dictionary;HT_STORAGE;ht_heads;ht_arena;ht_term_fields;ADD1;GSYM WORD_ADD;WORD_VAL];
+    ASM_REWRITE_TAC[ht_dictionary;HT_STORAGE;ht_key_reads;ht_heads;ht_arena;ht_term_fields;ADD1;GSYM WORD_ADD;WORD_VAL];
     ht_wrap_frame_tac 216];;
 
 let HT_WRAPC = prove

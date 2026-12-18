@@ -16,7 +16,7 @@ let ht_qvar_post = new_definition
      (ht_read_tmline us vs (CONS 100 (MAP val bs)) = NONE \/ nc < LENGTH ns + LENGTH bs + 1)) \/
    (?names' ns' text ty.
        ht_read_tmline us vs (CONS 100 (MAP val bs)) = SOME(Var text ty) /\
-       ht_dictionary ht_hash nc nb nh (2 EXP 24) ns' s /\
+       ht_dictionary (ht_hash nc) nc nb nh (2 EXP 24) ns' s /\
        ht_graph ht_namekey names' ns' /\ (!i x. names i x ==> names' i x) /\
        LENGTH ns' = val(read R11 s) /\
        ht_emit_post names' types nodes vs ts
@@ -57,8 +57,8 @@ let ht_qvar_spec =
            read R14 s = word(val(prefix:byte)) /\
            C_ARGUMENTS [a;word(LENGTH bs);tbl;word(LENGTH tys);tb] s /\
            ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s /\ ht_arena tb tys s /\
-           ht_storage ht_hash ns nb s /\ ht_heads ht_hash ns nh (2 EXP 24) s /\
-           ht_storage ht_hash ts base s /\ ht_heads ht_hash ts heads (2 EXP 24) s /\
+           ht_storage (ht_hash nc) ns nb s /\ ht_heads (ht_hash nc) ns nh (2 EXP 24) s /\
+           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s /\
            ht_arena mb tms s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_qvar_post prefix names types nodes us vs ns ts bs nb nc nh mb slots cap base heads s)

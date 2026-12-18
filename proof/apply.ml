@@ -35,14 +35,14 @@ let HT_APPLY_SUBROUTINE = prove
            read (memory :> bytes64 (word_add stack (word 16))) s = tbl /\
            C_ARGUMENTS [tybase;ht_ref i (SUC f);ht_ref j x;word y;base;word(LENGTH ts)] s /\
            read (memory :> bytes64 (word_add tybase (word(16*f)))) s = k /\
-           ht_storage ht_hash ts base s /\ ht_heads ht_hash ts tbl (2 EXP 24) s)
+           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts tbl (2 EXP 24) s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-           ht_intern_result ht_hash ts base tbl (2 EXP 24)
-            (if k = ht_pack 2 x y then ht_intern ht_hash cap ts (ht_pack 2 i j) else NONE) s)
+           ht_intern_result (ht_hash cap) ts base tbl (2 EXP 24)
+            (if k = ht_pack 2 x y then ht_intern (ht_hash cap) cap ts (ht_pack 2 i j) else NONE) s)
       (MAYCHANGE [RIP;RSP;RAX;RDI;RSI;RDX;RCX;R8;R9;R10;R11] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
        MAYCHANGE [memory :> bytes64 (word_sub stack (word 8));
-                  memory :> bytes64 (word_add tbl (word(8*ht_hash (ht_pack 2 i j))))] ,,
+                  memory :> bytes64 (word_add tbl (word(8*ht_hash cap (ht_pack 2 i j))))] ,,
        MAYCHANGE [memory :> bytes(base,16*cap)])`,
   REWRITE_TAC[ALLPAIRS;ALL;fst HT_APPLY_EXEC;C_ARGUMENTS;SOME_FLAGS] THEN
   REPEAT STRIP_TAC THEN REWRITE_TAC[HT_STORAGE;ht_heads] THEN
@@ -64,7 +64,7 @@ let HT_APPLY_SUBROUTINE = prove
   RULE_ASSUM_TAC (REWRITE_RULE[MATCH_MP HT_COMB_NONZERO
     (CONJ (ASSUME `i < 2 EXP 31`) (ASSUME `j < 2 EXP 31`))]) THEN
   X86_STEPS_TAC HT_APPLY_EXEC [7;8;9;10;11] THEN
-  ASSUME_TAC(SPEC `ht_pack 2 i j` HT_HASH_BOUND) THEN
+  ASSUME_TAC(SPECL [`cap:num`;`ht_pack 2 i j`] HT_HASH_BOUND) THEN
   SUBGOAL_THEN `cap <= 2 EXP 60` ASSUME_TAC THENL [ASM_ARITH_TAC;ALL_TAC] THEN
   X86_SUBROUTINE_SIM_TAC
    (ht_apply_mc,HT_APPLY_EXEC,35,ht_bind_mc,
@@ -91,15 +91,15 @@ let HT_APPLY_TYPED = prove
            read (memory :> bytes64 (word_add stack (word 8))) s = word cap /\
            read (memory :> bytes64 (word_add stack (word 16))) s = tbl /\
            C_ARGUMENTS [tybase;ht_ref i f;ht_ref j x;word y;base;word(LENGTH ts)] s /\
-           ht_storage ht_hash ks tybase s /\
-           ht_storage ht_hash ts base s /\ ht_heads ht_hash ts tbl (2 EXP 24) s)
+           ht_key_reads ks tybase s /\
+           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts tbl (2 EXP 24) s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-           ht_intern_result ht_hash ts base tbl (2 EXP 24)
-            (if Comb fn arg has_type ty then ht_intern ht_hash cap ts (ht_pack 2 i j) else NONE) s)
+           ht_intern_result (ht_hash cap) ts base tbl (2 EXP 24)
+            (if Comb fn arg has_type ty then ht_intern (ht_hash cap) cap ts (ht_pack 2 i j) else NONE) s)
       (MAYCHANGE [RIP;RSP;RAX;RDI;RSI;RDX;RCX;R8;R9;R10;R11] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
        MAYCHANGE [memory :> bytes64 (word_sub stack (word 8));
-                  memory :> bytes64 (word_add tbl (word(8*ht_hash (ht_pack 2 i j))))] ,,
+                  memory :> bytes64 (word_add tbl (word(8*ht_hash cap (ht_pack 2 i j))))] ,,
        MAYCHANGE [memory :> bytes(base,16*cap)])`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN
   FIRST_ASSUM (fun th -> STRIP_ASSUME_TAC th THEN
@@ -121,7 +121,7 @@ let HT_APPLY_TYPED = prove
    [ASM_SIMP_TAC[HT_COMB_TYPE] THEN
     MP_TAC(SPECL [`names:num->string->bool`;`types:num->type->bool`;`ks:int64 list`;
          `SUC l`;`x:num`;`y:num`;`typeof fn`;`typeof arg`;`ty:type`;
-         `ht_hash:int64->num`;`tybase:int64`;`s:x86state`] HT_FUN_READ) THEN
+         `tybase:int64`;`s:x86state`] HT_FUN_READ) THEN
     ASM_REWRITE_TAC[SUC_SUB1];ALL_TAC] THEN
   MP_TAC(SPECL [`tybase:int64`;`i:num`;`j:num`;`l:num`;`x:num`;`y:num`;
       `read (memory :> bytes64 (word_add tybase (word(16*l)))) s`;
@@ -134,10 +134,10 @@ let ht_apply_post = new_definition
  `ht_apply_post names types nodes ts t ty key cap base tbl s <=>
    (if val(read RAX s) = 0 then
       (~(t has_type ty) \/ (~MEM key ts /\ LENGTH ts = cap)) /\
-      ht_dictionary ht_hash cap base tbl (2 EXP 24) ts s
+      ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ts s
     else
       t has_type ty /\
-      ?ts' nodes'. ht_dictionary ht_hash cap base tbl (2 EXP 24) ts' s /\
+      ?ts' nodes'. ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ts' s /\
             ht_dag names types nodes' ts' /\ nodes' (val(read RAX s)) t /\
             LENGTH ts' = (if MEM key ts then LENGTH ts else SUC(LENGTH ts)) /\
             (!i x. nodes i x ==> nodes' i x))`;;
@@ -146,8 +146,8 @@ let HT_APPLY_POST = prove
  (`!names types nodes ts i j fn arg ty cap base tbl s.
     ht_dag names types nodes ts /\ nodes i fn /\ nodes j arg /\
     LENGTH ts <= cap /\ cap < 2 EXP 31 /\
-    ht_intern_result ht_hash ts base tbl (2 EXP 24)
-       (if Comb fn arg has_type ty then ht_intern ht_hash cap ts (ht_pack 2 i j) else NONE) s
+    ht_intern_result (ht_hash cap) ts base tbl (2 EXP 24)
+       (if Comb fn arg has_type ty then ht_intern (ht_hash cap) cap ts (ht_pack 2 i j) else NONE) s
     ==> ht_apply_post names types nodes ts (Comb fn arg) ty (ht_pack 2 i j) cap base tbl s`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_apply_post] THEN
   ASM_CASES_TAC `Comb fn arg has_type ty` THEN ASM_REWRITE_TAC[] THENL
@@ -175,20 +175,20 @@ let HT_APPLY_CONTRACT = prove
            read (memory :> bytes64 (word_add stack (word 8))) s = word cap /\
            read (memory :> bytes64 (word_add stack (word 16))) s = tbl /\
            C_ARGUMENTS [tybase;ht_ref i f;ht_ref j x;word y;base;word(LENGTH ts)] s /\
-           ht_storage ht_hash ks tybase s /\
-           ht_dictionary ht_hash cap base tbl (2 EXP 24) ts s)
+           ht_key_reads ks tybase s /\
+           ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ts s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_apply_post names types nodes ts (Comb fn arg) ty (ht_pack 2 i j) cap base tbl s)
       (MAYCHANGE [RIP;RSP;RAX;RDI;RSI;RDX;RCX;R8;R9;R10;R11] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
        MAYCHANGE [memory :> bytes64 (word_sub stack (word 8));
-                  memory :> bytes64 (word_add tbl (word(8*ht_hash (ht_pack 2 i j))))] ,,
+                  memory :> bytes64 (word_add tbl (word(8*ht_hash cap (ht_pack 2 i j))))] ,,
        MAYCHANGE [memory :> bytes(base,16*cap)])`,
   REWRITE_TAC[ht_dictionary] THEN REPEAT STRIP_TAC THEN GLOBALIZE_PRECONDITION_TAC THEN
   ENSURES_POSTCONDITION_TAC
     `\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-         ht_intern_result ht_hash ts base tbl (2 EXP 24)
-           (if Comb fn arg has_type ty then ht_intern ht_hash cap ts (ht_pack 2 i j) else NONE) s` THEN
+         ht_intern_result (ht_hash cap) ts base tbl (2 EXP 24)
+           (if Comb fn arg has_type ty then ht_intern (ht_hash cap) cap ts (ht_pack 2 i j) else NONE) s` THEN
   BETA_TAC THEN CONJ_TAC THENL
    [REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
     MATCH_MP_TAC HT_APPLY_POST THEN ASM_REWRITE_TAC[];

@@ -71,10 +71,10 @@ let HT_ABS_VALID = prove
            ht_arena tb tys s /\ ht_arena mb tms s /\
            read (memory :> bytes64 (word_add base (word(16*i)))) s = v /\
            read (memory :> bytes64 (word_add tybase (word(16*y)))) s = k /\
-           ht_storage ht_hash ts base s /\ ht_heads ht_hash ts heads (2 EXP 24) s)
+           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\ read RDX s = word (SUC y) /\
-           ht_intern_result ht_hash ts base heads (2 EXP 24)
-            (if k = ht_pack 2 f x /\ val(word_ushr v 62) = 0 then ht_intern ht_hash cap ts (ht_pack 3 (SUC i) j) else NONE) s)
+           ht_intern_result (ht_hash cap) ts base heads (2 EXP 24)
+            (if k = ht_pack 2 f x /\ val(word_ushr v 62) = 0 then ht_intern (ht_hash cap) cap ts (ht_pack 3 (SUC i) j) else NONE) s)
       (MAYCHANGE [RIP;RSP;RAX;RDI;RSI;RDX;RCX;R8;R9;R10;R11] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
        MAYCHANGE [memory :> bytes64 (word_sub stack (word 8));
@@ -88,7 +88,7 @@ let HT_ABS_VALID = prove
                   memory :> bytes64 (word_sub stack (word 72));
                   memory :> bytes64 (word_sub stack (word 80));
                   memory :> bytes64 (word_sub stack (word 88));
-                  memory :> bytes64 (word_add heads (word(8*ht_hash (ht_pack 3 (SUC i) j))))] ,,
+                  memory :> bytes64 (word_add heads (word(8*ht_hash cap (ht_pack 3 (SUC i) j))))] ,,
        MAYCHANGE [memory :> bytes(base,16*cap)])`,
   HT_ABS_ARGS_TAC THEN
   SUBGOAL_THEN
@@ -139,7 +139,7 @@ let HT_ABS_VALID = prove
    [ASM_REWRITE_TAC[WORD_RULE
      `word_add (word_sub s (word 8)) (word 48):int64 = word_add s (word 40)`];ALL_TAC] THEN
   DISCARD_OLDSTATE_TAC "s32" THEN X86_STEPS_TAC HT_ABS_EXEC [33] THEN HT_COMB_STACK_TAC THEN
-  ASSUME_TAC(SPEC `ht_pack 3 (SUC i) j` HT_HASH_BOUND) THEN
+  ASSUME_TAC(SPECL [`cap:num`;`ht_pack 3 (SUC i) j`] HT_HASH_BOUND) THEN
   SUBGOAL_THEN `cap <= 2 EXP 60` ASSUME_TAC THENL [ASM_ARITH_TAC;ALL_TAC] THEN
   X86_SUBROUTINE_SIM_TAC
    (ht_abs_mc,HT_ABS_EXEC,135,ht_bind_mc,
@@ -148,9 +148,9 @@ let HT_ABS_VALID = prove
     `pc + 135`;`word_sub stack (word 16):int64`;`word(pc+130):int64`] 34 THEN
   RULE_ASSUM_TAC (REWRITE_RULE[WORD_RULE
     `word_add (word_sub s (word 16)) (word 8):int64 = word_sub s (word 8)`]) THEN
-  UNDISCH_TAC `ht_intern_result ht_hash ts base heads (2 EXP 24)
-                (ht_intern ht_hash cap ts (ht_pack 3 (SUC i) j)) s34` THEN
-  SPEC_TAC (`ht_intern ht_hash cap ts (ht_pack 3 (SUC i) j)`,`r:(int64 list#num)option`) THEN
+  UNDISCH_TAC `ht_intern_result (ht_hash cap) ts base heads (2 EXP 24)
+                (ht_intern (ht_hash cap) cap ts (ht_pack 3 (SUC i) j)) s34` THEN
+  SPEC_TAC (`ht_intern (ht_hash cap) cap ts (ht_pack 3 (SUC i) j)`,`r:(int64 list#num)option`) THEN
   MATCH_MP_TAC option_INDUCT THEN
   REWRITE_TAC[FORALL_PAIR_THM;ht_intern_result;HT_STORAGE;ht_heads] THEN
   REPEAT STRIP_TAC THEN

@@ -83,7 +83,7 @@ let HT_UNFUN = prove
       (\s. bytes_loaded s (word pc) ht_unfun_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
            read (memory :> bytes64 stack) s = ra /\
-           C_ARGUMENTS [base;word f] s /\ ht_storage ht_hash ks base s)
+           C_ARGUMENTS [base;word f] s /\ ht_key_reads ks base s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_unfun_result types ft s)
       (MAYCHANGE [RIP;RSP;RAX;RCX] ,, MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`,
@@ -96,7 +96,7 @@ let HT_UNFUN = prove
   SUBGOAL_THEN `i < 2 EXP 60` ASSUME_TAC THENL [ASM_ARITH_TAC;ALL_TAC] THEN
   REWRITE_TAC[ensures] THEN X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
   MP_TAC(SPECL [`names:num->string->bool`;`types:num->type->bool`;`ks:int64 list`;
-        `SUC i`;`ft:type`;`ht_hash:int64->num`;`base:int64`;`s:x86state`] HT_TYPE_READ) THEN
+        `SUC i`;`ft:type`;`base:int64`;`s:x86state`] HT_TYPE_READ) THEN
   ASM_REWRITE_TAC[SUC_SUB1;ht_tykey] THEN STRIP_TAC THEN
   MP_TAC(SPECL [`base:int64`;`i:num`;`tag:num`;`a:num`;`b:num`;
       `pc:num`;`stack:int64`;`ra:int64`] HT_UNFUN_SUBROUTINE) THEN

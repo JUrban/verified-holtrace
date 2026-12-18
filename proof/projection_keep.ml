@@ -80,7 +80,7 @@ let HT_PROJECTION_KEEP = prove
 let ht_projection_open_spec =
  `!p cap base tbl masks cache wire limit prior old s names types named ts.
     ht_projection (p,cap,base,tbl,masks,cache,wire,limit) prior old s /\
-    ht_dag names types named ts /\ ht_storage ht_hash ts wire s /\
+    ht_dag names types named ts /\ ht_key_reads ts wire s /\
     (!i x. prior i x ==> types i x) /\ (!i x. old i x ==> named i x)
     ==> ?nodes ks used. used <= LENGTH ts /\
         ht_project_live p cap base tbl masks cache wire named types ts nodes ks used s`;;

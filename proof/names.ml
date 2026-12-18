@@ -82,12 +82,12 @@ let HT_NAME_INTERN = prove
  (`!names ks id s b cap ks' j.
     ht_graph ht_namekey names ks /\ ht_suffix names id s /\ LENGTH ks <= cap /\
     cap < 2 EXP 31 /\
-    ht_intern ht_hash cap ks (ht_symbol_key id (val b)) = SOME(ks',j) ==>
+    ht_intern (ht_hash cap) cap ks (ht_symbol_key id (val b)) = SOME(ks',j) ==>
     ?names'. ht_graph ht_namekey names' ks' /\
       ht_suffix names' j (CONS (ht_char (val (b:byte))) s) /\
       LENGTH ks' <= cap /\ (!i x. names i x ==> names' i x)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
-  MP_TAC(ISPECL [`ht_namekey`;`names:num->string->bool`;`ks:int64 list`;`ht_hash:int64->num`;
+  MP_TAC(ISPECL [`ht_namekey`;`names:num->string->bool`;`ks:int64 list`;`ht_hash cap:int64->num`;
     `cap:num`;`ht_symbol_key id (val (b:byte))`;`CONS (ht_char (val (b:byte))) s`;
     `ks':int64 list`;`j:num`] HT_GRAPH_INTERN) THEN
   SUBGOAL_THEN `LENGTH(ks:int64 list) < 2 EXP 31` ASSUME_TAC THENL [ASM_ARITH_TAC;ALL_TAC] THEN
@@ -97,14 +97,14 @@ let HT_NAME_INTERN = prove
   EXISTS_TAC `nodes':num->string->bool` THEN ASM_REWRITE_TAC[ht_suffix;NOT_CONS_NIL] THEN
   CONJ_TAC THENL
    [ASM_MESON_TAC[HT_GRAPH_BOUND;LT_REFL];
-    MP_TAC(SPECL [`ht_hash:int64->num`;`cap:num`;`ks:int64 list`;`ht_symbol_key id (val (b:byte))`;
+    MP_TAC(SPECL [`ht_hash cap:int64->num`;`cap:num`;`ks:int64 list`;`ht_symbol_key id (val (b:byte))`;
                  `ks':int64 list`;`j:num`] HT_INTERN) THEN
     ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[ht_graph]]);;
 
 let ht_name_fold = new_recursive_definition list_RECURSION
  `(ht_name_fold [] cap ks id = SOME(ks,id)) /\
   (ht_name_fold (CONS (b:byte) rest) cap ks id =
-      ht_bind (ht_intern ht_hash cap ks (ht_symbol_key id (val b)))
+      ht_bind (ht_intern (ht_hash cap) cap ks (ht_symbol_key id (val b)))
        (\p. ht_name_fold rest cap (FST p) (SND p)))`;;
 
 let HT_NAME_FOLD = prove

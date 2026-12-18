@@ -33,8 +33,8 @@ let ht_wrapd_spec =
            ht_name_fields ctx nb nc nh (LENGTH ns) s /\
            ht_term_fields ctx base cap heads mb slots (LENGTH ts) (LENGTH tms) s /\
            ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s /\ ht_arena tb tys s /\
-           ht_storage ht_hash ns nb s /\ ht_heads ht_hash ns nh (2 EXP 24) s /\
-           ht_storage ht_hash ts base s /\ ht_heads ht_hash ts heads (2 EXP 24) s /\
+           ht_storage (ht_hash nc) ns nb s /\ ht_heads (ht_hash nc) ns nh (2 EXP 24) s /\
+           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s /\
            ht_arena mb tms s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            (read RAX s = word 0 \/
@@ -75,7 +75,7 @@ let ht_run_wrapd spec code exec variable declaration extra result post rewrites 
       (X_CHOOSE_THEN `ty:type` STRIP_ASSUME_TAC)))) THEN
   SUBGOAL_THEN `LENGTH(ns':int64 list) <= nc` ASSUME_TAC THENL
    [ASM_MESON_TAC[ht_dictionary];ALL_TAC] THEN
-  UNDISCH_TAC `ht_dictionary ht_hash nc nb nh (2 EXP 24) ns' s27` THEN
+  UNDISCH_TAC `ht_dictionary (ht_hash nc) nc nb nh (2 EXP 24) ns' s27` THEN
   REWRITE_TAC[ht_dictionary;HT_STORAGE;ht_heads] THEN STRIP_TAC THEN
   SUBGOAL_THEN `read R11 s27 = word(LENGTH(ns':int64 list))` ASSUME_TAC THENL
    [ASM_REWRITE_TAC[WORD_VAL];ALL_TAC] THEN
@@ -93,7 +93,7 @@ let ht_run_wrapd spec code exec variable declaration extra result post rewrites 
                   LENGTH(tms:int64 list) = LENGTH vs` STRIP_ASSUME_TAC THENL
      [ASM_MESON_TAC[ht_entries;LENGTH];ALL_TAC] THEN
     ASM_REWRITE_TAC[LE_SUC_LT] THEN ASM_MESON_TAC[ht_dictionary;ARITH_RULE `n < k ==> SUC n <= k`];ALL_TAC] THEN
-  UNDISCH_TAC `ht_dictionary ht_hash cap base heads (2 EXP 24) ts' s27` THEN
+  UNDISCH_TAC `ht_dictionary (ht_hash cap) cap base heads (2 EXP 24) ts' s27` THEN
   REWRITE_TAC[ht_dictionary;HT_STORAGE;ht_heads] THEN STRIP_TAC THEN
   RULE_ASSUM_TAC (REWRITE_RULE[ht_arena]) THEN
   SUBGOAL_THEN `read RAX s27 = word(LENGTH(ts':int64 list))` ASSUME_TAC THENL

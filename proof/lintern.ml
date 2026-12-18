@@ -16,18 +16,18 @@ let ht_lbind = new_definition
  `ht_lbind named types nodes ks cap base tbl t k s <=>
     read RAX s = word 0 \/
     (nodes (val(read RAX s)) t /\
-     ht_dictionary ht_hash cap base tbl (2 EXP 24) ks s) \/
+     ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks s) \/
     (val(read RAX s) = SUC(LENGTH ks) /\
      ht_graph (ht_lkey named types) (ht_add_graph nodes (SUC(LENGTH ks)) t)
               (CONS k ks) /\
-     ht_dictionary ht_hash cap base tbl (2 EXP 24) (CONS k ks) s)`;;
+     ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) (CONS k ks) s)`;;
 
 let ht_lbind_spec =
  `!named types nodes ks cap base tbl t k s.
     ht_codes named /\ ht_codes types /\
     ht_graph (ht_lkey named types) nodes ks /\ ht_lkey named types nodes k t /\
     LENGTH ks <= cap /\ cap < 2 EXP 31 /\
-    ht_intern_result ht_hash ks base tbl (2 EXP 24) (ht_intern ht_hash cap ks k) s
+    ht_intern_result (ht_hash cap) ks base tbl (2 EXP 24) (ht_intern (ht_hash cap) cap ks k) s
     ==> ht_lbind named types nodes ks cap base tbl t k s`;;
 
 
@@ -47,7 +47,7 @@ let HT_LBIND = prove
     ASM_MESON_TAC[ht_graph;LE_SUC_LT];
     ALL_TAC] THEN
   DISJ2_TAC THEN DISJ1_TAC THEN
-  MP_TAC(SPEC `ht_id ht_hash ks k` num_CASES) THEN
+  MP_TAC(SPEC `ht_id (ht_hash cap) ks k` num_CASES) THEN
   ASM_REWRITE_TAC[HT_ID_MISS] THEN
   DISCH_THEN(X_CHOOSE_THEN `j:num` (fun th ->
     ASSUME_TAC(MATCH_MP HT_ID_HIT th) THEN SUBST1_TAC th)) THEN
@@ -74,7 +74,7 @@ let ht_lstore = new_definition
     read (memory :> bytes64 (word_add p (word 16))) s = word cap /\
     read (memory :> bytes64 (word_add p (word 24))) s = tbl /\
     read (memory :> bytes64 (word_add p (word 32))) s = masks /\
-    ht_dictionary ht_hash cap base tbl (2 EXP 24) ks s /\
+    ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks s /\
     ht_lmasks named nodes (LENGTH ks) masks s`;;
 
 let ht_loutput = new_definition
@@ -121,7 +121,7 @@ let HT_LINTERN = prove
                 cap <= 2 EXP 60` STRIP_ASSUME_TAC THENL
    [REWRITE_TAC[VAL_WORD;DIMINDEX_64] THEN CONJ_TAC THEN TRY (MATCH_MP_TAC MOD_LT) THEN
     ASM_ARITH_TAC;ALL_TAC] THEN
-  ASSUME_TAC(SPEC `k:int64` HT_HASH_BOUND) THEN
+  ASSUME_TAC(SPECL [`cap:num`;`k:int64`] HT_HASH_BOUND) THEN
   ENSURES_INIT_TAC "s0" THEN
   X86_STEPS_TAC HT_LINTERN_EXEC (1--8) THEN HT_PAIR_STACK_TAC THEN
   X86_SUBROUTINE_SIM_TAC

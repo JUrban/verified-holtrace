@@ -14,7 +14,7 @@ let ht_labels = new_definition
  `ht_labels ctx base cap heads ids ns s <=>
     ht_label_fields ctx base cap heads ids s /\
     ?names ks. ht_graph ht_namekey names ks /\
-      ht_dictionary ht_hash cap base heads (2 EXP 24) ks s /\
+      ht_dictionary (ht_hash cap) cap base heads (2 EXP 24) ks s /\
       read (memory :> bytes64 (word_add ctx (word 320))) s = word(LENGTH ks) /\
       ht_marked names ids cap ns s`;;
 
@@ -58,7 +58,7 @@ let ht_label_space = new_definition
 let ht_label_after_spec =
  `!ctx base cap heads ids ns s t names ks j x text i.
     ht_label_space ctx base cap heads ids /\ ht_label_fields ctx base cap heads ids s /\
-    ht_graph ht_namekey names ks /\ ht_dictionary ht_hash cap base heads (2 EXP 24) ks s /\
+    ht_graph ht_namekey names ks /\ ht_dictionary (ht_hash cap) cap base heads (2 EXP 24) ks s /\
     ht_marked names ids cap ns s /\ ht_symbol x = SOME text /\ names j text /\
     i + 1 < 2 EXP 64 /\ ht_mark ids j s = word 0 /\
     ht_protected (ht_mark_writes ctx ids j) s t /\

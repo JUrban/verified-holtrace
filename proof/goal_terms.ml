@@ -112,7 +112,7 @@ let HT_KEY_IDENTITY = prove
 
 let HT_GRAPH_FETCH = prove
  (`!key nodes ks v x base s k.
-    ht_graph key nodes ks /\ ht_storage ht_hash ks base s /\
+    ht_graph key nodes ks /\ ht_key_reads ks base s /\
     nodes (val v) x /\ read (memory :> bytes64 (ht_key_addr base v)) s = k
     ==> key nodes k x`,
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "graph")
@@ -121,15 +121,15 @@ let HT_GRAPH_FETCH = prove
     let pos = CONJUNCT1 (MATCH_MP HT_GRAPH_BOUND (CONJ g n)) in
     REWRITE_TAC[REWRITE_RULE[WORD_VAL] (MATCH_MP HT_KEY_ADDR pos)] THEN
     STRIP_ASSUME_TAC (MATCH_MP (last (CONJUNCTS (REWRITE_RULE[ht_graph] g))) n))) THEN
-  ASM_REWRITE_TAC[SUC_SUB1] THEN ASM_MESON_TAC[HT_RECORD_READ]);;
+  ASM_REWRITE_TAC[SUC_SUB1] THEN ASM_MESON_TAC[HT_KEYS_READ]);;
 
 let ht_goal_graph = new_definition
  `ht_goal_graph nb tb mb names types nodes s <=>
     ?ns ks ts. ht_graph ht_namekey names ns /\
        ht_graph (ht_tykey names) types ks /\ ht_dag names types nodes ts /\
        LENGTH ks < 2 EXP 31 /\ LENGTH ts < 2 EXP 31 /\
-       ht_storage ht_hash ns nb s /\ ht_storage ht_hash ks tb s /\
-       ht_storage ht_hash ts mb s`;;
+       ht_key_reads ns nb s /\ ht_key_reads ks tb s /\
+       ht_key_reads ts mb s`;;
 
 let HT_GOAL_ROOT = prove
  (`!nb tb mb names types nodes s p packed.

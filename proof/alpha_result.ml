@@ -94,4 +94,4 @@ let HT_ALPHA_END = prove
   UNDISCH_TAC `ht_alpha_result p cap base tbl masks cache wire named types ts nodes used t u
                  (ht_alpha_value cache low s) s` THEN
   ASM_REWRITE_TAC[ht_alpha_result;ht_alpha_value;ht_project_live;ht_lstore;ht_dictionary;
-                  ht_lmasks;HT_STORAGE;ht_heads;ht_cache;READ_COMPONENT_COMPOSE]);;
+                  ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache;READ_COMPONENT_COMPOSE]);;

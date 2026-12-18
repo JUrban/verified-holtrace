@@ -108,7 +108,7 @@ let ht_constructor_spec =
            read (memory :> bytes64 (word_add stack (word 56))) s = slots /\
            C_ARGUMENTS [a;word(LENGTH bs);classes] s /\
            ht_input s a bs /\ ht_digits classes s /\ ht_shorts classes s /\
-           ht_storage ht_hash ks base s /\ ht_heads ht_hash ks tbl (2 EXP 24) s /\
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s /\
            ht_arena slots ws s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_constructor_post names types us ks bs base cap tbl slots limit s)
@@ -154,7 +154,7 @@ let HT_CONSTRUCTOR_DECLARATION = prove
   RULE_ASSUM_TAC(REWRITE_RULE[VAL_WORD_SUB_EQ_0;VAL_EQ;
                               ASSUME `~(k:int64 = word 18446744073709551615)`]) THEN
   X86_STEPS_TAC HT_CONSTRUCTOR_EXEC (6--12) THEN
-  ASSUME_TAC(SPEC `k:int64` HT_HASH_BOUND) THEN
+  ASSUME_TAC(SPECL [`cap:num`;`k:int64`] HT_HASH_BOUND) THEN
   X86_SUBROUTINE_SIM_TAC
    (ht_constructor_mc,HT_CONSTRUCTOR_EXEC,53,ht_publish_mc,
       REWRITE_RULE[HT_STORAGE;ht_heads;ht_arena] HT_PUBLISH_TYPE)

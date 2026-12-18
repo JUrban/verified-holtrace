@@ -2,6 +2,7 @@
    The four later definitions may be used in the proof but are
    unnecessary for identifying the expanded statement. *)
 needs "../../proof/outer_semantic.ml";;
+needs "../../proof/hash_mask.ml";;
 needs "../../proof/expansion_slice.ml";;
 
 let ht_mono_basis = new_definition

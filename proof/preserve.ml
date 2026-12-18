@@ -12,9 +12,9 @@ let HT_KEEP_ARENA = prove
 
 let HT_KEEP_DICTIONARY = prove
  (`!cap base tbl ks s t.
-    ht_dictionary ht_hash cap base tbl (2 EXP 24) ks s /\
+    ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks s /\
     ht_same_words (base,16*cap) s t /\ ht_same_words (tbl,8*(2 EXP 24)) s t
-    ==> ht_dictionary ht_hash cap base tbl (2 EXP 24) ks t`,
+    ==> ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks t`,
   REWRITE_TAC[ht_dictionary;HT_STORAGE;ht_heads;ht_same_words] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN

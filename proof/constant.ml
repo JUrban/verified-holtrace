@@ -67,8 +67,8 @@ let ht_constant_spec =
            read (memory :> bytes64 (word_add stack (word 64))) s = tybase /\
            C_ARGUMENTS [a;word(LENGTH bs);tbl;word(LENGTH tys);tb] s /\
            ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s /\ ht_arena tb tys s /\
-           ht_storage ht_hash ks tybase s /\
-           ht_storage ht_hash ts base s /\ ht_heads ht_hash ts heads (2 EXP 24) s /\
+           ht_key_reads ks tybase s /\
+           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s /\
            ht_arena mb tms s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_emit_post names types nodes vs ts (ht_read_tmline us vs (CONS 99 (MAP val bs)))
@@ -84,7 +84,7 @@ let ht_constant_spec =
 let HT_CONSTANT_DECLARATION = prove
  (ht_constant_spec,
   REWRITE_TAC[ALL;ALLPAIRS;fst HT_CONSTANT_EXEC;C_ARGUMENTS;SOME_FLAGS;
-              ht_input;HT_DIGITS_BOUND;HT_SHORTS_BOUND;ht_arena;HT_STORAGE;ht_heads] THEN
+              ht_input;HT_DIGITS_BOUND;HT_SHORTS_BOUND;ht_arena;HT_STORAGE;ht_key_reads;ht_heads] THEN
   REPEAT STRIP_TAC THEN ENSURES_INIT_TAC "s0" THEN
   X86_STEPS_TAC HT_CONSTANT_EXEC [1;2;3] THEN HT_PAIR_STACK_TAC THEN
   X86_SUBROUTINE_SIM_TAC
@@ -153,7 +153,7 @@ let HT_CONSTANT_DECLARATION = prove
   (SUBGOAL_THEN `read RDX s18 = word(if val(c:byte) = 64 then 1 else 0)`
     ASSUME_TAC THENL [ASM_REWRITE_TAC[ARITH_EQ];ALL_TAC]) THEN
   X86_SUBROUTINE_SIM_TAC
-   (ht_constant_mc,HT_CONSTANT_EXEC,575,ht_primitive_mc,REWRITE_RULE[HT_STORAGE] HT_PRIMITIVE)
+   (ht_constant_mc,HT_CONSTANT_EXEC,575,ht_primitive_mc,REWRITE_RULE[HT_STORAGE;ht_key_reads] HT_PRIMITIVE)
    [`names:num->string->bool`;`types:num->type->bool`;`nodes:num->term->bool`;
     `ks:int64 list`;`vs:term list`;`typeid:num`;`ty:type`;`val(c:byte) = 64`;
     `tybase:int64`;`pc + 575`;`word_sub stack (word 16):int64`;`word(pc+66):int64`] 19 THEN
@@ -175,7 +175,7 @@ let HT_CONSTANT_DECLARATION = prove
    RULE_ASSUM_TAC (REWRITE_RULE[VAL_EQ_0;ASSUME `~(key:int64 = word 0)`]) THEN
    X86_STEPS_TAC HT_CONSTANT_EXEC (22--27) THEN
    X86_SUBROUTINE_SIM_TAC
-    (ht_constant_mc,HT_CONSTANT_EXEC,100,ht_atom_mc,REWRITE_RULE[ht_arena;HT_STORAGE;ht_heads] HT_ATOM_TERM)
+    (ht_constant_mc,HT_CONSTANT_EXEC,100,ht_atom_mc,REWRITE_RULE[ht_arena;HT_STORAGE;ht_key_reads;ht_heads] HT_ATOM_TERM)
     [`names:num->string->bool`;`types:num->type->bool`;`nodes:num->term->bool`;
      `vs:term list`;`ts:int64 list`;`tm:term`;`key:int64`;`typeid:num`;
      `base:int64`;`cap:num`;`heads:int64`;`mb:int64`;`tms:int64 list`;`slots:num`;

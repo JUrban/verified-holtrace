@@ -47,8 +47,8 @@ let ht_extend_spec =
            C_ARGUMENTS [a;word(LENGTH bs);tbl;word(LENGTH tys);tb;word(LENGTH tms)] s /\
            ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s /\
            ht_arena tb tys s /\ ht_arena mb tms s /\
-           ht_storage ht_hash ks tybase s /\
-           ht_storage ht_hash ts base s /\ ht_heads ht_hash ts heads (2 EXP 24) s)
+           ht_key_reads ks tybase s /\
+           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_emit_post names types nodes vs ts
             (ht_read_tmline us vs (CONS octet (MAP val bs))) mb slots cap base heads s)
@@ -86,7 +86,7 @@ let ht_extend_push_tac exec (i,x) =
 
 let ht_extend_start_tac exec =
   REWRITE_TAC[ALL;ALLPAIRS;fst exec;C_ARGUMENTS;SOME_FLAGS;
-              ht_input;HT_DIGITS_BOUND;HT_SHORTS_BOUND;ht_arena;HT_STORAGE;ht_heads] THEN
+              ht_input;HT_DIGITS_BOUND;HT_SHORTS_BOUND;ht_arena;HT_STORAGE;ht_key_reads;ht_heads] THEN
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `val(word(LENGTH(tms:int64 list)):int64) = LENGTH tms /\
                 val(word slots:int64) = slots /\ LENGTH tms <= 2 EXP 61`
@@ -106,7 +106,7 @@ let ht_extend_start_tac exec =
 let ht_extend_call_tac mc exec submc subth =
   X86_SUBROUTINE_SIM_TAC
    (mc,exec,108,submc,
-    REWRITE_RULE[ht_input;HT_DIGITS_BOUND;HT_SHORTS_BOUND;ht_arena;HT_STORAGE;
+    REWRITE_RULE[ht_input;HT_DIGITS_BOUND;HT_SHORTS_BOUND;ht_arena;HT_STORAGE;ht_key_reads;
                  ht_heads;ht_comb_changes] subth)
    [`names:num->string->bool`;`types:num->type->bool`;`nodes:num->term->bool`;
     `ks:int64 list`;`us:type list`;`vs:term list`;`bs:byte list`;`a:int64`;`tbl:int64`;

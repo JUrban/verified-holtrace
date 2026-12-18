@@ -82,7 +82,8 @@ let HT_VISIT_MAPS = prove
   base `ns:int64 list` THEN base `ks:int64 list` THEN
   MAP_EVERY EXISTS_TAC [`names:num->string->bool`;`tms:int64 list`] THEN
   ASM_REWRITE_TAC[ht_goal_graph] THEN
-  MAP_EVERY EXISTS_TAC [`ns:int64 list`;`ks:int64 list`;`ts:int64 list`] THEN
+  ASSUM_LIST (MAP_EVERY ASSUME_TAC o mapfilter (MATCH_MP HT_STORAGE_READS)) THEN
+    MAP_EVERY EXISTS_TAC [`ns:int64 list`;`ks:int64 list`;`ts:int64 list`] THEN
   ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC);;
 
 let ht_visit_view = new_definition

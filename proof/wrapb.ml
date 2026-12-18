@@ -17,7 +17,7 @@ let ht_type_commit = new_definition
  `ht_type_commit names types us ty ctx base cap tbl slots limit s <=>
     ?types' ks' ws'.
        LENGTH ws' <= limit /\
-       ht_dictionary ht_hash cap base tbl (2 EXP 24) ks' s /\
+       ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks' s /\
        ht_graph (ht_tykey names) types' ks' /\ types' (val(read RAX s)) ty /\
        (!i x. types i x ==> types' i x) /\
        ht_arena slots ws' s /\ ht_entries (ht_type_slot types') (CONS ty us) ws' /\
@@ -43,7 +43,7 @@ let ht_wrapb_spec =
            read (memory :> bytes64 (word_add ctx (word 144))) s = classes /\
            ht_type_fields ctx base cap tbl slots limit (LENGTH ks) (LENGTH ws) s /\
            ht_input s a bs /\ ht_digits classes s /\ ht_shorts classes s /\
-           ht_storage ht_hash ks base s /\ ht_heads ht_hash ks tbl (2 EXP 24) s /\
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s /\
            ht_arena slots ws s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            (read RAX s = word 0 \/
@@ -116,7 +116,7 @@ let HT_WRAPB = prove
                   LENGTH(ws:int64 list) = LENGTH us` STRIP_ASSUME_TAC THENL
      [ASM_MESON_TAC[ht_entries;LENGTH];ALL_TAC] THEN
     ASM_REWRITE_TAC[LE_SUC_LT] THEN ASM_MESON_TAC[ht_dictionary;ARITH_RULE `n < k ==> SUC n <= k`];ALL_TAC] THEN
-  UNDISCH_TAC `ht_dictionary ht_hash cap base tbl (2 EXP 24) ks' s17` THEN
+  UNDISCH_TAC `ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks' s17` THEN
   REWRITE_TAC[ht_dictionary;HT_STORAGE;ht_heads] THEN STRIP_TAC THEN
   RULE_ASSUM_TAC (REWRITE_RULE[ht_arena]) THEN
   SUBGOAL_THEN `read RDX s17 = word(LENGTH(ks':int64 list))` ASSUME_TAC THENL

@@ -47,7 +47,7 @@ let HT_GOAL_GRAPH_MEMORY = prove
  (`!nb tb mb names types nodes s t.
     read memory t = read memory s /\ ht_goal_graph nb tb mb names types nodes s
     ==> ht_goal_graph nb tb mb names types nodes t`,
-  REWRITE_TAC[ht_goal_graph;ht_storage;ht_chain;READ_COMPONENT_COMPOSE] THEN
+  REWRITE_TAC[ht_goal_graph;ht_key_reads;READ_COMPONENT_COMPOSE] THEN
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC MP_TAC) THEN ASM_REWRITE_TAC[]);;
 
 let HT_GOAL_FRAME = prove

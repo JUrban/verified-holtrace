@@ -56,7 +56,7 @@ let HT_ALPHA_SUBROUTINE = prove
   SUBGOAL_THEN `i < 2 EXP 31 /\ j < 2 EXP 31 /\ 0 < MIN i j /\
     MIN i j <= MAX i j /\ MAX i j <= LENGTH(ts:int64 list) /\ MIN i j < 2 EXP 31`
     STRIP_ASSUME_TAC THENL [ASM_ARITH_TAC;ALL_TAC] THEN
-  REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_heads;ht_cache] THEN
+  REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] THEN
   ASM_CASES_TAC `i = j:num` THENL
    [MP_TAC(SPECL [`names:num->string->bool`;`types:num->type->bool`;
       `named:num->term->bool`;`ts:int64 list`;`i:num`;`j:num`;`t:term`;`u:term`]
@@ -68,7 +68,7 @@ let HT_ALPHA_SUBROUTINE = prove
     ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[ht_alpha_result;GSYM HT_LOCAL_ACONV] THEN
     DISJ2_TAC THEN MAP_EVERY EXISTS_TAC
        [`nodes:num->ht_local->bool`;`ks:int64 list`;`used:num`] THEN
-      ASM_REWRITE_TAC[ht_project_live;ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;
+      ASM_REWRITE_TAC[ht_project_live;ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;
                       ht_heads;ht_cache;LE_REFL];
     ALL_TAC] THEN
   MP_TAC(SPECL [`named:num->term->bool`;`i:num`;`j:num`;`t:term`;`u:term`] HT_ALPHA_SORT) THEN
@@ -81,7 +81,7 @@ let HT_ALPHA_SUBROUTINE = prove
   X86_SUBROUTINE_SIM_TAC
    (ht_alpha_mc,HT_ALPHA_EXEC,49,ht_project_mc,REWRITE_RULE
     [ht_close_regs;ht_close_changes;ht_project_live;ht_lstore;ht_dictionary;
-      ht_lmasks;HT_STORAGE;ht_heads;ht_cache] HT_PROJECT_SUBROUTINE)
+      ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] HT_PROJECT_SUBROUTINE)
    [`pc+49`;`word_sub stack (word 16):int64`;`word(pc+22):int64`;
     `rbx0:int64`;`h:int64`;`ii:int64`;`jj:int64`;`k:int64`;`p:int64`;`cap:num`;
     `base:int64`;`tbl:int64`;`masks:int64`;`names:num->string->bool`;

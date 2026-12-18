@@ -26,7 +26,7 @@ let ht_tyvar_post = new_definition
    (read RAX s = word 0 /\ (bs = [] \/ nc < LENGTH ns + LENGTH bs)) \/
    (?names' ns' ty.
        ht_read_tyline us (CONS 97 (MAP val bs)) = SOME ty /\
-       ht_dictionary ht_hash nc nb nh (2 EXP 24) ns' s /\
+       ht_dictionary (ht_hash nc) nc nb nh (2 EXP 24) ns' s /\
        ht_graph ht_namekey names' ns' /\ (!i x. names i x ==> names' i x) /\
        LENGTH ns' = val(read R11 s) /\
        ht_type_post names' types us ks ty base cap tbl slots limit s)`;;
@@ -60,8 +60,8 @@ let ht_tyvar_spec =
            read (memory :> bytes64 (word_add stack (word 56))) s = slots /\
            C_ARGUMENTS [a;word(LENGTH bs);nb;word(LENGTH ns);word nc;nh] s /\
            ht_input s a bs /\
-           ht_storage ht_hash ns nb s /\ ht_heads ht_hash ns nh (2 EXP 24) s /\
-           ht_storage ht_hash ks base s /\ ht_heads ht_hash ks tbl (2 EXP 24) s /\
+           ht_storage (ht_hash nc) ns nb s /\ ht_heads (ht_hash nc) ns nh (2 EXP 24) s /\
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s /\
            ht_arena slots ws s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_tyvar_post names types us ns ks bs nb nc nh base cap tbl slots limit s)
@@ -124,7 +124,7 @@ let HT_TYVAR_DECLARATION = prove
          (CONJ (ASSUME `ht_graph ht_namekey names' ks'`)
                (ASSUME `(names':num->string->bool) id text`))));ASM_ARITH_TAC]];
     ALL_TAC] THEN
-  ASSUME_TAC(SPEC `ht_pack 1 id 0` HT_HASH_BOUND) THEN
+  ASSUME_TAC(SPECL [`cap:num`;`ht_pack 1 id 0`] HT_HASH_BOUND) THEN
   X86_SUBROUTINE_SIM_TAC
    (ht_tyvar_mc,HT_TYVAR_EXEC,59,ht_publish_mc,
       REWRITE_RULE[HT_STORAGE;ht_heads;ht_arena] HT_PUBLISH_TYPE)

@@ -24,7 +24,7 @@ let HT_PROJECT_LEAVE = prove
   ASM_REWRITE_TAC[] THEN
   UNDISCH_TAC `ht_project_result p cap base tbl masks cache wire named types ts nodes used target t s` THEN
   ASM_REWRITE_TAC[ht_project_result;ht_project_live;ht_lstore;ht_dictionary;ht_lmasks;
-                  HT_STORAGE;ht_heads;ht_cache;READ_COMPONENT_COMPOSE]);;
+                  HT_STORAGE;ht_key_reads;ht_heads;ht_cache;READ_COMPONENT_COMPOSE]);;
 
 let ht_project_place = new_definition
  `ht_project_place pc stack p cap base tbl masks cache wire limit <=>
@@ -57,7 +57,7 @@ let HT_PROJECT_SUBROUTINE = prove
   FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_project_layout;ht_project_site;
      ht_close_place;fst HT_PROJECT_EXEC;fst HT_CLOSE_EXEC;ALLPAIRS;ALL] o
      check (fun th -> fst(strip_comb(concl th)) = `ht_project_layout`)) THEN
-  REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_heads;ht_cache] THEN
+  REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] THEN
   ENSURES_INIT_TAC "s0" THEN
   X86_SUBROUTINE_SIM_TAC
    (ht_project_mc,HT_PROJECT_EXEC,0,ht_project_mc,
@@ -67,7 +67,7 @@ let HT_PROJECT_SUBROUTINE = prove
   X86_SUBROUTINE_SIM_TAC
    (ht_project_mc,HT_PROJECT_EXEC,0,ht_project_mc,REWRITE_RULE
     [ht_project_changes;ht_close_changes;ht_project_live;ht_lstore;ht_dictionary;
-      ht_lmasks;HT_STORAGE;ht_heads;ht_cache] HT_PROJECT_RUN)
+      ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] HT_PROJECT_RUN)
    [`target - used`;`pc:num`;`word_sub stack (word 24):int64`;`p:int64`;`cap:num`;
     `base:int64`;`tbl:int64`;`masks:int64`;`names:num->string->bool`;
     `named:num->term->bool`;`types:num->type->bool`;`nodes:num->ht_local->bool`;

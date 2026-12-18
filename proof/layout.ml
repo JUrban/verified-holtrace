@@ -117,6 +117,7 @@ let ht_layout_call_tac handler args frame =
   REPEAT(FIRST_X_ASSUM (fun th ->
     if fst(dest_const(fst(strip_comb(concl th)))) = "ht_dictionary"
     then MP_TAC (REWRITE_RULE[ht_dictionary] th) THEN STRIP_TAC else failwith "dictionary")) THEN
+  ASSUM_LIST (MAP_EVERY ASSUME_TAC o mapfilter (MATCH_MP HT_STORAGE_READS)) THEN
   RULE_ASSUM_TAC (REWRITE_RULE[ht_wrapper_space;ht_space;ht_regions;ALLPAIRS;ALL;PAIRWISE]) THEN
   REPEAT(FIRST_X_ASSUM (fun th -> if is_conj(concl th) then STRIP_ASSUME_TAC th else failwith "and")) THEN
   FIRST_ASSUM (MP_TAC o CONV_RULE (REWR_CONV (SPEC_ALL ht_type_fields))) THEN STRIP_TAC THEN

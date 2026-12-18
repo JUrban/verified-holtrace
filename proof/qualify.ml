@@ -26,10 +26,10 @@ let HT_QUALIFY_FOLD = prove
  (`!bs tag cap ks id.
      ht_name_fold (APPEND bs [tag]) cap ks id =
        ht_bind (ht_name_fold bs cap ks id)
-         (\p. ht_intern ht_hash cap (FST p) (ht_symbol_key (SND p) (val tag)))`,
+         (\p. ht_intern (ht_hash cap) cap (FST p) (ht_symbol_key (SND p) (val tag)))`,
   LIST_INDUCT_TAC THEN REWRITE_TAC[APPEND;ht_name_fold] THENL
    [REPEAT GEN_TAC THEN REWRITE_TAC[ht_bind] THEN
-    STRUCT_CASES_TAC (ISPEC `ht_intern ht_hash cap ks (ht_symbol_key id (val(tag:byte)))`
+    STRUCT_CASES_TAC (ISPEC `ht_intern (ht_hash cap) cap ks (ht_symbol_key id (val(tag:byte)))`
        (cases "option")) THEN REWRITE_TAC[ht_bind;PAIR];
     ASM_REWRITE_TAC[HT_BIND_ASSOC]]);;
 
@@ -57,9 +57,9 @@ let ht_qualify_add_spec =
            read RDI s = base /\ read RSI s = word(LENGTH ks) /\
            read R12 s = word cap /\ read RBP s = tbl /\ read RAX s = word id /\
            read R14 s = word(val(tag:byte)) /\
-           ht_storage ht_hash ks base s /\ ht_heads ht_hash ks tbl (2 EXP 24) s)
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s)
       (\s. read RIP s = word(pc + 98) /\ read RSP s = stack /\
-           ht_name_result base tbl (ht_intern ht_hash cap ks (ht_symbol_key id (val tag))) s)
+           ht_name_result cap base tbl (ht_intern (ht_hash cap) cap ks (ht_symbol_key id (val tag))) s)
       (MAYCHANGE [RIP;RSP;RAX;RSI;RDX;RCX;R8;R9;R10;R11] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
        MAYCHANGE [memory :> bytes64 (word_sub stack (word 8))] ,,
@@ -82,12 +82,12 @@ let HT_QUALIFY_ADD = prove
       ht_symbol_key id (val tag)` (fun th ->
     RULE_ASSUM_TAC (REWRITE_RULE[WORD_SHL_WORD;GSYM WORD_ADD;th])) THENL
    [ASM_REWRITE_TAC[ht_symbol_key;MULT_CLAUSES] THEN CONV_TAC NUM_REDUCE_CONV;ALL_TAC] THEN
-  ASSUME_TAC(SPEC `ht_symbol_key id (val(tag:byte))` HT_HASH_BOUND) THEN
+  ASSUME_TAC(SPECL [`cap:num`;`ht_symbol_key id (val(tag:byte))`] HT_HASH_BOUND) THEN
   X86_SUBROUTINE_SIM_TAC
    (ht_qualify_mc,HT_QUALIFY_EXEC,106,ht_bind_mc,REWRITE_RULE[HT_STORAGE;ht_heads] HT_BIND_SUBROUTINE)
    [`ks:int64 list`;`ht_symbol_key id (val(tag:byte))`;`base:int64`;`cap:num`;`tbl:int64`;
     `pc + 106`;`word_sub stack (word 8):int64`;`word(pc+91):int64`] 8 THEN
-  MP_TAC(ISPEC `ht_intern ht_hash cap ks (ht_symbol_key id (val(tag:byte)))`
+  MP_TAC(ISPEC `ht_intern (ht_hash cap) cap ks (ht_symbol_key id (val(tag:byte)))`
     (cases "option")) THEN
   DISCH_THEN(DISJ_CASES_THEN2 ASSUME_TAC
      (MP_TAC o REWRITE_RULE[EXISTS_PAIR_THM])) THENL
@@ -106,8 +106,8 @@ let HT_QUALIFY_ADD = prove
   REPEAT CONJ_TAC THEN TRY (COND_CASES_TAC THEN AP_TERM_TAC THEN ASM_ARITH_TAC THEN NO_TAC) THEN
   FIRST_ASSUM(MATCH_MP_TAC o MATCH_MP HT_FRAME_WIDEN o check (maychange_term o concl)) THEN
   REWRITE_TAC[ETA_AX] THEN POP_ASSUM_LIST (K ALL_TAC) THEN
-  MP_TAC(SPEC `ht_symbol_key id (val(tag:byte))` HT_HASH_BOUND) THEN
-  SPEC_TAC (`ht_hash (ht_symbol_key id (val(tag:byte)))`,`d:num`) THEN
+  MP_TAC(SPECL [`cap:num`;`ht_symbol_key id (val(tag:byte))`] HT_HASH_BOUND) THEN
+  SPEC_TAC (`ht_hash cap (ht_symbol_key id (val(tag:byte)))`,`d:num`) THEN
   GEN_TAC THEN DISCH_TAC THEN SUBSUMED_MAYCHANGE_TAC);;
 
 let ht_qualify_sub_spec =
@@ -124,9 +124,9 @@ let ht_qualify_sub_spec =
            read R14 s = word(val(tag:byte)) /\
            C_ARGUMENTS [a;word(LENGTH bs);base;word(LENGTH ks);word cap;tbl] s /\
            ht_input s a bs /\
-           ht_storage ht_hash ks base s /\ ht_heads ht_hash ks tbl (2 EXP 24) s)
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-           ht_name_return base tbl
+           ht_name_return cap base tbl
               (if bs = [] then NONE else ht_name_fold (REVERSE (CONS tag bs)) cap ks 0) s)
       (MAYCHANGE [RIP;RSP;RAX;RDI;RSI;RDX;RCX;R8;R9;R10;R11] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
@@ -149,7 +149,7 @@ let HT_QUALIFY_SUBROUTINE = prove
    [`bs:byte list`;`a:int64`;`ks:int64 list`;`0`;`base:int64`;`cap:num`;`tbl:int64`;
     `pc:num`;`word_sub stack (word 24):int64`] 11 THEN
   HT_PAIR_STACK_TAC THEN
-  UNDISCH_TAC `ht_name_result base tbl (ht_name_fold (REVERSE bs) cap ks 0) s11` THEN
+  UNDISCH_TAC `ht_name_result cap base tbl (ht_name_fold (REVERSE bs) cap ks 0) s11` THEN
   REWRITE_TAC[REVERSE;HT_QUALIFY_FOLD] THEN
   let pop a = EVERY(map (fun i -> X86_STEPS_TAC HT_QUALIFY_EXEC [i] THEN HT_PAIR_STACK_TAC)
     (a--(a+4))) THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[] in
@@ -175,8 +175,8 @@ let HT_QUALIFY_SUBROUTINE = prove
    [`tag:byte`;`ks':int64 list`;`j:num`;`base:int64`;`cap:num`;`tbl:int64`;
     `pc:num`;`word_sub stack (word 24):int64`] 12 THEN
   HT_PAIR_STACK_TAC THEN
-  UNDISCH_TAC `ht_name_result base tbl (ht_intern ht_hash cap ks' (ht_symbol_key j (val(tag:byte)))) s12` THEN
-  SPEC_TAC (`ht_intern ht_hash cap ks' (ht_symbol_key j (val(tag:byte)))`,`p:(int64 list#num)option`) THEN
+  UNDISCH_TAC `ht_name_result cap base tbl (ht_intern (ht_hash cap) cap ks' (ht_symbol_key j (val(tag:byte)))) s12` THEN
+  SPEC_TAC (`ht_intern (ht_hash cap) cap ks' (ht_symbol_key j (val(tag:byte)))`,`p:(int64 list#num)option`) THEN
   MATCH_MP_TAC option_INDUCT THEN
   REWRITE_TAC[FORALL_PAIR_THM;ht_name_result;ht_name_return;HT_STORAGE;ht_heads] THEN
   REPEAT STRIP_TAC THEN pop 13);;
@@ -188,13 +188,13 @@ let ht_qualified = new_definition
       ?names' ks' text.
         ht_symbol (MAP val bs) = SOME text /\
         ht_graph ht_namekey names' ks' /\ names' (val(read RAX s)) (CONS (ht_char(val(tag:byte))) text) /\
-        ht_dictionary ht_hash cap base tbl (2 EXP 24) ks' s /\
+        ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks' s /\
         LENGTH ks' = val(read RDX s) /\ (!i x. names i x ==> names' i x))`;;
 
 let HT_QUALIFY_OUTPUT = prove
  (`!names ks tag bs cap base tbl s.
      ht_graph ht_namekey names ks /\ LENGTH ks <= cap /\ cap < 2 EXP 31 /\
-     ht_name_return base tbl
+     ht_name_return cap base tbl
        (if bs = [] then NONE else ht_name_fold (REVERSE (CONS tag bs)) cap ks 0) s ==>
      ht_qualified names ks tag bs cap base tbl s`,
   REPEAT GEN_TAC THEN COND_CASES_TAC THENL
@@ -218,7 +218,7 @@ let HT_QUALIFY_CONTRACT = prove
            read R14 s = word(val(tag:byte)) /\
            C_ARGUMENTS [a;word(LENGTH bs);base;word(LENGTH ks);word cap;tbl] s /\
            ht_input s a bs /\
-           ht_storage ht_hash ks base s /\ ht_heads ht_hash ks tbl (2 EXP 24) s)
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_qualified names ks tag bs cap base tbl s)
       (MAYCHANGE [RIP;RSP;RAX;RDI;RSI;RDX;RCX;R8;R9;R10;R11] ,,
@@ -231,7 +231,7 @@ let HT_QUALIFY_CONTRACT = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   ENSURES_POSTCONDITION_TAC
     `\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-         ht_name_return base tbl
+         ht_name_return cap base tbl
           (if bs = [] then NONE else ht_name_fold (REVERSE (CONS tag bs)) cap ks 0) s` THEN
   BETA_TAC THEN CONJ_TAC THENL
    [REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN

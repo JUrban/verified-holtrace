@@ -38,6 +38,7 @@ let HT_MAPS_VIEW = prove
   MAP_EVERY EXISTS_TAC [`names:num->string->bool`;`types:num->type->bool`;`nodes:num->term->bool`] THEN
   ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
    [REWRITE_TAC[ht_goal_graph] THEN
+    ASSUM_LIST (MAP_EVERY ASSUME_TAC o mapfilter (MATCH_MP HT_STORAGE_READS)) THEN
     MAP_EVERY EXISTS_TAC [`ns:int64 list`;`ks:int64 list`;`ts:int64 list`] THEN
     ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC;
     EXISTS_TAC `tms:int64 list` THEN ASM_REWRITE_TAC[]]);;
@@ -93,6 +94,7 @@ let HT_PC_INPUT = prove
     `cache:int64`;`base:int64`;`cap:num`;`prior:num->type->bool`;`old:num->term->bool`;
     `s:x86state`;`names:num->string->bool`;`types:num->type->bool`;
     `nodes:num->term->bool`;`ts:int64 list`] HT_PROJECTION_OPEN) THEN
+  FIRST_ASSUM (ASSUME_TAC o MATCH_MP HT_STORAGE_READS) THEN
   ASM_REWRITE_TAC[] THEN DISCH_THEN(X_CHOOSE_THEN `ps:num->ht_local->bool` STRIP_ASSUME_TAC) THEN
   MAP_EVERY EXISTS_TAC [`names:num->string->bool`;`types:num->type->bool`;
     `nodes:num->term->bool`;`ts:int64 list`;`ps:num->ht_local->bool`;`ks:int64 list`;`used:num`] THEN

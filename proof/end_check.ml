@@ -25,6 +25,7 @@ let HT_GOAL_VIEW = prove
   MAP_EVERY EXISTS_TAC [`names:num->string->bool`;`types:num->type->bool`;`nodes:num->term->bool`] THEN
   CONJ_TAC THENL
    [REWRITE_TAC[ht_goal_graph] THEN
+    ASSUM_LIST (MAP_EVERY ASSUME_TAC o mapfilter (MATCH_MP HT_STORAGE_READS)) THEN
     MAP_EVERY EXISTS_TAC [`ns:int64 list`;`ks:int64 list`;`ts:int64 list`] THEN
     ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC;
     EXISTS_TAC `tms:int64 list` THEN ASM_REWRITE_TAC[]]);;
@@ -50,7 +51,7 @@ let HT_AT_END_MEMORY = prove
  (`!pc stack ctx ra tms db s t. read RSP t = read RSP s /\ read memory t = read memory s /\
       ht_at_end pc stack ctx ra tms db s ==> ht_at_end pc stack ctx ra tms db t`,
   REWRITE_TAC[ht_at_end;ht_proof_store;ht_archive;ht_boundary;ht_interval;ht_goal_view;
-              ht_goal_graph;ht_storage;ht_chain;ht_arena;bytes_loaded;READ_COMPONENT_COMPOSE] THEN
+              ht_goal_graph;ht_key_reads;ht_arena;bytes_loaded;READ_COMPONENT_COMPOSE] THEN
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC
      (CONJUNCTS_THEN2 ASSUME_TAC MP_TAC)) THEN ASM_REWRITE_TAC[]);;
 
