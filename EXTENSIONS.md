@@ -430,6 +430,16 @@ closure and type variables. Every subset introduction includes a
 direct derivation of a witness in the earlier theory. Interpreting new
 operators in a model is a separate obligation.
 
+[HT_FLT_CHECK_PLAIN](proof/plain_fermat.ml) specializes the translation
+to arbitrary bytes accepted by `ht_flt_check`. The direct specification
+reflects the host FLT statement, three axioms and 26 pinned declarations
+straight into `HAppT` syntax. Theorems `HT_PFLT_GOAL`, `HT_PFLT_AXIOMS`
+and `HT_PFLT_PLAN` compare the entire translated specification with these
+terms. The conclusion `ht_pflt_result` gives a checked direct history
+containing the pinned entries, a closed Boolean goal and its derivation
+with no hypotheses. This implication does not assert acceptance of the
+large input. It applies to the functional reference.
+
 ### Machine type applications
 
 The extended type path uses the existing 31-bit ID space and the same

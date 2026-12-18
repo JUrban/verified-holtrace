@@ -76,3 +76,4 @@ needs "../proof/plain_binary.ml";;
 needs "../proof/plain_derivation.ml";;
 needs "../proof/plain_context.ml";;
 needs "../proof/plain_theory.ml";;
+needs "../proof/plain_fermat.ml";;
