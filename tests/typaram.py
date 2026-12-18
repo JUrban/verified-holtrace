@@ -80,3 +80,34 @@ for _ in range(800):
     attempt(payload + suffix, len(xs), slots, ([slots[i] for i in xs], suffix))
     attempt(payload[:-len(parts[-1])], len(xs), slots)
 print("PASS: type operands, aliases, empty lists, mixed references, suffix positions and protected pages")
+
+
+class Magnitude(ct.Structure):
+    _fields_ = [("count", word), ("left", word)]
+
+
+arity = ct.CDLL("build/tyarity.so").ht_tyarity
+arity.argtypes = [ct.c_void_p, word, ct.c_void_p, word]
+arity.restype = Magnitude
+
+
+def check_count(payload, cap, expected):
+    start = end - len(payload)
+    ct.memmove(start, payload, len(payload))
+    got = arity(start, len(payload), ct.addressof(classes), cap)
+    result = None if got.left == 2**64 - 1 else (got.count, got.left)
+    assert result == expected, (payload, cap, result, expected)
+
+
+for c in range(256):
+    check_count(bytes([c]) + b"!" * 32, 32, (digits.index(c), 32) if c in digits else None)
+for bad in (b"", b"!fun", b"@prod", b"-1name", b"00", b"01", b"2!", b"1 ", b"V"*80):
+    check_count(bad, 2**61, None)
+for n in list(range(60)) + [1023, 1024, 2000]:
+    for separator in [b"", b" "]:
+        name = magnitude(n) + separator + b"!" * n
+        check_count(name, n, (n, n))
+        if n:
+            check_count(name, n-1, None)
+            check_count(name[:-1], n, None)
+print("PASS: arity digit guard, canonical numerals, capacity and remaining byte bounds")

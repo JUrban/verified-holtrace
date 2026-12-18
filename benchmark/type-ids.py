@@ -1,8 +1,8 @@
 """Differential replay of type declarations only. No theorem checking here.
 
 The input contains a, b and A rows in file order. Python supplies the
-declaration context, arity scan, wire slot publication and control flow.
-Only the four named subroutines run as assembly. On each row, check
+declaration context, wire slot publication and control flow.
+Only the five named subroutines run as assembly. On each row, check
 operand positions independently and compare ID equality in both directions
 with a dictionary keyed by flat, named surface syntax and earlier IDs.
 """
@@ -24,6 +24,13 @@ def routine(lib, function, args):
     return f
 
 
+class Magnitude(ct.Structure):
+    _fields_ = [("count", word), ("left", word)]
+
+
+count_args = routine(ct.CDLL("build/tyarity.so"), "ht_tyarity",
+                     [ct.c_void_p, word, ct.c_void_p, word])
+count_args.restype = Magnitude
 build = ct.CDLL("build/tybuild.so")
 read = ct.CDLL("build/typaram.so")
 ops = ct.CDLL("build/tylookup.so")
@@ -84,6 +91,9 @@ def apply(line):
     n, pos = number(line, 1)
     assert n <= len(scratch) - 2
     buf = ct.create_string_buffer(line)
+    result = count_args(ct.addressof(buf) + 1, len(line) - 1,
+                        ct.addressof(classes), len(scratch) - 2)
+    assert result.count == n and result.left == len(line) - pos
     count = ctx[13]
     assert params(ct.addressof(buf) + pos, len(line) - pos, ctx, dest, n, out) == 1
     # Compare independently decoded physical positions and the suffix.

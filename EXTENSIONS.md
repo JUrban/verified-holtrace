@@ -378,6 +378,10 @@ intern table as ordinary function types. Its current local contracts are
   validated internal key without allocating a trace slot. Existing type
   and term IDs retain their meanings. The design keeps raw constructor
   markers out of the list of addressable types.
+* [HT_TYARITY](proof/tyarity.ml) checks a digit-led unsigned count.
+  HT_TYCOUNT relates the 348-byte routine's result to `ht_read_mag`
+  with bounds from the scratch allocation and remaining input length.
+  A short or negative index cannot serve as an arity.
 * [HT_TYPARAM_MACHINE](proof/typaram.ml) covers the 372-byte loop that
   decodes the requested number of references against earlier type slots.
   Its output is a scratch array of canonical IDs in input order and a
