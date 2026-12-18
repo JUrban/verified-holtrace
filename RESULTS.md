@@ -49,11 +49,22 @@ They contain three X requests, 3,558 C records and 25 A/D pairs.
 The C checker counts 109,639,393 inferences and 109,639,392 claims.
 One definition has no subsequent t record.
 
-[Five fresh runs](benchmark/single-pruned.json) of Bernstein's C checker
-all accepted. The wall median was **137.356 s** (135.895–138.711 s)
-with a peak of 23,052,332 KiB. Reproduce with `CPU=19 make verify-pruned`
-after conversion and pruning. This excludes preparation, uses warm files
-and includes reading the entire proof. Proof builds ran on other cores.
+Bernstein's C checker accepted both files in five fresh processes each.
+The joined file has 207,386,250 inferences and the same number of
+claims. It uses all 34 type introductions.
+
+| Input | Median s | Range s | User s | System s | Peak KiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Joined](benchmark/single-full.json) | 235.429 | 234.283–237.413 | 204.215 | 31.203 | 41,919,404 |
+| [Pruned](benchmark/single-pruned.json) | 137.356 | 135.895–138.711 | 120.716 | 16.803 | 23,052,332 |
+
+After conversion and pruning run `CPU=19 make verify-full` and
+`CPU=19 make verify-pruned`. Each batch excludes preparation, uses warm
+files and includes reading the entire proof. Proof builds ran on other
+cores. A memory guard interrupted an earlier joined batch during run
+five. I discarded the entire batch, closed idle prover sessions and
+repeated all five samples. The table uses only the completed batches.
+
 These are baseline measurements. The C program accepts X statements
 as supplied and does not check the meaning of the final label. The x86
 checker cannot yet process the file.
