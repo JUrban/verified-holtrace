@@ -94,6 +94,7 @@ contract](SOUNDNESS.md#the-nine-rule-call) includes initialized tables,
 disjoint storage and the input in memory. Run `make prove` for both
 the proof and the linked-byte audit. Run `CPU=18 make nine-benchmark`
 after `make reference` for the [paired synthetic runs](RESULTS.md#nine-rule-executable).
+`CPU=18 make compact` repeats verification and timing with 19 bucket bits.
 The 1 GiB adapter can reserve up to about 29.5 GiB of virtual memory
 including the separate buffer for substitution operands.
 

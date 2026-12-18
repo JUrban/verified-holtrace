@@ -406,11 +406,27 @@ The [raw results](benchmark/nine.json) include hashes, verdicts, wall and
 CPU samples and peak memory. Wall times below are medians, RSS is the
 maximum over the five runs.
 
-| Synthetic trace | Bytes | Inferences | C seconds | Nine seconds | C / Nine | C KiB | Nine KiB |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Shared | 15,799,211 | 800,000 | 0.4731 | 0.1379 | 3.43 | 127,276 | 42,156 |
-| Distinct names | 16,110,797 | 800,000 | 0.4782 | 0.7194 | 0.66 | 128,172 | 465,068 |
-| Capture avoidance | 14,720,191 | 320,009 | 0.4101 | 0.1204 | 3.41 | 161,324 | 37,676 |
+The default has 24 bucket bits. `CPU=18 make compact` builds an isolated
+19-bit variant, runs the tests, proof and byte audit, then repeats the
+paired measurements. The [compact results](benchmark/nine-compact.json)
+use the same input hashes, C binary, adapter limits and CPU. The two
+sets of medians use their own paired C runs. Both builds passed clean
+`make -j2 prove` replays from source. The isolated run used `74aa1f0`.
+
+| Synthetic trace | Bucket bits | Bytes | Inferences | C seconds | Nine seconds | C / Nine | C KiB | Nine KiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Shared | 24 | 15,799,211 | 800,000 | 0.4731 | 0.1379 | 3.43 | 127,276 | 42,156 |
+| Shared | 19 | 15,799,211 | 800,000 | 0.4739 | 0.1378 | 3.44 | 127,276 | 42,156 |
+| Distinct names | 24 | 16,110,797 | 800,000 | 0.4782 | 0.7194 | 0.66 | 128,172 | 465,068 |
+| Distinct names | 19 | 16,110,797 | 800,000 | 0.4789 | 0.2737 | 1.75 | 128,172 | 84,268 |
+| Capture avoidance | 24 | 14,720,191 | 320,009 | 0.4101 | 0.1204 | 3.41 | 161,324 | 37,676 |
+| Capture avoidance | 19 | 14,720,191 | 320,009 | 0.4129 | 0.1209 | 3.42 | 161,324 | 37,676 |
+
+The 13,447-byte sections differ at ten shift immediates (40 to 45).
+The compact build still reserves the same virtual space. It touches fewer
+bucket pages, which helps on distinct names. At millions of distinct keys,
+longer collision chains could outweigh this gain. The two choices are
+separately proved, with no runtime selection yet.
 
 The first two repeat [all nine rules](tests/nine.50) with 80,000
 substitutions. The second introduces a fresh variable name in every block.
