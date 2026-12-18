@@ -262,3 +262,17 @@ ordering. Cumulative replay time is 3,329.70 s for Candle. C took 197.50 s
 across the individually checked files. The snapshot includes HOL Light
 replay data through cut 15. Cut 17 is open and the final link and FLT
 verdict remain outstanding.
+
+### Seventeen segments
+
+[Segment 17](../segments-17.json) added 10,373,477 claims in
+301,364,370 bytes. [Candle](follow-17.json) resolved 7,849 imports,
+recorded 5,669 exports and took 75.39 s. The separate C check took
+10.86 s with imports assumed. HOL Light replay completed segment 16 in
+6,292.4 CPU seconds. The final statement and link remain outstanding.
+
+Across 5,776,752,765 bytes Candle checked 185,309,201 claims, resolved
+106,084 imports and recorded 113,450 exports, 3,873 definitions, 33 type
+definitions and three axioms. All 330,109 observed changes to claim
+representatives were hypothesis reordering. Total Candle replay time was
+3,405.09 s. C took 208.36 s across the individual files.

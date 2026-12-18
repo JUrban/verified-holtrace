@@ -41,7 +41,7 @@
 | Tested in an executable | [Eight-rule harness](tests/claims.c) | Its x86 code handles U, R, B and EOF. It uses C for V, E, F, P and Z. |
 | Tested in an assembly harness | [All ten operand forms](tests/fixed.c) | The 5990-byte prefix adds S and T. A C observer checks operand identities and advances the theorem count. It skips inference validation. |
 | Independent checks | [Claim diagnostic](RESULTS.md#comparing-hypothesis-lists) and [Fermat run](README.md#fermat) | Measurements use upstream tools. Segment checks leave dependencies to be linked. |
-| Timing experiment | [Candle kernel replay](benchmark/candle/README.md#measurements) | Replays prime.50 and the first Fermat cut, pruned and unpruned. The [live replay](benchmark/candle/README.md#sixteen-segments) linked sixteen cuts in one session. The reader and its report are unverified. |
+| Timing experiment | [Candle kernel replay](benchmark/candle/README.md#measurements) | Replays prime.50 and the first Fermat cut, pruned and unpruned. The [live replay](benchmark/candle/README.md#seventeen-segments) linked seventeen cuts in one session. The reader and its report are unverified. |
 | Missing | General proof-checking executable | Machine support for unpinned definitions, type definitions, axioms, linking and FLT replay with measured single-core performance. |
 
 Unsupported instructions must reject. See [implementation order](NEXT_STEPS.md), [trust boundary](SOUNDNESS.md) and [reproduction instructions](README.md).
