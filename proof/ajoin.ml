@@ -2,8 +2,8 @@
    freshness, symbol installation and the subsequent bijection claims. *)
 needs "../../proof/ajoin_params.ml";;
 
-let ht_aj_result = new_definition
- `ht_aj_result stack ra layout policy ds tys tms db a bs buf k s <=>
+let ht_aj_known_result = new_definition
+ `ht_aj_known_result stack ra layout prior old policy ds tys tms db a bs buf k s <=>
     read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
     (read RAX s = word 0 \/ read RAX s = word 1 /\
      ?u j ty p name absn repn vs i zs.
@@ -11,18 +11,18 @@ let ht_aj_result = new_definition
        i + LENGTH zs <= LENGTH bs /\ 3 + LENGTH vs <= k /\
        ht_ds_rows (word_add a (word i)) zs (ht_aj_fields name absn repn vs) buf s /\
        read R14 s = word u /\ read RBP s = word j /\ read R12 s = word(LENGTH vs) /\ read R13 s = buf /\
-       ht_known (ht_add_graph (\i:num x:type. F) (val(read R11 s)) (ht_tyargs (MAP Tyvar vs)))
-                (\i:num x:term. F) layout tys tms s)`;;
+       ht_known (ht_add_graph prior (val(read R11 s)) (ht_tyargs (MAP Tyvar vs)))
+                old layout tys tms s)`;;
 
 let ht_ajoin_spec =
  `!region:A->int64#num. !names live scratch pc stack ra a bs tbl ctx layout
-      cells ends room limit policy ds tys tms db buf arr k.
+      cells ends room limit policy ds tys tms db buf arr k prior old.
     ht_aj_gate region names live scratch pc stack a bs tbl ctx layout cells ends room limit
       policy ds tys tms db buf arr k ==>
     ensures x86
      (\s. ht_aj_entry pc stack ra arr a bs tbl ctx buf k (LENGTH tys) (LENGTH tms) (LENGTH db) s /\
-          ht_decls layout tys tms s /\ ht_proof_store (FST layout) cells ends room limit tms db s)
-     (\s. ht_aj_result stack ra layout policy ds tys tms db a bs buf k s /\
+          ht_known prior old layout tys tms s /\ ht_proof_store (FST layout) cells ends room limit tms db s)
+     (\s. ht_aj_known_result stack ra layout prior old policy ds tys tms db a bs buf k s /\
           ht_proof_store (FST layout) cells ends room limit tms db s)
      (ht_aj_frame layout stack buf arr k)`;;
 
@@ -43,7 +43,7 @@ let ht_aj_end t =
       `ht_aj_writes layout stack buf arr k`;`s:x86state`] THEN
     FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [ht_aj_frame]) THEN
     ASM_REWRITE_TAC[HT_STORE_FOOTPRINT];ALL_TAC] THEN
-  MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN ASM_REWRITE_TAC[ht_aj_result];;
+  MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN ASM_REWRITE_TAC[ht_aj_known_result];;
 
 let HT_AJOIN_MACHINE = prove
  (ht_ajoin_spec,

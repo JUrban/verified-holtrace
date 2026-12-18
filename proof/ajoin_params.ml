@@ -51,7 +51,7 @@ let HT_AJ_TAIL = prove
   ASM_REWRITE_TAC[LENGTH_APPEND] THEN ARITH_TAC);;
 
 let ht_aj_params_spec =
- `!pc stack a bs tbl ctx layout buf arr k i zs name absn repn vs u j p tys tms.
+ `!pc stack a bs tbl ctx layout buf arr k i zs name absn repn vs u j p tys tms prior old.
     ht_aj_site pc stack a bs tbl ctx layout buf arr k /\
     i + LENGTH zs <= LENGTH bs /\ 3 + LENGTH vs <= k /\
     ht_slot tms j p /\ LENGTH tms < 2 EXP 64 ==>
@@ -61,21 +61,18 @@ let ht_aj_params_spec =
           read (memory :> bytes64 (word_sub stack (word 8))) s = arr /\
           read RAX s = word 1 /\ read RBX s = ctx /\ read R13 s = buf /\
           read R12 s = word(3 + LENGTH vs) /\ read RBP s = word j /\ read R14 s = word u /\
-          ht_decls layout tys tms s /\
+          ht_known prior old layout tys tms s /\
           ht_ds_rows (word_add a (word i)) zs (ht_aj_fields name absn repn vs) buf s)
      (\s. read R13 s = word_add buf (word 48) /\ read R12 s = word(LENGTH vs) /\
           ht_ds_rows (word_add a (word i)) zs (ht_aj_fields name absn repn vs) buf s /\
           ht_pa_result (word_sub stack (word 8)) (word(pc+26)) j (word u) layout
-            (\i:num x:type. F) (\i:num x:term. F) tys tms vs p s)
+            prior old tys tms vs p s)
      (ht_aj_frame layout stack buf arr k)`;;
 
 let ht_aj_rows s t =
   MP_TAC(INST [s,`s:x86state`;t,`t:x86state`;
     `ht_aj_fields name absn repn vs`,`fields:string list`] (SPEC_ALL HT_AJ_AFTER_ROWS)) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[HT_AJ_FIELDS_LENGTH] THEN MATCH_MP_TAC HT_AJ_AFTER;DISCH_TAC];;
-
-let ht_aj_known =
- [`(\i:num x:type. F)`,`prior:num->type->bool`;`(\i:num x:term. F)`,`old:num->term->bool`];;
 
 let HT_AJ_PARAMS = prove
  (ht_aj_params_spec,
@@ -101,12 +98,12 @@ let HT_AJ_PARAMS = prove
   ANTS_TAC THENL [ASM_REWRITE_TAC[];STRIP_TAC] THEN
   MP_TAC(INST ([`pc+836`,`pc:num`;`word_sub stack (word 8):int64`,`stack:int64`;
     `word(pc+26):int64`,`ra:int64`;`word u:int64`,`r:int64`;`d:int64`,`a:int64`;
-    `rest:byte list`,`xs:byte list`;`word_add buf (word 48):int64`,`row:int64`] @ ht_aj_known)
+    `rest:byte list`,`xs:byte list`;`word_add buf (word 48):int64`,`row:int64`])
     (SPEC_ALL HT_APARAM_MACHINE)) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL
-   [ASM_REWRITE_TAC[HT_KNOWN_EMPTY] THEN MATCH_MP_TAC HT_FRAME THEN
+   [ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_FRAME THEN
     MAP_EVERY EXISTS_TAC [`ht_regions layout`;`[(word_sub stack (word 8):int64,8)]`;`s:x86state`] THEN
-    ASM_REWRITE_TAC[HT_DECLS_FOOTPRINT];ALL_TAC] THEN
+    ASM_REWRITE_TAC[HT_KNOWN_FOOTPRINT];ALL_TAC] THEN
   X_GEN_TAC `w:x86state` THEN STRIP_TAC THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_claim_regs] o GEN_REWRITE_RULE I [ht_pa_frame]) THEN
   ht_aj_rows `t:x86state` `w:x86state` THENL

@@ -2,6 +2,7 @@
    Group all context fields in one region at the wrapper boundary. *)
 needs "../../proof/footprint.ml";;
 needs "../../proof/layout.ml";;
+needs "../../proof/known.ml";;
 
 let HT_SAME_SUBWORDS = prove
  (`!a n m k s t. ht_same_words (a,n) s t /\ k + m <= n ==>
@@ -22,14 +23,14 @@ let HT_DECL_HEADER = prove
   MATCH_MP_TAC HT_SAME_SUBWORDS THEN EXISTS_TAC `152` THEN
   ASM_REWRITE_TAC[] THEN CONV_TAC NUM_REDUCE_CONV);;
 
-let HT_DECLS_FOOTPRINT = prove
- (`!layout us vs. ht_footprint (ht_regions layout) (ht_decls layout us vs)`,
-  REWRITE_TAC[FORALL_PAIR_THM;ht_footprint;ht_regions;ht_decls] THEN
+let HT_KNOWN_FOOTPRINT = prove
+ (`!prior old layout us vs. ht_footprint (ht_regions layout) (ht_known prior old layout us vs)`,
+  REWRITE_TAC[FORALL_PAIR_THM;ht_footprint;ht_regions;ht_known] THEN
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2
     (STRIP_ASSUME_TAC o REWRITE_RULE[ALL] o MATCH_MP HT_AGREE_RANGES) STRIP_ASSUME_TAC) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_DECL_HEADER) THEN
   MAP_EVERY EXISTS_TAC [`names:num->string->bool`;`types:num->type->bool`;`nodes:num->term->bool`] THEN
-  REPEAT CONJ_TAC THENL
+  ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THENL
    [FIRST_ASSUM (MP_TAC o REWRITE_RULE[ht_names_store] o check (fun th ->
        fst(strip_comb(concl th)) = `ht_names_store`)) THEN
     REWRITE_TAC[ht_names_store] THEN STRIP_TAC THEN EXISTS_TAC `ns:int64 list` THEN
@@ -54,3 +55,8 @@ let HT_DECLS_FOOTPRINT = prove
        if is_comb(concl th) && fst(strip_comb(concl th)) = `(<=):num->num->bool`
        then EXISTS_TAC (rand(concl th)) else failwith "capacity")]] THEN
   EXISTS_TAC `s:x86state` THEN ASM_REWRITE_TAC[]);;
+
+let HT_DECLS_FOOTPRINT = prove
+ (`!layout us vs. ht_footprint (ht_regions layout) (ht_decls layout us vs)`,
+  REWRITE_TAC[ht_footprint;GSYM HT_KNOWN_EMPTY] THEN
+  MESON_TAC[ht_footprint;HT_KNOWN_FOOTPRINT]);;

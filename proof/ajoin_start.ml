@@ -25,17 +25,17 @@ let HT_AJ_PROOF_SPACE = prove
   EXISTS_TAC `ht_aj_work stack buf arr k` THEN ASM_REWRITE_TAC[]);;
 
 let HT_AJ_PUSH_LIVE = prove
- (`!stack layout cells ends room limit tys tms db s t.
+ (`!stack layout cells ends room limit tys tms db prior old s t.
     ALLPAIRS nonoverlapping (ht_regions layout) [(word_sub stack (word 16),16)] /\
     ALLPAIRS nonoverlapping (ht_proof_regions (FST layout) cells ends room limit)
                             [(word_sub stack (word 16),16)] /\
-    ht_protected [(word_sub stack (word 16),16)] s t /\ ht_decls layout tys tms s /\
+    ht_protected [(word_sub stack (word 16),16)] s t /\ ht_known prior old layout tys tms s /\
     ht_proof_store (FST layout) cells ends room limit tms db s ==>
-    ht_decls layout tys tms t /\ ht_proof_store (FST layout) cells ends room limit tms db t`,
+    ht_known prior old layout tys tms t /\ ht_proof_store (FST layout) cells ends room limit tms db t`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN CONJ_TAC THENL
    [MATCH_MP_TAC HT_FRAME THEN MAP_EVERY EXISTS_TAC
      [`ht_regions layout`;`[(word_sub stack (word 16):int64,16)]`;`s:x86state`] THEN
-    ASM_REWRITE_TAC[HT_DECLS_FOOTPRINT];
+    ASM_REWRITE_TAC[HT_KNOWN_FOOTPRINT];
     MATCH_MP_TAC HT_FRAME THEN MAP_EVERY EXISTS_TAC
      [vsubst [mk_icomb(`FST:A#B->A`,ht_chn_layout),`ctx:int64`]
         `ht_proof_regions ctx cells ends room limit`;
@@ -43,14 +43,14 @@ let HT_AJ_PUSH_LIVE = prove
 
 let ht_aj_start_spec =
  `!region:A->int64#num. !names live scratch pc stack ra a bs tbl ctx layout
-      cells ends room limit policy ds tys tms db buf arr k.
+      cells ends room limit policy ds tys tms db buf arr k prior old.
     ht_aj_gate region names live scratch pc stack a bs tbl ctx layout cells ends room limit
       policy ds tys tms db buf arr k ==>
     ensures x86
      (\s. ht_aj_entry pc stack ra arr a bs tbl ctx buf k (LENGTH tys) (LENGTH tms) (LENGTH db) s /\
-          ht_decls layout tys tms s /\ ht_proof_store (FST layout) cells ends room limit tms db s)
+          ht_known prior old layout tys tms s /\ ht_proof_store (FST layout) cells ends room limit tms db s)
      (\s. ht_ai_result (word_sub stack (word 16)) (word(pc+7)) policy ds tys tms db a bs buf k s /\
-          ht_decls layout tys tms s /\ read R13 s = buf /\
+          ht_known prior old layout tys tms s /\ read R13 s = buf /\
           read (memory :> bytes64 (word_sub stack (word 8))) s = arr)
      (ht_aj_frame layout stack buf arr k)`;;
 
@@ -68,6 +68,7 @@ let HT_AJ_START = prove
   X_GEN_TAC `t:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 STRIP_ASSUME_TAC
     (STRIP_ASSUME_TAC o MATCH_MP HT_AJ_PUSH_KEEP)) THEN
   MP_TAC(SPEC_ALL HT_AJ_PUSH_LIVE) THEN ANTS_TAC THENL [ASM_REWRITE_TAC[];STRIP_TAC] THEN
+  FIRST_ASSUM (ASSUME_TAC o MATCH_MP HT_KNOWN_DECLS) THEN
   let shift = [`pc+31`,`pc:num`;`word_sub stack (word 16):int64`,`stack:int64`;
     `word(pc+7):int64`,`ra:int64`] in
   MP_TAC(INST shift (SPEC_ALL HT_AINTRO_MACHINE)) THEN
@@ -77,6 +78,10 @@ let HT_AJ_START = prove
   ANTS_TAC THENL [ASM_REWRITE_TAC[];STRIP_TAC] THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [ht_ai_frame]) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [ht_ai_entry]) THEN
+  SUBGOAL_THEN `ht_known prior old layout tys tms u` ASSUME_TAC THENL
+   [MATCH_MP_TAC HT_FRAME THEN MAP_EVERY EXISTS_TAC
+     [`ht_regions layout`;`ht_ai_writes (word_sub stack (word 16)) buf k`;`t:x86state`] THEN
+    ASM_REWRITE_TAC[HT_KNOWN_FOOTPRINT];ALL_TAC] THEN
   MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
    [MATCH_MP_TAC HT_WORD_FRAME THEN MAP_EVERY EXISTS_TAC
      [`ht_ai_writes (word_sub stack (word 16)) buf k`;`t:x86state`] THEN
