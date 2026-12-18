@@ -15,6 +15,16 @@ def check(data, ok):
 
 for name in ("seven", "eight", "abs", "nine", "binary", "ten"):
     check(fixture(name), True)
+# Relocate the T benchmark body across two independent term blocks.
+rel = fixture("tcapture-rel")
+twice = rel + rel[rel.index(b"c4="):] + fixture("eight").split(b"\n", 1)[1].replace(b"1", b"N")
+check(twice, True)
+check(twice.replace(b"f5$^", b"f5^^"), False)
+# Only the final theorem-name record is outside the ten-rule grammar.
+pure, export, end = fixture("pure").rsplit(b"\n", 2)
+assert export == b"/!HT_PURE_BETA" and end == b""
+check(pure + b"\n", True)
+check(fixture("pure"), False)
 data = fixture("ten")
 step = b"T0 1 0"
 assert data.startswith(fixture("tcapture"))
