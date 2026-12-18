@@ -748,3 +748,15 @@ build/inference: src/unary_launch.c src/inference.S src/classes.S src/claims.h s
 	cat $(INFERENCE_PARTS) | cmp - build/inference.bin
 	objcopy -O binary -j .ht_classes $@ build/inferenceclasses.bin
 	cat build/digits.bin build/short.bin | cmp - build/inferenceclasses.bin
+
+build/holdclaim.o build/holdleft.o build/trans.o: build/%.o: src/%.S | build
+	$(CC) -c -o $@ $<
+build/rawholdclaim.bin build/rawholdleft.bin build/rawtrans.bin: build/raw%.bin: build/%.o
+	objcopy -O binary -j .text $< $@
+build/rawequations.bin: build/rawequation.bin build/rawholdclaim.bin build/rawholdleft.bin
+	cat $< build/rawholdclaim.bin $< build/rawholdleft.bin $< >$@
+build/bodytrans.bin: build/rawtriple.bin build/rawequations.bin build/rawtrans.bin build/rawsets.bin
+	cat $^ >$@
+build/guardtrans.o: OPCODE=86
+build/rawtransrule.bin: build/rawguardtrans.bin build/bodytrans.bin
+	cat $^ >$@
