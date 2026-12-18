@@ -147,3 +147,20 @@ PY
 The standard upstream FLT driver requests exactly one final name. On the last cut, the follower requires a unique `FERMAT_LAST_THEOREM` with no hypotheses and the [expected typed syntax](flt.ml). It exports this named theorem even if it is not the last stored theorem. HOL Light checks that serialization against an independently parsed statement during `make replay`. The statement is the target to be checked. It supplies no proof.
 
 `python3 benchmark/candle/check_link.py` tests the selection logic by labeling a copy of the prime proof with the final name. Candle rejects the prime theorem when asked for FLT. It accepts when asked for the prime statement, rejects missing and duplicate labels, and rejects input after the final cut. This regression does not exercise a real final FLT cut. All reader, FFI and reporting caveats above still apply.
+
+### Ten closed segments
+
+The [in-progress follower snapshot](follow-10.json) records the first
+ten cuts of the same single-core session with a 20 GiB heap. All input
+hashes match the [manifest snapshot](../segments-10.json). At capture,
+HOL Light had finished the first nine cuts. Its counts agreed through
+that prefix. Candle reported 103,445,072 claims, 80,242 exports, 55,610
+resolved imports, 2,609 definitions and 31 type definitions across ten
+cuts. In 225,181 cases only the hypothesis order differed.
+
+The sum of the ten measured replay intervals was 1,340.59 s. Individual
+C checks took 111.03 s in total. Cut 10 alone took 477.89 s in Candle
+and 13.95 s in C. The C checks take imports as given. Candle checks the
+links against its live export table. The timing excludes waiting for
+the next cut, kernel startup and the final export. This snapshot records
+an unfinished run. It gives no result for the final theorem.
