@@ -64,6 +64,42 @@ particular goal. A fixed benchmark needs its own pinned specification.
    two passes and exact equality. Its theorem alone does not establish
    that simulation for the [set checker](proof/projected.ml).
 
+## Implemented constant rules
+
+The [streaming definition checker](proof/opaque_stream.ml) returns the
+complete ordered history, hypotheses and conclusion. History entries
+are pairs of a name and a typed right-hand side, newest first. The
+[soundness theorem](proof/opaque_stream.ml) is syntactic. If the result
+is `SOME(env,h,p)`, then `ht_history env` and `ht_proves env h p` hold
+and every term in the sequent has type bool. With an empty history
+`HT_OPAQUE_PURE` recovers the pure calculus. A client must identify the
+expected history as well as the expected theorem.
+
+* [Scope and type schemes](proof/opaque.ml) restrict constant uses to
+  instances of earlier declarations. Instantiating a symbol with scheme
+  `A -> A` at `bool -> ind` fails.
+* [The calculus](proof/opaque_rules.ml) admits a definition equation
+  from a checked history entry. Ordinary steps use the same ten rules
+  and alpha-aware sequent comparison as before. The F and S operands
+  are restricted to user variables. A fresh extension preserves
+  derivability, including for previously archived theorems.
+* [The reader](proof/opaque_step.ml) can supersede an unclaimed C with
+  a new inference. A following t publishes the definition equation
+  only if it matches the newest entry. The checker rejects an unfinished
+  pending record at EOF.
+* [HOL evaluations](proof/opaque_examples.ml) cover truth, conjunction,
+  an omitted claim, substitutions, hypothesis order and malformed inputs.
+  In omitted.50 the variable T and constant T have the same type.
+  Substituting for the former passes. Substituting for the latter fails.
+
+The [ordinary-step lemma](proof/opaque_bridge.ml) states the extra checks
+needed when reusing the pure handler. It covers successful steps and
+requires explicit guards for binders, S and F. The [namespace
+routine](proof/qualify.ml) interns a leading byte for a nonempty symbol,
+with 118 for variables and 99 for constants. These are building blocks.
+The supplied-goal executable still lacks the extension layer, and
+the proof of expansion into Model for nonempty histories is open.
+
 ## Type definitions, axioms and semantics
 
 For A require a checked theorem without hypotheses of the form P w,
