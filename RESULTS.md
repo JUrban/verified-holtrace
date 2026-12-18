@@ -490,7 +490,7 @@ The executable still rejects constant definitions.
 ## Adaptive table measurements
 
 The [capacity mask](SOUNDNESS.md#adaptive-bucket-selection) lets one x86
-program use different bucket counts. Run `make reference`, provide
+program use different bucket counts. To reproduce the original measurements at commit b6adcb0, run `make reference`, provide
 Fermat segment 1, then run
 `CPU=18 taskset -c 18 make core-benchmark prex-benchmark unique-benchmark`.
 The [harness](benchmark/core.py) ran 25 fresh processes per condition
@@ -591,3 +591,37 @@ eight extracted checker hashes matched the corresponding JSON records.
 Each build passed both `make test-core` and `make test-prex`, including
 the rejection tests. The proof covers the extracted checker under its
 entry contract. Recording a launcher hash does not verify its C code.
+
+## Five pinned equations and checked auxiliaries
+
+The [current driver](proof/flex_semantic.ml) checks the first five
+MONO_EXISTS equations against fixed patterns. The C adapter scans for
+the remaining names. The x86 code validates the manifest, reads the
+equations and checks the four auxiliary bodies. The nine-pin control
+uses the same instructions and trace with all equations fixed.
+The all-pinned Fermat targets exercise the same checker section.
+Its 18,699 bytes have SHA-256
+`116c0781cc850d2bec5b9d0710688c2e32596da205eab9ce694434268c9795c9`.
+
+| Input and fixed equations | C ms | Automatic ms | Bits | C / automatic | Minor faults | Peak KiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [MONO_EXISTS, 5](benchmark/basis-flex.json) | 3.558 | 2.133 | 12 | 1.67 | 239 | 940 |
+| [MONO_EXISTS, 9](benchmark/core-flex.json) | 3.487 | 2.021 | 12 | 1.73 | 238 | 940 |
+| [EXISTS_UNIQUE, 10](benchmark/exists-unique-flex.json) | 7.337 | 4.471 | 14 | 1.64 | 562 | 1,836 |
+| [Before first X, 10](benchmark/prex-flex.json) | 7.516 | 4.591 | 14 | 1.64 | 567 | 1,836 |
+
+Run the following after setup with Fermat segment 1 available.
+
+```sh
+CPU=18 taskset -c 18 make basis-benchmark core-benchmark unique-benchmark prex-benchmark
+```
+
+The [harness](benchmark/core.py) rotates C, automatic sizing and four
+forced widths over 25 rounds after warmup. Each sample starts a fresh
+process and includes the adapter and I/O. Time and minor faults are
+medians. Faults and peak memory are for automatic sizing. Other cores
+were busy. C verifies the trace without checking the separate target.
+Each row has its own C samples. The difference between the MONO_EXISTS
+rows includes run-to-run variation and both the extra input scan and
+the different checking paths. The two Fermat inputs end before X.
+These results cannot establish performance at FLT scale.

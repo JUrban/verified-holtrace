@@ -27,15 +27,15 @@ elif sys.argv[1:] == ["--exists-unique"]:
     C_REPORT = (b"verified 188709 bytes, 30425 lines, 59 types, 11607 terms, "
                 b"9379 infs, 9379 thms, 0 typedefs\n")
     REPORT = b"accepted EXISTS_UNIQUE\n"
-elif not sys.argv[1:]:
-    DRIVER = "mono"
+elif sys.argv[1:] in ([], ["--basis"]):
+    DRIVER = "basis" if sys.argv[1:] else "mono"
     TRACE = Path("build/mono-exists.50")
     TRACE_HASH = "2b962f90cda08c8ad3d54ffd585199c260b8a7c1d1d4334884c1f0ae777605c2"
     C_REPORT = (b"verified 59336 bytes, 9465 lines, 46 types, 3953 terms, "
                 b"2724 infs, 2724 thms, 0 typedefs\n")
     REPORT = b"accepted MONO_EXISTS\n"
 else:
-    raise SystemExit("usage: python3 benchmark/core.py [--prex|--exists-unique]")
+    raise SystemExit("usage: python3 benchmark/core.py [--basis|--prex|--exists-unique]")
 
 REF = Path("build/holtrace-20261122/holtrace-verify")
 
@@ -98,7 +98,12 @@ def measure():
                          for k in row["samples"][0]}
         row["peak_kib"] = max(r["rss_kib"] for r in row["samples"])
         row["speedup_vs_c"] = data["C"]["median"]["wall_s"] / row["median"]["wall_s"]
-    return dict(input=TRACE.name, sha256=digest(TRACE), pins=digest(Path(f"tests/{DRIVER}.tokens")),
+    fixture = "mono" if DRIVER == "basis" else DRIVER
+    pins = Path(f"tests/{fixture}.tokens").read_bytes()
+    if DRIVER == "basis":
+        pins = b"".join(pins.splitlines(keepends=True)[:16])
+    return dict(input=TRACE.name, sha256=digest(TRACE), pins=sha256(pins).hexdigest(),
+                driver=DRIVER, pinned_equations=(len(pins.splitlines()) - 1) // 3,
                 bytes=TRACE.stat().st_size, cpu=cpu, platform=platform.platform(),
                 adaptive_bits=max(12, min(24, TRACE.stat().st_size.bit_length()-4)), timer="fork through wait4", runs=data)
 

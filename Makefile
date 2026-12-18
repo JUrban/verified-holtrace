@@ -1111,6 +1111,10 @@ test-core: check core
 	python3 tests/opaque.py --core
 	python3 tests/basis.py
 
+.PHONY: basis-benchmark
+basis-benchmark: core build/basis build/mono build/measure
+	CPU=$${CPU:-18} python3 benchmark/core.py --basis >build/basis.json
+
 .PHONY: core-benchmark
 core-benchmark: core build/mono build/measure
 	CPU=$${CPU:-18} python3 benchmark/core.py >build/core.json
