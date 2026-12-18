@@ -53,6 +53,7 @@ needs "../../proof/typed_eof.ml";;
 needs "../../proof/typed_reset.ml";;
 needs "../../proof/typed_state.ml";;
 needs "../../proof/typed_dispatch.ml";;
+needs "../../proof/typed_vectors.ml";;
 needs "../../proof/typed_post.ml";;
 
 let HT_TD_IDENTICAL = prove
