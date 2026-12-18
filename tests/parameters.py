@@ -36,6 +36,7 @@ for fixed in (b"A", b"BA", b"ABA", b"B", b"X"*1000, b"\x00\xff", b"\x80", b"A\x0
     variable(fixed)
 for _ in range(500):
     variable(rng.randbytes(rng.randrange(1, 14)))
+vname, cname = symbol(b"v"), symbol(b"c")
 nb = (word * len(names))(*names)
 tb = (word * len(types))(*types)
 n = len(types)//2
@@ -149,3 +150,79 @@ def exercise(cap):
 for capacity in (n, n+1, 2048):
     exercise(capacity)
 print("PASS: ordered parameter types, exact hash chains, partial exhaustion and interning")
+
+validate = ct.CDLL("build/aparam.so").test_aparam
+validate.argtypes = resolve.argtypes + [word]
+validate.restype = word
+
+
+def check_predicates():
+    cap = 4095
+    table = (word * (2*cap))()
+    heads = (word * (cap+1))()
+    ct.memmove(table, tb, ct.sizeof(tb))
+    for j in range(n):
+        h = (types[2*j] * 0x61C88647 >> 32) & cap
+        table[2*j+1], heads[h] = heads[h], j+1
+    store = (word * 10000)()
+    slots = (word * 1000)()
+    state = (word * 19)()
+    state[0] = ct.addressof(nb)
+    state[4:9] = ct.addressof(table), n, cap, ct.addressof(heads), ct.addressof(store)
+    state[15] = ct.addressof(slots)
+    nodes = {}
+
+    def add(tag, left, right):
+        key = tag << 62 | left << 31 | right
+        if key not in nodes:
+            store[2*len(nodes)] = key
+            nodes[key] = len(nodes)+1
+        return nodes[key]
+
+    def predicate(j, used, closed):
+        # The variables occur only inside the predicate. An unused
+        # binder and the argument supplied to it both carry the type.
+        z = add(0, vname, 1)
+        body = z
+        for v in used:
+            x = add(0, vname, type_ids[v])
+            body = add(2, add(3, x, body), add(0, cname, type_ids[v]))
+        tm = add(3, z, body) if closed else body
+        slots[j] = tm << 32 | 1
+
+    def check(j, vs, expected):
+        strings = [ct.create_string_buffer(v) for v in vs]
+        rows = (word * (len(vs)*2))()
+        for i, v in enumerate(strings):
+            rows[2*i:2*i+2] = ct.addressof(v), len(vs[i])
+        out = (word * len(vs))()
+        got = validate(state, rows, len(vs), out, j)
+        assert bool(got) == expected
+        if got:
+            for v in vs:
+                key = table[2*got-2]
+                assert key >> 31 == 1 << 32 | type_ids[v]
+                got = key & (2**31-1)
+            assert got == 1
+
+    predicate(0, [], True)
+    check(0, [], True)
+    check(0, [b"A"], False)
+    for j in range(1, 200):
+        used = rng.sample(list(type_ids), rng.randrange(1, 7))
+        vs = sorted(used)
+        predicate(2*j-1, used, True)
+        predicate(2*j, used, False)
+        check(2*j-1, vs, True)
+        check(2*j, vs, False)
+        check(2*j-1, vs[:-1], False)
+        check(2*j-1, vs + vs[-1:], False)
+        check(2*j-1, vs[::-1], len(vs) == 1)
+        extra = next(v for v in type_ids if v not in vs)
+        check(2*j-1, sorted(vs+[extra]), False)
+        check(2*j-1, [b"missing"], False)
+    assert list(nb) == names
+
+
+check_predicates()
+print("PASS: descriptor names to predicate slots, strict order, closure and exact coverage")

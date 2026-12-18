@@ -533,8 +533,12 @@ leave a partially built type in memory, so the caller must reject.
 [Tests](tests/parameters.py) compare the IDs, links and bucket heads
 against a separate reconstruction, including partial exhaustion.
 
-Linking to the coverage check, checking freshness, symbol installation
-and both bijection claims remain open. The classical driver still rejects A.
+[HT_APCHECK_MACHINE](proof/apcheck.ml) proves the [slot lookup and
+coverage check](src/apcheck.S) from this postcondition and a valid
+predicate slot. The proof fixes the same physical graph across all
+visits while the scratch stack changes. The [caller](src/aparam.S)
+is under test. Verifying its calls, checking freshness, symbol
+installation and both bijection claims remain open. The classical driver still rejects A.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and
