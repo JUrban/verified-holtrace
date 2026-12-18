@@ -16,7 +16,7 @@ let ht_poly_miss_spec =
  `!pc stack tb names types fuel il pending a b l r.
     ht_poly_done pc stack tb names types fuel /\
     (!k. TYPE_SUBST k l = REV_ASSOCD l k l) /\ ~(MEM l (MAP SND il)) /\
-    types (val a) l /\ types (val b) r ==>
+    ~(r = Ind) /\ types (val a) l /\ types (val b) r ==>
     ensures x86
      (\s. ht_poly_state pc stack tb names types il pending s /\ read RBP s = fuel /\
           ht_poly_go pc 218 a b s /\ read RAX s = ht_cell (ht_poly_area stack) (LENGTH il))
@@ -25,7 +25,7 @@ let ht_poly_miss_spec =
 let ht_poly_var_spec =
  `!pc stack tb names types fuel il pending a b l r.
     ht_poly_done pc stack tb names types fuel /\
-    (!k. TYPE_SUBST k l = REV_ASSOCD l k l) /\ types (val a) l /\ types (val b) r ==>
+    (!k. TYPE_SUBST k l = REV_ASSOCD l k l) /\ ~(r = Ind) /\ types (val a) l /\ types (val b) r ==>
     ensures x86
      (\s. ht_poly_state pc stack tb names types il pending s /\ read RBP s = fuel /\
           ht_poly_go pc 189 a b s /\ read RAX s = ht_poly_area stack /\ read R11 s = word(LENGTH il))

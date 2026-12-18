@@ -1,7 +1,7 @@
 (* The extension entry at byte 15185 has one path before dispatch
    and one after a successful record. The latter checks that binders
    and term substitution sources are user variables. *)
-needs "../../proof/scheme_return.ml";;
+needs "../../proof/scheme_proper.ml";;
 needs "../../proof/qualify_layout.ml";;
 needs "../../proof/opaque_bridge.ml";;
 needs "../../proof/expect_return.ml";;

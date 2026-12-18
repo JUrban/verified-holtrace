@@ -43,6 +43,14 @@ let HT_POLY_LEAF = prove
     (~(k = word 0) /\ ~(k = word 1) ==> ?m n. t = Fun m n /\ types i m /\ types j n)`,
   MESON_TAC[HT_TM_DOMAIN]);;
 
+let HT_POLY_IND = prove
+ (`!names types y r. ht_tykey names types y r /\ ~(y = word 1) ==> ~(r = Ind)`,
+  REWRITE_TAC[ht_tykey] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN DISCH_TAC THEN
+  FIRST_X_ASSUM (MP_TAC o check (fun th -> fst(strip_comb(concl th)) = `ht_tyshape`)) THEN
+  ASM_REWRITE_TAC[ht_tyshape] THEN STRIP_TAC THEN
+  UNDISCH_TAC `~(y:int64 = word 1)` THEN ASM_REWRITE_TAC[ht_pack] THEN
+  CONV_TAC NUM_REDUCE_CONV);;
+
 let HT_POLY_STEP = prove
  (ht_poly_step_spec,
   REPEAT GEN_TAC THEN DISCH_THEN(LABEL_TAC "prev") THEN GEN_REWRITE_TAC I [ht_poly_pair] THEN
@@ -74,6 +82,10 @@ let HT_POLY_STEP = prove
     DISCH_TAC THEN MATCH_MP_TAC HT_POLY_PASS THEN ASM_REWRITE_TAC[] THEN
     MP_TAC(ISPECL [`types:num->type->bool`;`b:int64`;`a:int64`;`r:type`;`l:type`] HT_TM_TYPE_ID) THEN
     ASM_REWRITE_TAC[];ALL_TAC] THEN
+  COND_CASES_TAC THENL [DISCH_TAC THEN ht_poly_bad;ALL_TAC] THEN
+  SUBGOAL_THEN `~(r = Ind)` ASSUME_TAC THENL
+   [MATCH_MP_TAC HT_POLY_IND THEN MAP_EVERY EXISTS_TAC
+      [`names:num->string->bool`;`types:num->type->bool`;y] THEN ASM_SIMP_TAC[];ALL_TAC] THEN
   let args = ht_poly_params @ [`word_sub (fuel:int64) (word 1)`] @ ht_poly_lists in
   COND_CASES_TAC THENL
    [STRIP_TAC THEN MP_TAC(SPECL (args @ [`a:int64`;`b:int64`;`l:type`;`r:type`]) HT_POLY_VAR) THEN

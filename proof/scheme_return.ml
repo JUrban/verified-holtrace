@@ -37,6 +37,10 @@ let HT_POLY_RETURN = prove
   REWRITE_TAC[] THEN ENSURES_INIT_TAC "s0" THEN X86_STEPS_TAC HT_SCHEME_EXEC [1;2] THEN
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[]);;
 
+let ht_guarded_instance = new_definition
+ `ht_guarded_instance l r <=>
+    ?sub. ALL (\p. ~(FST p = Ind)) sub /\ TYPE_SUBST sub l = r`;;
+
 let ht_poly_body_spec =
  `!pc stack tb names types a b l r.
     types (val a) l /\ types (val b) r ==>
@@ -44,7 +48,7 @@ let ht_poly_body_spec =
      (\s. ht_poly_site pc stack tb names types s /\
           read RIP s = word pc /\ read RSP s = stack /\
           read RDI s = tb /\ read RSI s = a /\ read RDX s = b)
-     (ht_poly_post pc (?sub. TYPE_SUBST sub l = r)) (ht_poly_keep stack)`;;
+     (ht_poly_post pc (ht_guarded_instance l r)) (ht_poly_keep stack)`;;
 
 let ht_scheme_spec =
  `!pc stack tb names types a b l r ra.
@@ -54,7 +58,7 @@ let ht_scheme_spec =
           read RIP s = word pc /\ read RSP s = stack /\ read (memory :> bytes64 stack) s = ra /\
           read RDI s = tb /\ read RSI s = a /\ read RDX s = b)
      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-          (read RAX s = word 0 \/ read RAX s = word 1 /\ (?sub. TYPE_SUBST sub l = r)))
+          (read RAX s = word 0 \/ read RAX s = word 1 /\ (ht_guarded_instance l r)))
      (ht_visit_post stack)`;;
 
 let HT_POLY_BODY = prove
@@ -68,14 +72,15 @@ let HT_POLY_BODY = prove
      (STRIP_ASSUME_TAC o MATCH_MP HT_POLY_OPEN_KEEP)) THEN ht_poly_static `s:x86state` `t:x86state` THEN
   COND_CASES_TAC THEN STRIP_TAC THENL
    [MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN ASM_REWRITE_TAC[ht_poly_post] THEN
-    DISJ2_TAC THEN EXISTS_TAC `[]:(type#type)list` THEN REWRITE_TAC[HT_TYPE_SUBST_ID] THEN
+    DISJ2_TAC THEN REWRITE_TAC[ht_guarded_instance] THEN
+    EXISTS_TAC `[]:(type#type)list` THEN REWRITE_TAC[HT_TYPE_SUBST_ID;ALL] THEN
     RULE_ASSUM_TAC (REWRITE_RULE[ht_poly_site;ht_codes]) THEN ASM_MESON_TAC[];ALL_TAC] THEN
   let pair = REWRITE_RULE[ht_poly_pair] (SPECL (ht_poly_params @ [`16777216`]) HT_POLY_PAIRS) in
   MP_TAC(SPECL [`[]:(type#type)list`;`[]:(type#type)list`;`a:int64`;`b:int64`;`l:type`;`r:type`] pair) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL
    [ASM_REWRITE_TAC[ht_poly_state;ht_poly_go;LENGTH;LE_0;ht_poly_pairs] THEN
     MATCH_MP_TAC HT_POLY_ADVANCE THEN EXISTS_TAC `s:x86state` THEN ASM_REWRITE_TAC[];
-    ht_poly_lift `t:x86state` THEN REWRITE_TAC[APPEND;HT_POLY_ROOT]]);;
+    ht_poly_lift `t:x86state` THEN REWRITE_TAC[APPEND;HT_POLY_ROOT;ht_guarded_instance]]);;
 
 let HT_SCHEME_SUBROUTINE = prove
  (ht_scheme_spec,
@@ -109,4 +114,9 @@ let HT_SCHEME_DEFINED = prove
           (read RAX s = word 0 \/ read RAX s = word 1 /\ ht_specializes env name ty))
      (ht_visit_post stack)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[HT_SPECIALIZES;option_INJ;RIGHT_EXISTS_AND_THM;UNWIND_THM2;UNWIND_THM1] THEN
-  MATCH_MP_TAC HT_SCHEME_SUBROUTINE THEN ASM_REWRITE_TAC[]);;
+  ENSURES_POSTCONDITION_TAC
+    `\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
+          (read RAX s = word 0 \/ read RAX s = word 1 /\ ht_guarded_instance (typeof rhs) ty)` THEN
+  CONJ_TAC THENL
+   [REWRITE_TAC[ht_guarded_instance] THEN MESON_TAC[];
+    MATCH_MP_TAC HT_SCHEME_SUBROUTINE THEN ASM_REWRITE_TAC[]]);;
