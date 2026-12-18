@@ -6,6 +6,7 @@ needs "../../proof/outer_basis.ml";;
 needs "../../proof/foundations.ml";;
 needs "../../proof/exists_unique.ml";;
 needs "../../proof/seal_return.ml";;
+needs "../../proof/manifest_fresh.ml";;
 
 let ht_outer_program = new_definition
  `ht_outer_program tail = APPEND (ht_exports_program tail) ht_opaquegate_mc`;;
