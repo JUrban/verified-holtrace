@@ -283,8 +283,8 @@ representatives were hypothesis reordering. Total Candle replay time was
 [Segment 18](../segments-18.json) adds 301,835,462 bytes and 10,354,551
 claims. [Candle](follow-18.json) took 103.44 s to replay it, resolving
 6,617 imports and recording 7,776 exports. C took 17.06 s with imports
-assumed. The HOL Light replay had completed the first 17 cuts at this
-snapshot.
+assumed. HOL Light used 2,178.9 CPU seconds for this cut and matched
+the 6,617 imports, 7,776 exports and cumulative context counts.
 
 The linked run through 18 covers 6,078,588,227 bytes and 195,663,752
 claims, with 112,701 imports resolved and 121,226 exports recorded.

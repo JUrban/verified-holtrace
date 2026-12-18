@@ -602,6 +602,16 @@
         "typedefs": 23,
         "seconds": 17.06,
         "peak_kib": 2100268
+      },
+      "replay": {
+        "names": 7776,
+        "answered": 6617,
+        "table": 121226,
+        "axioms": 3,
+        "definitions": 3989,
+        "typedef_thms": 68,
+        "seconds_cpu": 2178.9,
+        "rss_kib": 7118716
       }
     }
   ]
