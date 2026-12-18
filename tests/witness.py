@@ -304,3 +304,36 @@ assert not types(src, len(payload)-1, ctx, scratch, 4, result)
 assert list(tyslots) == [1, 2, 3, 4, 5]
 assert ctx[48] == 2 and ctx[58] == 1
 print("PASS: A guard through stamp, applied type and both schemes, no new slots")
+
+# Install the two rows with the same registers used above. A full
+# directory must reject without consuming either manifest key.
+insert = ct.CDLL("build/atypes.so").test_ainsert
+insert.argtypes, insert.restype = aread.argtypes, u64
+live = (u64 * 62)(*ctx)
+directory = (u64 * 10)(0xABC, *([0]*8), 0xDEF)
+directory[5:9] = ops
+pairs = (u64 * 10)(0xABC, *([0]*8), 0xDEF)
+live[57] = ct.addressof(directory) + 40
+live[60:62] = ct.addressof(pairs) + 72, 1
+snapshot = bytes(live), bytes(directory), bytes(pairs)
+assert not insert(src, len(payload), live, scratch, 4, result)
+assert snapshot == (bytes(live), bytes(directory), bytes(pairs))
+live[61] = 2
+assert insert(src, len(payload), live, scratch, 4, result) == 1
+assert live[47:50] == [ct.addressof(pins)+96, 0, 2]
+assert live[57:62] == [ct.addressof(directory)+8, 2, 8, ct.addressof(pairs)+8, 2]
+assert directory[1:5] == [*scratch[:2], 1, 11] and directory[5:9] == list(ops)
+assert pairs[1:9] == [*scratch[2:4], 3, 14, *scratch[4:6], 13, 15]
+assert directory[0] == pairs[0] == 0xABC and directory[-1] == pairs[-1] == 0xDEF
+ct.memset(scratch, 0, ct.sizeof(scratch))
+assert ct.string_at(pairs[1], pairs[2]) == b"pack"
+assert ct.string_at(pairs[5], pairs[6]) == b"unpack"
+# Resolve the next line of box.50 through the just-published row.
+bfull = ct.CDLL("build/bfull.so").test_bfull
+bfull.argtypes, bfull.restype = aread.argtypes[:5], u64
+grown = (u64 * 6)(*tyslots)
+live[12:15] = ct.addressof(grown), 5, 6
+for bad in (b"0box", b"2!!box", b"1$Box"):
+    assert not bfull(bad, len(bad), live, scratch, 4)
+assert bfull(b"1$box", 5, live, scratch, 4) == 13 and grown[5] == 13
+print("PASS: A installation, directory saturation and next b record of box.50")
