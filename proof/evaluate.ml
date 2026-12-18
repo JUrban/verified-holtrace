@@ -11,7 +11,7 @@ let ht_compute =
     ht_define;ht_origin;ht_bindings;ht_instance;ht_decl;ht_unfold;ht_try;
     ht_ctxterm;ht_ctxreader;ht_expand;ht_user;ht_const;ht_flatten_ctx;ht_denote;
     ht_erase;ht_definition;ht_named_context;ht_named_decl;ht_surface;ht_named_term;
-    ht_user_var;ht_permitted;ht_defclaim;ht_named_reader;ht_erase_list;ht_named] cs;
+    ht_user_var;ht_named_permitted;ht_defclaim;ht_named_reader;ht_erase_list;ht_named] cs;
   Compute.WEAK_CBV_CONV cs;;
 
 let ht_run_function fn bytes =

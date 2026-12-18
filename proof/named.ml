@@ -157,17 +157,17 @@ let ht_user_var = new_definition
  `ht_user_var t <=>
     ht_bind (ht_var t) (\p. SOME(~(FST p = "") /\ HD(FST p) = HD "v")) = SOME T`;;
 
-let ht_permitted = new_recursive_definition ht_rule_RECURSION
- `(ht_permitted (HRefl t) <=> T) /\
-  (ht_permitted (HAssume t) <=> T) /\
-  (ht_permitted (HBeta t) <=> T) /\
-  (ht_permitted (HTrans i j) <=> T) /\
-  (ht_permitted (HComb i j) <=> T) /\
-  (ht_permitted (HAbs t i) <=> ht_user_var t) /\
-  (ht_permitted (HEqmp i j) <=> T) /\
-  (ht_permitted (HDeduct i j) <=> T) /\
-  (ht_permitted (HInst i sub) <=> ALL (\p. ht_user_var (SND p)) sub) /\
-  (ht_permitted (HType i tys) <=> T)`;;
+let ht_named_permitted = new_recursive_definition ht_rule_RECURSION
+ `(ht_named_permitted (HRefl t) <=> T) /\
+  (ht_named_permitted (HAssume t) <=> T) /\
+  (ht_named_permitted (HBeta t) <=> T) /\
+  (ht_named_permitted (HTrans i j) <=> T) /\
+  (ht_named_permitted (HComb i j) <=> T) /\
+  (ht_named_permitted (HAbs t i) <=> ht_user_var t) /\
+  (ht_named_permitted (HEqmp i j) <=> T) /\
+  (ht_named_permitted (HDeduct i j) <=> T) /\
+  (ht_named_permitted (HInst i sub) <=> ALL (\p. ht_user_var (SND p)) sub) /\
+  (ht_named_permitted (HType i tys) <=> T)`;;
 
 let HT_CONST_RIGID = prove
  (`!s ty. ~ht_user_var(Var (ht_const s) ty)`,
@@ -203,7 +203,7 @@ let ht_named_reader = new_recursive_definition list_RECURSION
          ht_bind (ht_named_decl defs tms line)
           (\p. ht_named_reader lines (CONS p defs) tys tms db names (SOME(ht_defclaim p)) T)
        else ht_bind (ht_read_inference tys tms (LENGTH db) line)
-          (\r. if ht_permitted r then ht_bind (ht_eval r db)
+          (\r. if ht_named_permitted r then ht_bind (ht_eval r db)
                  (\hp. ht_named_reader lines defs tys tms db names (SOME hp) F)
                else NONE)
      else NONE)`;;
