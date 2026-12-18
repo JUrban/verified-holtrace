@@ -30,7 +30,8 @@
 ht_tmatch:
     lea -49152(%rsp),%r15
     xor %r14d,%r14d
-    mov $16777216,%ebp
+    /* A shared hypothesis in pruned Fermat takes 20,389,425 visits. */
+    mov $67108864,%ebp
 .Lterm:
     test %rbp,%rbp
     je .Lbad

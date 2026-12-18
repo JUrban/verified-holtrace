@@ -55,6 +55,11 @@ int main(void) {
     assert(!MATCH(t,t));
     t = zero;
     for (unsigned i = 0; i < 24; ++i) t = node(2,t,t);
+    /* 2^25 - 1 visits. The old 2^24 limit rejected this shared DAG. */
+    assert(MATCH(t,t));
+    t = node(2,t,t);
+    assert(MATCH(t,t));  /* 2^26 - 1 */
+    t = node(2,t,t);
     assert(!MATCH(t,t));
     puts("T comparison tests passed");
 }
