@@ -67,6 +67,7 @@ needs "../../proof/seven_semantic.ml";;
 needs "../../proof/free_run.ml";;
 needs "../../proof/eight_semantic.ml";;
 needs "../../proof/sbind_loop.ml";;
+needs "../../proof/scover_run.ml";;
 
 let HT_MACHINE_STREAM = REWRITE_RULE[GSYM HT_STREAM_CHECK] (REWRITE_RULE[GSYM HT_CHECK_EXACT] HT_MACHINE_NATIVE);;
 
