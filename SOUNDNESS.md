@@ -244,3 +244,11 @@ insertion. The last case publishes the new count and mask. Writes are
 confined to two stack words, the count, masks, chain heads and records.
 This is a local contract. Callers must justify the supplied masks and
 keys and maintain the store when named dictionaries grow.
+
+[HT_CLOSE_INSPECT](proof/close.ml) follows the x86 close dispatcher from
+its entry to return, the interner or the compound-node path.
+[HT_CLOSE_READY](proof/close_terms.ml) interprets those control transfers
+using the mask and key invariants. A successful direct return denotes
+the unchanged term. The tail call supplies the correct bound-index key
+and mask. The remaining branch identifies an application or lambda with
+valid child references. These lemmas do not cover the recursive calls.
