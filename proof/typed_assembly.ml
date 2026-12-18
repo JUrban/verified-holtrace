@@ -48,6 +48,10 @@ needs "../../proof/scheme_plain.ml";;
 needs "../../proof/manifest_fresh.ml";;
 needs "../../proof/defhead_equation.ml";;
 
+needs "../../proof/typed_eof.ml";;
+
 let HT_TD_IDENTICAL = prove
  (`ht_drive_mc = ht_typeddrive_mc`,
   REWRITE_TAC[ht_drive_mc;ht_typeddrive_mc]);;
+
+let HT_TD_EOF_MACHINE = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_EOF_SITE;;

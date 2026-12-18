@@ -1,6 +1,7 @@
 (* The outer EOF call either returns zero immediately or enters the
    ordinary goal checker with all declarations consumed. *)
 needs "../../proof/outer_boot.ml";;
+needs "../../proof/outer_eof.ml";;
 needs "../../proof/outer_verify.ml";;
 
 let ht_og_finish_spec =
@@ -19,35 +20,11 @@ let ht_og_finish_spec =
 
 let HT_OG_FINISH = prove
  (ht_og_finish_spec,
-  REWRITE_TAC[ht_sm_return_frame;SOME_FLAGS] THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
-  ENSURES_INIT_TAC "s0" THEN X86_STEPS_TAC HT_OG_EXEC (1--5) THEN
-  ASM_CASES_TAC `fresh:bool` THEN FIRST_X_ASSUM (fun h ->
-    RULE_ASSUM_TAC (REWRITE_RULE[ARITH_EQ] o CONV_RULE WORD_REDUCE_CONV o REWRITE_RULE[h;BITVAL_CLAUSES;WORD_SUB_0]) THEN ASSUME_TAC h) THENL
-   [X86_STEPS_TAC HT_OG_EXEC [6;7] THEN ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[];
-    X86_STEPS_TAC HT_OG_EXEC [6;7]] THEN
-  SUBGOAL_THEN `val (word count:int64) = count` (fun v ->
-    RULE_ASSUM_TAC (REWRITE_RULE[WORD_SUB_0;v])) THENL
-   [ASM_SIMP_TAC[VAL_WORD;DIMINDEX_64;MOD_LT];ALL_TAC] THEN
-  ASM_CASES_TAC `count = 0` THEN
-  FIRST_X_ASSUM (fun h -> RULE_ASSUM_TAC (REWRITE_RULE[h]) THEN ASSUME_TAC h) THENL
-   [X86_STEPS_TAC HT_OG_EXEC [8];X86_STEPS_TAC HT_OG_EXEC [8;9]] THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[WORD_ADD;ht_og_neg;GSYM WORD_ADD_ASSOC] THEN
-  CONV_TAC WORD_REDUCE_CONV);;
-
-let HT_OG_FINISH_FRAME = prove
- (`!stack s t. ht_sm_return_frame s t ==>
-    ht_drive_frame stack s t /\
-    read RBX t = read RBX s /\ read RCX t = read RCX s /\
-    read RDX t = read RDX s /\ read RDI t = read RDI s /\
-    read RSI t = read RSI s /\ read memory t = read memory s`,
-  GEN_TAC THEN REWRITE_TAC[ht_sm_return_frame;ht_drive_frame] THEN
-  REWRITE_TAC[TAUT `(a ==> b /\ c) <=> (a ==> b) /\ (a ==> c)`;FORALL_AND_THM] THEN
-  REPEAT CONJ_TAC THEN TRY HT_READ_FRAME_TAC THEN
-  REWRITE_TAC[GSYM subsumed;ETA_AX;SOME_FLAGS] THEN SUBSUMED_MAYCHANGE_TAC);;
-
-let HT_OG_FINISH_OFFSET = prove
- (`!pc. word_sub (word(pc+15185)) (word 14956):int64 = word(pc+229)`,
-  GEN_TAC THEN REWRITE_TAC[WORD_ADD;ht_og_neg;GSYM WORD_ADD_ASSOC] THEN CONV_TAC WORD_REDUCE_CONV);;
+  MAP_EVERY X_GEN_TAC [`pc:num`;`ctx:int64`;`u:int64`;`ra:int64`;`fresh:bool`;`count:num`] THEN DISCH_TAC THEN
+  MP_TAC(ISPECL [`pc:num`;`ctx:int64`;`u:int64`;`ra:int64`;`word(bitval fresh):int64`;
+    `word count:int64`] HT_OG_END) THEN
+  ASM_SIMP_TAC[GSYM VAL_EQ_0;VAL_WORD;DIMINDEX_64;MOD_LT] THEN
+  BOOL_CASES_TAC `fresh:bool` THEN REWRITE_TAC[BITVAL_CLAUSES] THEN CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[]);;
 
 let HT_OUTER_VERDICT = prove
  (`!env goal tys tms db ns pending r.

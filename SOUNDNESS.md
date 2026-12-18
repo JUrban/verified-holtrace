@@ -900,3 +900,38 @@ The latter requires a pending subset claim, returns the exact requested
 law on success and publishes it in the archive. These are local results.
 The proof that the linked loop maintains their entry conditions and
 only supplies checked declaration facts to the cursor remains open.
+
+## Composition of the typed driver
+
+[HT_TD_ENTRY](proof/typed_entry.ml) starts with the complete typed
+section in memory. It quantifies over the input bytes and an invariant
+`state_ok`. The x86 manifest guard establishes the uniqueness of
+proposed names before initialization. The [driver](proof/typed_drive.ml)
+checks the header, calls offset 25737 for a record and 25720 at EOF
+relative to the post-manifest entry, and restores the caller's saved
+registers. [HT_TD_LOOP](proof/typed_loop.ml) inducts on the number of
+remaining input bytes. A successful X consumes its adjacent claim.
+[HT_TD_ADVANCE](proof/typed_stream.ml) requires both logical transitions
+on those bytes, including the original claim argument.
+
+The proof is conditional on `ht_td_boot` and `ht_td_contract`. Boot must
+establish the invariant from the initial memory, the checked names and
+the driver's stack writes. The contract must preserve the caller's
+saved words, tolerate the driver's frame, handle EOF and either reject
+or extend the invariant after a matching full-checker step. The
+postcondition states that a nonzero return is 1, `ht_flt_check`
+succeeds on the input and the translated history satisfies
+`ht_pflt_result`. A conditional result cannot certify the timed run.
+
+`make prove-typed` is the isolated 28-bit composition replay. It loads
+the shared state and goal-comparison proofs with the actual typed
+call displacements. [HT_TD_IDENTICAL](proof/typed_assembly.ml) compares
+their drive constant against the first 229 post-manifest bytes. This
+matters because the state predicates themselves assert that those code
+bytes are in memory. The earlier classical checker calls a different
+address. The [EOF proof](proof/typed_eof.ml) uses the common goal
+checker after verifying that all three counters are zero, with the
+pending ordinary inference checked by the common code. It requires the
+actual goal vector, live archive and remaining-declaration invariant at
+EOF. Supplying these for every reachable state remains part of the
+composition proof.
