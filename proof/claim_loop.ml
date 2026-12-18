@@ -131,20 +131,31 @@ let ht_check_fallback_spec =
       (ht_check_state pc stack layout classes areas cells ends room limit code keep)
       keep ht_beta_sequent`;;
 
-let HT_CHECK_FALLBACK = prove
- (ht_check_fallback_spec,
+let HT_CHECK_FALLBACK_WITH = prove
+ (`!pc stack layout classes areas cells ends room limit code keep extra.
+    ht_space layout /\ (!s t. read memory t = read memory s ==> keep s ==> keep t) /\
+    (!a bs st s. extra a bs st s ==>
+       ht_check_state pc stack layout classes areas cells ends room limit code keep a bs st s) /\
+    ht_t_contract pc stack (FST layout) extra keep ==>
+    ht_claim_contract T pc stack (FST layout) extra keep ht_beta_sequent`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_claim_contract;ht_policy_live;ht_policy_advance] THEN
   DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "space")
-    (CONJUNCTS_THEN2 (LABEL_TAC "keep") (LABEL_TAC "claim" o REWRITE_RULE[ht_t_contract]))) THEN
+    (CONJUNCTS_THEN2 (LABEL_TAC "keep") (CONJUNCTS_THEN2
+      (LABEL_TAC "weaken") (LABEL_TAC "claim" o REWRITE_RULE[ht_t_contract])))) THEN
   CONJ_TAC THENL
-   [REPEAT GEN_TAC THEN DISCH_TAC THEN MP_TAC(SPEC_ALL HT_CHECK_EOF) THEN ASM_REWRITE_TAC[] THEN DISCH_THEN(ACCEPT_TAC o SPEC_ALL);ALL_TAC] THEN
+   [REPEAT GEN_TAC THEN DISCH_TAC THEN REWRITE_TAC[hoare] THEN
+    X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
+    MP_TAC(SPEC_ALL HT_CHECK_EOF) THEN ASM_REWRITE_TAC[] THEN
+    DISCH_THEN(MATCH_MP_TAC o SPEC `s:x86state` o REWRITE_RULE[hoare] o SPEC_ALL) THEN
+    ASM_SIMP_TAC[];ALL_TAC] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_CASES_TAC `val(c:byte) = 116` THENL
    [REMOVE_THEN "claim" (MP_TAC o SPECL
      [`st:type list#term list#(term list#term)list#(num list)list#ht_rule option`;
       `bs:byte list`;`a:int64`;`c:byte`;`xs:byte list`;`rest:byte list`]) THEN
     ASM_REWRITE_TAC[];ALL_TAC] THEN
   REWRITE_TAC[hoare] THEN X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
-  FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_CHECK_BYTES) THEN
+  USE_THEN "weaken" (fun th -> FIRST_ASSUM
+    (STRIP_ASSUME_TAC o MATCH_MP HT_CHECK_BYTES o MATCH_MP th)) THEN
   FIRST_ASSUM (fun th -> FIRST_ASSUM (fun h -> STRIP_ASSUME_TAC
     (MATCH_MP HT_CHECK_OPCODE (CONJ th h)))) THEN
   MATCH_MP_TAC HT_CHECK_DROP THEN
@@ -156,3 +167,11 @@ let HT_CHECK_FALLBACK = prove
   DISCH_THEN(CONJUNCTS_THEN2 (STRIP_ASSUME_TAC o REWRITE_RULE[ht_drive_resume]) ASSUME_TAC) THEN
   ASM_REWRITE_TAC[ht_drive_resume] THEN USE_THEN "keep" (fun th ->
     FIRST_ASSUM (fun h -> MATCH_MP_TAC(MATCH_MP th h))) THEN ASM_REWRITE_TAC[]);;
+
+let HT_CHECK_FALLBACK = prove
+ (ht_check_fallback_spec,
+  REPEAT GEN_TAC THEN STRIP_TAC THEN
+  MATCH_MP_TAC HT_CHECK_FALLBACK_WITH THEN
+  MAP_EVERY EXISTS_TAC [`classes:int64`;
+    `areas:(int64#num)list`;`cells:int64`;`ends:int64`;`room:num`;`limit:num`;`code:byte list`] THEN
+  ASM_REWRITE_TAC[]);;

@@ -326,3 +326,23 @@ The [declaration handler](proof/handler.ml) lets the auxiliary state
 select its relations before execution. This is needed to keep cached
 meanings across declarations. The memory footprint alone only guarantees
 that declarations leave the separate cache bytes untouched.
+
+### Keeping the cache across claims
+
+[HT_LINK_PREFIX](proof/projection_boot.ml) extends the driver theorem
+with a projection store, starting with zero heads, zero records and a
+zero-length filled prefix. The remaining premise is the claim contract
+for this extended state. [HT_LINK_PENDING](proof/projection_queue.ml)
+carries the link through the stack saves, dispatch, arbitrary successful
+declarations and fixed-arity queue operations. The two lower bounds can
+remain unchanged as long as they cover all filled cache entries.
+[HT_PROJECTION_OPEN and HT_PROJECTION_SAVE](proof/projection_keep.ml)
+transport this persistent information to and from the actual current
+DAG. No named dictionary must be copied at run time.
+
+The development binary `build/cached` calls the projection routine on
+the last named ID before checking any claim. The resulting full cache
+allows read-only validators to use two array loads for alpha comparison.
+The cache and interning tables are writable only during projection. A
+failed projection must stop checking. The original unconditional call
+theorem applies to `build/unary`.
