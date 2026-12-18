@@ -1,6 +1,6 @@
 # Verification status
 
-**The nine-rule x86 driver checks general traces in its fragment from entry through return, with no remaining validator premises.** All end-to-end machine theorems so far share the fixed beta goal. They assume the launcher's input and memory contract. No executable in this repository has verified Fermat's Last Theorem from the foundational axioms.
+**The ten-rule x86 driver checks all pure inference rules from entry through return, with no remaining validator premises.** All end-to-end machine theorems so far share the fixed beta goal. They assume the launcher's input and memory contract. No executable in this repository has verified Fermat's Last Theorem from the foundational axioms.
 
 | Evidence | Scope | Boundary |
 |---|---|---|
@@ -13,7 +13,8 @@
 | Proved in HOL Light | [Claim intervals](proof/candidate.ml) and [EOF](proof/end_check.ml) | The x86 EOF path starting at byte 5,422 returns one only for the exact beta goal with no hypotheses, given the theorem store and dictionary invariants. |
 | Proved in HOL Light | [744-byte x86 projection](proof/project_return.ml) | Covers the cache loop, [recursive close](proof/close_verify.ml) and interning. [Differential tests](benchmark/projection/README.md#differential-check-of-the-assembly) matched C on all slots, intermediate keys and masks on prime.50 and the first cut, pruned and unpruned. |
 | Proved in HOL Light | [793-byte x86 alpha comparison](proof/alpha_return.ml) | Includes projection. Given two valid named IDs and initialized storage, returns 1 for alpha-equivalence, 2 for inequality or 0 on failure. The cached driver fills all IDs at once. |
-| Proved in HOL Light | [T comparison](proof/treturn.ml) | The 616-byte comparator checks one projected term against its type instance given a valid dictionary and pair table. The driver still lacks a T validator. |
+| Proved in HOL Light | [Ten-rule driver](proof/ten_semantic.ml) | [14,603 bytes](README.md#ten-rule-executable), all ten rules through publication and EOF. Fixed beta goal. The [1,142-byte T validator](SOUNDNESS.md#the-ten-rule-call) resolves operands and checks the full sequent. |
+| Proved in HOL Light | [T comparison](proof/treturn.ml) | The 616-byte comparator checks one projected term against its type instance given a valid dictionary and pair table. |
 | Proved in HOL Light | [Nine-rule driver](proof/nine_semantic.ml) | [13,447 bytes](README.md#nine-rule-executable), the eight fixed rules plus term substitution S. Checks capture avoidance and both hypothesis inclusions. Same fixed goal and adapter obligations. T claims reject. |
 | Proved in HOL Light | [Eight-rule driver](proof/eight_semantic.ml) | [12,055 bytes](README.md#eight-rule-executable), U, R, B, P, Z, V, E and F. General driver through return with no validator premises. Same fixed goal and adapter obligations. [Two table sizes](RESULTS.md#fewer-hash-buckets) replayed from scratch. |
 | Proved in HOL Light | [Seven-rule driver](proof/seven_semantic.ml) | [11,100 bytes](README.md#seven-rule-executable), U, R, B, P, Z, V and E. Includes the middle-term and application checks. Same fixed goal and caller obligations as below. |
@@ -34,6 +35,6 @@
 | Tested in an assembly harness | [All ten operand forms](tests/fixed.c) | The 5990-byte prefix adds S and T. A C observer checks operand identities and advances the theorem count. It skips inference validation. |
 | Independent checks | [Claim diagnostic](RESULTS.md#comparing-hypothesis-lists) and [Fermat run](README.md#fermat) | Measurements use upstream tools. Segment checks leave dependencies to be linked. |
 | Timing experiment | [Candle kernel replay](benchmark/candle/README.md#measurements) | Replays prime.50 and the first Fermat cut, pruned and unpruned. The [live replay](benchmark/candle/README.md#fourteen-segments) linked fourteen cuts in one session. The reader and its report are unverified. |
-| Missing | General proof-checking executable | Type instantiation, names, general goals, extension theory, complete executable and FLT replay with measured single-core performance. |
+| Missing | General proof-checking executable | Theorem names, general goals, extension theory, complete executable and FLT replay with measured single-core performance. |
 
-The remaining pure inference is type instantiation (T). Unsupported instructions must reject. See [implementation order](NEXT_STEPS.md), [trust boundary](SOUNDNESS.md) and [reproduction instructions](README.md).
+The next named library target is [MONO_EXISTS](EXTENSIONS.md). Unsupported instructions must reject. See [implementation order](NEXT_STEPS.md), [trust boundary](SOUNDNESS.md) and [reproduction instructions](README.md).

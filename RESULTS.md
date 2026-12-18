@@ -434,3 +434,23 @@ The third repeats [the binder collision](tests/scapture-rel.50) 160,000
 times before a final eight-rule block proves the target. Each substitution
 has one pair. Repeated terms and short hypothesis lists make these inputs
 inexpensive. They provide no timing for library traces or FLT.
+
+## Ten-rule executable
+
+Run `make reference` and `CPU=18 make ten-benchmark`. The [samples](benchmark/ten.json)
+use the nine-rule timing protocol above. All three earlier inputs have
+identical hashes. [The T workload](tests/tcapture-rel.50) shares eight
+types across 160,000 blocks, each with a reflexivity and a type
+instantiation that requires capture avoidance, followed by the same
+nine-inference finish. The high degree of sharing and short substitution
+lists limit what these results say about library performance.
+
+| Synthetic trace | Bucket bits | Bytes | Inferences | C seconds | Ten seconds | C / Ten | C KiB | Ten KiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Shared | 24 | 15,799,211 | 800,000 | 0.4717 | 0.1367 | 3.45 | 127,276 | 42,156 |
+| Distinct names | 24 | 16,110,797 | 800,000 | 0.4785 | 0.7177 | 0.67 | 128,172 | 465,068 |
+| S capture | 24 | 14,720,191 | 320,009 | 0.4106 | 0.1202 | 3.42 | 161,324 | 37,676 |
+| T capture | 24 | 10,560,261 | 320,009 | 0.4679 | 0.1091 | 4.29 | 132,652 | 29,612 |
+
+`CPU=18 make compact` now repeats the comparison for the ten-rule driver
+after the isolated proof run.

@@ -193,7 +193,7 @@ The intermediate theorem has one **handler premise**, ht_t_contract. On a t reco
 
 [HT_LOCAL_INST](proof/local_inst.ml) proves the analogous result for type instantiation. Free-variable keys and binder types change while bound indices stay unchanged. The invariant of HT_INST_CORE accounts for both a successful result and a clash with the surrounding binders. When Model retries on a fresh variable the body has the same size, the abstraction has the same projection, and that binder cannot clash again.
 
-[HT_PROJECTED](proof/projected.ml) connects both tests and the eight direct rules to ht_set_step for every rule, database and claimed sequent. It uses sets of projected hypotheses, allowing formerly distinct assumptions to coalesce. HT_PROJECTED_CAPTURE exercises a term substitution and a type instantiation that each require a fresh name in Model. These are HOL functions and theorems. The measured [C representation](benchmark/projection/README.md) and the general machine checker do not yet implement all these operations.
+[HT_PROJECTED](proof/projected.ml) connects both tests and the eight direct rules to ht_set_step for every rule, database and claimed sequent. It uses sets of projected hypotheses, allowing formerly distinct assumptions to coalesce. HT_PROJECTED_CAPTURE exercises a term substitution and a type instantiation that each require a fresh name in Model. These are HOL functions and theorems. The [ten-rule call](#the-ten-rule-call) uses the projection results for both substitutions.
 
 ## Union and deletion of projected hypotheses
 
@@ -615,3 +615,34 @@ connects successful validation to the logical step and publication.
 Only the claimed sequent survives. The scratch buffer may be overwritten
 by the next substitution. As before, bounded resources and restrictive
 checks can reject valid proofs.
+
+## The ten-rule call
+
+[HT_TEN_MACHINE](proof/ten_semantic.ml) has the same success result and
+caller responsibilities as the nine-rule call. [ht_ten_layout and
+ht_ten_entry](proof/ten_code.ml) specialize the shared driver to the
+14,603-byte section in `build/ten`, SHA-256
+`587faa40221b09602a59e13fbb60071e5e7eb070fc65ec6da409f486c6ff8429`.
+The conclusion still specifies the fixed beta goal. There are no
+assumptions about the validity of any inference.
+
+At byte 8038 [the guard](proof/type_guard.ml) selects T or skips its
+1,142-byte validator. [HT_TV_VIEW](proof/type_site.ml) gets the original
+type slot vector, dictionaries, archive and memory separation from
+the driver state. [HT_TRULE](proof/trule_run.ml) covers the validator
+through return. [HT_TBIND](proof/tbind_loop.ml) checks the source
+type-variable tags and rewrites decoded slot pairs to canonical type
+IDs in scratch. The [616-byte comparison](proof/treturn.ml) respects
+first-match order, instantiates typed free variables and binder types,
+and preserves bound indices. [HT_LOCAL_INST](proof/local_inst.ml) connects
+this test to Model even if a binder would have to be renamed.
+
+Both substitutions use [the same scan](proof/sclaim_run.ml) in both
+directions. The claimed hypotheses must be distinct modulo alpha.
+Several original hypotheses can have the same image, so comparing
+list lengths would be wrong. [HT_TCLAIM_STEP](proof/tclaim_step.ml)
+connects the T image test to the set-based rule. [HT_SUITE_TEN](proof/suite.ml)
+discharges the validator contract for the shared publication and return
+proof. A successful claim archives the named terms from the trace.
+The comparison stack and traversal budgets are finite. A valid claim
+can be rejected on exhaustion.
