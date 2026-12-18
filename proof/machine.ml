@@ -59,6 +59,7 @@ needs "../../proof/unary_semantic.ml";;
 needs "../../proof/cached_semantic.ml";;
 needs "../../proof/weave_set.ml";;
 needs "../../proof/unique_loop.ml";;
+needs "../../proof/ranges.ml";;
 
 let HT_MACHINE_STREAM = REWRITE_RULE[GSYM HT_STREAM_CHECK] (REWRITE_RULE[GSYM HT_CHECK_EXACT] HT_MACHINE_NATIVE);;
 
