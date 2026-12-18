@@ -1,4 +1,4 @@
-(* The staged payload remains available to the S validator even when
+(* The staged payload remains available to the S and T validators even when
    the projection pass extends its cache and traverses hypotheses. *)
 needs "../../proof/inst_validate.ml";;
 
@@ -40,8 +40,8 @@ let HT_IC_SAVED_SETUP = prove
   CONJ_TAC THENL [ASM_MESON_TAC[];ALL_TAC] THEN CONJ_TAC THENL
    [ASM_MESON_TAC[HT_LINK_KEEP]; ASM_MESON_TAC[HT_IC_PAIRS]]);;
 
-let ht_ic_handler_place = new_definition
- `ht_ic_handler_place pc stack layout classes code cells ends room limit base cap pool <=>
+let ht_ic_shared = new_definition
+ `ht_ic_shared pc stack layout classes code cells ends room limit base cap pool <=>
     let ctx = FST layout in
     let sp = word_sub stack (word 16) in
     ht_ic_place pc stack layout classes code cells ends room limit /\
@@ -50,12 +50,12 @@ let ht_ic_handler_place = new_definition
     ht_ready_place (pc+7007) sp layout pool cells ends room limit /\
     ht_ic_pass pc stack layout classes code cells ends room limit (ht_pc_writes sp pool) /\
     ht_i_hold_clear ctx pc base cap (ht_pc_writes sp pool) /\
-    ht_iv_space ((pc+8038)+14) sp base cap layout pool cells ends room limit /\
     ht_ic_pass pc stack layout classes code cells ends room limit (ht_iv_writes sp base cap)`;;
 
 let ht_ic_continue_spec =
- `!pc stack layout classes code cells ends room limit base cap keep q rest tys tms db ns pending ps xs pool.
-    ht_ic_handler_place pc stack layout classes code cells ends room limit base cap pool /\
+ `!tail pc stack layout classes code cells ends room limit base cap keep q rest tys tms db ns pending ps xs pool.
+    ht_ic_shared pc stack layout classes code cells ends room limit base cap pool /\
+    ht_suite tail (pc+8038) (word_sub stack (word 16)) base cap layout pool cells ends room limit /\
     ht_ic_setup pc stack layout classes code cells ends room limit keep q rest /\
     ALL (nonoverlapping (q,LENGTH rest)) (ht_pc_writes (word_sub stack (word 16)) pool) /\
     ALL (nonoverlapping (q,LENGTH rest)) (ht_iv_writes (word_sub stack (word 16)) base cap) /\
@@ -63,7 +63,7 @@ let ht_ic_continue_spec =
            keep u ==> keep v) /\
     (!u v. ht_protected (ht_iv_writes (word_sub stack (word 16)) base cap) u v ==>
            keep u ==> keep v) /\
-    code = APPEND ht_ready_mc ht_nine_tail
+    code = APPEND ht_ready_mc tail
     ==> ht_ic_continue pc stack layout classes code cells ends room limit base cap
           (ht_ic_saved pc pool layout base cap tys tms pending ps keep) q rest
           tys tms db ns pending ps xs
@@ -72,14 +72,14 @@ let ht_ic_continue_spec =
 
 let HT_IC_CONTINUE = prove
  (ht_ic_continue_spec,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ht_ic_handler_place;LET_DEF;LET_END_DEF] THEN STRIP_TAC THEN
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_ic_shared;LET_DEF;LET_END_DEF] THEN STRIP_TAC THEN
   REWRITE_TAC[ht_ic_continue;hoare;HT_IC_SAVED_ENV] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
   FIRST_ASSUM (ASSUME_TAC o el 4 o CONJUNCTS o REWRITE_RULE[ht_ic_env] o
     check (fun th -> fst(strip_comb(concl th)) = `ht_ic_env`)) THEN
   FIRST_ASSUM (ASSUME_TAC o el 8 o CONJUNCTS o REWRITE_RULE[ht_ic_env] o
     check (fun th -> fst(strip_comb(concl th)) = `ht_ic_env`)) THEN
-  FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ASSUME `code = APPEND ht_ready_mc ht_nine_tail`;
+  FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ASSUME `code = APPEND ht_ready_mc tail`;
        bytes_loaded_append;HT_READY_LENGTH;GSYM WORD_ADD;ARITH_RULE `(pc+7007)+1031 = pc+8038`] o
     check (fun th -> is_comb(concl th) && rand(concl th) = `code:byte list`)) THEN
   MP_TAC(SPECL [`ps:(num#num)list`;`pc+7007`;`word_sub stack (word 16):int64`;
@@ -103,7 +103,7 @@ let HT_IC_CONTINUE = prove
   MP_TAC(SPECL [ht_t_ctx;`pc:num`;`base:int64`;`cap:num`;writes;`s:x86state`;`t:x86state`;
      `pending:ht_rule option`;`ps:(num#num)list`] HT_IC_PAIRS) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];STRIP_TAC] THEN
-  FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ASSUME `code = APPEND ht_ready_mc ht_nine_tail`;
+  FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ASSUME `code = APPEND ht_ready_mc tail`;
        bytes_loaded_append;HT_READY_LENGTH;GSYM WORD_ADD;ARITH_RULE `(pc+7007)+1031 = pc+8038`] o
     el 8 o CONJUNCTS o REWRITE_RULE[ht_ic_env] o
     check (fun th -> fst(strip_comb(concl th)) = `ht_ic_env` && rand(concl th) = `t:x86state`)) THEN
@@ -113,8 +113,9 @@ let HT_IC_CONTINUE = prove
   RULE_ASSUM_TAC (REWRITE_RULE[ARITH_RULE `(pc+7007)+1031 = pc+8038`]) THEN ASM_REWRITE_TAC[]);;
 
 let ht_ic_handler_spec =
- `!pc stack layout classes code cells ends room limit base cap keep q rest tys tms db ns pending ps a bs used pool.
-    ht_ic_handler_place pc stack layout classes code cells ends room limit base cap pool /\
+ `!tail pc stack layout classes code cells ends room limit base cap keep q rest tys tms db ns pending ps a bs used pool.
+    ht_ic_shared pc stack layout classes code cells ends room limit base cap pool /\
+    ht_suite tail (pc+8038) (word_sub stack (word 16)) base cap layout pool cells ends room limit /\
     ht_ic_setup pc stack layout classes code cells ends room limit keep q rest /\
     ALL (nonoverlapping (q,LENGTH rest)) (ht_pc_writes (word_sub stack (word 16)) pool) /\
     ALL (nonoverlapping (q,LENGTH rest)) (ht_iv_writes (word_sub stack (word 16)) base cap) /\
@@ -122,7 +123,7 @@ let ht_ic_handler_spec =
            keep u ==> keep v) /\
     (!u v. ht_protected (ht_iv_writes (word_sub stack (word 16)) base cap) u v ==>
            keep u ==> keep v) /\
-    code = APPEND ht_ready_mc ht_nine_tail /\
+    code = APPEND ht_ready_mc tail /\
     ht_t_span stack layout cells ends room limit a bs /\ LENGTH bs < 2 EXP 64 - 1 /\
     LENGTH db <= limit /\ used <= room
     ==> hoare x86
@@ -137,10 +138,10 @@ let ht_ic_handler_spec =
 let HT_IC_HANDLER = prove
  (ht_ic_handler_spec,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
-  UNDISCH_THEN `code = APPEND ht_ready_mc ht_nine_tail` SUBST_ALL_TAC THEN
+  UNDISCH_THEN `code = APPEND ht_ready_mc tail` SUBST_ALL_TAC THEN
   MATCH_MP_TAC HT_IC_HANDLER_WITH THEN ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THENL
    [MATCH_MP_TAC HT_IC_SAVED_SETUP THEN
-    FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_ic_handler_place;LET_DEF;LET_END_DEF] o
-      check (fun th -> fst(strip_comb(concl th)) = `ht_ic_handler_place`)) THEN ASM_REWRITE_TAC[];
-    MATCH_MP_TAC HT_IC_CONTINUE THEN ASM_REWRITE_TAC[];
+    FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_ic_shared;LET_DEF;LET_END_DEF] o
+      check (fun th -> fst(strip_comb(concl th)) = `ht_ic_shared`)) THEN ASM_REWRITE_TAC[];
+    MATCH_MP_TAC (SPEC `tail:byte list` HT_IC_CONTINUE) THEN ASM_REWRITE_TAC[];
     REWRITE_TAC[HT_IC_SAVED_ENV] THEN GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[ht_ic_done]]);;

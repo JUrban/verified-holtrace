@@ -1,5 +1,5 @@
 (* The remaining input is disjoint from both scratch ranges. A
-   successful claim releases the array even when it held S operands. *)
+   successful claim releases the array even when it held substitution operands. *)
 needs "../../proof/inst_ready.ml";;
 
 let ht_ic_areas = new_definition
@@ -18,15 +18,16 @@ let HT_IC_ROOM = prove
   MESON_TAC[]);;
 
 let ht_ic_close_spec =
- `!pc stack layout classes code cells ends room limit base cap keep pool.
-    ht_ic_handler_place pc (word_sub stack (word 8)) layout classes code cells ends room limit base cap pool /\
+ `!tail pc stack layout classes code cells ends room limit base cap keep pool.
+    ht_ic_shared pc (word_sub stack (word 8)) layout classes code cells ends room limit base cap pool /\
+    ht_suite tail (pc+8038) (word_sub (word_sub stack (word 8)) (word 16)) base cap layout pool cells ends room limit /\
     (!u v. ht_protected (ht_t_writes (word_sub stack (word 8)) (FST layout) cells ends room limit)
            u v ==> keep u ==> keep v) /\
     (!u v. ht_protected (ht_pc_writes (word_sub (word_sub stack (word 8)) (word 16)) pool)
            u v ==> keep u ==> keep v) /\
     (!u v. ht_protected (ht_iv_writes (word_sub (word_sub stack (word 8)) (word 16)) base cap)
            u v ==> keep u ==> keep v) /\
-    code = APPEND ht_ready_mc ht_nine_tail
+    code = APPEND ht_ready_mc tail
     ==> ht_i_t_contract pc stack (FST layout)
       (ht_i_state pool pc stack layout classes
         (ht_ic_areas (word_sub stack (word 8)) (FST layout) cells ends room limit pool)
@@ -35,9 +36,9 @@ let ht_ic_close_spec =
 let HT_IC_CLOSE = prove
  (ht_ic_close_spec,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
-  UNDISCH_THEN `code = APPEND ht_ready_mc ht_nine_tail` SUBST_ALL_TAC THEN
-  FIRST_ASSUM (ASSUME_TAC o CONJUNCT1 o REWRITE_RULE[ht_ic_handler_place;LET_DEF;LET_END_DEF] o
-    check (fun th -> fst(strip_comb(concl th)) = `ht_ic_handler_place`)) THEN
+  UNDISCH_THEN `code = APPEND ht_ready_mc tail` SUBST_ALL_TAC THEN
+  FIRST_ASSUM (ASSUME_TAC o CONJUNCT1 o REWRITE_RULE[ht_ic_shared;LET_DEF;LET_END_DEF] o
+    check (fun th -> fst(strip_comb(concl th)) = `ht_ic_shared`)) THEN
   REWRITE_TAC[ht_i_t_contract;FORALL_PAIR_THM;hoare] THEN
   MAP_EVERY X_GEN_TAC [`tys:type list`;`tms:term list`;`db:(term list#term)list`;
     `ns:(num list)list`;`pending:ht_rule option`;`bs:byte list`;`a:int64`;`c:byte`;
@@ -52,7 +53,7 @@ let HT_IC_CLOSE = prove
   let sp0 = `word_sub stack (word 8):int64` in
   let q = `word_add a (word(2 + LENGTH (xs:byte list))):int64` in
   let layout = mk_var("layout",type_of ht_layout_tm) in
-  let places = [`pc:num`;sp0;layout;`classes:int64`;`APPEND ht_ready_mc ht_nine_tail`;
+  let places = [`tail:byte list`;`pc:num`;sp0;layout;`classes:int64`;`APPEND ht_ready_mc tail`;
                 `cells:int64`;`ends:int64`;`room:num`;`limit:num`;`base:int64`;`cap:num`] in
   let payload = [`keep:x86state->bool`;q] @ tl(tl ht_ic_payload) in
   let cancel = WORD_RULE `word_add (word_sub stack (word 8)) (word 8):int64 = stack` in
