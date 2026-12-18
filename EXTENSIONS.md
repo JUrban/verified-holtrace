@@ -339,14 +339,85 @@ An accepted history must agree with the trace and the supplied patterns.
 
 ## Type definitions, axioms and semantics
 
-For A require a checked theorem without hypotheses of the form P w,
-with P closed in the old context. Derive the new type parameters from
-the sorted distinct type variables in P. Check the fresh type constructor
-and two fresh, distinct constants abs and rep with the appropriate types.
-Record the first result `abs (rep a) = a` and the companion
-`P r = (rep (abs r) = r)` as one extension. D must select the matching
-A entry. Check both claims against the derived terms. This needs general
-type applications beyond Model's Bool, Ind, Tyvar and Fun.
+### Type operators and proper types
+
+The [extended syntax](proof/type_stamp.ml) leaves HOL Light's Model
+datatypes intact. A type application has the internal form
+`Fun Ind (Fun (ht_stamp k) (ht_tyargs xs))`. The index k identifies
+the operator. The syntax reserves 0 for the individual type, 1 for
+prod and 2 for num. The other constructors get fresh indices. Their
+arities and names are checked in the [ordered signature](proof/type_context.ml).
+The raw Ind leaf is reserved for the encoding. In particular,
+`ht_tyapp 0 []` represents the object type ind.
+
+This encoding uses Model as syntax. Its arrows do not prescribe a
+set-theoretic interpretation of an abstract type. HT_TYAPP_INJ proves
+exact identity of the index and arguments, HT_TYAPP_SUBST proves that
+substitution acts componentwise and HT_LANGUAGE_APPLICATION rules out
+applying a value of an abstract type as a function. HT_TYPE_OK_SCHEME
+shows how to check type instances. Matching must exclude the raw Ind
+leaf as a substitution for a polymorphic variable. HT_TYPE_SENTINEL_TEST
+gives a counterexample to using the earlier matcher unmodified.
+
+### Declarations and witnesses
+
+The [extended calculus](proof/type_rules.ml) separates the signature
+from the theory. `ht_signature` checks the ordered declarations and
+the side conditions on each definition. `ht_theory` additionally
+requires a checked witness at each subset introduction. A must supply
+a theorem without hypotheses of the form P w. P must be closed in the
+old context. Its type variables determine the sorted, distinct list
+of parameters. The new operator and both bijection names must be
+fresh. Its two theorems are `abs (rep a) = a` and
+`P r = (rep (abs r) = r)`. D selects a previous A entry. Each claim
+must match the corresponding result. HT_SUBSET_BEFORE recovers the
+earlier derivation for every such entry.
+
+The [independent FLT specification](proof/fermat_goal.ml) writes out
+the expected conclusion, three axioms and two type predicates and
+reflects 24 defining equations from HOL Light. These are the 22 under
+the statement and ONE_ONE and ONTO. It reads no input trace or linker
+output. HT_FLT_SIGNATURE establishes formation of this signature.
+It does not assert existence of a witness or a proof of FLT.
+[HT_FLT_SLICE](proof/fermat_slice.ml) allows auxiliary definitions.
+Retaining each entry fixes the entire declaration, including a type's
+predicate and bijection names. Neither a name collision nor a repeated
+type index can reinterpret it.
+
+The [single-file reference](proof/full_stream.ml) reads native records
+from the empty context. A successful [FLT check](proof/full_fermat.ml)
+entails syntactic derivability with empty hypotheses in an actual
+theory retaining the independent specification. Every type definition
+needs its own checked witness, including types outside the goal.
+This is a soundness implication for the HOL function. The x86 checker
+still stops before the first A.
+
+`make semantic` [evaluates](proof/full_examples.ml) the 260 bytes of
+[box.50](tests/box.50). This introduces a polymorphic type from the
+predicate of equality to the identity function. Reflexivity supplies
+the witness. HT_BOX_RESULT checks the exact new declaration and the
+second bijection theorem without postulates. Twelve rejection tests
+change witness and parameter references, freshness, arity, the D
+index, the final result and related syntax. The same checker also
+evaluates the pure ten-rule and truth fixtures.
+
+### Model extension
+
+The intended semantics follows Kumar, Arthan, Myreen and Owens,
+[HOL with definitions](https://doi.org/10.1007/978-3-319-08970-6_20)
+and [Self-Formalisation of Higher-Order Logic](https://doi.org/10.1007/s10817-015-9357-x).
+The [HOL4 theory](https://github.com/CakeML/cakeml/blob/7babc3d091ea644e651f0b3835c7a2d336ac306c/candle/standard/semantics/holExtensionScript.sml#L389-L398)
+handles a type definition using a closed predicate, an earlier
+inhabitation proof and freshness. A constructor takes interpretations
+of its parameters to the subset satisfying the predicate. The semantic
+obligation is to extend each old model while preserving all old
+interpretations. This would complement the syntactic slice theorem.
+
+That [extension theorem](https://github.com/CakeML/cakeml/blob/7babc3d091ea644e651f0b3835c7a2d336ac306c/candle/standard/semantics/holExtensionScript.sml#L812-L836)
+excludes arbitrary additional axioms. The [infinity model](https://github.com/CakeML/cakeml/blob/7babc3d091ea644e651f0b3835c7a2d336ac306c/candle/standard/semantics/holAxiomsScript.sml#L689-L711)
+requires a set theory containing an infinite set. The corresponding
+HOL Light model construction and a semantics-preserving embedding of
+the earlier fragment remain open. No HOL4 theorem is used as a premise.
 
 ### Foundation policy
 
