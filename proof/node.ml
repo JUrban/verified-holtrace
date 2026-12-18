@@ -55,13 +55,13 @@ let HT_NODE_SUBROUTINE = prove
            read (memory :> bytes64 stack) s = ra /\
            read (memory :> bytes64 (word_add stack (word 8))) s = word b /\
            C_ARGUMENTS [base;word(LENGTH ks);word cap;tbl;word tag;word a] s /\
-           ht_storage ht_hash ks base s /\ ht_heads ht_hash ks tbl (2 EXP 24) s)
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-           ht_intern_result ht_hash ks base tbl (2 EXP 24)
-             (ht_intern ht_hash cap ks (ht_pack tag a b)) s)
+           ht_intern_result (ht_hash cap) ks base tbl (2 EXP 24)
+             (ht_intern (ht_hash cap) cap ks (ht_pack tag a b)) s)
       (MAYCHANGE [RIP;RSP;RAX;RDX;RCX;R8;R9;R10] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
-       MAYCHANGE [memory :> bytes64 (word_add tbl (word(8*ht_hash (ht_pack tag a b))))] ,,
+       MAYCHANGE [memory :> bytes64 (word_add tbl (word(8*ht_hash cap (ht_pack tag a b))))] ,,
        MAYCHANGE [memory :> bytes(base,16*cap)])`,
   REWRITE_TAC[ALLPAIRS;ALL;fst HT_NODE_EXEC;C_ARGUMENTS;SOME_FLAGS] THEN
   REPEAT STRIP_TAC THEN REWRITE_TAC[HT_STORAGE;ht_heads] THEN
@@ -90,7 +90,7 @@ let HT_NODE_SUBROUTINE = prove
    (fun th -> RULE_ASSUM_TAC (REWRITE_RULE[th])) THENL
    [REWRITE_TAC[WORD_SHL_WORD;MULT_CLAUSES;WORD_VAL;GSYM WORD_ADD;ht_pack] THEN
     AP_TERM_TAC THEN ARITH_TAC;ALL_TAC] THEN
-  ASSUME_TAC(SPEC `ht_pack tag a b` HT_HASH_BOUND) THEN
+  ASSUME_TAC(SPECL [`cap:num`;`ht_pack tag a b`] HT_HASH_BOUND) THEN
   X86_SUBROUTINE_SIM_TAC
    (ht_node_mc,HT_NODE_EXEC,44,ht_bind_mc,
      REWRITE_RULE[HT_STORAGE;ht_heads] HT_BIND_SUBROUTINE)
@@ -112,24 +112,24 @@ let HT_NODE_DAG = prove
            read (memory :> bytes64 stack) s = ra /\
            read (memory :> bytes64 (word_add stack (word 8))) s = word b /\
            C_ARGUMENTS [base;word(LENGTH ks);word cap;tbl;word tag;word a] s /\
-           ht_dictionary ht_hash cap base tbl (2 EXP 24) ks s)
+           ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            (if val(read RAX s) = 0 then
-       ~MEM (ht_pack tag a b) ks /\ LENGTH ks = cap /\ ht_dictionary ht_hash cap base tbl (2 EXP 24) ks s
+       ~MEM (ht_pack tag a b) ks /\ LENGTH ks = cap /\ ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks s
      else
-       ?ks' nodes'. ht_dictionary ht_hash cap base tbl (2 EXP 24) ks' s /\
+       ?ks' nodes'. ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks' s /\
              ht_dag names types nodes' ks' /\ nodes' (val(read RAX s)) t /\
              LENGTH ks' = (if MEM (ht_pack tag a b) ks then LENGTH ks else SUC(LENGTH ks)) /\
              (!i x. nodes i x ==> nodes' i x)))
       (MAYCHANGE [RIP;RSP;RAX;RDX;RCX;R8;R9;R10] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
-       MAYCHANGE [memory :> bytes64 (word_add tbl (word(8*ht_hash (ht_pack tag a b))))] ,,
+       MAYCHANGE [memory :> bytes64 (word_add tbl (word(8*ht_hash cap (ht_pack tag a b))))] ,,
        MAYCHANGE [memory :> bytes(base,16*cap)])`,
   REWRITE_TAC[ht_dictionary] THEN REPEAT STRIP_TAC THEN
   GLOBALIZE_PRECONDITION_TAC THEN
   ENSURES_POSTCONDITION_TAC
     `\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-         ht_intern_result ht_hash ks base tbl (2 EXP 24) (ht_intern ht_hash cap ks (ht_pack tag a b)) s` THEN
+         ht_intern_result (ht_hash cap) ks base tbl (2 EXP 24) (ht_intern (ht_hash cap) cap ks (ht_pack tag a b)) s` THEN
   BETA_TAC THEN CONJ_TAC THENL
    [REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT CONJ_TAC THEN
     TRY (FIRST_ASSUM ACCEPT_TAC) THEN

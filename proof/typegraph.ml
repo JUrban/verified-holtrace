@@ -78,24 +78,24 @@ let HT_TYPE_NODE = prove
            read (memory :> bytes64 stack) s = ra /\
            read (memory :> bytes64 (word_add stack (word 8))) s = word b /\
            C_ARGUMENTS [base;word(LENGTH ks);word cap;tbl;word tag;word a] s /\
-           ht_dictionary ht_hash cap base tbl (2 EXP 24) ks s)
+           ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            (if val(read RAX s) = 0 then
-       ~MEM (ht_pack tag a b) ks /\ LENGTH ks = cap /\ ht_dictionary ht_hash cap base tbl (2 EXP 24) ks s
+       ~MEM (ht_pack tag a b) ks /\ LENGTH ks = cap /\ ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks s
      else
-       ?ks' types'. ht_dictionary ht_hash cap base tbl (2 EXP 24) ks' s /\
+       ?ks' types'. ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks' s /\
              ht_graph (ht_tykey names) types' ks' /\ types' (val(read RAX s)) t /\
              LENGTH ks' = (if MEM (ht_pack tag a b) ks then LENGTH ks else SUC(LENGTH ks)) /\
              (!i x. types i x ==> types' i x)))
       (MAYCHANGE [RIP;RSP;RAX;RDX;RCX;R8;R9;R10] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
-       MAYCHANGE [memory :> bytes64 (word_add tbl (word(8*ht_hash (ht_pack tag a b))))] ,,
+       MAYCHANGE [memory :> bytes64 (word_add tbl (word(8*ht_hash cap (ht_pack tag a b))))] ,,
        MAYCHANGE [memory :> bytes(base,16*cap)])`,
   REWRITE_TAC[ht_dictionary] THEN REPEAT STRIP_TAC THEN
   GLOBALIZE_PRECONDITION_TAC THEN
   ENSURES_POSTCONDITION_TAC
     `\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-         ht_intern_result ht_hash ks base tbl (2 EXP 24) (ht_intern ht_hash cap ks (ht_pack tag a b)) s` THEN
+         ht_intern_result (ht_hash cap) ks base tbl (2 EXP 24) (ht_intern (ht_hash cap) cap ks (ht_pack tag a b)) s` THEN
   BETA_TAC THEN CONJ_TAC THENL
    [REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT CONJ_TAC THEN
     TRY (FIRST_ASSUM ACCEPT_TAC) THEN
@@ -111,20 +111,37 @@ let HT_RECORD_READ = prove
   LIST_INDUCT_TAC THEN REWRITE_TAC[ht_records;MEM;PAIR_EQ;HT_STORAGE_CONS] THEN
   ASM_MESON_TAC[]);;
 
+(* Read-only users do not need to know how the writer selects buckets. *)
+let ht_key_reads = new_definition
+ `ht_key_reads ks base s <=>
+    !i k. i < LENGTH ks /\ MEM (i,k) (ht_records ks) ==>
+       read (memory :> bytes64 (word_add base (word(16*i)))) s = k`;;
+
+let HT_KEYS_READ = prove
+ (`!ks base s i k.
+    ht_key_reads ks base s /\ MEM (i,k) (ht_records ks) ==>
+    read (memory :> bytes64 (word_add base (word(16*i)))) s = k`,
+  MESON_TAC[ht_key_reads;HT_RECORD_BOUND]);;
+
+let HT_STORAGE_READS = prove
+ (`!hash ks base s. ht_storage hash ks base s ==> ht_key_reads ks base s`,
+  MESON_TAC[ht_key_reads;HT_RECORD_READ]);;
+
+
 let HT_TYPE_READ = prove
- (`!names types ks f ft hash base s.
-    ht_graph (ht_tykey names) types ks /\ types f ft /\ ht_storage hash ks base s
+ (`!names types ks f ft base s.
+    ht_graph (ht_tykey names) types ks /\ types f ft /\ ht_key_reads ks base s
     ==> ht_tykey names types
       (read (memory :> bytes64 (word_add base (word(16*(f-1))))) s) ft`,
   REWRITE_TAC[ht_graph] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   FIRST_X_ASSUM (MP_TAC o SPECL [`f:num`;`ft:type`]) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[SUC_SUB1] THEN
-  ASM_MESON_TAC[HT_RECORD_READ]);;
+  ASM_MESON_TAC[HT_KEYS_READ]);;
 
 let HT_FUN_READ = prove
- (`!names types ks f x y ft xt yt hash base s.
+ (`!names types ks f x y ft xt yt base s.
     ht_codes names /\ ht_graph (ht_tykey names) types ks /\ LENGTH ks < 2 EXP 31 /\
-    types f ft /\ types x xt /\ types y yt /\ ht_storage hash ks base s
+    types f ft /\ types x xt /\ types y yt /\ ht_key_reads ks base s
     ==> (read (memory :> bytes64 (word_add base (word(16*(f-1))))) s =
          ht_pack 2 x y <=> ft = Fun xt yt)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN

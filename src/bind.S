@@ -1,13 +1,15 @@
 /* System V AMD64. R8 points to 2^24 initialized chain heads.
-   The high 24 bits of the low product choose a bucket, never identity. */
+   Bits 32..55 of the product are masked by the low 24 capacity bits.
+   Keys still match on all 64 bits. Keep capacity fixed for the life of a pool. */
 .text
 .p2align 5
 .global ht_bind
 .type ht_bind,@function
 ht_bind:
-    movabs $0x9e3779b97f4a7c15,%rax
-    imul %rcx,%rax
-    shr $40,%rax
+    imul $0x61c88647,%rcx,%rax
+    shr $32,%rax
+    and $0xffffff,%eax
+    and %edx,%eax
     lea (%r8,%rax,8),%r8
     .incbin "build/fastcode.bin"
 .size ht_bind, .-ht_bind

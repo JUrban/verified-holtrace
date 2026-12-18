@@ -10,7 +10,7 @@ extern uint64_t ht_node(struct record *, uint64_t, uint64_t, uint64_t *,
                         uint64_t, uint64_t, uint64_t);
 extern uint64_t ht_bind(struct record *, uint64_t, uint64_t, uint64_t, uint64_t *);
 
-static const uint64_t mult = UINT64_C(0x9e3779b97f4a7c15);
+static const uint64_t mult = UINT64_C(0x61c88647);
 static const uint64_t mask = (UINT64_C(1) << 31) - 1;
 
 static uint64_t insert(struct record *base, size_t count, size_t capacity,
@@ -38,13 +38,13 @@ int main(void) {
     assert(!mprotect(table,len,PROT_READ|PROT_WRITE));
     assert(!insert(base,0,0,table,0) && !table[0]);
     assert(!mprotect(base,page,PROT_READ|PROT_WRITE));
-    /* Choose distinct packed keys whose hashes alternate between both ends. */
+    /* Choose distinct packed keys whose hashes alternate between zero and the capacity bit. */
     uint64_t inv = 1;
     for (int i = 0; i < 6; ++i) inv *= 2 - mult*inv;
     assert(inv*mult == 1);
     for (size_t i = 0; i < n; ++i) {
         uint64_t k = i == 1 ? UINT64_MAX : inv * ((i&1) ? -i : i);
-        size_t slot = mult*k >> 40;
+        size_t slot = (mult*k >> 32) & n & 0xffffff;
         uint64_t head = table[slot];
         assert(insert(base,i,n,table,k) == i+1);
         assert(table[slot] == i+1 && base[i].key == k && base[i].prev == head);
