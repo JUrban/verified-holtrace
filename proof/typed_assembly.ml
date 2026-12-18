@@ -59,6 +59,7 @@ needs "../../proof/typed_memory.ml";;
 needs "../../proof/typed_agree.ml";;
 needs "../../proof/typed_ranges.ml";;
 needs "../../proof/typed_axiom.ml";;
+needs "../../proof/typed_instance.ml";;
 
 let HT_TD_IDENTICAL = prove
  (`ht_drive_mc = ht_typeddrive_mc`,
@@ -69,3 +70,4 @@ let HT_TD_SETUP = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_RUN_PREPARE;;
 let HT_TD_RECORD_MACHINE = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_RECORDS;;
 let HT_TD_GATE_MACHINE = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_GATE;;
 let HT_TD_POST_MACHINE = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_ACCEPT;;
+let HT_TD_CHECKER = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_CONDITIONAL;;
