@@ -110,18 +110,44 @@ let ht_si_data = new_definition
     ht_project_live (word_add ctx (word 216)) cap base tbl masks cache wire named types ts nodes ks
        (LENGTH ts) s /\ cap < 2 EXP 31`;;
 
-let ht_si_data_spec =
+let HT_TI_SLOT_KEEP = prove
+ (`!ctx nb nc nh tybase tc th tb tymax base cap heads mb slots ks tys s t writes.
+    ht_type_fields ctx tybase tc th tb tymax (LENGTH(ks:int64 list)) (LENGTH(tys:int64 list)) s /\
+    LENGTH tys <= tymax /\ ht_arena tb tys s /\
+    ht_known_clear (ctx,nb,nc,nh,tybase,tc,th,tb,tymax,base,cap,heads,mb,slots) writes /\
+    ht_protected writes s t ==>
+    read (memory :> bytes64 (word_add ctx (word 96))) t = tb /\ ht_arena tb tys t`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_known_clear;ht_name_regions;ht_type_regions;
+    ht_term_regions;ALLPAIRS] THEN STRIP_TAC THEN
+  MP_TAC(SPECL [`ctx:int64`;`tybase:int64`;`tc:num`;`th:int64`;`tb:int64`;`tymax:num`;
+      `LENGTH(ks:int64 list)`;`LENGTH(tys:int64 list)`;`s:x86state`;`t:x86state`] HT_KEEP_TYPE_FIELDS) THEN
+  ANTS_TAC THENL
+   [ASM_REWRITE_TAC[] THEN CONJ_TAC THEN MATCH_MP_TAC HT_PROTECTED_WORDS THEN
+    EXISTS_TAC `writes:(int64#num)list` THEN ASM_REWRITE_TAC[];
+    DISCH_THEN(STRIP_ASSUME_TAC o REWRITE_RULE[ht_type_fields])] THEN
+  ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_KEEP_ARENA THEN
+  MAP_EVERY EXISTS_TAC [`tymax:num`;`s:x86state`] THEN ASM_REWRITE_TAC[] THEN
+  MATCH_MP_TAC HT_PROTECTED_WORDS THEN EXISTS_TAC `writes:(int64#num)list` THEN ASM_REWRITE_TAC[]);;
+
+let ht_ti_data = new_definition
+ `ht_ti_data ctx slots cache wire base masks nodes named types tms ws nb tb names ts ks cap tbl
+             us tslots tws s <=>
+    ht_si_data ctx slots cache wire base masks nodes named types tms ws nb tb names ts ks cap tbl s /\
+    read (memory :> bytes64 (word_add ctx (word 96))) s = tslots /\
+    ht_entries (ht_type_slot types) us tws /\ ht_arena tslots tws s /\ LENGTH us < 2 EXP 64`;;
+
+let ht_ti_data_spec =
  `!layout lc lb tbl masks cache wire limit us vs s writes.
     ht_space layout /\ ht_on_wire layout wire limit /\ lc < 2 EXP 31 /\
     ht_linked (word_add (FST layout) (word 216),lc,lb,tbl,masks,cache,wire,limit) layout us vs s /\
     ht_link_clear (word_add (FST layout) (word 216),lc,lb,tbl,masks,cache,wire,limit) layout writes /\
     ht_pc_filled (FST layout) s ==>
-    ?slots nodes named types ws nb tb names ts ks.
+    ?slots nodes named types ws nb tb names ts ks tslots tws.
       !t. ht_protected writes s t ==>
-      ht_si_data (FST layout) slots cache wire lb masks nodes named types vs ws nb tb names ts ks lc tbl t`;;
+      ht_ti_data (FST layout) slots cache wire lb masks nodes named types vs ws nb tb names ts ks lc tbl us tslots tws t`;;
 
-let HT_SI_DATA = prove
- (ht_si_data_spec,
+let HT_TI_DATA = prove
+ (ht_ti_data_spec,
   REWRITE_TAC[FORALL_PAIR_THM;ht_on_wire;ht_linked;ht_known;ht_link_clear;FST] THEN
   MAP_EVERY X_GEN_TAC (striplist dest_pair ht_layout_tm) THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -151,10 +177,34 @@ let HT_SI_DATA = prove
    [FIRST_ASSUM (ASSUME_TAC o CONJUNCT1 o REWRITE_RULE[ht_entries] o
        check (fun th -> can (term_match [] `ht_entries (ht_reference types nodes) vs tms`) (concl th))) THEN
     ASM_ARITH_TAC;ALL_TAC] THEN
+  SUBGOAL_THEN `LENGTH(us:type list) < 2 EXP 64` ASSUME_TAC THENL
+   [FIRST_ASSUM (ASSUME_TAC o CONJUNCT1 o REWRITE_RULE[ht_entries] o
+       check (fun th -> can (term_match [] `ht_entries (ht_type_slot types) us tys`) (concl th))) THEN
+    ASM_ARITH_TAC;ALL_TAC] THEN
   MAP_EVERY EXISTS_TAC [`mb:int64`;`ps:num->ht_local->bool`;`nodes:num->term->bool`;
       `types:num->type->bool`;`tms:int64 list`;`nb:int64`;`tybase:int64`;`names:num->string->bool`;
-      `ts:int64 list`;`ks':int64 list`] THEN
+      `ts:int64 list`;`ks':int64 list`;`tb:int64`;`tys:int64 list`] THEN
   X_GEN_TAC `t:x86state` THEN DISCH_TAC THEN
   MP_TAC(INST [`nodes:num->term->bool`,`named:num->term->bool`] (SPEC_ALL HT_SI_DECL_KEEP)) THEN ANTS_TAC THENL [ASM_REWRITE_TAC[];STRIP_TAC] THEN
-  ASM_REWRITE_TAC[ht_si_data] THEN MATCH_MP_TAC HT_SI_PROJECT_KEEP THEN
+  MP_TAC(SPEC_ALL HT_TI_SLOT_KEEP) THEN ANTS_TAC THENL [ASM_REWRITE_TAC[];STRIP_TAC] THEN
+  ASM_REWRITE_TAC[ht_ti_data;ht_si_data] THEN MATCH_MP_TAC HT_SI_PROJECT_KEEP THEN
   MAP_EVERY EXISTS_TAC [`cap:num`;`s:x86state`;`writes:(int64#num)list`] THEN ASM_REWRITE_TAC[]);;
+
+let ht_si_data_spec =
+ `!layout lc lb tbl masks cache wire limit us vs s writes.
+    ht_space layout /\ ht_on_wire layout wire limit /\ lc < 2 EXP 31 /\
+    ht_linked (word_add (FST layout) (word 216),lc,lb,tbl,masks,cache,wire,limit) layout us vs s /\
+    ht_link_clear (word_add (FST layout) (word 216),lc,lb,tbl,masks,cache,wire,limit) layout writes /\
+    ht_pc_filled (FST layout) s ==>
+    ?slots nodes named types ws nb tb names ts ks.
+      !t. ht_protected writes s t ==>
+      ht_si_data (FST layout) slots cache wire lb masks nodes named types vs ws nb tb names ts ks lc tbl t`;;
+
+let HT_SI_DATA = prove
+ (ht_si_data_spec,
+  REPEAT GEN_TAC THEN DISCH_THEN(STRIP_ASSUME_TAC o MATCH_MP HT_TI_DATA) THEN
+  MAP_EVERY EXISTS_TAC [`slots:int64`;`nodes:num->ht_local->bool`;`named:num->term->bool`;
+      `types:num->type->bool`;`ws:int64 list`;`nb:int64`;`tb:int64`;`names:num->string->bool`;
+      `ts:int64 list`;`ks:int64 list`] THEN
+  GEN_TAC THEN DISCH_TAC THEN FIRST_ASSUM(fun th -> FIRST_ASSUM(fun h ->
+    ACCEPT_TAC(CONJUNCT1(REWRITE_RULE[ht_ti_data] (MATCH_MP th h))))));;
