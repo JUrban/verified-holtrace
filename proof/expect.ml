@@ -1,6 +1,5 @@
 (* The named term comparator fits the original 316-byte goal slot. *)
-needs "../../proof/goal_terms.ml";;
-needs "../../proof/visit_run.ml";;
+needs "x86/proofs/base.ml";;
 
 let ht_expect_mc = define_assert_from_elf "ht_expect_mc" "../expect.o"
  ([0x48;0xc1;0xe8;0x20;0xba;0x40;0x00;0x00;0x00;0x48;0x8b;0xb7;

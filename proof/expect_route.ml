@@ -1,6 +1,8 @@
 (* Dispatch at byte 69 emits the next expected token and zero, one or
    two child references. These blocks never touch memory or the stack. *)
 needs "../../proof/expect.ml";;
+needs "../../proof/goal_terms.ml";;
+needs "../../proof/visit_run.ml";;
 needs "../../proof/expect_tokens.ml";;
 
 let ht_ex_emit = new_definition
