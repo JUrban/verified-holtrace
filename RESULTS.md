@@ -543,3 +543,10 @@ spends most of its time in the kernel. Smaller tables touch fewer
 pages. The best two results are close. These sizes are separate builds,
 and this prefix has only 11,983 term slots. A table chosen for this
 workload could have expensive collision chains on a full segment.
+
+At revision `6439bde` I replayed both semantic theorems from clean builds
+at each of the four widths. The eight launcher executable hashes and all
+eight extracted checker hashes matched the corresponding JSON records.
+Each build passed both `make test-core` and `make test-prex`, including
+the rejection tests. The proof covers the extracted checker under its
+entry contract. Recording a launcher hash does not verify its C code.

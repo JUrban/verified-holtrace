@@ -268,8 +268,9 @@ verdict remain outstanding.
 [Segment 17](../segments-17.json) added 10,373,477 claims in
 301,364,370 bytes. [Candle](follow-17.json) resolved 7,849 imports,
 recorded 5,669 exports and took 75.39 s. The separate C check took
-10.86 s with imports assumed. HOL Light replay completed segment 16 in
-6,292.4 CPU seconds. The final statement and link remain outstanding.
+10.86 s with imports assumed. HOL Light replay completed segments 16 and 17 in
+6,292.4 and 1,388.3 CPU seconds respectively. All 17 cuts agree on the export
+count. The final statement and link remain outstanding.
 
 Across 5,776,752,765 bytes Candle checked 185,309,201 claims, resolved
 106,084 imports and recorded 113,450 exports, 3,873 definitions, 33 type
