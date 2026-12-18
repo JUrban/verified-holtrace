@@ -748,8 +748,10 @@ independent decoder. For every surface type it checks that equivalent
 keys have the same x86 ID and distinct keys never share an ID.
 The [five local routines](EXTENSIONS.md#machine-type-applications)
 cover interning, arity and operand decoding, operator lookup and construction.
-Python cross-checks arities, creates the operator table, supplies the calling
-sequence and publishes wire slots. It assumes the declarations and
+For introduced operators and ind the harness also calls the linked
+[1,062-byte resolver](src/tyresolve.S) on the payload after b and compares
+its ID and scratch contents with the individual calls. Python cross-checks
+arities, creates the operator table and publishes wire slots. It assumes the declarations and
 does not check witnesses, terms, claims or goals.
 
 | Input | Type slots | Distinct surface types | Dictionary nodes | Operator applications | Operators used |
@@ -768,7 +770,7 @@ pruning, reproduce in Bash with
 
 ```sh
 set -eo pipefail
-make build/tybuild.so build/tyarity.so build/typaram.so build/tylookup.so
+make build/tybuild.so build/tyarity.so build/typaram.so build/tylookup.so build/tyresolve.so
 for f in prime fermat-pruned joined
 do
     LC_ALL=C grep -aE '^[abA]' "build/$f.50" >"build/$f.types"

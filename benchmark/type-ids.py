@@ -2,7 +2,7 @@
 
 The input contains a, b and A rows in file order. Python supplies the
 declaration context, wire slot publication and control flow.
-Only the five named subroutines run as assembly. On each row, check
+Only the local routines and the combined resolver run as assembly. On each row, check
 operand positions independently and compare ID equality in both directions
 with a dictionary keyed by flat, named surface syntax and earlier IDs.
 """
@@ -34,6 +34,8 @@ count_args.restype = Magnitude
 build = ct.CDLL("build/tybuild.so")
 read = ct.CDLL("build/typaram.so")
 ops = ct.CDLL("build/tylookup.so")
+resolve = routine(ct.CDLL("build/tyresolve.so"), "test_tyresolve",
+                  [ct.c_void_p, word, ptr, ptr, word])
 intern = routine(build, "test_tybuild", [ptr, word])
 chain = routine(build, "test_tychain", [ptr, ptr, word])
 params = routine(read, "test_typaram", [ct.c_void_p, word, ptr, ct.c_void_p, word, ptr])
@@ -44,7 +46,7 @@ cap = (1 << 22) - 1
 records = (word * (2 * cap))()
 heads = (word * (1 << 24))()
 slots = (word * cap)()
-ctx = (word * 19)()
+ctx = (word * 60)()
 classes = (ct.c_ubyte * 512).in_dll(read, "ht_class_data")
 ctx[4:8] = ct.addressof(records), 0, cap, ct.addressof(heads)
 ctx[12:15] = ct.addressof(slots), 0, cap
@@ -54,6 +56,7 @@ operators = {}
 bool_id = intern(ctx, 0)
 marker = intern(ctx, 1)
 scratch = (word * 1024)()
+workspace = (word * 1024)()
 dest = ct.addressof(scratch) + 16
 out = (word * 2)()
 shorts = b"!@#$%^&*()"
@@ -85,6 +88,7 @@ def add(name, arity, index):
     operators[name] = arity, stamp, buf
     i = len(rows) - 4 * (count + 1)
     rows[i:i+4] = ct.addressof(buf), len(name), arity, stamp
+    ctx[57:60] = ct.addressof(rows) + i * 8, count + 1, marker
 
 
 def apply(line):
@@ -121,7 +125,11 @@ def apply(line):
     assert stamp and (n, stamp) == operators[name][:2]
     uses[name.decode("ascii")] += 1
     scratch[0], scratch[1] = marker, stamp
-    return key, chain(ctx, scratch, n + 2)
+    # Run the combined routine first, so that lookup and insertion both run.
+    got = resolve(ct.addressof(buf) + 1, len(line) - 1, ctx, workspace, len(workspace) - 2)
+    assert got and got == chain(ctx, scratch, n + 2)
+    assert workspace[:n+2] == scratch[:n+2] and ctx[13] == count
+    return key, got
 
 
 add(b"ind", 0, 0)

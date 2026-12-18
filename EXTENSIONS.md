@@ -387,6 +387,9 @@ intern table as ordinary function types. Its current local contracts are
   Its output is a scratch array of canonical IDs in input order and a
   pointer and length for the remaining operator name. HT_TP_CONSTRUCTOR
   describes the array after prefixing it with the marker and stamp.
+* [HT_TYREAD_MACHINE](proof/tyread.ml) links the arity and argument
+  readers. On success the 767-byte routine returns the exact suffix
+  pointer and length together with the argument IDs.
 * [HT_TYLOOKUP_LOOP](proof/tylookup.ml) searches newest-first 32-byte
   rows containing a name slice, arity and stamp ID. Success in the
   61-byte routine identifies an entry with exactly those name bytes
@@ -402,9 +405,11 @@ intern table as ordinary function types. Its current local contracts are
   returns zero and the caller must stop.
 
 [Tests on the full type streams](RESULTS.md#type-ids-on-real-traces)
-use an unverified caller. An integrated machine proof still has to
-establish each precondition, starting with operator installation and
-arity decoding, and publish the final type ID in the wire slots.
+use an unverified caller. In the linked [resolver](proof/tyresolve.ml),
+HT_TRES_READ and HT_TRES_LOOKUP cover the two calls leading to the
+constructor fold. The [directory footprint](proof/op_footprint.ml)
+includes both the rows and their name slices. The final fold, operator
+installation and publication to the wire slots still need integration.
 
 ### Declarations and witnesses
 
