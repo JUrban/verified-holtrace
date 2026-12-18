@@ -114,12 +114,12 @@ reporting the result remain outside the verified call.
 
 ## Target judgment
 
-The primary result will be **syntactic derivability** relative to an
+The primary result is **syntactic derivability** relative to an
 explicit ordered context. A successful call must identify a well-formed
 extension history and derive the independent target with empty hypotheses
 in that history. Each step may use only earlier declarations and proved
-sequents. Prove a weakening lemma for *fresh* extensions so previously
-published sequents retain their meaning. A name resolves to a checked
+sequents. [Weakening](proof/opaque_rules.ml) preserves previously published
+sequents under fresh extensions. A name resolves to a checked
 slot. The final statement, the transitive definitions of all symbols
 in it and the permitted axioms must match the independent specification.
 An input which also supplies a goal only proves the theorem for that
@@ -138,14 +138,9 @@ particular goal. A fixed benchmark needs its own pinned specification.
 3. At each use check that the entire requested type is an instance of the
    declared scheme, including repeated type parameters. T also acts on
    the instance type of a constant. It must preserve its symbol.
-4. Keep opaque symbols and definition DAGs during replay. For the first
-   prefix prove a simulation by the expansion of [context.ml](proof/context.ml)
-   and [named.ml](proof/named.ml). The key lemmas needed are stability of
-   old expansions, commutation with substitution and instantiation modulo
-   alpha, and preservation of inference under expansion. A definition
-   theorem then expands to reflexivity. The existing named checker uses
-   two passes and exact equality. Its theorem alone does not establish
-   that simulation for the [set checker](proof/projected.ml).
+4. Keep opaque symbols and definition DAGs during replay. Expansion
+   is a mathematical interpretation in the soundness proof. It need
+   never be materialized by the checker.
 
 ## Implemented constant rules
 
@@ -156,7 +151,7 @@ are pairs of a name and a typed right-hand side, newest first. The
 is `SOME(env,h,p)`, then `ht_history env` and `ht_proves env h p` hold
 and every term in the sequent has type bool. With an empty history
 `HT_OPAQUE_PURE` recovers the pure calculus. A client must identify the
-expected history as well as the expected theorem.
+expected theorem and the definitions that give the statement its meaning.
 
 * [Scope and type schemes](proof/opaque.ml) restrict constant uses to
   instances of earlier declarations. Instantiating a symbol with scheme
@@ -181,8 +176,39 @@ requires explicit guards for binders, S and F. The [namespace
 routine](proof/qualify.ml) interns a leading byte for a nonempty symbol,
 with 118 for variables and 99 for constants. The [qualified wrapper](proof/qualify_layout.ml)
 and [type instance proof](proof/scheme_return.ml) handle the two
-namespaces and repeated type parameters. The proof of expansion into
-Model for nonempty histories is open.
+namespaces and repeated type parameters.
+
+## Conservativity and target dependencies
+
+[HT_CONSERVATIVE](proof/expansion_sound.ml) proves that a checked
+hypothesis-free derivation in any constant history expands to a derivation
+in Model's pure calculus. HOL_IS_SOUND then gives Model validity.
+[HT_OUTER_SEMANTIC](proof/outer_semantic.ml) transfers both results to
+a successful machine return, with HT_MONO_SEMANTIC and HT_PREX_SEMANTIC
+for the two launchers.
+
+* [Interpretation](proof/expansion_history.ml) constructs each closed body
+  using earlier definitions. [Type variables](proof/expansion_types.ml) in
+  a body are determined by the instance of its declared scheme.
+* [Type instantiation](proof/expansion.ml) and [term substitution](proof/expansion_subst.ml)
+  commute with expansion modulo alpha. A definition equation expands to
+  reflexivity modulo alpha.
+* Two distinct constants may have identical bodies. The [dependency proof](proof/expansion_deps.ml)
+  permits the expanded derivation to use fewer hypotheses. This handles
+  deletion of assumptions that become equal after expansion. The
+  [ten rule proofs](proof/expansion_rules.ml) use Model's own inference rules.
+
+[HT_SLICE_CHECK](proof/expansion_slice.ml) permits an independent, smaller
+history if it is well formed, the goal is in scope there, and every entry
+also occurs in the checked history with the same typed body. Extra fresh
+definitions may be interleaved. The two expanded goals are literally equal.
+For [MONO_EXISTS](proof/outer_basis.ml), T, conjunction, implication,
+universal quantification and existence suffice. The specialized theorem
+HT_MONO_BASIS_MACHINE identifies the pure goal using only those five.
+The current adapter still supplies all nine descriptors, and the machine
+still checks all nine. A future general reader can validate the remaining
+declarations directly in the trace. The body comparison in this theorem
+is exact and does not permit binder changes.
 
 ## Type definitions, axioms and semantics
 
