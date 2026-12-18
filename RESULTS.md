@@ -1028,3 +1028,24 @@ pairs. Its median elapsed time was 8.82% lower. This is the first
 full-file comparison in which the experimental checker beats C.
 The published typed machine theorem uses the earlier section and still
 has premises for initialization and the handler contract.
+
+### A second library under the T visit limit
+
+`CPU=17 make test-typed-multi` uses the public `multi.50` installed
+by `make setup`. An adapter with an [independently written target](scripts/multi-goal.py)
+compares the final theorem with JORDAN_SCHOENFLIES_S2 from the pinned
+HOL Light `Multivariate/cauchy.ml`. The type indices match this trace's
+introduction order. This run checks the formula in the trace's own
+context and uses the same three axiom vectors as the FLT adapter. It
+does not pin a separate dependency history for that formula.
+
+All 878,049,841 bytes, 28,085,600 claims and 26 type introductions
+passed with the same 25,981-byte checker section as the timed wide
+Fermat run (`7ea120b8a9addc1c5ee13081eeecec077ba4452849c371617237c17ccf86639a`).
+The multi launcher SHA-256 was
+`b256ad275c562584f78aa0e358efdbbef710e609c1f3346d9ee500f0fd5c3426`.
+One run on CPU 17 took 34.297165 seconds wall, 27.335589 user,
+6.959895 system and 9,065,792 KiB peak RSS with 3,213,038 minor
+faults. The 2^26 visit budget sufficed here. It still bounds
+completeness on arbitrary inputs. This is a coverage test with other
+cores busy and no end-to-end machine theorem for the multi target.

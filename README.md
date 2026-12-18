@@ -60,6 +60,7 @@ make test              # build, compare linked code and data, run regressions an
 make -j2 prove         # separate fresh HOL processes for semantics and machine proofs
 make core              # extract and C-check three prime.50 prefixes
 make test-core         # check library prefixes and mutations
+CPU=17 make test-typed-multi  # experimental full multi.50 check, allow 10 GiB
 build/pair-exists <build/pair-exists.50   # accepted PAIR_EXISTS_THM
 CPU=18 taskset -c 18 make classical-benchmark
 build/basis <build/mono-exists.50   # accepted MONO_EXISTS

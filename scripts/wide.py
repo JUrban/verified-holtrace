@@ -27,6 +27,7 @@ def specialize(root):
     once(root/"Makefile", "-DHT_TYPED_DRIVER -o $@ src/typed_launch.c",
          "-DHT_TYPED_DRIVER -DHT_WIDE -o $@ src/typed_launch.c")
     once(root/"Makefile", "-DHT_TYPED_DRIVER -DHT_SAMPLE", "-DHT_TYPED_DRIVER -DHT_WIDE -DHT_SAMPLE")
+    once(root/"Makefile", "-DHT_TYPED_DRIVER -DHT_MULTI", "-DHT_TYPED_DRIVER -DHT_WIDE -DHT_MULTI")
     # Keep other proof targets' launchers compatible with the new region size.
     once(root/"src/unary_launch.c", "allocate(1u<<24,sizeof(uint64_t))",
          "allocate(1u<<28,sizeof(uint64_t))")
@@ -56,6 +57,7 @@ def main():
     mode.add_argument("--compose", action="store_true")
     mode.add_argument("--profile", action="store_true")
     mode.add_argument("--filter", action="store_true")
+    mode.add_argument("--multi", action="store_true")
     args = parser.parse_args()
     base = Path(__file__).resolve().parents[1]
     build = base/"build"
@@ -81,6 +83,11 @@ def main():
         subprocess.run(["make", "test-typed"], cwd=root, check=True)
     else:
         subprocess.run(["python3", "tests/typed.py"], cwd=root, check=True)
+    if args.multi:
+        subprocess.run(["make", "build/typed-multi"], cwd=root, check=True)
+        for suffix in ("", ".bin"):
+            shutil.copy(out/("typed-multi"+suffix), build/("typed-multi"+suffix))
+        return
     if args.profile:
         subprocess.run(["make", "build/typed-profile"], cwd=root, check=True)
         with (build/"typed-wide-profile.json").open("w") as log:

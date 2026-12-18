@@ -2,6 +2,9 @@
    The trace proposes names for the manifest, with no supplied proofs. */
 #include "typed.h"
 #include "typed-goals.h"
+#ifdef HT_MULTI
+#include "multi-goal.h"
+#endif
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -120,6 +123,9 @@ int main(int argc, char **argv) {
     struct vector goal;
     if (!strcmp(argv[1],"box")) goal=VECTOR(ht_box);
     else if (!strcmp(argv[1],"prime")) goal=VECTOR(ht_prime);
+#ifdef HT_MULTI
+    else if (!strcmp(argv[1],"multi")) goal=VECTOR(ht_multi);
+#endif
     else if (!strcmp(argv[1],"anchors")) goal=ht_required[25];
     else if (!strcmp(argv[1],"fermat")) goal=VECTOR(ht_fermat);
     else return 111;
