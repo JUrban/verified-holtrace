@@ -2,7 +2,7 @@
    are checked together. Definition installation and publication remain open. *)
 needs "../../proof/outer.ml";;
 needs "../../proof/outer_verify.ml";;
-needs "../../proof/outer_declarations.ml";;
+needs "../../proof/outer_compare.ml";;
 
 let ht_outer_program = new_definition
  `ht_outer_program tail = APPEND (ht_exports_program tail) ht_opaquegate_mc`;;
