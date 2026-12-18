@@ -71,7 +71,7 @@ let HT_I_DROP = prove
 let ht_i_t_contract = new_definition
  `ht_i_t_contract pc stack ctx state_ok keep <=>
     !st bs a c xs rest.
-      ht_set_live st /\ ht_drive_region a bs pc stack /\ ht_take_record bs = SOME(c,xs,rest) /\
+      ht_term_live st /\ ht_drive_region a bs pc stack /\ ht_take_record bs = SOME(c,xs,rest) /\
       val c = 116 ==>
       hoare x86
        (\s. ht_i_call (word_add a (word 1)) xs 116 pc stack ctx 54 s /\

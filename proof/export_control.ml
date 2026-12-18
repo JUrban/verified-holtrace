@@ -26,7 +26,7 @@ let ht_with_exports = new_definition
 let ht_slash_contract = new_definition
  `ht_slash_contract pc stack ctx state_ok keep <=>
     !st bs a c xs rest.
-      ht_set_live st /\ ht_drive_region a bs pc stack /\ ht_take_record bs = SOME(c,xs,rest) /\ val c = 47
+      ht_term_live st /\ ht_drive_region a bs pc stack /\ ht_take_record bs = SOME(c,xs,rest) /\ val c = 47
       ==> hoare x86
        (\s. ht_slash_call a pc stack ctx xs rest s /\ state_ok a bs st s)
        (\s. ht_drive_resume (word_add a (word(2 + LENGTH xs))) rest pc stack ctx (read RAX s) s /\

@@ -2,9 +2,26 @@
    a logical parameter of the handler contract, not a runtime switch. *)
 needs "../../proof/set_stream.ml";;
 
+(* The handler only needs well-typed term slots. In particular its
+   archive can contain claims justified in an extended signature.
+   HT_POLICY_SOUND still proves the whole pure replay from scratch. *)
+let ht_term_live = new_definition
+ `ht_term_live (tys:type list,tms,db:(term list#term)list,names:(num list)list,pending:ht_rule option)
+    <=> ALL ht_wt tms`;;
+
+let HT_TERM_LIVE = prove
+ (`!line st st'. ht_term_live st /\ ht_set_advance line st = SOME st' ==> ht_term_live st'`,
+  REWRITE_TAC[FORALL_PAIR_THM;HT_SET_ADVANCE;ht_term_live] THEN
+  REPEAT GEN_TAC THEN REPEAT(COND_CASES_TAC THEN ASM_REWRITE_TAC[]) THEN
+  REWRITE_TAC[HT_BIND;HT_OPTION_GUARD;option_INJ;option_DISTINCT;PAIR_EQ;ALL] THEN
+  MESON_TAC[HT_TM_WT;ALL]);;
+
+let HT_TERM_INITIAL = prove
+ (`ht_term_live ht_initial`, REWRITE_TAC[ht_initial;ht_term_live;ALL]);;
+
 let ht_policy_live = new_definition
  `ht_policy_live use_sets st <=>
-     if use_sets then ht_set_live st else ht_live st`;;
+     if use_sets then ht_term_live st else ht_live st`;;
 
 let ht_policy_advance = new_definition
  `ht_policy_advance use_sets line st =
@@ -29,11 +46,11 @@ let HT_POLICY_LIVE = prove
  (`!use_sets line st st'. ht_policy_live use_sets st /\
      ht_policy_advance use_sets line st = SOME st' ==> ht_policy_live use_sets st'`,
   REWRITE_TAC[FORALL_BOOL_THM;ht_policy_live;ht_policy_advance;
-              HT_SET_ADVANCE_LIVE;HT_ADVANCE_LIVE]);;
+              HT_TERM_LIVE;HT_ADVANCE_LIVE]);;
 
 let HT_POLICY_START = prove
  (`!use_sets. ht_policy_live use_sets ht_initial`,
-  REWRITE_TAC[ht_policy_live;HT_SET_LIVE_INITIAL;HT_LIVE_INITIAL;COND_ID]);;
+  REWRITE_TAC[ht_policy_live;HT_TERM_INITIAL;HT_LIVE_INITIAL;COND_ID]);;
 
 let HT_POLICY_NONCLAIM = prove
  (`!c use_sets xs st. ~(c = 116) ==>
