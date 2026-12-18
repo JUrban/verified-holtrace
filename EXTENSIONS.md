@@ -647,9 +647,12 @@ reference level. The existing constant manifest must contain the two
 names in order, abstraction then representation, interleaved with
 ordinary definitions. This rules out aliases with earlier constants
 and with one another. The theorem gives the extended theory and exact
-record transition. The machine still needs to compare these two
-manifest entries, link the checks, write the new symbols and check
-both bijection claims. The classical driver still rejects A.
+record transition. [HT_APINS_DESCRIPTOR](proof/apins.ml) proves the
+70-byte x86 comparison checks both entries against the decoded
+descriptor and rejects a short manifest. [Tests](tests/apins.py)
+include swapped rows and byte differences after a long common prefix.
+Linking these checks, writing the new symbols and checking both
+bijection claims remain open. The classical driver still rejects A.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and

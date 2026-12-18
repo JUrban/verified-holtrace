@@ -10,6 +10,7 @@ needs "../../proof/ordered.ml";;
 needs "../../proof/ajoin.ml";;
 needs "../../proof/opindex.ml";;
 needs "../../proof/opfresh.ml";;
+needs "../../proof/apins.ml";;
 needs "../../proof/subset_names.ml";;
 needs "../../proof/type_store.ml";;
 needs "../../proof/scheme_plain.ml";;
