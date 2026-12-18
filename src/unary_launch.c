@@ -1,10 +1,16 @@
 /* Development adapter. Input, memory preparation and reporting are
    outside the x86 call contract. */
+#ifdef HT_NINE
+#include "inst.h"
+#else
 #include "claims.h"
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 
-#ifdef HT_CACHED
+#ifdef HT_NINE
+extern uint64_t ht_cached(const unsigned char *,uint64_t,struct ht_inst *);
+#elif defined(HT_CACHED)
 #include "project.h"
 struct cached_context {
     struct ht_claims core;
@@ -52,7 +58,13 @@ int main(void) {
         .ends=allocate(n+1,sizeof(uint64_t)),.limit=n
     };
 #ifdef HT_CACHED
-    struct cached_context ctx={s,{
+#ifdef HT_NINE
+    struct ht_inst ctx={
+        .ids=allocate(n,sizeof(uint64_t)),.capacity=n,
+#else
+    struct cached_context ctx={
+#endif
+        .core=s,.projection={
         pool(n),allocate(n+1,sizeof(uint32_t)),allocate(n+1,sizeof(uint32_t)),
         0,s.rules.decl.terms.records,64*n
     }};

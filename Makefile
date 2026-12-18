@@ -24,7 +24,7 @@ build/scan.o: src/scan.S | build
 	$(CC) -c -o $@ $<
 build/scan.so: build/scan.o build/digits.bin src/digits.S
 	$(CC) -shared -nostdlib -o $@ build/scan.o src/digits.S
-check: build/srule-test build/eight-large build/sclaim-test build/sbind-test build/smatch-test build/eight build/rawfree.bin build/visit-test build/seven build/inference build/sets-test build/unique-test build/weave-test build/cached build/alpha.so build/rawalpha.bin build/project.so build/rawproject.bin build/unary build/merge-test build/rawmerge.bin build/slice build/claims-test build/sequence.so build/fixed-test build/slot.so build/duo.so build/finish.o build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so build/extendcomb.so build/extendabs.so build/name.so build/publish.so build/tyvar.so build/token.so build/fun.so build/tycon.so build/constructor.so build/atom.so build/variable.so build/unfun.so build/predicate.so build/primitive.so build/constant.so build/line.so build/header.so build/record.so build/drive-test build/declarations-test
+check: build/nine build/srule-test build/eight-large build/sclaim-test build/sbind-test build/smatch-test build/eight build/rawfree.bin build/visit-test build/seven build/inference build/sets-test build/unique-test build/weave-test build/cached build/alpha.so build/rawalpha.bin build/project.so build/rawproject.bin build/unary build/merge-test build/rawmerge.bin build/slice build/claims-test build/sequence.so build/fixed-test build/slot.so build/duo.so build/finish.o build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so build/extendcomb.so build/extendabs.so build/name.so build/publish.so build/tyvar.so build/token.so build/fun.so build/tycon.so build/constructor.so build/atom.so build/variable.so build/unfun.so build/predicate.so build/primitive.so build/constant.so build/line.so build/header.so build/record.so build/drive-test build/declarations-test
 	objcopy -O binary -j .text build/alpha.so build/libalpha.bin
 	cmp build/rawalpha.bin build/libalpha.bin
 	objcopy -O binary -j .text build/project.so build/libproject.bin
@@ -165,6 +165,7 @@ test: check build/weave-test build/merge-test build/scan-test build/index-test b
 	python3 tests/seven.py
 	python3 tests/eight.py
 	python3 tests/large.py
+	python3 tests/nine.py
 	python3 tests/project.py
 	python3 tests/segments.py
 	python3 tests/test.py
@@ -187,7 +188,7 @@ fermat:
 replay:
 	scripts/replay.sh
 clean:
-	rm -f build/{sopen.o,sranges.o,rawsopen.bin,rawsranges.bin,rawsrule.bin,srule-test,test-srule.bin,eight-large,eight-large.bin,eight-large.classes,sclaim-test,scompare.o,scover.o,sclaim.o,rawscompare.bin,rawscover.bin,rawsclaim.bin,project-sclaim,sbind-test,sbind.o,rawsbind.bin,smatch-test,smatch.o,rawsmatch.bin,project-smatch,project-inst,eight,absload.o,absmatch.o,setone.o,seven,absopen.o,visit-test,project-visit,visit.o,trans.o,holdleft.o,holdclaim.o,mkcomb.o,inference,triple.o,twice.o,guard*.o,orient.o,setpair.o,setopen.o,sets-test,unique.o,unique-test,weave-test,weave.o,cached,precache.o,refl.o,alpha.so,alpha.o,project.so,project.o,close.o,lintern.o,unary,deny.o,rb.o,equation.o,assume.o,merge.o,merge-test,target.o,goal.o,claims.o,claims-test,sub.o,sequence.o,sequence.so,series.o,fixed.o,fixed-test,slot.o,slot.so,duo.o,duo.so,wrap?.o,dispatch.o,drive.o,drive-test,slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,record.so,record.o,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
+	rm -f build/{nine,nine.bin,nine.classes,bodyinst.bin,guardinst.o,rawguardinst.bin,sopen.o,sranges.o,rawsopen.bin,rawsranges.bin,rawsrule.bin,srule-test,test-srule.bin,eight-large,eight-large.bin,eight-large.classes,sclaim-test,scompare.o,scover.o,sclaim.o,rawscompare.bin,rawscover.bin,rawsclaim.bin,project-sclaim,sbind-test,sbind.o,rawsbind.bin,smatch-test,smatch.o,rawsmatch.bin,project-smatch,project-inst,eight,absload.o,absmatch.o,setone.o,seven,absopen.o,visit-test,project-visit,visit.o,trans.o,holdleft.o,holdclaim.o,mkcomb.o,inference,triple.o,twice.o,guard*.o,orient.o,setpair.o,setopen.o,sets-test,unique.o,unique-test,weave-test,weave.o,cached,precache.o,refl.o,alpha.so,alpha.o,project.so,project.o,close.o,lintern.o,unary,deny.o,rb.o,equation.o,assume.o,merge.o,merge-test,target.o,goal.o,claims.o,claims-test,sub.o,sequence.o,sequence.so,series.o,fixed.o,fixed-test,slot.o,slot.so,duo.o,duo.so,wrap?.o,dispatch.o,drive.o,drive-test,slice,*.bin,walk.o,code.o,scan.o,scan.so,index.o,index.so,record.so,record.o,header.so,header.o,line-test,line.so,line.o,declarations-test,constant.so,constant.o,primitive.so,primitive.o,primitive-test,predicate.so,predicate.o,unfun.so,unfun.o,variable-test,variable.so,variable.o,atom.so,atom.o,constructor-test,constructor.so,constructor.o,tycon.so,tycon.o,fun.so,fun.o,token.o,token.so,token-test,tyvar-test,tyvar.o,tyvar.so,publish-test,publish.o,publish.so,name.o,name.so,extendcomb.o,extendcomb.so,extendabs.o,extendabs.so,finish.o,emit.o,emit.so,abs.o,abs.so,comb-bench,payloads,comb.o,comb.so,args.o,args.so,pair.o,pair.so,apply-test,apply.o,apply.so,app-test,app.o,app.so,node.o,node.so,bind.o,bind.so,node-test,fast.o,fast.so,fast-test,insert.o,intern.o,intern.so,intern-test,find.o,find.so,find-test,fetch.o,fetch.so,put.o,get.o,linked-*.o,arena.so,arena-test,index-test,scan-test}
 
 .PHONY: scan-benchmark scan-traces
 scan-traces: check
@@ -516,7 +517,7 @@ build/fixed.o: src/fixed.S src/rules.h src/layout.h build/duocode.bin build/slot
 build/rawfixed.bin: build/fixed.o
 	objcopy -O binary -j .text $< $@
 
-build/fixed-test: tests/fixed.c tests/fixed.S src/sub.h src/rules.h build/rawsub.bin src/layout.h build/rawdrive.bin build/dispatch.bin build/rawfixed.bin src/classes.S build/digits.bin build/short.bin
+build/fixed-test: tests/fixed.c tests/fixed.S src/inst.h src/claims.h src/project.h src/rules.h build/rawsub.bin src/layout.h build/rawdrive.bin build/dispatch.bin build/rawfixed.bin src/classes.S build/digits.bin build/short.bin
 	$(CC) $(CFLAGS) -o $@ tests/fixed.c tests/fixed.S src/classes.S
 
 build/series.o: src/series.S build/slotcode.bin
@@ -530,7 +531,7 @@ build/sequence.so: build/sequence.o build/digits.bin build/short.bin src/classes
 
 build/rawsequence.bin: build/sequence.o
 	objcopy -O binary -j .text $< $@
-build/sub.o: src/sub.S src/sub.h src/rules.h src/layout.h build/rawsequence.bin build/slotcode.bin
+build/sub.o: src/sub.S src/inst.h src/claims.h src/project.h src/rules.h src/layout.h build/rawsequence.bin build/slotcode.bin
 	$(CC) -c -o $@ $<
 build/rawsub.bin: build/sub.o
 	objcopy -O binary -j .text $< $@
@@ -923,3 +924,14 @@ build/srule-test: tests/srule.c tests/srule.S $(INST_HEADERS) build/rawsrule.bin
 	$(CC) $(CFLAGS) -o $@ $< tests/srule.S
 	objcopy -O binary -j .ht_srule $@ build/test-srule.bin
 	cmp build/test-srule.bin build/rawsrule.bin
+
+build/bodyinst.bin: build/rawsrule.bin
+	cp $< $@
+build/guardinst.o: OPCODE=83
+NINE_PARTS = $(subst build/rawabsrule.bin,build/rawguardinst.bin build/rawsrule.bin build/rawabsrule.bin,$(subst build/rawclaims.bin,build/rawsub.bin build/rawclaims.bin,$(EIGHT_PARTS)))
+build/nine: src/unary_launch.c src/inference.S src/classes.S $(INST_HEADERS) $(NINE_PARTS) build/digits.bin build/short.bin
+	$(CC) $(CFLAGS) -DHT_CACHED -DHT_SEVEN -DHT_EIGHT -DHT_NINE -DHT_LARGE -o $@ src/unary_launch.c src/inference.S src/classes.S
+	objcopy -O binary -j .ht_inference $@ $@.bin
+	cat $(NINE_PARTS) | cmp - $@.bin
+	objcopy -O binary -j .ht_classes $@ $@.classes
+	cat build/digits.bin build/short.bin | cmp - $@.classes

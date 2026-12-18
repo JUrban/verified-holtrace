@@ -1,6 +1,6 @@
 /* S and T start with a theorem and continue with zero or more pairs.
    Preserve the opcode, input end and theorem slot across the two calls. */
-#include "sub.h"
+#include "inst.h"
 .text
 .global ht_sub
 .type ht_sub,@function

@@ -69,6 +69,29 @@ The example prints `verified |- (\p:bool. p) p = p`. A malformed, unsupported or
 
 For the minimal executable build use `make check`. This checks linkage only. Run `make prove` for the HOL proofs. A successful proof run writes `SEMANTIC_CHECKED` and `MACHINE_CHECKED` in `build/{semantic,machine}.log`. The build rejects OCaml load errors even if the toplevel exits zero. Proofs take minutes. For per-file CPU timings see [measured replay costs](RESULTS.md#cost-of-the-older-driver-proofs). `make clean` removes local executable products and preserves downloaded data and long-running traces.
 
+## Nine-rule development executable
+
+```sh
+make build/nine
+build/nine <tests/nine.50
+python3 tests/nine.py
+```
+
+This adds simultaneous term substitution (S) to the eight-rule driver.
+The [fixture](tests/nine.50) uses all nine rules and introduces new
+terms between the substitution and its claim. The [tests](tests/nine.py)
+also exercise capture avoidance, coinciding hypothesis images, first
+match for repeated keys, malformed operands and pending rules at EOF.
+The program uses the 1 GiB adapter and the same fixed beta goal. It
+decodes T operands but rejects T claims. It lacks names, definitions,
+axioms and general targets.
+
+The build compares the linked 13,447-byte checker with the concatenated
+assembly sections. The [decoder](proof/sub_route.ml) and
+[S validator](SOUNDNESS.md#s-validator) have local proofs. Their
+integration into this driver is under proof. The largest driver with a
+complete entry-to-return theorem remains [eight rules](#eight-rule-executable).
+
 ## Eight-rule executable
 
 ```sh

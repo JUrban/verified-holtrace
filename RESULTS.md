@@ -244,11 +244,13 @@ The modes read different input representations. Their differences include change
 | rawdrive.bin (229 bytes) | `16ad26663feab851e6ab67fd19445ce5171d7a66e14156a6ed0b6a2d8936b7bc` |
 | declprefix.bin (4904 bytes) | `fce4d179b5ffde3163df21db47e26b8c34789ef848bddb1a9160f2b7971cd6b0` |
 | fixedprefix.bin (5422 bytes) | `54e5901da208dfe875a734924dfe7998ad663f0688f67812181066539322d00f` |
-| queueprefix.bin (5990 bytes) | `9993c6276addaa24fa40f30ad0b8b75fa5e0f7b4c4a455a8c54c01d4a68db125` |
+| queueprefix.bin (5990 bytes) | `b53b8e39e094fb15ba4cfe4f7072894f678ef72387283632df1049164a319298` |
 
 At the 5422-byte milestone the queue test passed the original pure.50 through this prefix and inspected nine fixed-arity instructions when their claims arrived. It also checked 27 bad prefixes covering missing and surplus operands and a second inference while one is pending. A test callback counts claims and stands in for the two substitution instructions. It accepts no mathematical result. The [guard-page test](tests/index.c) compares the assembly slot decoders against a separate C model, including two references with different array bounds.
 
 An anonymous clone of [5015034](https://github.com/JUrban/verified-holtrace/commit/50150342b59d9d7007db48690180a9a96c03b331) passed `make reference` and `make -j2 test` on this host. The rebuilt fixedprefix.bin matched the development file byte for byte. This check covers the published build and test workflow. A complete formal replay separately requires `make setup` and `make prove`.
+
+The queue prefix now stores the pair header at byte 288, after the claim and projection fields. This changes only the last 568 bytes of the prefix. The [nine-rule build](README.md#nine-rule-development-executable) uses the same prefix. Its extracted section has SHA-256 `97731a7942d8493d2c4c7bc17d2218804f6d8667a25fd57a3c8dcb985689df68`. The eight-rule binary was unchanged.
 
 The [current observer](tests/fixed.c) receives the outputs of the 5990-byte prefix for all 11 inferences of pure.50. It checks all ten operand forms, including the theorem slot, pair order and stable references across intervening declarations for S and T. Variants exercise zero and two pairs, 39 malformed prefixes, small capacities and a canary past the array. The observer advances the theorem count on each claim without validating the sequent. The [separate decoder test](tests/index.c) covers a million references with a guard page.
 

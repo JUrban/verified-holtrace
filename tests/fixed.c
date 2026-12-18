@@ -1,6 +1,6 @@
 /* Check the physical operands delivered by the x86 prefix to each claim.
    This observer deliberately skips proof checking. No theorem is exported. */
-#include "../src/sub.h"
+#include "../src/inst.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -8,7 +8,7 @@
 
 typedef uint64_t word;
 extern const unsigned char ht_class_data[512];
-extern word drive_fixed(const char *,size_t,struct ht_subs *);
+extern word drive_fixed(const char *,size_t,struct ht_inst *);
 
 static const struct { word tag, left, right; } want[] = {
     {'R',1,0}, {'T',0,0}, {'S',1,0}, {'F',8,2}, {'E',3,2}, {'B',15,0},
@@ -19,8 +19,8 @@ static size_t words = 2;
 static const word type_pairs[] = {0,1,1,0};
 static const word term_pairs[] = {5,8,8,5};
 
-word fixed_test_other(const char *p, size_t n, word op, struct ht_subs *q) {
-    struct ht_rules *s = &q->rules;
+word fixed_test_other(const char *p, size_t n, word op, struct ht_inst *q) {
+    struct ht_rules *s = &q->core.rules;
     (void)p;
     assert(op < 127 && (!op || !strchr("abcdefRBUEPVZFST",op)));
     if (!op) {
@@ -64,14 +64,14 @@ static void check_size(const char *buf, size_t n, word good, word capacity) {
     word ids[5] = {0};
     assert(capacity <= 4);
     ids[capacity] = UINT64_MAX;
-    struct ht_subs q = {
-        .rules.decl = {pool(),pool(),pool(),{tys,0,32},{tms,0,32},ht_class_data},
+    struct ht_inst q = {
+        .core.rules.decl = {pool(),pool(),pool(),{tys,0,32},{tms,0,32},ht_class_data},
         .ids = ids, .capacity = capacity
     };
     finished = 0;
     assert(drive_fixed(buf,n,&q) == good);
     assert(ids[capacity] == UINT64_MAX);
-    struct ht_rules s = q.rules;
+    struct ht_rules s = q.core.rules;
     assert(finished == (int)good);
     if (good) {
         assert(s.nthms == 11 && s.decl.tys.used == 8 && s.decl.tms.used == 19);

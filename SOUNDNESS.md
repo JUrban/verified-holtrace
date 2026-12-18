@@ -560,7 +560,17 @@ connects the abstract roots to stored sequents. [HT_S_VALIDATOR](proof/svalidato
 from the saved S rule, raw pairs and a live store stable outside the
 two scratch regions. It obtains the parent from the old database and
 the private candidate from the newest slot. It constructs the actual
-intervals and projection functions from the store. The driver still
-has to prove that stability, preserve the pairs over intervening
-declarations, and connect the decoder through publication. The decoder and claim buffers
-will use distinct headers in [the expanded context](src/inst.h).
+intervals and projection functions from the store.
+
+### S and T queue
+
+The [expanded context](src/inst.h) is 312 bytes. A separate pair buffer
+has a pointer at offset 288, capacity at 296 and count at 304. These
+fields survive the staging of a claim. [HT_SQ_ROUTE](proof/sub_route.ml)
+covers the 568 bytes following the fixed-arity dispatcher for either
+substitution opcode. On success the old pending tag was zero, a parent
+and an even number of slot indices have been decoded, and the saved
+rule agrees with a streaming step on the original payload. A successful
+decode says nothing about validity of the eventual claim. The driver
+proof must carry the pairs over declarations, show that other storage
+remains stable and connect validation to publication.

@@ -21,6 +21,9 @@ ht_inference:
     .incbin "build/rawdrive.bin"
     .incbin "build/dispatch.bin"
     .incbin "build/rawfixed.bin"
+#ifdef HT_NINE
+    .incbin "build/rawsub.bin"
+#endif
     .incbin "build/rawclaims.bin"
     .incbin "build/rawtarget.bin"
 #ifdef HT_EIGHT
@@ -28,6 +31,10 @@ ht_inference:
 #endif
     .incbin "build/rawprecache.bin"
 #ifdef HT_EIGHT
+#ifdef HT_NINE
+    .incbin "build/rawguardinst.bin"
+    .incbin "build/rawsrule.bin"
+#endif
     .incbin "build/rawabsrule.bin"
 #endif
 #ifdef HT_SEVEN
