@@ -1,5 +1,6 @@
 (* The t immediately associated with an accepted C is checked against
    the definition theorem of the newest declaration. *)
+needs "../../proof/outer_publish.ml";;
 needs "../../proof/outer_archive.ml";;
 needs "../../proof/outer_more.ml";;
 

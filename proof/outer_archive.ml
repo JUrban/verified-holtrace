@@ -1,6 +1,7 @@
 (* The comparison may use its entire stack frame. The proof archive
    and the limits in its header are unchanged until the commit. *)
-needs "../../proof/outer_publish.ml";;
+needs "../../proof/outer_plain.ml";;
+needs "../outer-proof/opaque_call.ml";;
 
 let ht_outer_header_spec =
  `!ctx cells ends room limit writes s t.

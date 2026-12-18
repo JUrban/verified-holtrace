@@ -994,9 +994,9 @@ arguments. No result here establishes this premise from a successful
 test or from the logical well-formedness of the input.
 
 [HT_TD_PARTIAL](proof/typed_assembly.ml) further narrows the obligation
-to [ht_td_remaining](proof/typed_cases.ml). The excluded tags come from
-the statements of the proved cases. The final proof does a case split
-on the actual byte and applies the corresponding theorem. The caller
+to [ht_td_outstanding](proof/typed_cases.ml). The excluded branches come
+from the proved cases. The final proof splits on the actual byte and
+pending request and applies the corresponding theorem. The caller
 must supply the static separation conditions of those cases.
 
 For [D](proof/typed_companion.ml) the write set includes one nested
@@ -1018,6 +1018,15 @@ bijection tables. [HT_TD_PROMOTE](proof/typed_subset_space.ml) obtains
 the memory conditions for this call using the actual suffixes and
 live array bounds. [HT_TD_A_UPDATE](proof/typed_subset_update.ml)
 reconstructs the loop state with the new subset type, two consumed
-manifest entries and the request to publish its first law. The reduced
-premise currently excludes bytes 65, 98 and 68. The following claim
-record is a separate transition.
+manifest entries and the request to publish its first law.
+
+The [t case for subset laws](proof/typed_law.ml) begins with the pending
+request and the current bijection table. On success a singleton fact
+enters the archive, the pending state clears and both dictionaries
+survive. The first law bypasses the anchor. The second can trigger the
+[monitor](proof/typed_monitor.ml), which reads the last proof slot and
+uses the actual dictionaries and descriptor to check the required
+formula. [HT_TD_MONITOR_RETURN](proof/typed_monitor_return.ml) preserves
+the updated loop invariant even when the descriptor cursor moves.
+A failed claim can also return through the extra stack frame. Byte 116
+remains in the premise for requests other than subset laws.

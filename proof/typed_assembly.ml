@@ -63,7 +63,6 @@ needs "../../proof/typed_instance.ml";;
 needs "../../proof/typed_transition.ml";;
 needs "../../proof/typed_companion.ml";;
 needs "../../proof/typed_cases.ml";;
-needs "../../proof/typed_monitor_return.ml";;
 
 let HT_TD_IDENTICAL = prove
  (`ht_drive_mc = ht_typeddrive_mc`,
@@ -78,5 +77,6 @@ let HT_TD_CHECKER = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_CONDITIONAL;;
 let HT_TD_D_MACHINE = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_D_CASE;;
 let HT_TD_B_MACHINE = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_B_CASE;;
 let HT_TD_A_MACHINE = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_A_CASE;;
+let HT_TD_LAW_MACHINE = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_LAW_CASE;;
 let HT_TD_PARTIAL = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_REDUCED;;
 let HT_TD_SINGLETON_MACHINE = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_SINGLETON;;

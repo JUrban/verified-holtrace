@@ -1,13 +1,13 @@
 (* The remaining contract ranges only over records without a case proof.
    Each case adds its static memory conditions to the call theorem. *)
 needs "../../proof/typed_companion.ml";;
-needs "../../proof/typed_subset.ml";;
+needs "../../proof/typed_law.ml";;
 
-let ht_td_remaining = new_definition
- `ht_td_remaining covered a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+let ht_td_outstanding = new_definition
+ `ht_td_outstanding covered a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors <=>
     !u input c xs more watch ds tys tms db labels req s.
-    ~MEM (val c) covered /\
+    ~covered c req /\
     ht_td_arrived a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more watch (ds,tys,tms,db,labels,req) s ==>
@@ -25,9 +25,10 @@ let ht_td_reduce cases =
   let shift = INST [`pc+114`,`pc:num`] in
   let calls = map (fun th -> shift(SPECL ht_td_call_args th)) cases in
   let conds = map (conjuncts o fst o dest_imp o concl) calls in
-  let tags = map (fun cs -> rand(el 3 cs)) conds in
+  let branch h = fst(dest_conj(funpow 3 (snd o dest_conj) (fst(dest_imp(concl h))))) in
+  let covered = list_mk_abs([`c:byte`;`req:ht_request`],list_mk_disj(map branch calls)) in
   let spaces = map (el 2) conds in
-  let unresolved = list_mk_comb(`ht_td_remaining`,mk_list(tags,`:num`)::args) in
+  let unresolved = list_mk_comb(`ht_td_outstanding`,covered::args) in
   let spec = list_mk_forall(ht_td_args,
     mk_imp(list_mk_conj([code;config] @ spaces @ [unresolved]),post)) in
   prove(spec,
@@ -40,10 +41,10 @@ let ht_td_reduce cases =
     SUBGOAL_THEN (last(conjuncts(fst(dest_imp(concl(hd calls)))))) ASSUME_TAC THENL
      [ASM_REWRITE_TAC[ht_td_arrived];ALL_TAC] THEN
     EVERY (map (fun h ->
-      ASM_CASES_TAC (el 3 (conjuncts(fst(dest_imp(concl h))))) THENL
+      ASM_CASES_TAC (branch h) THENL
        [MATCH_MP_TAC h THEN ASM_REWRITE_TAC[];ALL_TAC]) calls) THEN
     FIRST_ASSUM (fun h -> MATCH_MP_TAC (SPECL (snd(chop_list (length ht_td_args) ht_td_call_args))
-      (GEN_REWRITE_RULE I [ht_td_remaining] h))) THEN
-    ASM_REWRITE_TAC[MEM]);;
+      (GEN_REWRITE_RULE I [ht_td_outstanding] h))) THEN
+    ASM_REWRITE_TAC[]);;
 
-let HT_TD_REDUCED = ht_td_reduce [HT_TD_A_CASE;HT_TD_B_CASE;HT_TD_D_CASE];;
+let HT_TD_REDUCED = ht_td_reduce [HT_TD_A_CASE;HT_TD_B_CASE;HT_TD_D_CASE;HT_TD_LAW_CASE];;
