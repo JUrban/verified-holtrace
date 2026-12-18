@@ -32,6 +32,10 @@ ht_inference:
     .incbin "build/rawprecache.bin"
 #ifdef HT_EIGHT
 #ifdef HT_NINE
+#ifdef HT_TEN
+    .incbin "build/rawguardtypeinst.bin"
+    .incbin "build/rawtrule.bin"
+#endif
     .incbin "build/rawguardinst.bin"
     .incbin "build/rawsrule.bin"
 #endif

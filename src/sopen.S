@@ -19,8 +19,13 @@ ht_sopen:
     mov HT_IDS(%rdi),%rdx
     mov HT_NIDS(%rdi),%rcx
     shr %rcx
+#ifdef HT_TYPE
+    mov HT_TYS(%rdi),%rsi
+    mov %r8,%rdi
+#else
     mov %r11,%r9
     mov %r10,%rsi
     mov HT_TERMS(%rdi),%rdi
+#endif
 .size ht_sopen, .-ht_sopen
 .section .note.GNU-stack,"",@progbits
