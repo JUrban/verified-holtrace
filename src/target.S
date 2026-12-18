@@ -25,7 +25,11 @@ ht_target:
     xor %eax,%eax
     ret
 .Lgoal:
+#ifdef HT_EXPECT_DRIVER
+    .incbin "build/rawexpect.bin"
+#else
     .incbin "build/rawgoal.bin"
+#endif
 .Lrule:
 .size ht_target, .-ht_target
 .section .note.GNU-stack,"",@progbits

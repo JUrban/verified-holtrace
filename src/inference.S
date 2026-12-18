@@ -29,7 +29,11 @@ ht_inference:
     .incbin "build/rawsub.bin"
 #endif
     .incbin "build/rawclaims.bin"
+#ifdef HT_EXPECT_DRIVER
+    .incbin "build/rawspecified.bin"
+#else
     .incbin "build/rawtarget.bin"
+#endif
 #ifdef HT_EIGHT
     .incbin "build/rawfree.bin"
 #endif

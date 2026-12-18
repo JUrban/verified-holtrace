@@ -10,7 +10,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#ifdef HT_EXPORTS_DRIVER
+#ifdef HT_EXPECT_DRIVER
+struct ht_expected {
+    struct ht_exports ext;
+    const uint16_t *goal;
+    uint64_t count;
+};
+_Static_assert(offsetof(struct ht_expected,goal)==352,"goal");
+_Static_assert(offsetof(struct ht_expected,count)==360,"goal length");
+extern uint64_t ht_cached(const unsigned char *,uint64_t,struct ht_expected *);
+#elif defined(HT_EXPORTS_DRIVER)
 extern uint64_t ht_cached(const unsigned char *,uint64_t,struct ht_exports *);
 #elif defined(HT_NINE)
 extern uint64_t ht_cached(const unsigned char *,uint64_t,struct ht_inst *);
@@ -41,7 +50,20 @@ static struct ht_slots slots(size_t n) {
     return (struct ht_slots){allocate(n,sizeof(uint64_t)),0,n};
 }
 
+#ifdef HT_EXPECT_DRIVER
+int main(int argc, char **argv) {
+    if (argc!=2) return 111;
+    FILE *goal=fopen(argv[1],"rb");
+    if (!goal) return 111;
+    const size_t max_goal=1u<<24;
+    uint16_t *tokens=allocate(max_goal+1,1);
+    size_t bytes=fread(tokens,1,max_goal+1,goal);
+    int bad=ferror(goal) || bytes>max_goal || !feof(goal);
+    if (fclose(goal) || bad) return 111;
+    if (!bytes || bytes%2) return 100;
+#else
 int main(void) {
+#endif
 #ifdef HT_LARGE
     const size_t max_bytes=1u<<30;
 #else
@@ -76,13 +98,22 @@ int main(void) {
     struct ht_exports ext={
         .checker=ctx,.labels=pool(n),.exports=allocate(n+1,sizeof(uint64_t))
     };
+#ifdef HT_EXPECT_DRIVER
+    struct ht_expected expected={ext,tokens,bytes/2};
+    if (ht_cached(data,size,&expected)!=1) return 100;
+#else
     if (ht_cached(data,size,&ext)!=1) return 100;
+#endif
 #else
     if (ht_cached(data,size,&ctx)!=1) return 100;
 #endif
 #else
     if (ht_unary(data,size,&s)!=1) return 100;
 #endif
+#ifdef HT_EXPECT_DRIVER
+    if (puts("accepted supplied goal")<0 || fflush(stdout)) return 111;
+#else
     if (puts("accepted |- (\\p:bool. p) p = p")<0 || fflush(stdout)) return 111;
+#endif
     return 0;
 }
