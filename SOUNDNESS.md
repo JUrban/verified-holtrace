@@ -577,3 +577,13 @@ declarations. Only a pending S or T can require a nonempty pair buffer.
 The next successful decode overwrites its count. The conditional
 prefix theorem HT_I_LINK_PREFIX still requires the branch at byte
 5422 to handle both substitutions, claims and EOF.
+
+[HT_SQ_STEP](proof/inst_step.ml) proves the streaming transition for
+both queue tags through the return to the loop. It shows that the
+decoded pairs, registered parent and the surviving declaration and
+projection stores all describe the same logical step.
+[HT_I_PREFIX](proof/inst_fallback.ml) adds the new EOF path, using
+the same beta target, and rejects unsupported tags. This leaves one
+claim-handler premise at byte 5990. It covers the whole t handler,
+including reading, validating and publishing the claim, for any
+pending rule. These are conditional results for the new layout.

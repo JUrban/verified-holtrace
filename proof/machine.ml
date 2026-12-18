@@ -74,6 +74,7 @@ needs "../../proof/srule_run.ml";;
 needs "../../proof/svalidator.ml";;
 needs "../../proof/sub_route.ml";;
 needs "../../proof/inst_link.ml";;
+needs "../../proof/inst_fallback.ml";;
 
 let HT_MACHINE_STREAM = REWRITE_RULE[GSYM HT_STREAM_CHECK] (REWRITE_RULE[GSYM HT_CHECK_EXACT] HT_MACHINE_NATIVE);;
 
