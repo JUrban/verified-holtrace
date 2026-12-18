@@ -1,7 +1,7 @@
 (* The remaining contract ranges only over records without a case proof.
    Each case adds its static memory conditions to the call theorem. *)
 needs "../../proof/typed_companion.ml";;
-needs "../../proof/typed_type_slot.ml";;
+needs "../../proof/typed_subset.ml";;
 
 let ht_td_remaining = new_definition
  `ht_td_remaining covered a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
@@ -46,4 +46,4 @@ let ht_td_reduce cases =
       (GEN_REWRITE_RULE I [ht_td_remaining] h))) THEN
     ASM_REWRITE_TAC[MEM]);;
 
-let HT_TD_REDUCED = ht_td_reduce [HT_TD_B_CASE;HT_TD_D_CASE];;
+let HT_TD_REDUCED = ht_td_reduce [HT_TD_A_CASE;HT_TD_B_CASE;HT_TD_D_CASE];;

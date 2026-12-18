@@ -1010,5 +1010,14 @@ slot and intern its representation. The old directory and projection
 cache use the same type IDs. [HT_TD_SLOT](proof/typed_growth.ml)
 carries this agreement across a successful insertion and reestablishes
 the full invariant. The earlier substitution packet, pending type law,
-declaration cursor and theorem archive all stay live. The reduced
-premise currently excludes bytes 98 and 68.
+declaration cursor and theorem archive all stay live.
+
+For [A](proof/typed_subset.ml) the initial layout describes the whole
+input, initial manifest and possible positions of the operator and
+bijection tables. [HT_TD_PROMOTE](proof/typed_subset_space.ml) obtains
+the memory conditions for this call using the actual suffixes and
+live array bounds. [HT_TD_A_UPDATE](proof/typed_subset_update.ml)
+reconstructs the loop state with the new subset type, two consumed
+manifest entries and the request to publish its first law. The reduced
+premise currently excludes bytes 65, 98 and 68. The following claim
+record is a separate transition.
