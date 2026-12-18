@@ -861,3 +861,40 @@ separation facts to a smaller callee write set. HT_SUBWRITES_FRAME
 lifts the callee's guarantee back to the caller. The [linked A
 check](proof/ajoin_space.ml) uses both directions for a shared stack
 and parameter arrays shorter than their capacity.
+
+## The required Fermat declarations
+
+The extended executable has two different lists. The ordered manifest
+of names is proposed by the launcher from the trace. Independently,
+the externally supplied [26 vectors](tests/anchors.tokens) are computed
+from [the FLT specification](proof/fermat_goal.ml) by HOL Light and
+checked for exact agreement during proof replay. As with the final goal,
+the caller must supply that content and keep the vectors immutable.
+The vectors are comparison data. No theorem enters the archive from
+either list.
+
+[HT_AN_ROUTE](proof/anchor_route.ml) restricts the extra comparison to
+a claim with a pending C or D request and a nonempty vector list. A
+failed claim returns failure. Following successful publication of an
+exact declaration fact, [HT_ANCHOR_FINISH](proof/anchor_finish.ml)
+reads the last archive cell, calls the existing exact comparator and
+either leaves the cursor alone or advances it by one 16-byte row. Its
+invariant says that each required declaration is already present or
+still has a comparison vector waiting. [HT_AN_EOF](proof/anchor_route.ml)
+forces failure if any rows remain.
+
+A defining equation exposes its constant and right-hand side. The
+representation law of a type definition exposes its predicate,
+abstraction and representation constants, parameter list and type
+index. Under the checked index convention, indices 1 and 2 identify
+prod and num. [HT_ANCHOR_IDENTIFIES](proof/typed_pins.ml) proves
+injectivity in precisely the direction needed for this fixed history.
+It does not assert that every other type operator is determined by
+its index alone across different histories.
+
+[HT_TG_D_MACHINE](proof/typed_d.ml) and [HT_TG_T_MACHINE](proof/typed_t.ml)
+start at the extended dispatch gate. The former resolves D or rejects.
+The latter requires a pending subset claim, returns the exact requested
+law on success and publishes it in the archive. These are local results.
+The proof that the linked loop maintains their entry conditions and
+only supplies checked declaration facts to the cursor remains open.

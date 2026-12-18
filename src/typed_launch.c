@@ -182,20 +182,22 @@ int main(int argc, char **argv) {
         chains("projection",&ctx.ext.checker.projection.pool,bucket_bits);
         chains("labels",&ctx.ext.labels,bucket_bits);
     }
-    if (getenv("HT_STATS")) {
+    if (accepted!=1 || getenv("HT_STATS")) {
 #else
-    if (accepted!=1 && getenv("HT_STATS")) {
+    if (accepted!=1) {
 #endif
-        fprintf(stderr,"required=%lu\n",ctx.required);
-        const struct ht_rules *r=&ctx.ext.checker.core.rules;
-        fprintf(stderr,"names=%lu types=%lu nodes=%lu projected=%lu cache=%lu fuel_used=%lu\n",
-                r->decl.names.used,r->decl.types.used,r->decl.terms.used,
-                ctx.ext.checker.projection.pool.used,ctx.ext.checker.projection.filled,
-                64*cap-ctx.ext.checker.projection.fuel);
-        fprintf(stderr,"tag=%lu tys=%lu terms=%lu claims=%lu pending=%lu fresh=%lu ops=%lu remaining=%lu\n",
-                ctx.tag,r->decl.tys.used,r->decl.tms.used,r->nthms,r->pending,ctx.fresh,ctx.nops,ctx.remaining);
+        if (getenv("HT_STATS")) {
+            fprintf(stderr,"required=%lu\n",ctx.required);
+            const struct ht_rules *r=&ctx.ext.checker.core.rules;
+            fprintf(stderr,"names=%lu types=%lu nodes=%lu projected=%lu cache=%lu fuel_used=%lu\n",
+                    r->decl.names.used,r->decl.types.used,r->decl.terms.used,
+                    ctx.ext.checker.projection.pool.used,ctx.ext.checker.projection.filled,
+                    64*cap-ctx.ext.checker.projection.fuel);
+            fprintf(stderr,"tag=%lu tys=%lu terms=%lu claims=%lu pending=%lu fresh=%lu ops=%lu remaining=%lu\n",
+                    ctx.tag,r->decl.tys.used,r->decl.tms.used,r->nthms,r->pending,ctx.fresh,ctx.nops,ctx.remaining);
+        }
+        if (accepted!=1) return 100;
     }
-    if (accepted!=1) return 100;
     const char *context=ctx.anchor ? "with 26 declaration checks" : "in trace context";
     if (printf("accepted %s statement %s\n",argv[1],context)<0 || fflush(stdout)) return 111;
     return 0;

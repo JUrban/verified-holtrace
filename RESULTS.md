@@ -931,9 +931,24 @@ through the defining equation of <=. All 32,667 claims pass. Four
 reach the same archive size but fail the earlier dependency checks.
 The `prime` and `box` modes have no FLT dependency requirement.
 
-`CPU=17 make bench-typed-pruned` now records five fresh processes with
-the fixed plan in `build/typed-pruned.json`. The 109,639,392 claims
-use the single file with no imports. The x86 composition proof is open.
+`CPU=17 make bench-typed-pruned` records five fresh processes with the
+fixed plan in `build/typed-pruned.json`. All 109,639,392 claims use the
+single file with no imports. The [measured build](benchmark/typed-pruned.json)
+has a 25,981-byte checker section with SHA-256
+`7ea120b8a9addc1c5ee13081eeecec077ba4452849c371617237c17ccf86639a`.
+The whole executable SHA-256 is
+`e35ad007df1b40aa66ea23068e595521696d37fa50605e9bbb4f920cb440bfd5`.
+
+| Pruned Fermat, one core | Median wall | Range | Peak RSS |
+|---|---:|---:|---:|
+| [C, CPU 19](benchmark/single-pruned.json) | 137.36 s | 135.90–138.71 s | 23,052,332 KiB |
+| [Extended x86, CPU 17, goal only](benchmark/typed-unpinned.json) | 155.57 s | 154.06–159.29 s | 22,097,224 KiB |
+| [Extended x86, CPU 17, goal and 26 declarations](benchmark/typed-pruned.json) | **158.41 s** | 156.20–158.87 s | 22,097,236 KiB |
+
+The pinned executable took 15.3% longer than the earlier C run. The two
+x86 ranges overlap. These separate runs do not isolate the cost of the
+new gate. Other cores were running proofs. The x86 composition proof
+is open, so these results measure experimental executables.
 
 `CPU=17 make profile-typed-wide` builds an independently sampled executable
 and checks its inference bytes against the corresponding timed build in
