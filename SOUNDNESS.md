@@ -1,6 +1,15 @@
 # What a successful check establishes
 
-See [the complete three-rule call](#the-complete-three-rule-call) for the general driver.
+The current [definition-aware call](EXTENSIONS.md#auxiliary-declarations)
+starts with a manifest at pc. The [entry predicate](proof/flex_entry.ml)
+uses a write to RIP only to express the body precondition at pc + 114.
+The [machine proof](proof/outer_machine.ml) executes the manifest and
+proves that a fallthrough establishes this precondition. A zero return
+can indicate rejection or resource exhaustion. A one return establishes
+the [specified statement](proof/flex_semantic.ml) with no hypotheses,
+given the layout, supplied patterns and target encoding. The launcher
+and its interpretation of the exit status are external. Earlier stages
+of the development are documented below.
 
 ## Machine boundary for the original slice
 

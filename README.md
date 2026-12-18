@@ -1,6 +1,6 @@
 # verified-holtrace
 
-This project aims to verify a single-core x86-64 HOLTrace checker down to its executable instructions using Harrison's HOL Light and s2n-bignum framework. See the [project specification](HANDOFF.md). The current target is [`build/mono`](EXTENSIONS.md#first-named-target). Its [machine theorem](proof/outer_machine.ml) covers all ten rules, name records and a supplied history of checked constant definitions. Acceptance implies derivability of the exact MONO_EXISTS statement in the nine-definition context, plus [pure derivability and Model validity](proof/outer_semantic.ml) of its expansion. The [supplied-goal executable](#separate-typed-goal) also proves Model validity for pure traces. Both proofs assume the launcher's input and memory contract. Type definitions, axioms, linking and Fermat's Last Theorem (FLT) remain open.
+This project aims to verify a single-core x86-64 HOLTrace checker down to its executable instructions using Harrison's HOL Light and s2n-bignum framework. See the [project specification](HANDOFF.md). The current target is [`build/basis`](EXTENSIONS.md#auxiliary-declarations). Its [machine theorem](proof/flex_semantic.ml) covers all ten rules, name records and constant definitions. Acceptance implies a derivation of MONO_EXISTS with empty hypotheses in the checked history, plus pure derivability and Model validity of its expansion. Five independently supplied definitions identify the statement. The checker validates the remaining definitions directly from the trace. The call assumes the launcher's input and memory contract. Type definitions, axioms, linking and Fermat's Last Theorem (FLT) remain open.
 
 **[One-page status](STATUS.md)** · [Claim comparisons on real traces](RESULTS.md#comparing-hypothesis-lists) · [Candle timings](benchmark/candle/README.md#measurements) · [Next executable milestone](NEXT_STEPS.md)
 
@@ -14,7 +14,7 @@ This project aims to verify a single-core x86-64 HOLTrace checker down to its ex
 | [Framing](proof/record.ml) | Verified x86 routines for the file header and for splitting the next record into its opcode, payload and remaining input |
 | [General driver](proof/claim_handler.ml) | The driver proof now covers claim parsing, validation, publication, state preservation and EOF given a validator contract for each opcode |
 | [EXISTS_UNIQUE](proof/exists_unique.ml) | `build/exists-unique` checks the first 9,379 claims of the Fermat trace, ending at the characterization of unique existence. The longer pre-X prefix remains a boundary test. |
-| [MONO_EXISTS checker](EXTENSIONS.md#first-named-target) | A new x86 driver accepts the unchanged 2,724-claim prefix of prime.50. The [goal and nine definitions](proof/core_history.ml) are checked independently in HOL Light. The [machine proof](proof/outer_machine.ml) covers entry through return. [Fresh-process measurements](RESULTS.md#mono_exists-library-prefix) |
+| [MONO_EXISTS checker](EXTENSIONS.md#first-named-target) | Two adapters check the unchanged 2,724-claim prefix of prime.50 with [five or nine fixed equations](proof/flex_semantic.ml). [Fresh-process measurements](RESULTS.md#five-pinned-equations-and-checked-auxiliaries) |
 | [Supplied goal](proof/specified_semantic.ml) | The caller chooses a typed term. Returning 1 implies derivability and Model validity for the exact term, with no hypotheses. |
 | [Theorem names](proof/export_semantic.ml) | The [15,185-byte checker](SOUNDNESS.md#the-export-enabled-call) checks all ten rules and name records through return. It accepts pure.50 unchanged with the fixed beta goal. |
 | [Ten-rule machine proof](proof/ten_semantic.ml) | Adds type instantiation (T). The [14,603-byte checker](SOUNDNESS.md#the-ten-rule-call) verifies capture avoidance and collapse of hypotheses through return. |
@@ -56,9 +56,11 @@ make setup             # fetch pinned sources, build HOL Light and C, unpack pub
 make test              # build, compare linked code and data, run regressions and fuzz
 make -j2 prove         # separate fresh HOL processes for semantics and machine proofs
 make core              # extract and C-check the MONO_EXISTS prefix of prime.50
-make test-core         # check the real prefix and reject mutations with build/mono
+make test-core         # check the real prefix and mutations with build/basis and build/mono
+build/basis <build/mono-exists.50   # accepted MONO_EXISTS
 make test-prex         # requires segment 1, checks EXISTS_UNIQUE and the prefix before X
 make replay-prex       # independent HOL Light replay including that prefix
+CPU=18 taskset -c 18 make basis-benchmark # five fixed equations
 CPU=18 taskset -c 18 make core-benchmark  # C, automatic width and four forced widths
 CPU=18 taskset -c 18 make unique-benchmark  # EXISTS_UNIQUE in segment 1
 CPU=18 taskset -c 18 make prex-benchmark  # same comparison on the prefix before X
@@ -85,10 +87,10 @@ For the minimal executable build use `make check`. This checks linkage only. Run
 
 ## Adaptive table sizes
 
-`build/mono`, `build/exists-unique` and `build/prex` run the same 17,682 checker bytes at
+`build/basis`, `build/mono`, `build/exists-unique` and `build/prex` run the same 18,699 checker bytes at
 different table widths. The launcher chooses a [fixed mask per pool](SOUNDNESS.md#adaptive-bucket-selection)
-from the input length. The default [single-core measurements](RESULTS.md#adaptive-table-measurements)
-were 2.116 ms for MONO_EXISTS, 4.525 ms for EXISTS_UNIQUE and 4.907 ms
+from the input length. The latest [single-core medians](RESULTS.md#five-pinned-equations-and-checked-auxiliaries)
+were 2.133 ms for MONO_EXISTS with five pins, 4.471 ms for EXISTS_UNIQUE and 4.591 ms
 for the Fermat prefix before the first X. These short prefixes exercise neither type definitions nor
 axiom handling.
 

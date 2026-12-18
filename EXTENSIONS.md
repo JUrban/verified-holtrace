@@ -76,7 +76,7 @@ two complete equations with a variable and a constant on the left,
 respectively. [pins.py](scripts/pins.py) converts these rows into the
 C adapter's read-only data. The adapter and memory setup remain external.
 
-The [extension gate](src/opaquegate.S) consumes the next pin only when C
+For fully pinned inputs the [extension gate](src/opaquegate.S) consumes the next pin only when C
 matches both the name and the exact equation. Its symbol table maps the
 interned name suffix to the original equation slot. A use checks the name
 again and calls the [type scheme matcher](proof/scheme_return.ml).
@@ -95,7 +95,7 @@ imported results.
 
 The following are local contracts on parts of the [extension](src/opaquegate.S).
 The caller has to establish the corresponding memory and graph invariants.
-Offsets count from the start of the 2,497-byte extension.
+Offsets count from the start of the 3,400-byte extension, which follows a 114-byte manifest check and the 15,185-byte supplied-goal checker.
 
 | Entry | What successful execution establishes |
 | --- | --- |
@@ -112,9 +112,14 @@ Offsets count from the start of the 2,497-byte extension.
 | 626 | The [claim decoder](proof/opaque_decode.ml) accepts exactly one reference. The same file relates checked slots to the C and t steps of the reference checker. |
 | 655 | [Publication](proof/opaque_publish.ml) checks both capacities and appends a hypothesis-free theorem to the archive. This step assumes that the caller supplied the correct term slot. |
 | 740 | The [equation comparison](proof/opaque_match.ml) checks every token using the exact goal comparator and preserves the driver registers. |
+| 2497 | The [mixed comparison](proof/flex_match.ml) selects a pinned equation or checks an auxiliary body. |
+| 2752 | The [equation decoder](proof/defhead_equation.ml) checks typed equality and identifies the body. |
+| 2983 | The [body check](proof/seal_return.ml) establishes closure and type variable coverage. |
 
-[HT_OUTER_MACHINE and HT_MONO_MACHINE](proof/outer_machine.ml) cover
-entry through return. The [guard](proof/outer_guard.ml) rejects an
+[HT_FLEX_MACHINE](proof/outer_machine.ml) covers the whole call.
+[HT_FLEX_PASS](proof/flex_entry.ml) transfers memory and register facts
+from the manifest to the body. HT_OUTER_MACHINE and HT_MONO_MACHINE
+specialize this theorem to fully pinned histories. The [guard](proof/outer_guard.ml) rejects an
 outstanding inference or an exhausted descriptor list. The [C path](proof/outer_install.ml)
 and [definition claim](proof/outer_claim.ml) establish their local contracts
 from the driver invariant. They [restore the invariant](proof/outer_publish.ml)
@@ -126,8 +131,8 @@ that `ht_opaque_check` on the original input bytes yields that history,
 no hypotheses and that goal. It also implies `ht_proves` in the same history.
 The MONO_EXISTS specialization discharges the history check in HOL Light.
 The [audit](scripts/prove.sh) checks closure, axioms and equality of all
-17,682 bytes in the linked checker section. The caller must provide
-`ht_outer_layout`, `ht_outer_entry` and the matching descriptor and goal
+18,699 bytes in the linked checker section. The caller must provide
+`ht_outer_layout` at pc + 114, `ht_flex_entry` at pc and the matching descriptor and goal
 encodings. Reading the file, allocating and initializing memory and
 reporting the result remain outside the verified call.
 
@@ -224,10 +229,9 @@ definitions may be interleaved. The two expanded goals are literally equal.
 For [MONO_EXISTS](proof/outer_basis.ml), T, conjunction, implication,
 universal quantification and existence suffice. The specialized theorem
 HT_MONO_BASIS_MACHINE identifies the pure goal using only those five.
-The current adapter still supplies all nine descriptors, and the machine
-still checks all nine. A future general reader can validate the remaining
-declarations directly in the trace. The body comparison in this theorem
-is exact and does not permit binder changes.
+This specialization uses all nine descriptors from `build/mono`.
+The [five-equation specialization](proof/flex_semantic.ml) also accepts
+fresh auxiliaries whose bodies are absent from its descriptors.
 
 ## Checking a definition body
 
@@ -251,12 +255,11 @@ The [loop proof](proof/seal_visit.ml) works for any visit limit. This
 routine permits 16,777,216 visits. Exhaustion can reject a valid input.
 
 Run `make test` for the [differential and limit tests](tests/seal.py)
-and `make prove-outer` for the proof and ELF byte check. The fully proved
-driver still compares all equations to exact pins, including binder names.
+and `make prove-outer` for the proof and ELF byte check.
 
 ### Auxiliary declarations
 
-`build/basis` is an experimental second driver for MONO_EXISTS. Its
+The MONO_EXISTS target `build/basis` uses the same checker as `build/mono`. Its
 [adapter](src/flex_hints.h) fixes only the first five definitions
 and proposes the remaining names from the input, with both equation
 lengths set to zero. It allows up to 8,192 descriptors in total.
@@ -276,8 +279,21 @@ declaration. They compare both the suffix ID and the right operand ID.
 The checks require exact terms, so an alpha-renamed claim can fail.
 Run `make test-core` for [integration tests](tests/basis.py), including
 an extra definition with the same name as a dependency and another
-whose name hashes to the same bucket. The full composition proof for
-the 18,699-byte section is still in progress.
+whose name hashes to the same bucket.
+
+[HT_FLEX_MACHINE](proof/outer_machine.ml) quantifies over a plan of
+arbitrarily interleaved exact and name-only rows. On success it gives
+an actual history matching the plan, the reference checker's complete
+result and a derivation of the exact goal. No premise requires the
+suggested names to be fresh or gives the bodies of name-only rows.
+[HT_FLEX_SEMANTIC](proof/flex_semantic.ml) requires the retained
+equations to form a valid history covering the goal. The [slice
+proof](proof/flex_slice.ml) removes all auxiliary bodies from the
+expansion of the goal. HT_BASIS_SEMANTIC instantiates this theorem with
+the five equations and any list of auxiliary names. The proof checks
+the first 16 lines of the adapter fixture against HT_BASIS_TARGET.
+The adapter can cause a false rejection through its proposed rows.
+An accepted history must agree with the trace and the supplied patterns.
 
 ## Type definitions, axioms and semantics
 
