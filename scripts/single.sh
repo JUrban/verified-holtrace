@@ -30,9 +30,13 @@ case "$1" in
         python3 benchmark/run.py "$tools/holtrace-verify" "$small" >"$tmp"
         mv "$tmp" build/single-pruned.json
         ;;
+    verify-full)
+        python3 benchmark/run.py "$tools/holtrace-verify" "$full" >"$tmp"
+        mv "$tmp" build/single-full.json
+        ;;
     verify)
         python3 benchmark/run.py "$tools/holtrace-verify" "$small" "$full" >"$tmp"
         mv "$tmp" build/single-c.json
         ;;
-    *) echo 'expected join, prune, verify-pruned or verify' >&2; exit 2 ;;
+    *) echo 'expected join, prune, verify-pruned, verify-full or verify' >&2; exit 2 ;;
 esac

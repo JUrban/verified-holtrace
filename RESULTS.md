@@ -33,6 +33,15 @@ also fixes the meaning of ONE_ONE and ONTO for the axiom policy.
 [Conversion](README.md#single-file-conversion) retained 207,386,250 claims
 in 6,775,192,809 bytes. The SHA-256 of joined.50 is
 `cbcc78988ae79518a2a15759b0d2c2f085ea616a8126a61fa10c1a37830b0a2a`.
+A second conversion on CPU 17 matched the first byte for byte.
+It took 272.40 s including comparison and peaked at 7,462,800 KiB.
+After `make join-fermat` reproduce the comparison in Bash with
+
+```sh
+set -o pipefail
+taskset -c 17 /usr/bin/time -v build/join-fermat build/flt/run/seg.*.50 | cmp - build/joined.50
+```
+
 Pruning for FERMAT_LAST_THEOREM took 545.57 s and peaked at 15,725,740 KiB.
 The resulting 3,915,837,298 bytes have SHA-256
 `6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36`.

@@ -1188,13 +1188,15 @@ build/join-fermat: benchmark/join-fermat.cpp | build
 test-join: build/join-fermat
 	python3 tests/join.py
 
-.PHONY: join-fermat prune-fermat verify-fermat verify-pruned
+.PHONY: join-fermat prune-fermat verify-fermat verify-pruned verify-full
 join-fermat: test-join
 	CPU=$${CPU:-18} scripts/single.sh join
 prune-fermat:
 	CPU=$${CPU:-18} scripts/single.sh prune
 verify-pruned: build/measure
 	CPU=$${CPU:-18} scripts/single.sh verify-pruned
+verify-full: build/measure
+	CPU=$${CPU:-18} scripts/single.sh verify-full
 verify-fermat: build/measure
 	CPU=$${CPU:-18} scripts/single.sh verify
 
