@@ -57,6 +57,12 @@ static int match_image(u32 a, u32 b, u32 depth) {
     }
 }
 
+#ifdef HT_CHECK_SMATCH
+#include "smatch.h"
+#else
+static int compare_image(u32 a, u32 b) { return match_image(a,b,0); }
+#endif
+
 static void build_type_filter(u32 nt) {
     tv = alloc(nt+1,sizeof(u32));
     tv_term = alloc(count+1,sizeof(u32));
@@ -90,6 +96,9 @@ static void check_inst(const u32 *data, u32 n, u32 nth, const u32 *p, const u32 
     assert(end-p >= n);
     symbol = p;
     p += n;
+#ifdef HT_CHECK_SMATCH
+    prepare_smatch();
+#endif
     double start = now();
     if (getenv("HT_TYPE_MASK")) build_type_filter(nt);
     double begin = now();
@@ -108,6 +117,10 @@ static void check_inst(const u32 *data, u32 n, u32 nth, const u32 *p, const u32 
         p += 3;
         assert(end-p >= 2LL*nbind);
         if (nbind > capacity) {
+#ifdef HT_CHECK_SMATCH
+            free(pairs);
+            pairs = alloc(nbind,2*sizeof(*pairs));
+#endif
             free(bindings);
             bindings = alloc(capacity = nbind,sizeof(*bindings));
         }
@@ -125,11 +138,21 @@ static void check_inst(const u32 *data, u32 n, u32 nth, const u32 *p, const u32 
             bindings[j] = (Binding){v,w};
             affected |= bit(v);
         }
+#ifdef HT_CHECK_SMATCH
+        if (!type_mode) {
+            affected_x86 = 0;
+            for (u32 j = 0; j < nbind; ++j) {
+                pairs[2*j] = bindings[j].from;
+                pairs[2*j+1] = bindings[j].to;
+                affected_x86 |= masks[bindings[j].from];
+            }
+        }
+#endif
         u32 a = ids[old[3]], b = ids[q[3]];
-        assert(match_image(a,b,0));
+        assert(compare_image(a,b));
         if (mutate) {
             Profile saved = *stat;
-            assert(count >= 2 && !match_image(a,b == 1 ? 2 : 1,0));
+            assert(count >= 2 && !compare_image(a,b == 1 ? 2 : 1));
             *stat = saved;
         }
         stat->hyps += old[4];
@@ -147,7 +170,7 @@ static void check_inst(const u32 *data, u32 n, u32 nth, const u32 *p, const u32 
             u32 k = 0;
             for (; k < q[4]; ++k) {
                 ++stat->attempts;
-                if (match_image(ids[old[5+j]],ids[q[5+k]],0)) break;
+                if (compare_image(ids[old[5+j]],ids[q[5+k]])) break;
             }
             assert(k < q[4]);
             seen[k] = 1;
@@ -159,6 +182,13 @@ static void check_inst(const u32 *data, u32 n, u32 nth, const u32 *p, const u32 
     }
     assert(p == end && !*data);
     double finish = now();
+#ifdef HT_CHECK_SMATCH
+    assert(accept_count == stats[0].calls + stats[0].hyps);
+    assert(reject_count == (mutate ? stats[0].calls : 0) + stats[0].attempts - stats[0].hyps);
+    fprintf(stderr,"smatch agreed on %"PRIu64" matches and %"PRIu64" mismatches\n",
+            accept_count,reject_count);
+    free(records); free(masks); free(pairs);
+#endif
     for (int i = 0; i < 2; ++i) {
         Profile r = stats[i];
         fprintf(stderr,"{\"rule\":\"%c\",\"calls\":%"PRIu64",\"pairs\":%"PRIu64

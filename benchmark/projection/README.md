@@ -198,3 +198,22 @@ claims, resolving operands, matching conclusions and hypothesis sets,
 including any filter construction. They exclude parsing, checking that
 operand types are legal, projection, destination uniqueness and other
 rules. These are component timings for an unverified experiment.
+
+### Assembly comparison for S
+
+`CPU=18 make projection-smatch` compares the [254-byte routine](../../src/smatch.S)
+to the C result for each S conclusion and each attempted hypothesis
+match. The assembly uses the low five bits of a variable's named ID in
+its filter. The C prototype uses a hash of the projection ID. Both
+versions agreed, including on the extra incorrect conclusion per S.
+
+| Input | Equal | Unequal |
+|---|---:|---:|
+| prime.50 | 33,823 | 24,017 |
+| Fermat segment one | 3,874,210 | 2,718,998 |
+| Pruned segment one | 2,535,195 | 1,751,121 |
+
+This checks one pair of projected terms at a time. The harness supplies
+projected nodes, masks, validated bindings and control over hypothesis
+matching. `make test` also exercises collisions, binding, repeated
+sources, simultaneous substitution, and exhaustion of fuel or scratch.
