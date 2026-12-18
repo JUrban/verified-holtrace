@@ -1,4 +1,4 @@
-"""Compare unmodified MONO_EXISTS in fresh processes on one pinned CPU."""
+"""Compare unmodified library prefixes in fresh processes on one pinned CPU."""
 from hashlib import sha256
 import json
 import os
@@ -13,7 +13,23 @@ import tempfile
 sys.path.insert(0, "scripts")
 from buckets import specialize
 
-TRACE = Path("build/mono-exists.50")
+if sys.argv[1:] == ["--prex"]:
+    DRIVER = "prex"
+    TRACE = Path("build/ferm-pre-x.50")
+    TRACE_HASH = "fb637fe02adb187ad34142c9cd9be40f92a3be680cbd0d201343b540fe03e0cf"
+    C_REPORT = (b"verified 194232 bytes, 31324 lines, 60 types, 11983 terms, "
+                b"9640 infs, 9640 thms, 0 typedefs\n")
+    REPORT = b"accepted pre-X goal\n"
+elif not sys.argv[1:]:
+    DRIVER = "mono"
+    TRACE = Path("build/mono-exists.50")
+    TRACE_HASH = "2b962f90cda08c8ad3d54ffd585199c260b8a7c1d1d4334884c1f0ae777605c2"
+    C_REPORT = (b"verified 59336 bytes, 9465 lines, 46 types, 3953 terms, "
+                b"2724 infs, 2724 thms, 0 typedefs\n")
+    REPORT = b"accepted MONO_EXISTS\n"
+else:
+    raise SystemExit("usage: python3 benchmark/core.py [--prex]")
+
 REF = Path("build/holtrace-20261122/holtrace-verify")
 
 
@@ -23,18 +39,18 @@ def digest(path):
 
 def build(width):
     if width == 24:
-        return Path("build/mono")
+        return Path("build", DRIVER)
     with tempfile.TemporaryDirectory(dir="build") as tmp:
         base = Path(tmp)
         for directory in ("src", "tests", "scripts", "proof", "benchmark"):
             shutil.copytree(directory, base / directory)
         shutil.copy("Makefile", base)
         specialize(base, width)
-        subprocess.run(["make", "-j2", "build/mono"], check=True, cwd=base,
+        subprocess.run(["make", "-j2", f"build/{DRIVER}"], check=True, cwd=base,
                        stdout=subprocess.DEVNULL)
-        path = Path(f"build/mono-{width}")
+        path = Path(f"build/{DRIVER}-{width}")
         for suffix in ("", ".bin", ".classes"):
-            shutil.copy(base / ("build/mono" + suffix), path.with_suffix(suffix))
+            shutil.copy(base / (f"build/{DRIVER}" + suffix), path.with_suffix(suffix))
         return path
 
 
@@ -42,8 +58,7 @@ def run(key, binary):
     with TRACE.open("rb") as f:
         p = subprocess.run(["build/measure", binary, "--latency"], stdin=f,
                            capture_output=True, check=True, timeout=10)
-    expected = (b"verified 59336 bytes, 9465 lines, 46 types, 3953 terms, "
-                b"2724 infs, 2724 thms, 0 typedefs\n" if key == "C" else b"accepted MONO_EXISTS\n")
+    expected = C_REPORT if key == "C" else REPORT
     assert p.stdout == expected, p.stdout
     wall, minor, user, system, rss = p.stderr.split()
     return dict(wall_s=float(wall), minor_faults=int(minor), user_s=float(user),
@@ -51,7 +66,7 @@ def run(key, binary):
 
 
 def measure():
-    assert digest(TRACE) == "2b962f90cda08c8ad3d54ffd585199c260b8a7c1d1d4334884c1f0ae777605c2"
+    assert digest(TRACE) == TRACE_HASH
     bins = {"C": REF}
     data = {"C": dict(exe=digest(REF))}
     original = Path("build/mono.bin").read_bytes()
@@ -80,7 +95,7 @@ def measure():
                          for k in row["samples"][0]}
         row["peak_kib"] = max(r["rss_kib"] for r in row["samples"])
         row["speedup_vs_c"] = data["C"]["median"]["wall_s"] / row["median"]["wall_s"]
-    return dict(input=TRACE.name, sha256=digest(TRACE), pins=digest(Path("tests/mono.tokens")),
+    return dict(input=TRACE.name, sha256=digest(TRACE), pins=digest(Path(f"tests/{DRIVER}.tokens")),
                 bytes=TRACE.stat().st_size, cpu=cpu, platform=platform.platform(),
                 changed_shifts=count, timer="fork through wait4", runs=data)
 

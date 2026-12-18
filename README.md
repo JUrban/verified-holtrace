@@ -56,6 +56,8 @@ make test              # build, compare linked code and data, run regressions an
 make -j2 prove         # separate fresh HOL processes for semantics and machine proofs
 make core              # extract and C-check the MONO_EXISTS prefix of prime.50
 make test-core         # check the real prefix and reject mutations with build/mono
+make test-prex         # requires Fermat segment 1, checks the prefix before X
+make replay-prex       # independent HOL Light replay including that prefix
 CPU=18 make core-benchmark  # C and four table sizes on the same core
 make replay            # HOL Light replay of fixtures, MONO_EXISTS and ONE_OR_PRIME
 build/slice < tests/derive.50

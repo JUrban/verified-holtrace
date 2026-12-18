@@ -26,9 +26,19 @@ With the first Fermat segment available, `make core-fermat` also extracts
 and C-checks the second row, ending immediately before line 31,325.
 Going all the way to the first A (line 51,785) would require two X steps.
 There is no named export in that interval. Both rows are test inputs.
-The definition-aware x86 driver accepts the first row. Run `make test-core`
-after `make reference`. The Fermat prefix needs its own independent
-goal and history. Both prefixes are small. See the [paired timings](RESULTS.md#mono_exists-library-prefix).
+The [two builds](RESULTS.md#fermat-prefix-before-the-first-x) share the exact
+checker section. After `make reference`, use `make test-core` for the first row.
+With segment 1 available, use `make test-prex` for the second and
+`make replay-prex` for the independent HOL Light replay. The first
+axiom record appended to the prefix must be rejected.
+
+[HT_PREX_MACHINE](proof/prex.ml) uses the same nine definitions plus
+HOL Light's `_FALSITY_ = F`. Replay identifies the last claim at slot
+9,639 as `|- (!p:bool. p ==> p) <=> (!p:bool. p ==> p)`. Nine term or
+type declarations follow the last claim. The machine comparison checks
+the last statement independently of these trailing declarations. This
+reflexive goal exercises the full scan without showing that every checked
+claim was necessary for the conclusion.
 
 ### Independent statement and definitions
 

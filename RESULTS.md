@@ -519,3 +519,27 @@ immediates differ in the linked x86 sections. All variants reserve the
 same virtual memory. The reduction in minor faults and system time
 accounts for most of the improvement. A table this small would have long
 collision chains on a multi-million-node graph.
+
+## Fermat prefix before the first X
+
+With segment 1 available, run `CPU=18 taskset -c 18 make prex-benchmark`.
+The [raw samples](benchmark/prex.json) cover 25 fresh processes for
+each binary after a warm-up, rotating order, pinned to one logical CPU.
+Proof builds and upstream FLT jobs were running on other cores.
+This uses the [same harness](benchmark/core.py) and the same checker
+section hashes as MONO_EXISTS at each width. The independent inputs
+change to ten definitions and an [unnamed goal](proof/prex.ml).
+
+| Executable | Median wall ms | Median system ms | Median minor faults | Peak KiB | C time / time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bernstein C | 7.515 | 1.049 | 710 | 2,732 | 1.00 |
+| x86 24-bit | 96.535 | 72.773 | 42,369 | 86,060 | 0.08 |
+| x86 19-bit | 14.504 | 8.235 | 4,961 | 10,796 | 0.52 |
+| x86 14-bit | 4.589 | 1.757 | 569 | 1,836 | 1.64 |
+| x86 12-bit | 4.493 | 1.093 | 391 | 1,836 | 1.67 |
+
+The input is 194,232 bytes through line 31,324. The 24-bit process
+spends most of its time in the kernel. Smaller tables touch fewer
+pages. The best two results are close. These sizes are separate builds,
+and this prefix has only 11,983 term slots. A table chosen for this
+workload could have expensive collision chains on a full segment.

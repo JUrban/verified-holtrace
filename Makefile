@@ -1102,3 +1102,7 @@ test-prex: build/prex core-fermat
 	python3 tests/opaque.py --prex
 replay-prex: core-fermat
 	HT_REPLAY_PREX=1 scripts/replay.sh
+
+.PHONY: prex-benchmark
+prex-benchmark: core-fermat build/prex build/measure
+	CPU=$${CPU:-18} python3 benchmark/core.py --prex >build/prex.json
