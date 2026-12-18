@@ -399,3 +399,233 @@ let HT_TRES_LOOKUP = prove
   ANTS_TAC THENL [ASM_REWRITE_TAC[LENGTH_MAP];STRIP_TAC] THEN
   MAP_EVERY EXISTS_TAC [`xs:(num#type)list`;`k:num`] THEN ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC HT_TRES_MORE_VALUES THEN EXISTS_TAC `t:x86state` THEN ASM_REWRITE_TAC[]);;
+
+let HT_TRES_FILL = prove
+ (`!prior arr xs i j k cap s t.
+    ht_tres_values prior arr xs s /\ LENGTH xs <= cap /\ 2 + cap <= 2 EXP 61 /\
+    prior i Ind /\ prior j (ht_stamp k) /\ ht_tres_set arr s t /\
+    read (memory :> bytes64 arr) t = word i /\
+    read (memory :> bytes64 (word_add arr (word 8))) t = word j
+    ==> let rows = REVERSE (CONS (i,Ind) (CONS (j,ht_stamp k) xs)) in
+        ALL (\p. prior (FST p) (SND p)) rows /\
+        ht_arena arr (MAP (\p. word(FST p)) rows) t`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_tres_values;LET_DEF;LET_END_DEF] THEN STRIP_TAC THEN
+  FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_TRES_SET) THEN
+  ASM_REWRITE_TAC[REVERSE;ALL_APPEND;ALL;HT_TP_ALL_REVERSE;MAP_APPEND;MAP;FST;SND;GSYM APPEND_ASSOC;APPEND] THEN
+  MATCH_MP_TAC HT_ARENA_PREFIX THEN
+  REWRITE_TAC[HT_ARENA_CONS;LENGTH;MULT_CLAUSES;ADD_CLAUSES;WORD_ADD_0] THEN
+  CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[GSYM ht_arena] THEN CONJ_TAC THENL
+   [MATCH_MP_TAC HT_FRAME THEN MAP_EVERY EXISTS_TAC
+     [`[(word_add arr (word 16):int64,8 * LENGTH(MAP (\p. word(FST p):int64)
+       (REVERSE (xs:(num#type)list))))]`;`[(arr:int64,16)]`;`s:x86state`] THEN
+    ASM_REWRITE_TAC[HT_ARENA_FOOTPRINT;ALLPAIRS;ALL] THEN
+    REWRITE_TAC[LENGTH_MAP;LENGTH_REVERSE] THEN
+    SUBGOAL_THEN `8 * LENGTH(xs:(num#type)list) + 16 <= 2 EXP 64` ASSUME_TAC THENL
+     [ASM_ARITH_TAC;NONOVERLAPPING_TAC];
+    ASM_REWRITE_TAC[ht_arena;LENGTH;LT]]);;
+
+let HT_TRES_ROOM_CHAIN = prove
+ (`!layout stack arr cap n.
+    ht_chn_room layout stack arr (2+cap) /\ n <= cap
+    ==> ht_chn_room layout stack arr (SUC(SUC n))`,
+  REWRITE_TAC[ht_chn_room] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
+  CONJ_TAC THENL [ASM_ARITH_TAC;ALL_TAC] THEN
+  MP_TAC (SPECL [`ht_chn_writes layout stack`;`arr:int64`;`8*(2 + cap)`;`0`;
+                 `8*SUC(SUC n)`] HT_FRAME_SUBRANGE) THEN
+  ASM_REWRITE_TAC[WORD_ADD_0] THEN DISCH_THEN MATCH_MP_TAC THEN ASM_ARITH_TAC);;
+
+let ht_tres_frame = new_definition
+ `ht_tres_frame layout stack arr cap s t <=>
+    read RBX t = read RBX s /\ read R12 t = read R12 s /\
+    ht_protected (APPEND (ht_tres_writes stack arr cap) (ht_chn_writes layout stack)) s t`;;
+
+let HT_TRES_LAST = prove
+ (`!layout stack arr cap s t u.
+    ht_tres_run stack arr cap s t /\ ht_chn_frame layout stack t u
+    ==> ht_tres_frame layout stack arr cap s u`,
+  REWRITE_TAC[ht_tres_run;ht_chn_frame;ht_chn_regs;ht_tres_frame;ht_protected;ALL_APPEND] THEN
+  REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN ASM_SIMP_TAC[]);;
+
+let HT_TRES_FIRST = prove
+ (`!layout stack arr cap s t u.
+    ht_tres_run stack arr cap s t /\ ht_tres_frame layout stack arr cap t u
+    ==> ht_tres_frame layout stack arr cap s u`,
+  REWRITE_TAC[ht_tres_run;ht_tres_frame;ht_protected;ALL_APPEND] THEN
+  REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN ASM_SIMP_TAC[]);;
+
+let ht_tres_site = new_definition
+ `ht_tres_site layout pc stack arr cap <=>
+    ht_chn_site layout (pc+75) stack /\ ht_chn_room layout stack arr (2+cap) /\
+    ht_known_clear layout (ht_tres_writes stack arr cap)`;;
+
+let ht_tres_result = new_definition
+ `ht_tres_result layout prior old us vs ds bs stack ra s <=>
+    read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
+    (read RAX s = word 0 \/ ?ty.
+       ht_full_type ds us (CONS 98 (MAP val (bs:byte list))) = SOME ty /\
+       ht_known (ht_add_graph prior (val(read RAX s)) ty) old layout us vs s)`;;
+
+let ht_tres_finish_spec =
+ `!layout prior old us vs ds bs i pc stack ra arr cap.
+    ht_tres_site layout pc stack arr cap /\ prior i Ind /\
+    2 + cap <= 2 EXP 61 /\ nonoverlapping (word pc,1062) (arr,16) /\
+    nonoverlapping (stack,8) (arr,16) ==>
+    ensures x86
+     (\s. bytes_loaded s (word pc) ht_tyresolve_mc /\ read RIP s = word(pc+41) /\
+          read RSP s = stack /\ read (memory :> bytes64 stack) s = ra /\
+          read RBX s = FST layout /\ read R12 s = arr /\
+          read (memory :> bytes64 (word_add (FST layout) (word 472))) s = word i /\
+          ~(read RAX s = word 0) /\ ht_tres_found ds prior us arr cap bs s /\
+          ht_known prior old layout us vs s)
+     (ht_tres_result layout prior old us vs ds bs stack ra)
+     (ht_tres_frame layout stack arr cap)`;;
+
+let HT_TRES_FINISH = prove
+ (ht_tres_finish_spec,
+  REWRITE_TAC[ensures;ht_tres_site] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
+  X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN UNDISCH_TAC `ht_tres_found ds prior us arr cap bs s` THEN
+  ASM_REWRITE_TAC[ht_tres_found] THEN STRIP_TAC THEN
+  FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [ht_tres_values]) THEN
+  MP_TAC(SPECL [`pc:num`;`stack:int64`;mk_icomb(`FST:A#B->A`,ht_chn_layout);
+    `arr:int64`;`word i:int64`;`read RAX s`;`LENGTH(xs:(num#type)list)`] HT_TRES_PREFIX) THEN
+  ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
+  X_GEN_TAC `t:x86state` THEN STRIP_TAC THEN
+  FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_tres_regs] o MATCH_MP HT_TRES_SET) THEN
+  FIRST_ASSUM (ASSUME_TAC o MATCH_MP (SPECL [`stack:int64`;`arr:int64`;`cap:num`] HT_TRES_WRITE)) THEN
+  MP_TAC(SPECL [`xs:(num#type)list`;`k:num`;`i:num`;`val(read RAX s)`;`prior:num->type->bool`;
+      `old:num->term->bool`;ht_chn_layout;`us:type list`;`vs:term list`;
+      `pc+75`;`stack:int64`;`arr:int64`;`ra:int64`] HT_TYAPP_MACHINE) THEN
+  ANTS_TAC THENL
+   [ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_TRES_ROOM_CHAIN THEN EXISTS_TAC `cap:num` THEN
+    ASM_REWRITE_TAC[];
+    DISCH_THEN HT_CHAIN_TAC] THENL
+   [MP_TAC(SPECL [`prior:num->type->bool`;`arr:int64`;`xs:(num#type)list`;`i:num`;
+      `val(read RAX s)`;`k:num`;`cap:num`;`s:x86state`;`t:x86state`] HT_TRES_FILL) THEN
+    ANTS_TAC THENL [ASM_REWRITE_TAC[WORD_VAL];REWRITE_TAC[LET_DEF;LET_END_DEF] THEN STRIP_TAC] THEN
+    SUBGOAL_THEN `bytes_loaded t (word pc) ht_tyresolve_mc`
+     (ASSUME_TAC o MATCH_MP HT_TRES_BUILD_BYTES) THENL
+     [REWRITE_TAC[bytes_loaded;GSYM ht_input] THEN MATCH_MP_TAC HT_PROTECTED_INPUT THEN
+      MAP_EVERY EXISTS_TAC [`[(arr:int64,16)]`;`s:x86state`] THEN
+      ASM_REWRITE_TAC[ALL;fst HT_TYRESOLVE_EXEC;ht_input;GSYM bytes_loaded];ALL_TAC] THEN
+    MP_TAC(SPECL [`[(arr:int64,16)]`;`s:x86state`;`t:x86state`;`stack:int64`;`8`]
+      HT_PROTECTED_WORDS) THEN
+    ASM_REWRITE_TAC[ht_same_words;ALL] THEN DISCH_THEN(MP_TAC o SPEC `0`) THEN
+    ASM_REWRITE_TAC[WORD_ADD_0;ADD_CLAUSES;LE_REFL] THEN DISCH_TAC THEN
+    ASM_REWRITE_TAC[ht_chn_input;LENGTH_REVERSE;LENGTH] THEN
+    MATCH_MP_TAC HT_KNOWN_KEEP THEN MAP_EVERY EXISTS_TAC [`s:x86state`;`ht_tres_writes stack arr cap`] THEN
+    FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [ht_tres_run]) THEN ASM_REWRITE_TAC[];
+    ALL_TAC] THEN
+  X_GEN_TAC `u:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 MP_TAC ASSUME_TAC) THEN
+  REWRITE_TAC[ht_chn_answer] THEN STRIP_TAC THEN
+  MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN BETA_TAC THEN CONJ_TAC THENL
+   [ASM_REWRITE_TAC[ht_tres_result];
+    MATCH_MP_TAC HT_TRES_LAST THEN EXISTS_TAC `t:x86state` THEN ASM_REWRITE_TAC[];
+    ASM_REWRITE_TAC[ht_tres_result] THEN DISJ2_TAC THEN
+    EXISTS_TAC `ht_tyapp k (MAP SND (xs:(num#type)list))` THEN ASM_REWRITE_TAC[];
+    MATCH_MP_TAC HT_TRES_LAST THEN EXISTS_TAC `t:x86state` THEN ASM_REWRITE_TAC[]]);;
+
+let ht_tres_live = new_definition
+ `ht_tres_live layout prior old us vs ds a bs ctx p rs i pc stack ra arr s <=>
+    read RBX s = ctx /\ read R12 s = arr /\
+    ht_tres_mem a bs ctx p ds rs i prior pc stack ra s /\
+    ht_known prior old layout us vs s`;;
+
+let HT_TRES_LIVE = prove
+ (`!layout prior old us vs ds a bs ctx p rs i pc stack ra arr cap s t.
+    ht_tres_live layout prior old us vs ds a bs ctx p rs i pc stack ra arr s /\
+    ht_tres_site layout pc stack arr cap /\
+    ALLPAIRS nonoverlapping (ht_tres_regions a bs ctx rs pc stack) (ht_tres_writes stack arr cap) /\
+    ht_tres_run stack arr cap s t
+    ==> ht_tres_live layout prior old us vs ds a bs ctx p rs i pc stack ra arr t`,
+  REWRITE_TAC[ht_tres_live;ht_tres_site;ht_tres_run] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
+  ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
+   [MATCH_MP_TAC HT_TRES_MEM_KEEP;MATCH_MP_TAC HT_KNOWN_KEEP] THEN
+  MAP_EVERY EXISTS_TAC [`s:x86state`;`ht_tres_writes stack arr cap`] THEN ASM_REWRITE_TAC[]);;
+
+let HT_TRES_FAIL = prove
+ (`!layout prior old us vs ds bs pc stack ra arr cap off. off = 10 \/ off = 41 ==>
+    ensures x86
+     (\s. bytes_loaded s (word pc) ht_tyresolve_mc /\ read RIP s = word(pc+off) /\
+          read RSP s = stack /\ read (memory :> bytes64 stack) s = ra /\ read RAX s = word 0)
+     (ht_tres_result layout prior old us vs ds bs stack ra)
+     (ht_tres_frame layout stack arr cap)`,
+  REPEAT GEN_TAC THEN DISCH_TAC THEN REWRITE_TAC[ensures] THEN
+  X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
+  MP_TAC(SPECL [`pc:num`;`stack:int64`;`ra:int64`;`off:num`] HT_TRES_REJECT) THEN
+  ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
+  X_GEN_TAC `t:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 (STRIP_ASSUME_TAC o REWRITE_RULE[ht_tyr_bad])
+    (STRIP_ASSUME_TAC o REWRITE_RULE[ht_tres_run] o
+      MATCH_MP (SPECL [`stack:int64`;`arr:int64`;`cap:num`] HT_TRES_SKIP))) THEN
+  MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN
+  ASM_REWRITE_TAC[ht_tres_result;ht_tres_frame] THEN
+  RULE_ASSUM_TAC (REWRITE_RULE[ht_protected]) THEN
+  REWRITE_TAC[ht_protected;ALL_APPEND] THEN REPEAT STRIP_TAC THEN ASM_SIMP_TAC[]);;
+
+let ht_tyresolve_spec =
+ `!a bs tbl ctx tb ws arr cap pc stack ra layout prior old us vs ds p rs i.
+    ctx = FST layout /\ ht_tres_room a bs tbl ctx tb ws arr cap pc stack /\
+    ht_tres_site layout pc stack arr cap /\
+    ALLPAIRS nonoverlapping (ht_tres_regions a bs ctx rs pc stack) (ht_tres_writes stack arr cap) /\
+    ht_entries (ht_type_slot prior) us ws /\ prior i Ind /\
+    ht_signature ds /\ LENGTH (ht_operators ds) < 2 EXP 64 ==>
+    ensures x86
+     (\s. ht_tres_entry a bs tbl ctx tb ws arr cap pc stack s /\
+          ht_tres_mem a bs ctx p ds rs i prior pc stack ra s /\
+          ht_known prior old layout us vs s)
+     (ht_tres_result layout prior old us vs ds bs stack ra)
+     (ht_tres_frame layout stack arr cap)`;;
+
+let ht_tres_live_tac pre post =
+  let live = SPECL [ht_chn_layout;`prior:num->type->bool`;`old:num->term->bool`;
+      `us:type list`;`vs:term list`;`ds:ht_entry list`;`a:int64`;`bs:byte list`;`ctx:int64`;
+      `p:int64`;`rs:(int64#num)list`;`i:num`;`pc:num`;`stack:int64`;`ra:int64`;`arr:int64`;
+      `cap:num`;pre;post] HT_TRES_LIVE in
+  MP_TAC live THEN ANTS_TAC THENL
+   [ASM_REWRITE_TAC[];DISCH_THEN(fun h -> ASSUME_TAC h THEN
+      STRIP_ASSUME_TAC(REWRITE_RULE[ht_tres_live] h) THEN
+      STRIP_ASSUME_TAC(REWRITE_RULE[ht_tres_live;ht_tres_mem] h))];;
+
+let ht_tres_close_tac pre =
+  X_GEN_TAC `z:x86state` THEN STRIP_TAC THEN
+  MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN ASM_REWRITE_TAC[] THEN
+  MATCH_MP_TAC HT_TRES_FIRST THEN EXISTS_TAC pre THEN ASM_REWRITE_TAC[];;
+
+let ht_tres_fail_tac pre off =
+  MP_TAC(SPECL [ht_chn_layout;`prior:num->type->bool`;`old:num->term->bool`;
+    `us:type list`;`vs:term list`;`ds:ht_entry list`;`bs:byte list`;`pc:num`;`stack:int64`;
+    `ra:int64`;`arr:int64`;`cap:num`;off] HT_TRES_FAIL) THEN
+  ANTS_TAC THENL [REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL
+   [ASM_REWRITE_TAC[];ht_tres_close_tac pre];;
+
+let HT_TYRESOLVE_MACHINE = prove
+ (ht_tyresolve_spec,
+  REWRITE_TAC[ensures] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
+  FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_TRES_ROOM) THEN
+  X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
+  SUBGOAL_THEN `ht_tres_live layout prior old us vs ds a bs ctx p rs i pc stack ra arr s` ASSUME_TAC THENL
+   [FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [ht_tres_entry]) THEN
+    ASM_REWRITE_TAC[ht_tres_live];ALL_TAC] THEN
+  MP_TAC(SPECL [`a:int64`;`bs:byte list`;`tbl:int64`;`ctx:int64`;`tb:int64`;`ws:int64 list`;
+    `arr:int64`;`cap:num`;`pc:num`;`stack:int64`;`prior:num->type->bool`;`us:type list`] HT_TRES_READ) THEN
+  ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
+  X_GEN_TAC `t:x86state` THEN STRIP_TAC THEN ht_tres_live_tac `s:x86state` `t:x86state` THEN
+  ASM_CASES_TAC `read RAX t = word 0` THENL [ht_tres_fail_tac `t:x86state` `10`;ALL_TAC] THEN
+  MP_TAC(SPECL [`a:int64`;`bs:byte list`;`ctx:int64`;`p:int64`;`ds:ht_entry list`;`rs:(int64#num)list`;
+    `i:num`;`prior:num->type->bool`;`pc:num`;`stack:int64`;`ra:int64`;`arr:int64`;
+    `cap:num`;`us:type list`] HT_TRES_LOOKUP) THEN
+  ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
+  X_GEN_TAC `u:x86state` THEN STRIP_TAC THEN
+  SUBGOAL_THEN `ht_tres_run stack arr cap s u` ASSUME_TAC THENL
+   [MATCH_MP_TAC HT_TRES_TRANS THEN EXISTS_TAC `t:x86state` THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
+  ht_tres_live_tac `s:x86state` `u:x86state` THEN
+  ASM_CASES_TAC `read RAX u = word 0` THENL [ht_tres_fail_tac `u:x86state` `41`;ALL_TAC] THEN
+  MP_TAC(SPECL [ht_chn_layout;`prior:num->type->bool`;`old:num->term->bool`;
+    `us:type list`;`vs:term list`;`ds:ht_entry list`;`bs:byte list`;`i:num`;`pc:num`;
+    `stack:int64`;`ra:int64`;`arr:int64`;`cap:num`] HT_TRES_FINISH) THEN
+  ANTS_TAC THENL
+   [ASM_REWRITE_TAC[] THEN FIRST_ASSUM (STRIP_ASSUME_TAC o
+      REWRITE_RULE[ALL] o GEN_REWRITE_RULE I [ht_tres_room]) THEN NONOVERLAPPING_TAC;
+    DISCH_THEN HT_CHAIN_TAC] THENL
+   [UNDISCH_THEN (mk_eq(`ctx:int64`,mk_icomb(`FST:A#B->A`,ht_chn_layout)))
+      (SUBST1_TAC o SYM) THEN ASM_REWRITE_TAC[];
+    ht_tres_close_tac `u:x86state`]);;

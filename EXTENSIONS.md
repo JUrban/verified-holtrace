@@ -404,12 +404,21 @@ intern table as ordinary function types. Its current local contracts are
   for arbitrary arity within the list and address bounds. Exhaustion
   returns zero and the caller must stop.
 
+[HT_TYRESOLVE_MACHINE](proof/tyresolve.ml) covers all 1,062 bytes of
+the linked resolver from entry to return. For an introduced operator
+or ind, supply the payload after b, a checked signature, a faithful
+directory of operators and stamps, known slot IDs, the private marker
+and disjoint scratch. Success returns a nonzero ID for the exact
+`ht_full_type` result. The enlarged dictionary preserves earlier IDs
+and the type and term slot lists. On zero the caller must stop.
+The [directory footprint](proof/op_footprint.ml) includes the rows
+and the name slices they reference. The call proof also shows that
+writing the two prefix words preserves every argument ID.
+
 [Tests on the full type streams](RESULTS.md#type-ids-on-real-traces)
-use an unverified caller. In the linked [resolver](proof/tyresolve.ml),
-HT_TRES_READ and HT_TRES_LOOKUP cover the two calls leading to the
-constructor fold. The [directory footprint](proof/op_footprint.ml)
-includes both the rows and their name slices. The final fold, operator
-installation and publication to the wire slots still need integration.
+use an unverified caller. Installing the operators, dispatching bool
+and fun separately and appending the returned ID to the wire slots
+remain to be integrated into the machine checker.
 
 ### Declarations and witnesses
 
