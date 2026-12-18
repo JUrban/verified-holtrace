@@ -1,6 +1,6 @@
 # verified-holtrace
 
-This project aims to verify a single-core x86-64 HOLTrace checker down to its executable instructions using Harrison's HOL Light and s2n-bignum framework. See the [project specification](HANDOFF.md). Six machine proofs cover the same fixed Boolean beta goal. The [eight-rule executable](#eight-rule-executable) uses the general driver and typed term dictionaries. The earlier `build/slice` uses a restricted grammar. None handles library traces or Fermat's Last Theorem (FLT).
+This project aims to verify a single-core x86-64 HOLTrace checker down to its executable instructions using Harrison's HOL Light and s2n-bignum framework. See the [project specification](HANDOFF.md). Seven machine proofs cover the same fixed Boolean beta goal. The [nine-rule executable](#nine-rule-executable) uses the general driver and typed term dictionaries. The earlier `build/slice` uses a restricted grammar. None handles library traces or Fermat's Last Theorem (FLT).
 
 **[One-page status](STATUS.md)** · [Claim comparisons on real traces](RESULTS.md#comparing-hypothesis-lists) · [Candle timings](benchmark/candle/README.md#measurements) · [Next executable milestone](NEXT_STEPS.md)
 
@@ -13,6 +13,7 @@ This project aims to verify a single-core x86-64 HOLTrace checker down to its ex
 | [Streaming reference](proof/drain.ml) | Forward reading and evaluation proved equivalent to the pure reference checker on every byte list |
 | [Framing](proof/record.ml) | Verified x86 routines for the file header and for splitting the next record into its opcode, payload and remaining input |
 | [General driver](proof/claim_handler.ml) | The driver proof now covers claim parsing, validation, publication, state preservation and EOF given a validator contract for each opcode |
+| [Nine-rule machine proof](proof/nine_semantic.ml) | Adds simultaneous term substitution (S) through publication and EOF. The [13,447-byte checker](SOUNDNESS.md#the-nine-rule-call) retains no external validator premises. |
 | [Eight-rule machine proof](proof/eight_semantic.ml) | Covers R, U, B, V, E, F, P and Z with no external inference callback. A successful return entails acceptance, derivability and Model validity for the fixed goal. |
 | [Seven-rule machine proof](proof/seven_semantic.ml) | Adds V and E to the five-rule driver. Both compare all three equations and validate the claimed hypothesis union. |
 | [Five-rule machine proof](proof/inference_semantic.ml) | U, R, B, P and Z with projected hypothesis comparison. A successful return implies reference acceptance, derivability and Model validity for the fixed goal. |
@@ -69,7 +70,7 @@ The example prints `verified |- (\p:bool. p) p = p`. A malformed, unsupported or
 
 For the minimal executable build use `make check`. This checks linkage only. Run `make prove` for the HOL proofs. A successful proof run writes `SEMANTIC_CHECKED` and `MACHINE_CHECKED` in `build/{semantic,machine}.log`. The build rejects OCaml load errors even if the toplevel exits zero. Proofs take minutes. For per-file CPU timings see [measured replay costs](RESULTS.md#cost-of-the-older-driver-proofs). `make clean` removes local executable products and preserves downloaded data and long-running traces.
 
-## Nine-rule development executable
+## Nine-rule executable
 
 ```sh
 make build/nine
@@ -86,11 +87,14 @@ The program uses the 1 GiB adapter and the same fixed beta goal. It
 decodes T operands but rejects T claims. It lacks names, definitions,
 axioms and general targets.
 
-The build compares the linked 13,447-byte checker with the concatenated
-assembly sections. The [decoder](proof/sub_route.ml) and
-[S validator](SOUNDNESS.md#s-validator) have local proofs. Their
-integration into this driver is under proof. The largest driver with a
-complete entry-to-return theorem remains [eight rules](#eight-rule-executable).
+The [machine theorem](proof/nine_semantic.ml) covers all 13,447 bytes
+of the linked checker from entry through return. The [caller
+contract](SOUNDNESS.md#the-nine-rule-call) includes initialized tables,
+disjoint storage and the input in memory. Run `make prove` for both
+the proof and the linked-byte audit. Run `CPU=18 make nine-benchmark`
+after `make reference` for the [paired synthetic runs](RESULTS.md#nine-rule-executable).
+The 1 GiB adapter can reserve up to about 29.5 GiB of virtual memory
+including the separate buffer for substitution operands.
 
 ## Eight-rule executable
 

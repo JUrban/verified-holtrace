@@ -587,3 +587,31 @@ the same beta target, and rejects unsupported tags. This leaves one
 claim-handler premise at byte 5990. It covers the whole t handler,
 including reading, validating and publishing the claim, for any
 pending rule. These are conditional results for the new layout.
+
+## The nine-rule call
+
+[HT_NINE_MACHINE](proof/nine_semantic.ml) proves the same entry-to-return
+result as the eight-rule call for the 13,447-byte `.ht_inference` section of
+`build/nine`, SHA-256
+`97731a7942d8493d2c4c7bc17d2218804f6d8667a25fd57a3c8dcb985689df68`.
+Under [ht_nine_layout and ht_nine_entry](proof/nine_code.ml), return
+value one implies acceptance by the set checker on those input bytes,
+derivability and Model validity of the fixed beta sequent. There is no
+remaining inference or claim-handler premise. The System V wrapper,
+allocation, initial table contents, input and report remain caller
+obligations. In particular, the caller provides a separate array of
+64-bit operand slots and stack scratch extending 49,280 bytes below
+the checker entry RSP.
+
+The [staging proof](proof/inst_stage.ml) carries the pending list to
+the [preparation pass](proof/inst_ready.ml). A successful projection
+covers all named nodes at the time of this claim. [HT_IV_VIEW](proof/inst_site.ml)
+establishes the stable dictionaries, slot IDs and archive boundaries
+used by S. [HT_IV_NINE](proof/inst_guard.ml) selects the S validator
+or the previous eight-rule table. T cannot pass the latter, even
+with a nonempty operand list. [HT_IC_VALIDATE](proof/inst_validate.ml)
+connects successful validation to the logical step and publication.
+[HT_IC_CLOSE](proof/inst_close.ml) discharges the last handler premise.
+Only the claimed sequent survives. The scratch buffer may be overwritten
+by the next substitution. As before, bounded resources and restrictive
+checks can reject valid proofs.

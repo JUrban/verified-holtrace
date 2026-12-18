@@ -250,7 +250,7 @@ At the 5422-byte milestone the queue test passed the original pure.50 through th
 
 An anonymous clone of [5015034](https://github.com/JUrban/verified-holtrace/commit/50150342b59d9d7007db48690180a9a96c03b331) passed `make reference` and `make -j2 test` on this host. The rebuilt fixedprefix.bin matched the development file byte for byte. This check covers the published build and test workflow. A complete formal replay separately requires `make setup` and `make prove`.
 
-The queue prefix now stores the pair header at byte 288, after the claim and projection fields. This changes only the last 568 bytes of the prefix. The [nine-rule build](README.md#nine-rule-development-executable) uses the same prefix. Its extracted section has SHA-256 `97731a7942d8493d2c4c7bc17d2218804f6d8667a25fd57a3c8dcb985689df68`. The eight-rule binary was unchanged.
+The queue prefix now stores the pair header at byte 288, after the claim and projection fields. This changes only the last 568 bytes of the prefix. The [nine-rule build](README.md#nine-rule-executable) uses the same prefix. Its extracted section has SHA-256 `97731a7942d8493d2c4c7bc17d2218804f6d8667a25fd57a3c8dcb985689df68`. The eight-rule binary was unchanged.
 
 The [current observer](tests/fixed.c) receives the outputs of the 5990-byte prefix for all 11 inferences of pure.50. It checks all ten operand forms, including the theorem slot, pair order and stable references across intervening declarations for S and T. Variants exercise zero and two pairs, 39 malformed prefixes, small capacities and a canary past the array. The observer advances the theorem count on each claim without validating the sequent. The [separate decoder test](tests/index.c) covers a million references with a guard page.
 
@@ -395,3 +395,26 @@ proof-file loading only. HOL startup, the separate semantic process,
 compilation, standalone tests and the final linked-byte and theorem
 audits are outside that total. The largest timed loads on this run
 were the x86 base (162.17 s) and the shared term wrapper (56.70 s).
+
+## Nine-rule executable
+
+Run `make reference` and `CPU=18 make nine-benchmark`. The [generator](benchmark/nine.py)
+feeds the same native bytes to both checkers, pinned to one logical CPU.
+Five fresh processes per checker alternate order. Timings include process
+startup, input, allocations, checking and output. Other cores were busy.
+The [raw results](benchmark/nine.json) include hashes, verdicts, wall and
+CPU samples and peak memory. Wall times below are medians, RSS is the
+maximum over the five runs.
+
+| Synthetic trace | Bytes | Inferences | C seconds | Nine seconds | C / Nine | C KiB | Nine KiB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Shared | 15,799,211 | 800,000 | 0.4731 | 0.1379 | 3.43 | 127,276 | 42,156 |
+| Distinct names | 16,110,797 | 800,000 | 0.4782 | 0.7194 | 0.66 | 128,172 | 465,068 |
+| Capture avoidance | 14,720,191 | 320,009 | 0.4101 | 0.1204 | 3.41 | 161,324 | 37,676 |
+
+The first two repeat [all nine rules](tests/nine.50) with 80,000
+substitutions. The second introduces a fresh variable name in every block.
+The third repeats [the binder collision](tests/scapture-rel.50) 160,000
+times before a final eight-rule block proves the target. Each substitution
+has one pair. Repeated terms and short hypothesis lists make these inputs
+inexpensive. They provide no timing for library traces or FLT.
