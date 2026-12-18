@@ -829,3 +829,9 @@ build/eight: src/unary_launch.c src/inference.S src/classes.S src/claims.h src/r
 	cat $(EIGHT_PARTS) | cmp - build/eight.bin
 	objcopy -O binary -j .ht_classes $@ build/eightclasses.bin
 	cat build/digits.bin build/short.bin | cmp - build/eightclasses.bin
+
+.PHONY: eight-benchmark compact
+eight-benchmark: build/eight build/measure
+	CPU=$${CPU:-18} python3 benchmark/eight.py >build/eight.json
+compact:
+	CPU=$${CPU:-18} scripts/compact.sh

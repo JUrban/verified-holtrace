@@ -87,6 +87,8 @@ parent hypothesis. Both finish at the exact beta goal
 inference validation. See [the proof boundary](SOUNDNESS.md#the-eight-rule-call).
 The development adapter caps input at 16 MiB. Substitutions,
 definitions, names, axioms and general targets remain unsupported.
+[Matched timings](RESULTS.md#eight-rule-executable) include shared
+and distinct terms and a nonempty hypothesis case.
 
 ## Seven-rule executable
 

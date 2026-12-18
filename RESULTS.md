@@ -293,3 +293,31 @@ A second harness entry includes the [x86 EOF path](src/target.S) and [exact goal
 ## Independent Candle replay of linked cuts
 
 [The first nine segments](benchmark/candle/README.md#linked-prefix-in-one-session) passed in one Candle session with 50,021 imports resolved from earlier closed exports. Candle took 887.77 seconds wall time including startup. Segment eight took 321.49 seconds of replay alone. The logs agree on context counts and import resolutions. The Candle harness remains unverified and this prefix contains no final FLT verdict.
+
+## Eight-rule executable
+
+`CPU=18 make eight-benchmark` after setup generates three inputs under
+the 16 MiB adapter limit. The [generator and runner](benchmark/eight.py)
+alternate five pairs of fresh processes on one logical CPU. Each pair
+reads the same warm file. The [record](benchmark/eight.json) includes
+the verdicts, exact binary, code, table and input hashes, wall time,
+user and system CPU time and peak resident memory. The [verified
+call](proof/eight_semantic.ml) includes parsing, all eight fixed-arity
+rules, claim comparison and final target validation. Timings include
+the external adapter. The reference checks the trace without the
+additional fixed target test.
+
+| Synthetic input | Inferences | x86 median | C median | C / x86 | x86 peak KiB | C peak KiB |
+|---|---:|---:|---:|---:|---:|---:|
+| Shared | 720,000 | 0.1170 s | 0.4171 s | 3.57 | 37,676 | 108,460 |
+| Distinct | 720,000 | 0.7045 s | 0.4238 s | 0.60 | 461,484 | 109,356 |
+| Nonempty | 560,000 | 0.1253 s | 0.3899 s | 3.11 | 42,156 | 146,092 |
+
+The first two inputs repeat [a nine-step proof](tests/eight.50)
+80,000 times, adjusting absolute references in both. The first uses
+the same variable throughout. The second uses a different variable
+for each copy, ending with p. This changes symbol lengths, the number
+of distinct terms and the pages touched by dictionary operations.
+The third repeats [the nonempty ABS fixture](tests/abs.50) 80,000
+times. These workloads are small proofs with high structural repetition.
+They cannot predict the cost of substitution, extensions or FLT.
