@@ -509,8 +509,15 @@ handles equal names and strict prefixes. The loop compares each pair
 of neighbors. Transitivity yields the reference condition against
 every later name.
 
-Building the type from the descriptor, freshness, symbol installation
-and both bijection claims remain open. The classical driver still rejects A.
+[HT_TVFIND_MACHINE](proof/tvfind.ml) resolves a single parameter name
+against the canonical type graph. The 92-byte [lookup](src/tvfind.S)
+visits the oldest keys first, scans name suffixes only on type-variable
+keys and reads no input slot hints. A nonzero result identifies
+`Tyvar v` for exactly the requested name. [Tests](tests/parameters.py)
+include IDs at the count limit and names with shared suffixes.
+
+Assembling those IDs into the parameter type, checking freshness,
+symbol installation and both bijection claims remain open. The classical driver still rejects A.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and
