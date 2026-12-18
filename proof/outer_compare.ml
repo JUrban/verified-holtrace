@@ -11,51 +11,15 @@ let ht_outer_compare_place = new_definition
       [(word(pc+15185),3578);(FST layout,408);(word(pc+6691),316)] /\
     ht_pins_clear root pins [area]`;;
 
-let ht_outer_refs_spec =
- `!layout tys tms names types nodes s t stack.
-    ht_space layout /\ ht_sg_stores layout tys tms names types nodes s /\
-    ALL (nonoverlapping (ht_oc_area stack,49544)) (ht_regions layout) /\
-    nonoverlapping (ht_oc_area stack,49544) (FST layout,408) /\
-    ht_protected [(ht_oc_area stack,49544)] s t ==>
-    let ctx = FST layout in
-    let fetch = \x. read (memory :> bytes64 x) s in
-    let nb = fetch ctx in
-    let tb = fetch (word_add ctx (word 32)) in
-    let mb = fetch (word_add ctx (word 64)) in
-    read (memory :> bytes64 ctx) t = nb /\
-    read (memory :> bytes64 (word_add ctx (word 32))) t = tb /\
-    read (memory :> bytes64 (word_add ctx (word 64))) t = mb /\
-    ht_goal_graph nb tb mb names types nodes t /\
-    (!i x. ht_slot tms i x ==> nodes (val(word_ushr (ht_og_slot ctx i t) 32)) x) /\
-    ht_od_graph ctx names types nodes t`;;
+let HT_OUTER_CTX_WORDS =
+  let common = [`ctx:int64`;`area:int64`] in
+  GENL common (SPECL (common @ [`49544`]) HT_SHARED_CTX_WORDS);;
 
-let HT_OUTER_CTX_WORDS = prove
- (`!ctx area:int64. nonoverlapping (area,49544) (ctx,408) ==>
-    nonoverlapping (ctx,8) (area,49544) /\
-    nonoverlapping (word_add ctx (word 32),8) (area,49544) /\
-    nonoverlapping (word_add ctx (word 64),8) (area,49544) /\
-    nonoverlapping (word_add ctx (word 368),8) (area,49544) /\
-    nonoverlapping (word_add ctx (word 376),8) (area,49544) /\
-    nonoverlapping (word_add ctx (word 384),8) (area,49544)`,
-  REPEAT STRIP_TAC THEN NONOVERLAPPING_TAC);;
-
-let HT_OUTER_REFS = prove
- (ht_outer_refs_spec,
-  REPEAT GEN_TAC THEN REWRITE_TAC[LET_DEF;LET_END_DEF] THEN STRIP_TAC THEN
-  let args = [mk_var("layout",type_of ht_layout_tm);`tys:type list`;`tms:term list`;
-    `names:num->string->bool`;`types:num->type->bool`;`nodes:num->term->bool`] in
-  MP_TAC(SPECL (args @ [`ht_oc_area stack`;`49544`;`s:x86state`;`t:x86state`]) HT_SG_STABLE) THEN
-  ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
-  MP_TAC(SPECL (args @ [`t:x86state`]) HT_SG_TABLES) THEN
-  ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-  MP_TAC(SPECL (args @ [`tb:int64`;`t:x86state`]) HT_OUTER_GRAPH) THEN ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-  FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_OUTER_CTX_WORDS) THEN
-  MAP_EVERY (fun q ->
-    MP_TAC(SPECL [q;`[(ht_oc_area stack,49544)]`;`s:x86state`;`t:x86state`] HT_OUTER_WORD) THEN
-    ANTS_TAC THENL [ASM_REWRITE_TAC[ALL];DISCH_THEN (SUBST1_TAC o SYM)])
-    [ht_t_ctx;mk_comb(mk_comb(`word_add:int64->int64->int64`,ht_t_ctx),`word 32:int64`);
-     mk_comb(mk_comb(`word_add:int64->int64->int64`,ht_t_ctx),`word 64:int64`)] THEN
-  ASM_REWRITE_TAC[]);;
+let HT_OUTER_REFS =
+  let vs,_ = strip_forall ht_shared_refs_spec in
+  let common,_ = chop_list 8 vs in
+  GENL (common @ [`stack:int64`])
+    (SPECL (common @ [`ht_oc_area stack`;`49544`]) HT_SHARED_REFS);;
 
 let HT_OUTER_DESCRIPTOR = prove
  (`!pins i name rhs. i < LENGTH pins /\ ALL ht_pin_bounds pins /\

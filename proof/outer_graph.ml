@@ -1,62 +1,6 @@
-(* Derive the symbol and scheme lookups from the actual dictionary
-   fields. All IDs, including type scheme variables, come from these
-   stores. The symbol capacity is indexed by the name dictionary. *)
+(* Derive the lookup and polymorphic comparison contracts from the stores. *)
 needs "../../proof/outer_invoke.ml";;
-
-let ht_outer_names = new_definition
- `ht_outer_names layout = FST(SND(SND layout))`;;
-
-let HT_OUTER_NAMES = prove
- (`!layout tys tms names types nodes s.
-    ht_space layout /\ ht_sg_stores layout tys tms names types nodes s ==>
-    ht_outer_names layout < 2 EXP 31 /\ ht_codes names /\
-    (!i name. names i name ==> i <= ht_outer_names layout)`,
-  REWRITE_TAC[FORALL_PAIR_THM;ht_space;ht_sg_stores;ht_names_store;ht_dictionary;
-      ht_outer_names;FST;SND] THEN
-  REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-   [ASM_MESON_TAC[ht_graph];ALL_TAC] THEN
-  REPEAT STRIP_TAC THEN MATCH_MP_TAC LE_TRANS THEN EXISTS_TAC `LENGTH(ns:int64 list)` THEN
-  ASM_REWRITE_TAC[] THEN FIRST_ASSUM (fun h -> FIRST_ASSUM (fun d ->
-    MATCH_ACCEPT_TAC(CONJUNCT2(MATCH_MP HT_GRAPH_BOUND (CONJ h d))))));;
-
-let HT_OUTER_TYPES = prove
- (`!nb tb mb names types nodes s.
-    ht_goal_graph nb tb mb names types nodes s ==>
-    ht_codes types /\ (!i a. types i a ==> i < 2 EXP 31) /\
-    (!i a. types (val i) a ==> ht_tykey names types (read (memory :> bytes64 (ht_key_addr tb i)) s) a)`,
-  REWRITE_TAC[ht_goal_graph] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT CONJ_TAC THENL
-   [ASM_MESON_TAC[ht_graph];
-    REPEAT STRIP_TAC THEN MATCH_MP_TAC LET_TRANS THEN EXISTS_TAC `LENGTH(ks:int64 list)` THEN
-    ASM_REWRITE_TAC[] THEN FIRST_ASSUM (fun h -> FIRST_ASSUM (fun d ->
-      MATCH_ACCEPT_TAC(CONJUNCT2(MATCH_MP HT_GRAPH_BOUND (CONJ h d)))));
-    REPEAT STRIP_TAC THEN MATCH_MP_TAC (ISPEC `ht_tykey names` HT_GRAPH_FETCH) THEN
-    MAP_EVERY EXISTS_TAC [`ks:int64 list`;`i:int64`;`tb:int64`;`s:x86state`] THEN ASM_REWRITE_TAC[]]);;
-
-let ht_outer_graph_spec =
- `!layout tys tms names types nodes tb s.
-    ht_space layout /\ ht_sg_stores layout tys tms names types nodes s /\
-    read (memory :> bytes64 (word_add (FST layout) (word 32))) s = tb ==>
-    ht_od_graph (FST layout) names types nodes s /\
-    (!i t. ht_slot tms i t ==> nodes (val(word_ushr (ht_og_slot (FST layout) i s) 32)) t) /\
-    ht_codes types /\ (!i a. types i a ==> i < 2 EXP 31) /\
-    (!i a. types (val i) a ==> ht_tykey names types (read (memory :> bytes64 (ht_key_addr tb i)) s) a)`;;
-
-let HT_OUTER_GRAPH = prove
- (ht_outer_graph_spec,
-  REPEAT GEN_TAC THEN DISCH_THEN (fun h ->
-    STRIP_ASSUME_TAC(MATCH_MP HT_SG_TABLES (CONJ (CONJUNCT1 h) (CONJUNCT1(CONJUNCT2 h)))) THEN
-    MP_TAC(CONJUNCT2(CONJUNCT2 h))) THEN
-  ASM_REWRITE_TAC[] THEN DISCH_THEN(SUBST1_TAC o SYM) THEN
-  CONJ_TAC THENL
-   [MATCH_MP_TAC HT_OD_GRAPH THEN MAP_EVERY EXISTS_TAC [`nb:int64`;`tb':int64`;`mb:int64`] THEN
-    ASM_REWRITE_TAC[];ALL_TAC] THEN
-  CONJ_TAC THENL
-   [REPEAT GEN_TAC THEN DISCH_TAC THEN MATCH_MP_TAC HT_GOAL_ROOT THEN
-    MAP_EVERY EXISTS_TAC [`nb:int64`;`tb':int64`;`mb:int64`;`names:num->string->bool`;
-      `types:num->type->bool`;`s:x86state`] THEN
-    ASM_REWRITE_TAC[ht_og_slot;ht_cell] THEN MATCH_MP_TAC HT_SLOT_READ THEN
-    MAP_EVERY EXISTS_TAC [`tms:term list`;`raw:int64 list`] THEN ASM_REWRITE_TAC[];
-    FIRST_ASSUM (MATCH_ACCEPT_TAC o MATCH_MP HT_OUTER_TYPES)]);;
+needs "../../proof/outer_tables.ml";;
 
 let HT_OUTER_PROTECTED_TRANS = prove
  (`!writes s t u. ht_protected writes s t /\ ht_protected writes t u ==> ht_protected writes s u`,
