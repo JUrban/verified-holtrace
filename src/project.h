@@ -1,5 +1,7 @@
 /* One-based IDs. Slot zero is unused in both auxiliary arrays. */
+#ifndef HT_DECL_SIZE
 #include "layout.h"
+#endif
 #define LP_RECORDS 0
 #define LP_USED    8
 #define LP_CAP    16

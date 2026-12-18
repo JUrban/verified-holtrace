@@ -1,10 +1,20 @@
-/* Development adapter to the general driver. Input, memory preparation,
-   reporting, and the integration between x86 contracts remain unaudited. */
+/* Development adapter. Input, memory preparation and reporting are
+   outside the x86 call contract. */
 #include "claims.h"
 #include <stdio.h>
 #include <stdlib.h>
 
+#ifdef HT_CACHED
+#include "project.h"
+struct cached_context {
+    struct ht_claims core;
+    struct ht_projection projection;
+};
+_Static_assert(offsetof(struct cached_context,projection)==HT_CLAIMS_SIZE,"projection");
+extern uint64_t ht_cached(const unsigned char *,uint64_t,struct cached_context *);
+#else
 extern uint64_t ht_unary(const unsigned char *,uint64_t,struct ht_claims *);
+#endif
 extern const unsigned char ht_class_data[512];
 
 static void *allocate(size_t n, size_t width) {
@@ -33,7 +43,15 @@ int main(void) {
         .cells=allocate(n,sizeof(uint64_t)),.room=n,
         .ends=allocate(n+1,sizeof(uint64_t)),.limit=n
     };
+#ifdef HT_CACHED
+    struct cached_context ctx={s,{
+        pool(n),allocate(n+1,sizeof(uint32_t)),allocate(n+1,sizeof(uint32_t)),
+        0,s.rules.decl.terms.records,64*n
+    }};
+    if (ht_cached(data,size,&ctx)!=1) return 100;
+#else
     if (ht_unary(data,size,&s)!=1) return 100;
+#endif
     if (puts("accepted |- (\\p:bool. p) p = p")<0 || fflush(stdout)) return 111;
     return 0;
 }

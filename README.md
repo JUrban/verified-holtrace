@@ -74,6 +74,19 @@ build/unary <tests/unary.50
 
 This separate development binary uses the general driver and accepts the fixed beta goal. It checks assumption, reflexivity and beta conversion with exact named terms. Other pending opcodes are rejected at claim validation. The [adapter](src/unary_launch.c) reads at most 16 MiB. It uses exit status 100 on rejection and 111 on handled resource or I/O errors. Success prints `accepted` and the target. [HT_UNARY_MACHINE](proof/unary_semantic.ml) covers the 6,877 bytes from entry through return. The [memory layout, initialized context, I/O and reporting](SOUNDNESS.md#the-complete-three-rule-call) remain caller obligations. The proof establishes soundness. Valid alpha variants may still be rejected.
 
+### Cached reflexivity experiment
+
+`make build/cached && python3 tests/cached.py` exercises a second version
+of the driver. Before each claim it [fills the cache](src/precache.S)
+through the last named record. The [R validator](src/refl.S) compares
+both sides of the claimed equation to the operand using projected IDs.
+U, B and the final goal retain their literal checks. The integration
+test accepts renamed binders across declarations, rejects free variable
+changes, and then checks the exact beta goal. The adapter reserves one
+projected record per input byte plus one and allows 64 recursive visits
+per reserved record across the run. Exhaustion rejects. This executable
+is under verification. The theorem for `build/unary` does not cover it.
+
 ## Incremental HOL Light sessions
 
 For local development after setup and `make check`, [the optional installer](scripts/dmtcp.sh) builds [DMTCP 4.2.0](https://github.com/dmtcp/dmtcp/tree/f8009ce7b4ad211311ca2f72a929b975e4aa1155) into the ignored build directory. Use [checkpoint.py](scripts/checkpoint.py) to reuse a prefix in an independent HOL process.
