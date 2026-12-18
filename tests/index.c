@@ -11,6 +11,8 @@ extern uint64_t ht_sequence(const unsigned char *, uint64_t, const unsigned char
                             uint64_t, uint64_t *, uint64_t);
 extern struct result ht_index32(const unsigned char *, uint64_t, const unsigned char *, uint64_t);
 extern struct result ht_slot32(const unsigned char *, uint64_t, const unsigned char *, uint64_t);
+extern struct result trio_test(const unsigned char *, uint64_t, const unsigned char *,
+                               uint64_t, uint64_t, uint64_t, uint64_t *);
 extern struct result duo_test(const unsigned char *, uint64_t, const unsigned char *,
                               uint64_t, uint64_t, uint64_t *);
 extern struct result ht_fetch32(const unsigned char *, uint64_t, const unsigned char *,
@@ -128,6 +130,15 @@ static void check(const unsigned char *p, size_t n) {
             assert(duo.distance == sizes[j]-1-m.distance);
             assert(right == other-1-d.distance);
         }
+        uint64_t last = sizes[(j+6) % (sizeof sizes / sizeof *sizes)], extra[2];
+        struct result trio = trio_test(p,n,ht_class_data,sizes[j],other,last,extra);
+        struct result t = d.left == UINT64_MAX ? d : model(p+(n-d.left),d.left,last);
+        assert(trio.left == t.left);
+        if (t.left != UINT64_MAX) {
+            assert(extra[0] == sizes[j]-1-m.distance);
+            assert(trio.distance == other-1-d.distance);
+            assert(extra[1] == last-1-t.distance);
+        }
         if (sizes[j] <= 10000) {
             const uint64_t *a = arena + 10000 - sizes[j];
             struct result f = ht_fetch32(p,n,ht_class_data,sizes[j],a);
@@ -193,7 +204,7 @@ int main(void) {
         end[-4] = i;
         check(end-5,5);
     }
-    const char *mutations[] = {"0bool","0ind","2!!fun","2 0 1fun","2@-1 fun"};
+    const char *mutations[] = {"0bool","0ind","2!!fun","2 0 1fun","2@-1 fun","18-6E!]prod]","!!@]","-1 0 #]"};
     for (size_t i = 0; i < sizeof mutations / sizeof *mutations; i++) {
         size_t n = strlen(mutations[i]);
         for (size_t j = 0; j < n; ++j)
@@ -227,5 +238,5 @@ int main(void) {
     }
     long_sequence();
     assert(munmap(base, 2 * size) == 0);
-    puts("PASS: ID decoder, bounded lists, absolute slots, mixed arena pairs, single, pair, pure type constructors and exact three-ID payloads, guard page, 12 arena sizes, all byte pairs and seeded inputs");
+    puts("PASS: ID decoder, bounded lists, absolute slots, mixed arena pairs, A operand triples, single, pair, pure type constructors and exact three-ID payloads, guard page, 12 arena sizes, all byte pairs and seeded inputs");
 }

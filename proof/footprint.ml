@@ -97,3 +97,17 @@ let HT_NAMED_ENSURES = prove
 let HT_AGREE_RANGES = prove
  (`!rs s t. ht_agrees rs s t ==> ALL (\r. ht_same_words r s t) rs`,
   REWRITE_TAC[GSYM ALL_MEM;FORALL_PAIR_THM] THEN MESON_TAC[HT_AGREE_WORDS]);;
+
+let HT_BYTES_FOOTPRINT = prove
+ (`!pc code. ht_footprint [(pc,LENGTH code)] (\s. bytes_loaded s pc code)`,
+  REWRITE_TAC[ht_footprint;ht_agrees;bytes_loaded;bytelist;READ_COMPONENT_COMPOSE] THEN
+  REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2
+    (MP_TAC o SPECL [`pc:int64`;`LENGTH(code:byte list)`;`0`;`LENGTH(code:byte list)`]) MP_TAC) THEN
+  REWRITE_TAC[MEM;WORD_ADD_0;ADD_CLAUSES;LE_REFL] THEN MESON_TAC[]);;
+
+let HT_WORD_FOOTPRINT = prove
+ (`!a x. ht_footprint [(a,8)] (\s. read (memory :> bytes64 a) s = x)`,
+  REWRITE_TAC[ht_footprint] THEN REPEAT GEN_TAC THEN
+  DISCH_THEN(CONJUNCTS_THEN2
+    (MP_TAC o SPEC `0` o REWRITE_RULE[ALL;ht_same_words] o MATCH_MP HT_AGREE_RANGES) MP_TAC) THEN
+  REWRITE_TAC[WORD_ADD_0;ADD_CLAUSES;LE_REFL] THEN MESON_TAC[]);;

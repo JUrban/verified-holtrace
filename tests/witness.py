@@ -53,3 +53,41 @@ check(1, 1, False)
 records[4] ^= 1 << 62
 check(0, 1, False)
 print("PASS: A witness, earlier sequents, hypotheses, predicate identity, tags and aliases")
+
+# Exercise the operand decoder and witness check as a single subroutine.
+# Reconstruct just the data read from the archive and graph of box.50.
+lib = ct.CDLL("build/ahead.so")
+ahead = lib.test_ahead
+ahead.argtypes = [ct.c_char_p, u64, ct.POINTER(u64), ct.POINTER(u64)]
+ahead.restype = u64
+classes = (ct.c_ubyte * 512).in_dll(lib, "ht_class_data")
+ctx[144 // 8] = ct.addressof(classes)
+ctx[104 // 8], ctx[128 // 8], ctx[176 // 8] = 5, 5, 1
+slots[3], slots[4] = 4 << 32 | 3, 5 << 32 | 1
+records[8] = 2 << 62 | 4 << 31 | 2
+cells[0] = 4
+out = (u64 * 4)()
+
+
+def header(payload, want):
+    before = [bytes(a) for a in (ctx, records, slots, cells, ends, classes)]
+    ok = ahead(payload, len(payload), ctx, out)
+    assert bool(ok) == bool(want) and ok in (0, 1), (payload, ok, want)
+    if want:
+        assert tuple(out) == want, (payload, list(out), want)
+    assert before == [bytes(a) for a in (ctx, records, slots, cells, ends, classes)]
+
+
+with open("tests/box.50", "rb") as f:
+    payload, = [line[1:-1] for line in f if line.startswith(b"A")]
+header(payload, (2, 3, 0, len(b"]box]pack]unpack]A]")))
+# The descriptor is deliberately passed on, even if it is absent or invalid.
+header(b"#@!", (2, 3, 0, 0))
+header(b"#@!xxx", (2, 3, 0, 3))
+for bad in [b"", b"#", b"#@", b"^@!", b"#!", b"#^!", b"##!", b"#@@", b"#@-0", b"#@" + b"V"*80]:
+    header(bad, None)
+ctx[176 // 8] = 2
+header(b"#@@", (2, 3, 0, 0))
+header(b"#@!", None)
+header(b"2 3 0 ]", (2, 3, 0, 1))
+print("PASS: A operands from box.50, truncations, incorrect references, descriptor boundary")
