@@ -37,6 +37,7 @@ needs "../../proof/typed_pins.ml";;
 needs "../../proof/typed_program.ml";;
 needs "../../proof/typed_route.ml";;
 needs "../../proof/typed_d.ml";;
+needs "../../proof/typed_t.ml";;
 needs "../../proof/anchor_route.ml";;
 needs "../../proof/anchor_compare.ml";;
 needs "../../proof/anchor_finish.ml";;
