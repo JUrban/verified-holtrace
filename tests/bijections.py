@@ -142,3 +142,39 @@ for pair in examples:
     g.rows[2] = 2
     assert claim(g.ctx, g.rows, second << 32 | 1, 1)
 print("PASS: both subset conclusions, wrong predicate or argument, saved slot and alias")
+
+
+dlib = ct.CDLL("build/dread.so")
+dread = dlib.test_dread
+dread.argtypes, dread.restype = [ct.c_char_p, u64, ptr], u64
+classes = (ct.c_ubyte * 512).in_dll(dlib, "ht_class_data")
+
+
+def index(n):
+    digits = b"0123456789ABCDEFGHIJKLMNOPQRSTUV"
+    out = b""
+    while n:
+        n, digit = divmod(n, 32)
+        out = digits[digit:digit+1]+out
+    return out or b"0"
+
+
+def check_d(n, operand, distance=None):
+    ctx = (u64 * 62)()
+    ctx[18], ctx[49], ctx[58] = ct.addressof(classes), 1, n+1
+    want = list(ctx)
+    if distance is not None:
+        want[49] = 3+distance
+    assert dread(operand, len(operand), ctx) == (distance is not None), (n, operand, distance)
+    assert list(ctx) == want
+
+
+for count in [0, 1, 2, 9, 10, 11, 25, 34, 1025, 2**40+3]:
+    for d, sym in enumerate(b"!@#$%^&*()"):
+        check_d(count, bytes([sym]), d if d < count else None)
+    for d in {*range(min(count, 36)), 0, count, 2**40}:
+        check_d(count, b"-"+index(d+1), d if d < count else None)
+        check_d(count, index(d), count-1-d if d < count else None)
+    for bad in [b"", b"! ", b"!!", b"0#", b"00", b"-0", b"-01", b"-", b"0\n", b"V"*15]:
+        check_d(count, bad)
+print("PASS: newest-first D indices, ind exclusion, long distances and suffix rejection")

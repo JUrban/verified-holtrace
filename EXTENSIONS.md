@@ -769,9 +769,18 @@ direction the code decodes the outer equality, fetches the saved
 predicate slot and checks the application head and argument ID. An
 alias slot containing the same predicate is safe. The 40-byte stack
 frame is disjoint from the [live graph](proof/decl_footprint.ml) and
-the companion's inputs. The caller still needs to resolve the D
-reference, check that the claim actually has no hypotheses and
-publish it in the stream.
+the companion's inputs.
+
+[HT_DREAD_MACHINE](proof/dread.ml) verifies the [339-byte D
+decoder](src/dread.S). It subtracts one from the operator count for
+the initial ind row and requires the complete payload to be a valid
+reference. Zero and one in `HT_FRESH` keep their ordinary and C
+meanings. A installs two, for the first law of the newest declaration.
+D installs three plus the newest-first distance, for the second law
+of a selected subset. Constant entries do not count. A successful D
+transition gives exactly the pending request of `ht_full_record`.
+The claim caller still needs to select the corresponding row, check
+that the claim has no hypotheses and publish it in the stream.
 
 The [independent FLT specification](proof/fermat_goal.ml) writes out
 the expected conclusion, three axioms and two type predicates and
