@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../build"
 base=$PWD
 export OCAMLPATH="$base/local" CAML_LD_LIBRARY_PATH="$base/local/zarith" LINE_EDITOR=env
-if [[ $1 == machine || $1 == exports || $1 == specified ]]; then
+if [[ $1 == machine || $1 == exports || $1 == specified || $1 == outer ]]; then
     # Rename two Model identifiers already used by the x86 theory.
     for model in modelset semantics; do
         sed -e 's/\belement\b/ht_model_element/g' -e 's/\bch\b/ht_model_ch/g' \
@@ -16,6 +16,12 @@ if [[ $1 == machine || $1 == exports || $1 == specified ]]; then
     cd s2n-bignum
 fi
 case $1 in
+  outer)
+    python3 ../../scripts/export-modules.py --opaque
+    file=../../proof/outer_program.ml
+    audit='ht_check_outer "../mono.bin"; check_axioms(); if List.exists (fun th -> hyp th <> [] || frees(concl th) <> []) [HT_OUTER_LENGTH;HT_OUTER_BYTES;HT_OUTER_SOUND;HT_OUTER_VERIFY;HT_OUTER_LOOP;HT_OUTER_STREAM;HT_OUTER_RECORD;HT_OUTER_RESUME;HT_OUTER_JUMP;HT_DRIVE_BODY;HT_DRIVE_EOF;HT_SG_EQUIPPED;HT_SG_CONTRACT;HT_OPAQUE_SOUND;HT_OG_IMPORT;HT_OD_RESOLVE;HT_OC_COMPARE;HT_OX_MATCH;HT_OT_CLAIM;HT_OU_DEFINE;HT_CORE_HISTORY;HT_CORE_GOAL;HT_CORE_TARGET]) then failwith "open hypothesis or free variable" else print_endline "OUTER_CHECKED";;'
+    marker=OUTER_CHECKED
+    ;;
   specified)
     python3 ../../scripts/export-modules.py --specified
     file=../../proof/specified.ml

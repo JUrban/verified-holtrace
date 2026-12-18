@@ -1,0 +1,21 @@
+(* Literal program correspondence and the conditional loop theorem
+   are checked together. The record and EOF contract remains open. *)
+needs "../../proof/outer.ml";;
+needs "../../proof/outer_verify.ml";;
+
+let ht_outer_program = new_definition
+ `ht_outer_program tail = APPEND (ht_exports_program tail) ht_opaquegate_mc`;;
+
+let HT_OUTER_LENGTH = prove
+ (`LENGTH (ht_outer_program ht_ten_tail) = 17682`,
+  REWRITE_TAC[ht_outer_program;LENGTH_APPEND;HT_EXPORTS_LENGTH;fst HT_OG_EXEC;ARITH]);;
+
+let HT_OUTER_BYTES = prove
+ (`!pc s. bytes_loaded s (word pc) (ht_outer_program ht_ten_tail) <=>
+     bytes_loaded s (word pc) (ht_exports_program ht_ten_tail) /\
+     bytes_loaded s (word(pc+15185)) ht_opaquegate_mc`,
+  REWRITE_TAC[ht_outer_program;bytes_loaded_append;GSYM WORD_ADD;HT_EXPORTS_LENGTH]);;
+
+let ht_check_outer = ht_check_section
+  (REWRITE_RULE[ht_exports_program;ht_nine_program] ht_outer_program)
+  (ht_opaquegate_mc::ht_exportgate_mc::ht_slash_mc::ht_ten_defs) `ht_ten_tail`;;
