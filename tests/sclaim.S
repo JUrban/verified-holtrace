@@ -20,5 +20,9 @@ try_sclaim:
 .size try_sclaim, .-try_sclaim
 .section .ht_sclaim,"ax",@progbits
 .Lclaim:
+#ifdef HT_TEST_TYPE
+    .incbin "build/rawtclaim.bin"
+#else
     .incbin "build/rawsclaim.bin"
+#endif
 .section .note.GNU-stack,"",@progbits
