@@ -46,4 +46,5 @@ if grep -aE '(^|# *)(Error|Exception)(:| in)|Parse error|Unbound (value|module)'
     tail -40 "$log"
     exit 1
 fi
+exit 0
 }

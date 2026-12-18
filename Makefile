@@ -182,7 +182,7 @@ semantic:
 	scripts/prove.sh semantic
 audit:
 	! grep -En '\b(new_axiom|mk_thm|CHEAT_TAC|admit|sorry|Obj\.magic)\b' proof/*.ml
-prove: audit semantic machine
+prove: audit semantic machine prove-exports
 build/measure: benchmark/measure.c | build
 	$(CC) $(CFLAGS) -o $@ $<
 benchmark: check build/measure
