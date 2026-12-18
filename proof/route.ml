@@ -32,8 +32,8 @@ let HT_AT_BRANCH = prove
   REWRITE_TAC[ht_at_branch] THEN HT_READ_FRAME_TAC);;
 
 let HT_BRANCH_DECLS = prove
- (`!layout us vs s t. ht_at_branch s t /\ ht_decls layout us vs s ==> ht_decls layout us vs t`,
-  REWRITE_TAC[FORALL_PAIR_THM;ht_at_branch;ht_decls;ht_names_store;ht_types_store;ht_terms_store;
+ (`!prior old layout us vs s t. ht_at_branch s t /\ ht_known prior old layout us vs s ==> ht_known prior old layout us vs t`,
+  REWRITE_TAC[FORALL_PAIR_THM;ht_at_branch;ht_known;ht_names_store;ht_types_store;ht_terms_store;
       ht_name_fields;ht_type_fields;ht_term_fields;ht_dictionary;ht_storage;ht_heads;ht_arena;
       ht_chain;READ_COMPONENT_COMPOSE] THEN
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 STRIP_ASSUME_TAC MP_TAC) THEN ASM_REWRITE_TAC[]);;
@@ -49,7 +49,7 @@ let ht_declaration_opcode = new_definition
     k = 101 \/ k = 102 \/ k = 100 \/ k = 99 \/ k = 98 \/ k = 97`;;
 
 let ht_route_spec =
- `!k ctx nb nc nh tybase tc th tb tymax base cap heads mb slots us vs
+ `!prior old k ctx nb nc nh tybase tc th tb tymax base cap heads mb slots us vs
     bs a classes pc stack ra.
     ht_declaration_opcode k /\
     ht_wrapper_space (ctx,nb,nc,nh,tybase,tc,th,tb,tymax,base,cap,heads,mb,slots)
@@ -61,10 +61,10 @@ let ht_route_spec =
            read RDI s = a /\ read RSI s = word(LENGTH bs) /\ read RDX s = word k /\
            read (memory :> bytes64 (word_add ctx (word 144))) s = classes /\
            ht_input s a bs /\ ht_digits classes s /\ ht_shorts classes s /\
-           ht_decls (ctx,nb,nc,nh,tybase,tc,th,tb,tymax,base,cap,heads,mb,slots) us vs s)
+           ht_known prior old (ctx,nb,nc,nh,tybase,tc,th,tb,tymax,base,cap,heads,mb,slots) us vs s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            (read RAX s = word 0 \/
-             ?us' vs'. ht_decls (ctx,nb,nc,nh,tybase,tc,th,tb,tymax,base,cap,heads,mb,slots) us' vs' s /\
+             ?us' vs'. ht_known prior old (ctx,nb,nc,nh,tybase,tc,th,tb,tymax,base,cap,heads,mb,slots) us' vs' s /\
                 (!db ns pending.
                   ht_advance (CONS k (MAP val bs)) (us,vs,db,ns,pending) =
                     SOME(us',vs',db,ns,pending))))
@@ -89,7 +89,7 @@ let ht_route_tac (offset,wrap,exec,entry) =
   CONJ_TAC THENL [FIRST_ASSUM ACCEPT_TAC;MATCH_MP_TAC HT_BRANCH_FRAME THEN
                    EXISTS_TAC `t:x86state` THEN ASM_REWRITE_TAC[]];;
 
-let HT_ROUTE = prove
+let HT_ROUTE_KNOWN = prove
  (ht_route_spec,
   let entry n = el n (CONJUNCTS HT_DISPATCH_TARGETS) in
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "decl") (LABEL_TAC "space")) THEN
@@ -100,7 +100,7 @@ let HT_ROUTE = prove
   DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC (ASSUME_TAC o MATCH_MP HT_AT_BRANCH)) THEN
   FIRST_ASSUM (MP_TAC o REWRITE_RULE[ht_at_branch] o check (fun th -> concl th = `ht_at_branch s t`)) THEN
   STRIP_TAC THEN
-  SUBGOAL_THEN `ht_decls (ctx,nb,nc,nh,tybase,tc,th,tb,tymax,base,cap,heads,mb,slots) us vs t`
+  SUBGOAL_THEN `ht_known prior old (ctx,nb,nc,nh,tybase,tc,th,tb,tymax,base,cap,heads,mb,slots) us vs t`
      ASSUME_TAC THENL
    [MATCH_MP_TAC HT_BRANCH_DECLS THEN EXISTS_TAC `s:x86state` THEN ASM_REWRITE_TAC[];
     ALL_TAC] THEN
@@ -115,3 +115,7 @@ let HT_ROUTE = prove
     ht_route_tac (2604,HT_LAYOUT_C,HT_WRAPC_EXEC,entry 3);
     ht_route_tac (3421,HT_LAYOUT_B,HT_WRAPB_EXEC,entry 4);
     ht_route_tac (4253,HT_LAYOUT_A,HT_WRAPA_EXEC,entry 5)]);;
+
+let HT_ROUTE =
+  REWRITE_RULE[HT_KNOWN_EMPTY]
+    (SPECL [`\i:num x:type. F`;`\i:num x:term. F`] HT_ROUTE_KNOWN);;

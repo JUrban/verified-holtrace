@@ -77,11 +77,7 @@ let HT_QUEUE_WRAPPED = prove
 
 let ht_other_stable = new_definition
  `ht_other_stable layout stack aux <=>
-    (!s t. ht_wrapper_frame layout (word_sub stack (word 8)) s t ==>
-       !st bs c xs rest st' a ps.
-          ht_declaration_opcode (val c) /\ ht_take_record bs = SOME(c,xs,rest) /\
-          ht_advance (CONS (val c) (MAP val xs)) st = SOME st' /\ aux (a:int64,bs,st) ps s
-          ==> aux (word_add a (word(2 + LENGTH xs)),rest,st') ps t) /\
+    (!ps. ht_advances layout stack (\q. aux q ps)) /\
     (!s t. ht_drive_frame stack s t ==> !q ps. aux q ps s ==> aux q ps t)`;;
 
 let HT_QUEUE_AUX_STABLE = prove
@@ -91,14 +87,24 @@ let HT_QUEUE_AUX_STABLE = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_aux_stable;ht_other_stable] THEN
   DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "place")
      (CONJUNCTS_THEN2 (LABEL_TAC "wrap") (LABEL_TAC "drive"))) THEN
-  CONJ_TAC THEN REPEAT GEN_TAC THEN DISCH_THEN(LABEL_TAC "frame") THENL
-   [REWRITE_TAC[ht_queue_aux] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
+  CONJ_TAC THENL
+   [REWRITE_TAC[ht_advances;ht_queue_aux] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
+    USE_THEN "wrap" (MP_TAC o SPECL
+       [`st:type list#term list#(term list#term)list#(num list)list#ht_rule option`;
+        `bs:byte list`;`c:byte`;`xs:byte list`;`rest:byte list`;`a:int64`;`s:x86state`] o
+       REWRITE_RULE[ht_advances] o SPEC `ps:(num#num)list`) THEN
+    ASM_REWRITE_TAC[] THEN DISCH_THEN(X_CHOOSE_THEN `prior:num->type->bool`
+      (X_CHOOSE_THEN `old:num->term->bool` STRIP_ASSUME_TAC)) THEN
+    MAP_EVERY EXISTS_TAC [`prior:num->type->bool`;`old:num->term->bool`] THEN
+    ASM_REWRITE_TAC[] THEN REPEAT GEN_TAC THEN
+    DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "frame") STRIP_ASSUME_TAC) THEN
     USE_THEN "place" (fun p -> USE_THEN "frame" (fun f ->
       ASSUME_TAC(MATCH_MP HT_QUEUE_WRAPPED (CONJ p f)))) THEN
     CONJ_TAC THENL [ASM_MESON_TAC[HT_ROOM_FOR_TAIL];ALL_TAC] THEN
     CONJ_TAC THENL [ASM_MESON_TAC[];ALL_TAC] THEN
     EXISTS_TAC `ps:(num#num)list` THEN CONJ_TAC THENL
      [ASM_MESON_TAC[HT_STASH_DECL];ASM_MESON_TAC[]];
+    REPEAT GEN_TAC THEN DISCH_THEN(LABEL_TAC "frame") THEN
     GEN_REWRITE_TAC I [FORALL_PAIR_THM] THEN GEN_TAC THEN GEN_REWRITE_TAC I [FORALL_PAIR_THM] THEN
     REWRITE_TAC[ht_queue_aux] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
     USE_THEN "place" (fun p -> USE_THEN "frame" (fun f ->

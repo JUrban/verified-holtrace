@@ -1,6 +1,6 @@
 (* The reserved context covers 152 bytes. The last eight contain the
    read-only table pointer. The driver also keeps the suffix in R12/R13. *)
-needs "../../proof/preserve.ml";;
+needs "../../proof/known.ml";;
 
 let ht_regions = new_definition
  `ht_regions (ctx:int64,nb,nc,nh,tybase,tc,th,tb,tymax,base,cap,heads,mb,slots) =
@@ -71,7 +71,7 @@ let HT_WRAPE_FRAME = ht_layout_frame HT_WRAPE [];;
 let HT_WRAPF_FRAME = ht_layout_frame HT_WRAPF [];;
 
 let ht_wrapper_statement =
- `!ctx nb nc nh tybase tc th tb tymax base cap heads mb slots us vs
+ `!prior old ctx nb nc nh tybase tc th tb tymax base cap heads mb slots us vs
     bs a classes pc stack ra.
     ht_wrapper_space (ctx,nb,nc,nh,tybase,tc,th,tb,tymax,base,cap,heads,mb,slots)
                      mc pc stack a bs classes
@@ -82,10 +82,10 @@ let ht_wrapper_statement =
            read RDI s = a /\ read RSI s = word(LENGTH bs) /\
            read (memory :> bytes64 (word_add ctx (word 144))) s = classes /\
            ht_input s a bs /\ ht_digits classes s /\ ht_shorts classes s /\
-           ht_decls (ctx,nb,nc,nh,tybase,tc,th,tb,tymax,base,cap,heads,mb,slots) us vs s)
+           ht_known prior old (ctx,nb,nc,nh,tybase,tc,th,tb,tymax,base,cap,heads,mb,slots) us vs s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            (read RAX s = word 0 \/
-             ?us' vs'. ht_decls (ctx,nb,nc,nh,tybase,tc,th,tb,tymax,base,cap,heads,mb,slots) us' vs' s /\
+             ?us' vs'. ht_known prior old (ctx,nb,nc,nh,tybase,tc,th,tb,tymax,base,cap,heads,mb,slots) us' vs' s /\
                 (!db ns pending.
                   ht_advance (CONS octet (MAP val bs)) (us,vs,db,ns,pending) =
                     SOME(us',vs',db,ns,pending))))
@@ -112,7 +112,7 @@ let ht_layout_call_tac handler args frame =
   REWRITE_TAC[ensures] THEN X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
   MAP_EVERY (fun def ->
     FIRST_ASSUM (MP_TAC o CONV_RULE (REWR_CONV (SPEC_ALL def))) THEN STRIP_TAC)
-    [ht_decls;ht_names_store;ht_types_store;ht_terms_store] THEN
+    [ht_known;ht_names_store;ht_types_store;ht_terms_store] THEN
   FIRST_ASSUM (ASSUME_TAC o MATCH_MP HT_NAMES_STORE) THEN
   REPEAT(FIRST_X_ASSUM (fun th ->
     if fst(dest_const(fst(strip_comb(concl th)))) = "ht_dictionary"
@@ -140,7 +140,7 @@ let ht_layout_type_tac names' protected =
   DISJ2_TAC THEN MAP_EVERY EXISTS_TAC [`CONS (ty:type) us`;`vs:term list`] THEN
   CONJ_TAC THENL
    [ALL_TAC;REPEAT GEN_TAC THEN MATCH_MP_TAC HT_ADVANCE_TYPE THEN ASM_REWRITE_TAC[]] THEN
-  MATCH_MP_TAC HT_DECLS_TYPE THEN
+  MATCH_MP_TAC HT_KNOWN_TYPE THEN
   MAP_EVERY EXISTS_TAC [`names:num->string->bool`;names';
       `types:num->type->bool`;`nodes:num->term->bool`] THEN
   ASM_REWRITE_TAC[] THEN ht_layout_keep_tac protected;;
@@ -169,7 +169,7 @@ let ht_layout_term_tac names' protected =
   DISJ2_TAC THEN MAP_EVERY EXISTS_TAC [`us:type list`;`CONS (tm:term) vs`] THEN
   CONJ_TAC THENL
    [ALL_TAC;REPEAT GEN_TAC THEN MATCH_MP_TAC HT_ADVANCE_TERM THEN ASM_REWRITE_TAC[]] THEN
-  MATCH_MP_TAC HT_DECLS_TERM THEN
+  MATCH_MP_TAC HT_KNOWN_TERM THEN
   MAP_EVERY EXISTS_TAC [`names:num->string->bool`;names';
       `types:num->type->bool`;`nodes:num->term->bool`] THEN
   ASM_REWRITE_TAC[] THEN ht_layout_keep_tac protected;;

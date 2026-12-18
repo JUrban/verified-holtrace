@@ -9,15 +9,38 @@ let ht_ready = new_definition
     ht_decls layout us vs s /\ keep s /\
     aux (a,bs,us,vs,db:(term list#term)list,ns:(num list)list,pending:ht_rule option) s`;;
 
-let ht_aux_frame = new_definition
- `ht_aux_frame layout stack aux keep <=>
-     (!s t. ht_wrapper_frame layout (word_sub stack (word 8)) s t ==>
-       (keep s ==> keep t) /\
-       (!st bs c xs rest st' a.
+(* The caller can choose a lower bound before the declaration executes.
+   This permits a projection cache to mention IDs from the existing DAG. *)
+let ht_advances = new_definition
+ `ht_advances layout stack aux <=>
+    !st bs c xs rest a s.
+      ht_declaration_opcode (val c) /\ ht_take_record bs = SOME(c,xs,rest) /\
+      ht_decls layout (FST st) (FST(SND st)) s /\ aux (a:int64,bs,st) s ==>
+      ?prior old.
+        ht_known prior old layout (FST st) (FST(SND st)) s /\
+        !st' t. ht_wrapper_frame layout (word_sub stack (word 8)) s t /\
+                ht_advance (CONS (val c) (MAP val xs)) st = SOME st' /\
+                ht_known prior old layout (FST st') (FST(SND st')) t
+                ==> aux (word_add a (word(2 + LENGTH xs)),rest,st') t`;;
+
+let HT_ADVANCES_PLAIN = prove
+ (`!layout stack aux.
+    (!s t. ht_wrapper_frame layout (word_sub stack (word 8)) s t ==>
+       !st bs c xs rest st' a.
           ht_declaration_opcode (val c) /\ ht_take_record bs = SOME(c,xs,rest) /\
           ht_advance (CONS (val c) (MAP val xs)) st = SOME st' /\ aux (a:int64,bs,st) s
-          ==> aux (word_add a (word(2 + LENGTH xs)),rest,st') t)) /\
-     (!s t. ht_drive_frame stack s t ==>
+          ==> aux (word_add a (word(2 + LENGTH xs)),rest,st') t)
+    ==> ht_advances layout stack aux`,
+  REWRITE_TAC[ht_advances] THEN REPEAT GEN_TAC THEN DISCH_TAC THEN
+  REPEAT GEN_TAC THEN STRIP_TAC THEN
+  MAP_EVERY EXISTS_TAC [`\i:num x:type. F`;`\i:num x:term. F`] THEN
+  ASM_REWRITE_TAC[HT_KNOWN_EMPTY] THEN ASM_MESON_TAC[]);;
+
+let ht_aux_frame = new_definition
+ `ht_aux_frame layout stack aux keep <=>
+    ht_advances layout stack aux /\
+    (!s t. ht_wrapper_frame layout (word_sub stack (word 8)) s t ==> keep s ==> keep t) /\
+    (!s t. ht_drive_frame stack s t ==>
        (keep s ==> keep t) /\ (!st. aux st s ==> aux st t))`;;
 
 let HT_READY_PARTS = prove
@@ -85,8 +108,8 @@ let HT_ROUTE_LAYOUT =
   let rec fields tm =
     if fst(dest_type(type_of tm)) = "prod" then
       mk_icomb(`FST:A#B->A`,tm) :: fields(mk_icomb(`SND:A#B->B`,tm)) else [tm] in
-  GEN `k:num` (GEN layout (REWRITE_RULE[PAIR]
-    (SPECL (`k:num`::fields layout) HT_ROUTE)));;
+  let earlier = [`prior:num->type->bool`;`old:num->term->bool`;`k:num`] in
+  GENL (earlier @ [layout]) (REWRITE_RULE[PAIR] (SPECL (earlier @ fields layout) HT_ROUTE_KNOWN));;
 
 let HT_DECL_HANDLER = prove
  (ht_decl_handler_spec,
@@ -105,7 +128,14 @@ let HT_DECL_HANDLER = prove
     ASSUME_TAC(MATCH_MP HT_PLACE_ROUTE (CONJ p (CONJ c h)))))) THEN
   USE_THEN "route" (STRIP_ASSUME_TAC o REWRITE_RULE[ht_drive_route;ht_drive_call;FST;SND]) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o CONV_RULE(REWR_CONV(SPEC_ALL ht_static))) THEN
-  MP_TAC(SPECL [`val(c:byte)`;mk_var("layout",type_of ht_layout_tm);
+  USE_THEN "aux" (MP_TAC o SPECL
+     [`(us:type list,vs:term list,db:(term list#term)list,ns:(num list)list,pending:ht_rule option)`;
+      `bs:byte list`;`c:byte`;`xs:byte list`;`rest:byte list`;`a:int64`;`s:x86state`] o
+     REWRITE_RULE[ht_advances] o CONJUNCT1 o REWRITE_RULE[ht_aux_frame]) THEN
+  ASM_REWRITE_TAC[FST;SND] THEN
+  DISCH_THEN(X_CHOOSE_THEN `prior:num->type->bool` (X_CHOOSE_THEN `old:num->term->bool`
+    (CONJUNCTS_THEN2 ASSUME_TAC (LABEL_TAC "advance")))) THEN
+  MP_TAC(SPECL [`prior:num->type->bool`;`old:num->term->bool`;`val(c:byte)`;mk_var("layout",type_of ht_layout_tm);
      `us:type list`;`vs:term list`;`xs:byte list`;`word_add a (word 1):int64`;`classes:int64`;
      `pc + 229`;`word_sub stack (word 8):int64`;`word(pc+54):int64`] HT_ROUTE_LAYOUT) THEN
   ASM_REWRITE_TAC[ensures] THEN DISCH_THEN(MP_TAC o SPEC `s:x86state`) THEN
@@ -122,9 +152,6 @@ let HT_DECL_HANDLER = prove
   REMOVE_THEN "status" (DISJ_CASES_THEN2 (fun th -> REWRITE_TAC[th]) STRIP_ASSUME_TAC) THEN
   DISJ2_TAC THEN EXISTS_TAC `(us':type list,vs':term list,db:(term list#term)list,
                                ns:(num list)list,pending:ht_rule option)` THEN
+  FIRST_ASSUM (ASSUME_TAC o MATCH_MP HT_KNOWN_DECLS) THEN
   ASM_REWRITE_TAC[ht_ready] THEN
-  USE_THEN "aux" (fun th -> USE_THEN "frame" (fun h ->
-    MATCH_MP_TAC (CONJUNCT2 (MATCH_MP (CONJUNCT1 (REWRITE_RULE[ht_aux_frame] th)) h)))) THEN
-  MAP_EVERY EXISTS_TAC [`(us:type list,vs:term list,db:(term list#term)list,
-                         ns:(num list)list,pending:ht_rule option)`;
-                       `bs:byte list`;`c:byte`] THEN ASM_REWRITE_TAC[]);;
+  USE_THEN "advance" MATCH_MP_TAC THEN ASM_REWRITE_TAC[FST;SND]);;

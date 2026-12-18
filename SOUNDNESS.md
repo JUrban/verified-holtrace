@@ -316,3 +316,13 @@ cache remains valid and earlier projected IDs retain their meanings.
 Zero indicates failure and must abort the check, including when a
 caller wants to establish inequality. The three-rule executable still
 requires exact IDs.
+
+[HT_ROUTE_KNOWN](proof/route.ml) strengthens declaration dispatch with
+two caller-chosen relations, one for types and one for named terms.
+[ht_known](proof/known.ml) requires every pair in these relations to
+hold in the current dictionaries. Each successful declaration preserves
+both relations. Empty relations give the original dispatch contract.
+The [declaration handler](proof/handler.ml) lets the auxiliary state
+select its relations before execution. This is needed to keep cached
+meanings across declarations. The memory footprint alone only guarantees
+that declarations leave the separate cache bytes untouched.

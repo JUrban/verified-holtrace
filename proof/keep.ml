@@ -108,11 +108,7 @@ let HT_WRAPPER_SAVED = prove
 
 let ht_aux_stable = new_definition
  `ht_aux_stable layout stack aux <=>
-    (!s t. ht_wrapper_frame layout (word_sub stack (word 8)) s t ==>
-       !st bs c xs rest st' a.
-          ht_declaration_opcode (val c) /\ ht_take_record bs = SOME(c,xs,rest) /\
-          ht_advance (CONS (val c) (MAP val xs)) st = SOME st' /\ aux (a:int64,bs,st) s
-          ==> aux (word_add a (word(2 + LENGTH xs)),rest,st') t) /\
+    ht_advances layout stack aux /\
     (!s t. ht_drive_frame stack s t ==> !st. aux st s ==> aux st t)`;;
 
 let HT_AUX_FRAME = prove
