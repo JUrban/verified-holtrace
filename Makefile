@@ -2024,6 +2024,7 @@ bench-buckets: typed-late build/startup.bin build/digits.bin build/short.bin bui
 	taskset -c $${CPU:-18} python3 benchmark/prefix.py 128 build/anchor-128.50
 	CPU=$${CPU:-18} python3 benchmark/local-run.py --atom >build/bucket-atom.json
 	CPU=$${CPU:-18} python3 benchmark/local-run.py --offset >build/bucket-offset.json
+	CPU=$${CPU:-18} python3 benchmark/local-run.py --narrow >build/bucket-narrow.json
 
 .PHONY: typed-adapt test-adapt bench-adapt
 typed-adapt: typed-near build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h build/multi-goal.h
@@ -2041,4 +2042,3 @@ bench-adapt: test-adapt build/measure
 	for job in prime multi; do \
 		CPU=$${CPU:-17} python3 benchmark/paired.py --library $$job build/holtrace-20261122/holtrace-verify build/typed-adapt build/$$job.50 > build/paired-adapt-$$job.json || exit 1; \
 	done
-	CPU=$${CPU:-18} python3 benchmark/local-run.py --narrow >build/bucket-narrow.json
