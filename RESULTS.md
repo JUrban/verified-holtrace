@@ -2808,6 +2808,17 @@ seven with binders. Pruning reduced 91,068 claims to 90,970. Both
 checkers accepted the rewritten and pruned files. This is a separate
 experiment on the original prime file.
 
+Starting from the 86,840,379-claim proof, the [FLT run](benchmark/poly-fermat.json)
+made 330,928 replacements with 424,241 type assignments. Of those
+replacements, 244,730 involved binders. After pruning, 86,107,231
+claims, 187,066,328 terms and 517,785 types remain. The unmodified C
+checker and the released x86 checker accepted, including all 26 anchors
+on the latter. The C process was briefly suspended under memory
+pressure. This was a correctness run. This variant and the lambda
+pass start with the same input, so their savings cannot be added.
+`CPU=12 KEEP=1 make poly-fermat` retains `build/fermat-poly.50`,
+SHA-256 `8e18bc392978c4a9fe35dae2a64b79f0dc9aeffd895a32bfc5f334d455121027`.
+
 ### Matching atomic terms by type
 
 `--atoms` uses the [same producer](benchmark/poly.hpp) with a different
