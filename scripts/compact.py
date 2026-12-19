@@ -96,7 +96,7 @@ let HT_TD_SEED_WORDS ="""),
     with (root/"proof/startup_model.ml").open("a") as out:
         print('\nneeds "../../proof/near_probe.ml";;', file=out)
         print('needs "../../proof/mask_emit.ml";;', file=out)
-        print('needs "../../proof/mask_verify.ml";;', file=out)
+        print('needs "../outer-proof/mask_verify.ml";;', file=out)
     script = root/"scripts/prove.sh"
     src = script.read_text()
     a = src.index("  machine)\n")

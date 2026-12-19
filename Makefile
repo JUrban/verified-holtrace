@@ -128,7 +128,7 @@ check: build/typed build/bijtheorem.so build/bijpublish.so build/fact.bin build/
 	sha256sum build/{slice,walk.o,code.bin,table.bin,scan.so,rawscan.bin,digits.bin}
 build/scan-test: tests/scan.c build/scan.o src/digits.S build/digits.bin
 	$(CC) $(CFLAGS) -o $@ tests/scan.c build/scan.o src/digits.S
-test: check test-filter test-compact build/weave-test build/merge-test build/scan-test build/index-test build/arena-test build/find-test build/intern-test build/fast-test build/node-test build/app-test build/apply-test build/publish-test build/tyvar-test build/token-test build/constructor-test build/variable-test build/primitive-test build/declarations-test build/line-test
+test: check test-imports test-filter test-compact build/weave-test build/merge-test build/scan-test build/index-test build/arena-test build/find-test build/intern-test build/fast-test build/node-test build/app-test build/apply-test build/publish-test build/tyvar-test build/token-test build/constructor-test build/variable-test build/primitive-test build/declarations-test build/line-test
 	build/merge-test
 	build/weave-test
 	build/unique-test
@@ -1862,3 +1862,7 @@ test-near-forms: typed-near
 	python3 tests/forms.py --near | cmp - tests/forms-near.md
 test-near-cosim: test-near-forms
 	tests/cosim.sh --near
+
+.PHONY: test-imports
+test-imports: | build
+	python3 tests/imports.py

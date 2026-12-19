@@ -185,7 +185,9 @@ def check_outer_dependencies(generated):
         for dep_folder, dep_name in imports.findall((path / (name + ".ml")).read_text()):
             check(dep_folder, dep_name, chain)
 
-    check("proof", "typed_assembly" if TYPED else "outer_program", [])
+    # The linked starter includes optional subroutine audits beyond
+    # typed_assembly. Check those imports before starting HOL Light too.
+    check("proof", "startup_model" if TYPED else "outer_program", [])
 
 
 def main():
@@ -217,6 +219,8 @@ def main():
             visit(component)
     if not visit(entry):
         raise ValueError("the export driver was not selected")
+    if TYPED and not visit("mask_verify"):
+        raise ValueError("the mask recursion still uses the original driver")
     if OPAQUE:
         check_outer_dependencies(changed)
     for name in {*STOP, *SKIP, "drive", "drive_loop", "drive_verify"}:
