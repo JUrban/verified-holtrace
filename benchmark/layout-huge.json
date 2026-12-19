@@ -1,0 +1,92 @@
+{
+  "cpu": 17,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "programs": {
+    "c": {
+      "binary": "build/holtrace-20261122/holtrace-verify",
+      "elf": "89f5ba894c30aabfec4fdee70f940fbb6b2d94d1f5803225e4c3915ff60ef0b4",
+      "image": "e96ed5f01adbe5edd791340e8ee3d161664484ccdaa49ea58775b64bb8850877"
+    },
+    "x86": {
+      "binary": "build/verified-holtrace",
+      "elf": "b5c89f4575d6113d861264a63c9da70c96c9cf40976234dc8cbcf56d2f458c79",
+      "image": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f"
+    }
+  },
+  "results": {
+    "palette": {
+      "path": "build/fermat-palette.50",
+      "sha256": "ca049bf37cf0ea06a9619d8fe924d012d3047e92d30f297e1185dbee65300a8e",
+      "samples": [
+        {
+          "wall_s": 30.139848755,
+          "user_s": 27.973851,
+          "sys_s": 2.118004,
+          "rss_kib": 12258460,
+          "pages": {
+            "elapsed_s": 24.024522922,
+            "anonymous_kib": 8685880,
+            "anon_huge_kib": 8685568
+          },
+          "minor_faults": 37622
+        },
+        {
+          "wall_s": 30.00362537,
+          "user_s": 27.873498,
+          "sys_s": 2.080992,
+          "rss_kib": 12258464,
+          "pages": {
+            "elapsed_s": 24.023571649,
+            "anonymous_kib": 8714556,
+            "anon_huge_kib": 8714240
+          },
+          "minor_faults": 37497
+        }
+      ],
+      "verdict": "accepted fermat statement with 26 declaration checks"
+    },
+    "sparse": {
+      "path": "build/fermat-sparse.50",
+      "sha256": "edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac",
+      "samples": [
+        {
+          "wall_s": 29.806472313,
+          "user_s": 27.651856,
+          "sys_s": 2.09093,
+          "rss_kib": 12171520,
+          "pages": {
+            "elapsed_s": 24.026322606,
+            "anonymous_kib": 8706368,
+            "anon_huge_kib": 8706048
+          },
+          "minor_faults": 37346
+        },
+        {
+          "wall_s": 29.832817596,
+          "user_s": 27.675259,
+          "sys_s": 2.096035,
+          "rss_kib": 12171512,
+          "pages": {
+            "elapsed_s": 24.023838467,
+            "anonymous_kib": 8694072,
+            "anon_huge_kib": 8693760
+          },
+          "minor_faults": 37344
+        }
+      ],
+      "verdict": "accepted fermat statement with 26 declaration checks"
+    }
+  },
+  "page_advice": true,
+  "order": [
+    "sparse",
+    "palette",
+    "palette",
+    "sparse"
+  ]
+}

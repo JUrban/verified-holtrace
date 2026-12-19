@@ -117,6 +117,55 @@ The [first seven reductions](benchmark/REDUCTIONS.md) use the existing
 proof stream. [Source attribution](benchmark/PRODUCER.md) identifies
 the cost of the cyclotomic class number proof within that stream.
 
+## Variable placement
+
+The checker keeps a 32-bit summary of the free variables that can
+occur in each expression. When it sees a binder, it checks one bit
+to skip irrelevant subexpressions. If two variables use the same bit,
+the checker may have to visit a large expression to establish that
+the bound variable is absent.
+
+The [offline producer](benchmark/palette.hpp) estimates how often
+variables compete for the same bit. For each expression it keeps at
+most six variables with approximate occurrence counts. At a binder
+it records a conflict between the bound variable and each of the
+others in the body. It assigns slots for the busiest variables first
+and avoids conflicts with those slots when numbering the rest.
+The sparse variant reserves a specific bit only at a total conflict
+weight of at least 2,048 or when a single bit remains available.
+
+All three versions have 52,629,113 claims. The [profiling adapter](benchmark/typed-profile.py)
+checks the machine-code image against the release. Its counts include
+all declarations written for spacing. The timings below use the
+ordinary released program.
+
+| Layout and profile | Bytes | Padding declarations | Binder visits | Projection dictionary entries |
+|---|---:|---:|---:|---:|
+| [Merged](benchmark/typed-combined-profile-merged.json) | 2,021,240,793 | 546,529 | 225,589,321 | 111,989,349 |
+| [Palette](benchmark/typed-combined-profile-palette.json) | 2,048,368,039 | 1,898,441 | 157,117,060 | 112,031,059 |
+| [Sparse](benchmark/typed-combined-profile-sparse.json) | 2,032,863,302 | 776,409 | 159,312,892 | 111,996,179 |
+
+The [two alternating pairs](benchmark/layout-huge.json) on CPU 17
+with `--huge-pages` gave **29.81 and 29.83 s** for sparse, **30.14
+and 30.00 s** for palette. At 24 s, over 99.99% of anonymous resident
+memory was backed by huge pages in all four processes. A few tenths
+of a second in a short series is weak evidence of a speed difference.
+Sparse keeps 96.8% of the reduction in binder visits with about one
+sixth as many extra declarations. Both checkers accepted both layouts.
+The sparse file has SHA-256
+`edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac`.
+
+After `make challenge-merged` the [timing script](benchmark/layout_time.py)
+generates missing layouts and checks their digests. It launches a new
+process for every check, reads memory coverage once, and checks file
+and executable hashes after the series. Use `CPU=17 PROFILE_PROOF=sparse
+make profile-checker` to repeat the count audit. The other profile
+names are `merged` and `palette`.
+
+```sh
+CPU=17 python3 benchmark/layout_time.py
+```
+
 ## Merging the learned proofs
 
 Generalizing different proofs separately can introduce repeated

@@ -10,6 +10,7 @@ sys.path.insert(0, "benchmark")
 from challenge import programs, score, CONTROL, IMAGE
 from norm_proof import certificates, AUX, RAW, fragments, retained_main
 from reduce import stages
+from layout_time import LAYOUTS
 
 profiles = []
 for name in ("control","data","norms","shared","lifted","merged","share-control"):
@@ -37,6 +38,20 @@ for left,right in zip(profiles,profiles[1:-1]):
     assert right["proof"]["bytes"] < left["proof"]["bytes"]
     assert right["proof"]["terms"] < left["proof"]["terms"]
 assert programs()["x86"]["image"] == IMAGE
+for name,sha in {**LAYOUTS,"merged":profiles[5]["proof"]["sha256"]}.items():
+    run = json.loads(Path(f"benchmark/typed-combined-profile-{name}.json").read_text())
+    assert run["sha256"] == sha and run["image"] == IMAGE and run["full"]
+    assert run["stats"]["claims"] == profiles[5]["proof"]["claims"]
+    assert run["stats"]["ops"] == 26 and not run["stats"]["remaining"]
+study = json.loads(Path("benchmark/layout-huge.json").read_text())
+assert study["programs"] == profiles[0]["programs"] and study["page_advice"]
+assert study["order"] == ["sparse","palette","palette","sparse"]
+for version,d in study["results"].items():
+    assert d["verdict"] == profiles[0]["proof"]["checker"] and d["sha256"] == LAYOUTS[version]
+    assert len(d["samples"]) == 2
+    for sample in d["samples"]:
+        assert sample["wall_s"] > sample["pages"]["elapsed_s"] >= 24
+        assert 0 < sample["pages"]["anon_huge_kib"] <= sample["pages"]["anonymous_kib"]
 cost = json.loads(Path("benchmark/norm-cost.json").read_text())
 assert cost["lemmas"] == AUX and cost["export"] == RAW
 assert cost["data"] == profiles[1]["proof"]["sha256"]
