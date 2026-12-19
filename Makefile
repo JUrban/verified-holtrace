@@ -2349,6 +2349,11 @@ test-subsume: checker build/sequents
 	set -o pipefail; taskset -c $${CPU:-18} env KEEP=0 python3 benchmark/subsume.py prime | cmp - benchmark/subsume-prime.json
 subsume-fermat: checker build/sequents
 	ulimit -s 262144 && taskset -c $${CPU:-17} python3 benchmark/subsume.py fermat >build/subsume-fermat.json
+.PHONY: test-reduce reduce-fermat
+test-reduce: shortening-tools
+	taskset -c $${CPU:-18} python3 tests/reduce.py
+reduce-fermat: shortening-tools
+	ulimit -s 262144 && taskset -c $${CPU:-17} python3 benchmark/reduce.py --through $(or $(THROUGH),lambda)
 test-shortening: shortening-tools
 	python3 tests/footprint.py
 	set -o pipefail; taskset -c $${CPU:-18} python3 benchmark/shortening.py prime | cmp - benchmark/shortening-prime.json

@@ -53,6 +53,19 @@ def report_native(out, task, message, verdict):
                            map(int, match.groups()), strict=True)))
 
 
+def prepare(task, src, tmp):
+    slots, reps = tmp/"archive", tmp/"representatives"
+    env = dict(os.environ, HT_ARCHIVE=str(slots))
+    subprocess.run(["build/archive", "--huge-pages", task, src],
+                   stdout=sys.stderr, check=True, env=env)
+    stats = json.loads(subprocess.check_output(["build/sequents", src, slots, reps]))
+    simple = tmp/"reflexive"
+    changes = transform(simple, "build/shorten", src)
+    if changes["claims"] != stats["claims"]:
+        raise RuntimeError("claim counts differ")
+    return simple, reps, stats, changes
+
+
 def experiment(task, tmp, keep=None):
     if task == "prime":
         src = Path("build/prime.50")
@@ -66,15 +79,8 @@ def experiment(task, tmp, keep=None):
         raise ValueError("use prime or fermat")
     if sha(src) != digest:
         raise RuntimeError("unrecognized trace")
-    slots, reps = tmp/"archive", tmp/"representatives"
-    env = dict(os.environ, HT_ARCHIVE=str(slots))
-    subprocess.run(["build/archive", "--huge-pages", task, src],
-                   stdout=sys.stderr, check=True, env=env)
-    stats = json.loads(subprocess.check_output(["build/sequents", src, slots, reps]))
-    simple, shared = tmp/"reflexive", tmp/"shared"
-    changes = transform(simple, "build/shorten", src)
-    if changes["claims"] != stats["claims"]:
-        raise RuntimeError("claim counts differ")
+    simple, reps, stats, changes = prepare(task, src, tmp)
+    shared = tmp/"shared"
     report = dict(source=digest, image=sha(Path("build/archive.image")),
                   sequents=stats, rewrites=changes)
     report["reflexive"] = check_pruned(simple, tmp/"pruned", task, name)

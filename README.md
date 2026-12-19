@@ -120,6 +120,38 @@ A negative control with the FERMAT_LAST_THEOREM label attached to ONE_OR_PRIME p
 the C checker and the kernel inference checks. The final statement
 comparison rejected it.
 
+### Reproduce a shorter native proof
+
+After `make prune-fermat`, the [offline producer](benchmark/reduce.py)
+can remove redundant derivations and substitute into earlier general
+theorems. The result is a standalone HOLTrace 1 proof. The linked
+checker reads it from the beginning with exactly the original FLT task.
+
+```sh
+CPU=18 make test-reduce                     # small public controls, including resume
+CPU=17 make reduce-fermat                   # one-time production and independent checks
+taskset -c 17 build/verified-holtrace --huge-pages fermat build/fermat-lambda.50
+```
+
+| Stage | Native FLT proof in `build/` | Claims | Named term declarations |
+|---|---|---:|---:|
+| [Pruned](RESULTS.md#single-file-fermat-proof) | `fermat-pruned.50` | 109,639,392 | 212,606,319 |
+| [Sharing and reflexivity](RESULTS.md#proof-shortening-and-sharing) | `fermat-shortened.50` | 99,098,991 | 208,563,556 |
+| [Fewer assumptions](RESULTS.md#reusing-proofs-with-fewer-assumptions) | `fermat-subsumed.50` | 96,113,704 | 203,663,095 |
+| [Term substitution](RESULTS.md#reusing-instances-of-earlier-theorems) | `fermat-instances.50` | 89,833,265 | 193,982,776 |
+| [Closed subterms](RESULTS.md#matching-closed-subterms-as-literals) | `fermat-closed.50` | 86,840,379 | 188,471,146 |
+| [Under binders](RESULTS.md#matching-free-occurrences-under-binders) | `fermat-lambda.50` | 85,265,785 | 185,181,071 |
+
+Allow 30 GB of extra disk space. The stages run serially and retain
+their outputs for reuse. Every new stage is pruned, checked by both
+programs and compared with its published counts and SHA-256 before
+installation. Repeating the command resumes at the last available
+stage after checking its digest. Even with the final file present it
+reruns both checkers. It refuses to overwrite a different file.
+Use `CPU=17 THROUGH=closed make reduce-fermat` to stop at the input
+for `CPU=17 make bench-closed-snapshot`. Only checking the resulting
+proof is timed in the [paired studies](RESULTS.md#matched-runs-on-shorter-native-proofs).
+
 ## Incremental HOL Light sessions
 
 For local development after setup and `make check`, [the optional installer](scripts/dmtcp.sh) builds [DMTCP 4.2.0](https://github.com/dmtcp/dmtcp/tree/f8009ce7b4ad211311ca2f72a929b975e4aa1155) into the ignored build directory. Use [checkpoint.py](scripts/checkpoint.py) to reuse a prefix in an independent HOL process.
