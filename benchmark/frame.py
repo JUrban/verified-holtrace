@@ -36,11 +36,11 @@ for variant in ["byte", "quad"]:
     expected = original.replace(old, code)
     link(base, expected)
 
-if sys.argv[1:] == ["--shortcut"]:
+if sys.argv[1:] in (["--shortcut"], ["--late"]):
     control = (build/"frame-byte.image").read_bytes()
     if hashlib.sha256(control).hexdigest() != "60cb8cf93942531ed1f4bb9c970923841c080802a221a6c024ba8032dbf5d63b":
         raise ValueError("unexpected frame control")
-    for mode in range(1, 4):
+    for mode in (range(1, 4) if sys.argv[1] == "--shortcut" else range(3, 6)):
         base = f"build/shortcut-{mode}"
         subprocess.run(["gcc", "-I.", "-Isrc", "-c", f"-DHT_SHORTCUT={mode}",
                         "-o", base+".o", "benchmark/shortcut.S"], check=True)

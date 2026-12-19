@@ -1564,6 +1564,27 @@ would have to account for the write on every path, including malformed
 input and all declarations. These three programs have no machine
 soundness theorem.
 
+`CPU=18 make bench-late` repeats the [four rotations](benchmark/late-prefix.json)
+with two more routes. Both first test the opcode and pending definition
+flag. An `e` record always reaches the tag store. A `t` reaches it only when
+the pending code is zero. The other paths enter the original anchor gate
+without any preceding writes. In the direct variant, `e` reaches the
+store with carry clear. The unsigned test for a pending code below 1
+selects `t` with carry set. The store preserves carry and the final
+branch chooses the corresponding handler.
+
+| Routing | Median s | Range s |
+|---|---:|---:|
+| Original gates with fused reader | 2.399 | 2.382–2.408 |
+| Direct with early store | 2.284 | 2.276–2.290 |
+| Direct with delayed store | 2.291 | 2.289–2.360 |
+| Delayed store, both via export gate | 2.341 | 2.322–2.400 |
+
+The direct route with delayed store uses the full 38 bytes. Both
+variants passed the same declaration and prime tests as the earlier
+experiment. These prefix timings include unrelated proof load. The
+machine proof for the direct route is outstanding.
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.
