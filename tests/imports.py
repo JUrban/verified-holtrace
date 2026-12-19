@@ -12,6 +12,7 @@ import late
 import marker
 import neighbor
 import project_mask
+import quartet
 import refs
 import wide
 
@@ -55,7 +56,15 @@ with tempfile.TemporaryDirectory(dir=repo/"build") as directory:
     generate(root)
     refs.specialize(root)
     generate(root)
+    alternate = root/"quartet"
+    alternate.mkdir()
+    shutil.copy(root/"Makefile", alternate)
+    (alternate/"build").mkdir()
+    for folder in ("proof", "scripts", "src"):
+        shutil.copytree(root/folder, alternate/folder)
+    quartet.specialize(alternate)
+    generate(alternate)
     marker.specialize(root)
     generate(root)
 
-print("PASS: outer, typed, compact, mask, locality, record, direct dispatch, shared operand and marker proof imports and duplicate-driver rejection")
+print("PASS: outer, typed, compact, mask, locality, record, direct dispatch, shared operand, quartet and marker proof imports and duplicate-driver rejection")

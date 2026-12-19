@@ -253,3 +253,23 @@ let HT_QUARTET_SUBROUTINE = prove
     MATCH_MP_TAC (REWRITE_RULE[ADD_CLAUSES;WORD_ADD_0]
       (SPECL [`CONS (h:byte) t`;`a:int64`;`0`;`h:byte`] HT_QUARTET_LOOP)) THEN
     ASM_REWRITE_TAC[]]);;
+
+(* The call at driver offset 27 uses 144 bytes inside the dispatch
+   region. The pushed return address and scratch word must miss it. *)
+let ht_quartet_at = new_definition
+ `ht_quartet_at pc stack s <=>
+    bytes_loaded s (word(pc+1012)) ht_quartet_mc /\
+    nonoverlapping (word_sub stack (word 16):int64,16) (word(pc+1012),144)`;;
+
+let HT_QUARTET_CALL_TAC exec =
+  MP_TAC (TWEAK_PC_OFFSET (SPECL
+    [`bs:byte list`;`a:int64`;`pc + 1012`;`word_sub stack (word 8):int64`;`word(pc+32):int64`]
+    (REWRITE_RULE[ht_input] HT_QUARTET_SUBROUTINE))) THEN
+  REWRITE_TAC[fst HT_QUARTET_EXEC;C_ARGUMENTS;SOME_FLAGS;ALL] THEN
+  ANTS_TAC THENL
+   [REPEAT CONJ_TAC THEN TRY (FIRST_ASSUM ACCEPT_TAC) THEN NONOVERLAPPING_TAC;ALL_TAC] THEN
+  CONV_TAC(LAND_CONV(ONCE_DEPTH_CONV NORMALIZE_RELATIVE_ADDRESS_CONV)) THEN
+  CONV_TAC(LAND_CONV(ONCE_DEPTH_CONV RIP_PLUS_CONV)) THEN
+  ASM_REWRITE_TAC[] THEN X86_BIGSTEP_TAC exec "s4" THENL
+   [ASM_REWRITE_TAC[bytes_loaded;fst HT_QUARTET_EXEC];ALL_TAC] THEN
+  RULE_ASSUM_TAC(CONV_RULE(TRY_CONV RIP_PLUS_CONV));;

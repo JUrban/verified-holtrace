@@ -225,6 +225,7 @@ core-fermat:
 replay: core
 	scripts/replay.sh
 clean:
+	rm -f build/typed-quartet{,.bin,.classes} build/typed-quartet-{base,start}{,.image,.bin}
 	rm -f build/marker-{0,15,19,31}{,.image} build/marker.json build/marker-long.json build/anchor-512.50
 	rm -f build/octets-{4,8}{,.bin,.image,.o,-test} build/octets.json
 	rm -f build/typed-marker-profile*.json build/paired-marker-{base,snapshot}.json build/typed-marker{,.bin,.classes} build/typed-marker-{base,start}{,.bin,.image}
@@ -2179,3 +2180,17 @@ bench-octets: typed-refs build/fast_args.bin build/octets-4.bin build/octets-8.b
 	taskset -c $${CPU:-18} python3 benchmark/octets.py
 	taskset -c $${CPU:-18} python3 benchmark/prefix.py 128 build/anchor-128.50
 	CPU=$${CPU:-18} python3 benchmark/local-run.py --octets >build/octets.json
+
+.PHONY: typed-quartet prove-quartet test-quartet-start
+typed-quartet:
+	python3 scripts/wide.py --compact --mask --near --frame --late --refs --quartet
+prove-quartet:
+	python3 scripts/wide.py --compact --mask --near --frame --late --refs --quartet --compose
+test-quartet-start: typed-quartet build/octets-4-test
+	build/octets-4-test
+	build/octets-4-test build/prime.50
+	for mode in start base; do \
+		taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup build/typed-quartet-$$mode build/fermat-pruned.50 && \
+		taskset -c $${CPU:-17} python3 tests/anchors.py build/typed-quartet-$$mode && \
+		taskset -c $${CPU:-17} build/typed-quartet-$$mode prime build/prime.50 || exit 1; \
+	done
