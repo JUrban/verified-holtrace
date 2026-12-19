@@ -1,18 +1,78 @@
-# Checking a HOLTrace proof of Fermat’s Last Theorem with verified x86-64 code
-
-Technical report on [verified-holtrace at d36fbde](https://github.com/JUrban/verified-holtrace/tree/d36fbdea4fd734fb7b7f836330fcadb82345d958).
-The executable is `build/typed-wide` in `fermat` mode. The associated
-HOL Light theorem is [HT_TYPED_MACHINE](proof/typed_assembly.ml).
+# A verified x86-64 HOLTrace checker and a single-core check of Fermat’s Last Theorem
 
 ## Result
 
-A single x86-64 core checked a native, pruned HOLTrace certificate of
-109,639,392 claims in a median of **136.70 seconds** over six runs.
-The checker also accepted the unpruned file with 207,386,250 claims.
-A proof in HOL Light covers the 25,981 bytes of machine code from
-entry at `ht_inference` to return. For any input satisfying the memory
-contract, a return value of 1 implies a derivation with no hypotheses
-of this [fixed statement](proof/plain_fermat.ml).
+[HT_TASK_MACHINE](proof/typed_assembly.ml#L128) is a HOL Light theorem
+about a 25,981-byte x86-64 checker. It quantifies over the input bytes
+and a task specifying a closed goal, three allowed axiom statements and
+required declarations. For every call meeting the memory and data
+contract, a return value of 1 implies a derivation of the specified
+goal with empty hypotheses in the checked theory. The proof covers
+the parser, all ten inference rules, definitions, subset types and
+the final sequent comparison. No part of the proof trace is assumed
+correct.
+
+[Two clean replays](RESULTS.md#generalized-call-replay) verified this
+theorem and three corollaries for two different interners. A process
+using the compact checker and a 125-byte initialization prefix checked
+all 109,639,392 claims in a pruned proof of Fermat’s Last Theorem in
+**90.29 seconds median on one core**. A copy of Bernstein’s C verifier
+with the same Linux page advice took **126.00 seconds**. The clean proof
+for the compact checker starts after the prefix. The combined entry
+proof is undergoing a separate replay.
+
+## The call theorem
+
+The following is [the theorem](proof/typed_assembly.ml#L128) with
+memory, capacity and saved-register parameters abbreviated.
+
+```text
+!job bs ...
+  ht_task_layout job ... bs (pc+114) ...
+  ==> hoare x86 (ht_task_startup job ... bs pc ...)
+       (\s. ht_drive_return ... (read RAX s) s /\
+            (read RAX s = word 0 \/
+             read RAX s = word 1 /\
+             ?ds. ht_task_check job (MAP val bs) = SOME ds /\
+                  ht_task_result job (MAP ht_translate ds)))
+```
+
+The entry is `ht_inference`. The 114-byte offset locates the driver
+after the initial declaration check. The machine proof covers both.
+The s2n-bignum `hoare` predicate requires eventual arrival at the
+postcondition. [ht_drive_return](proof/drive.ml) specifies the return
+address, stack pointer, preserved registers and result. Zero can mean
+malformed input, a mismatched task or exhausted capacity. Neither
+acceptance of every valid trace nor a time bound is claimed. In
+particular, the type-instantiation matcher can reject above 2^26 visits
+after unfolding shared subterms.
+
+[ht_task_check and ht_task_result](proof/typed_requirements.ml) connect
+acceptance to a functional checker and then to a direct calculus with
+[explicit type applications](proof/type_translation.ml). Every fresh
+definition and subset type is checked against the earlier theory.
+Introducing a subset requires a derivation of a witness satisfying its
+predicate. Constant requirements fix exact equations. General subset
+requirements check the operator number, representation predicate,
+parameters and conversion functions. The external display name can be
+absent from the comparison. The reserved indices for `prod` and `num`
+recover both names for the Fermat task.
+
+The proof maintains a correspondence between consumed records and
+the reference state. ID decoding checks bounds before lookup. Named
+terms retain their wire representation. Locally nameless projections
+implement alpha-equivalence, including capture-avoiding comparisons
+for term and type substitution. Hypotheses are compared in both
+directions. The [compact interner](proof/compact.ml) uses a bit mask
+to exclude impossible bucket hits and checks full keys on collisions.
+Each claim is validated before publication. At EOF no request may
+remain and all declaration requirements must have been met.
+[The composition](SOUNDNESS.md#composition-of-the-typed-driver)
+discharges every record handler.
+
+## Three specializations
+
+[HT_TYPED_MACHINE](proof/typed_assembly.ml#L148) specifies this [closed goal](proof/plain_fermat.ml).
 
 ```ocaml
 !(n:num) (x:num) (y:num) (z:num).
@@ -20,142 +80,108 @@ of this [fixed statement](proof/plain_fermat.ml).
   ==> ~(x EXP n + y EXP n = z EXP n)
 ```
 
-The result is syntactic derivability in an explicitly defined HOL calculus.
-The allowed axioms are eta, choice and infinity. The development does
-not establish model existence for the extended theory. The C launcher
-and the operating system remain outside the machine theorem.
-
-## From bytes to a derivation
-
-[HT_TYPED_MACHINE](proof/typed_assembly.ml) has the following form, with
-layout parameters and saved registers abbreviated. The quantifiers
-include the actual input bytes `bs`. The two alternatives cover rejection
-and acceptance.
-
-```text
-ht_typed_layout ...
-==> hoare x86 (ht_td_startup ... bs ...)
-      (\s. ht_drive_return ... (read RAX s) s /\
-           (read RAX s = word 0 \/
-            read RAX s = word 1 /\
-            ?ds. ht_flt_check (MAP val bs) = SOME ds /\
-                 ht_pflt_result (MAP ht_translate ds)))
-```
-
-The [reference checker](proof/full_fermat.ml) returns the history `ds`.
-[HT_FLT_CHECK_PLAIN](proof/plain_fermat.ml) relates it to a calculus with
-explicit type applications. The result requires a well-formed theory,
-all 26 prescribed declarations, a closed Boolean goal and a derivation
-of that goal in the theory. The [independent specification](proof/fermat_goal.ml)
+It fixes eta, choice and infinity, together with all 26 required
+declarations. The [independent specification](proof/fermat_goal.ml)
 fixes 22 constant equations and the types `prod` and `num` for the
-statement, plus `ONE_ONE` and `ONTO` for the axiom policy. Fresh auxiliary
-definitions and subset types must pass the theory rules. A subset type
-needs a checked nonemptiness witness. The trace cannot select its own
-axioms by naming a theorem.
+statement, plus `ONE_ONE` and `ONTO` for the axiom policy. This is
+syntactic derivability in the [checked HOL theory](proof/plain_theory.ml).
+Model existence for the extended theory with infinity remains open.
 
-The machine proof maintains a correspondence between consumed records
-and the reference state. ID decoding checks bounds before lookup. The
-checker interns named terms and uses locally nameless projections for
-alpha-equivalence, including capture-avoiding comparisons for term and
-type substitution. It checks hypothesis sets in both directions. Sharing
-uses exact keys even when hashes collide. The checker validates each
-claim before making it available to later inferences. At EOF it checks
-that no request remains, all required declarations have been matched
-and the final sequent has the specified conclusion and no hypotheses.
-[The composition proof](SOUNDNESS.md#composition-of-the-typed-driver)
-covers all handlers. Neither a producer verdict nor a segment import
-is a premise.
+[HT_PRIME_MACHINE and HT_JORDAN_MACHINE](SOUNDNESS.md#library-instances)
+specialize the same theorem to ONE_OR_PRIME and JORDAN_SCHOENFLIES_S2
+with the same axiom policy. These tasks specify exact formulas and
+empty declaration requirement lists. Their conclusions concern the
+definitions checked in those files. Conventional meanings for their
+library symbols would require additional declaration checks.
 
-The theorem permits rejection. Exact names in the declaration checks,
-finite capacities and a limit of 2^26 visits in the type-instantiation
-matcher can exclude valid traces. Other launcher modes have different
-targets. The theorem here concerns the Fermat call.
+## Trust boundary
 
-## What must be trusted
+The result relies on the HOL Light kernel and foundations, its OCaml
+implementation and runtime, and the correspondence of the pinned
+s2n-bignum x86 model with the processor. The caller must load the
+identified code and task vectors, provide memory and the stack in the
+specified layout, and keep the input accessible and immutable. The
+adapter proposes a declaration manifest. The checker validates it.
+The C launcher, register-saving wrapper, allocation, file selection,
+printing, OS failure handling and hardware remain external. The
+[trust table](SOUNDNESS.md#fermat-trust-boundary) details the contract.
 
-The proof relies on HOL Light, OCaml and the correspondence of the
-pinned s2n-bignum x86 model with the processor. The caller must load
-the verified bytes and supply the specified stack, memory regions,
-initial tables, goal, axioms and declaration vectors. The file must
-remain accessible and unchanged. The caller proposes names for the
-declaration manifest. The machine code validates those proposals.
-Reporting the returned bit and handling OS failures are external.
-
-A [GDB regression](tests/entry.py) stopped the linked executable at
-the first checked instruction. It compared code, input, tables and
-vectors and checked 59 disjoint ranges on both files. This is evidence
-about two launches. See the [trust boundary](SOUNDNESS.md#fermat-trust-boundary)
-for the remaining obligations. Artifact hashes identify the builds
-and play no role in the logical derivation.
+The [GDB test](tests/entry.py) reads actual process memory at entry.
+On pruned FLT, the startup test poisons 104 bytes at 13 destinations
+before the first instruction, then checks the initialized state and 60
+disjoint ranges. This tests a concrete launch. The machine theorem
+applies to arbitrary inputs meeting its premises.
 
 ## Experiment
 
-The [20 upstream segments](benchmark/segments-20.json) were joined
-into one native file by resolving references to earlier claims. Pruning
-retained the proof of the requested target. Neither transformation
-needs to be trusted for soundness. A [separate HOL Light replay](RESULTS.md#independent-kernel-replay-of-the-pruned-file)
+An untrusted converter joined [20 upstream segments](benchmark/segments-20.json)
+by resolving references to earlier claims. Pruning retained the proof
+of the requested target. The machine checker reads the resulting single
+file from the beginning with no theorem imports. The wide checker
+also accepted the [unpruned file](RESULTS.md#single-file-fermat-proof)
+with 207,386,250 claims. A [separate HOL Light replay](RESULTS.md#independent-kernel-replay-of-the-pruned-file)
 checked every pruned claim without imports and confirmed the same
 closed goal and unchanged axioms.
 
-The [six-order experiment](benchmark/triples.json) used one logical CPU
-(17) of an Intel Xeon Platinum 8173M. Each group ran three fresh processes
-in one of the six possible orders on the same warm 3,915,837,298-byte
-file. Elapsed time includes startup, input access and exit. Long proof
-jobs were paused. The C reference reads stdin and accepts supplied
-axiom lines. The two x86 checkers also enforce the fixed goal, axioms and
-declaration policy. All 18 processes accepted.
+[Five alternating pairs](benchmark/paired-hints.json) used one logical CPU
+(17) of an Intel Xeon Platinum 8173M. Each sample ran a fresh process
+on the same warm 3,915,837,298-byte file. Time includes startup, input
+access and exit. Proof jobs ran on other cores. Both programs requested
+`MADV_HUGEPAGE` on allocations of at least 128 MiB. The [C control](benchmark/reference-thp.py)
+adds the advice to vector allocations in a separate build. Actual page
+allocation differs between the programs. C reads stdin and permits
+supplied axioms. The x86 checker additionally enforces the goal,
+axioms and declaration policy. All ten runs accepted.
 
-| Checker | Median wall time | Range in seconds | Peak RSS in KiB | Machine proof for this call |
-|---|---:|---:|---:|---|
-| Bernstein’s `holtrace-verify`, 20261122 | 127.227 s | 126.277–129.222 | 23,052,332 | No |
-| `typed-wide` | 136.700 s | 136.172–140.015 | 22,097,236 | Yes |
-| Experimental `typed-filter` | 110.457 s | 109.731–110.832 | 22,097,236 | No |
+| Program | Median wall s | Range s | Median user s | Median system s | Peak RSS KiB |
+|---|---:|---:|---:|---:|---:|
+| Bernstein’s C, 20261122, with page advice | 126.002 | 125.548–128.078 | 117.323 | 8.862 | 23,052,636 |
+| `typed-start` | 90.288 | 90.070–90.865 | 86.461 | 3.783 | 22,064,920 |
 
-Taking the median of within-group time ratios, the verified section
-took **7.59% longer** than C. The experimental version took 13.18% less
-time than C by avoiding some unnecessary hash-chain reads. Its different
-instructions require a separate proof. The data support no claim of
-a speed record across machines.
+The median within-pair wall-time ratio was 0.7174, or 28.26% less
+time for the compact program. The [older six-order study](RESULTS.md#all-six-orders-on-one-core)
+compares the unmodified C program with the original wide checker and an
+experimental filter. The timings are specific to these builds and host.
 
 ## Reproduction
 
 Use the [tested toolchain](README.md#reproduce) and [locked sources](README.md#source-lock).
-Choose available CPUs, keep timing runs on one core, and allow space
-for the [full trace pipeline](README.md#fermat). Proof generation and
-HOL replay are separate from timed checking.
+Choose available CPUs and allow space for the [trace pipeline](README.md#fermat).
+Proof replay runs separately from timed checking.
 
 ```bash
 set -e
 git clone https://github.com/JUrban/verified-holtrace.git
 cd verified-holtrace
-git checkout --detach d36fbdea4fd734fb7b7f836330fcadb82345d958
+git checkout --detach 0ee57cf493a0539e402fa06b09ff9d57c684592b
 make setup
-make prove-typed
-objcopy -O binary -j .ht_inference build/typed-wide build/extracted.bin
-cmp build/extracted.bin build/typed-wide.bin
-sha256sum build/typed-wide{,.bin,.classes}
+make prove-compact
+objcopy -O binary -j .ht_start build/typed-start build/extracted.bin
+cmp build/extracted.bin build/typed-start.image
+cmp build/typed-compact.bin build/typed-start.bin
+sha256sum build/typed-start{,.image,.bin}
+build/typed-start prime build/prime.50
 make fermat > build/fermat.log 2>&1
 CPU=18 make join-fermat
 CPU=18 make prune-fermat
 sha256sum build/fermat-pruned.50
-taskset -c 17 python3 tests/entry.py build/typed-wide build/fermat-pruned.50
-taskset -c 17 build/typed-wide fermat build/fermat-pruned.50
-CPU=17 make bench-triples
+taskset -c 17 python3 tests/entry.py --compact --startup build/typed-start build/fermat-pruned.50
+taskset -c 17 build/typed-start fermat build/fermat-pruned.50
+CPU=17 make bench-start-hints
 ```
 
 Require successful commands, `TYPED_CHECKED` in the fresh proof log,
 `ENTRY_CHECKED` for the launcher test, and `accepted fermat statement
 with 26 declaration checks` for the checker. The [proof script](scripts/prove.sh)
-rejects load failures and checks the axioms, theorem closure and checker
-bytes. For the independent kernel replay run `make replay` followed by
-`CPU=18 make replay-single`. No checkpoint is required.
-[Two clean replays](RESULTS.md#clean-machine-proof-replay) passed on the
-same host, including one from a fresh public clone at this revision.
-All three program artifacts below matched byte for byte.
+rejects load failures and checks axioms, theorem closure and checker
+bytes. For independent kernel replay run `make replay` followed by
+`CPU=18 make replay-single`. The clean replays to date used the same
+host. No checkpoint is required.
 
 | Artifact | SHA-256 |
 |---|---|
 | Pruned input | `6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36` |
-| `.ht_inference` | `7ea120b8a9addc1c5ee13081eeecec077ba4452849c371617237c17ccf86639a` |
-| `.ht_classes` | `201f78132d1c709950194015c2cd47a0a29baa065579700f5a030cb8937b02b6` |
-| ELF including launcher | `e35ad007df1b40aa66ea23068e595521696d37fa50605e9bbb4f920cb440bfd5` |
+| Compact checker, 25,981 bytes | `00ffe3237e45d4c4f0cea8aede452fbc802f2d8cce07b6a82cbc3dd5c63d0fed` |
+| `.ht_start` with 515 bytes of data and 125-byte prefix | `c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc` |
+| ELF including launcher | `26212ad3d218c3e765f10617eaf27cd3d2093133f69bf5a6dda1966f0287db98` |
+| C control with advice | `97dec35e3a5f6e6d41f7e48db13c1801a9f438859cb7b94f2593ed6a958dce94` |
