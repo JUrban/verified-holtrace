@@ -78,7 +78,7 @@ let HT_CUT_MERGE = prove
     ht_theory (ht_cut_grants policy exports) ds /\
     ht_cut_merge base ds = SOME es ==>
     ht_cut_context policy es exports /\ ht_retains es ds`,
-  REPEAT_N 3 GEN_TAC THEN LIST_INDUCT_TAC THENL
+  GEN_TAC THEN GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THENL
    [SIMP_TAC[ht_cut_merge;option_INJ;ht_retains;MEM] THEN MESON_TAC[];
     REWRITE_TAC[ht_cut_merge;HT_BIND;ht_theory] THEN
     ASM_MESON_TAC[HT_CUT_INSERT]]);;
