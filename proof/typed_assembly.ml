@@ -162,3 +162,36 @@ let HT_TYPED_MACHINE = prove
   REWRITE_TAC[hoare] THEN MATCH_MP_TAC MONO_FORALL THEN GEN_TAC THEN
   MATCH_MP_TAC MONO_IMP THEN REWRITE_TAC[] THEN SPEC_TAC(`s:x86state`,`s:x86state`) THEN
   MATCH_MP_TAC EVENTUALLY_MONO THEN MESON_TAC[HT_TASK_FERMAT;HT_FLT_CHECK_PLAIN]);;
+
+needs "../../proof/typed_libraries.ml";;
+
+let HT_LIBRARY_MACHINE = prove
+ (`!g t a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+       ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors.
+    (!raw ds. ht_task_check (ht_library_task g) raw = SOME ds /\
+              ht_task_result (ht_library_task g) (MAP ht_translate ds)
+              ==> ht_full_check ht_flt_policy raw = SOME(ds,[],g) /\
+                  ht_library_result t (MAP ht_translate ds)) ==>
+    ht_task_layout (ht_library_task g) a bs (pc+114) stack layout classes cells ends room limit pool base cap lb lc lh ids
+       ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
+    ==> hoare x86
+      (ht_task_startup (ht_library_task g) a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+         ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors)
+      (\s. ht_drive_return stack ra b x y (read RAX s) s /\
+           (read RAX s = word 0 \/ read RAX s = word 1 /\
+            ?ds. ht_full_check ht_flt_policy (MAP val bs) = SOME(ds,[],g) /\
+                 ht_library_result t (MAP ht_translate ds)))`,
+  REPEAT GEN_TAC THEN DISCH_TAC THEN
+  DISCH_THEN(MP_TAC o SPECL [`ra:int64`;`b:int64`;`x:int64`;`y:int64`] o
+    MATCH_MP (SPEC `ht_library_task g` HT_TASK_MACHINE)) THEN
+  REWRITE_TAC[hoare] THEN MATCH_MP_TAC MONO_FORALL THEN GEN_TAC THEN
+  MATCH_MP_TAC MONO_IMP THEN REWRITE_TAC[] THEN SPEC_TAC(`s:x86state`,`s:x86state`) THEN
+  MATCH_MP_TAC EVENTUALLY_MONO THEN ASM_MESON_TAC[]);;
+
+let ht_library_instance g t sound =
+  let base = SPECL [g;t] HT_LIBRARY_MACHINE in
+  let args = fst(strip_forall(concl base)) in
+  GENL args (MATCH_MP (SPECL args base) sound);;
+
+let HT_PRIME_MACHINE = ht_library_instance `ht_prime_target` `ht_plain_prime` HT_PRIME_SOUND;;
+let HT_JORDAN_MACHINE = ht_library_instance `ht_jordan_target` `ht_plain_jordan` HT_JORDAN_SOUND;;

@@ -1,4 +1,4 @@
-"""Linux/GDB regression for the typed Fermat entry conditions.
+"""Linux/GDB regression for the typed target entry conditions.
 
 Stop at the first instruction of ht_inference in the linked ELF. This is
 a test of one launch, independent of the HOL proof and timed runs.
@@ -102,13 +102,16 @@ def audit(gdb):
     region("symbols", field(368), 8*(field(16)+1))
     clear(field(368), 8*(field(16)+1))
 
-    goal, eta, choice, infinity = tokens("typed")[2:]
+    target = os.environ["HT_TARGET"]
+    _, prime, fermat, eta, choice, infinity = tokens("typed")
+    goal = {"fermat": fermat, "prime": prime, "multi": tokens("multi")[0]}[target]
     for offset, row in ((352, goal), (408, eta), (424, choice), (440, infinity)):
         vector(ctx+offset, row, f"target {offset}")
     vr, required = words(ctx+496, 2)
-    anchors = tokens("anchors")
-    assert required == len(anchors) == 26
-    region("anchors", vr, 16*required)
+    anchors = tokens("anchors") if target == "fermat" else []
+    assert required == len(anchors) == (26 if target == "fermat" else 0)
+    if required:
+        region("anchors", vr, 16*required)
     for i, row in enumerate(anchors):
         vector(vr+16*i, row, f"anchor {i}")
 
@@ -134,14 +137,21 @@ def audit(gdb):
 
 
 if __name__ == "__main__":
-    compact = sys.argv[1:2] == ["--compact"]
-    elf, trace = sys.argv[2 if compact else 1:]
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--compact", action="store_true")
+    parser.add_argument("--target", choices=("prime", "multi", "fermat"), default="fermat")
+    parser.add_argument("elf")
+    parser.add_argument("trace")
+    args = parser.parse_args()
+    elf, trace, compact = args.elf, args.trace, args.compact
     cmd = ["gdb", "-nx", "-q", "-batch", "-iex", "set auto-load off", "-ex", "set python print-stack full",
            "-ex", "set disable-randomization off", "-ex", "break *ht_inference",
            "-ex", "run", "-ex", "delete breakpoints",
            "-ex", "python import runpy; runpy.run_path('tests/entry.py')['audit'](gdb)",
-           "--args", elf, "fermat", trace]
-    env = dict(os.environ, HT_ELF=elf, HT_TRACE=trace, HT_COMPACT=str(int(compact)), DEBUGINFOD_URLS="")
+           "--args", elf, args.target, trace]
+    env = dict(os.environ, HT_ELF=elf, HT_TRACE=trace, HT_TARGET=args.target,
+               HT_COMPACT=str(int(compact)), DEBUGINFOD_URLS="")
     r = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, text=True, timeout=180)
     print(r.stdout, end="")
     if r.returncode or not any(line.startswith("ENTRY_CHECKED ") for line in r.stdout.splitlines()):
