@@ -65,7 +65,20 @@ five. I discarded the entire batch, closed idle prover sessions and
 repeated all five samples. The table uses only the completed batches.
 
 These are baseline measurements. The C program accepts X statements
-as supplied and does not check the meaning of the final label. The [wide x86 checker](#checking-the-fixed-flt-history) checks the pruned file with the fixed goal and dependencies.
+as supplied and does not check the meaning of the final label. The [wide x86 checker](#checking-the-fixed-flt-history) checks both files with the fixed goal and dependencies.
+
+The [public checkout](https://github.com/JUrban/verified-holtrace/tree/d36fbdea4fd734fb7b7f836330fcadb82345d958)
+rebuilt the same `build/typed-wide` executable and checker section
+[identified below](#checking-the-fixed-flt-history). A first unpruned
+run on CPU 17 accepted in 300.002 s with 275.758 s user, 24.235 s
+system and 34,684,260 KiB peak RSS. The [entry audit](tests/entry.py)
+also passed on this file with 4,146 manifest rows and 59 disjoint
+regions. A reproduction of the pruned run from a separate source
+archive took 164.255 s with 145.965 s user, 15.794 s system and
+22,097,236 KiB peak RSS. Both commands ran alongside proof builds.
+Run `CPU=17 make run-typed-joined` or `CPU=17 make run-typed-pruned`.
+Use the [six-order experiment](#all-six-orders-on-one-core) for a
+controlled comparison of the pruned file.
 
 ### Independent kernel replay of the pruned file
 
@@ -112,7 +125,7 @@ Each row uses five fresh processes reading identical uncompressed local files th
 
 ## Library and Fermat inputs
 
-| Trace | Bytes | C inferences | C wall median and range (s) | User / system (s) | Peak KiB | x86 slice |
+| Trace | Bytes | C inferences | C wall median and range (s) | User / system (s) | Peak KiB | Early fixed beta slice |
 |---|---:|---:|---|---|---:|---|
 | prime.50 | 2,398,513 | 91,068 | 0.07727 (0.07648–0.07896) | 0.06683 / 0.00909 | 18860 | reject |
 | hol_lib.50 | 37,503,246 | 1,335,789 | 1.21301 (1.21013–1.22155) | 1.06077 / 0.15001 | 257196 | reject |
@@ -120,9 +133,9 @@ Each row uses five fresh processes reading identical uncompressed local files th
 | Fermat segment 1 | 303,846,857 | 11,161,282 | 10.13003 (10.01041–10.24622) | 8.93298 / 1.18494 | 2008876 | reject |
 | Same segment pruned | 193,188,431 | 6,739,926 | 6.35690 (6.32591–6.44034) | 5.60841 / 0.75692 | 1264300 | reject |
 | [Single-file FLT, pruned](benchmark/single-pruned.json) | 3,915,837,298 | 109,639,393 | 137.35619 (135.89522–138.71096) | 120.71649 / 16.66969 | 23052332 | unsupported |
-| Single-file FLT, unpruned | pending | pending | pending | pending | pending | unsupported |
+| [Single-file FLT, unpruned](benchmark/single-full.json) | 6,775,192,809 | 207,386,250 | 235.429 (234.283–237.413) | 204.215 / 31.203 | 41919404 | unsupported |
 
-C accepted all six measured rows. It takes axiom statements as given. Independent replay confirmed ONE_OR_PRIME for prime.50. The two library files are collections of theorems. The first generated segment is a prefix of the FLT development, with no imported theorems. A fresh HOL Light session restored this segment with three axioms, 610 definitions, 50 type-definition theorems and 18,413 exported names. The pruned segment retains dependencies of all exported names. The pruner was idempotent on this file. The cut points and live theorem names may change across OCaml runtimes. The historical trace described in the handoff remains unmeasured.
+C accepted all seven measured rows. The last column refers to the original fixed beta slice. The [typed executable](#single-file-fermat-proof) accepts both full Fermat files. It takes axiom statements as given. Independent replay confirmed ONE_OR_PRIME for prime.50. The two library files are collections of theorems. The first generated segment is a prefix of the FLT development, with no imported theorems. A fresh HOL Light session restored this segment with three axioms, 610 definitions, 50 type-definition theorems and 18,413 exported names. The pruned segment retains dependencies of all exported names. The pruner was idempotent on this file. The cut points and live theorem names may change across OCaml runtimes. The historical trace described in the handoff remains unmeasured.
 
 Run `make benchmark` and, after the first cut is complete, `benchmark/segment.sh`. Raw samples with SHA-256 and exact outputs are in [reference.json](benchmark/reference.json), [native.json](benchmark/native.json), [slice.json](benchmark/slice.json) and [segment.json](benchmark/segment.json). Regenerated results go under build/.
 

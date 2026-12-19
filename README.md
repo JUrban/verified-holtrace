@@ -376,12 +376,17 @@ Check the actual processes as well as the logs. The last open segment is incompl
 After a complete run, the optional [converter](benchmark/join-fermat.cpp)
 produces one native HOLTrace proof. It uses a C++17 compiler and the
 standard library. Run the following in sequence with enough disk for two
-more traces and up to 44 GiB of address space per checking process.
+more traces. The C and HOL Light replay jobs can require tens of GiB.
+The x86 adapter reserves sparse arrays. Allow at least 64 GiB of virtual
+address space and see [measured resident sizes](RESULTS.md#single-file-fermat-proof).
 
 ```sh
 CPU=18 make join-fermat      # build/joined.50
 CPU=18 make prune-fermat     # build/fermat-pruned.50
 CPU=17 make run-typed-pruned # single-core wide checker, fixed FLT target
+CPU=17 make run-typed-joined # same executable on the unpruned file
+CPU=17 make test-typed-entry # Linux/GDB test of the caller on the pruned file
+CPU=17 make live-pruned      # offline lifetime analysis only
 CPU=19 make verify-full      # five fresh C checks of just the joined file
 CPU=19 make verify-pruned    # five fresh C checks of just the pruned file
 CPU=18 make verify-fermat    # five fresh C checks of each, build/single-c.json
