@@ -108,6 +108,13 @@ and multiple bit-test encodings are included. Each case tests a
 sampled state. The [compact binder test](tests/compact.c) independently
 executes full hits and misses, including the overlapping return path.
 
+For the direct projection build, `make test-mask-cosim` reported
+`FORMS_CHECKED 147` with no skips. Its [inventory](tests/forms-mask.md)
+has 91 forms at 7,431 core and 21 startup positions, with 17 copies of
+the compact interner. The [decoded cases](tests/cosim-mask-results.txt)
+include one new register test for `bts edx,31`. This checks the
+instruction that marks a projection as containing an abstraction.
+
 ## Earlier call boundaries
 
 The earlier [definition-aware call](EXTENSIONS.md#auxiliary-declarations)
