@@ -1714,7 +1714,7 @@ alone do not warrant changing the ten-bit offset.
 
 `CPU=18 make bench-quick` compares [three decoder probes](benchmark/quick.S)
 with the direct dispatch build. Each replaces exactly 17 copies of
-the 292-byte index decoder. They use 32-bit loads for the byte classes,
+the 292-byte index decoder. They load byte classes into 32-bit registers,
 process the first digit separately and test overflow before any shift
 that could exceed 64 bits. [The harness](benchmark/quick.py) checks
 each against the [reference parser and guard pages](tests/index.c),
