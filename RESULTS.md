@@ -3083,6 +3083,14 @@ but the elapsed-time gain includes an allocation effect. Use
 --summary benchmark/partitioned-pairs.json`. The file is larger and
 must be used as produced. Pruning can remove the padding.
 
+The [same placement after atomic substitution](benchmark/partition-atoms-fermat.json)
+uses 548,504 padding variables at 301,444 sites. The control repacked
+`fermat-atoms.50` byte for byte. Both programs checked the resulting
+81,168,680 claims, including all 26 anchors in the x86 run. Run
+`CPU=14 KEEP=1 make partition-atoms-fermat` after `make reduce-fermat`.
+The SHA-256 of `build/fermat-atoms-partitioned.50` is
+`82b282e87619c144e6bfd48575be44f1a65fd8e2059298a02983d75f10e0301d`.
+
 #### Specialization with huge-page advice
 
 [Five alternating pairs](benchmark/paired-instances-snapshot.json)

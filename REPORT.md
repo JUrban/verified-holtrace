@@ -243,3 +243,47 @@ host. No checkpoint is required.
 | `verified-holtrace` ELF | `b5c89f4575d6113d861264a63c9da70c96c9cf40976234dc8cbcf56d2f458c79` |
 | Unmodified C, allocated image without build ID | `e96ed5f01adbe5edd791340e8ee3d161664484ccdaa49ea58775b64bb8850877` |
 | Modified C, allocated image without build ID | `9d16235f8d5d7f03758a4361c9981711e1a774644376c0a5866d7d6d283f595c` |
+
+## Later experiments on the same FLT task
+
+The original experiment above fixes the input and implementation.
+Subsequent experiments change two things independently.
+
+**Shorter derivations.** The [four-colour compression paper](https://github.com/JUrban/Micromath/blob/four-color/prover/four-color/paper/four-color-compression.tex#L371-L390)
+motivated an experiment with sharing and tracing dependencies again.
+The original FLT proof already shares all exact type and named term
+declarations. It contains 8,825,409 repeated sequents up to alpha
+conversion and hypothesis sets. A safe place to start is to reuse
+earlier proofs when the consumer can still produce its exact claimed
+output. Replacing a proof with a stronger one can eliminate unnecessary
+hypotheses. Further passes find instances of earlier theorems and
+replace derivations with simultaneous substitutions. Each pass emits
+ordinary HOLTrace 1. The producer and pruner have no logical authority.
+
+[Seven reductions](benchmark/REDUCTIONS.md) brought 109,639,392
+claims down to 80,136,980. Named terms fell from 212,606,319 to
+175,656,492 and file size from 3,915,837,298 to 3,072,656,638 bytes.
+Each file passed both C and the released checker. Claim counts alone
+are poor predictors of checking time. The first reduction saved
+9.61% of claims and showed no clear improvement on x86. At 89,833,265
+claims, the [balanced comparison](RESULTS.md#matched-runs-on-shorter-native-proofs)
+found a 10.0% reduction for x86 and 11.8% for unmodified C.
+
+**Fused application handler.** [A separate clean replay](RESULTS.md#clean-fused-proof)
+covers the 26,621-byte image with SHA-256
+`9694458574115110f84344dc471459ce122374d9fe0c488f3e79721b0bf3b11f`.
+It checks three references, application typing and publication in one
+handler. The [six-pair comparison](RESULTS.md#fusing-the-application-handler)
+with the released image used the same original proof. The fused
+implementation used 2.7% less user CPU time by median paired ratio.
+Variation in page allocation increased the apparent wall-time gain.
+
+These experiments can be reproduced from `ec753cf` with the same
+locked dependencies, after preparing `build/fermat-pruned.50`.
+
+```sh
+CPU=18 make test-reduce test-fused-checker
+CPU=12 THROUGH=data make reduce-fermat
+make prove-fused
+CPU=17 make bench-fused-full
+```
