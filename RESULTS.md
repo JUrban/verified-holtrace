@@ -1941,6 +1941,15 @@ close set bit 15 at each lambda. The selection, variable, application,
 lambda and reassembly steps passed incrementally. A clean replay
 of `make prove-marker` is pending.
 
+`CPU=18 PROFILE_MIB=512 make profile-marker` confirmed the [predicted
+count](benchmark/typed-marker-profile-512.json) of 11,540,674 direct
+allocations. The projection dictionary held 31,056,977 entries
+instead of 35,877,953. Its longest chain fell from 25 to 18. The two
+profiles agreed on all 32 counts and on the number of named and
+projected nodes. Close visits fell from 35,812,740 to 35,795,007.
+These runs include a graph audit after checking, so their times are
+unsuitable for a comparison with C.
+
 | Artifact | SHA-256 |
 |---|---|
 | `build/typed-marker-start` | `6aca6106f25cac37317121a9c916c84e1ead429df82df013193abb7563a81606` |

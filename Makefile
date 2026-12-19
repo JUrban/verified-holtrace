@@ -226,7 +226,7 @@ replay: core
 	scripts/replay.sh
 clean:
 	rm -f build/marker-{0,15,19,31}{,.image} build/marker.json build/marker-long.json build/anchor-512.50
-	rm -f build/paired-marker-{base,snapshot}.json build/typed-marker{,.bin,.classes} build/typed-marker-{base,start}{,.bin,.image}
+	rm -f build/typed-marker-profile*.json build/paired-marker-{base,snapshot}.json build/typed-marker{,.bin,.classes} build/typed-marker-{base,start}{,.bin,.image}
 	rm -f build/typed-refs-profile*.json build/paired-refs-{base,snapshot}.json build/typed-refs{,.classes,.bin} build/typed-refs-{start,base}{,.bin,.image}
 	rm -f build/paired-late-{base,snapshot}.json build/typed-late{,.classes,.bin} build/typed-late-{start,base}{,.bin,.image}
 	rm -f build/late.{o,bin} build/bucket-{20,22,25,28}-{4,6,7,8,10,12,15}{,.image} build/bucket-{atom,offset,narrow}.json
@@ -2161,3 +2161,7 @@ bench-marker-snapshot: typed-marker reference-snapshot build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot build/reference-snapshot/holtrace-verify build/typed-marker-start build/fermat-pruned.50 >build/paired-marker-snapshot.json
 bench-marker-base: typed-marker build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py --base build/holtrace-20261122/holtrace-verify build/typed-marker-base build/fermat-pruned.50 >build/paired-marker-base.json
+
+.PHONY: profile-marker
+profile-marker:
+	CPU=$${CPU:-17} python3 scripts/wide.py --compact --mask --near --frame --late --refs --marker --profile

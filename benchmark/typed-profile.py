@@ -13,7 +13,8 @@ import time
 
 cpu = int(os.environ.get("CPU", "17"))
 os.sched_setaffinity(0, {cpu})
-refs = sys.argv[3:] == ["--refs"]
+marker = sys.argv[3:] == ["--marker"]
+refs = marker or sys.argv[3:] == ["--refs"]
 near = refs or sys.argv[3:] == ["--near"]
 if sys.argv[3:] and not near:
     raise ValueError("unexpected profiling mode")
@@ -57,8 +58,12 @@ if near:
     image = Path("build/typed-profile.image").read_bytes()
     assert image[640:] == code
     extra["image"] = hashlib.sha256(image).hexdigest()
-    assert extra["image"] == ("44347f7a37566b3f1c4cca6981e698a4abd3aff4aa8066c1b963baac2a1677a2"
-                              if refs else "2c2026f327b537db4eab1a487537d02436e0038ac28487badec47331994ee4e8")
+    expected = {
+        "--near": "2c2026f327b537db4eab1a487537d02436e0038ac28487badec47331994ee4e8",
+        "--refs": "44347f7a37566b3f1c4cca6981e698a4abd3aff4aa8066c1b963baac2a1677a2",
+        "--marker": "6bf2b259bdbb67d4ea9e40fe3e62d3db2975ca60a6789262456bdfbec835aee9",
+    }
+    assert extra["image"] == expected[sys.argv[3]]
 parts = [Path(f) for f in Path("build/typed-parts.txt").read_text().splitlines()]
 assert b"".join(p.read_bytes() for p in parts) == code
 with tempfile.TemporaryDirectory(dir="build") as tmp:
@@ -98,7 +103,7 @@ for line in p.stderr.decode().splitlines():
             pc[int(off)] += int(hits)
 assert set(pools) == {"names", "types", "terms", "projection", "labels"}
 for pool, key in zip(("names", "types", "terms", "projection"), ("names", "types", "nodes", "projected")):
-    direct = stats["plain_mask31_clear"] if near and pool == "projection" else 0
+    direct = stats["direct_15" if marker else "direct_31"] if near and pool == "projection" else 0
     assert pools[pool]["entries"] + direct == stats[key]
     if near:
         assert stats[pool+"_repeated_bit"] <= pools[pool]["entries"]

@@ -101,8 +101,8 @@ def main():
     mode.add_argument("--thp", action="store_true", help="ask Linux for huge pages in the launcher")
     mode.add_argument("--multi", action="store_true")
     args = parser.parse_args()
-    if args.marker and (not args.refs or args.profile):
-        parser.error("--marker requires --refs without --profile")
+    if args.marker and not args.refs:
+        parser.error("--marker requires --refs")
     if args.refs and not args.late:
         parser.error("--refs requires --late")
     if args.late and not args.frame:
@@ -225,13 +225,14 @@ def main():
             if args.profile:
                 subprocess.run(["make", "link-near-profile"], cwd=root, check=True)
                 name = target+"-profile"
+                mode = "--marker" if args.marker else "--refs" if args.refs else "--near"
                 size = os.environ.get("PROFILE_MIB", "full")
                 if size != "full":
                     size = str(int(size))
                     name += "-"+size
                 with (build/(name+".json")).open("w") as log:
                     subprocess.run(["python3", "benchmark/typed-profile.py",
-                                    build/"fermat-pruned.50", size, "--refs" if args.refs else "--near"], cwd=root,
+                                    build/"fermat-pruned.50", size, mode], cwd=root,
                                    stdout=log, check=True)
                 return
     if args.prove or args.compose:
