@@ -26,7 +26,8 @@ def edit(root, name, *steps):
 def stores(root):
     # Keep search as a list function. Replace the old standalone
     # machine lookup, append and fused routine proofs by compact.ml.
-    edit(root, "find", (("HT_FIND_CORE_EXEC", None), ""),
+    edit(root, "find", (("HT_FIND_CORE_EXEC", "HT_PAIR_OFFSET"), ""),
+         (("HT_FIND_STEP_TAC", None), ""),
          ("CONS (p,ht_head xs)", "CONS (p,2 * ht_head xs)"),
          ("word(ht_head xs)", "word(2 * ht_head xs)"))
     edit(root, "pool", (("HT_DICTIONARY", "HT_BUCKET_CONS"), ""))
@@ -52,6 +53,8 @@ def stores(root):
 
 def specialize(root):
     stores(root)
+    edit(root, "node", ("LENGTH ks <= cap /\\ cap <= 2 EXP 60",
+                        "LENGTH ks <= cap /\\ cap < 2 EXP 31"))
     edit(root, "dag", (("HT_FAST_DAG", None), ""))
     edit(root, "bind",
          (("ht_bind_mc", "HT_BIND_CONTRACT"), 'needs "../../proof/compact.ml";;\n\n'),
