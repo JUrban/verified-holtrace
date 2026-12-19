@@ -1,6 +1,73 @@
 # verified-holtrace
 
-[Mission status](STATUS.md#mission-status) · The verified checker beat C on one core. Sub-second FLT remains open. The [proof-shortening challenge](CHALLENGE.md) has reached **63,586,720 claims** on the fixed release.
+A proof in [HOL Light](https://github.com/jrh13/hol-light) can be exported as a log of
+small logical steps in Daniel J. Bernstein’s [HOLTrace format](https://holtrace.cr.yp.to/).
+This repository provides a separate program that checks the steps and
+compares the result with the theorem you asked for. We wrote the checker
+in x86-64 assembly and proved the correctness of its machine code in HOL Light
+using John Harrison’s [s2n-bignum framework](https://github.com/awslabs/s2n-bignum).
+
+Even after pruning, the original proof of Fermat’s Last Theorem (FLT)
+has over 100 million steps. Replaying proofs on that scale needs to be
+cheap enough to do routinely. A fast independent check also lets people
+and automated provers try new ways to produce a proof without having to
+trust the software that produced it.
+
+## Results at a glance
+
+* **Any input.** The [machine-code theorem](#what-the-machine-code-theorem-says)
+  says that if the checker returns success under its calling conditions,
+  the requested theorem follows from the allowed foundations.
+* **Fermat on one CPU core.** The original pruned proof took about
+  [73 seconds versus 137 seconds for Bernstein’s C checker](RESULTS.md#combined-checker-without-page-advice).
+* **Shorter proof.** The [63.6-million-claim certificate](CHALLENGE.md#measurements)
+  took about 43–45 seconds on the same release.
+* **Mathematical meaning.** A [further theorem](SOUNDNESS.md#fermat-in-host-arithmetic)
+  gives FLT in HOL Light’s own arithmetic under an explicit assumption
+  about a universe containing an infinite domain.
+* **Checking part of the checker.** A [proof about the code that finds record boundaries](RESULTS.md#rechecking-the-scalar-framer-proof)
+  passed a larger-stack x86 build, C and Candle. The full checker proof
+  has yet to be exported.
+
+[Mission status](STATUS.md#mission-status) · The released checker beat C in the paired tests. Sub-second FLT remains open. The [proof-shortening challenge](CHALLENGE.md) keeps the checker and theorem fixed.
+
+## How this fits in
+
+[Candle](https://www.cakeml.org/candle/) is a verified interactive HOL
+prover. [Oskar Abrahamsson’s OpenTheory checker](https://doi.org/10.1016/j.jlamp.2020.100530)
+uses its kernel and the CakeML compiler. [cake_lpr](https://www.cs.cmu.edu/~mheule/publications/LPR-TACAS.pdf)
+uses CakeML to check propositional unsatisfiability proofs.
+[Metamath Zero](https://arxiv.org/abs/1910.10703) designs a logic and
+binary format for efficient verification. Here we keep HOLTrace as the
+input format and prove the checker instructions directly. The timings
+above compare two programs checking the same files.
+
+## Reading the results
+
+| Term | Meaning here |
+|---|---|
+| Trace | A sequence of records introducing types, expressions and logical steps. |
+| Claim | One result to check, including the assumptions it depends on. A `t` record gives the claim. |
+| Pruned proof | A trace with unused steps and declarations removed. |
+| Certificate | The complete proof file supplied to the checker. |
+| Task | The requested conclusion, allowed axioms and required definitions, specified independently of the proof file. |
+| Checked theory | The axioms and definitions admitted after the checker has applied the task’s rules. |
+| Call contract | What the caller must supply, including the correct code and task, readable input, working memory and stack. |
+
+## What has to be trusted
+
+* HOL Light’s proof kernel and the OCaml environment that runs it.
+* The s2n-bignum model of x86-64 instructions, the processor and the OS.
+* The launcher to meet the [call contract](SOUNDNESS.md#fermat-trust-boundary),
+  load the intended task, keep the input stable and report the return value correctly.
+
+The checker proof applies to the actual bytes, so it requires no assumption
+that a compiler translated the checker correctly. The surrounding launcher
+is outside that proof. The checker reads the whole certificate from the
+beginning. A digest, a pruner’s decision or a proof generator’s assertion
+cannot justify a mathematical step.
+
+## What the machine-code theorem says
 
 **[HT_TASK_MACHINE](proof/typed_assembly.ml#L128)** is a HOL Light theorem about a 25,981-byte x86-64 HOLTrace checker. For any input bytes and [task](proof/typed_task.ml), under the call contract, returning 1 implies a derivation of the specified closed goal with empty hypotheses in the checked theory. The task supplies three permitted axiom statements and a list of required declarations. The proof covers parsing, all ten inference rules, definitions, subset types and the final comparison.
 
@@ -19,11 +86,8 @@ The second row uses `--huge-pages` and a [modified C control](benchmark/referenc
 
 **Shorter FLT proof.** [Seven reductions](benchmark/REDUCTIONS.md) and [new proofs of 62 norm identities](CHALLENGE.md#reproving-the-cyclotomic-norms) cut the claim count by **42.00%**. The released checker took **45.27 s and 42.58 s** on the resulting 63,586,720 claims. Unmodified C took **87.29 s and 86.79 s** in the [same two pairs](CHALLENGE.md#measurements). Both ran without page advice. Timings exclude proof generation. [Reproduction commands](#reproduce-a-shorter-native-proof) · [Cold input and zstd timings](RESULTS.md#local-storage-and-compressed-input)
 
-**Fused application handler.** `build/checker-fused` has its [own clean proof](RESULTS.md#clean-fused-proof). On the original proof with [no page advice](RESULTS.md#fused-application-without-page-advice) it took **70.60 s** against **134.04 s** for unmodified C, a median paired saving of **47.03%** on CPU 11. In a [direct comparison without page advice](RESULTS.md#comparing-the-two-x86-images-without-page-advice) the two verified builds were close at 71.41 s and 71.53 s.
-
-On a [separate 81,168,680-claim proof](RESULTS.md#same-partitioned-proof-against-c), the fused image took **45.92 s** median against **100.35 s** for the modified C control. Both requested huge pages. A [layout comparison](RESULTS.md#partitioned-atomic-proof) measured **44.68 s** for this file.
-
-**[Trust boundary](SOUNDNESS.md#fermat-trust-boundary)** — the derivation has no model premise. Given a universe with a small infinite domain, the [semantic corollaries](SOUNDNESS.md#semantic-corollaries) give model existence, validity and [FLT in HOL Light’s native arithmetic](SOUNDNESS.md#fermat-in-host-arithmetic). These results rely on HOL Light and OCaml, the s2n-bignum x86 model, correct loading of the code, layout and task data, stable input, the OS and hardware. Allocation, I/O and reporting the return bit are external. The checker validates the actual proof from the beginning. No trace digest, theorem import or pruner verdict is trusted.
+[Earlier proof layouts and alternative checker builds](RESULTS.md#fusing-the-application-handler)
+are reported separately.
 
 [Technical report](REPORT.md) · [Verification status](STATUS.md) · [Results](RESULTS.md) · [Proof history](HISTORY.md) · [Open work](NEXT_STEPS.md) · [Project specification](HANDOFF.md)
 
