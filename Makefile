@@ -1679,8 +1679,8 @@ prove-compact:
 	python3 scripts/wide.py --compact --compose
 
 build/sequents: benchmark/instances.hpp benchmark/subsume.hpp benchmark/footprint.hpp benchmark/implicit.hpp
-build/depth build/sequents build/blocks: benchmark/tracefile.hpp
-build/depth build/shorten build/sequents build/redirect build/blocks: build/%: benchmark/%.cpp benchmark/wire.hpp | build
+build/align build/depth build/sequents build/blocks: benchmark/tracefile.hpp
+build/align build/depth build/shorten build/sequents build/redirect build/blocks: build/%: benchmark/%.cpp benchmark/wire.hpp | build
 	$(CXX) $(CFLAGS) -std=c++17 -o $@ $<
 build/live: benchmark/live.cpp benchmark/wire.hpp | build
 	$(CXX) $(CFLAGS) -std=c++17 -o $@ $<
@@ -2263,6 +2263,11 @@ link-pruned-frame: build/pruned-framer.tokens build/startup.bin build/digits.bin
 	cmp build/verified-holtrace.image build/check-pruned-frame.image
 	cp build/verified-holtrace.bin build/check-pruned-frame.bin
 .PHONY: deep-checker prove-deep link-deep-task
+fused-checker:
+	python3 scripts/wide.py --checker --fused
+.PHONY: fused-checker prove-fused
+prove-fused:
+	python3 scripts/wide.py --checker --fused --compose
 deep-checker:
 	python3 scripts/wide.py --checker --deep
 prove-deep:

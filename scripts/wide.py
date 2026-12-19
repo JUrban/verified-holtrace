@@ -102,9 +102,12 @@ def main():
     parser.add_argument("--late", action="store_true", help="use direct dispatch for e and ordinary t")
     mode.add_argument("--thp", action="store_true", help="ask Linux for huge pages in the launcher")
     mode.add_argument("--multi", action="store_true")
+    parser.add_argument("--fused", action="store_true", help="fuse application declaration steps")
     parser.add_argument("--deep", action="store_true", help="use a 384 KiB work stack")
     parser.add_argument("--framer-task", action="store_true", help="prove and emit the framer task")
     args = parser.parse_args()
+    if args.fused and (not args.checker or args.profile or args.deep or args.framer_task):
+        parser.error("--fused requires --checker without --deep, --profile or --framer-task")
     if args.deep and (not args.checker or args.profile):
         parser.error("--deep requires --checker without profiling")
     if args.framer_task and not (args.checker and args.compose):
@@ -165,6 +168,9 @@ def main():
                             if args.marker:
                                 import marker
                                 marker.specialize(root)
+    if args.fused:
+        import fused
+        fused.specialize(root)
     if args.deep:
         import deep
         deep.specialize(root)
@@ -213,7 +219,7 @@ def main():
             if args.late:
                 target = "typed-quartet" if args.quartet else "typed-marker" if args.marker else "typed-refs" if args.refs else "typed-late"
             if args.checker:
-                target = "typed-deep" if args.deep else "typed-combined"
+                target = "typed-deep" if args.deep else "typed-fused" if args.fused else "typed-combined"
             count = 14
             pair = (out/"near.bin").read_bytes()
             if len(pair) != 115 or core.count(pair) != 3:
@@ -246,7 +252,7 @@ def main():
             if args.checker:
                 subprocess.run(["make", "link-checker"], cwd=root, check=True)
                 test_linked("verified-holtrace")
-                dest = "checker-deep" if args.deep else "verified-holtrace"
+                dest = "checker-deep" if args.deep else "checker-fused" if args.fused else "verified-holtrace"
                 for suffix in ("", ".image", ".bin"):
                     install(out/("verified-holtrace"+suffix), build/(dest+suffix))
             if args.frame and not args.late:
@@ -265,9 +271,14 @@ def main():
                     size = str(int(size))
                     name += "-"+size
                 source = build/"fermat-pruned.50"
-                if args.checker and os.environ.get("PROFILE_SHORT") == "1":
-                    name += "-shortened"
-                    source = build/"fermat-shortened.50"
+                if args.checker:
+                    proof = os.environ.get("PROFILE_PROOF",
+                        "shortened" if os.environ.get("PROFILE_SHORT") == "1" else "pruned")
+                    if proof not in ("pruned", "shortened", "subsumed", "instances", "closed", "aligned", "separated"):
+                        raise ValueError("unexpected proof variant")
+                    if proof != "pruned":
+                        name += "-"+proof
+                        source = build/f"fermat-{proof}.50"
                 with (build/(name+".json")).open("w") as log:
                     subprocess.run(["python3", "benchmark/typed-profile.py",
                                     source, size, mode], cwd=root,
