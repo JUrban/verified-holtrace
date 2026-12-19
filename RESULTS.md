@@ -2571,6 +2571,22 @@ launcher forced the full 2^28 buckets above 512 MiB. On pruned FLT
 both launchers select 2^28. `CPU=17 make bench-adapt` reruns the two
 library comparisons against unmodified C.
 
+The executable SHA-256 was
+`22b0bc413118f2e1288dab706d6c668aa5ea3ac4230899ca8cccc94ba48b0f11`.
+Both programs accepted in every pair. The CPU 17 series used warm
+input, fresh processes, alternating order and no page advice.
+Each ratio below is the median of the individual pair ratios.
+
+| Input | Pairs | C median s (range) | Adaptive median s (range) | Ratio | Peak RSS KiB, C / adaptive |
+|---|---:|---|---|---:|---:|
+| [prime.50](benchmark/paired-adapt-prime.json) | 25 | 0.07856 (0.07781–0.07943) | 0.04659 (0.04607–0.04705) | 0.5926 | 18,860 / 18,916 |
+| [multi.50](benchmark/paired-adapt-multi.json) | 5 | 29.118 (29.084–29.340) | 17.680 (17.572–18.057) | 0.6071 | 5,938,732 / 5,661,884 |
+
+On multi.50 the earlier linked starter took 31.61 s median. This
+comparison changes the hash function, the active bucket count, the
+projection path and the manifest scanner together. It does not isolate
+their individual effects.
+
 ### A second library under the T visit limit
 
 `CPU=17 make test-typed-multi` uses the public `multi.50` installed
