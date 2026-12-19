@@ -51,7 +51,7 @@ let ht_check_start () =
   let check v = if input_byte ic <> v then failwith "starter image" in
   let same path =
     let source = open_in_bin path in
-    for _i = 1 to in_channel_length source do check (input_byte source) done;
+    for i = 1 to in_channel_length source do check (input_byte source) done;
     close_in source in
   if in_channel_length ic <> 515+125+25981 then failwith "starter length";
   same "../digits.bin"; same "../short.bin"; do_list check [105;110;100];
