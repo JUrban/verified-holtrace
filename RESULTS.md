@@ -1484,6 +1484,20 @@ locations the harness compares `objcopy -O binary --remove-section=.note.gnu.bui
 images against the three expected C builds. It records both this
 fingerprint and the SHA-256 of the entire ELF used for timing.
 
+The C checker separately takes a private snapshot of the input in
+`in.c`. On this file, allocating the initial length and then leaving
+space for a final read grows the snapshot to 4,405,316,961 bytes.
+C clears all the spare bytes at EOF. Vector-only changes leave this
+allocation untouched. The [snapshot control](benchmark/reference-thp.py)
+adds the same reservation to the snapshot itself. It preserves the
+file-size check, read loop, growth arithmetic and zero fill. Use
+`CPU=17 make bench-snapshot` for five alternating pairs with the
+linked starter. The [no-advice comparison](Makefile) uses
+`CPU=17 make bench-base` for unmodified C and `typed-start-base`.
+The latter reuses the entire `.ht_start` image with a `calloc` launcher.
+Use `python3 benchmark/page_report.py` with the respective JSON
+paths to inspect all sampled coverage fractions.
+
 ### Generalized call replay
 
 A clean `make prove-typed` at

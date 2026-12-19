@@ -6,10 +6,14 @@ import subprocess
 from run import digest
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--reserve", action="store_true")
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--reserve", action="store_true")
+mode.add_argument("--snapshot", action="store_true",
+                  help="reserve both large vectors and the C input snapshot")
 args = parser.parse_args()
 base = Path("build/holtrace-20261122")
-out = Path("build/reference-reserve" if args.reserve else "build/reference-thp")
+variant = "snapshot" if args.snapshot else "reserve" if args.reserve else "thp"
+out = Path(f"build/reference-{variant}")
 out.mkdir(exist_ok=True)
 if digest(base/"vector.h") != "e5c1c67e2d2192e84a1688a266969bf5cb6961c4f3a2b75f9cf852ab6dea52ef":
     raise ValueError("unexpected upstream vector implementation")
@@ -35,7 +39,7 @@ static void vector_advise(void *ptr, size_t bytes) {
     if (madvise((void *) ((uintptr_t)ptr-offset), bytes+offset, MADV_HUGEPAGE)) abort();
 }
 """
-if args.reserve:
+if args.reserve or args.snapshot:
     grow = "reallocarray(VECTOR_v->VECTOR_data,VECTOR_n,sizeof(X))"
     release = "free(VECTOR_v->VECTOR_data)"
     if src.count(grow) != 1 or src.count(release) != 1:
@@ -44,6 +48,21 @@ if args.reserve:
     src = src.replace(grow, f"vector_grow({used},VECTOR_n*sizeof(X))")
     src = src.replace(release, f"vector_release({used})")
     prefix = Path("benchmark/reserve.h").read_text()
+    if args.snapshot:
+        # Keep in_init and its fstat, read loop, growth arithmetic and
+        # trailing memset. Only substitute the two allocation calls.
+        if digest(base/"in.c") != "1f64b33fded1b9d9943ed5f1bc66d4dbd9f5d62d5d94632943858a4b240e2c69":
+            raise ValueError("unexpected upstream input snapshot")
+        inp = (base/"in.c").read_text()
+        for old, new in [("in_buf = malloc(in_alloc);", "in_buf = vector_grow(NULL,0,in_alloc);"),
+                         ("in_buf = realloc(in_buf,newalloc);",
+                          "in_buf = vector_grow(in_buf,in_alloc,newalloc);")]:
+            if inp.count(old) != 1:
+                raise ValueError("input allocation site missing")
+            inp = inp.replace(old, new)
+        # in_init retains its snapshot through process exit.
+        (out/"in.c").write_text(prefix.replace("static void vector_release",
+                                                "static inline void vector_release") + inp)
 else:
     src = src.replace(needle, needle + " " + chr(92) + "\n    vector_advise(VECTOR_newdata, VECTOR_n*sizeof(X));")
 (out/"vector.h").write_text(prefix + src)

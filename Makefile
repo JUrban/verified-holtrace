@@ -1780,3 +1780,9 @@ link-start-base: build/startup.bin build/digits.bin build/short.bin build/typed-
 	cmp build/typed-start.image build/typed-start-base.image
 bench-base: typed-start-base build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py --base build/holtrace-20261122/holtrace-verify build/typed-start-base build/fermat-pruned.50 >build/paired-base.json
+
+.PHONY: reference-snapshot bench-snapshot
+reference-snapshot: | build
+	python3 benchmark/reference-thp.py --snapshot
+bench-snapshot: typed-start reference-snapshot build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot build/reference-snapshot/holtrace-verify build/typed-start build/fermat-pruned.50 >build/paired-snapshot.json

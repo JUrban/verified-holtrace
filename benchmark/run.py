@@ -24,6 +24,7 @@ def check_reference(binary, variant):
     expected = {
         "original": "e96ed5f01adbe5edd791340e8ee3d161664484ccdaa49ea58775b64bb8850877",
         "hint": "70fc18ddebfa5eb5b838fc7feda07ee890ac5c5a08e859b0efff0618db6464d9",
+        "snapshot": "9d16235f8d5d7f03758a4361c9981711e1a774644376c0a5866d7d6d283f595c",
         "reserve": "12581213165018fbd609172fd797b84e5d5e7705e6a078fa401aec2980a6da05",
     }
     with tempfile.TemporaryDirectory() as work:

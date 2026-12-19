@@ -11,6 +11,7 @@ parser = argparse.ArgumentParser()
 modes = parser.add_mutually_exclusive_group()
 modes.add_argument("--hint-c", action="store_true")
 modes.add_argument("--base", action="store_true")
+modes.add_argument("--snapshot", action="store_true")
 modes.add_argument("--origin", action="store_true")
 for field in ("c", "candidate", "path"):
     parser.add_argument(field)
@@ -24,6 +25,10 @@ if args.origin:
                               for prefix in ("origin", "mask")]:
         raise ValueError("use a matched pair of projection probes")
     info["control"] = "compact with graph dump disabled"
+elif args.snapshot:
+    if (c, candidate) != ("build/reference-snapshot/holtrace-verify", "build/typed-start"):
+        raise ValueError("use the reserved snapshot and the linked starter with page hints")
+    info["c_variant"] = "reference-thp.py --snapshot"
 elif args.base:
     if (c, candidate) != ("build/holtrace-20261122/holtrace-verify", "build/typed-start-base"):
         raise ValueError("use unmodified C and the linked starter without explicit page hints")
@@ -34,15 +39,17 @@ elif args.hint_c:
     info["c_variant"] = "reference-thp.py"
 programs = [dict(binary=b, sha256=digest(b)) for b in (c, candidate)]
 if not args.origin:
-    programs[0]["image_sha256"] = check_reference(c, "hint" if args.hint_c else "original")
+    variant = "snapshot" if args.snapshot else "hint" if args.hint_c else "original"
+    programs[0]["image_sha256"] = check_reference(c, variant)
+sample_pages = args.hint_c or args.base or args.snapshot
 pairs = []
 for i in range(5):
     order = [i % 2, 1 - i % 2]
     pair = []
     for j in order:
         program = programs[j]
-        verdict, timing = run(program["binary"], path, bool(j) or args.origin, faults=args.hint_c or args.base,
-                              sample_pages=args.hint_c or args.base)
+        verdict, timing = run(program["binary"], path, bool(j) or args.origin, faults=sample_pages,
+                              sample_pages=sample_pages)
         if verdict != program.setdefault("verdict", verdict):
             raise ValueError("verdict changed")
         pair.append(dict(program=j, **timing))
