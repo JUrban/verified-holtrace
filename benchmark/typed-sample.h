@@ -57,3 +57,61 @@ static void chains(const char *name, const struct ht_pool *pool, unsigned bits) 
     for (unsigned i=0;i<=64 && i<=longest;i++) fprintf(stderr," %lu",hist[i]);
     fputc('\n',stderr);
 }
+
+/* Classify the projected DAG in insertion order. A bound index can
+   occur in a node with no lambda, so check both tags. For each eligible
+   projection, also check that the cache supplies a unique named origin
+   and that its key is exactly the expected name, primitive or application.
+   The high bit of this private byte marks a claimed origin. */
+static void projection_origins(const struct ht_projection *p, uint64_t named) {
+    const uint64_t used=p->pool.used, mask=0x7fffffff;
+    enum { BOUND=1, LAMBDA=2, SEEN=128 };
+    uint8_t *kind=calloc(used+1,1);
+    uint64_t hist[4]={0}, form[3]={0}, eligible=0, spare=0;
+    if (!kind || p->filled>named) exit(111);
+    for (uint64_t i=1;i<=used;i++) {
+        uint64_t key=p->pool.records[i-1].key;
+        uint64_t tag=key>>62, a=(key>>31)&mask, b=key&mask;
+        if (tag==0) {
+            if (a==0) kind[i]=BOUND;
+            else if (a>p->filled || b!=0) exit(111);
+        } else if (tag==2) {
+            if (!a || !b || a>=i || b>=i) exit(111);
+            kind[i]=kind[a]|kind[b];
+        } else if (tag==3) {
+            if (!b || b>=i) exit(111);
+            kind[i]=LAMBDA|kind[b];
+        }
+        ++hist[kind[i]];
+        if (kind[i]==0) {
+            ++form[tag];
+            if (!(p->masks[i]>>31)) ++spare;
+        }
+    }
+    for (uint64_t i=1;i<=p->filled;i++) {
+        uint64_t key=p->named[i-1].key, j=p->cache[i];
+        uint64_t tag=key>>62, a=(key>>31)&mask, b=key&mask;
+        if (!j || j>used || (kind[j]&BOUND && !(kind[j]&LAMBDA))) exit(111);
+        if (tag==3) {
+            if (!(kind[j]&LAMBDA)) exit(111);
+            continue;
+        }
+        if (tag==2) {
+            if (!a || !b || a>=i || b>=i) exit(111);
+            if ((kind[p->cache[a]]|kind[p->cache[b]])&LAMBDA) {
+                if (!(kind[j]&LAMBDA)) exit(111);
+                continue;
+            }
+            key=tag<<62 | (uint64_t)p->cache[a]<<31 | p->cache[b];
+        } else if (tag==0) key=i<<31;
+        if (kind[j]!=0 || p->pool.records[j-1].key!=key) exit(111);
+        kind[j]=SEEN;
+        ++eligible;
+    }
+    free(kind);
+    if (eligible!=hist[0]) exit(111);
+    fprintf(stderr,"plain=%lu bound_only=%lu lambda_only=%lu both=%lu\n",
+            hist[0],hist[1],hist[2],hist[3]);
+    fprintf(stderr,"plain_vars=%lu plain_primitives=%lu plain_apps=%lu plain_mask31_clear=%lu\n",
+            form[0],form[1],form[2],spare);
+}

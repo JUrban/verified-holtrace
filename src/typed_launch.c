@@ -187,6 +187,7 @@ int main(int argc, char **argv) {
         chains("terms",&d->terms,bucket_bits);
         chains("projection",&ctx.ext.checker.projection.pool,bucket_bits);
         chains("labels",&ctx.ext.labels,bucket_bits);
+        projection_origins(&ctx.ext.checker.projection,d->terms.used);
     }
     if (accepted!=1 || getenv("HT_STATS")) {
 #else

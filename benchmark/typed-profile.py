@@ -88,6 +88,9 @@ for line in p.stderr.decode().splitlines():
 assert set(pools) == {"names", "types", "terms", "projection", "labels"}
 for pool, key in zip(("names", "types", "terms", "projection"), ("names", "types", "nodes", "projected")):
     assert pools[pool]["entries"] == stats[key]
+assert sum(stats[k] for k in ("plain", "bound_only", "lambda_only", "both")) == stats["projected"]
+assert sum(stats[k] for k in ("plain_vars", "plain_primitives", "plain_apps")) == stats["plain"]
+assert stats["plain_mask31_clear"] <= stats["plain"] <= stats["cache"] <= stats["nodes"]
 actual = [stats[k] for k in ("tys", "terms", "claims")]
 assert actual == cursor, (actual, cursor)
 base = 0
