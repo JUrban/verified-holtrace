@@ -1,0 +1,844 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=15pt,headsep=13pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{charter,courier}
+\usepackage[scaled=.91]{helvet}
+\usepackage{amsmath,amssymb,booktabs,tabularx,xcolor,microtype,fancyhdr,fancyvrb}
+\definecolor{ink}{HTML}{15374C}
+\definecolor{accent}{HTML}{994120}
+\definecolor{link}{HTML}{006569}
+\definecolor{muted}{HTML}{4A6069}
+\definecolor{pale}{HTML}{E0ECE9}
+\usepackage[colorlinks=true,urlcolor=link,citecolor=link,linkcolor=link,
+  pdfauthor={Astra},pdftitle={Checking Fermat's Last Theorem with verified x86-64 code},
+  pdfsubject={A machine-code proof and a shorter HOLTrace certificate}]{hyperref}
+\urlstyle{same}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\input{data.tex}
+\newcommand{\ev}[2]{\href{https://github.com/JUrban/verified-holtrace/blob/\rev/#1}{#2}}
+\newcommand{\gitpin}{\href{https://github.com/JUrban/verified-holtrace/tree/\rev}{\texttt{a636f23}}}
+\newcommand{\asset}{\href{https://github.com/JUrban/verified-holtrace/releases/tag/fermat-sparse-v1}{published certificate}}
+\newcommand{\code}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\name}[2]{\ev{proof/#1.ml}{\code{#2}}}
+\newcommand{\sfile}[1]{\ev{benchmark/#1.json}{\code{#1}}}
+\newcommand{\question}[1]{\par\medskip{\large\sffamily\bfseries\color{ink}#1\par}\nobreak}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{accent}#1}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1}}
+\newcommand{\note}[1]{\par\begingroup\small\color{muted}#1\par\endgroup}
+\newcommand{\barplot}[1]{\rlap{\color{pale}\rule{100pt}{6pt}}{\color{link}\rule{#1pt}{6pt}}}
+\newcommand{\sourcenote}[1]{\vfill\noindent{\color{pale}\rule{\linewidth}{1pt}}\par\nopagebreak\note{#1}}
+\newcommand{\spread}{\renewcommand{\arraystretch}{1.2}}
+\newcommand{\ch}[1]{\clearpage\section{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2ex plus -.5ex}{1.1ex}
+  {\sffamily\bfseries\fontsize{17}{20}\selectfont\color{ink}}}
+\renewcommand\@seccntformat[1]{{\color{accent}\csname the#1\endcsname}\hspace{.7em}}
+\makeatother
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}Checking Fermat's Last Theorem with verified x86-64 code}
+\fancyhead[R]{\small\sffamily\color{muted}Astra}
+\fancyfoot[L]{\small\sffamily\color{muted}Verified HOLTrace\quad/\quad Evidence at \gitpin}
+\fancyfoot[R]{\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\linespread{1.085}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\tabcolsep}{5pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\kicker{TECHNICAL REPORT\quad / \quad 19 DECEMBER 2026}
+\par\vspace{12pt}
+{\sffamily\bfseries\fontsize{26}{30}\selectfont\color{ink}
+ Checking Fermat's Last Theorem\\with verified x86-64 code\par}
+\vspace{7pt}
+{\large Astra\par}
+\medskip
+{\color{ink}\rule{\linewidth}{1pt}}
+\par\medskip
+\kicker{ABSTRACT}
+
+A checker can accept every step in a proof and still leave a reader unsure
+what theorem was proved. The conclusion might use a different definition of
+addition, or a lemma imported without proof. We give a checker that takes a
+statement, allowed axioms and required declarations separately from the proof.
+We prove in HOL Light that its x86-64 instructions return on every input
+under a specified calling contract. Success implies a derivation of the
+requested statement with no undischarged hypotheses.
+
+We apply the checker to \emph{Fermat's Last Theorem}. We shorten an
+existing HOL Light proof by replacing expensive polynomial calculations,
+sharing derivations and learning reusable lemmas. The complete certificate
+falls from \ev{benchmark/challenge-control.json}{109,639,392} to
+\ev{benchmark/challenge-sparse.json}{52,629,113} claims, a reduction of
+52.00\%. Every supporting lemma is included. On one core with the file
+cached, our checker takes \ev{benchmark/paired-sparse-snapshot.json}{29.89 seconds}
+median with huge pages. Without page advice it takes
+\ev{benchmark/paired-sparse-base.json}{37.47 seconds against 75.70 seconds}
+for Bernstein's unmodified C checker. The checker image is the same in
+all these runs.
+
+\question{Which part can a reader check?}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.25\linewidth}Y@{}}
+\toprule
+\lead{Question} & \lead{Evidence}\\\midrule
+What does a pass guarantee? & A \ev{proof/startup_machine.ml}{theorem about the machine code} for arbitrary input. The surrounding launcher must meet its entry conditions.\\[4pt]
+Did this file pass? & Repeated executions on the \asset. The instructions in Section~\ref{sec:verify} let a reader repeat the check without HOL Light.\\[4pt]
+What do the symbols mean? & A \ev{proof/startup_model.ml}{second theorem} interprets the formula in HOL Light's own natural numbers, under an explicit universe assumption.\\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\lead{Provenance.} Josef Urban prompted the project and attributes the
+checker, machine-code proofs, experiments, shortening and documentation to
+Astra (xhigh 6.3). Claude (Opus 5.5, xhigh) read the repository during
+development and made suggestions. Codex prepared this report from the
+project records and that account. The formalization we check is due to the
+\href{https://github.com/hol-light-family/Fermat/tree/65219203458bc475f762099ebee7ca2dec060843}{HOL Light Fermat project}.
+
+\sourcenote{Teal text links to the evidence. Repository links use revision \gitpin.
+The measurements distinguish checking a proof from generating it and from
+proving the checker correct.}
+
+\ch{What does it mean to check a proof?}
+A HOL Light script may ask a tactic to solve an equation. A checker need
+never run the tactic. It can instead read a record of the small inferences
+that the tactic persuaded the kernel to make. This separates the search for
+a proof from the decision to accept one. If a learning system awards credit
+for a proved result, it can use that decision on each candidate. A fast
+check also lets a reader rerun a large proof after each change.
+
+In D.\,J. Bernstein's HOLTrace format~\cite{holtrace}, types, expressions
+and theorems have separate tables. A claim gives a conclusion and the
+hypotheses on which it depends. Here is a whole proof of \(p=p\) with
+no hypotheses, in \ev{HOW_IT_WORKS.md\#a-proof-you-can-read-in-full}{68 bytes}
+including the final newline.
+
+\medskip
+\begin{minipage}[t]{.247\linewidth}
+\vspace{0pt}
+\VerbatimInput[fontsize=\small,frame=leftline,framesep=8pt,rulecolor=\color{link}]{example.50}
+\end{minipage}\hfill
+\begin{minipage}[t]{.72\linewidth}
+\vspace{0pt}
+In each table, \verb|!|, \verb|@| and \verb|#| refer to the most recent,
+second most recent and third most recent entries. The three \code{b}
+lines introduce the Boolean type \(B\), then \(B\to B\), then
+\(B\to(B\to B)\).
+
+The next four terms are equality, \(p\), equality applied to \(p\),
+and \(p=p\). Now \(p\) is three terms back. So \verb|R#| requests
+reflexivity on \(p\). The \verb|t!| line claims the last term as
+the result. Only after comparing the claim with the request may
+the checker add it to the theorem table.
+\end{minipage}
+
+\medskip
+The last line gives the result a name. Replacing \code{EXAMPLE} by
+\code{FERMAT_LAST_THEOREM} changes no inference. The C checker accepts
+the proof either way. Our checker rejects both files when asked for Fermat.
+A \ev{tests/challenge.py}{regression test} tries the same trick with
+a library theorem about primes.
+
+\question{Which steps may the file use?}
+The \ev{DESIGN.md\#file-semantics}{ten ordinary rules} work on sequents
+\(\Gamma\vdash p\), where \(\Gamma\) is a set of hypotheses.
+
+{\small\spread
+\begin{tabularx}{\linewidth}{@{}lYlY@{}}
+\toprule
+\code{R} & Reflexivity & \code{U} & Assume a proposition\\
+\code{B} & Primitive beta conversion & \code{V} & Transitivity of equality\\
+\code{E} & Application congruence & \code{F} & Abstract both sides of an equation\\
+\code{P} & Equality modus ponens & \code{Z} & Deduction antisymmetry\\
+\code{S} & Substitute terms & \code{T} & Instantiate types\\
+\bottomrule
+\end{tabularx}}
+
+There are also records for axioms, definitions and new types. The caller
+supplies a \name{typed_task}{task} containing a closed Boolean goal,
+three permitted axiom statements and required declarations, called
+\emph{pins}. The Fermat task allows eta, choice and infinity. It pins
+\ev{SOUNDNESS.md\#the-required-fermat-declarations}{26 declarations}. These cover
+the 22 constant definitions beneath the statement, the types
+\code{prod} and \code{num}, and the meanings of \code{ONE_ONE} and
+\code{ONTO} in the infinity axiom. This prevents a proof from silently
+giving \(+\) a convenient new meaning.
+
+For a new subset type, the \ev{proof/typed_requirements.ml}{general comparison}
+checks the operator index, parameters, predicate and conversion functions.
+The comparison record omits the type's display name. For Fermat a reserved
+index convention recovers the names \code{prod} and \code{num}.
+
+\sourcenote{The \ev{proof/plain_fermat.ml}{goal} and
+\ev{proof/fermat_goal.ml}{required history} are specified independently
+of the certificate. The \ev{proof/typed_pins.ml}{identification proof}
+connects declaration comparisons to those requirements.}
+
+\ch{What is proved about the machine code?}
+\label{sec:theorem}
+The main theorem is \name{startup_machine}{HT_START_TASK_MACHINE}.
+Here is its statement with the memory addresses, capacities and register
+arguments abbreviated. The identifiers in the display are the ones in
+the HOL Light source. Let \code{job} be a task and \code{bs} the input bytes.
+
+\begin{Verbatim}[fontsize=\small,frame=leftline,rulecolor=\color{link},framesep=8pt]
+!job ... bs ...
+  ht_start_layout job ... bs ...
+  ==> hoare x86 (ht_start_entry job ... bs ...)
+       (\s. ht_drive_return ... (read RAX s) s /\
+            (read RAX s = word 0 \/
+             read RAX s = word 1 /\
+             ?ds. ht_task_check job (MAP val bs) = SOME ds /\
+                  ht_task_result job (MAP ht_translate ds)))
+\end{Verbatim}
+
+\lead{The quantifier and the call.}
+Every byte string is in scope, including a truncated file or an
+out-of-range reference. The \name{startup_entry}{entry conditions}
+require the exact code, data and task vectors, readable input, a stack
+and a return address. The caller must supply nonoverlapping writable
+areas and initialize particular fields such as dictionary heads to zero.
+No premise says that the file parses or that any of its mathematical
+assertions are true.
+
+\lead{Why termination follows.}
+In s2n-bignum, \href{https://github.com/awslabs/s2n-bignum/blob/662afc22c16f59e8c75d58b126958dc07be496a3/common/relational.ml\#L1210-L1211}{\code{hoare}}
+requires every entry state to satisfy
+\href{https://github.com/awslabs/s2n-bignum/blob/662afc22c16f59e8c75d58b126958dc07be496a3/common/relational.ml\#L1070-L1077}{\code{eventually}}.
+This inductive predicate holds immediately in a state satisfying the
+postcondition. Otherwise there must be a successor, and every possible
+successor must itself satisfy the predicate. Induction excludes both
+getting stuck and taking infinitely many steps before reaching the
+postcondition. The argument gives no wall-clock bound.
+
+\lead{Where execution ends.}
+\name{drive}{ht_drive_return} requires the caller's return address in
+the instruction pointer, the stack pointer advanced past the return slot,
+and the saved values of RBX, R12 and R13 restored. The result is in RAX.
+
+\lead{Return 0.}
+The theorem gives no mathematical conclusion. A false claim, a different
+goal or a full table can all produce this answer. Rejecting a certificate
+cannot disprove its conclusion.
+
+\lead{Return 1.}
+There exists a declaration history \code{ds}. The
+\name{typed_requirements}{functional checker} accepts the very same
+bytes with that history. After translation into direct syntax the history
+forms a well-formed theory satisfying the task's requirements. The goal
+is a closed Boolean formula, and there is a derivation of it in this
+theory from the permitted axioms with an empty set of hypotheses.
+
+\question{Where does the proof stop?}
+We trust the HOL Light kernel, foundations and OCaml execution of the
+proof, the fidelity of the x86 model, and the hardware and operating
+system. The \ev{src/typed_launch.c}{C launcher} and its toolchain must
+load the right task and bytes, supply the memory, keep the input stable
+and report the result faithfully. The checker proof concerns the
+assembled instructions directly. Unix exit status zero reports a
+successful call returning one.
+
+\sourcenote{The \ev{SOUNDNESS.md\#fermat-trust-boundary}{trust table}
+distinguishes caller obligations from tests of particular launches. A hash
+identifies the image. No hash serves as a mathematical inference.}
+
+\ch{How does the proof fit together?}
+The central invariant relates a prefix of bytes to two descriptions of
+what has happened so far. In one, we have lists of expressions, a theory
+and an archive of proved claims. In the other, we have words in memory,
+indices into arrays and registers pointing at the next record. If the
+machine continues past a record, the two descriptions must still agree.
+
+\question{What must hold after a record?}
+The \ev{proof/plain_derivation.ml}{direct calculus} has explicit type
+applications. Internally, the checker specification can use an older
+language with a reserved shape of function types for these applications.
+An invariant keeps those private encodings out of ordinary types.
+A \ev{proof/type_translation.ml}{translation proof} recovers typing
+and inference in the direct language. In particular, treating the encoding
+as an ordinary function space would give the wrong semantics.
+
+The \ev{proof/full_stream.ml}{functional checker} reads records in order.
+A request can be pending while the file introduces terms needed to state
+its result. The \ev{proof/full_claim.ml}{archive invariant} requires every
+saved claim to have a derivation in the current theory. Extending the
+theory preserves earlier proofs. A definition must be fresh and its
+right side closed, without hidden type variables. To introduce a subset
+type, the file must already have proved, without hypotheses, that a witness
+satisfies its predicate. The checker validates the two laws connecting
+the new type and its representation.
+
+\question{How do the instructions check a rule?}
+Consider application congruence. Given
+\(\Gamma\vdash f=g\) and \(\Delta\vdash x=y\), the proposed result is
+\[
+           \Gamma\cup\Delta\ \vdash\ f\,x=g\,y .
+\]
+The machine must decode earlier references, establish the required
+types, match both applications and check both inclusions for the
+hypotheses. Merely checking that every listed assumption was expected
+would let the file drop a needed one. Publication is the last step.
+
+The \ev{SOUNDNESS.md\#composition-of-the-typed-driver}{driver proof}
+inducts on remaining input length. Its intermediate theorem assumes
+a contract for the handlers. The \ev{proof/typed_assembly.ml}{composition}
+discharges that contract for every branch. At end of file the machine
+requires a completed claim, no pending request, exhaustion of the
+declaration requirements and exact agreement with the goal, with no
+hypotheses. The \ev{proof/startup_machine.ml}{linked proof} composes
+the initializer with this call. It installs the initial type data and
+character-table pointer. The image covers
+\ev{RESULTS.md\#combined-checker}{26,621 bytes}, consisting of 515 bytes
+of data, 125 bytes of initialization and a 25,981-byte checker body.
+
+\question{How large is the development?}
+At the \href{https://github.com/JUrban/verified-holtrace/tree/7f2319f4a6b1905a90886a660bea03fde4095031}{clean replay revision},
+the tracked proof directory contained 94,722 lines in 841 ML files.
+That inventory includes earlier drivers and experiments. The
+\ev{benchmark/checker-replay.json}{HOL log} spanned about 45 minutes
+from creation to last write, including dependency loading. This is a
+filesystem estimate for one replay on the development host.
+
+\sourcenote{Two \ev{RESULTS.md\#combined-checker}{clean replays}
+without checkpoints on that host reached \code{TYPED_CHECKED}. The
+\ev{benchmark/replay_record.py}{recorder} checks the logged theorem names,
+the success marker and the equality of the linked and proved images.}
+
+\ch{How can a verified checker be fast?}
+Most of the work in a HOLTrace check concerns expressions. One inference
+can refer to a large tree. Several parents can point to the same subtree.
+Rebuilding it every time can cost much more than checking the logical
+rule. Four choices let the machine avoid work while keeping a precise
+account of what each shortcut proves.
+
+\question{When is a hash enough?}
+On input, each declaration occupies a new slot. Internally, equal typed
+objects can share a canonical identifier. An application can then be
+looked up using its children's identifiers. The
+\ev{proof/term_hash.ml}{bucket function} groups compound terms by the
+larger child identifier to improve locality.
+
+A bucket carries a short summary of the keys it might contain. An
+insertion sets the corresponding bit. If the bit for a requested key is
+clear, the key is absent. Otherwise the \ev{proof/compact.ml}{interner}
+compares full keys in the chain. For two distinct keys with the same
+hash, looking at just the summary would be unsafe. With a full
+comparison, the collision costs another probe.
+
+\question{What if names change?}
+The functions \(\lambda x.\,x\) and \(\lambda y.\,y\) differ as written
+but are equal up to renaming of a bound variable. We keep the original
+terms for exact checks and also intern \ev{proof/local.ml}{comparison
+forms}. A bound occurrence records its distance to its binder. A free
+one retains its identity. For example, substituting \(y\) for the free
+\(x\) in \(\lambda y.\,x\) gives \(\lambda z.\,y\) with \(y\) still free.
+The comparison form distinguishes this result from \(\lambda y.\,y\)
+without requiring the checker to guess the producer's fresh name.
+
+\ev{SOUNDNESS.md\#projected-substitution-and-claim-tests}{Substitution checks}
+can compare a proposed answer in this form. Ordinary hypotheses are
+sets modulo this equality. The named representation is still needed for
+primitive beta conversion and for the final exact comparison.
+
+\question{Can a binder skip an entire subtree?}
+A different \ev{SOUNDNESS.md\#projection-ids-and-the-free-variable-filter}{filter}
+summarizes possible free variables in a \ev{CHALLENGE.md\#variable-placement}{32-bit word}. When closing a
+binder, a missing bit shows that the corresponding variable is absent.
+The comparison form of that subtree therefore stays unchanged. A set
+bit may be a false positive, in which case the checker examines the
+subtree. Section~\ref{sec:norm} shows how changing variable numbers in
+the proof makes this test more effective.
+
+For instance, suppose distinct variables \(x\) and \(y\) map to the
+same bit. A subtree containing many occurrences of \(y\) and none of
+\(x\) may force a long walk to discover that binding \(x\) changes
+nothing. Assigning them different bits can avoid this walk entirely.
+
+\question{Who can supply a shortcut?}
+The \ev{src/hint_scan.h}{launcher} scans the bytes to propose declaration
+names. The \ev{SOUNDNESS.md\#what-the-manifest-may-propose}{machine code}
+checks uniqueness and correspondence as it consumes the declarations.
+These proposals carry no mathematical authority. A missing proposal
+may lead to rejection. This is safe because the theorem places the
+derivability obligation on success alone.
+
+\sourcenote{The \ev{DESIGN.md\#current-implementation}{implementation guide}
+also describes the record reader and the separation between file slots
+and canonical objects. The \ev{RESULTS.md\#finding-declaration-names}{scan}
+runs inside the measured process and outside the proved image.}
+
+\ch{How fast is it?}
+\label{sec:time}
+The strongest speed comparison holds the proof file fixed. In each pair
+we ran the x86 checker and the C checker in fresh processes on the same
+\ev{RESULTS.md\#conditions}{Xeon Platinum 8173M core}. We alternated
+which went first. The times include startup, allocation, input, checking
+and exit. Other jobs shared the host. There were
+\ev{RESULTS.md\#combined-checker}{five pairs} per original-file series and
+\ev{RESULTS.md\#published-fermat-certificate}{four} per published-file
+series. All runs accepted. The x86 task additionally checks the requested
+statement and its pins.
+
+\kicker{TABLE 1\quad /\quad One core, identical input within each pair}
+\par
+{\small\spread\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Input and policy & x86 s & C s & Ratio & Peak GiB & Huge pages (\%)\\ \midrule
+\timings
+\bottomrule
+\end{tabular*}}
+\note{Each row links to raw measurements. Times are medians. Ratio is
+the median of within-pair wall-time ratios, x86 divided by C. The last
+columns give x86 / C, first maximum resident memory and then median
+huge-page coverage of resident anonymous memory.}
+
+The first four rows use warm files. Default means no page advice and
+unmodified C. For the huge-page rows both programs request transparent
+huge pages. The \ev{benchmark/reference-thp.py}{C control} also reserves
+space for its growing arrays and input buffer. This changes allocation,
+so comparing C across policies cannot isolate the effect of page size.
+The \ev{benchmark/PAGES.md}{samples} were taken after 45 seconds for
+the original and 24 seconds for the published proof.
+
+On the published proof the within-pair ratios ranged from
+\ev{benchmark/paired-sparse-base.json}{0.491 to 0.500} without advice
+and from \ev{benchmark/paired-sparse-snapshot.json}{0.430 to 0.441}
+with huge pages requested. These ranges describe one shared host.
+
+The last two rows use the \emph{original pruned file}, unmodified C
+and no page advice. The \ev{benchmark/ingest.py}{harness} confirmed that
+no input pages were resident in the Linux page cache at launch. Hardware
+caches may still have been warm. The last row includes decompressing
+with zstd to a fresh local file on the same core. Neither row measures
+a download or a cold check of the published proof.
+
+\question{What do other reported times measure?}
+The \ev{benchmark/segments-20.json}{upstream export} had 207,528,152
+claims across 20 segments. The first three rows below refer to those
+segments. The different treatments of imports matter.
+
+{\small\spread
+\begin{tabularx}{\linewidth}{@{}lrY@{}}
+\toprule
+System & Time & Work included\\ \midrule
+\ev{benchmark/segments-20.json}{C} & 238.35 s & Sum of separate runs. Each accepts imports as axioms.\\
+\ev{benchmark/candle/follow-20.json}{Candle} & 3,597.11 s & Linked replay including 122,200 imports. Excludes startup, waiting and final printing.\\
+\ev{RESULTS.md\#linked-fermat-replays}{HOL Light} & 61,483.2 CPU s & Linked kernel replay and final goal check.\\
+\href{https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/README.md\#loading-the-proof}{HOL Light scripts} & About 4 h & The authors' source load on their own machine.\\
+\href{https://github.com/anthropics/fermats-last-theorem/tree/6e837e75355538c7f80bab5b956861e86c4eacc2}{Lean} & Unmeasured & A different proof in a different logic.\\
+\bottomrule
+\end{tabularx}}
+
+\sourcenote{The \ev{benchmark/candle/README.md}{Candle experiment} used
+an unverified reader and a patched foreign-function interface. Its timing
+describes that experiment. It does not measure a verified HOLTrace reader.}
+
+\ch{How did the Fermat proof get 52\% shorter?}
+\label{sec:short}
+We held the statement, axioms, required declarations and checker image fixed.
+The \ev{CHALLENGE.md\#fixed-task-and-checkers}{score} is the number of
+\code{t} records in a complete file accepted from scratch by the published
+checker and by unmodified C. A new lemma pays for its own proof. A change
+that helps several parts of the proof gets credit only once. The result
+is a shorter derivation of the same statement in the required theory,
+with the remaining legal declarations checked as usual.
+
+The \ev{benchmark/join-fermat.cpp}{joiner} first turns the upstream cuts
+into a single file by redirecting imports to earlier results. Bernstein's
+pruner follows dependencies back from the requested theorem. This gives
+our starting point, the original \emph{pruned} certificate. All rows
+in the following table are whole proofs. The bars measure claims on
+one scale. Each row links to both verdicts and the input digest.
+
+\kicker{TABLE 2\quad /\quad Complete certificates in order of production}
+\par
+{\small\spread\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrl@{}}
+\toprule
+Stage & Claims & Removed & Bytes & Claims retained\\\midrule
+\stages
+\bottomrule
+\end{tabular*}}
+
+\question{How much can be saved by reusing existing facts?}
+The \ev{benchmark/REDUCTIONS.md}{first seven passes} work on the exported
+proof. For example, if the archive already gives a conclusion with fewer
+hypotheses, the producer can try redirecting later references to it.
+A proof of a more general statement may instead be useful after a term
+or type substitution. The producer writes out the replacement and prunes
+again. In either case the next inference must still check with its
+actual hypotheses. No proof search runs inside the checker.
+
+\question{Where should we try a different proof?}
+The \ev{benchmark/PRODUCER.md\#bounding-a-single-named-theorem}{attribution study}
+followed theorem slots through joining, pruning and rewriting. At an
+intermediate stage with \ev{benchmark/atoms-fermat.json}{81,168,680 claims},
+between 18,435,114 and 18,444,135 surviving claims came from a single
+binding, \code{CYCLOTOMIC_FIELD_PID_13}. That is about 22.7\% of that
+file. The range reflects rounding in the exporter's byte offsets.
+A count measures where steps were emitted. It cannot tell us which
+steps would disappear if we replaced that proof.
+
+The \href{https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/FLT/cyclotomic_class.ml\#L773-L812}{theorem}
+says the ring of integers in the thirteenth cyclotomic field is a
+principal ideal domain. In the formalization this calculation
+helps \href{https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/README.md\#the-proof-in-brief}{settle the small prime exponents}
+by Kummer's theorem. Its large share suggested looking at the cost of
+certifying the principal ideals.
+
+Attribution matters for shared lemmas. We traced dependencies
+backwards from the expensive results, keeping any step still needed
+elsewhere. That exposed a set of polynomial identities worth replacing.
+
+\sourcenote{The last two rows tie on claim count. Sparse placement adds
+declarations for spacing. A claim count measures neither bytes nor CPU
+cost. The \ev{CHALLENGE.md\#measurements}{single scoring runs} and the
+paired experiments in Table 1 serve different purposes.}
+
+\ch{Which changes saved the work?}
+\label{sec:norm}
+\question{Can a polynomial calculation stay small?}
+The \href{https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/FLT/cyclotomic_class.ml\#L593-L644}{original proof}
+needs norm identities for \ev{benchmark/norm-cost.json}{62 rational primes}. It already exploits
+Galois symmetry. We retain its prime enumeration, witnesses and
+mathematical argument. The costly part is expanding products of twelve
+conjugates in a ring. The \ev{scripts/norms.ml}{replacement proof} uses
+an equation available in the calculation itself.
+\[
+    1+x+\cdots+x^{12}=0
+    \quad\Longrightarrow\quad
+    x^{13}-1=(x-1)(1+x+\cdots+x^{12})=0 .
+\]
+Thus \(x^{13}=1\), without division. For example, multiplying \(x^8\)
+by \(x^9\) gives \(x^{17}=x^4\). We cache proofs of such reductions
+and reduce after each multiplication. Two polynomials of degree at most
+12 give a product of degree at most 24 before reduction and at most
+12 afterwards. The original ring procedure finishes a small identity.
+Each new proof must still match the old conclusion and its hypothesis,
+including the unreduced expression on the left.
+
+The \ev{benchmark/norm-cost.json}{dependency count} found 16,583,192
+claims private to individual identities and 1,010,987 used by several
+but by nothing outside the group. The replacement file contains 1,044,406
+claims including its library. Joining and pruning affects other work too.
+The \ev{CHALLENGE.md\#accounting-for-shared-work}{whole-file difference}
+is \(80{,}136{,}980-63{,}586{,}720=16{,}550{,}260\) claims.
+
+\question{Can a proof teach us a reusable lemma?}
+The \ev{CHALLENGE.md\#sharing-derivations}{sharing pass} searches earlier
+results for patterns that match by substitution. The next pass goes
+further. Suppose several proofs obtain the second conjunct and then its
+first conjunct. We can prove \(p\land(q\land r)\vdash q\) once.
+The \ev{benchmark/lift.hpp}{producer} marks the subterms inspected by
+the inferences and replaces uninspected terms with variables of the same
+type. It uses the same variable for repeated terms and avoids descending
+under binders. It writes the generalized proof and each substitution.
+Two rounds leave \ev{benchmark/challenge-lifted.json}{53,023,789} claims.
+\ev{benchmark/merge.hpp}{Merging} equal named sequents, simplifying and
+pruning again saves a further 394,676.
+
+Why price the whole file? A lemma can replace a long derivation that
+is still needed elsewhere. Even if that single replacement looks cheap,
+pruning will retain the old derivation and the new lemma. Only the
+change in the reachable proof pays for the transformation.
+
+\question{Why make the last file larger?}
+The producer \ev{benchmark/palette.hpp}{spaces variable declarations}
+to reduce collisions in the free-variable summary. At fixed claim count,
+visits in the binder routine fall from
+\ev{benchmark/typed-combined-profile-merged.json}{225,589,321} to
+\ev{benchmark/typed-combined-profile-sparse.json}{159,312,892}, or 29.4\%.
+In a separate timing study we alternated the norm and published proofs. Median times went from
+\ev{benchmark/layout-baseline-huge.json}{34.23 to 29.99 seconds} with
+huge pages and from \ev{benchmark/layout-baseline-plain.json}{42.50 to
+37.30 seconds} without advice. Those savings combine shortening and placement.
+
+\sourcenote{Each \ev{CHALLENGE.md\#the-30-second-run}{proof comparison}
+used four pairs. Table 1 alternates the checker and C on one
+fixed certificate. The two experiments have different medians.}
+
+\ch{What does success mean mathematically?}
+\label{sec:meaning}
+For the Fermat task we want the following statement for natural numbers
+\(n,x,y,z\). We display it using conventional notation for the
+\ev{proof/plain_fermat.ml\#L37-L41}{formula fixed in the specification}.
+\[
+    \forall n,x,y,z\in\mathbb N.\quad
+    n\geq 3\ \land\ x\ne 0\ \land\ y\ne 0\ \land\ z\ne 0
+    \quad\Longrightarrow\quad x^n+y^n\ne z^n .
+\]
+There are three distinct conclusions, each with a separate theorem.
+
+\lead{Derivation.} \name{startup_machine}{HT_START_MACHINE} specializes
+the result of Section~\ref{sec:theorem}. A successful call yields a
+formal derivation of the specified formula from the allowed axioms in
+the checked theory. This result uses no assumption about a semantic
+universe. It applies to an arbitrary input meeting the call contract.
+Acceptance of the published file is an observation about an execution.
+
+\lead{Interpretation.} \name{startup_model}{HT_START_MODEL_MACHINE}
+adds a conditional conclusion. Suppose a \name{universe}{universe} \(u\)
+supplies small, nonempty domains, Boolean values and codes for functions,
+and some small domain \(i\) is infinite. In the formal statement the
+assumption is
+\[
+  \code{ht_universe_ok}\ u \ \land\ \code{ht_usmall}\ u\ i
+    \ \land\ \code{INFINITE}\ i .
+\]
+The \ev{EXTENSIONS.md\#model-extension}{extension construction} gives
+a model of the checked history and axioms. The statement is true in
+every such model. A new constant receives the value of its defining
+term. A new type receives the subset defined by its predicate, inhabited
+by the checked witness.
+
+\lead{Arithmetic.} \name{startup_model}{HT_START_ARITH_MACHINE}
+uses the same assumption and gives the displayed formula with HOL Light's
+own operations. The \ev{EXTENSIONS.md\#reading-the-statement-in-host-arithmetic}{bridge}
+starts with an injection and a point outside its range. Repeated application
+gives distinct points forming the least successor-closed subset containing
+that point. The pinned number type and the recursion equations for the
+arithmetic operations then identify the intended interpretation.
+
+\question{How much of the universe can we construct?}
+\name{universe_codes}{HT_FINITE_UNIVERSE} takes natural numbers as
+codes, reserves the empty graph and uses finite nonempty small sets
+avoiding that code. This witnesses the interface but leaves the infinity
+condition open. \name{universe_infinite}{HT_HARRISON_UNIVERSE} supplies
+the full premise given an infinite \(D\) and a bound \(J\) such that
+\(|D|<|J|\) and \(|\mathcal P(S)|<|J|\) for every \(S\subseteq J\)
+of size below \(|J|\). Harrison's \href{https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/Model/modelset.ml\#L48-L96}{active construction}
+uses finite individuals. His commented alternative supplies the
+stronger bounds~\cite{harrison}.
+
+\question{Does G\"odel's theorem settle the assumption?}
+No. The second incompleteness theorem~\cite{godel} limits what a consistent,
+effectively axiomatized theory strong enough for arithmetic can prove about
+its own consistency. To apply that argument to this particular interface,
+one would need to show inside the host logic that its existence implies
+the relevant formal consistency statement. We have
+\ev{SOUNDNESS.md\#what-can-be-constructed-inside-hol-light}{no such reduction}.
+We claim no independence result for this premise or for Fermat.
+
+\sourcenote{The \ev{RESULTS.md\#universe-construction-replays}{universe
+proofs} are separate from the checker replay. They install no extra axiom.
+The infinite case remains an implication.}
+
+\ch{How does this relate to other checkers?}
+\lead{A small kernel.}
+In the LCF tradition~\cite{lcf}, only a small kernel can create
+theorems. HOL Light makes this idea especially explicit. Harrison
+formalized a version of its logic in HOL Light and distinguished the
+finite and infinite cases in his consistency results~\cite{harrison}.
+We build on his Model development. Our question also involves the bytes
+that decode a proof and the instructions that store and retrieve facts.
+
+\lead{A verified kernel and compiler.}
+Kumar, Arthan, Myreen and Owens~\cite{kumar,formal} developed a semantics
+for HOL with definitions and a verified implementation. Their treatment
+of theory updates informed our \ev{EXTENSIONS.md\#model-extension}{model
+construction}. The CakeML and Candle teams carried verification through
+compilation to an interactive HOL prover~\cite{candle}. Abrahamsson
+used the verified HOL kernel and compiler to check OpenTheory articles
+with a machine-code soundness theorem~\cite{opentheory}. This is the
+closest precedent for our combination of a file reader and a logical
+guarantee. We target HOLTrace and supply separately specified
+declarations as well as a target.
+
+The \ev{RESULTS.md\#linked-fermat-replays}{linked Candle replay} in
+Section~\ref{sec:time} took about fifteen times as long as C on the same
+segments. Candle had to resolve imports that C accepted locally. Attributing
+that ratio to verification would confound the cost of linking with the
+choice of reader, representation and implementation. The cleaner comparison
+is Table 1, where both checkers start from the same standalone proof.
+
+\lead{Proof about the instructions.}
+Harrison and the s2n-bignum contributors supply the instruction semantics
+and the proof infrastructure~\cite{s2n,relational}. We chose to verify
+hand-written assembly. We could then change record scanning, dictionary
+layout or dispatch directly. Each change also had to satisfy the machine
+invariants. For example, the
+\ev{tests/forms-checker.md}{compact interner} can return failure by
+jumping into an immediate operand that also encodes a short instruction
+sequence. Both decodings occur in the proof. A mere linear disassembly
+would miss one of them.
+
+\lead{Certificates designed for fast checking.}
+The \code{cake_lpr} checker~\cite{lpr} uses CakeML to verify propositional
+unsatisfiability certificates. Carneiro's Metamath Zero~\cite{mm0}
+designs a language and binary format around verification. Here we retain
+the existing HOLTrace text format. That lets us submit exactly the same
+bytes to an independently implemented checker throughout proof search.
+
+\lead{Changing the proof itself.}
+The Micromath four-colour work~\cite{micro,olsak} suggests a useful rule
+for experiments. Keep the challenge fixed and price a new argument by
+the complete proof it writes. In that work a change in the colouring
+argument reduced the demands on the proof producer. Here the corresponding
+mathematical change is a reduction of powers inside a norm calculation.
+Our lemma search also shares with Wernhard and Zombori~\cite{grammar}
+an interest in repeated proof structure. We pay for reuse in the original
+language by emitting primitive inferences.
+
+\sourcenote{The \ev{benchmark/candle/README.md}{Candle runs} in this
+report replay HOLTrace through an experimental adapter. Abrahamsson's
+theorem for OpenTheory does not transfer to that adapter.}
+
+\ch{What remains open?}
+\question{Will every valid proof pass?}
+No. The \ev{SOUNDNESS.md\#one-inference-per-claim}{accepted profile}
+requires a claim before a second ordinary inference. Upstream HOLTrace
+can use the most recent of several requests. A valid proof can also
+run out of space or exceed a traversal bound. The type-instantiation
+matcher can reject after \ev{REPORT.md\#the-call-theorem}{\(2^{26}\) visits}
+because a shared subexpression may be traversed many times. Exact
+comparisons can reject a different spelling of a bound variable on
+some paths. These restrictions affect acceptance. The success theorem
+continues to apply to every file that does pass.
+
+\question{Can the checker check its own proof?}
+A \ev{RESULTS.md\#rechecking-the-scalar-framer-proof}{first experiment}
+exported the entire proof of a component theorem about finding the end
+of a record. The \ev{benchmark/framer.json}{10,040,854 claims} passed a
+proved x86 build with a larger traversal stack and the C checker.
+\ev{benchmark/candle/framer.json}{Candle} also replayed them. This is
+useful evidence that several different implementations agree on a large
+machine proof.
+
+Even a machine theorem depends on what its symbols mean. Imagine
+a specification of a line reader in which the predicate for a valid
+record always returns true. The same printed claim about returning
+a valid record would lose its force.
+
+The task for that experiment fixes the conclusion in the trace's
+theory. To identify the intended x86 semantics independently we still
+need the declaration requirements behind that conclusion. Exporting the
+full checker proof, checking the same requirements for it and replaying
+on a second host are further steps. Self-acceptance alone would not
+establish soundness.
+
+\question{Can the work be split across machines?}
+The \ev{proof/cut_link.ml}{segmented reference proof} starts with an empty
+history. Each import must be authorized or supported by an earlier
+export, and the merge must reject conflicting declarations.
+\ev{EXTENSIONS.md\#segmented-reference-checker}{Induction} replaces
+imports with earlier derivations, including those inside type witnesses.
+The released machine theorem still takes one file. A parallel checker
+would need a verified way to compose its workers' results and to agree
+on the definitions behind their symbols.
+
+\question{How far away is a one-second check?}
+The \ev{benchmark/challenge-sparse.json}{published proof} still contains over fifty million claims. At the
+measured rate a further order of magnitude alone would leave several
+seconds of work. A smaller live set may improve locality, but removing
+a shared expression safely requires knowing which live expressions still
+refer to it. The \ev{RESULTS.md\#last-use-and-peak-live-sets}{lifetime
+study} measures potential savings in space. It gives no speed guarantee.
+
+\sourcenote{The \ev{tests/forms-checker.md}{instruction inventory}
+classifies 101 forms. All \ev{tests/cosim-checker-results.txt}{158 sampled
+comparisons} with hardware passed. This finite experiment cannot remove
+the x86 model from the trust boundary.}
+
+\clearpage
+\section*{Credits and references}
+\phantomsection\addcontentsline{toc}{section}{Credits and references}
+John Harrison and the HOL Light contributors provided the prover and
+its \href{https://github.com/jrh13/hol-light/tree/18bf208633d206f69a63d7691630ed5ade0626fb/Model}{Model development}.
+We thank the \href{https://github.com/hol-light-family/Fermat/tree/65219203458bc475f762099ebee7ca2dec060843}{HOL Light Fermat authors}
+for the formalization and the machinery for exporting and linking it.
+Their \href{https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/doc/DIFFERENCES.md}{account of the proof}
+explains which arguments they ported from the
+\href{https://github.com/anthropics/fermats-last-theorem/blob/6e837e75355538c7f80bab5b956861e86c4eacc2/README.md\#licence-and-attribution}{Lean formalization}.
+The latter credits Kevin Buzzard and the Imperial College London FLT
+project, flt-regular and Mathlib. The \ev{benchmark/fermat-sparse-NOTICES.txt}{certificate notices}
+give upstream licensing and provenance.
+
+D.\,J. Bernstein provided the format, C checker and pruner. We also
+acknowledge the s2n-bignum, HOL4, CakeML and Candle contributors, and
+Mirek Ol\v{s}\'ak and the Micromath project. We used
+\ev{README.md\#incremental-hol-light-sessions}{DMTCP} checkpoints for
+incremental proof development. The clean checker replays started afresh.
+
+\begingroup\small
+\renewcommand{\refname}{Works cited}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{4pt}\setlength{\parskip}{0pt}
+\bibitem{holtrace} D. J. Bernstein.
+\href{https://holtrace.cr.yp.to/format.html}{HOLTrace format} and
+\href{https://holtrace.cr.yp.to/holtrace-20261122.tar.gz}{HOLTrace 20261122}.
+The \ev{scripts/setup.sh}{source lock} checks the archive digest.
+\bibitem{lcf} M. Gordon, R. Milner and C. Wadsworth.
+\href{https://doi.org/10.1007/3-540-09724-4}{Edinburgh LCF: A mechanized logic of computation}.
+Springer, 1979.
+\bibitem{harrison} J. Harrison.
+\href{https://www.cl.cam.ac.uk/~jrh13/papers/holhol.html}{Towards self-verification of HOL Light}.
+IJCAR, 2006. See also the
+\href{https://github.com/jrh13/hol-light/tree/18bf208633d206f69a63d7691630ed5ade0626fb}{HOL Light sources}.
+\bibitem{godel} P. Raatikainen.
+\href{https://plato.stanford.edu/entries/goedel-incompleteness/}{G\"odel's incompleteness theorems}.
+Stanford Encyclopedia of Philosophy.
+\bibitem{kumar} R. Kumar, R. Arthan, M. O. Myreen and S. Owens.
+\href{https://doi.org/10.1007/978-3-319-08970-6_20}{HOL with definitions: Semantics, soundness, and a verified implementation}. ITP, 2014.
+\bibitem{formal} R. Kumar, R. Arthan, M. O. Myreen and S. Owens.
+\href{https://doi.org/10.1007/s10817-015-9357-x}{Self-formalisation of higher-order logic}.
+Journal of Automated Reasoning, 2016.
+\bibitem{candle} O. Abrahamsson, M. O. Myreen, R. Kumar and T. Sewell.
+\href{https://doi.org/10.1007/s10817-025-09743-8}{Candle: A verified implementation of HOL Light (extended version)}.
+Journal of Automated Reasoning, 2025. \ev{scripts/candle.sh}{Experimental build}.
+\bibitem{opentheory} O. Abrahamsson.
+\href{https://doi.org/10.1016/j.jlamp.2020.100530}{A verified proof checker for higher-order logic}.
+Journal of Logical and Algebraic Methods in Programming, 2020.
+\bibitem{s2n} J. Harrison and the s2n-bignum contributors.
+\href{https://github.com/awslabs/s2n-bignum/tree/662afc22c16f59e8c75d58b126958dc07be496a3}{s2n-bignum} and
+\href{https://github.com/awslabs/s2n-bignum/blob/662afc22c16f59e8c75d58b126958dc07be496a3/x86/proofs/x86.ml}{its x86 model}.
+\bibitem{relational} D. Mazzucato, A. Mohamed, J. Lee, C. Barrett, J. Grundy, J. Harrison and C. S. P\u{a}s\u{a}reanu.
+\href{https://doi.org/10.1007/978-3-031-98668-0_19}{Relational Hoare logic for realistically modelled machine code}. CAV, 2025.
+\bibitem{lpr} Y. K. Tan, M. J. H. Heule and M. O. Myreen.
+\href{https://www.cs.cmu.edu/~mheule/publications/LPR-TACAS.pdf}{\code{cake_lpr}: Verified propagation redundancy checking in CakeML}.
+TACAS, 2021.
+\bibitem{mm0} M. Carneiro.
+\href{https://arxiv.org/abs/1910.10703v3}{Metamath Zero: The Cartesian theorem prover}.
+arXiv:1910.10703, version 3, 2020.
+\bibitem{micro} Astra, with prompting by J. Urban.
+\href{https://github.com/JUrban/Micromath/blob/6ee24dcc66d56c195cfbcc19f0dcd5ae007fc340/prover/four-color/paper/four-color-compression.tex}{Shortening the Micromath proof of the four-color theorem}.
+Micromath four-color branch, 2026.
+\bibitem{olsak} M. Ol\v{s}\'ak and the Micromath project.
+\href{https://olsak.net/mirek/micromath-4-color/}{The four-color theorem in Micromath}.
+\href{https://github.com/JUrban/Micromath/tree/a0be60c64bb4f63d30dc090b81d2820c3cb2d764/prover/four-color}{Original producer}.
+\bibitem{grammar} C. Wernhard and Z. Zombori.
+\href{https://arxiv.org/abs/2505.12305}{Mathematical knowledge bases as grammar-compressed proof terms: Exploring Metamath proof structures}.
+arXiv:2505.12305, 2025.
+\end{thebibliography}
+\endgroup
+
+\ch{Verification and availability}
+\label{sec:verify}
+\lead{Check the \asset.}
+Paste this block into Bash in an empty directory on x86-64 Linux. The
+\ev{README.md\#try-it-yourself}{short build} uses Git, GCC, GNU Make,
+binutils, Python 3, curl, zstd and standard Unix tools. Allow 16 GiB
+of available RAM, 4 GB of free disk and ample virtual address space.
+The script checks the SHA-256 digests of the proved section, download
+and decoded certificate. It needs no HOL Light installation.
+
+\VerbatimInput[firstline=2,fontsize=\footnotesize,baselinestretch=.98,frame=leftline,framesep=7pt,rulecolor=\color{link}]{check-fermat.sh}
+Expect \code{accepted fermat statement with 26 declaration checks}.
+If transparent huge pages are unavailable, omit \verb|--huge-pages|.
+
+\lead{Replay the machine proof and regenerate the certificate.}
+From the same directory, with the \ev{README.md\#reproduce}{full
+toolchain} including OCaml, Camlp5, GMP headers and C++17, run the block
+below. These long jobs need substantially more RAM and disk. The
+\ev{README.md\#fermat}{export driver} uses CPUs 1--16. Adapt the affinity
+settings to your host. See the \ev{README.md\#source-lock}{source pins}
+and \ev{RESULTS.md\#repeat-the-paired-runs}{C image checks}.
+
+\VerbatimInput[firstline=2,fontsize=\footnotesize,baselinestretch=.98,frame=leftline,framesep=7pt,rulecolor=\color{link}]{reproduce.sh}
+\note{The \href{https://github.com/JUrban/verified-holtrace/tree/main/paper}{paper directory}
+contains both scripts, the table generator, the source and this PDF.
+For a smaller audit, run \code{make test-pages} in the pinned checkout.}
+\end{document}
