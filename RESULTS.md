@@ -1747,6 +1747,23 @@ A fresh `make prove-late` replay is pending.
 | 26,621-byte image | `83db34c2f53ba4ac31f5f4c63bea1406f17d72f442d8d2e985c180b7256e4092` |
 | 25,981-byte checker | `2db20cad7cafa40deb96d79112c8389cf752a0b1cd75e07513bc28f072e39a0b` |
 
+### Direct dispatch with huge pages
+
+`CPU=17 make bench-late-snapshot` ran [five alternating pairs](benchmark/paired-late-snapshot.json)
+on pruned FLT. Both programs requested transparent huge pages. The
+[45-second samples](benchmark/PAGES.md) cover anonymous pages and show
+at least 99.73% huge-page coverage in both processes. The C program is
+the modified snapshot control. All ten runs accepted.
+
+| Program | Median s | Range s | Median user / system s | Peak RSS KiB |
+|---|---:|---:|---:|---:|
+| C snapshot control | 121.297 | 120.142–123.256 | 114.627 / 5.731 | 23,073,752 |
+| `typed-late-start` | 65.489 | 64.429–65.972 | 61.637 / 3.765 | 22,064,916 |
+
+The median within-pair wall-time ratio was 0.5399 (0.5329–0.5446).
+This compares each program from process start to exit on the same
+warm file and core with proof jobs active elsewhere.
+
 ### Malformed inputs at the linked entry
 
 `CPU=18 make test-linked` builds the locality, fused reader, direct
