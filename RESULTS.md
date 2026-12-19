@@ -3167,8 +3167,36 @@ the [clean run](#clean-regression-run) plus `make test-matched`.
 Both ELFs, cores and startup images matched their timed copies.
 Producing the partitioned file with the command above gave the same
 C counts, the expected x86 verdict and a byte-for-byte match with
-the timed file. This exercised the final placement step on the full
-atomic proof.
+the timed file. Running the command again exercised the restart
+path, including both independent checks. The output again matched
+byte for byte. The clone's fused checker also accepted the file.
+
+#### Same partitioned proof against C
+
+[Five alternating pairs](benchmark/paired-fused-partition.json)
+on CPU 17 used the same warm 3,113,349,733-byte file for both
+programs. The C control used the [modified allocation policy](benchmark/reference-thp.py)
+and both programs requested transparent huge pages. The timings
+include startup, input and exit and exclude offline production.
+
+| Program | Median s | Range s | User median s | System median s | Peak KiB |
+|---|---:|---:|---:|---:|---:|
+| Modified C, reserved snapshot | 100.349 | 97.252–115.894 | 95.072 | 4.324 | 19,766,096 |
+| `checker-fused --huge-pages` | 45.917 | 45.151–59.004 | 42.674 | 3.167 | 18,555,896 |
+
+All ten processes accepted the 81,168,680 claims. The verified checker
+enforced all 26 anchors and the intended FLT goal. The five wall-time
+ratios ranged from 0.401 to 0.588 with median 0.462. At 30 s
+[anonymous huge-page coverage](benchmark/PAGES.md#fused-application-with-term-placement-against-the-reserved-c-snapshot)
+was 99.601%–99.619% for C and 99.620%–99.997% for x86. Coverage
+at one instant does not determine the cost of faults over the full
+run. The slowest C and x86 samples spent 19.23 s and 15.80 s in
+the kernel respectively. We retained both runs. Other cores were
+checking proofs, regenerating the input and profiling the control
+layout during parts of the series. Use `CPU=17 make bench-fused-partition`
+after the [placement step](README.md#reproduce-a-shorter-native-proof).
+Compare with the [original proof and unmodified C](#fused-application-without-page-advice)
+only within that separate series.
 
 #### Specialization with huge-page advice
 

@@ -375,6 +375,30 @@ Median within-pair wall-time ratio (`checker-fused` / `reference-snapshot`) was 
 | `build/reference-snapshot/holtrace-verify` | 100.875 | 97.386–115.109 | 93.422 | 7.447 | 19,759,620 | 91.3482%–99.5746% |
 | `build/checker-fused` | 49.070 | 49.028–49.456 | 45.839 | 3.214 | 18,634,992 | 99.9970%–99.9971% |
 
+## Fused application with term placement against the reserved C snapshot
+
+[Raw measurements](paired-fused-partition.json) on CPU 17
+
+| Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | `reference-snapshot` | 97.252 | 30.031 | 8,525,824 | 8,558,444 | 99.6189% |
+| 1 | `checker-fused` | 45.151 | 30.030 | 11,286,528 | 11,286,840 | 99.9972% |
+| 2 | `checker-fused` | 46.506 | 30.030 | 10,885,120 | 10,885,432 | 99.9971% |
+| 2 | `reference-snapshot` | 115.894 | 30.030 | 8,439,808 | 8,472,428 | 99.6150% |
+| 3 | `reference-snapshot` | 98.516 | 30.030 | 8,439,808 | 8,472,428 | 99.6150% |
+| 3 | `checker-fused` | 45.470 | 30.030 | 11,255,808 | 11,256,120 | 99.9972% |
+| 4 | `checker-fused` | 59.004 | 30.030 | 10,866,688 | 10,908,084 | 99.6205% |
+| 4 | `reference-snapshot` | 100.349 | 30.030 | 8,138,752 | 8,171,364 | 99.6009% |
+| 5 | `reference-snapshot` | 110.893 | 30.030 | 8,439,808 | 8,472,428 | 99.6150% |
+| 5 | `checker-fused` | 45.917 | 30.030 | 11,098,112 | 11,098,428 | 99.9972% |
+
+Median within-pair wall-time ratio (`checker-fused` / `reference-snapshot`) was 0.4616, ranging from 0.4013 to 0.5880.
+
+| Program | Median s | Range s | User s | System s | Peak RSS KiB | Coverage range |
+|---|---:|---:|---:|---:|---:|---:|
+| `build/reference-snapshot/holtrace-verify` | 100.349 | 97.252–115.894 | 95.072 | 4.324 | 19,766,096 | 99.6009%–99.6189% |
+| `build/checker-fused` | 45.917 | 45.151–59.004 | 42.674 | 3.167 | 18,555,896 | 99.6205%–99.9972% |
+
 ## C vector allocation controls
 
 [Raw measurements](all-hints.json) on CPU 17

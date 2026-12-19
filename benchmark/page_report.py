@@ -159,6 +159,7 @@ Run `make test-pages` to check this report against the raw data.""")
         ("89,833,265 claims against the reserved C snapshot", "paired-instances-snapshot"),
         ("86,840,379 claims against the reserved C snapshot", "paired-closed-snapshot"),
         ("Fused application, 81,168,680 claims against the reserved C snapshot", "paired-fused-atoms"),
+        ("Fused application with term placement against the reserved C snapshot", "paired-fused-partition"),
         ("C vector allocation controls", "all-hints"),
         ("Page advice only in the x86 launchers", "thp-triples"),
     ):

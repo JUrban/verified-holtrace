@@ -17,7 +17,7 @@ The second row uses `--huge-pages` and a [modified C control](benchmark/referenc
 
 **Fastest measured build.** `build/checker-fused` has its [own clean proof](RESULTS.md#clean-fused-proof). On the original proof with [no page advice](RESULTS.md#fused-application-without-page-advice) it took **70.60 s** against **134.04 s** for unmodified C, a median paired saving of **47.03%** on CPU 11.
 
-**Shorter proofs.** The same fused image took **44.68 s** median with huge pages on a [reordered 81,168,680-claim proof](RESULTS.md#partitioned-atomic-proof). [Seven proof reductions](benchmark/REDUCTIONS.md) produced a separate, smaller proof with 80,136,980 claims. Both checkers accepted it. The timings exclude offline proof production. [Reproduction commands](#reproduce-a-shorter-native-proof) · [Cold input and zstd timings](RESULTS.md#local-storage-and-compressed-input)
+**Shorter proofs.** On the [same 81,168,680-claim proof](RESULTS.md#same-partitioned-proof-against-c), the fused image took **45.92 s** median against **100.35 s** for the modified C control. Both requested huge pages. A separate [layout comparison](RESULTS.md#partitioned-atomic-proof) measured **44.68 s** for this file. [Seven proof reductions](benchmark/REDUCTIONS.md) produced a separate, smaller proof with 80,136,980 claims. Both checkers accepted it. The timings exclude offline proof production. [Reproduction commands](#reproduce-a-shorter-native-proof) · [Cold input and zstd timings](RESULTS.md#local-storage-and-compressed-input)
 
 **[Trust boundary](SOUNDNESS.md#fermat-trust-boundary)** — the derivation has no model premise. Given a universe with a small infinite domain, the [semantic corollaries](SOUNDNESS.md#semantic-corollaries) give model existence, validity and [FLT in HOL Light’s native arithmetic](SOUNDNESS.md#fermat-in-host-arithmetic). These results rely on HOL Light and OCaml, the s2n-bignum x86 model, correct loading of the code, layout and task data, stable input, the OS and hardware. Allocation, I/O and reporting the return bit are external. The checker validates the actual proof from the beginning. No trace digest, theorem import or pruner verdict is trusted.
 
@@ -136,6 +136,7 @@ make fused-checker                           # build the faster linked checker
 make prove-fused                             # fresh proof of its image
 taskset -c 17 build/checker-fused --huge-pages fermat build/fermat-atoms-partitioned.50
 CPU=17 make bench-partition-atoms            # compare both layouts on the same core
+CPU=17 make bench-fused-partition            # compare with the preallocated C control
 ```
 
 The [timed layout](RESULTS.md#partitioned-atomic-proof) starts from

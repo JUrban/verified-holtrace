@@ -320,6 +320,13 @@ reordered one. The number of claims stayed fixed. The median paired
 reduction was 6.88% in elapsed time and 7.42% in user CPU time.
 The 44.68 s figure measures checking the existing certificate.
 
+A [direct comparison on this same file](RESULTS.md#same-partitioned-proof-against-c)
+gave 45.92 s median for the fused checker and 100.35 s for the
+preallocated C control. Both requested huge pages and reached at
+least 99.6% anonymous coverage in each 30 s sample. We kept all
+five pairs, including two C runs and one x86 run that spent over 15 s
+in the kernel.
+
 To reproduce the later experiments, check out `848d2eb` with the same
 locked dependencies after preparing `build/fermat-pruned.50`. Each
 reduction branch checks its final file with both C and the released
@@ -332,5 +339,5 @@ make prove-fused
 CPU=11 make bench-fused-base
 CPU=17 make bench-fused-full bench-fused-atoms
 CPU=14 THROUGH=atoms-partitioned make reduce-fermat
-CPU=17 make bench-partition-atoms
+CPU=17 make bench-partition-atoms bench-fused-partition
 ```

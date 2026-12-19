@@ -63,12 +63,16 @@ def altered(check, report):
 
 for name in ("fused-full", "partition-atoms-pairs"):
     layout(read(name), True)
-for name in ("paired-fused-base", "paired-fused-atoms"):
+for name in ("paired-fused-base", "paired-fused-atoms", "paired-fused-partition"):
     control(read(name), name != "paired-fused-base")
 
 pair = read("partition-atoms-pairs")
 a, b = pair["treatments"]
 require(a["claims"] == b["claims"] and a["sha256"] != b["sha256"], "term placement")
+for row, name in ((a, "paired-fused-atoms"), (b, "paired-fused-partition")):
+    comparison = read(name)
+    require((comparison["file"], comparison["sha256"], comparison["claims"])
+            == (row["path"], row["sha256"], row["claims"]), name)
 reject(layout, pair, False)
 pair["pairs"][1].reverse()
 altered(matched.summarize, pair)
