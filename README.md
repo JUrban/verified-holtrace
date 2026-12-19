@@ -13,6 +13,46 @@ cheap enough to do routinely. A fast independent check also lets people
 and automated provers try new ways to produce a proof without having to
 trust the software that produced it.
 
+## Try it yourself
+
+You can check the [published proof](https://github.com/JUrban/verified-holtrace/releases/tag/fermat-sparse-v1)
+without installing HOL Light or OCaml. Use x86-64 Linux, Git, GCC, GNU Make,
+binutils, Python 3 (tested with 3.12), curl and zstd. Allow about **16 GiB
+of available RAM** and **4 GB of free disk**. The launcher reserves much
+more virtual address space than it uses. A low `ulimit -v` can prevent startup.
+
+Build the checker and compare its `.ht_start` section with the 26,621 bytes
+covered by the [machine-code proof](#what-the-machine-code-theorem-says).
+The hash covers the checker and its embedded data. The C launcher sits
+outside that section. **Stop if any checksum fails.**
+
+```sh
+git clone --depth 1 https://github.com/JUrban/verified-holtrace.git &&
+cd verified-holtrace &&
+make checker &&
+objcopy -O binary -j .ht_start build/verified-holtrace build/checker.image &&
+echo 'a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f  build/checker.image' | sha256sum -c -
+```
+
+Download the 548 MB certificate, check both hashes and run the checker.
+The uncompressed file is 2.03 GB.
+
+```sh
+curl -fL --retry 3 -o build/fermat-sparse.50.zst \
+  https://github.com/JUrban/verified-holtrace/releases/download/fermat-sparse-v1/fermat-sparse.50.zst &&
+echo '0855db88317c7b866f121e678625fe30aeecb068cf89a2a91ca0bc1a4fbd576b  build/fermat-sparse.50.zst' | sha256sum -c - &&
+zstd -d build/fermat-sparse.50.zst &&
+echo 'edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac  build/fermat-sparse.50' | sha256sum -c - &&
+time build/verified-holtrace --huge-pages fermat build/fermat-sparse.50
+```
+
+Expect `accepted fermat statement with 26 declaration checks` and shell
+exit status 0. The optional `--huge-pages` flag asks Linux for transparent
+huge pages. Omit it if your system does not support them. The check is
+the same. [Troubleshooting](FAQ.md#what-if-the-command-fails) ·
+[Upstream notices](benchmark/fermat-sparse-NOTICES.txt) ·
+[Regenerate the proof](CHALLENGE.md#reproduction)
+
 ## Results at a glance
 
 * **Any input.** The [machine-code theorem](#what-the-machine-code-theorem-says)

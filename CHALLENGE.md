@@ -5,11 +5,15 @@ file accepted from the beginning by the [released checker](README.md#reproduce).
 Lower is better. The original [project specification](HANDOFF.md)
 remains the reference for checker verification.
 
-**Shortest proof in this repository** · [52,629,113 claims](benchmark/challenge-merged.json),
-52.00% fewer than the original pruned proof. With [sparse variable
-placement](#variable-placement) the released checker took
-**29.99 seconds median** on one core with huge pages. The [matched
-comparison](#the-30-second-run) holds the page policy fixed.
+**Shortest proof in this repository** · [Download `fermat-sparse.50`](https://github.com/JUrban/verified-holtrace/releases/tag/fermat-sparse-v1)
+or [check it without HOL Light](README.md#try-it-yourself). Its
+[52,629,113 claims](benchmark/challenge-sparse.json) are 52.00% fewer
+than in the original pruned proof. The released checker took
+[29.99 seconds median with huge pages](benchmark/layout-baseline-huge.json)
+and [37.30 seconds without page advice](benchmark/layout-baseline-plain.json)
+on this file. The [matched pairs](#the-30-second-run) compare two proofs
+on one core. The earlier [40.10 s against 80.83 s in C](benchmark/challenge-merged.json)
+was a single pair on `fermat-merged.50` before variable placement.
 
 ## Fixed task and checkers
 
@@ -128,7 +132,10 @@ the cost of the cyclotomic class number proof within that stream.
 The previous norm proof contains 63,586,720 claims. Sharing and
 merging lemmas removed **10,957,607 claims** (17.23%). Sparse placement
 changes the numbering of expressions and adds spacing declarations.
-It leaves the 52,629,113 claims unchanged.
+It leaves the 52,629,113 claims unchanged. The savings below combine
+proof shortening and placement. To isolate the effect of placement
+on binder visits, compare [merged and sparse](#variable-placement) at
+the same claim count.
 
 The released checker ran on CPU 17. Each process started from the
 beginning of a warm file, with the original goal, axioms and pins.
@@ -187,6 +194,10 @@ ordinary released program.
 | [Merged](benchmark/typed-combined-profile-merged.json) | 2,021,240,793 | 546,529 | 225,589,321 | 111,989,349 |
 | [Palette](benchmark/typed-combined-profile-palette.json) | 2,048,368,039 | 1,898,441 | 157,117,060 | 112,031,059 |
 | [Sparse](benchmark/typed-combined-profile-sparse.json) | 2,032,863,302 | 776,409 | 159,312,892 | 111,996,179 |
+
+Going from merged to sparse reduced binder visits by **29.4%** at
+the cost of 229,880 extra padding declarations. A visit counts work
+inside the binder routine. It measures neither elapsed time nor claims.
 
 The [two alternating pairs](benchmark/layout-huge.json) on CPU 17
 with `--huge-pages` gave **29.81 and 29.83 s** for sparse, **30.14
