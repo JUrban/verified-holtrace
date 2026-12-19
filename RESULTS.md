@@ -215,6 +215,32 @@ event is unavailable. For multiplexed events use raw × enabled / running
 as an estimate. A zero running duration supplies no measurement. RSS,
 CPU times and faults use `wait4` independently of the hardware counters.
 
+The [five samples](benchmark/reuse-results.json) used CPU 17, ordinary
+pages and the same dispatch hook. The reference row uses the original
+eight-byte heads. The others have four-byte heads and the same set of
+7,384,673 reusable cells. The first 128 MiB sample overlapped a file
+digest on the same core. Its 151.32 s and all its raw counters are
+retained under `excluded`. The repeat ran last and produced the same
+lookup and deletion counts. Proof builds ran on other cores throughout.
+
+| Heads | Wall s | User s | Peak KiB | Lookup steps (M) | Unlink steps (M) | LLC load misses (M) | dTLB load misses (M) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 32 MiB | 153.90 | 141.13 | 20,979,092 | 155.87 | 8.41 | 1,005 | 759 |
+| 128 MiB | 142.16 | 129.25 | 21,077,652 | 44.76 | 5.41 | 913 | 649 |
+| 1 GiB | 142.20 | 128.58 | 21,995,156 | 12.53 | 4.54 | 925 | 632 |
+| 2 GiB | 146.55 | 131.88 | 23,043,476 | 10.26 | 4.48 | 968 | 639 |
+| 2 GiB original | 152.98 | 138.38 | 22,097,224 | — | — | 1,041 | 650 |
+
+The 128 MiB run took about 7% less time than the original and saved
+roughly 1 GiB of peak RSS. At 32 MiB, the lookup work more than tripled
+relative to 128 MiB and both miss counts rose. The 128 MiB and 1 GiB
+times were within 0.04 s. This sample gives no evidence that fitting
+the heads into 32 MiB improves throughput on this host. The extra slot
+file, deletion cost, unchanged projection and retained terms all matter.
+We have yet to measure reclamation of the graph itself or its interaction
+with compact filtering and huge pages. The [compact page-hint result](#transparent-huge-pages-and-hardware-counters)
+used neither last-use hints nor the diagnostic hook.
+
 ### Independent kernel replay of the pruned file
 
 `CPU=18 make replay-single` finished with `SINGLE_REPLAY_OK` on the
