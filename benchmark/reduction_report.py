@@ -79,6 +79,22 @@ and 26 declaration checks. The untrusted producer can be discarded.
     print()
     print("Cumulative reduction in claims, terms and bytes, respectively, was " +
           ", ".join(f"{1-rows[-1][1][k]/first[k]:.2%}" for k in ("claims","terms","bytes"))+".")
+    layout = stages("fermat", "atoms-partitioned")
+    name, run, after = layout[-1]
+    require(layout[:-1] == chain[:-1] and reference(after) == after["reference"]
+            and after["checker"] == VERDICT and run["before"]["terms"] == after["terms"]
+            and all(after[key] == rows[-2][1][key] for key in ("types","inferences","subsets"))
+            and len(bytes.fromhex(after["sha256"])) == 32, name)
+    rows.append((name,after))
+    print(f"""
+### Alternative term layout
+
+[Term placement](partition-atoms-fermat.json) branches from `atoms`.
+It adds {run['before']['pads']:,} unused variable declarations to separate constant
+and variable bits. The result has {after['claims']:,} claims, {after['terms']:,} terms
+and {after['bytes']:,} bytes. Pruning again would remove the padding.
+Use `THROUGH=atoms-partitioned make reduce-fermat` to reproduce the
+[file used for timing](../RESULTS.md#partitioned-atomic-proof).""")
     print("""
 ## Effect on checking time
 

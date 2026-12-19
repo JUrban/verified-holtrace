@@ -18,6 +18,15 @@ and 26 declaration checks. The untrusted producer can be discarded.
 
 Cumulative reduction in claims, terms and bytes, respectively, was 26.91%, 17.38%, 21.53%.
 
+### Alternative term layout
+
+[Term placement](partition-atoms-fermat.json) branches from `atoms`.
+It adds 548,504 unused variable declarations to separate constant
+and variable bits. The result has 81,168,680 claims, 178,427,603 terms
+and 3,113,349,733 bytes. Pruning again would remove the padding.
+Use `THROUGH=atoms-partitioned make reduce-fermat` to reproduce the
+[file used for timing](../RESULTS.md#partitioned-atomic-proof).
+
 ## Effect on checking time
 
 Each ratio compares the named proof to the original in six balanced
@@ -47,6 +56,7 @@ include the separate experiments with huge pages.
 | `fermat-lambda.50` | `7fe1dc650a163b351f27d9143103d0c508f32e3800984cba2fe6660445f48c5d` |
 | `fermat-atoms.50` | `c0205c354584281ce77b70b2f1f6de724509e935bbcb2666cc0f2c9441d87afa` |
 | `fermat-data.50` | `80341f87762b645433a72ce0a623808f1060f3fe96fd008a42a1d4e262ce431b` |
+| `fermat-atoms-partitioned.50` | `82b282e87619c144e6bfd48575be44f1a65fd8e2059298a02983d75f10e0301d` |
 
 `make test-reduction-report` checks the archived counts, digest chain,
 verdict strings and timing records. It reads no proof files. A digest

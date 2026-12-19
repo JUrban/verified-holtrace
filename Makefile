@@ -2357,12 +2357,17 @@ test-subsume: checker build/sequents
 	set -o pipefail; taskset -c $${CPU:-18} env KEEP=0 python3 benchmark/subsume.py prime | cmp - benchmark/subsume-prime.json
 subsume-fermat: checker build/sequents
 	ulimit -s 262144 && taskset -c $${CPU:-17} python3 benchmark/subsume.py fermat >build/subsume-fermat.json
+.PHONY: test-matched
+test-matched:
+	@set -e; for results in fused-full separated-pairs partitioned-pairs partition-atoms-pairs; do \
+		python3 benchmark/matched.py --summary benchmark/$$results.json; \
+	done
 .PHONY: test-reduce reduce-fermat test-reduction-report
 test-reduction-report:
 	set -o pipefail; python3 benchmark/reduction_report.py | cmp - benchmark/REDUCTIONS.md
-test-reduce: shortening-tools test-reduction-report
+test-reduce: shortening-tools build/align test-reduction-report
 	taskset -c $${CPU:-18} python3 tests/reduce.py
-reduce-fermat: shortening-tools
+reduce-fermat: shortening-tools build/align
 	ulimit -s 262144 && taskset -c $${CPU:-17} python3 benchmark/reduce.py --through $(or $(THROUGH),atoms)
 test-shortening: shortening-tools
 	python3 tests/footprint.py

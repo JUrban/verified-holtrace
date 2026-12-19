@@ -130,10 +130,21 @@ theorems. The result is a standalone HOLTrace 1 proof. The linked
 checker reads it from the beginning with exactly the original FLT task.
 
 ```sh
-CPU=18 make test-reduce                     # small public controls, including resume
-CPU=17 make reduce-fermat                   # one-time production and independent checks
-taskset -c 17 build/verified-holtrace --huge-pages fermat build/fermat-atoms.50
+CPU=18 make test-reduce                      # public controls, including restart
+CPU=14 THROUGH=atoms-partitioned make reduce-fermat
+make fused-checker                           # build the faster linked checker
+make prove-fused                             # fresh proof of its image
+taskset -c 17 build/checker-fused --huge-pages fermat build/fermat-atoms-partitioned.50
+CPU=17 make bench-partition-atoms            # compare both layouts on the same core
 ```
+
+The [timed layout](RESULTS.md#partitioned-atomic-proof) starts from
+`fermat-atoms.50` in the table below. It assigns term IDs to reduce
+collisions between variable and constant masks, adding 548,504 unused
+variable declarations. It changes no inference. This is a separate
+branch from the last reduction. Use `CPU=14 THROUGH=data make reduce-fermat`
+to generate the smallest proof, or omit `THROUGH` to stop at atomic
+substitution.
 
 | Stage | Native FLT proof in `build/` | Claims | Named term declarations |
 |---|---|---:|---:|
@@ -147,12 +158,12 @@ taskset -c 17 build/verified-holtrace --huge-pages fermat build/fermat-atoms.50
 | [Compound substitution](RESULTS.md#matching-compound-data-terms) | `fermat-data.50` | 80,136,980 | 175,656,492 |
 
 See the [stage counts, timings and SHA-256 values](benchmark/REDUCTIONS.md).
-By default the command stops at atomic substitution. To include the
-last row run `CPU=17 THROUGH=data make reduce-fermat`. Allow 35 GB
-of extra disk space. The stages run serially and retain
-their outputs for reuse. Every new stage is pruned, checked by both
-programs and compared with its published counts and SHA-256 before
-installation. Repeating the command resumes at the last available
+Allow 35 GB of extra disk space for one branch. The stages run
+serially and retain their outputs for reuse. The producer prunes
+after each reduction, leaving final term placement intact. It checks
+each new file with both C and the released checker and compares its
+counts and SHA-256 with the published ones before installation.
+Repeating the command resumes at the last available
 stage after checking its digest. Even with the final file present it
 reruns both checkers. It refuses to overwrite a different file.
 Use `CPU=17 THROUGH=closed make reduce-fermat` to stop at the input

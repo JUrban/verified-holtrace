@@ -16,6 +16,18 @@ def produce(task, folder, flag, source="closed"):
     else:
         src = Path(f"build/fermat-{source}.50")
         digest = json.loads(Path(f"benchmark/{source}-fermat.json").read_text())["after"]["sha256"]
+    out = folder/"aligned"
+    result = place(task, src, folder, flag, digest, out)
+    if task == "fermat" and os.getenv("KEEP") == "1":
+        name = {None:"aligned", "--opaque":"separated", "--partition":"partitioned"}[flag]
+        if source == "atoms":
+            name = "atoms-"+name
+        os.link(out, f"build/fermat-{name}.50")
+    return result
+
+
+def place(task, src, folder, flag, digest, out):
+    """Check that the control is byte-identical, then check the new proof."""
     if sha(src) != digest:
         raise ValueError(f"unrecognized input {src}")
     control = folder/"packed"
@@ -23,7 +35,6 @@ def produce(task, folder, flag, source="closed"):
     original = transform(control, "build/align", src, "--pack-only", *flags)
     if sha(control) != digest:
         raise ValueError("the control packing changed the input")
-    out = folder/"aligned"
     data = transform(out, "build/align", src, *flags)
     if (original["claims"] != data["claims"] or original["terms"]+data["pads"] != data["terms"]
             or not (data["conflicts"] <= data["pads"] <= data["conflicts"]*3)
@@ -41,11 +52,6 @@ def produce(task, folder, flag, source="closed"):
                 canonical = packed
             elif packed != canonical:
                 raise ValueError("alignment changed the pruned proof")
-    elif os.getenv("KEEP") == "1":
-        name = {None:"aligned", "--opaque":"separated", "--partition":"partitioned"}[flag]
-        if source == "atoms":
-            name = "atoms-"+name
-        os.link(out, f"build/fermat-{name}.50")
     return report(task, src, data, result)
 
 

@@ -8,12 +8,23 @@ import sys
 import tempfile
 
 from shortening import sha, prepare, transform, check_pruned, check_native
+from align import place
 
 
 def stages(task, target):
     """Follow a single chain. The prime subsumption control starts from prime.50."""
     def load(name):
         return json.loads(Path(__file__).with_name(f"{name}-{task}.json").read_text())
+
+    if target == "atoms-partitioned":
+        chain = stages(task, "atoms")
+        previous = chain[-1][2]
+        layout = load("partition-atoms")
+        if (layout["source"] != previous["sha256"] or layout["image"] != chain[-1][1]["image"]
+                or layout["after"]["claims"] != previous["claims"]
+                or layout["after"]["terms"] != previous["terms"] + layout["before"]["pads"]):
+            raise ValueError("wrong input, checker or counts for term placement")
+        return chain + [(target, layout, layout["after"])]
 
     original = load("shortening")
     chain = []
@@ -40,6 +51,13 @@ def stages(task, target):
 
 
 def rewrite(task, src, folder, name, report):
+    if name == "atoms-partitioned":
+        # Padding is part of the layout. Running the pruner again would undo it.
+        actual = place(task, src, folder, "--partition", report["source"], folder/"proof")
+        if actual != report:
+            raise ValueError("unexpected term placement")
+        return actual["after"]
+
     raw = folder/"raw"
     if name == "shortened":
         simple, reps, stats, changes = prepare(task, src, folder)
@@ -53,7 +71,7 @@ def rewrite(task, src, folder, name, report):
         if stats != report["before"]:
             raise ValueError(f"unexpected {mode} statistics")
     goal = "FERMAT_LAST_THEOREM" if task == "fermat" else "ONE_OR_PRIME"
-    return check_pruned(raw, folder/"pruned", task, goal)
+    return check_pruned(raw, folder/"proof", task, goal)
 
 
 def reproduce(task, target, dest):
@@ -87,13 +105,14 @@ def reproduce(task, target, dest):
             if actual != {k:v for k,v in expected.items() if k != "redirected"}:
                 raise ValueError(f"unexpected output for {name}")
             src = dest/f"{task}-{name}.50"
-            os.link(folder/"pruned", src)
+            os.link(folder/"proof", src)
     return dict(file=str(src), image=image, **actual)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--through", default="atoms",
-                        choices=("shortened","subsumed","instances","closed","lambda","atoms","data"))
+                        choices=("shortened","subsumed","instances","closed","lambda","atoms","data",
+                                 "atoms-partitioned"))
     args = parser.parse_args()
     print(json.dumps(reproduce("fermat", args.through, Path("build")), indent=2))

@@ -3132,8 +3132,8 @@ The SHA-256 of `build/fermat-atoms-partitioned.50` is
 
 [Six alternating pairs](benchmark/partition-atoms-pairs.json) used
 `build/checker-fused --huge-pages` on CPU 17. The two proofs contain
-the same 81,168,680 claims. The partitioned version adds 8,586,137
-bytes of padding and changes term references. All twelve runs
+the same 81,168,680 claims. The partitioned version adds unused declarations and changes term
+references, increasing file size by 8,586,137 bytes. All twelve runs
 accepted the exact FLT task and 26 anchors.
 
 | Proof | Median s | Range s | User median s | System median s | Peak KiB |
