@@ -5,13 +5,10 @@ file accepted from the beginning by the [released checker](README.md#reproduce).
 Lower is better. The original [project specification](HANDOFF.md)
 remains the reference for checker verification.
 
-**Best result in this repository** · [63,586,720 claims](benchmark/challenge-norms.json),
-42.00% fewer than the original pruned proof. Replacing the 62 norm
-calculations saved 16,550,260 claims after the previous seven passes.
-Three runs on the same host started from the same seven-pass proof,
-regenerated all 62 identities and produced identical complete proof
-files. The third used the instrumented pruner to reproduce the claim
-map as well.
+**Best result in this repository** · [57,093,297 claims](benchmark/challenge-shared.json),
+47.93% fewer than the original pruned proof. After reproving 62 norm
+identities we saved another 6,493,423 claims by looking for instances
+of earlier theorems and deriving reusable lemmas in the certificate.
 
 ## Fixed task and checkers
 
@@ -48,10 +45,17 @@ proof](README.md#single-file-conversion) through `make prune-fermat`.
 Choose an available CPU in place of 17.
 
 ```sh
-CPU=17 make challenge
+CPU=17 make challenge-shared
 ```
 
-This produces `build/fermat-norms.50`. It builds missing [reduction
+This writes `build/fermat-shared.50`. It checks the hashes of both
+intermediate proofs, checks the output with both programs, then runs
+both programs on the original control. The search is offline. Allow
+roughly 15 minutes on this host for the additional passes and about 5 GB
+of temporary disk on top of the norm proof. Use `FRESH=1` to rerun the
+passes even if the final file exists.
+
+The prerequisite `CPU=17 make challenge` produces `build/fermat-norms.50`. It builds missing [reduction
 stages](benchmark/REDUCTIONS.md), runs HOL Light for the auxiliary
 proof, joins and prunes, then checks the control and candidate with
 both programs. Use `FRESH=1 CPU=17 make challenge` to rebuild the
@@ -86,14 +90,15 @@ remains the primary speed comparison.
 |---|---:|---:|---:|---:|---:|---:|
 | [Original pruned](benchmark/challenge-control.json) | 109,639,392 | 3,915,837,298 | 69.11 | 126.48 | 21,136,696 | 23,052,332 |
 | [Seven reductions](benchmark/challenge-data.json) | 80,136,980 | 3,072,656,638 | 60.12 | 109.00 | 17,672,768 | 19,585,708 |
-| [New norm proofs](benchmark/challenge-norms.json) | **63,586,720** | 2,331,882,523 | 45.27 | 87.29 | 13,871,916 | 14,965,036 |
+| [New norm proofs](benchmark/challenge-norms.json) | 63,586,720 | 2,331,882,523 | 45.27 | 87.29 | 13,871,916 | 14,965,036 |
+| [Shared lemmas](benchmark/challenge-shared.json) | **57,093,297** | 2,137,835,746 | 40.37 | 81.62 | 12,432,944 | 13,383,596 |
 
 A [repeat run](benchmark/challenge-repeat.json) of `CPU=17 make challenge`
 reused the certificates and checked both again from the beginning.
 The release and C took 69.39 s and 132.40 s on the control, then
-42.58 s and 86.79 s on the new proof. Peak RSS was unchanged.
+42.58 s and 86.79 s on the norm proof. Peak RSS was unchanged.
 
-The new certificate’s SHA-256 is
+The norm certificate’s SHA-256 is
 `cd777eb24a19164b28c9461f4c633e845697fedf426f24d478046d33e8f64da7`.
 An initial test with a 28 GiB virtual-address limit exited with status
 111 during allocation. The table uses the normal launcher settings
@@ -104,7 +109,42 @@ The [first seven reductions](benchmark/REDUCTIONS.md) use the existing
 proof stream. [Source attribution](benchmark/PRODUCER.md) identifies
 the cost of the cyclotomic class number proof within that stream.
 
+## Sharing derivations
+
+The [producer](benchmark/shared_proof.py) starts at the 63,586,720-claim
+norm proof. It uses the original proof language throughout.
+
+1. Look for polymorphic instances and [substitute types](benchmark/poly.hpp).
+   Then use [local shortcuts](benchmark/shortcuts.hpp), including the
+   deduction from proofs of `p` and `T` to a proof of `p = T`.
+2. Index earlier conclusions in a [discrimination tree](benchmark/pattern.hpp).
+   A pattern variable can match an entire term. Check the named binders
+   and hypotheses before replacing a derivation by one substitution.
+   Search has limits on depth and branching, so valid opportunities can
+   be missed. After pruning there are 60,619,271 claims.
+3. [Prove symmetry and implication lemmas](benchmark/schemes.hpp).
+   For example, from a theorem `A ⇒ B` derive `A ⊢ B` once. Subsequent
+   instances can substitute in that open theorem and discharge the
+   instantiated assumption with ordinary primitive rules. Retain the
+   old proof if a bound-variable rename makes a discharge uncertain.
+   The final count includes every surviving lemma and its proof.
+4. [Write only reachable derivations](benchmark/native.hpp), retaining
+   the declarations, type witnesses and axioms. As in the
+   [partitioned layout](RESULTS.md#partitioned-atomic-proof), insert
+   unused variable declarations to separate variable and constant bits
+   in the checker’s lookup masks. The 545,697 padding declarations count
+   towards the bytes and time.
+
+The final SHA-256 is
+`d91d3d6be4d6032cad6270b65a1077bae1fd45c47a4e41f39678c1cb580d5113`.
+The checker reads no index, hint or prior state.
+
 ## Reproving the cyclotomic norms
+
+Reproving the 62 identities saved 16,550,260 claims after the first seven
+passes. Three runs on the same host started from the same seven-pass proof
+and produced identical complete proof files. The third used the
+instrumented pruner to reproduce the claim map as well.
 
 The [original proof](https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/FLT/cyclotomic_class.ml#L593-L644)
 uses `RING_RULE` to prove a product of twelve conjugates has the

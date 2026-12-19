@@ -2485,3 +2485,7 @@ build/repack: benchmark/repack.cpp benchmark/native.hpp benchmark/schemes.hpp be
 	$(CXX) $(CFLAGS) -std=c++17 -o $@ $<
 test-repack: checker build/repack
 	taskset -c $${CPU:-17} python3 tests/repack.py
+.PHONY: challenge-shared
+challenge-shared: test-repack build/sequents build/measure
+	test -e build/fermat-norms.50 || $(MAKE) challenge
+	ulimit -s 262144 && CPU=$${CPU:-17} python3 benchmark/shared_proof.py $(if $(filter 1,$(FRESH)),--fresh)
