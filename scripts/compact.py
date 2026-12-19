@@ -108,7 +108,7 @@ let HT_TD_SEED_WORDS ="""),
     src = src.replace('ht_check_typed "../typed.bin"; check_axioms();',
                       'ht_check_start (); check_axioms();')
     script.write_text(src.replace("HT_TYPED_MACHINE;", "HT_TYPED_MACHINE;HT_START_MACHINE;"
-                                 "HT_START_MODEL_MACHINE;HT_START_TASK_MACHINE;HT_START_THEN;HT_START_ENTRY;HT_START_RESET;"
+                                 "HT_START_MODEL_MACHINE;HT_START_ARITH_MACHINE;HT_START_TASK_MACHINE;HT_START_THEN;HT_START_ENTRY;HT_START_RESET;"
                                  "HT_START_PRIME_MACHINE;HT_START_JORDAN_MACHINE;"
                                  "HT_STARTUP;HT_START_FRAME;HT_START_DATA;HT_COMPACT_PROBE;HT_MAPPEND;HT_MCLASSIFY;HT_MEMIT;"
                                  "HT_MCLOSE_INSPECT;HT_MCLOSE_READY;HT_MORIGIN_COMPARE;"
