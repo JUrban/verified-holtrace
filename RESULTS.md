@@ -1165,8 +1165,8 @@ access and teardown. Only the x86 run checks the supplied axiom policy,
 The filtered binary accepted every run and finished first in all five
 pairs. Its median elapsed time was 8.82% lower. This is the first
 full-file comparison in which the experimental checker beats C.
-The published typed machine theorem uses the earlier section and still
-requires a concrete initial layout and a proof of the record-handler contract.
+The [machine theorem](proof/typed_assembly.ml) covers the original wide
+section under its concrete layout and initialization requirements.
 
 ### All six orders on one core
 
@@ -1200,13 +1200,34 @@ with different host loads.
 Filtered finished first in all six groups, using 13.18% less time than
 C and 19.31% less than wide by these ratios. Wide took 7.59% longer
 than C. These measurements apply to the pinned builds and warm-file
-conditions here. The conditional machine theorem covers the original
-wide section. Its handler proof remains incomplete and the filter
-instructions still need verification.
+conditions here. The call theorem covers every handler of the original
+wide section. The 26,057-byte filtered version still needs verification.
 
 After preparing the pruned file and reference checker, use
 `CPU=17 make bench-triples` on a similarly quiet host. The target writes
 `build/triples.json` and takes no action on other processes.
+
+### Clean machine proof replay
+
+A fresh archive of [d23084b](https://github.com/JUrban/verified-holtrace/commit/d23084b84fef7b55a9dde2750d0f0bd238da9cfa)
+passed `make prove-typed` with 28-bit tables. It used the existing pinned
+dependencies and a new HOL Light process with no checkpoint. The log
+contains `val HT_TYPED_MACHINE : thm` and `TYPED_CHECKED`. The proof
+compares the entire extracted checker with its HOL byte list and checks
+the allowed HOL Light axioms. Re-extracting `.ht_inference` from the
+resulting ELF with GNU objcopy gave the identical 25,981 bytes.
+
+| Artifact | SHA-256 |
+|---|---|
+| `build/typed-wide.bin` | `7ea120b8a9addc1c5ee13081eeecec077ba4452849c371617237c17ccf86639a` |
+| `build/typed-wide.classes` | `201f78132d1c709950194015c2cd47a0a29baa065579700f5a030cb8937b02b6` |
+| `build/typed-wide` | `e35ad007df1b40aa66ea23068e595521696d37fa50605e9bbb4f920cb440bfd5` |
+
+The executable and checker hashes match the [six-order run](benchmark/triples.json).
+This build accepted the full pruned proof again on CPU 17 in 164.255 s
+(145.965 s user, 15.794 s system, 22,097,236 KiB peak RSS). Proof jobs
+were active during that reproduction. See the [trust boundary](SOUNDNESS.md#fermat-trust-boundary)
+for what the proof and separate launcher test establish.
 
 ### A second library under the T visit limit
 

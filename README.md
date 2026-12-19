@@ -2,7 +2,7 @@
 
 The current checker is [`build/typed-wide`](src/typed_launch.c), a single-core x86-64 HOLTrace checker. The [HOL Light call theorem](proof/typed_assembly.ml) covers its 25,981-byte checker section from entry through return. For any input bytes, under the [layout and startup assumptions](SOUNDNESS.md#composition-of-the-typed-driver), returning 1 implies a derivation of the [independently specified Fermat statement](proof/plain_fermat.ml) with no hypotheses. The permitted axioms are eta, choice and infinity. No inference handler, declaration handler or other validation procedure remains a premise. The proof uses Harrison's HOL Light and s2n-bignum framework. See the [project specification](HANDOFF.md).
 
-The final composition has passed in the incremental HOL Light session. A fresh 28-bit replay is in progress. The [entry audit](tests/entry.py) passed on the pruned Fermat file. The C adapter, process environment and printed report are outside the call theorem. The faster filtered build has separate code and still needs verification.
+The [clean 28-bit proof replay](RESULTS.md#clean-machine-proof-replay) passed without checkpoints. Its checker and complete executable match the timed build byte for byte. The [entry audit](tests/entry.py) passed on the pruned and unpruned Fermat files. The C adapter, process environment and printed report are outside the call theorem. The faster filtered build has separate code and still needs verification.
 
 **[One-page status](STATUS.md)** · [Trust boundary](SOUNDNESS.md#fermat-trust-boundary) · [Claim comparisons on real traces](RESULTS.md#comparing-hypothesis-lists) · [Candle timings](benchmark/candle/README.md#measurements) · [Next executable milestone](NEXT_STEPS.md)
 
