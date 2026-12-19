@@ -2990,6 +2990,17 @@ dictionary holds 11,191,701 fewer entries and close makes
 | Move `d` | 138,171,243 | 107,190,270 | 339,907,869 |
 | Move `c` and `d` | 131,589,707 | 113,781,486 | 356,683,828 |
 
+[Six alternating pairs](benchmark/separated-pairs.json) compared the
+last row against the first on CPU 17. Both ran the released checker
+with huge-page advice. The medians were 52.582 s after the change
+and 50.159 s before it. The median within-pair wall-time ratio was
+1.043, with system time as high as 18.72 s after the change. The
+median user-time ratio was 1.010. Five of six pairs were slower
+on both measures. The smaller projection dictionary alone gives
+no evidence of a speedup. Run `CPU=17 make bench-separated` and
+`python3 benchmark/matched.py --summary benchmark/separated-pairs.json`.
+Other correctness tests and paired timings ran on other cores.
+
 #### Separating constant and variable masks
 
 The `--partition` variant assigns all `c` records to one-based IDs
@@ -3006,6 +3017,21 @@ On the [86,840,379-claim proof](benchmark/partition-fermat.json), this
 inserted 549,841 unused variables at 302,624 sites and increased
 the size by 7,665,240 bytes. Both programs accepted. Reproduce with
 `CPU=11 KEEP=1 make partition-fermat` after `closed-fermat`.
+
+The [partitioned profile](benchmark/typed-combined-profile-partitioned.json)
+from `CPU=11 PROFILE_PROOF=partitioned make profile-checker` recorded
+258,430,130 close visits, down 72,925,174 (22.01%) from the original.
+The projection dictionary also held 11,172,134 fewer entries. All
+113,781,486 original binder-free terms still avoided it. Of 549,841
+padding variables, 511,874 went through direct allocation. The time
+effect depends on whether the savings cover the extra declarations
+and address changes.
+
+| Same theorem sequence | Projection dictionary | Direct allocations | Close visits |
+|---|---:|---:|---:|
+| Original | 142,781,408 | 102,571,385 | 331,355,304 |
+| Marker reserved | 131,589,707 | 113,781,486 | 356,683,828 |
+| Eight bits for constants | 131,609,274 | 114,293,360 | 258,430,130 |
 
 #### Specialization with huge-page advice
 
