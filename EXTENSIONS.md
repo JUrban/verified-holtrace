@@ -891,9 +891,31 @@ In particular, changing the meaning of ONE_ONE or ONTO is forbidden.
 The [classical targets](#eta-and-choice) exercise the first two statements.
 The earlier classical launchers disable the third slot. The typed Fermat launcher supplies all three statements.
 
-A segmented replay may also resolve imports against previously checked
-exports under compatible contexts. Prove the link by induction over
-segments from the empty history. No segment digest can provide a premise.
+### Segmented reference checker
+
+[HT_CUT_CHECK_SOUND](proof/cut_link.ml) starts with empty declarations
+and exports. Induction over the list of byte files maintains a checked
+theory and a derivation with empty hypotheses for every exported term.
+An `X` record can use the permitted axioms or a conclusion exported by a
+strictly earlier file. The [stream checker](proof/cut_stream.ml) reads
+each `/` against the theorem archive at that record and requires a closed
+sequent. Labels are local to the file. The requested goal must occur
+among the exported statements, with all required declarations present.
+
+Each file builds its own local history. A shared function proposes
+type operator numbers by name. The [merge](proof/cut_context.ml) reuses
+identical entries, checks freshness for new ones, and rejects conflicting
+symbols and operator numbers. HT_CUT_TRANSPORT replaces imported grants
+with their earlier proofs, including in witnesses for new subset types.
+The result depends on no digest or externally asserted import.
+
+HT_CUT_FERMAT specializes this argument to the 26 required declarations,
+three permitted axioms and exact Fermat statement. HT_CUT_ARITH adds
+the same universe premise as in the single-file path. These are
+functional HOL Light theorems. The published machine check uses one
+self-contained trace. A segmented machine implementation remains open.
+
+### Earlier finite model
 
 The earlier pure-fragment theorems use the default finite carrier in
 `Model/modelset.ml`. HT_FINITE_INDIVIDUALS and HT_NO_FINITE_INFINITY

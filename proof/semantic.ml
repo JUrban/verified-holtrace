@@ -86,3 +86,4 @@ needs "../proof/host_fermat.ml";;
 needs "../proof/universe_codes.ml";;
 needs "../proof/universe_infinite.ml";;
 needs "../proof/cut_link.ml";;
+needs "../proof/cut_examples.ml";;

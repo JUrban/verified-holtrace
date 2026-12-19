@@ -2122,7 +2122,7 @@ arguments and verifies the linked section hash.
 The [five alternating pairs](benchmark/paired-checker-snapshot.json)
 on CPU 17 used warm input, with proof replays on other cores.
 Both programs accepted the complete pruned FLT trace each time.
-The C control uses [modified allocation](#c-vector-allocation-controls).
+The C control uses [modified allocation](#nearly-full-huge-page-coverage-in-both-programs).
 At 45 s the [samples](benchmark/PAGES.md#combined-checker-against-the-reserved-c-snapshot)
 showed 99.73% of C and over 99.99% of checker anonymous RSS on huge
 pages throughout the series.

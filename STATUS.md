@@ -19,6 +19,6 @@
 
 ## Open work
 
-[Cross-file linking and further speedups](NEXT_STEPS.md) remain open. The single-file checker starts from the beginning and accepts no imports. The [visit limit](SOUNDNESS.md#the-ten-rule-call) and finite storage can reject valid proofs. Sub-second FLT checking remains a goal.
+The [cross-file induction](EXTENSIONS.md#segmented-reference-checker) is proved at the reference level. Its [machine implementation and further speedups](NEXT_STEPS.md) remain open. The single-file checker starts from the beginning and accepts no imports. The [visit limit](SOUNDNESS.md#the-ten-rule-call) and finite storage can reject valid proofs. Sub-second FLT checking remains a goal.
 
 [Detailed evidence by milestone](HISTORY.md#detailed-evidence-by-milestone) · [Raw measurements](RESULTS.md) · [Trust boundary](SOUNDNESS.md#fermat-trust-boundary)
