@@ -25,6 +25,12 @@ With huge pages and a modified C allocator the same verified image took
 over 99.73% anonymous huge-page coverage at the sample point in each pair.
 The [measurements](#experiment) separate the two memory policies.
 
+[Later experiments](#later-experiments-on-the-same-flt-task) cover a
+second proved image, shorter native proofs and term placement. The
+fastest layout took **44.68 seconds** median over six checks of
+81,168,680 claims. The input, implementation and memory policy are
+specified separately for each comparison.
+
 ## The call theorem
 
 The following is [the theorem](proof/typed_assembly.ml#L128) with
@@ -272,6 +278,17 @@ found a 10.0% reduction for x86 and 11.8% for unmodified C. At
 The ratio of x86 to C time was about 0.54 both before and after the
 rewrite.
 
+**Where further compression might help.** Of 29,022,070 application
+and abstraction congruence claims on the original proof,
+[14,879,566 have one use within that family](RESULTS.md#congruence-and-beta-chains).
+The analogous count for direct term instances of primitive beta is
+555,891. The congruence intermediates alone account for 25,211,709
+otherwise unnecessary term declarations. Omitting their explicit
+sequents would require the checker to compute the results. The
+[experimental format](RESULTS.md#implicit-claims-experiment) has
+a reference-level proof. All machine-code results here use explicit
+native claims.
+
 **Fused application handler.** [A separate clean replay](RESULTS.md#clean-fused-proof)
 covers the 26,621-byte image with SHA-256
 `9694458574115110f84344dc471459ce122374d9fe0c488f3e79721b0bf3b11f`.
@@ -303,8 +320,10 @@ reordered one. The number of claims stayed fixed. The median paired
 reduction was 6.88% in elapsed time and 7.42% in user CPU time.
 The 44.68 s figure measures checking the existing certificate.
 
-These experiments can be reproduced from `f088757` with the same
-locked dependencies, after preparing `build/fermat-pruned.50`.
+To reproduce the later experiments, check out `848d2eb` with the same
+locked dependencies after preparing `build/fermat-pruned.50`. Each
+reduction branch checks its final file with both C and the released
+checker even when resuming from a previous run.
 
 ```sh
 CPU=18 make test-reduce test-fused-checker
@@ -312,6 +331,6 @@ CPU=12 THROUGH=data make reduce-fermat
 make prove-fused
 CPU=11 make bench-fused-base
 CPU=17 make bench-fused-full bench-fused-atoms
-CPU=14 KEEP=1 make partition-atoms-fermat
+CPU=14 THROUGH=atoms-partitioned make reduce-fermat
 CPU=17 make bench-partition-atoms
 ```

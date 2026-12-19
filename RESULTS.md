@@ -3153,6 +3153,23 @@ Run `CPU=17 make bench-partition-atoms` and use
 `python3 benchmark/matched.py --summary benchmark/partition-atoms-pairs.json`
 to audit the published pairs.
 
+The [resumable producer](benchmark/reduce.py) also supports
+`CPU=14 THROUGH=atoms-partitioned make reduce-fermat`. It checks
+the digest of the starting file and repacks the unchanged control
+byte for byte. It checks both the term-placement counts and the
+resulting file. In the [small control](benchmark/partition-atoms-prime.json)
+the ordinary pruner recovers exactly the same pruned file from the
+original and padded versions after atomic substitution.
+
+An anonymous GitHub clone at `9812c6b` with the pinned local tools
+and a copy of `fermat-atoms.50` passed the regression targets from
+the [clean run](#clean-regression-run) plus `make test-matched`.
+Both ELFs, cores and startup images matched their timed copies.
+Producing the partitioned file with the command above gave the same
+C counts, the expected x86 verdict and a byte-for-byte match with
+the timed file. This exercised the final placement step on the full
+atomic proof.
+
 #### Specialization with huge-page advice
 
 [Five alternating pairs](benchmark/paired-instances-snapshot.json)
