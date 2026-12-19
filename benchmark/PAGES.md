@@ -2,7 +2,8 @@
 
 Each row measures a fresh process on CPU 17. Wall time includes allocation,
 reading the warm input, checking it and exiting. The parent sampled
-`smaps_rollup` on the same core about 65 seconds after launch. Coverage is
+`smaps_rollup` on the same core about 65 seconds after launch, or 45
+seconds for pairs with `typed-near` and `typed-scan`. Coverage is
 `AnonHugePages / Anonymous` at that instant. The samples give each program
 equal elapsed time to allocate memory. The programs can have reached
 different points in the file.

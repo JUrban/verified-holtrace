@@ -23,6 +23,24 @@ def summarize(path):
     names = [p["binary"].removeprefix("build/").replace("/holtrace-verify", "") for p in programs]
     if len(set(names)) != len(programs):
         raise ValueError("ambiguous program names")
+    if paired:
+        # The earliest pairs recorded only the full executable digests.
+        legacy = {
+            "typed-start": "26212ad3d218c3e765f10617eaf27cd3d2093133f69bf5a6dda1966f0287db98",
+            "typed-start-base": "26fec9258f16c191d28955426cb3d2c8dac567b39958c61cfc435685c7ce06b4",
+        }
+        images = {
+            "typed": "c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc",
+            "typed-mask": "7815c641bcebe364abf05560924b757256e3d2e18ff6b2a6a080ee27e668c063",
+            "typed-near": "2c2026f327b537db4eab1a487537d02436e0038ac28487badec47331994ee4e8",
+            "typed-scan": "60cb8cf93942531ed1f4bb9c970923841c080802a221a6c024ba8032dbf5d63b",
+        }
+        variant = names[1].removesuffix("-base").removesuffix("-start")
+        if "checker_image" in report:
+            if report["checker_image"] != images[variant]:
+                raise ValueError("unexpected checker image")
+        elif programs[1]["sha256"] != legacy[names[1]]:
+            raise ValueError("unexpected legacy checker")
     for program, name in zip(programs, names):
         if name.startswith("typed-"):
             expected = "accepted fermat statement with 26 declaration checks"
@@ -85,7 +103,8 @@ def archive():
 
 Each row measures a fresh process on CPU 17. Wall time includes allocation,
 reading the warm input, checking it and exiting. The parent sampled
-`smaps_rollup` on the same core about 65 seconds after launch. Coverage is
+`smaps_rollup` on the same core about 65 seconds after launch, or 45
+seconds for pairs with `typed-near` and `typed-scan`. Coverage is
 `AnonHugePages / Anonymous` at that instant. The samples give each program
 equal elapsed time to allocate memory. The programs can have reached
 different points in the file.
