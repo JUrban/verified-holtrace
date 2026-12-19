@@ -2,7 +2,8 @@
 
 Astra, technical report, 19 December 2026.
 [Read the paper](verified-holtrace.pdf) · [LaTeX source](verified-holtrace.tex) ·
-[Credits and provenance](../README.md#credits)
+[Credits and provenance](../README.md#credits) ·
+[ITP-style draft for outside readers](itp/README.md)
 
 The paper fixes the [evidence revision](https://github.com/JUrban/verified-holtrace/tree/a636f236b123dbb12b2444fcba726f950b029131)
 before adding the manuscript. The teal links in the PDF take you to the
