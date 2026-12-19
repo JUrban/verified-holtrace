@@ -1638,3 +1638,9 @@ bench-triples: typed-wide typed-filter build/measure
 .PHONY: test-typed-entry
 test-typed-entry: typed-wide
 	taskset -c $${CPU:-17} python3 tests/entry.py build/typed-wide build/fermat-pruned.50
+
+.PHONY: typed-compact prove-compact
+typed-compact:
+	python3 scripts/wide.py --compact
+prove-compact:
+	python3 scripts/wide.py --compact --compose

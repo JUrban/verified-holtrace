@@ -57,8 +57,11 @@ def main():
     mode.add_argument("--compose", action="store_true")
     mode.add_argument("--profile", action="store_true")
     mode.add_argument("--filter", action="store_true")
+    parser.add_argument("--compact", action="store_true")
     mode.add_argument("--multi", action="store_true")
     args = parser.parse_args()
+    if args.compact and (args.filter or args.profile or args.multi or args.prove):
+        parser.error("--compact supports standalone build or --compose")
     base = Path(__file__).resolve().parents[1]
     build = base/"build"
     build.mkdir(exist_ok=True)
@@ -68,6 +71,9 @@ def main():
     for name in ("src", "tests", "proof", "scripts", "benchmark"):
         shutil.copytree(base/name, root/name)
     specialize(root)
+    if args.compact:
+        import compact
+        compact.specialize(root)
     out = root/"build"
     out.mkdir()
     subprocess.run(["make", "-j2", "build/typed", "audit"], cwd=root, check=True)
@@ -95,6 +101,11 @@ def main():
                             build/"fermat-pruned.50", "full"], cwd=root, stdout=log, check=True)
         return
     target = "typed-filter" if args.filter else "typed-wide"
+    if args.compact:
+        target = "typed-compact"
+        binder = (out/"bindcode.bin").read_bytes()
+        if len(binder) != 77 or (out/"typed.bin").read_bytes().count(binder) != 18:
+            raise ValueError("unexpected linked compact binder count")
     for suffix in ("", ".bin", ".classes"):
         shutil.copy(out/("typed"+suffix), build/(target+suffix))
     if args.prove or args.compose:
