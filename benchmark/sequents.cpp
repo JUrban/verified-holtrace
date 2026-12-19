@@ -9,7 +9,7 @@ struct Proof { Id left=none, right=none; };
 static std::vector<Proof> proofs;
 static std::vector<bool> exported;
 static std::vector<unsigned char> rule, uses;
-static std::vector<Id> start, cells;
+static std::vector<Id> start, cells, witnesses;
 static Id types, terms;
 
 static Id premise() {
@@ -56,7 +56,7 @@ static void read_trace(const char *path) {
             tag=*p;
             current=Proof{};
             switch(tag) {
-            case 'A': index_arg(types); index_arg(terms); premise(); break;
+            case 'A': index_arg(types); index_arg(terms); witnesses.push_back(premise()); break;
             case 'F': index_arg(terms); current.left=premise(); break;
             case 'S': case 'T': current.left=premise(); break;
             case 'E': case 'P': case 'V': case 'Z':
@@ -176,11 +176,57 @@ static void archive(const char *path, const char *dest) {
 #include "instances.hpp"
 #include "poly.hpp"
 
+// Assign earlier claims to the cut roots that need them. Every export,
+// definition, witness and axiom remains live. Only ordinary proof edges
+// can be bypassed. The top bit records a use outside the selected proofs.
+static void cones(const char *file) {
+    FILE *f=fopen(file,"r");
+    check(f);
+    std::vector<Id> roots;
+    Id id;
+    while (fscanf(f,"%u",&id)==1) {
+        check(roots.size()<63 && id<proofs.size() &&
+              (roots.empty() || roots.back()<id) && !strchr("XCDA",rule[id]));
+        roots.push_back(id);
+    }
+    check(!roots.empty() && feof(f) && !fclose(f));
+    constexpr uint64_t outside=UINT64_C(1)<<63;
+    std::vector<uint64_t> owner(proofs.size());
+    for (Id i:witnesses) owner[i]=outside;
+    std::vector<Id> private_count(roots.size());
+    Id shared=0, unused=0, n=roots.size();
+    for (Id i=proofs.size();i--;) {
+        uint64_t flags=owner[i];
+        if (exported[i] || strchr("XCDA",rule[i])) flags|=outside;
+        if (n && roots[n-1]==i) {
+            check(flags&outside);
+            flags=UINT64_C(1)<<(--n);
+        }
+        if (!flags) { ++unused; continue; }
+        if (!(flags&outside)) {
+            if (flags&(flags-1)) ++shared;
+            else ++private_count[__builtin_ctzll(flags)];
+        }
+        for (Id j:{proofs[i].left,proofs[i].right})
+            if (j!=none) owner[j]|=flags;
+    }
+    check(!n);
+    printf(",\"unused\":%u,\"shared\":%u,\"private\":[",unused,shared);
+    for (Id i=0;i<roots.size();++i)
+        printf("%s%u",i?",":"",private_count[i]);
+    puts("]}");
+    check(!fflush(stdout));
+}
+
 int main(int argc, char **argv) {
     bool examine=argc==3 && !strcmp(argv[2],"--footprint");
     bool encode=argc==5 && !strcmp(argv[2],"--implicit");
     if (argc!=2 && argc!=4 && !examine && !encode) return 2;
     read_trace(argv[1]);
+    if (argc==4 && !strcmp(argv[2],"--cones")) {
+        cones(argv[3]);
+        return 0;
+    }
     if (argc==4 && (!strcmp(argv[2],"--instances") || !strcmp(argv[2],"--closed") ||
                     !strcmp(argv[2],"--lambda"))) {
         instances::write(argv[1],argv[3],!strcmp(argv[2],"--closed"),!strcmp(argv[2],"--lambda"));

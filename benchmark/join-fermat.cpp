@@ -169,6 +169,14 @@ struct Join {
     Map<Id,Claim> visible;
     Id claims = 0, imports = 0, exports = 0, axioms = 0, redeclared = 0;
     Claim top;
+    // In replacement mode the first file proves named, one-hypothesis
+    // lemmas. Redirect uses only on an exact pair of named term IDs.
+    struct Lemma { Claim claim; string name; bool used; };
+    bool splice = false;
+    Map<Key,Lemma> lemmas;
+    static Key pair_key(const vector<Id> &seq) {
+        return seq.size()==2 ? (Key(seq.front())<<32)|seq.back() : ~Key(0);
+    }
     // In diagnostic mode compare every ordered theory update. Repeated
     // names still undergo the ordinary equation, type and predicate checks.
     vector<string> history;
@@ -190,6 +198,7 @@ struct Join {
         position += line.size()+1;
         vector<Id> ty, tm;
         vector<Claim> th, publish;
+        vector<Key> pairs;
         vector<Definition*> def;
         char pending = 0;
         Claim *save = nullptr, replace;
@@ -201,6 +210,11 @@ struct Join {
             position += line.size()+1;
             require(!input.eof() && !line.empty() && line.find('\0') == string::npos, "bad record");
             char tag = line[0];
+            // The upstream pruner can retain a constant without its
+            // defining theorem. The next inference supersedes that C.
+            if (splice && pending=='C' && tag>='A' && tag<='Z') {
+                pending=0; save=nullptr; replace=Claim{}; expected=none;
+            }
             Reader in{line.c_str()+1};
             out.start(tag);
             if (tag == 'a' || tag == 'b') {
@@ -247,7 +261,17 @@ struct Join {
                 continue;
             }
             if (tag == '/') {
-                Claim c = in.get(th);
+                Id index = in.number(th.size());
+                require(index < th.size(), "bad reference");
+                Claim c = th[index];
+                if (splice && first) {
+                    string label = in.name();
+                    require(!pending && label.rfind("NORM_",0)==0 &&
+                            pairs[index] != ~Key(0), "invalid norm export");
+                    require(lemmas.emplace(pairs[index],Lemma{c,label,false}).second,
+                            "duplicate norm export");
+                    continue;
+                }
                 require(!pending && c.closed != none, "open export");
                 string name = in.name();
                 if (out.silent) continue;
@@ -277,6 +301,17 @@ struct Join {
                 if (save) {
                     require(closed != none, "open definition or axiom");
                     *save = c;
+                }
+                if (splice && first) pairs.push_back(pair_key(args));
+                if (splice && last && args.size()==2) {
+                    auto it = lemmas.find(pair_key(args));
+                    if (it != lemmas.end()) {
+                        auto &lemma = it->second;
+                        fprintf(stderr,"splice %s %zu %u\n",lemma.name.c_str(),
+                                th.size(),lemma.claim.index);
+                        lemma.used=true;
+                        c=lemma.claim;
+                    }
                 }
                 th.push_back(c);
                 pending = 0;
@@ -386,6 +421,11 @@ struct Join {
     }
     void finish() {
         require(top.index != none, "missing top theorem");
+        if (splice) {
+            require(!lemmas.empty(), "no norm exports");
+            for (const auto &item:lemmas)
+                require(item.second.used, "unmatched norm export");
+        }
         // The name can refer to an earlier claim. A zero-substitution INST
         // puts that checked sequent last so EOF and the named export agree.
         if (top.index != claims-1) {
@@ -423,7 +463,11 @@ int main(int argc, char **argv) {
                join.axioms,join.constants.size(),join.definitions.size());
         return 0;
     }
-    if (string(argv[1]) == "--origins") {
+    if (string(argv[1]) == "--splice") {
+        require(argc==4, "expected --splice lemmas main");
+        join.splice=true;
+        --argc; ++argv;
+    } else if (string(argv[1]) == "--origins") {
         require(argc >= 4, "expected --origins output and segments");
         join.origins = fopen(argv[2], "wbx");
         require(join.origins, "cannot create origins file");

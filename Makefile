@@ -1232,6 +1232,9 @@ build/retained: benchmark/retained.c build/holtrace-20261122/holtrace-prune.c | 
 	$(CC) $(CFLAGS) -std=gnu17 -fwrapv -Ibuild/holtrace-20261122 $< build/holtrace-20261122/{in,out,maybesandbox}.c -o $@
 build/claim-rules: benchmark/claim-rules.c | build
 	$(CC) $(CFLAGS) $< -o $@
+.PHONY: test-splice
+test-splice: test-join build/sequents
+	python3 tests/splice.py
 test-join: build/join-fermat
 	python3 tests/join.py
 
