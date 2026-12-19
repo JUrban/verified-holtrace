@@ -1,5 +1,7 @@
 # verified-holtrace
 
+[Mission status](STATUS.md#mission-status) · The verified checker beat C on one core. Sub-second FLT remains open. The [new challenge](CHALLENGE.md) is to shorten the proof on the fixed release.
+
 **[HT_TASK_MACHINE](proof/typed_assembly.ml#L128)** is a HOL Light theorem about a 25,981-byte x86-64 HOLTrace checker. For any input bytes and [task](proof/typed_task.ml), under the call contract, returning 1 implies a derivation of the specified closed goal with empty hypotheses in the checked theory. The task supplies three permitted axiom statements and a list of required declarations. The proof covers parsing, all ten inference rules, definitions, subset types and the final comparison.
 
 [HT_START_TASK_MACHINE](proof/startup_machine.ml#L14) covers the measured checker from the first instruction of its 125-byte initializer to return. [Clean HOL Light replays](RESULTS.md#combined-checker) verified the entire 26,621-byte image, including 515 bytes of data. The [Fermat corollary](proof/startup_machine.ml#L29) fixes [Fermat’s Last Theorem](proof/plain_fermat.ml), eta, choice, infinity and 26 declarations. The same code also has [prime and Jordan corollaries](SOUNDNESS.md#library-instances) in their traces’ own theories.

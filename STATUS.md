@@ -2,6 +2,31 @@
 
 **Use `build/verified-holtrace`**, built by `make checker` and proved with `make prove-checker`. The optional `--huge-pages` flag uses the [same 26,621 bytes](RESULTS.md#combined-checker) from initializer to return. [Reproduction instructions](README.md#reproduce) include the proof and executable checks.
 
+## Mission status
+
+The released checker **exceeded the C performance target** on the
+original pruned FLT certificate, one core and warm input. The median
+paired wall-time ratio was [0.534 against unmodified C](RESULTS.md#combined-checker-without-page-advice)
+without page advice and [0.460 against a preallocating C build](RESULTS.md#combined-checker-with-huge-pages)
+when both requested huge pages. These results establish a lead over
+those controls. They do not establish a world ranking.
+
+The assurance is comparable to Candle’s in that both projects prove
+results down to machine code. Their statements and trusted components
+differ. Our [call theorem](proof/startup_machine.ml) proves derivability
+of a specified goal on success, using HOL Light and OCaml, the
+s2n-bignum x86 model and the [launcher contract](SOUNDNESS.md#fermat-trust-boundary).
+Candle uses HOL4 and CakeML. Our [Candle replay](benchmark/candle/README.md)
+uses an unverified reader and serves as an independent cross-check.
+
+**Sub-second FLT remains open.** The paired studies above took 72.89 s
+and 58.75 s median for the release. A [shorter proof on the proved
+fused build](RESULTS.md#same-partitioned-proof-against-c) took 45.92 s
+median in a separate comparison. The [proof-shortening challenge](CHALLENGE.md)
+holds the task and release fixed and ranks complete proofs by claim count.
+
+## Evidence
+
 | Evidence | What it establishes | Boundary |
 |---|---|---|
 | [Clean machine proof](proof/startup_machine.ml) | `HT_START_TASK_MACHINE` covers parsing, ten rules, declarations, axiom checks and the exact closed goal. Success implies derivability. | The [caller](SOUNDNESS.md#fermat-trust-boundary) supplies layout, task data and stable input. I/O, allocation, OS, hardware and the x86 model remain trusted. |

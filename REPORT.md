@@ -348,3 +348,16 @@ CPU=17 make bench-fused-full bench-fused-atoms
 CPU=14 THROUGH=atoms-partitioned make reduce-fermat
 CPU=17 make bench-partition-atoms bench-fused-partition
 ```
+
+## Where the shortened proof spends its claims
+
+[Source attribution](benchmark/PRODUCER.md) followed theorem slots
+through joining, pruning and rewriting. Two consecutive HOL Light
+phrase markers put between 18,435,114 and 18,444,135 surviving
+claims in `CYCLOTOMIC_FIELD_PID_13`, about 22.7% of the 81,168,680
+claims after atomic substitution. The interval accounts for rounding
+in the export log. The proof uses Galois transitivity to cover all
+prime ideals above each of 62 distinct rational primes. It needs one
+norm certificate per prime. The [proof-shortening challenge](CHALLENGE.md)
+measures alternative proofs of these identities by rechecking FLT
+in full. The fraction of claims is not an estimate of elapsed time.
