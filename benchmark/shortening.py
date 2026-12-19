@@ -35,12 +35,16 @@ def check_native(out, task):
         status = subprocess.run([tools/"holtrace-verify"], stdin=f,
                                 capture_output=True, check=True)
     message = (status.stdout + status.stderr).decode().strip()
+    verdict = subprocess.check_output(["build/verified-holtrace", "--huge-pages", task, out],
+                                      text=True).strip()
+    return report_native(out, task, message, verdict)
+
+
+def report_native(out, task, message, verdict):
     match = re.fullmatch(r"verified (\d+) bytes, (\d+) lines, (\d+) types, (\d+) terms, "
                          r"(\d+) infs, (\d+) thms, (\d+) typedefs", message)
     if not match or int(match[1]) != out.stat().st_size:
         raise RuntimeError(message)
-    verdict = subprocess.check_output(["build/verified-holtrace", "--huge-pages", task, out],
-                                      text=True).strip()
     context = "with 26 declaration checks" if task == "fermat" else "in trace context"
     if verdict != f"accepted {task} statement {context}":
         raise RuntimeError(verdict)

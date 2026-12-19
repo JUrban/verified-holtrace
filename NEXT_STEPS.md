@@ -9,11 +9,13 @@
 
 ## Reclaiming the archive
 
-[Logical theorem retirement](RESULTS.md#logical-retirement-of-theorems)
-is now proved for the experimental explicit and implicit claim reader.
-The next refinement must relate reusable physical slots to those logical
-indices. The C experiment also frees temporary terms and types, which
-requires a separate reachability argument.
+[Logical retirement](RESULTS.md#logical-retirement-of-theorems)
+and [owner checks for reusable slots](RESULTS.md#reusing-theorem-storage)
+are proved for the experimental explicit and implicit claim reader.
+Measure the cost of the logical-to-physical directory, owner checks
+and variable-length hypotheses. Refine the functional store to bounded
+indices and actual memory. The C experiment also frees temporary terms
+and types, which requires a separate reachability argument.
 
 [Measured pruned peaks](RESULTS.md#last-use-and-peak-live-sets) of
 261,194 theorem bodies and 342,264 sequent cells make the theorem

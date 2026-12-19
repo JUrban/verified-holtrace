@@ -1,0 +1,41 @@
+{
+  "task": "fermat",
+  "source": "18006c80b39d100e4c84885c53d125fd4f59e577cb559a9d2acdc573a78b92b5",
+  "image": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f",
+  "before": {
+    "bytes": 3521572579,
+    "terms": 203663095,
+    "types": 530053,
+    "claims": 96113704,
+    "cells": 211780422,
+    "instances": {
+      "patterns": 485360,
+      "nodes": 4194304,
+      "queries": 51739448,
+      "cutoffs": 6634030,
+      "changed": 2275922,
+      "bindings": 4427697,
+      "rules": {
+        "E": 617138,
+        "F": 3,
+        "P": 871966,
+        "S": 152588,
+        "T": 250,
+        "V": 482015,
+        "Z": 151962
+      }
+    }
+  },
+  "after": {
+    "sha256": "887e0c23a790ef68a2d9e660aa12a76323d9f52b88a1cc84f45f9faebd41353b",
+    "reference": "verified 3374586528 bytes, 374177191 lines, 527882 types, 193982776 terms, 89833266 infs, 89833265 thms, 25 typedefs",
+    "checker": "accepted fermat statement with 26 declaration checks",
+    "bytes": 3374586528,
+    "lines": 374177191,
+    "types": 527882,
+    "terms": 193982776,
+    "inferences": 89833266,
+    "claims": 89833265,
+    "subsets": 25
+  }
+}

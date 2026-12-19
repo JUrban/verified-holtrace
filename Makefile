@@ -2298,7 +2298,12 @@ test-shortening: shortening-tools
 	set -o pipefail; taskset -c $${CPU:-18} python3 benchmark/shortening.py prime | cmp - benchmark/shortening-prime.json
 shorten-fermat: shortening-tools
 	ulimit -s 262144 && taskset -c $${CPU:-17} python3 benchmark/shortening.py fermat $(if $(filter 1,$(KEEP)),--keep) >build/shortening-fermat.json
-.PHONY: bench-subsumed
+.PHONY: bench-subsumed bench-instances bench-instances-snapshot
+bench-instances-snapshot: checker reference-snapshot build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot --instances build/reference-snapshot/holtrace-verify build/verified-holtrace build/fermat-instances.50 >build/paired-instances-snapshot.json
+bench-instances: checker build/measure
+	CPU=$${CPU:-14} python3 benchmark/shortened-pairs.py fermat --instances >build/instances-pairs.json
+	python3 benchmark/shortened-pairs.py --summary build/instances-pairs.json
 bench-subsumed: checker build/measure
 	CPU=$${CPU:-13} python3 benchmark/shortened-pairs.py fermat --subsume >build/subsumed-pairs.json
 	python3 benchmark/shortened-pairs.py --summary build/subsumed-pairs.json

@@ -14,13 +14,24 @@ modes.add_argument("--library", choices=("prime", "multi"))
 modes.add_argument("--base", action="store_true")
 modes.add_argument("--snapshot", action="store_true")
 modes.add_argument("--origin", action="store_true")
+parser.add_argument("--instances", action="store_true",
+                    help="use the pinned native specialization proof of Fermat")
 for field in ("c", "candidate", "path"):
     parser.add_argument(field)
 args = parser.parse_args()
 c, candidate, path = args.c, args.candidate, args.path
 fingerprint = digest(path)
 target = args.library or "fermat"
-if fingerprint != {
+expected = None
+if args.instances:
+    if not (args.snapshot or args.base) or candidate != "build/verified-holtrace":
+        raise ValueError("use --snapshot or --base with the combined checker")
+    data = json.loads(Path(__file__).with_name("instances-fermat.json").read_text())
+    if data["image"] != digest(candidate+".image") or fingerprint != data["after"]["sha256"]:
+        raise ValueError("wrong checker or instance proof")
+    expected = data["after"]["reference"]
+    info["claims"] = data["after"]["claims"]
+elif fingerprint != {
         "prime": "dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631",
         "multi": "7d5960716543bdd12c7e2aaddbf97073527f657e8c5f9527a796b6dafc3a8710",
         "fermat": "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36",
@@ -81,7 +92,7 @@ if not args.origin:
     programs[0]["image_sha256"] = check_reference(c, variant)
 sample_pages = args.hint_c or args.base or args.snapshot
 # Leave time to read smaps even if locality reduces the wall time below 65 s.
-delay = 45 if candidate.startswith(("build/verified-holtrace", "build/typed-near-", "build/typed-scan-", "build/typed-late-", "build/typed-refs-", "build/typed-marker-", "build/typed-quartet-")) else 65
+delay = 30 if args.instances else 45 if candidate.startswith(("build/verified-holtrace", "build/typed-near-", "build/typed-scan-", "build/typed-late-", "build/typed-refs-", "build/typed-marker-", "build/typed-quartet-")) else 65
 if delay != 65:
     info["page_sample_delay_s"] = delay
 huge_pages = candidate == "build/verified-holtrace" and args.snapshot
@@ -95,7 +106,7 @@ for i in range(25 if target == "prime" else 5):
         program = programs[j]
         verdict, timing = run(program["binary"], path, bool(j) or args.origin, faults=sample_pages or bool(args.library),
                               sample_pages=sample_pages, sample_delay=delay, target=target,
-                              huge_pages=bool(j) and huge_pages)
+                              huge_pages=bool(j) and huge_pages, reference_verdict=expected)
         if verdict != program.setdefault("verdict", verdict):
             raise ValueError("verdict changed")
         pair.append(dict(program=j, **timing))

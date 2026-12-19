@@ -2509,6 +2509,35 @@ with a fresh run. The new pass replaced 2,210 derivations on the
 the rewritten proof before pruning and again after pruning to
 82,818 claims, 163,645 terms and 2,211,449 bytes.
 
+On the [FLT output of subsumption](benchmark/instances-fermat.json),
+the pass indexed 485,360 patterns before reaching the limit of
+4,194,304 nodes. Of 51,739,448 queries, 6,634,030 exhausted the search
+budget and 2,275,922 produced replacements, with a total of 4,427,697
+variable assignments. The unpruned rewrite grew by 35,453,250 bytes.
+Pruning then cut 6,280,439 claims and 9,680,319 terms from the input
+of this pass. The unmodified C checker and the released x86 checker
+both accepted the resulting file. The x86 task still required the
+exact FLT goal, the same axiom policy and all 26 anchors.
+
+| Native proof | Claims | Terms | Bytes |
+|---|---:|---:|---:|
+| Original pruned FLT | 109,639,392 | 212,606,319 | 3,915,837,298 |
+| Through subsumption | 96,113,704 | 203,663,095 | 3,521,572,579 |
+| Then specialization | 89,833,265 | 193,982,776 | 3,374,586,528 |
+| Total reduction | 18.06% | 8.76% | 13.82% |
+
+Starting with `build/fermat-subsumed.50`, run
+`CPU=14 KEEP=1 make instances-fermat`. This [producer](benchmark/instances.py)
+retains `build/fermat-instances.50` only after rechecking. The destination
+must be new. The SHA-256 is
+`887e0c23a790ef68a2d9e660aa12a76323d9f52b88a1cc84f45f9faebd41353b`.
+Production is a separate offline cost. In this run the matcher took
+199.86 s and the upstream pruner took 211.21 s on core 14. Checking
+requires only the new native file. `CPU=13 make bench-instances` runs
+the balanced comparison against the original file on both checkers.
+`CPU=17 make bench-instances-snapshot` runs five alternating pairs on
+the new proof with huge-page advice for both programs.
+
 ### Congruence and beta chains
 
 An internal edge connects two instructions in the selected family if
@@ -2652,6 +2681,34 @@ interface closure and axiom checks with `SEMANTIC_CHECKED`.
 This is a proof about logical theorem slots. The physical storage,
 term and type lifetimes and C rollback above still require refinement.
 The shipped checker uses the original header and stores all claims.
+
+### Reusing theorem storage
+
+[HT_BANK_REFINES](proof/reuse.ml) proves the same refinement for an
+archive with a fixed number of reusable slots. The placement function
+is arbitrary. It maps each absolute theorem number to a slot. The
+reader rejects an out-of-range placement and writes the new theorem
+and its absolute number there. A reference at distance `i` after
+`n` claims must have `i < n`. The slot for `n − 1 − i` must still
+name that exact owner, even if a different owner proved the same
+sequent. A slot can be reused as soon as its last needed read
+finishes, including for the result of that very instruction.
+
+The list `ht_bank` describes the view presented to the previous
+reader. Several entries can refer to the same physical payload.
+`HT_OWNER_NEXT` proves that no overwrite can restore a stale
+reference. `HT_BANK_PUSH` proves agreement at all surviving indices.
+`HT_BANK_FOLD` applies the checks at the point of use, including
+the witness for a type definition. The refinement quantifies over
+every input, capacity, placement and initial store. `HT_BANK_SOUND`,
+`HT_BANK_FERMAT` and `HT_BANK_ARITH` give the usual consequences.
+
+[Kernel tests](proof/reuse_examples.ml) include a two-slot wrap,
+a one-slot read followed by overwrite, a zero capacity, out-of-range
+placement, stale ordinary and implicit operands, both substitutions
+and a stale subset witness. This is a functional store model using
+unbounded logical numbers. Implementing its indices, payloads and
+bounds in x86 and reclaiming term nodes are separate work.
 
 ### Experimental filtered interner
 

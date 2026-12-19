@@ -11,17 +11,21 @@ from run import check_reference, digest, machine, run
 ORDERS = ("0132", "1203", "2310", "3021", "0213", "3120")
 
 
-def study(name, subsume=False):
+def study(name, variant):
     info = machine()
     with Path(__file__).with_name(f"shortening-{name}.json").open() as f:
         stats = json.load(f)
-    variant = "subsumed" if subsume else "shortened"
     short = stats["combined"]
-    if subsume:
+    if variant in ("subsumed", "instances"):
         update = json.loads(Path(__file__).with_name(f"subsume-{name}.json").read_text())
         parent = stats["source"] if name == "prime" else short["sha256"]
         if update["source"] != parent or update["image"] != stats["image"]:
             raise ValueError("unexpected proof or checker in subsumption report")
+        short = update["after"]
+    if variant == "instances":
+        update = json.loads(Path(__file__).with_name(f"instances-{name}.json").read_text())
+        if update["source"] != short["sha256"] or update["image"] != stats["image"]:
+            raise ValueError("unexpected proof or checker in specialization report")
         short = update["after"]
     inputs = []
     for path, sha, claims in (
@@ -90,9 +94,10 @@ def summarize(report):
 
 
 if __name__ == "__main__":
+    variants = {(): "shortened", ("--subsume",): "subsumed", ("--instances",): "instances"}
     if len(sys.argv)==3 and sys.argv[1]=="--summary":
         summarize(json.loads(Path(sys.argv[2]).read_text()))
-    elif len(sys.argv)>=2 and sys.argv[1] in ("fermat", "prime") and sys.argv[2:] in ([],["--subsume"]):
-        print(json.dumps(study(sys.argv[1], bool(sys.argv[2:])), indent=2))
+    elif len(sys.argv)>=2 and sys.argv[1] in ("fermat", "prime") and tuple(sys.argv[2:]) in variants:
+        print(json.dumps(study(sys.argv[1], variants[tuple(sys.argv[2:])]), indent=2))
     else:
-        raise SystemExit("use (prime | fermat) [--subsume] or --summary REPORT")
+        raise SystemExit("use (prime | fermat) [--subsume | --instances] or --summary REPORT")
