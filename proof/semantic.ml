@@ -79,3 +79,4 @@ needs "../proof/plain_theory.ml";;
 needs "../proof/plain_fermat.ml";;
 needs "../proof/fermat_model.ml";;
 needs "../proof/fermat_existence.ml";;
+needs "../proof/host_logic.ml";;
