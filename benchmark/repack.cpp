@@ -2,6 +2,7 @@
 #include "shortcuts.hpp"
 #include "pattern.hpp"
 #include "schemes.hpp"
+#include "lift.hpp"
 using namespace native;
 int main(int argc,char **argv) {
     if (argc<2) return 2;
@@ -12,6 +13,7 @@ int main(int argc,char **argv) {
         if(!strcmp(argv[i],"--partition")) part=true;
         else if(!finished && !strcmp(argv[i],"--cuts")) shortcuts();
         else if(!finished && !matched && !strcmp(argv[i],"--match")) {pattern::apply();matched=true;}
+        else if(i==2 && !strcmp(argv[i],"--lift")) {lift::apply();finished=true;}
         else if(!finished && !strcmp(argv[i],"--schemes")) {schemes::apply();finished=true;}
         else return 2;
     }
