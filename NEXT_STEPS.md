@@ -9,6 +9,12 @@
 
 ## Reclaiming the archive
 
+[Logical theorem retirement](RESULTS.md#logical-retirement-of-theorems)
+is now proved for the experimental explicit and implicit claim reader.
+The next refinement must relate reusable physical slots to those logical
+indices. The C experiment also frees temporary terms and types, which
+requires a separate reachability argument.
+
 [Measured pruned peaks](RESULTS.md#last-use-and-peak-live-sets) of
 261,194 theorem bodies and 342,264 sequent cells make the theorem
 archive a useful first test. Keep logical theorem indices monotone

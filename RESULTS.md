@@ -311,7 +311,7 @@ Ubuntu 24.04.3, Linux 7.0.0-44-generic x86-64, glibc 2.39. Intel Xeon Platinum 8
 
 GCC 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.2), GNU binutils 2.42. [Source revisions](README.md#source-lock) and [input hashes](scripts/setup.sh) are pinned. The reference build runs `make -B -j4 DSECCOMP= LIBSECCOMP= holtrace-verify holtrace-prune` in the release tree, with upstream `gcc -O3 -fwrapv -Wall -Wextra -g -march=native -mtune=native`. Debug paths and native CPU tuning can change the reference binary hash. [Makefile](Makefile) records all slice flags. The x86 implementation is assembled directly.
 
-Each row uses five fresh processes reading identical uncompressed local files through stdin, with the file cache warmed by SHA-256. [The timer](benchmark/run.py) starts before launching [a small wait4 helper](benchmark/measure.c) and stops after exit and output validation. It includes process launch, reading input and result reporting. User and system times are separate medians in seconds. RSS is the largest child peak in KiB. These are warm-file measurements. Cold storage, decoded input already in the process, and decompression remain unmeasured.
+Each row uses five fresh processes reading identical uncompressed local files through stdin, with the file cache warmed by SHA-256. [The timer](benchmark/run.py) starts before launching [a small wait4 helper](benchmark/measure.c) and stops after exit and output validation. It includes process launch, reading input and result reporting. User and system times are separate medians in seconds. RSS is the largest child peak in KiB. These are warm-file measurements. The [separate input tests](#local-storage-and-compressed-input) include cold page-cache starts.
 
 ## Shared inputs
 
@@ -1542,7 +1542,17 @@ machine theorem concerns the bytes actually presented to the checker.
 zstd 1.5.5 with `--single-thread --no-asyncio -3` compressed the pruned
 input to 1,143,236,549 bytes, SHA-256
 `b8fff64fb13d127f7edb76d3a3671a556d9746a5dbeaae5e043240925ee35e56`.
-Full-file timings are pending.
+The [five plain pairs](benchmark/paired-storage.json) all started
+with zero of 956,015 pages resident. Both checkers accepted every run.
+The median of the five within-pair wall-time ratios was **0.5521**
+(range 0.5356–0.5596). The checker and C executable hashes match the
+[warm comparison](#combined-checker-without-page-advice). Other cores
+were busy with proof work and some runs overlapped trace analysis.
+
+| Plain file, CPU 17 | Median wall s (range) | Median user s | Median system s | Peak RSS KiB |
+|---|---:|---:|---:|---:|
+| Verified checker | 76.33 (73.94–76.76) | 58.59 | 15.14 | 21,136,696 |
+| Unmodified C | 138.29 (135.06–141.89) | 119.35 | 17.64 | 23,052,332 |
 
 ### Locality profile
 
@@ -2470,6 +2480,26 @@ comparison. On the [128 MiB anchor prefix](#bucket-locality-experiment),
 the unmodified reader peaked at 931,884 KiB. Keeping all reconstructed
 terms raised that to 1,514,284 KiB. Releasing blocks brought it down
 to 611,116 KiB. The smaller input alone did not save memory.
+
+### Logical retirement of theorems
+
+[HT_SPARSE_REFINES](proof/retire.ml) quantifies over all input bytes,
+a retention decision for every slot after every record and arbitrary
+replacement contents. On success the [implicit reader](proof/implicit.ml)
+that retains the full archive returns exactly the same history, hypotheses
+and conclusion. Retired slots count towards distances and can never
+become live again. The reader checks availability when it actually
+uses an operand, including a pending rule at `t`, a witness at `A`
+and the final goal. A bad hint can cost acceptance. An export label
+does not read a theorem in this single-file semantics.
+
+`HT_SPARSE_SOUND` gives derivability. `HT_SPARSE_FERMAT` and
+`HT_SPARSE_ARITH` retain the usual statement and arithmetic assumptions.
+[Kernel reductions](proof/retire_examples.ml) exercise stale references
+even when the replacement theorem matches, alongside accepted controls.
+This is a proof about logical theorem slots. The physical storage,
+term and type lifetimes and C rollback above still require refinement.
+The shipped checker uses the original header and stores all claims.
 
 ### Experimental filtered interner
 
