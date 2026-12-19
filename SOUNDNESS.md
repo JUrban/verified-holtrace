@@ -14,9 +14,11 @@ and the [semantic corollaries](#semantic-corollaries).
 
 ## Fermat trust boundary
 
-The [linked starter theorem](proof/startup_machine.ml) for the measured
-`build/typed-start fermat` starts at `ht_startup` and ends on return to
-the caller with the result in `RAX`. It includes the 125-byte initializer.
+The [linked starter theorem](proof/startup_machine.ml) starts at
+`ht_startup` and ends on return to the caller with the result in `RAX`.
+It covers the [locality image](RESULTS.md#inline-locality-build) in
+`typed-near-base` and `typed-near-start`, with a separate replay for
+the compact baseline `typed-start`. It includes the 125-byte initializer.
 The core theorem starts at `ht_inference`. Both use a single native proof file.
 
 | Layer | What the result relies on |

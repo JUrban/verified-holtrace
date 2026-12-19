@@ -2,18 +2,16 @@
 
 **[HT_TASK_MACHINE](proof/typed_assembly.ml#L128)** is a HOL Light theorem about a 25,981-byte x86-64 HOLTrace checker. For any input bytes and [task](proof/typed_task.ml), under the call contract, returning 1 implies a derivation of the specified closed goal with empty hypotheses in the checked theory. The task supplies three permitted axiom statements and a list of required declarations. The proof covers parsing, all ten inference rules, definitions, subset types and the final comparison.
 
-The [linked entry theorem HT_START_TASK_MACHINE](proof/startup_machine.ml#L14) covers the measured `build/typed-start` from the first instruction of its 125-byte initializer to return. The [clean replay](RESULTS.md#linked-startup-trial) checked the entire 26,621-byte image, including 515 bytes of embedded data.
+[HT_START_TASK_MACHINE](proof/startup_machine.ml#L14) covers the measured checker from the first instruction of its 125-byte initializer to return. [Clean HOL Light replays](RESULTS.md#semantic-proof-replay) verified the entire 26,621-byte image, including 515 bytes of data. The [Fermat corollary](proof/startup_machine.ml#L29) fixes [Fermat’s Last Theorem](proof/plain_fermat.ml), eta, choice, infinity and 26 declarations. The same code also has [prime and Jordan corollaries](SOUNDNESS.md#library-instances) in their traces’ own theories.
 
-The [Fermat corollary](proof/startup_machine.ml#L29) fixes [Fermat’s Last Theorem](proof/plain_fermat.ml), eta, choice, infinity and 26 declarations. The same code also has [prime and Jordan corollaries](SOUNDNESS.md#library-instances) in their traces’ own theories. **[Clean HOL Light replays](RESULTS.md#generalized-call-replay)** passed for both wide and compact machine code, including all three corollaries.
+**One core, 109,639,392 claims.** Without page advice, `typed-near-base` checked the complete pruned FLT proof in **88.41 seconds** median, using **35.05% less time** than Bernstein’s unmodified C checker by median paired ratio. The two launchers below use [the same verified image](RESULTS.md#inline-locality-build). Each row gives five alternating pairs on the same core and warm file, including startup, allocation, input and exit. Other cores were running proofs.
 
-**One core, 109,639,392 claims** — each row gives five alternating pairs on the same pruned FLT file. Both x86 launchers use the same verified image. Times include allocation, input and exit. The ratio is the median of the five paired wall-time ratios.
-
-| Memory policy | x86 median | C median | x86 / C | [Huge-page coverage at 65 s](benchmark/PAGES.md) |
+| Memory policy | x86 median | C median | Median paired x86 / C | [Huge-page coverage at 45 s](benchmark/PAGES.md) |
 |---|---:|---:|---:|---|
-| [No advice, unmodified C](RESULTS.md#no-page-advice-in-either-program) | 129.22 s | 139.24 s | 0.930 | Both 0% |
-| [Huge pages, modified C allocator](RESULTS.md#nearly-full-huge-page-coverage-in-both-programs) | 86.54 s | 115.28 s | 0.755 | x86 99.998%, C 99.79–99.80% |
+| [No advice, unmodified C](RESULTS.md#locality-without-page-advice) | 88.41 s | 136.00 s | 0.649 | Both 0% |
+| [Huge pages, modified C allocator](RESULTS.md#matched-runs-with-bucket-locality) | 74.13 s | 122.05 s | 0.607 | x86 99.997%, C 99.729–99.731% |
 
-**Faster verified build.** [`build/typed-near-start`](RESULTS.md#inline-locality-build) groups hash buckets by the larger child ID. It passed the clean linked proof at `8ecac1b`. In a separate [five-pair series](RESULTS.md#matched-runs-with-bucket-locality) it took **74.13 s** against **122.05 s** for the same modified C allocator (paired ratio 0.607). Both had over 99.72% huge-page coverage at 45 s. Other cores were running proofs in this series.
+The second row uses `typed-near-start` and a [modified C control](benchmark/reference-thp.py) that reserves vectors and an input buffer to obtain comparable huge-page coverage. See also the [earlier compact baseline](RESULTS.md#no-page-advice-in-either-program).
 
 **[Trust boundary](SOUNDNESS.md#fermat-trust-boundary)** — the derivation has no model premise. Given a universe with a small infinite domain, the [semantic corollaries](SOUNDNESS.md#semantic-corollaries) give model existence, validity and [FLT in HOL Light’s native arithmetic](SOUNDNESS.md#fermat-in-host-arithmetic). All four builds passed [clean replays](RESULTS.md#semantic-proof-replay). Both results rely on HOL Light and OCaml, the s2n-bignum x86 model, correct loading of the code, layout and task data, stable input, the OS and hardware. Allocation, I/O and reporting the return bit are external. The checker validates the actual proof from the beginning. No trace digest, theorem import or pruner verdict is trusted.
 
@@ -36,14 +34,13 @@ CPU=17 make test-typed-multi   # full multi.50 check, allow 10 GiB
 CPU=17 make test-library-entry # Linux/GDB audits for prime and multi
 ```
 
-Choose an available CPU in place of 17. Both `make prove-typed` and `make prove-compact` create a fresh `build/wide28-*` proof directory. Require successful exit and `TYPED_CHECKED` in the proof log. For a smaller test after `make prove-compact`, run `build/typed-start prime build/prime.50`. For the full run, [prepare the single-file proof](#fermat) first.
+Choose an available CPU in place of 17. Each machine proof target above creates a fresh `build/wide28-*` proof directory. Require successful exit and `TYPED_CHECKED` in the proof log. For a smaller test after `make prove-near`, run `build/typed-near-base prime build/prime.50`. For the full run, [prepare the single-file proof](#fermat) first.
 
 ```sh
-CPU=17 make test-start
-taskset -c 17 build/typed-start fermat build/fermat-pruned.50
-CPU=17 make bench-base
-CPU=17 make bench-snapshot
-CPU=17 make test-near-start bench-near-snapshot
+CPU=17 make test-near-base test-near-start
+taskset -c 17 build/typed-near-base fermat build/fermat-pruned.50
+CPU=17 make bench-near-base
+CPU=17 make bench-near-snapshot
 ```
 
 The expected verdict is `accepted fermat statement with 26 declaration checks`. The [report](REPORT.md#reproduction) gives the artifact checks. For incremental work see [DMTCP](#incremental-hol-light-sessions). Earlier targets including `make prove` are documented in [HISTORY.md](HISTORY.md).

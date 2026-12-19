@@ -12,25 +12,18 @@ the parser, all ten inference rules, definitions, subset types and
 the final sequent comparison. No part of the proof trace is assumed
 correct.
 
-[Two clean replays](RESULTS.md#generalized-call-replay) verified this
-theorem and three corollaries for two different interners. With no
-page advice, the compact checker and its 125-byte initializer checked
-109,639,392 claims in a pruned proof of Fermat’s Last Theorem in
-**129.22 seconds median on one core**. Bernstein’s unmodified C
-checker took **139.24 seconds**. All ten samples showed zero
-anonymous huge pages. With huge pages and a modified C allocator, the
-same verified image took **86.54 seconds** against **115.28 seconds**
-for C. The [combined entry proof](proof/startup_machine.ml)
-and [complete image audit](RESULTS.md#linked-startup-trial) passed in a
-fresh HOL Light process.
+[Clean HOL Light replays](RESULTS.md#semantic-proof-replay) verified
+the generic call and its three specializations. The [linked entry](proof/startup_machine.ml)
+includes a 125-byte initializer. On one core, the [locality build](RESULTS.md#inline-locality-build)
+checked 109,639,392 claims in a pruned proof of Fermat’s Last Theorem
+in **88.41 seconds median**. Bernstein’s unmodified C checker took
+**136.00 seconds**. Neither requested huge pages. The verified checker
+finished first in all five pairs.
 
-A [later build](RESULTS.md#inline-locality-build) appends certain
-binder-free projections directly and groups hash buckets by the larger
-child ID. `make prove-near` passed from scratch at `8ecac1b`. The linked
-image and the ELF were identical to those used in [five matched pairs](RESULTS.md#matched-runs-with-bucket-locality).
-With proof load on other cores the locality build took 74.129 s median
-and the modified C control 122.051 s. At 45 s both had over 99.72%
-huge-page coverage. These are separate runs from the compact comparison.
+With huge pages and a modified C allocator the same verified image took
+**74.13 seconds** against **122.05 seconds** for C. Both programs had
+over 99.72% anonymous huge-page coverage at the sample point in each pair.
+The [measurements](#experiment) separate the two memory policies.
 
 ## The call theorem
 
@@ -81,7 +74,9 @@ implement alpha-equivalence, including capture-avoiding comparisons
 for term and type substitution. Hypotheses are compared in both
 directions. The [compact interner](proof/compact.ml) uses a bit mask
 to exclude impossible bucket hits and checks full keys on collisions.
-Each claim is validated before publication. At EOF no request may
+The [locality variant](proof/term_hash.ml)
+groups buckets by the larger child ID. It also appends some binder-free
+projections directly. Each claim is validated before publication. At EOF no request may
 remain and all declaration requirements must have been met.
 [The composition](SOUNDNESS.md#composition-of-the-typed-driver)
 discharges every record handler.
@@ -135,13 +130,14 @@ The C launcher, register-saving wrapper, allocation, file selection,
 printing, OS failure handling and hardware remain external. The
 [trust table](SOUNDNESS.md#fermat-trust-boundary) details the contract.
 
-The [instruction inventory](SOUNDNESS.md#which-x86-instructions-are-used)
-lists 90 forms and explains the overlapping error return in the compact
-interner. The separate `make test-cosim` target compares representative
-instructions with native hardware using the pinned upstream simulator.
-All [146 sampled cases](tests/cosim-results.txt) passed on this host.
+The [instruction inventory](tests/forms-near.md) lists 93 forms.
+The [overlapping error return](SOUNDNESS.md#which-x86-instructions-are-used)
+in the compact interner reuses three bytes of an immediate operand.
+The proof checks both decodings. `make test-near-cosim` compares
+representative instructions with native hardware using the pinned
+upstream simulator. All [149 sampled cases](tests/cosim-near-results.txt)
+passed on this host. This finite test leaves the x86 model trusted.
 
-The [GDB test](tests/entry.py) reads actual process memory at entry.
 On pruned FLT, the startup test poisons 104 bytes at 13 destinations
 before the first instruction, then checks the initialized state and 60
 disjoint ranges. This tests a concrete launch. The machine theorem
@@ -158,44 +154,40 @@ with 207,386,250 claims. A [separate HOL Light replay](RESULTS.md#independent-ke
 checked every pruned claim without imports and confirmed the same
 closed goal and unchanged axioms.
 
-[Five alternating pairs](benchmark/paired-base.json) used one logical CPU
-(17) of an Intel Xeon Platinum 8173M. Each sample ran a fresh process
-on the same warm 3,915,837,298-byte file. Time includes startup, input
-access and exit. Proof jobs ran on other cores. C reads stdin and permits
-supplied axioms. The x86 checker additionally enforces the goal,
-axioms and declaration policy. All ten runs accepted.
+[Five alternating pairs](benchmark/paired-near-base.json) used one
+logical CPU (17) of an Intel Xeon Platinum 8173M. Each sample ran a
+fresh process on the same warm 3,915,837,298-byte file. Time includes
+startup, input access and exit. Proof jobs ran on other cores. C reads
+stdin and permits supplied axioms. The x86 checker additionally enforces
+the goal, axioms and declaration policy. All ten runs accepted.
 
 | Program | Median wall s | Range s | Median user s | Median system s | Peak RSS KiB |
 |---|---:|---:|---:|---:|---:|
-| Unmodified C, 20261122 | 139.241 | 136.334–144.334 | 123.090 | 16.061 | 23,052,332 |
-| `typed-start-base` | 129.222 | 127.612–129.728 | 114.720 | 14.227 | 22,041,684 |
+| Unmodified C, 20261122 | 136.002 | 135.585–136.368 | 119.092 | 16.717 | 23,052,332 |
+| `typed-near-base` | 88.415 | 87.212–88.721 | 74.683 | 13.391 | 21,641,172 |
 
-The median within-pair wall-time ratio was 0.9302. The checker used
-6.98% less time and finished first in all five pairs. The
-[page measurements](benchmark/PAGES.md#neither-program-requests-huge-pages)
-show zero anonymous huge pages in both processes at 65 seconds in each pair.
+The median within-pair wall-time ratio was 0.64946, or 35.05% less time.
+The [45-second samples](benchmark/PAGES.md#locality-without-page-advice)
+showed zero anonymous huge pages in both processes in each pair.
 
-A [second five-pair series](benchmark/paired-snapshot.json) gave C
-a [modified allocator](benchmark/reference-thp.py) that reserves the
-vectors and input buffer. It retained C’s growth and clearing logic.
-The [samples](benchmark/PAGES.md#c-vectors-and-input-snapshot-reserved)
-at 65 seconds showed 99.7944–99.7952% huge-page coverage for C and
-99.9979% for the compact checker. This addresses the coverage gap in
-the [earlier comparison](RESULTS.md#page-advice-for-both-programs).
+A [second five-pair series](benchmark/paired-near-snapshot.json) used a
+[modified C allocator](benchmark/reference-thp.py) that reserves vectors
+and an input buffer. It retained C’s growth and clearing logic. The
+[samples at 45 seconds](benchmark/PAGES.md#locality-against-the-reserved-c-snapshot)
+showed 99.7291–99.7309% huge-page coverage for C and 99.9973% for the
+locality checker. This addresses the coverage gap in the [earlier
+comparison](RESULTS.md#page-advice-for-both-programs).
 
 | Program | Median wall s | Range s | Median user s | Median system s | Peak RSS KiB |
 |---|---:|---:|---:|---:|---:|
-| Modified C, reserved vectors and input | 115.279 | 114.556–121.342 | 107.514 | 7.439 | 23,073,356 |
-| `typed-start` | 86.544 | 86.334–87.218 | 82.656 | 3.817 | 22,064,920 |
+| Modified C, reserved vectors and input | 122.051 | 121.269–126.030 | 116.120 | 5.794 | 23,073,628 |
+| `typed-near-start` | 74.129 | 73.591–74.773 | 70.208 | 3.815 | 22,064,920 |
 
-The median paired ratio was 0.7550, or 24.50% less time. The long
-proof jobs were paused for the second series. Differences in background
-load and allocation policy limit comparisons across the two series.
-
-Both launchers use the same [26,621-byte image](RESULTS.md#linked-startup-trial)
-with SHA-256 `c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc`.
-The default `typed-start` uses `MADV_HUGEPAGE` on large allocations.
-The [base launcher](RESULTS.md#no-page-advice-in-either-program) uses `calloc`.
+The median paired ratio was 0.6068. Background proof load and allocation
+policy limit comparisons across the two series. Both launchers use the
+same [26,621-byte image](RESULTS.md#inline-locality-build).
+`typed-near-start` uses `MADV_HUGEPAGE` on large allocations.
+`typed-near-base` uses `calloc`.
 
 ## Reproduction
 
@@ -207,23 +199,23 @@ Proof replay runs separately from timed checking.
 set -e
 git clone https://github.com/JUrban/verified-holtrace.git
 cd verified-holtrace
-git checkout --detach d5b90f801de73a832db62dccb51110aee1be8ddd
+git checkout --detach 1c3b0542162a2dada41cd32a97fecebb193c3f26
 make setup
-make prove-compact
-objcopy -O binary -j .ht_start build/typed-start build/extracted.bin
-cmp build/extracted.bin build/typed-start.image
-cmp build/typed-compact.bin build/typed-start.bin
-sha256sum build/typed-start{,.image,.bin}
-build/typed-start prime build/prime.50
+make prove-near
+objcopy -O binary -j .ht_start build/typed-near-start build/extracted.bin
+cmp build/extracted.bin build/typed-near-start.image
+cmp build/typed-near-base.bin build/typed-near-start.bin
+sha256sum build/typed-near-{base,start}{,.image,.bin}
+build/typed-near-start prime build/prime.50
 make fermat > build/fermat.log 2>&1
 CPU=18 make join-fermat
 CPU=18 make prune-fermat
 sha256sum build/fermat-pruned.50
-taskset -c 17 python3 tests/entry.py --compact --startup build/typed-start build/fermat-pruned.50
-taskset -c 17 build/typed-start fermat build/fermat-pruned.50
-CPU=17 make bench-base
-cmp build/typed-start.image build/typed-start-base.image
-CPU=17 make bench-snapshot
+CPU=17 make test-near-base test-near-start
+taskset -c 17 build/typed-near-base fermat build/fermat-pruned.50
+CPU=17 make bench-near-base
+cmp build/typed-near-start.image build/typed-near-base.image
+CPU=17 make bench-near-snapshot
 ```
 
 Require successful commands, `TYPED_CHECKED` in the fresh proof log,
@@ -237,7 +229,9 @@ host. No checkpoint is required.
 | Artifact | SHA-256 |
 |---|---|
 | Pruned input | `6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36` |
-| Compact checker, 25,981 bytes | `00ffe3237e45d4c4f0cea8aede452fbc802f2d8cce07b6a82cbc3dd5c63d0fed` |
-| `.ht_start` with 515 bytes of data and 125-byte prefix | `c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc` |
-| ELF including launcher | `26212ad3d218c3e765f10617eaf27cd3d2093133f69bf5a6dda1966f0287db98` |
-| C control with advice | `97dec35e3a5f6e6d41f7e48db13c1801a9f438859cb7b94f2593ed6a958dce94` |
+| Locality checker, 25,981 bytes | `138b1cb55a8f2017bc06746156deaa76e77794c29fbb92f671419de3b3c41e68` |
+| `.ht_start` with 515 bytes of data and 125-byte prefix | `2c2026f327b537db4eab1a487537d02436e0038ac28487badec47331994ee4e8` |
+| `typed-near-base` ELF | `1c438f360b7ec93b33b9ef22c47d894c1ccdb8417d9218134d00c7f26ff643c3` |
+| `typed-near-start` ELF | `8cb9395c10053ad327db55768b36ab4535d4aea79375815c8e3726f6e099bc90` |
+| Unmodified C, allocated image without build ID | `e96ed5f01adbe5edd791340e8ee3d161664484ccdaa49ea58775b64bb8850877` |
+| Modified C, allocated image without build ID | `9d16235f8d5d7f03758a4361c9981711e1a774644376c0a5866d7d6d283f595c` |
