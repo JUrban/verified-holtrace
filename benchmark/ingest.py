@@ -110,10 +110,10 @@ if sha != ("dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631" if
     raise ValueError("wrong trace")
 zstd = shutil.which("zstd")
 programs = [dict(binary=b, sha256=digest(b), typed=typed) for b, typed in
-            [("build/holtrace-20261122/holtrace-verify", False), ("build/typed-near-base", True)]]
+            [("build/holtrace-20261122/holtrace-verify", False), ("build/verified-holtrace", True)]]
 programs[0]["image_sha256"] = check_reference(programs[0]["binary"], "original")
 image = digest(programs[1]["binary"]+".image")
-if image != "2c2026f327b537db4eab1a487537d02436e0038ac28487badec47331994ee4e8":
+if image != "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f":
     raise ValueError("unexpected linked image")
 if args.mode == "zstd":
     info.update(zstd_sha256=digest(zstd), zstd_version=subprocess.check_output([zstd, "--version"], text=True).strip())

@@ -1517,7 +1517,7 @@ memory allocation policy.
 
 ### Local storage and compressed input
 
-`CPU=17 make bench-storage bench-zstd` compares `typed-near-base` with
+`CPU=17 make bench-storage bench-zstd` compares `verified-holtrace` with
 unmodified C without page advice. [The harness](benchmark/ingest.py)
 copies the plain or compressed file into a private work directory on
 the local filesystem, syncs that copy and uses `POSIX_FADV_DONTNEED`
@@ -1525,7 +1525,7 @@ on it alone. Before each launch, `mincore` must show **zero** resident
 pages in the input file. This tests the Linux page cache. Device,
 controller and filesystem caches can still be warm. No global cache
 setting changes. Each series has five pairs with alternating order.
-The [warm input runs](#matched-runs-with-bucket-locality) use different
+The [warm input runs](#combined-checker) use different
 conditions.
 
 For compressed input, each timed run begins by launching zstd on the
