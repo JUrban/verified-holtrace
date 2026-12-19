@@ -33,7 +33,8 @@ if args.origin:
     info["control"] = "compact with graph dump disabled"
 elif args.snapshot:
     if c != "build/reference-snapshot/holtrace-verify" or candidate not in (
-            "build/typed-start", "build/typed-mask-start", "build/typed-near-start", "build/typed-scan-start"):
+            "build/typed-start", "build/typed-mask-start", "build/typed-near-start", "build/typed-scan-start",
+            "build/typed-late-start"):
         raise ValueError("use the reserved snapshot and the linked starter with page hints")
     info["c_variant"] = "reference-thp.py --snapshot"
 elif args.library:
@@ -45,7 +46,7 @@ elif args.library:
     info.update(target=target, checker_image=image, page_advice=False)
 elif args.base:
     if c != "build/holtrace-20261122/holtrace-verify" or candidate not in (
-            "build/typed-start-base", "build/typed-near-base", "build/typed-scan-base"):
+            "build/typed-start-base", "build/typed-near-base", "build/typed-scan-base", "build/typed-late-base"):
         raise ValueError("use unmodified C and the linked starter without explicit page hints")
     info["page_advice"] = False
 elif args.hint_c:
@@ -60,6 +61,7 @@ if args.base or args.snapshot:
             "build/typed-mask": "7815c641bcebe364abf05560924b757256e3d2e18ff6b2a6a080ee27e668c063",
             "build/typed-near": "2c2026f327b537db4eab1a487537d02436e0038ac28487badec47331994ee4e8",
             "build/typed-scan": "60cb8cf93942531ed1f4bb9c970923841c080802a221a6c024ba8032dbf5d63b",
+            "build/typed-late": "83db34c2f53ba4ac31f5f4c63bea1406f17d72f442d8d2e985c180b7256e4092",
     }[candidate.removesuffix("-base").removesuffix("-start")]:
         raise ValueError("unexpected linked checker")
     info["checker_image"] = image
@@ -68,7 +70,7 @@ if not args.origin:
     programs[0]["image_sha256"] = check_reference(c, variant)
 sample_pages = args.hint_c or args.base or args.snapshot
 # Leave time to read smaps even if locality reduces the wall time below 65 s.
-delay = 45 if candidate.startswith(("build/typed-near-", "build/typed-scan-")) else 65
+delay = 45 if candidate.startswith(("build/typed-near-", "build/typed-scan-", "build/typed-late-")) else 65
 if delay != 65:
     info["page_sample_delay_s"] = delay
 pairs = []

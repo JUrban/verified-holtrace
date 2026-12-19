@@ -9,6 +9,7 @@ case "$*" in
     "") table=tests/forms.md ;;
     --mask) table=tests/forms-mask.md ;;
     --near) table=tests/forms-near.md ;;
+    --late) table=tests/forms-late.md ;;
     --frame) table=tests/forms-frame.md ;;
     *) exit 2 ;;
 esac

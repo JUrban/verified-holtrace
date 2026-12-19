@@ -1607,6 +1607,23 @@ variants passed the same declaration and prime tests as the earlier
 experiment. These prefix timings include unrelated proof load. The
 machine proof for the direct route is outstanding.
 
+`CPU=17 make test-late-start` builds the direct route from [late.S](src/late.S)
+with the vector name scanner. The image matches `shortcut-4` byte for
+byte. [The inventory](tests/forms-late.md) has 96 forms, 7,396 core
+positions and 21 startup positions. Both page policies passed the
+60-region entry audit, the declaration checks and prime.50. Standalone
+HOL Light checks passed for the [tag and carry tests](proof/late_code.ml),
+[declaration hook](proof/late_hook.ml), [two-way branch](proof/late_forward.ml)
+and [claim entry](proof/late_inner.ml). `make prove-late` runs the linked
+proof in a separate build directory. Full replay is pending.
+
+| Artifact | SHA-256 |
+|---|---|
+| `build/typed-late-start` | `f20308b04cc3bc1efd656d4543c38c0d4d861795fce10ea0fef534208299cb39` |
+| `build/typed-late-base` | `aa4989604376a8d43a3f7988ee1d6a8ab0f1cc22fdda305364d8c096546b5174` |
+| 26,621-byte image | `83db34c2f53ba4ac31f5f4c63bea1406f17d72f442d8d2e985c180b7256e4092` |
+| 25,981-byte checker | `2db20cad7cafa40deb96d79112c8389cf752a0b1cd75e07513bc28f072e39a0b` |
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.

@@ -225,7 +225,7 @@ core-fermat:
 replay: core
 	scripts/replay.sh
 clean:
-	rm -f build/typed-late{,.classes,.bin} build/typed-late-{start,base}{,.bin,.image}
+	rm -f build/paired-late-{base,snapshot}.json build/typed-late{,.classes,.bin} build/typed-late-{start,base}{,.bin,.image}
 	rm -f build/late.{o,bin}
 	rm -f build/typed-scan-{base,start}{,.image,.bin} build/{hint-scan-test,hint-scan.json,paired-scan-{base,snapshot}.json,scan-{base,start}{,.image}}
 	rm -f build/typed-library{,.bin,.image} build/paired-library-{prime,multi}.json
@@ -2001,3 +2001,15 @@ test-late-start: typed-late
 		taskset -c $${CPU:-17} python3 tests/anchors.py build/typed-late-$$mode && \
 		taskset -c $${CPU:-17} build/typed-late-$$mode prime build/prime.50 || exit 1; \
 	done
+
+.PHONY: test-late-forms test-late-cosim
+test-late-forms: typed-late
+	python3 tests/forms.py --late | cmp - tests/forms-late.md
+test-late-cosim: test-late-forms
+	tests/cosim.sh --late
+
+.PHONY: bench-late-snapshot bench-late-base
+bench-late-snapshot: typed-late reference-snapshot build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot build/reference-snapshot/holtrace-verify build/typed-late-start build/fermat-pruned.50 >build/paired-late-snapshot.json
+bench-late-base: typed-late build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --base build/holtrace-20261122/holtrace-verify build/typed-late-base build/fermat-pruned.50 >build/paired-late-base.json

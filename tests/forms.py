@@ -8,9 +8,15 @@ import sys
 import tempfile
 
 mask = sys.argv[1:2] == ["--mask"]
-frame = sys.argv[1:2] == ["--frame"]
+late = sys.argv[1:2] == ["--late"]
+frame = late or sys.argv[1:2] == ["--frame"]
 near = frame or sys.argv[1:2] == ["--near"]
-if frame:
+if late:
+    del sys.argv[1]
+    image = Path("build/typed-late-start.image").read_bytes()
+    core = Path("build/typed-late-start.bin").read_bytes()
+    expected = "83db34c2f53ba4ac31f5f4c63bea1406f17d72f442d8d2e985c180b7256e4092"
+elif frame:
     del sys.argv[1]
     image = Path("build/typed-frame-start.image").read_bytes()
     core = Path("build/typed-frame-start.bin").read_bytes()
@@ -155,7 +161,7 @@ pool = {"reg": [], "mem": []}
 count = core.count(bytes.fromhex("4869c131c0c361"))
 if count != (14 if near else 17 if mask else 18):
     raise ValueError("unexpected interner count")
-variant = ", fused record reader" if frame else ", locality variant" if near else ", mask variant" if mask else ""
+variant = ", direct dispatch" if late else ", fused record reader" if frame else ", locality variant" if near else ", mask variant" if mask else ""
 print(f"""# Instruction forms in the linked checker{variant}
 
 The {count} compact interners each save three bytes by returning zero on a
