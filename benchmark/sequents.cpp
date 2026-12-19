@@ -180,8 +180,8 @@ int main(int argc, char **argv) {
     bool encode=argc==5 && !strcmp(argv[2],"--implicit");
     if (argc!=2 && argc!=4 && !examine && !encode) return 2;
     read_trace(argv[1]);
-    if (argc==4 && !strcmp(argv[2],"--instances")) {
-        instances::write(argv[1],argv[3]);
+    if (argc==4 && (!strcmp(argv[2],"--instances") || !strcmp(argv[2],"--closed"))) {
+        instances::write(argv[1],argv[3],!strcmp(argv[2],"--closed"));
         puts("}");
         check(!fflush(stdout));
         return 0;

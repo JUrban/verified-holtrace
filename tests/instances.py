@@ -31,3 +31,30 @@ ordinary(b"U7\nt7 7\nS!\nt7 7\n", 0)
 ordinary(b"U6\nt6 6\n/!SAVED\nS!\nt6 6\n", 0)
 ordinary(b"U4\nt4 4\nS!\nt4 4\n", 0)
 print("PASS: simultaneous substitution, conflicting occurrence, shared parent, identity")
+
+
+def under_binder(literal, expected):
+    # The free x of (literal x) can change to y only if literal does
+    # not depend on x. In particular, its own bound x may stay intact.
+    data = (b"HOLTrace 1\nb0bool\nb2!!fun\nd@x\nd@y\n" + literal +
+            b"e@2 0\ne@2 1\nU3\nt3 3\nU4\nt4 4\nS!\nt4 4\n")
+    with tempfile.TemporaryDirectory(dir="build") as tmp:
+        before, out = Path(tmp)/"before", Path(tmp)/"after"
+        before.write_bytes(data)
+        result = json.loads(subprocess.check_output(
+            ["build/sequents",before,"--closed",out]))
+        assert result["instances"]["changed"] == expected, result
+        assert result["closed_terms"] == expected
+        if expected:
+            assert b"S@%$\n" in out.read_bytes()
+        else:
+            assert out.read_bytes() == data
+        for path in (before, out):
+            with path.open("rb") as f:
+                subprocess.run(["build/holtrace-20261122/holtrace-verify"],
+                               stdin=f, check=True, capture_output=True)
+
+
+under_binder(b"f!0 0\n", 1)
+under_binder(b"f!1 0\n", 0)
+print("PASS: fixed closed lambda and open lambda with a free source variable")

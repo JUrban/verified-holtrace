@@ -2538,6 +2538,23 @@ the balanced comparison against the original file on both checkers.
 `CPU=17 make bench-instances-snapshot` runs five alternating pairs on
 the new proof with huge-page advice for both programs.
 
+### Matching closed subterms as literals
+
+The optional `--closed` pass tracks an empty set, a singleton or an
+unknown set of free variables for each term. It can therefore match
+some closed applications and lambdas as literal wire IDs. A free
+variable outside the lambda can change while a variable bound inside
+stays fixed. The [controls](tests/instances.py) distinguish this case
+from an abstraction whose body contains a free occurrence of the same
+source variable. This pass also raises the index limit to 16,777,216
+nodes and the search budget from 128 to 256 nodes per query. Counts
+therefore measure the combined changes.
+
+On [prime.50](benchmark/closed-prime.json) it changed 435 steps.
+Re-pruning reduced the previous 82,818 claims to 82,147. Both checkers
+accepted the file before and after pruning. `CPU=18 make test-instances`
+repeats both searches and all controls.
+
 ### Congruence and beta chains
 
 An internal edge connects two instructions in the selected family if
@@ -2706,7 +2723,9 @@ every input, capacity, placement and initial store. `HT_BANK_SOUND`,
 [Kernel tests](proof/reuse_examples.ml) include a two-slot wrap,
 a one-slot read followed by overwrite, a zero capacity, out-of-range
 placement, stale ordinary and implicit operands, both substitutions
-and a stale subset witness. This is a functional store model using
+and a stale subset witness. A fresh `make semantic` at `c47d4b9`
+passed the proof, reductions, closure and axiom checks with
+`SEMANTIC_CHECKED`. This is a functional store model using
 unbounded logical numbers. Implementing its indices, payloads and
 bounds in x86 and reclaiming term nodes are separate work.
 

@@ -2281,10 +2281,13 @@ reference-implicit:
 	python3 benchmark/implicit-c.py --blocks
 test-implicit: build/sequents build/blocks reference-implicit
 	python3 tests/implicit.py
-.PHONY: test-instances instances-fermat
+.PHONY: test-instances instances-fermat closed-fermat
 test-instances: checker build/sequents
 	python3 tests/instances.py
 	set -o pipefail; taskset -c $${CPU:-18} env KEEP=0 python3 benchmark/instances.py prime | cmp - benchmark/instances-prime.json
+	set -o pipefail; taskset -c $${CPU:-18} env KEEP=0 python3 benchmark/instances.py prime --closed | cmp - benchmark/closed-prime.json
+closed-fermat: checker build/sequents
+	ulimit -s 262144 && taskset -c $${CPU:-14} python3 benchmark/instances.py fermat --closed >build/closed-fermat.json
 instances-fermat: checker build/sequents
 	ulimit -s 262144 && taskset -c $${CPU:-17} python3 benchmark/instances.py fermat >build/instances-fermat.json
 .PHONY: test-subsume subsume-fermat
