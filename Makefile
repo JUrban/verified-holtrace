@@ -2468,6 +2468,10 @@ bench-checker-snapshot: checker reference-snapshot build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot build/reference-snapshot/holtrace-verify build/verified-holtrace build/fermat-pruned.50 >build/paired-checker-snapshot.json
 bench-checker-base: checker build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py --base build/holtrace-20261122/holtrace-verify build/verified-holtrace build/fermat-pruned.50 >build/paired-checker-base.json
+.PHONY: bench-checker-sparse
+bench-checker-sparse: checker reference-snapshot build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot --sparse build/reference-snapshot/holtrace-verify build/verified-holtrace build/fermat-sparse.50 >build/paired-sparse-snapshot.json
+	CPU=$${CPU:-17} python3 benchmark/paired.py --base --sparse build/holtrace-20261122/holtrace-verify build/verified-holtrace build/fermat-sparse.50 >build/paired-sparse-base.json
 .PHONY: bench-checker-library
 bench-checker-library: checker build/measure
 	for job in prime multi; do \

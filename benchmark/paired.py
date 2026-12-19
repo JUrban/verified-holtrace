@@ -15,7 +15,7 @@ modes.add_argument("--base", action="store_true")
 modes.add_argument("--snapshot", action="store_true")
 modes.add_argument("--origin", action="store_true")
 proof = parser.add_mutually_exclusive_group()
-for key in ("instances", "closed", "lambda", "atoms", "atoms-partitioned"):
+for key in ("instances", "closed", "lambda", "atoms", "atoms-partitioned", "sparse"):
     proof.add_argument("--"+key, dest="instances", action="store_const", const=key,
                        help="use the pinned Fermat proof from the "+key+" pass")
 for field in ("c", "candidate", "path"):
@@ -26,7 +26,18 @@ fingerprint = digest(path)
 target = args.library or "fermat"
 expected = None
 linked = candidate in ("build/verified-holtrace", "build/checker-fused")
-if args.instances:
+if args.instances == "sparse":
+    from challenge import programs as release_programs
+    if not (args.snapshot or args.base) or candidate != "build/verified-holtrace":
+        raise ValueError("use --snapshot or --base with the released checker")
+    data = json.loads(Path(__file__).with_name("challenge-sparse.json").read_text())
+    after = data["proof"]
+    if (fingerprint != after["sha256"] or path != "build/fermat-sparse.50"
+            or release_programs()["x86"]["image"] != data["programs"]["x86"]["image"]):
+        raise ValueError("wrong checker or sparse proof")
+    expected = after["reference"]
+    info.update(claims=after["claims"],page_advice=args.snapshot)
+elif args.instances:
     if not (args.snapshot or args.base) or not linked:
         raise ValueError("use --snapshot or --base with a linked checker")
     stem = "partition-atoms" if args.instances == "atoms-partitioned" else args.instances
@@ -98,14 +109,21 @@ if not args.origin:
     programs[0]["image_sha256"] = check_reference(c, variant)
 sample_pages = args.hint_c or args.base or args.snapshot
 # Leave time to read smaps even if locality reduces the wall time below 65 s.
-delay = 30 if args.instances else 45 if candidate.startswith(("build/verified-holtrace", "build/checker-fused", "build/typed-near-", "build/typed-scan-", "build/typed-late-", "build/typed-refs-", "build/typed-marker-", "build/typed-quartet-")) else 65
+if args.instances:
+    delay = 24 if args.instances == "sparse" else 30
+elif linked or candidate.startswith(("build/typed-near-", "build/typed-scan-", "build/typed-late-",
+                                     "build/typed-refs-", "build/typed-marker-", "build/typed-quartet-")):
+    delay = 45
+else:
+    delay = 65
 if delay != 65:
     info["page_sample_delay_s"] = delay
 huge_pages = linked and args.snapshot
 if linked:
     info["checker_arguments"] = (["--huge-pages"] if huge_pages else []) + [target, path]
 pairs = []
-for i in range(25 if target == "prime" else 5):
+rounds = 4 if args.instances == "sparse" else 25 if target == "prime" else 5
+for i in range(rounds):
     order = [i % 2, 1 - i % 2]
     pair = []
     for j in order:
