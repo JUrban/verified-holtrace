@@ -12,6 +12,23 @@ Boolean target, and a derivation of that target with empty hypotheses.
 This is a syntactic result. See [the full composition](#composition-of-the-typed-driver)
 and [the model question](EXTENSIONS.md#model-extension).
 
+## Fermat trust boundary
+
+The theorem starts at `ht_inference` and ends on return to its caller.
+The result bit is in `RAX`. The following distinctions apply to
+`build/typed-wide fermat` on a single native proof file.
+
+| Layer | What the result relies on |
+|---|---|
+| Proof checking | The HOL Light kernel and foundations, its OCaml implementation and runtime, and the system running them. The [replay](scripts/prove.sh) checks axioms and requires a closed theorem. Review the [formal statement and definitions](proof/plain_fermat.ml) to identify the intended mathematical claim. |
+| Object logic | The derivation may use eta, choice and infinity. Definitions and subset types must pass the theory rules. There is no assumption that the proof file, linker, pruner or declaration hints tell the truth. Model existence for the extended theory is a separate question. |
+| Machine instructions | The pinned s2n-bignum x86 semantics must describe execution on the CPU. [Byte comparison](proof/typed_program.ml) ties the modeled instructions to `.ht_inference`. The build, extraction and loading must deliver these same bytes. Hashes identify artifacts and play no role in the derivation. |
+| Entry data | The [launcher](src/typed_launch.c) must supply the required arguments, return slot, stack and nonoverlapping storage, correctly initialized dictionaries, type seeds, character tables and valid manifest descriptors. The goal, three axiom vectors and 26 declaration vectors must match their independently specified encodings. The checker verifies the proposed declarations. |
+| Actual launch | The [entry audit](#testing-the-caller) passed on the pruned file with 59 disjoint ranges and 3,608 manifest rows. It compared all input and checker bytes and read the initial tables and vectors. This tests one concrete state. It supplies no premise to HOL Light. |
+| Execution and report | The OS and hardware must keep memory mapped and accessible, the input immutable and execution free of outside interference. The wrapper, file selection, allocation, printing and conversion of `RAX` to process status are external. In particular, Unix exit status 0 denotes an accepted call returning 1. |
+
+## Earlier call boundaries
+
 The earlier [definition-aware call](EXTENSIONS.md#auxiliary-declarations)
 starts with a manifest at pc. The [entry predicate](proof/flex_entry.ml)
 uses a write to RIP only to express the body precondition at pc + 114.

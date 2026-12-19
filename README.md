@@ -4,7 +4,7 @@ The current checker is [`build/typed-wide`](src/typed_launch.c), a single-core x
 
 The final composition has passed in the incremental HOL Light session. A fresh 28-bit replay is in progress. The [entry audit](tests/entry.py) passed on the pruned Fermat file. The C adapter, process environment and printed report are outside the call theorem. The faster filtered build has separate code and still needs verification.
 
-**[One-page status](STATUS.md)** · [Claim comparisons on real traces](RESULTS.md#comparing-hypothesis-lists) · [Candle timings](benchmark/candle/README.md#measurements) · [Next executable milestone](NEXT_STEPS.md)
+**[One-page status](STATUS.md)** · [Trust boundary](SOUNDNESS.md#fermat-trust-boundary) · [Claim comparisons on real traces](RESULTS.md#comparing-hypothesis-lists) · [Candle timings](benchmark/candle/README.md#measurements) · [Next executable milestone](NEXT_STEPS.md)
 
 | Evidence | Current scope |
 |---|---|
@@ -50,7 +50,7 @@ The final composition has passed in the incremental HOL Light session. A fresh 2
 | [Term variables](proof/variable.ml) | x86 type lookup, exact name lookup and publication of d payloads |
 | [Executable](src/launch.c) | The launcher reads stdin, calls the verified subroutine and reports success. Its I/O and allocation remain trusted |
 | [Measurements](RESULTS.md) | Five single-core repetitions on shared inputs and three public C baselines |
-| [FLT pipeline](scripts/fermat.sh) | [All 20 segments](RESULTS.md#linked-fermat-replays) checked by C, replayed in HOL Light and independently linked. Candle also replayed the full proof. The verified x86 checker still handles prefixes only |
+| [FLT pipeline](scripts/fermat.sh) | [All 20 segments](RESULTS.md#linked-fermat-replays) checked by C, replayed in HOL Light and independently linked. Candle also replayed the full proof. The x86 theorem covers single files. The pruned single-file run needs no segment imports. |
 
 ## Reproduce
 
