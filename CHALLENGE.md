@@ -5,7 +5,7 @@ file accepted from the beginning by the [released checker](README.md#reproduce).
 Lower is better. The original [project specification](HANDOFF.md)
 remains the reference for checker verification.
 
-**Shortest proof in this repository** · [Download `fermat-sparse.50`](https://github.com/JUrban/verified-holtrace/releases/tag/fermat-sparse-v1)
+**Shortest proof in this repository** · [Download `fermat-sparse.50.zst`](https://github.com/JUrban/verified-holtrace/releases/tag/fermat-sparse-v1)
 or [check it without HOL Light](README.md#try-it-yourself). Its
 [52,629,113 claims](benchmark/challenge-sparse.json) are 52.00% fewer
 than in the original pruned proof. The released checker took
@@ -45,7 +45,12 @@ was a single pair on `fermat-merged.50` before variable placement.
 
 ## Reproduction
 
-Start with [setup](README.md#reproduce) and the [single-file FLT
+To run the checker on the published proof, follow the
+[download instructions](README.md#try-it-yourself). We compressed the
+file with `zstd -T4 -6 -c build/fermat-sparse.50` using zstd 1.5.5.
+The score and timings refer to the uncompressed bytes.
+
+To regenerate the proof, start with [setup](README.md#reproduce) and the [single-file FLT
 proof](README.md#single-file-conversion) through `make prune-fermat`.
 Choose an available CPU in place of 17.
 
@@ -94,7 +99,9 @@ Each row reports one pair. The control ran C first and the candidates
 ran x86 first. Earlier runs shared the host with proof production.
 We waited for those jobs to finish before the sparse pair. The
 [five-pair release study](RESULTS.md#combined-checker-without-page-advice)
-remains the primary speed comparison.
+compares the two checkers on the original control. For the published
+file, use the [four-pair studies](RESULTS.md#published-fermat-certificate)
+with and without huge-page requests.
 
 | Certificate | Claims | Bytes | x86 s | C s | x86 peak KiB | C peak KiB |
 |---|---:|---:|---:|---:|---:|---:|

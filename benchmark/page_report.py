@@ -15,7 +15,15 @@ def summarize(path):
     size, sha = 3915837298, "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36"
     reference = ("verified 3915837298 bytes, 432453897 lines, 568791 types, 212606319 terms, "
                  "109639393 infs, 109639392 thms, 25 typedefs")
-    if delay == 30 and paired:
+    sparse = paired and report["file"] == "build/fermat-sparse.50"
+    if sparse:
+        score = json.loads(Path(__file__).with_name("challenge-sparse.json").read_text())
+        after = score["proof"]
+        size, sha, reference = after["bytes"], after["sha256"], after["reference"]
+        if (delay != 24 or report["claims"] != after["claims"]
+                or report["checker_image"] != score["programs"]["x86"]["image"]):
+            raise ValueError("unexpected sparse proof, checker or sample time")
+    elif delay == 30 and paired:
         lookup = {f"build/fermat-{key}.50": key for key in ("instances", "closed", "lambda", "atoms")}
         lookup["build/fermat-atoms-partitioned.50"] = "partition-atoms"
         key = lookup.get(report["file"])
@@ -55,6 +63,14 @@ def summarize(path):
             "typed-scan": "60cb8cf93942531ed1f4bb9c970923841c080802a221a6c024ba8032dbf5d63b",
         }
         variant = names[1].removesuffix("-base").removesuffix("-start")
+        if sparse:
+            advice = report["page_advice"]
+            control = "snapshot" if advice else "base"
+            baseline = json.loads(Path(__file__).with_name(f"paired-checker-{control}.json").read_text())
+            if (names[1] != "verified-holtrace" or advice != ("c_variant" in report)
+                    or report.get("c_variant") != baseline.get("c_variant")
+                    or programs[0]["image_sha256"] != baseline["programs"][0]["image_sha256"]):
+                raise ValueError("unexpected sparse checker or C control")
         if delay == 30 and variant not in ("verified-holtrace", "checker-fused"):
             raise ValueError("wrong checker for shorter proof")
         if variant in ("verified-holtrace", "checker-fused"):
@@ -79,7 +95,10 @@ def summarize(path):
             raise ValueError("unexpected Fermat verdict", name)
     orders = [tuple(s["program"] for s in g["samples"]) for g in groups]
     if paired:
-        if orders != [(0, 1), (1, 0), (0, 1), (1, 0), (0, 1)]:
+        expected_orders = [(0, 1), (1, 0)] * 2
+        if not sparse:
+            expected_orders.append((0, 1))
+        if orders != expected_orders:
             raise ValueError("unexpected paired order")
     elif sorted(orders) != list(permutations(range(3))):
         raise ValueError("missing or repeated order")
@@ -131,9 +150,9 @@ def archive():
 
 Each row measures a fresh process on one core. Wall time includes allocation,
 reading the warm input, checking it and exiting. The parent sampled
-`smaps_rollup` on the same core 30 seconds after launch for the shortened
-proofs, 45 seconds for the newer original-file pairs and 65 seconds for
-the earlier series. Coverage is
+`smaps_rollup` on the same core 24 seconds after launch for the published
+sparse proof, 30 seconds for other shortened proofs, 45 seconds for the
+newer original-file pairs and 65 seconds for the earlier series. Coverage is
 `AnonHugePages / Anonymous` at that instant. The samples give each program
 equal elapsed time to allocate memory. The programs can have reached
 different points in the file.
@@ -144,6 +163,8 @@ C checker. `reference-…` programs use modified C allocation. `typed-…`,
 `verified-holtrace` and `checker-fused` use the x86 checker. Times are in seconds, memory in KiB.
 Run `make test-pages` to check this report against the raw data.""")
     for title, name in (
+        ("Published sparse proof against the reserved C snapshot", "paired-sparse-snapshot"),
+        ("Published sparse proof against unmodified C", "paired-sparse-base"),
         ("Neither program requests huge pages", "paired-base"),
         ("C vectors and input snapshot reserved", "paired-snapshot"),
         ("Direct projection against the reserved C snapshot", "paired-mask-snapshot"),

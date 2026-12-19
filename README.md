@@ -1,16 +1,18 @@
 # verified-holtrace
 
-**Check Fermat’s Last Theorem from the three axioms of HOL in about
-30 seconds on one CPU core.** The checker’s x86-64 machine code has a
+**Check Fermat’s Last Theorem from the three axioms of higher-order
+logic (HOL) in about 30 seconds on one CPU core.** The checker’s x86-64
+machine code has a
 [correctness proof](#what-the-machine-code-theorem-says) in HOL Light.
 The [published certificate](https://github.com/JUrban/verified-holtrace/releases/tag/fermat-sparse-v1)
-contains all 52.6 million claims. The timed run starts with empty proof
-tables and the file in the operating system’s cache, with huge pages enabled.
+contains 52.6 million claims, each a result to check. The timed run
+starts with empty proof tables and the file in the operating system’s
+cache, with huge pages enabled.
 
 [Try it yourself](#try-it-yourself) · [How it works](HOW_IT_WORKS.md) ·
 [FAQ](FAQ.md) · [Timings](#results-at-a-glance) · [Proof status](STATUS.md)
 
-### Why a separate checker?
+## Why a separate checker?
 
 [HOL Light](https://github.com/jrh13/hol-light) can export a proof as a
 log of small logical steps in Daniel J. Bernstein’s
@@ -29,9 +31,10 @@ practical to rerun the whole proof after each change.
 ## Try it yourself
 
 You can check the [published proof](https://github.com/JUrban/verified-holtrace/releases/tag/fermat-sparse-v1)
-without installing HOL Light or OCaml. Use x86-64 Linux, Git, GCC, GNU Make,
-binutils, Python 3 (tested with 3.12), curl and zstd. Allow about **16 GiB
-of available RAM** and **4 GB of free disk**. The launcher reserves much
+without installing HOL Light or OCaml. Use Bash on x86-64 Linux with Git,
+GCC, GNU Make, binutils, Python 3 (tested with 3.12), curl, zstd and the
+standard GNU tools (coreutils, grep and cmp). Allow **16 GiB of available
+RAM** and **4 GB of free disk**. The launcher reserves much
 more virtual address space than it uses. A low `ulimit -v` can prevent startup.
 
 Build the checker and compare its `.ht_start` section with the 26,621 bytes
@@ -72,35 +75,74 @@ the same. [Troubleshooting](FAQ.md#what-if-the-command-fails) ·
 
 ## Results at a glance
 
-* **Any input.** The [machine-code theorem](#what-the-machine-code-theorem-says)
-  says that if the checker returns success under its calling conditions,
-  the requested theorem follows from the allowed foundations.
-* **Fermat on one CPU core.** The original pruned proof took about
-  [73 seconds versus 137 seconds for Bernstein’s C checker](RESULTS.md#combined-checker-without-page-advice).
-* **Shorter proof.** The same release checked a
-  [52.6-million-claim proof in 29.99 seconds median](CHALLENGE.md#the-30-second-run)
-  on one core with huge pages. Without page advice it took 37.30 seconds.
-* **Mathematical meaning.** A [further theorem](SOUNDNESS.md#fermat-in-host-arithmetic)
-  gives FLT in HOL Light’s own arithmetic under an explicit assumption
-  about a universe containing an infinite domain.
-* **Checking part of the checker.** A [proof about the code that finds record boundaries](RESULTS.md#rechecking-the-scalar-framer-proof)
-  passed a larger-stack x86 build, C and Candle. The full checker proof
-  has yet to be exported.
+The first four rows compare this checker with Bernstein’s
+[HOLTrace C checker](https://holtrace.cr.yp.to/) on the **same file** in
+each pair. Both check each proof step. Our checker also verifies the
+independently specified Fermat statement and definitions. Times are
+medians on one Xeon Platinum 8173M core with warm input, including
+startup, allocation, input and exit. The remaining rows measure
+different work.
 
-[Mission status](STATUS.md#mission-status) · The released checker beat C in the paired tests. Sub-second FLT remains open. The [proof-shortening challenge](CHALLENGE.md) keeps the checker and theorem fixed.
+| Program | One core | What was timed |
+|---|---:|---|
+| [This checker / C](benchmark/paired-sparse-snapshot.json) | **29.89 s** / 68.65 s | Published proof, 52.6M claims. Both requested huge pages. C used [modified allocation](benchmark/reference-thp.py). |
+| [This checker / C](benchmark/paired-sparse-base.json) | **37.47 s** / 75.70 s | Same proof, no page advice, unmodified C. |
+| [This checker / C](benchmark/paired-checker-snapshot.json) | 58.75 s / 127.92 s | Original pruned proof, 109.6M claims. Both requested huge pages. C used modified allocation. |
+| [This checker / C](benchmark/paired-checker-base.json) | 72.89 s / 136.87 s | Original pruned proof, no page advice, unmodified C. |
+| [C, separate segments](RESULTS.md#linked-fermat-replays) | 238.35 s | Sum for 20 unpruned segments, 207.5M claims. C treated imports as axioms. |
+| [Candle](benchmark/candle/follow-20.json) | 3,597 s | Linked replay of the 20 segments, excluding startup, waiting and final printing. |
+| [HOL Light replay](RESULTS.md#linked-fermat-replays) | 61,483 CPU s | Linked replay of the 20 segments including the goal check. |
+| [HOL Light source build](https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/README.md#loading-the-proof) | About 4 h | The Fermat authors report about 7 GB to load the proof scripts on their machine. |
+| [Lean 4](https://github.com/anthropics/fermats-last-theorem) | Unmeasured here | [A different formalization](FAQ.md#how-does-this-relate-to-lean) in a different logic. |
 
-## How this fits in
+The [sparse proof comparison](RESULTS.md#published-fermat-certificate)
+uses four alternating pairs per page policy. The original comparison
+uses five. A separate [proof-shortening study](CHALLENGE.md#the-30-second-run)
+timed two certificates on the same checker. That is where the
+[29.99 s median](benchmark/layout-baseline-huge.json) comes from.
+[Cold input and compressed files](RESULTS.md#local-storage-and-compressed-input)
+have separate timings.
 
-[Candle](https://www.cakeml.org/candle/) is a verified interactive HOL
-prover. [Oskar Abrahamsson’s OpenTheory checker](https://doi.org/10.1016/j.jlamp.2020.100530)
-uses its kernel and the CakeML compiler. [cake_lpr](https://www.cs.cmu.edu/~mheule/publications/LPR-TACAS.pdf)
-uses CakeML to check propositional unsatisfiability proofs.
-[Metamath Zero](https://arxiv.org/abs/1910.10703) designs a logic and
-binary format for efficient verification. Here we keep HOLTrace as the
-input format and prove the checker instructions directly. The timings
-above compare two programs checking the same files.
+## What the machine-code theorem says
+
+For every input, including malformed files, the checker **returns** if
+the caller meets the [entry conditions](SOUNDNESS.md#fermat-trust-boundary).
+The formal [meaning of `hoare`](HOW_IT_WORKS.md#the-machine-theorem-line-by-line)
+requires eventual return on every execution in the x86 model.
+
+* **Return 1** means the requested statement follows from the permitted
+  axioms in a checked theory containing the required declarations.
+  No hypotheses remain.
+* **Return 0** makes no mathematical claim. Even a valid proof can run
+  into a capacity limit.
+
+[HT_START_TASK_MACHINE](proof/startup_machine.ml#L14) covers the
+[26,621-byte image](RESULTS.md#combined-checker) from initialization
+to return. It includes the [core checker](proof/typed_assembly.ml#L128)
+for all ten inference rules, definitions, subset types and the final
+comparison. The [Fermat instance](proof/startup_machine.ml#L29) fixes
+the [statement](proof/plain_fermat.ml), eta, choice, infinity and
+[26 declarations](SOUNDNESS.md#the-required-fermat-declarations).
+A [separate theorem](SOUNDNESS.md#fermat-in-host-arithmetic) gives Fermat’s
+Last Theorem in HOL Light’s own arithmetic under an explicit assumption
+about a universe containing an infinite domain.
+
+## What has to be trusted
+
+* HOL Light’s proof kernel, its foundations and the OCaml environment
+  that checked the proof about the checker.
+* The s2n-bignum model of x86-64 instructions, the processor and the OS.
+* The [launcher](src/typed_launch.c) and its toolchain to load the intended
+  checker and task, set up memory and the stack, keep the input stable
+  and report the return value accurately.
+
+The proof concerns the checker bytes directly. The surrounding C code
+is outside that proof. [Trust boundary and launch tests](SOUNDNESS.md#fermat-trust-boundary)
+· [What a self-check can establish](FAQ.md#has-it-checked-its-own-proof)
 
 ## Reading the results
+
+The [walkthrough](HOW_IT_WORKS.md) illustrates these terms with a one-step proof.
 
 | Term | Meaning here |
 |---|---|
@@ -112,44 +154,26 @@ above compare two programs checking the same files.
 | Checked theory | The axioms and definitions admitted after the checker has applied the task’s rules. |
 | Call contract | What the caller must supply, including the correct code and task, readable input, working memory and stack. |
 
-## What has to be trusted
+## How this fits in
 
-* HOL Light’s proof kernel and the OCaml environment that runs it.
-* The s2n-bignum model of x86-64 instructions, the processor and the OS.
-* The launcher to meet the [call contract](SOUNDNESS.md#fermat-trust-boundary),
-  load the intended task, keep the input stable and report the return value correctly.
+[Candle](https://www.cakeml.org/candle/) is a verified interactive HOL
+prover built on [work by Kumar, Arthan, Myreen and Owens](https://doi.org/10.1007/s10817-015-9357-x).
+[Abrahamsson’s OpenTheory checker](https://doi.org/10.1016/j.jlamp.2020.100530)
+uses the verified HOL kernel and CakeML compiler. [cake_lpr](https://www.cs.cmu.edu/~mheule/publications/LPR-TACAS.pdf)
+uses CakeML to check propositional unsatisfiability proofs.
+[Metamath Zero](https://arxiv.org/abs/1910.10703) designs a logic and
+binary format for efficient verification. This project takes an existing
+[HOLTrace format](DESIGN.md#file-semantics) and proves hand-written
+machine code directly.
 
-The checker proof applies to the actual bytes, so it requires no assumption
-that a compiler translated the checker correctly. The surrounding launcher
-is outside that proof. The checker reads the whole certificate from the
-beginning. A digest, a pruner’s decision or a proof generator’s assertion
-cannot justify a mathematical step.
-
-## What the machine-code theorem says
-
-**[HT_TASK_MACHINE](proof/typed_assembly.ml#L128)** is a HOL Light theorem about a 25,981-byte x86-64 HOLTrace checker. For any input bytes and [task](proof/typed_task.ml), under the call contract, returning 1 implies a derivation of the specified closed goal with empty hypotheses in the checked theory. The task supplies three permitted axiom statements and a list of required declarations. The proof covers parsing, all ten inference rules, definitions, subset types and the final comparison.
-
-[HT_START_TASK_MACHINE](proof/startup_machine.ml#L14) covers the measured checker from the first instruction of its 125-byte initializer to return. [Clean HOL Light replays](RESULTS.md#combined-checker) verified the entire 26,621-byte image, including 515 bytes of data. The [Fermat corollary](proof/startup_machine.ml#L29) fixes [Fermat’s Last Theorem](proof/plain_fermat.ml), eta, choice, infinity and 26 declarations. The same code also has [prime and Jordan corollaries](SOUNDNESS.md#library-instances) in their traces’ own theories.
-
-**Use `build/verified-holtrace`.** Add `--huge-pages` before the task to request transparent huge pages. Other build names refer to [earlier versions](HISTORY.md) or [experiments](STATUS.md).
-
-**One core, 109,639,392 claims.** Without page advice, the checker verified the complete pruned FLT proof in **72.89 seconds** median, using **46.58% less time** than Bernstein’s unmodified C checker by median paired ratio. Each row gives five alternating pairs on the same core and warm file, including startup, allocation, input and exit. Other cores were running proofs.
-
-| Memory policy | x86 median | C median | Median paired x86 / C | [Huge-page coverage at 45 s](benchmark/PAGES.md) |
-|---|---:|---:|---:|---|
-| [No advice, unmodified C](RESULTS.md#combined-checker-without-page-advice) | 72.89 s | 136.87 s | 0.534 | Both 0% |
-| [Huge pages, modified C allocator](RESULTS.md#combined-checker-with-huge-pages) | 58.75 s | 127.92 s | 0.460 | x86 99.998%, C 99.731% |
-
-The second row uses `--huge-pages` and a [modified C control](benchmark/reference-thp.py) that reserves vectors and an input buffer to obtain comparable huge-page coverage. The x86 launcher uses an [external SSE2 scan](RESULTS.md#finding-declaration-names) to propose declaration names. The verified checker validates the proposals.
-
-**Shorter FLT proof.** [Seven reductions](benchmark/REDUCTIONS.md), [new proofs of 62 norm identities](CHALLENGE.md#reproving-the-cyclotomic-norms) and [sharing learned lemmas](CHALLENGE.md#merging-the-learned-proofs) removed **52.00%** of the original claims. The [matched timings](CHALLENGE.md#the-30-second-run) went from 42.50 s to 37.30 s median without page advice and from 34.23 s to 29.99 s with huge pages. Timings exclude proof generation. [Reproduction commands](#reproduce-a-shorter-native-proof) · [Cold input and zstd timings](RESULTS.md#local-storage-and-compressed-input)
-
-[Earlier proof layouts and alternative checker builds](RESULTS.md#fusing-the-application-handler)
-are reported separately.
-
-[Technical report](REPORT.md) · [Verification status](STATUS.md) · [Results](RESULTS.md) · [Proof history](HISTORY.md) · [Open work](NEXT_STEPS.md) · [Project specification](HANDOFF.md)
+[Technical report](REPORT.md) · [All results](RESULTS.md) · [Verification status](STATUS.md) ·
+[Proof-shortening challenge](CHALLENGE.md) · [Earlier builds](HISTORY.md) ·
+[Open work](NEXT_STEPS.md) · [Original specification](HANDOFF.md)
 
 ## Reproduce
+
+This section covers the full development, including the HOL Light proof
+of the checker. For a single Fermat check, use the [short build](#try-it-yourself).
 
 Use x86-64 Linux. The tested host has Ubuntu 24.04, GCC 13.3, binutils 2.42, GNU Make, git, curl, tar, gzip, zstd, Python 3.12, GMP development headers, OCaml 4.14.1 with findlib, camlp5 8.02.01 and camlp-streams. Zarith builds locally. Use an ordinary user account and a path without spaces. The public baseline needs several GB of disk and about 6 GiB free memory. The FLT pipeline is larger.
 

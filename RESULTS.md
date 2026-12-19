@@ -1,10 +1,67 @@
 # Measured results
 
-The [proof-shortening results](CHALLENGE.md#the-30-second-run) use
-the released checker on a new, standalone FLT certificate with
-52,629,113 claims. It took **29.99 seconds median** in four single-core
-runs with huge pages. The [original comparison](#combined-checker-without-page-advice)
-uses the 109,639,392-claim control throughout.
+Use the [single-core comparison](README.md#results-at-a-glance) to
+choose a baseline. This file gives the inputs, controls and experimental
+conditions behind those numbers. To run the Fermat check alone, follow
+the [short instructions](README.md#try-it-yourself).
+
+## Published Fermat certificate
+
+Both programs accepted the [downloadable proof](https://github.com/JUrban/verified-holtrace/releases/tag/fermat-sparse-v1)
+from the beginning on every run. `fermat-sparse.50` contains
+[52,629,113 claims in 2,032,863,302 bytes](benchmark/challenge-sparse.json).
+All x86 runs used `build/verified-holtrace` with the fixed `fermat` task.
+We timed one process at a time on CPU 17 of the [benchmark host](#conditions),
+with the input already cached. Each series ran four pairs, alternating
+which program ran first. Wall time includes startup, allocation, input,
+checking and exit. It excludes proof production and decompression.
+
+| Policy and raw data | x86 median | C median | Median paired x86 / C | x86 peak RSS KiB | C peak RSS KiB |
+|---|---:|---:|---:|---:|---:|
+| [Huge pages, reserved C allocation](benchmark/paired-sparse-snapshot.json) | 29.89 s | 68.65 s | 0.4391 | 12,171,520 | 12,898,336 |
+| [No advice, unmodified C](benchmark/paired-sparse-base.json) | 37.47 s | 75.70 s | 0.4972 | 11,943,744 | 12,863,916 |
+
+The [huge-page C control](benchmark/reference-thp.py) reserves space
+for growing vectors and the input buffer. It retains the upstream input
+read loop and inference checks. At 24 seconds, [per-process samples](benchmark/PAGES.md#published-sparse-proof-against-the-reserved-c-snapshot)
+showed 99.996% of resident anonymous memory backed by huge pages for
+x86 and 99.337% for C. The [series without advice](benchmark/PAGES.md#published-sparse-proof-against-unmodified-c)
+used the unmodified C executable and measured zero coverage throughout
+its eight samples. The two C series differ in allocation as well as page
+policy. The host was shared and we did not control clock frequency.
+
+The [earlier 29.99 s median](benchmark/layout-baseline-huge.json) came
+from alternating this file with `fermat-norms.50` on the same x86
+checker. Those [proof-shortening measurements](CHALLENGE.md#the-30-second-run)
+answer a different question. The [original checker comparison](#combined-checker-without-page-advice)
+still uses the 109,639,392-claim control.
+
+We also tested the [quickstart](README.md#try-it-yourself) from a
+fresh anonymous GitHub clone. The extracted checker section and both
+certificate hashes matched, and the launcher printed `accepted fermat
+statement with 26 declaration checks`. This run is outside both series.
+
+### Repeat the paired runs
+
+With `build/fermat-sparse.50` from the [download](README.md#try-it-yourself)
+or [regeneration](CHALLENGE.md#reproduction), run the following in the
+current checkout. Choose an available CPU in place of 17. Skip
+`make reference` if you already ran `make setup`.
+
+```sh
+make reference
+CPU=17 make bench-checker-sparse
+python3 benchmark/page_report.py build/paired-sparse-snapshot.json
+python3 benchmark/page_report.py build/paired-sparse-base.json
+```
+
+The [harness](benchmark/paired.py) verifies the certificate digest,
+checker image, C control and both verdicts. The C build uses
+`-march=native`. A different toolchain or CPU can change the C image
+and fail the [benchmark identity check](benchmark/run.py). This
+restriction applies to reproducing the paired experiment. The
+[checker-only instructions](README.md#try-it-yourself) work without C
+reference binaries. To audit the archived data, run `make test-pages`.
 
 ## Linked Fermat replays
 

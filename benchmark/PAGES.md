@@ -2,9 +2,9 @@
 
 Each row measures a fresh process on one core. Wall time includes allocation,
 reading the warm input, checking it and exiting. The parent sampled
-`smaps_rollup` on the same core 30 seconds after launch for the shortened
-proofs, 45 seconds for the newer original-file pairs and 65 seconds for
-the earlier series. Coverage is
+`smaps_rollup` on the same core 24 seconds after launch for the published
+sparse proof, 30 seconds for other shortened proofs, 45 seconds for the
+newer original-file pairs and 65 seconds for the earlier series. Coverage is
 `AnonHugePages / Anonymous` at that instant. The samples give each program
 equal elapsed time to allocate memory. The programs can have reached
 different points in the file.
@@ -14,6 +14,50 @@ describe each allocation policy. `holtrace-20261122` is the upstream
 C checker. `reference-…` programs use modified C allocation. `typed-…`,
 `verified-holtrace` and `checker-fused` use the x86 checker. Times are in seconds, memory in KiB.
 Run `make test-pages` to check this report against the raw data.
+
+## Published sparse proof against the reserved C snapshot
+
+[Raw measurements](paired-sparse-snapshot.json) on CPU 17
+
+| Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | `reference-snapshot` | 67.798 | 24.025 | 6,227,968 | 6,269,552 | 99.3367% |
+| 1 | `verified-holtrace` | 29.884 | 24.024 | 8,685,568 | 8,685,880 | 99.9964% |
+| 2 | `verified-holtrace` | 29.842 | 24.024 | 8,693,760 | 8,694,080 | 99.9963% |
+| 2 | `reference-snapshot` | 67.800 | 24.024 | 6,227,968 | 6,269,552 | 99.3367% |
+| 3 | `reference-snapshot` | 69.566 | 24.025 | 6,227,968 | 6,269,552 | 99.3367% |
+| 3 | `verified-holtrace` | 30.468 | 24.024 | 8,585,216 | 8,585,528 | 99.9964% |
+| 4 | `verified-holtrace` | 29.901 | 24.024 | 8,683,520 | 8,683,836 | 99.9964% |
+| 4 | `reference-snapshot` | 69.507 | 24.024 | 6,227,968 | 6,269,556 | 99.3367% |
+
+Median within-pair wall-time ratio (`verified-holtrace` / `reference-snapshot`) was 0.4391, ranging from 0.4302 to 0.4408.
+
+| Program | Median s | Range s | User s | System s | Peak RSS KiB | Coverage range |
+|---|---:|---:|---:|---:|---:|---:|
+| `build/reference-snapshot/holtrace-verify` | 68.654 | 67.798–69.566 | 65.817 | 2.801 | 12,898,336 | 99.3367%–99.3367% |
+| `build/verified-holtrace` | 29.893 | 29.842–30.468 | 27.732 | 2.128 | 12,171,520 | 99.9963%–99.9964% |
+
+## Published sparse proof against unmodified C
+
+[Raw measurements](paired-sparse-base.json) on CPU 17
+
+| Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | `holtrace-20261122` | 76.733 | 24.025 | 0 | 5,805,180 | 0.0000% |
+| 1 | `verified-holtrace` | 38.369 | 24.024 | 0 | 7,005,180 | 0.0000% |
+| 2 | `verified-holtrace` | 37.586 | 24.024 | 0 | 7,236,748 | 0.0000% |
+| 2 | `holtrace-20261122` | 75.311 | 24.024 | 0 | 5,805,180 | 0.0000% |
+| 3 | `holtrace-20261122` | 75.075 | 24.025 | 0 | 5,805,180 | 0.0000% |
+| 3 | `verified-holtrace` | 37.180 | 24.024 | 0 | 7,240,208 | 0.0000% |
+| 4 | `verified-holtrace` | 37.361 | 24.024 | 0 | 7,249,884 | 0.0000% |
+| 4 | `holtrace-20261122` | 76.091 | 24.024 | 0 | 5,805,180 | 0.0000% |
+
+Median within-pair wall-time ratio (`verified-holtrace` / `holtrace-20261122`) was 0.4972, ranging from 0.4910 to 0.5000.
+
+| Program | Median s | Range s | User s | System s | Peak RSS KiB | Coverage range |
+|---|---:|---:|---:|---:|---:|---:|
+| `build/holtrace-20261122/holtrace-verify` | 75.701 | 75.075–76.733 | 67.356 | 8.261 | 12,863,916 | 0.0000%–0.0000% |
+| `build/verified-holtrace` | 37.473 | 37.180–38.369 | 30.406 | 6.851 | 11,943,744 | 0.0000%–0.0000% |
 
 ## Neither program requests huge pages
 
