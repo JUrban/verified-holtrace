@@ -1082,8 +1082,7 @@ successful return also requires a user variable as binder. The
 [translation of primitive nodes](proof/typed_import.ml) proves that a
 well-formed equality or choice type cannot expose the private Ind leaf
 of a type constructor. HT_TD_DECL_BODY applies to primitive c at the
-export gate too. Reaching that gate from the typed c dispatch still
-requires a separate proof.
+export gate too.
 
 [HT_TD_INSERT](proof/typed_constant.ml) covers c from the nested
 qualified decoder through the symbol lookup and scheme matcher.
@@ -1091,3 +1090,14 @@ For a definition in the current theory, the proof uses the guard on
 the actual substitution computed by the matcher. The weaker conclusion
 that some substitution exists would lose the exclusion of raw Ind.
 This theorem starts after the branch that handles bijection names.
+
+[HT_TD_CONST_CASE](proof/typed_const.ml) connects all c routes to the
+typed driver. The [preflight](proof/typed_croute.ml) recovers the slot
+and exact name suffix. When the type directory has entries beyond ind,
+[HT_TC_USE](proof/typed_cuse.ml) checks the suffix against the bijection
+directory. A successful instance justifies the direct reader. A miss
+still requires the ordinary definition check. Primitive names take the
+export gate. The [two qualified paths](proof/typed_ccommit.ml) preserve
+the same driver invariant, including the pending request, with different
+stack frames. The case requires twice the directory capacity to fit
+in a 64-bit word. This bounds the number of bijection rows.
