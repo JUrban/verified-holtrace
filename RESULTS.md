@@ -1327,8 +1327,13 @@ original 744-byte projection routine, leaving the full section at
 The collision fixture and prime.50 passed. The [control](benchmark/direct.h)
 adds the same extra mask bit by an independent pass over the final
 graph before comparing the two outputs. `make test-mask-fermat`
-extends this comparison to pruned Fermat. `make bench-mask` runs it
-before five alternating pairs with both dumps disabled.
+extended this comparison to pruned Fermat. Both runs produced
+4,149,787,365 identical bytes covering 212,606,319 named entries,
+274,946,835 projected masks and keys, counts and verdict. The SHA-256
+of this stream is
+`a7f8f7780658fc8d1f176ed3d55ea44ffcc3a9c7e939e968993d4715dba48f01`.
+`make bench-mask` runs it before five alternating pairs with both
+dumps disabled.
 
 The [mask test](proof/project_filter.ml) is proved at the level of
 projected terms. The [shared interner](proof/lintern.ml) also has a
@@ -1341,9 +1346,21 @@ both paths through publication of the projected record, including the
 out-of-space exit. [HT_MCLOSE_SUBROUTINE](proof/mask_verify.ml)
 covers the 374-byte recursive close, including a false positive
 that leaves the key unchanged and returns the original ID. Both
-passed incremental replay. The outer projection loop and driver
-integration still need proofs for these bytes. `make prove-compact`
-includes these extra object checks separately from the linked image.
+passed incremental replay, as did the [outer loop](proof/mask_step.ml).
+The loop tracks the named origin of every binder-free projection in the
+processed prefix. A new named slot therefore cannot append a duplicate.
+
+`make prove-mask` runs a separate [driver proof](scripts/project_mask.py)
+with the changed routine in place. The complete call proof is being
+replayed. `make prove-compact` checks the new subroutines independently
+while retaining the original routine in its linked image.
+`CPU=17 make test-mask-start` passed the pruned FLT entry audit and
+the dependency regressions. The prime.50 entry audit passed as well.
+The 25,981-byte tail of `build/typed-mask-start` matches the timing
+probe exactly and has SHA-256
+`089bf820eb4718f2aea8d46927cef010f2cd30644adcc7fb242a9f7c6776fae8`.
+The 26,621-byte image with the starter has SHA-256
+`7815c641bcebe364abf05560924b757256e3d2e18ff6b2a6a080ee27e668c063`.
 
 ### Experimental filtered interner
 
@@ -1571,7 +1588,10 @@ These theorems do not assert that a model exists.
 Further clean `make semantic` runs at `df54493` and `65215aa` passed
 the [single-update proof](proof/interpret_entry.ml) and
 [history induction](proof/interpret_history.ml), respectively.
-At `90baa45` the incremental compact proof also checked
+At `90baa45` a fresh `make semantic` reported `SEMANTIC_CHECKED`
+through [HT_FLT_CHECK_MODEL](proof/fermat_existence.ml), including
+existence for the checked history under the explicit universe conditions.
+The incremental compact proof also checked
 [HT_START_MODEL_MACHINE](proof/startup_model.ml), including the exact
 axioms, the nonempty model construction and validity. The full image
 audit and `check_axioms()` passed. The machine statements and model
