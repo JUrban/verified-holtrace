@@ -208,6 +208,14 @@ passed, with the same counts per category. This checks representative
 encodings against native execution. The combined checker proof is
 separate.
 
+For the [shared operand decoder](tests/forms-refs.md), `make test-refs-cosim`
+checked [153 cases](tests/cosim-refs-results.txt) including `sub eax,1`.
+For [marker bit 15](tests/forms-marker.md), `make test-marker-cosim`
+checked [154 cases](tests/cosim-marker-results.txt), including `bt edx,15`,
+`bts edx,15` and `bts edx,ecx`. Both runs passed 24 memory cases, 68 branch
+sequences, two stack tests and one call/return sequence. The respective
+register counts were 58 and 59.
+
 ## Earlier call boundaries
 
 The earlier [definition-aware call](EXTENSIONS.md#auxiliary-declarations)
