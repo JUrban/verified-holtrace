@@ -2699,6 +2699,51 @@ Its SHA-256 is
 This measurement concerns proof size. In particular, a substitution
 can be more expensive to check than the inferences it replaces.
 
+### Matched runs on shorter native proofs
+
+Each [six-order comparison](benchmark/shortened-pairs.py) crosses
+two inputs and two programs in 24 fresh processes on one core. Each
+condition precedes each other condition three times. Each series has
+its own control on the original pruned file. The times are medians
+in seconds. The ratio is the median of the six within-group quotients
+of rewritten time over original time. The 45 s samples show no
+anonymous huge pages. Other series, proof jobs and producer experiments
+ran on other cores, with partial overlap between these series.
+
+| Rewrite and CPU | Program | Original | Rewritten | Ratio | Range of ratios |
+|---|---|---:|---:|---:|---:|
+| [Sharing plus reflexivity](benchmark/shortened-pairs.json), 17 | C | 136.419 | 128.420 | 0.950 | 0.930–0.993 |
+| 99,098,991 claims | x86 | 73.564 | 73.677 | 1.014 | 0.988–1.027 |
+| [Through subsumption](benchmark/subsumed-pairs.json), 13 | C | 137.421 | 125.686 | 0.914 | 0.902–0.924 |
+| 96,113,704 claims | x86 | 73.567 | 67.390 | 0.925 | 0.879–0.952 |
+
+The first rewrite saved 9.61% of the claims. It showed no clear
+speedup in the x86 checker. The second rewrite reduced x86 time in
+all six groups. To reproduce, retain the native files from the
+earlier steps, then run `CPU=17 make bench-shortened` and
+`CPU=13 make bench-subsumed`. Both use unmodified C and
+`build/verified-holtrace` without explicit page hints.
+
+#### Projection cost after reordering
+
+Two separate graph audits, `CPU=17 make profile-checker` and
+`CPU=17 PROFILE_SHORT=1 make profile-checker`, show an effect of
+term numbering. On the [original](benchmark/typed-combined-profile.json),
+114,425,587 direct allocations skipped the projection table. On the
+[first rewrite](benchmark/typed-combined-profile-shortened.json)
+only 55,392,955 did so. The graph had 4,597,980 fewer projected
+nodes, yet its projection dictionary grew by 54,434,652 entries to
+214,955,900. The precache routine took 24.0% and 27.7% of the
+instruction pointer samples respectively. The audit runs include
+extra work and are excluded from the timing series.
+
+The [marker bit](#which-mask-bit-to-reserve) is shared with any
+variable whose one-based named node ID is 15 modulo 32. The shorter
+trace changes which variables have those IDs. A hit can force a
+dictionary probe even for a term with no binders. This mechanism
+accounts for the entry count exactly. Its contribution to elapsed
+time requires a separate controlled run.
+
 ### Congruence and beta chains
 
 An internal edge connects two instructions in the selected family if
