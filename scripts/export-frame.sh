@@ -7,12 +7,21 @@ cd build
 base=$PWD
 export OCAMLPATH="$base/local" CAML_LD_LIBRARY_PATH="$base/local/zarith"
 export HOLLIGHT_DIR=$base/replay-hol
-export HOLTRACE_SAVE=$base/frame-export.50.tmp
+name=frame-export
+if [[ ${BUFFERED:-0} == 1 ]]; then
+    name=frame-buffered
+    work=$(mktemp -d "$base/exp-XXXXXXXX")
+    python3 ../scripts/buffer-export.py "$HOLLIGHT_DIR" "$work/hol"
+    cmp "$HOLLIGHT_DIR/fusion.ml" "$work/hol/fusion.ml"
+    export HOLLIGHT_DIR=$work/hol
+fi
+export HOLTRACE_SAVE=$base/$name.50.tmp
 ulimit -v 18874368
 cd s2n-bignum
 taskset -c "${CPU:-18}" /usr/bin/time -v "$HOLLIGHT_DIR/ocaml-hol" \
-    -init "$HOLLIGHT_DIR/hol.ml" -I "$HOLLIGHT_DIR" >../frame-export.log 2>&1 <<'ML'
+    -init "$HOLLIGHT_DIR/hol.ml" -I "$HOLLIGHT_DIR" >"../$name.log" 2>&1 <<'ML'
 let ht_measure_export name =
+  flush_all();
   Printf.printf "HT_STAGE %s %d %.3f\n%!" name
     (let fd = open_in_bin (Sys.getenv "HOLTRACE_SAVE") in let n = in_channel_length fd in close_in fd; n) (Sys.time());;
 ht_measure_export "core";;
@@ -31,11 +40,11 @@ let () =
   print_endline "FRAME_EXPORTED";;
 ML
 cd ..
-if grep -aE '(^|# *)(Error|Exception)(:| in)|Parse error|Unbound (value|module)' frame-export.log ||
-    ! grep -axE '(# *)?FRAME_EXPORTED' frame-export.log; then
-    tail -40 frame-export.log
+if grep -aE '(^|# *)(Error|Exception)(:| in)|Parse error|Unbound (value|module)' "$name.log" ||
+    ! grep -axE '(# *)?FRAME_EXPORTED' "$name.log"; then
+    tail -40 "$name.log"
     exit 1
 fi
-mv "$HOLTRACE_SAVE" frame-export.50
-grep -a 'HT_STAGE ' frame-export.log
-sha256sum frame-export.50
+mv "$HOLTRACE_SAVE" "$name.50"
+grep -a 'HT_STAGE ' "$name.log"
+sha256sum "$name.50"
