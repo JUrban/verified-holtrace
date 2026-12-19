@@ -23,10 +23,16 @@ or rewriting tools that produced it.
 
 A bug in the checker itself could still let a false claim through. We
 used John Harrison’s [s2n-bignum framework](https://github.com/awslabs/s2n-bignum)
-to prove what the actual instructions do for any input. Speed matters
-because even after removing unused steps, the original Fermat proof
-contained over 100 million claims. A check that takes seconds makes it
-practical to rerun the whole proof after each change.
+to prove what the actual instructions do for any input.
+
+In AI proof search, the checker can run in the inner loop. Each proposed
+proof must pass before it counts as a success or earns a training reward.
+Faster checks let a prover try more candidates in the same time. They
+also let readers recheck a large proof on an ordinary computer after
+each change, even when building the proof took hours.
+On the [published Fermat proof](RESULTS.md#published-fermat-certificate),
+the verified checker took about half the time of Bernstein’s unmodified
+C checker on the same core, with neither program requesting huge pages.
 
 ## Try it yourself
 
@@ -97,9 +103,8 @@ different work.
 
 The [sparse proof comparison](RESULTS.md#published-fermat-certificate)
 uses four alternating pairs per page policy. The original comparison
-uses five. A separate [proof-shortening study](CHALLENGE.md#the-30-second-run)
-timed two certificates on the same checker. That is where the
-[29.99 s median](benchmark/layout-baseline-huge.json) comes from.
+uses five. The [proof-shortening study](CHALLENGE.md#the-30-second-run)
+compares two certificates on the same checker.
 [Cold input and compressed files](RESULTS.md#local-storage-and-compressed-input)
 have separate timings.
 

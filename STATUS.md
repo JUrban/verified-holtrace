@@ -23,13 +23,10 @@ s2n-bignum x86 model and the [launcher contract](SOUNDNESS.md#fermat-trust-bound
 Candle uses HOL4 and CakeML. Our [Candle replay](benchmark/candle/README.md)
 uses an unverified reader and serves as an independent cross-check.
 
-**Sub-second FLT remains open.** The paired studies above took 72.89 s
-and 58.75 s median for the release. The [shorter proof with sparse
-variable placement](CHALLENGE.md#the-30-second-run) took
-[29.99 s median with huge pages](benchmark/layout-baseline-huge.json)
-and [37.30 s without page advice](benchmark/layout-baseline-plain.json),
-four runs each. [Separate pairs against C](RESULTS.md#published-fermat-certificate)
-use the same published file. The
+**Sub-second FLT remains open.** On the [published proof](RESULTS.md#published-fermat-certificate),
+the verified checker took [29.89 s median with huge pages](benchmark/paired-sparse-snapshot.json)
+and [37.47 s without page advice](benchmark/paired-sparse-base.json).
+Each series used four alternating pairs against C. The
 [proof-shortening challenge](CHALLENGE.md) holds the task and release
 fixed and ranks complete proofs by claim count.
 

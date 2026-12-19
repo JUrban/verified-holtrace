@@ -7,14 +7,16 @@
 A fresh process reads the complete 2.03 GB file, checks 52,629,113 claims
 and verifies the requested statement and its required definitions. It
 starts with empty proof tables. The OS already had the file in memory.
-The [29.99 s median](benchmark/layout-baseline-huge.json) includes startup,
-memory allocation, input and exit. It excludes generating, downloading
-and decompressing the proof.
+In [four alternating pairs against C](RESULTS.md#published-fermat-certificate),
+the verified checker took [29.89 s median with huge pages](benchmark/paired-sparse-snapshot.json).
+That includes startup, memory allocation, input and exit. It excludes
+generating, downloading and decompressing the proof.
 
-On the same file, [four runs without page advice](benchmark/layout-baseline-plain.json)
-gave a 37.30 s median. Huge pages let the processor cover more memory
-with each cached address translation. Linux decides how much of a request
-to grant. CPU, memory, system load and [cold storage](RESULTS.md#local-storage-and-compressed-input)
+On the same file, [four pairs without page advice](benchmark/paired-sparse-base.json)
+gave a 37.47 s median for the verified checker. Huge pages let the
+processor cover more memory with each cached address translation.
+Linux decides how much of a request to grant. CPU, memory, system load
+and [cold storage](RESULTS.md#local-storage-and-compressed-input)
 also affect the time.
 
 ## Can a proof just call its last line FERMAT_LAST_THEOREM?

@@ -35,12 +35,12 @@ On this file the release took 45.27 s and 42.58 s in
 [two pairs without page advice](CHALLENGE.md#measurements).
 [Sharing and merging learned proofs](CHALLENGE.md#merging-the-learned-proofs)
 then gave **52,629,113 claims**. [Sparse placement](CHALLENGE.md#variable-placement)
-reduced binder visits by 29.4% at that claim count. In [four alternating
-pairs with huge pages](benchmark/layout-baseline-huge.json), the release
-took **34.23 s median** on the norm proof and **29.99 s** on the sparse
-proof. [Four pairs without page advice](benchmark/layout-baseline-plain.json)
-gave **42.50 s** and **37.30 s** respectively. The roughly 12% time
-savings under each policy combine proof shortening and placement.
+reduced binder visits by 29.4% at that claim count. In [paired runs
+against C](RESULTS.md#published-fermat-certificate) on this certificate,
+the release took **29.89 s median** with huge pages and **37.47 s**
+without page advice. A separate [comparison with the norm proof](CHALLENGE.md#the-30-second-run)
+found that shortening and placement together saved about 12% under
+each memory policy.
 [Other experiments](#later-experiments-on-the-same-flt-task) cover a
 second proved image and term placement on earlier proofs.
 

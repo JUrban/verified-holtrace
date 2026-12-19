@@ -8,12 +8,9 @@ remains the reference for checker verification.
 **Shortest proof in this repository** · [Download `fermat-sparse.50.zst`](https://github.com/JUrban/verified-holtrace/releases/tag/fermat-sparse-v1)
 or [check it without HOL Light](README.md#try-it-yourself). Its
 [52,629,113 claims](benchmark/challenge-sparse.json) are 52.00% fewer
-than in the original pruned proof. The released checker took
-[29.99 seconds median with huge pages](benchmark/layout-baseline-huge.json)
-and [37.30 seconds without page advice](benchmark/layout-baseline-plain.json)
-on this file. The [matched pairs](#the-30-second-run) compare two proofs
-on one core. The earlier [40.10 s against 80.83 s in C](benchmark/challenge-merged.json)
-was a single pair on `fermat-merged.50` before variable placement.
+than in the original pruned proof. The [checker comparison](RESULTS.md#published-fermat-certificate)
+times two programs on this file. The [shortening study](#the-30-second-run)
+below times two proofs on the same program.
 
 ## Fixed task and checkers
 

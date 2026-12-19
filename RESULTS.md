@@ -30,10 +30,9 @@ used the unmodified C executable and measured zero coverage throughout
 its eight samples. The two C series differ in allocation as well as page
 policy. The host was shared and we did not control clock frequency.
 
-The [earlier 29.99 s median](benchmark/layout-baseline-huge.json) came
-from alternating this file with `fermat-norms.50` on the same x86
-checker. Those [proof-shortening measurements](CHALLENGE.md#the-30-second-run)
-answer a different question. The [original checker comparison](#combined-checker-without-page-advice)
+The [proof-shortening study](CHALLENGE.md#the-30-second-run) measures
+how much time the shorter proof saves by alternating this file with
+`fermat-norms.50` on the same x86 checker. The [original checker comparison](#combined-checker-without-page-advice)
 still uses the 109,639,392-claim control.
 
 We also tested the [quickstart](README.md#try-it-yourself) from a
@@ -80,9 +79,12 @@ and 34 type definitions.
 | HOL Light | 61,483.2 s | Final replay CPU time including the linked context and goal check |
 | [Candle](benchmark/candle/follow-20.json) | 3,597.114 s | Sum of timed linked replays, excluding startup, waiting and the final print |
 
-Each checker used one thread. Other jobs overlapped on the host. The
-upstream Python linker used four workers in a separate pass. These figures
-exclude its cost and measure different work. The x86 checker uses the single-file input described below. For reproduction see the [upstream commands](README.md#fermat)
+Candle took about 15 times as long as C on these 20 segments. The
+work differed. Candle checked 122,200 imports against earlier exports,
+while C accepted imports as axioms in each segment. Each checker used
+one thread. Other jobs overlapped on the host. These times exclude the
+separate four-worker Python linking pass. The x86 checker uses the
+single-file input described below. For reproduction see the [upstream commands](README.md#fermat)
 and [Candle instructions](benchmark/candle/README.md#fermats-last-theorem).
 
 The linker's [printed goal and dependencies](benchmark/fermat-target.txt)
