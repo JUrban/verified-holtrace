@@ -12,13 +12,13 @@ from norm_proof import certificates, AUX, RAW, fragments, retained_main
 from reduce import stages
 
 profiles = []
-for name in ("control","data","norms"):
+for name in ("control","data","norms","shared","lifted","merged","share-control"):
     row = json.loads(Path(f"benchmark/challenge-{name}.json").read_text())
     profiles.append(row)
     assert row["programs"]["x86"]["image"] == IMAGE
     assert row["programs"] == profiles[0]["programs"]
     assert row["cpu"] == profiles[0]["cpu"] and not row["page_advice"]
-    assert row["order"] == (["c","x86"] if name=="control" else ["x86","c"])
+    assert row["order"] == (["c","x86"] if name.endswith("control") else ["x86","c"])
     proof = row["proof"]
     assert proof["checker"] == "accepted fermat statement with 26 declaration checks"
     assert f'{proof["claims"]} thms' in proof["reference"]
@@ -31,7 +31,11 @@ for tag, original in [("control",profiles[0]), ("candidate",profiles[2])]:
     assert all(v["wall_s"] > 0 and v["rss_kib"] > 0 for v in repeat[tag]["samples"].values())
 assert profiles[0]["proof"]["sha256"] == CONTROL
 assert profiles[1]["proof"] == stages("fermat","data")[-1][2]
-assert profiles[2]["proof"]["claims"] < profiles[1]["proof"]["claims"]
+assert profiles[-1]["proof"] == profiles[0]["proof"]
+for left,right in zip(profiles,profiles[1:-1]):
+    assert right["proof"]["claims"] < left["proof"]["claims"]
+    assert right["proof"]["bytes"] < left["proof"]["bytes"]
+    assert right["proof"]["terms"] < left["proof"]["terms"]
 assert programs()["x86"]["image"] == IMAGE
 cost = json.loads(Path("benchmark/norm-cost.json").read_text())
 assert cost["lemmas"] == AUX and cost["export"] == RAW

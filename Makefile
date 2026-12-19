@@ -2493,3 +2493,7 @@ challenge-shared: test-repack build/sequents build/measure
 challenge-lifted: test-repack build/measure
 	test -e build/fermat-shared.50 || $(MAKE) challenge-shared
 	ulimit -s 262144 && CPU=$${CPU:-17} python3 benchmark/shared_proof.py --lift $(if $(filter 1,$(FRESH)),--fresh)
+.PHONY: challenge-merged
+challenge-merged: test-repack build/measure build/sequents
+	test -e build/fermat-lifted.50 || $(MAKE) challenge-lifted
+	ulimit -s 262144 && CPU=$${CPU:-17} python3 benchmark/shared_proof.py --merge $(if $(filter 1,$(FRESH)),--fresh)

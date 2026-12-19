@@ -13,6 +13,8 @@ from shortening import sha
 SOURCE = Path("build/fermat-norms.50")
 SHARED = Path("build/fermat-shared.50")
 LIFTED = Path("build/fermat-lifted.50")
+MERGED = Path("build/fermat-merged.50")
+SUBSUMED = "e53a3ec8483d82d39fb513197250a837ac218ec6e29174c8064f230531d2c0d1"
 FIRST = "66766aefdf4ce63b0a5aa6e6f599e2e8897df66d837f0203a91116957fa0eb47"
 POLY = "3def1a7e87aa63cef4201b1763e1cd44edce95cc6716d0520c877f93ff3f2011"
 NET = "a3fb50c242cdc0bd4d3180d057237fb7506e1801600e639c199d3b2afa6bfa37"
@@ -52,6 +54,15 @@ def learn(folder):
     return out
 
 
+def merge(folder):
+    check(LIFTED, report("lifted")["proof"]["sha256"])
+    subsumed, out = folder/"subsumed", folder/"proof"
+    subprocess.run(["build/sequents",LIFTED,"--subsume",subsumed], stdout=sys.stderr, check=True)
+    check(subsumed,SUBSUMED)
+    repack(subsumed,out,"--merge","--cuts","--partition")
+    return out
+
+
 def report(stage):
     return json.loads(Path(__file__).with_name(f"challenge-{stage}.json").read_text())
 
@@ -59,11 +70,14 @@ def report(stage):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--fresh", action="store_true")
-    parser.add_argument("--lift", action="store_true")
+    stages = parser.add_mutually_exclusive_group()
+    stages.add_argument("--lift", action="store_true")
+    stages.add_argument("--merge", action="store_true")
     args = parser.parse_args()
-    output = LIFTED if args.lift else SHARED
-    produce = learn if args.lift else generate
-    expected = report("lifted" if args.lift else "shared")["proof"]
+    name = "merged" if args.merge else "lifted" if args.lift else "shared"
+    output, produce = {"shared": (SHARED, generate), "lifted": (LIFTED, learn),
+                       "merged": (MERGED, merge)}[name]
+    expected = report(name)["proof"]
     have = os.path.lexists(output)
     if have:
         check(output,expected["sha256"])

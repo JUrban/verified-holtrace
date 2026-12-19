@@ -5,10 +5,10 @@ file accepted from the beginning by the [released checker](README.md#reproduce).
 Lower is better. The original [project specification](HANDOFF.md)
 remains the reference for checker verification.
 
-**Shortest proof in this repository** · [53,023,789 claims](benchmark/challenge-lifted.json),
-51.64% fewer than the original pruned proof. Both programs checked
-the whole proof. The previous row in the [table](#measurements) still
-has the lower x86 time. We rank by claims and measure time separately.
+**Shortest proof in this repository** · [52,629,113 claims](benchmark/challenge-merged.json),
+52.00% fewer than the original pruned proof. The released checker took
+40.10 seconds on one core without page advice. We rank by claims and
+[measure time separately](#measurements).
 
 ## Fixed task and checkers
 
@@ -45,31 +45,27 @@ proof](README.md#single-file-conversion) through `make prune-fermat`.
 Choose an available CPU in place of 17.
 
 ```sh
-CPU=17 make challenge-lifted
+CPU=17 make challenge-merged
 ```
 
-This produces `build/fermat-lifted.50`. It runs two rounds of
-[lemma synthesis](#learning-lemmas-from-repeated-proofs) on the shared
-proof, using about 4.2 GB of temporary space. Each challenge target
-builds its missing prerequisite, rechecks its output and times the
-control. Use `FRESH=1` to rerun the chosen stage even with a cached file.
+This produces `build/fermat-merged.50`. It builds missing stages in
+order and checks each new certificate and the original control with
+both programs. Each target can also be run separately. A matching
+cached file skips generation. The checkers always start from scratch.
+An existing file with the wrong digest stops the run. Use `FRESH=1`
+to rerun the chosen stage even with a cached file.
 
-The preceding target `CPU=17 make challenge-shared` writes `build/fermat-shared.50`. It checks the hashes of both
-intermediate proofs, checks the output with both programs, then runs
-both programs on the original control. The search is offline. Allow
-roughly 15 minutes on this host for the additional passes and about 5 GB
-of temporary disk on top of the norm proof.
+| Make target | Result under `build/` | Work before checking | Extra temporary space |
+|---|---|---|---:|
+| `challenge` | `fermat-norms.50` | [Seven reductions](benchmark/REDUCTIONS.md), HOL Light norm proofs, join and prune | 7 GB |
+| `challenge-shared` | `fermat-shared.50` | Find substitutions and [share proofs](#sharing-derivations) | 5 GB |
+| `challenge-lifted` | `fermat-lifted.50` | Two rounds of [lemma synthesis](#learning-lemmas-from-repeated-proofs) | 4.2 GB |
+| `challenge-merged` | `fermat-merged.50` | [Merge repeated proofs and prune](#merging-the-learned-proofs) | 4.2 GB |
 
-The prerequisite `CPU=17 make challenge` produces `build/fermat-norms.50`. It builds missing [reduction
-stages](benchmark/REDUCTIONS.md), runs HOL Light for the auxiliary
-proof, joins and prunes, then checks the control and candidate with
-both programs. Use `FRESH=1 CPU=17 make challenge` to rebuild the
-norm proofs when the final file already exists. The default reuses
-a matching certificate and always runs both checkers from scratch.
-An existing file with the wrong digest stops the run. Allow room for
-the reduction stages and about 7 GB of additional temporary files.
-The launcher reserves a much larger virtual address range than its
-peak resident set.
+Allow room for the reduction stages and retained certificates as well.
+The substitution search and shared proofs take about 15 minutes on this
+host. Proof generation is outside the checking times. The launcher
+reserves much more virtual address space than its peak resident set.
 
 To score another candidate, first run `make checker build/measure`.
 
@@ -97,12 +93,13 @@ remains the primary speed comparison.
 | [Seven reductions](benchmark/challenge-data.json) | 80,136,980 | 3,072,656,638 | 60.12 | 109.00 | 17,672,768 | 19,585,708 |
 | [New norm proofs](benchmark/challenge-norms.json) | 63,586,720 | 2,331,882,523 | 45.27 | 87.29 | 13,871,916 | 14,965,036 |
 | [Shared lemmas](benchmark/challenge-shared.json) | 57,093,297 | 2,137,835,746 | 40.37 | 81.62 | 12,432,944 | 13,383,596 |
-| [Learned lemmas](benchmark/challenge-lifted.json) | **53,023,789** | 2,050,797,664 | 41.08 | 80.18 | 11,960,748 | 12,984,876 |
+| [Learned lemmas](benchmark/challenge-lifted.json) | 53,023,789 | 2,050,797,664 | 41.08 | 80.18 | 11,960,748 | 12,984,876 |
+| [Merged](benchmark/challenge-merged.json) | **52,629,113** | 2,021,240,793 | 40.10 | 80.83 | 11,909,736 | 12,849,580 |
 
 The [control recorded during the two lemma experiments](benchmark/challenge-share-control.json)
-took 70.57 s on x86 and 135.66 s in C. The two shorter proofs differ
-by just 0.71 s in the x86 column. Single pairs cannot establish their
-speed ranking.
+took 70.57 s on x86 and 135.66 s in C. The three shortest proofs
+are within a second of each other in the x86 column. Single pairs cannot
+establish their speed ranking.
 
 A [repeat run](benchmark/challenge-repeat.json) of `CPU=17 make challenge`
 reused the certificates and checked both again from the beginning.
@@ -119,6 +116,17 @@ precomputed mathematical results.
 The [first seven reductions](benchmark/REDUCTIONS.md) use the existing
 proof stream. [Source attribution](benchmark/PRODUCER.md) identifies
 the cost of the cyclotomic class number proof within that stream.
+
+## Merging the learned proofs
+
+Generalizing different proofs separately can introduce repeated
+sequents. Reapply [hypothesis reduction](benchmark/subsume.hpp), then
+[merge proofs](benchmark/merge.hpp) with identical conclusions and
+hypothesis lists. Compare the entire named sequent after hashing.
+This found 289,788 repetitions. Applying local shortcuts and pruning
+the combined proof saved 394,676 claims in total. The output was
+regenerated byte for byte. Its SHA-256 is
+`58cdae12d77c301bc219af6a37c81385f290f0b2a3ff925646022ae6daf1f42e`.
 
 ## Learning lemmas from repeated proofs
 
