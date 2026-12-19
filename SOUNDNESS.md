@@ -1074,3 +1074,13 @@ decoder interns its name and term. HT_TD_SLOT preserves the earlier
 references, the symbol and type directories and any pending inference
 or definition. The tag and return frame survive the writes even when
 the decoder rejects.
+
+For [a, e and f](proof/typed_decl.ml), the ordinary decoder starts
+with the type IDs from both the projection cache and the live type
+directory. Each remains valid when a public slot is added. For f the
+successful return also requires a user variable as binder. The
+[translation of primitive nodes](proof/typed_import.ml) proves that a
+well-formed equality or choice type cannot expose the private Ind leaf
+of a type constructor. HT_TD_DECL_BODY applies to primitive c at the
+export gate too. Reaching that gate from the typed c dispatch still
+requires a separate proof.

@@ -6,6 +6,7 @@ needs "../../proof/typed_x.ml";;
 needs "../../proof/typed_defclaim.ml";;
 needs "../../proof/typed_c.ml";;
 needs "../../proof/typed_user.ml";;
+needs "../../proof/typed_decl.ml";;
 
 let ht_td_outstanding = new_definition
  `ht_td_outstanding covered a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
@@ -51,4 +52,4 @@ let ht_td_reduce cases =
       (GEN_REWRITE_RULE I [ht_td_outstanding] h))) THEN
     ASM_REWRITE_TAC[]);;
 
-let HT_TD_REDUCED = ht_td_reduce [HT_TD_A_CASE;HT_TD_B_CASE;HT_TD_D_CASE;HT_TD_LAW_CASE;HT_TD_X_CASE;HT_TD_DEF_CASE;HT_TD_C_CASE;HT_TD_USER_CASE];;
+let HT_TD_REDUCED = ht_td_reduce [HT_TD_A_CASE;HT_TD_B_CASE;HT_TD_D_CASE;HT_TD_LAW_CASE;HT_TD_X_CASE;HT_TD_DEF_CASE;HT_TD_C_CASE;HT_TD_USER_CASE;HT_TD_DECL_CASE];;

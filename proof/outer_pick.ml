@@ -89,10 +89,6 @@ let HT_OUTER_C_JOIN = prove
   STRIP_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN TRANS_TAC EQ_TRANS `read (memory :> bytes(a,n)) t` THEN
   CONJ_TAC THENL [ASM_SIMP_TAC[];FIRST_X_ASSUM MATCH_MP_TAC THEN NONOVERLAPPING_TAC]);;
 
-let HT_OUTER_C_OFFSET = prove
- (`!pc. word_sub (word(pc+15185)) (word 582):int64 = word(pc+14603)`,
-  GEN_TAC THEN REWRITE_TAC[WORD_ADD;ht_og_neg;GSYM WORD_ADD_ASSOC] THEN CONV_TAC WORD_REDUCE_CONV);;
-
 let ht_outer_primitive_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y root pins ptr ws axs symbols nc whole goal
