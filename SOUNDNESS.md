@@ -216,6 +216,14 @@ checked [154 cases](tests/cosim-marker-results.txt), including `bt edx,15`,
 sequences, two stack tests and one call/return sequence. The respective
 register counts were 58 and 59.
 
+`make test-quartet-cosim` passed [157 cases](tests/cosim-quartet-results.txt)
+for the [four-byte reader build](tests/forms-quartet.md), including
+`bsf rax,rax`. For the [combined build](tests/forms-checker.md),
+`make test-checker-cosim` passed [158 cases](tests/cosim-checker-results.txt),
+including the marker bit operations. The two suites used 62 and 63
+register cases respectively, plus 24 memory cases, 68 branch sequences,
+two stack tests and one call/return sequence each.
+
 ## Earlier call boundaries
 
 The earlier [definition-aware call](EXTENSIONS.md#auxiliary-declarations)
