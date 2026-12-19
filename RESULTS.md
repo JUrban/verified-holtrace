@@ -556,7 +556,7 @@ At the 5422-byte milestone the queue test passed the original pure.50 through th
 
 An anonymous clone of [5015034](https://github.com/JUrban/verified-holtrace/commit/50150342b59d9d7007db48690180a9a96c03b331) passed `make reference` and `make -j2 test` on this host. The rebuilt fixedprefix.bin matched the development file byte for byte. This check covers the published build and test workflow. A complete formal replay separately requires `make setup` and `make prove`.
 
-The queue prefix now stores the pair header at byte 288, after the claim and projection fields. This changes only the last 568 bytes of the prefix. The [nine-rule build](README.md#nine-rule-executable) uses the same prefix. Its extracted section has SHA-256 `97731a7942d8493d2c4c7bc17d2218804f6d8667a25fd57a3c8dcb985689df68`. The eight-rule binary was unchanged.
+The queue prefix now stores the pair header at byte 288, after the claim and projection fields. This changes only the last 568 bytes of the prefix. The [nine-rule build](HISTORY.md#nine-rule-executable) uses the same prefix. Its extracted section has SHA-256 `97731a7942d8493d2c4c7bc17d2218804f6d8667a25fd57a3c8dcb985689df68`. The eight-rule binary was unchanged.
 
 The [current observer](tests/fixed.c) receives the outputs of the 5990-byte prefix for all 11 inferences of pure.50. It checks all ten operand forms, including the theorem slot, pair order and stable references across intervening declarations for S and T. Variants exercise zero and two pairs, 39 malformed prefixes, small capacities and a canary past the array. The observer advances the theorem count on each claim without validating the sequent. The [separate decoder test](tests/index.c) covers a million references with a guard page.
 
