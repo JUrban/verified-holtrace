@@ -25,11 +25,12 @@ With huge pages and a modified C allocator the same verified image took
 over 99.73% anonymous huge-page coverage at the sample point in each pair.
 The [measurements](#experiment) separate the two memory policies.
 
-[Later experiments](#later-experiments-on-the-same-flt-task) cover a
-second proved image, shorter native proofs and term placement. The
-fastest layout took **44.68 seconds** median over six checks of
-81,168,680 claims. The input, implementation and memory policy are
-specified separately for each comparison.
+[Reproving cyclotomic norm identities](#where-the-shortened-proof-spends-its-claims)
+after seven reductions brought the proof down to **63,586,720 claims**.
+On this file the release took 45.27 s and 42.58 s in
+[two pairs without page advice](CHALLENGE.md#measurements).
+[Other experiments](#later-experiments-on-the-same-flt-task) cover a
+second proved image and term placement on earlier proofs.
 
 ## The call theorem
 
@@ -366,6 +367,8 @@ in full. The fraction of claims is not an estimate of elapsed time.
 keeps the original witnesses. It uses the cyclotomic equation to
 reduce powers modulo 13 between multiplications. Whole-proof checking
 confirmed a reduction from 80,136,980 to **63,586,720 claims**.
-The released checker and unmodified C took 45.27 s and 87.29 s on
-this file in [one pair](benchmark/challenge-norms.json) without page
-advice. Two generations of the full certificate agreed byte for byte.
+Even charging the entire new library to `CYCLOTOMIC_FIELD_PID_13`
+puts it at [2.97–2.99% of the current proof](CHALLENGE.md#where-the-remaining-claims-come-from).
+The [rule profile](benchmark/PRODUCER.md#what-remains-after-the-norm-replacement)
+shows that half of the surviving claims attributed to original source
+files come from the 219 largest contributors.

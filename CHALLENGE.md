@@ -8,7 +8,10 @@ remains the reference for checker verification.
 **Best result in this repository** · [63,586,720 claims](benchmark/challenge-norms.json),
 42.00% fewer than the original pruned proof. Replacing the 62 norm
 calculations saved 16,550,260 claims after the previous seven passes.
-Two independent producer runs gave identical complete proof files.
+Three runs on the same host started from the same seven-pass proof,
+regenerated all 62 identities and produced identical complete proof
+files. The third used the instrumented pruner to reproduce the claim
+map as well.
 
 ## Fixed task and checkers
 
