@@ -1394,6 +1394,23 @@ unmodified mask starter over five orders. `make bench-locality-full`
 performs one screening pass with each binary on the full pruned FLT
 file with the Fermat goal. Keep the two workloads separate.
 
+The [five prefix runs per build](benchmark/local-prefix.json) and
+[one full run per build](benchmark/local-full.json) on CPU 17 gave
+the following wall times in seconds. All accepted their targets.
+HOL Light replays ran on other cores during this screening.
+
+| Program | Prefix median | Prefix range | Pruned FLT, one run |
+|---|---:|---:|---:|
+| `typed-mask-start` | 3.413 | 3.384–3.431 | 90.599 |
+| `local-control` | 3.399 | 3.391–3.446 | 90.229 |
+| `local-low` | 2.832 | 2.819–2.892 | 78.083 |
+| `local-mix` | 2.810 | 2.795–2.826 | 77.877 |
+| `local-sum` | 3.126 | 3.112–3.183 | 86.142 |
+
+Both larger-child hashes finished ahead of the other variants on both
+inputs. The small gap between them on a single FLT run cannot establish
+a winner. The inline variant below uses `mix`.
+
 ### Inline locality build
 
 `CPU=17 make test-near-start` builds a separate linked candidate.
