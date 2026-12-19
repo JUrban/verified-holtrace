@@ -1519,6 +1519,27 @@ machine replay is pending.
 | 26,621-byte image | `60cb8cf93942531ed1f4bb9c970923841c080802a221a6c024ba8032dbf5d63b` |
 | 25,981-byte checker | `fa835d470b08cb56950c735b664962c9d1d92b30c197c23d5e6e47d9d0758668` |
 
+### Dispatch experiment
+
+`CPU=18 make bench-shortcut` tests [three experimental paths](benchmark/shortcut.S)
+through the 38 padding bytes of the byte reader. A five-byte call is
+redirected. The [builder](benchmark/frame.py) compares the rest of the
+image with the control, runs prime.50 and tests changes to declarations.
+The [four rotations](benchmark/shortcut-prefix.json) used the same
+128 MiB prefix on CPU 18 while other jobs ran on the host.
+
+| Routing | Median s | Range s |
+|---|---:|---:|
+| Original gates with fused reader | 2.410 | 2.403–2.421 |
+| `e` to the ordinary dispatcher | 2.361 | 2.349–2.382 |
+| Also `t` with no pending definition to that dispatcher | 2.334 | 2.325–2.342 |
+| `e` to that dispatcher and ordinary `t` directly to the claim handler | 2.301 | 2.285–2.302 |
+
+The third shortcut writes the tag before classifying it. Its proof
+would have to account for the write on every path, including malformed
+input and all declarations. These three programs have no machine
+soundness theorem.
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.
