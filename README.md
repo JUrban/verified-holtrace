@@ -63,7 +63,8 @@ make prove-typed       # 28-bit Fermat build and HOL Light call theorem
 make -j2 prove         # earlier semantics, machine and extension suites
 make core              # extract and C-check three prime.50 prefixes
 make test-core         # check library prefixes and mutations
-CPU=17 make test-typed-multi  # experimental full multi.50 check, allow 10 GiB
+CPU=17 make test-typed-multi  # full multi.50 check, allow 10 GiB
+CPU=17 make test-library-entry # Linux/GDB audits for prime and multi
 build/pair-exists <build/pair-exists.50   # accepted PAIR_EXISTS_THM
 CPU=18 taskset -c 18 make classical-benchmark
 build/basis <build/mono-exists.50   # accepted MONO_EXISTS
@@ -389,6 +390,8 @@ CPU=17 make test-typed-entry # Linux/GDB test of the caller on the pruned file
 CPU=17 make test-thp-entry   # check both optional Linux huge-page launchers
 CPU=17 make bench-thp        # C and two launchers in all six orders
 CPU=17 make live-pruned      # offline lifetime analysis only
+make test-counters           # Linux, report available process counters
+CPU=17 make bench-reuse      # diagnostic reuse of named-key slots
 CPU=19 make verify-full      # five fresh C checks of just the joined file
 CPU=19 make verify-pruned    # five fresh C checks of just the pruned file
 CPU=18 make verify-fermat    # five fresh C checks of each, build/single-c.json

@@ -1227,3 +1227,26 @@ The [replay script](scripts/prove.sh) universally quantifies the shared
 task variable of intermediate lemmas before checking closure. It checks
 the exported general and Fermat call theorems directly for free variables
 and undischarged hypotheses. Both theorems concern the same instructions.
+
+### Library instances
+
+[HT_PRIME_MACHINE and HT_JORDAN_MACHINE](proof/typed_assembly.ml)
+are applications of HT_TASK_MACHINE. The [statement definitions](proof/typed_libraries.ml)
+and decoding proofs use direct HOL syntax for ONE_OR_PRIME and
+JORDAN_SCHOENFLIES_S2. Both select the same three axioms as FLT
+and an empty requirement list. The derived theorem therefore concerns
+the definitions actually checked in each trace. In particular, changing
+the interpretation of `prime` or `sphere` by supplying a different
+legal definition could change the mathematical meaning. These tasks
+cannot serve as a check of the conventional meaning without additional
+declaration requirements.
+
+For Jordan, `HT_JORDAN_TOKENS` computes the expected vector in
+literal chunks joined by list append. The replay compares their 20,594
+words with [the token file](tests/multi.tokens). The build separately
+checks [the launcher generator](scripts/multi-goal.py) against those
+words. For prime, `HT_TYPED_TARGETS` covers the corresponding row of
+[the original tokens](tests/typed.tokens). `CPU=17 make test-library-entry`
+compared the loaded data and code at the first instruction. It checked
+32 disjoint ranges per file, 94 manifest entries on prime and 889 on
+multi. Both executables contained the wide 25,981-byte section.

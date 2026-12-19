@@ -136,6 +136,37 @@ hash buckets, ID maps and the cost of deciding when to free entries.
 The current checker does no such reclamation. No computed last use is
 a trusted input or a premise of the soundness theorem.
 
+### Measuring reuse in the named dictionary
+
+`CPU=17 make bench-reuse` runs a diagnostic for this particular pruned
+input. [The offline analysis](benchmark/live.cpp) assigns a reusable
+slot to each named term when the preceding occupant has passed its last
+reachable use. All 212,606,319 declarations fit in 7,384,673 slots.
+The 850,425,280-byte assignment file contains the slot count followed
+by one 32-bit physical slot per insertion. Generation took 51.10 s wall
+and 10,607,840 KiB peak RSS on CPU 18, separately from checking. The
+[tests](tests/live.py) check that every simultaneously reachable set
+has distinct physical slots.
+
+The [probe](benchmark/reuse.py) replaces just the named dictionary
+operation, leaving the backing graph, logical IDs, projection and
+theorem archive intact. The [replacement](benchmark/reuse.h) unlinks
+the old key on slot reuse, scans the new bucket for exact matches and
+stores the key, logical ID and next link. The lookup and deletion counts
+exclude the direct head accesses. It aborts on a hit because this file
+has one unique key per declaration. The [experiment](benchmark/reuse-run.py)
+also runs the original dictionary with the same dispatch hook.
+This is a test of the cost of the named hash table alone. It does
+not measure reclaiming the full graph. The slot hints are unverified,
+the probe has no soundness theorem, and it produces no acceptance verdict.
+
+The [counter tool](benchmark/counters.c) uses Linux per-process
+`perf_event_open` from exec to exit, restricted to user mode. It reports
+raw values, enabled and running nanoseconds, or the error number if an
+event is unavailable. For multiplexed events use raw × enabled / running
+as an estimate. A zero running duration supplies no measurement. RSS,
+CPU times and faults use `wait4` independently of the hardware counters.
+
 ### Independent kernel replay of the pruned file
 
 `CPU=18 make replay-single` finished with `SINGLE_REPLAY_OK` on the
