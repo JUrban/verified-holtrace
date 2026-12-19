@@ -8,10 +8,23 @@ base=$PWD
 export OCAMLPATH="$base/local" CAML_LD_LIBRARY_PATH="$base/local/zarith"
 export HOLLIGHT_DIR=$base/replay-hol
 name=frame-export
-if [[ ${BUFFERED:-0} == 1 ]]; then
+if [[ ${BUFFERED:-0} == 1 || ${INDEXED:-0} == 1 ]]; then
     name=frame-buffered
     work=$(mktemp -d "$base/exp-XXXXXXXX")
-    python3 ../scripts/buffer-export.py "$HOLLIGHT_DIR" "$work/hol"
+    args=()
+    if [[ ${INDEXED:-0} == 1 ]]; then
+        name=frame-indexed
+        args=(--indexed)
+    fi
+    python3 ../scripts/buffer-export.py "$HOLLIGHT_DIR" "$work/hol" "${args[@]}"
+    if [[ $name == frame-indexed ]]; then
+        (cd "$work/hol"
+         cp "$base/../scripts/export-slot.c" export_slot.c
+         echo 'let () = ()' >export_cache.ml
+         ocamlc -c export_cache.ml export_slot.c
+         ocamlmklib -o export_cache export_cache.cmo export_slot.o)
+        export CAML_LD_LIBRARY_PATH="$work/hol:$CAML_LD_LIBRARY_PATH"
+    fi
     cmp "$HOLLIGHT_DIR/fusion.ml" "$work/hol/fusion.ml"
     export HOLLIGHT_DIR=$work/hol
 fi

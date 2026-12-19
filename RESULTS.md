@@ -2254,6 +2254,22 @@ The kernel source is unchanged. The two exports matched for all
 The stage took 638.36 and 337.58 CPU seconds respectively in single
 runs under load. The full proof export is a separate experiment.
 
+`CPU=11 INDEXED=1 make export-frame` also buffers the stream. Its
+[term index](scripts/export-keys.ml) uses ordered child IDs or literal
+names and types, then keys sequents by lists of term IDs. A small
+[cache hint](scripts/export-slot.c) selects a bucket for an OCaml
+object. A hit requires physical equality against a retained reference.
+Movement by the garbage collector can cost a hit. Neither this producer
+nor the cache is part of the checker image.
+
+This version took 143.20 CPU seconds through the same core stage.
+It matched 104,432,905 bytes of the running stock export with `cmp`
+(prefix SHA-256 `9e5af6c51f487b973bfe23fff7ca5f0b7a420b7158c2716d25fb87ffd96493b5`)
+and 101,854,592 bytes of the buffered variant. We stopped the two slower
+runs there. At a claim boundary at byte 104,278,019, C accepted all
+3,841,740 claims. The verified image consumed the same number of
+claims and rejected the unfinished proof at the goal check.
+
 The task requires the exact framer statement and standard three
 axioms. Its declaration pin list is empty. Success would give
 derivability in the trace’s checked theory. Identifying all the x86
