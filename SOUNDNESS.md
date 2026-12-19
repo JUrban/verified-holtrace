@@ -28,6 +28,37 @@ on a single native proof file.
 | Actual launch | The [entry audit](#testing-the-caller) checked 59 disjoint ranges on both files, with 3,608 manifest rows on the pruned trace and 4,146 on the unpruned trace. It compared all input and checker bytes and read the initial tables and vectors. These are two concrete states. It supplies no premise to HOL Light. |
 | Execution and report | The OS and hardware must keep memory mapped and accessible, the input immutable and execution free of outside interference. The wrapper, file selection, allocation, printing and conversion of `RAX` to process status are external. In particular, Unix exit status 0 denotes an accepted call returning 1. |
 
+## Which x86 instructions are used?
+
+The [instruction inventory](tests/forms.md) covers the compact checker
+and the 125-byte starter. `make test-forms` extracts the pinned linked
+image and checks the table. [The generator](tests/forms.py) classifies
+90 forms by mnemonic, operand kind, width and relative branch width.
+It distinguishes RIP-relative addresses for LEA. It groups ordinary
+addressing modes, register numbers, displacements and alternative opcode
+encodings of the same form. In the table, `r` denotes a register,
+`m` memory and `i` an immediate, with widths in bits.
+
+The 25,981 bytes contain 7,409 decoded instruction positions counting
+overlapping entries and padding. Two bytes at offsets 0x6349 and
+0x634a spell the names `a` and `r` and are data. The [compact binder](src/compact.S)
+at 18 sites includes `31 c0 c3` inside the multiplier 0x61c3c031.
+A full-table miss branches into this immediate to execute
+`xor eax,eax` and `ret`. Both decodings are counted. The inventory
+checks that every direct branch and call lands at a decoded instruction.
+The starter has 21 more positions. No `BT` or `BTS` uses memory.
+The variable-offset `BTS` forms are `bts r9d,ecx` and `bts r8d,eax`.
+
+`make test-cosim` runs a separate hardware comparison using the pinned
+[s2n-bignum simulator](https://github.com/awslabs/s2n-bignum/blob/662afc22c16f59e8c75d58b126958dc07be496a3/x86/proofs/simulator.ml).
+It selects representative register encodings from the image, including
+every distinct `BT` and `BTS`, and redirects simple memory operands
+to `[rsp+32]` in a test buffer. It uses upstream branch, stack and
+call/return sequences, including RIP-relative LEA. The [driver](tests/cosim.ml)
+uses seeded inputs and rejects skips and traps. The upstream comparator
+allows architecturally undefined outputs. This samples defined behavior
+on a native CPU. It leaves the processor model in the trust boundary.
+
 ## Earlier call boundaries
 
 The earlier [definition-aware call](EXTENSIONS.md#auxiliary-declarations)

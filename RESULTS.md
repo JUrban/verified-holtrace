@@ -1290,6 +1290,14 @@ pruned file. `make bench-origin` also times five alternating pairs with
 the graph output disabled. Only this diagnostic uses the experimental
 projection code.
 
+The full differential test passed on CPU 17. Both processes emitted
+the same 4,149,787,365 bytes, covering 212,606,319 named cache entries
+and 274,946,835 projected masks and keys. The stream including counts
+and verdict has SHA-256
+`f2aebe0c7d257b649f40c850012b0dbf52faee555e00da6799d762de06d24187`.
+The test compares every block directly. The control checker matched
+`build/typed-compact.bin` by `cmp`.
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.

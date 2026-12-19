@@ -1753,3 +1753,9 @@ bench-origin: test-origin-fermat build/measure
 .PHONY: bench-all-hints
 bench-all-hints: typed-wide-thp typed-start reference-thp build/measure
 	CPU=$${CPU:-17} python3 benchmark/triples.py build/reference-thp/holtrace-verify build/typed-wide-thp build/typed-start build/fermat-pruned.50 >build/all-hints.json
+
+.PHONY: test-forms test-cosim
+test-forms: typed-start
+	python3 tests/forms.py | cmp - tests/forms.md
+test-cosim: test-forms
+	tests/cosim.sh
