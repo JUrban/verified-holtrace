@@ -1,0 +1,119 @@
+{
+  "cpu": 17,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "file": "build/fermat-pruned.50",
+  "size": 3915837298,
+  "sha256": "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36",
+  "samples": [
+    {
+      "binary": "build/typed-wide-thp",
+      "sha256": "18e2a5a3780bd38d574501d2970066999e44439e59023480d58cd6909573be72",
+      "section": "7ea120b8a9addc1c5ee13081eeecec077ba4452849c371617237c17ccf86639a",
+      "classes": "201f78132d1c709950194015c2cd47a0a29baa065579700f5a030cb8937b02b6",
+      "verdict": "accepted fermat statement with 26 declaration checks",
+      "start": "Sat Dec 19 02:15:34 UTC 2026",
+      "finish": "Sat Dec 19 02:17:23 UTC 2026",
+      "wall_s": 108.833633228,
+      "user_s": 104.957106,
+      "sys_s": 3.869819,
+      "rss_kib": 22120220,
+      "minor_faults": 70959,
+      "major_faults": 0,
+      "cycles": {
+        "raw": 249230676486,
+        "enabled_ns": 108594604543,
+        "running_ns": 81445924193
+      },
+      "instructions": {
+        "raw": 260720937610,
+        "enabled_ns": 108594604543,
+        "running_ns": 81445129365
+      },
+      "llc_load_misses": {
+        "raw": 542203817,
+        "enabled_ns": 108594604543,
+        "running_ns": 81446333562
+      },
+      "dtlb_load_misses": {
+        "raw": 211575065,
+        "enabled_ns": 108594604543,
+        "running_ns": 81446426509
+      }
+    },
+    {
+      "binary": "build/typed-compact-thp",
+      "sha256": "35585996810c95d1cd888234d3b2418f849cbdef2792c69fd4251bab86181011",
+      "section": "00ffe3237e45d4c4f0cea8aede452fbc802f2d8cce07b6a82cbc3dd5c63d0fed",
+      "classes": "201f78132d1c709950194015c2cd47a0a29baa065579700f5a030cb8937b02b6",
+      "verdict": "accepted fermat statement with 26 declaration checks",
+      "start": "Sat Dec 19 02:17:23 UTC 2026",
+      "finish": "Sat Dec 19 02:18:57 UTC 2026",
+      "wall_s": 93.771189045,
+      "user_s": 89.953962,
+      "sys_s": 3.811786,
+      "rss_kib": 22064920,
+      "minor_faults": 70904,
+      "major_faults": 0,
+      "cycles": {
+        "raw": 212634401237,
+        "enabled_ns": 93532798884,
+        "running_ns": 70150191401
+      },
+      "instructions": {
+        "raw": 262967303732,
+        "enabled_ns": 93532798884,
+        "running_ns": 70150689515
+      },
+      "llc_load_misses": {
+        "raw": 332645565,
+        "enabled_ns": 93532798884,
+        "running_ns": 70148883436
+      },
+      "dtlb_load_misses": {
+        "raw": 109538020,
+        "enabled_ns": 93532798884,
+        "running_ns": 70148632300
+      }
+    },
+    {
+      "binary": "build/typed-wide",
+      "sha256": "e35ad007df1b40aa66ea23068e595521696d37fa50605e9bbb4f920cb440bfd5",
+      "section": "7ea120b8a9addc1c5ee13081eeecec077ba4452849c371617237c17ccf86639a",
+      "classes": "201f78132d1c709950194015c2cd47a0a29baa065579700f5a030cb8937b02b6",
+      "verdict": "accepted fermat statement with 26 declaration checks",
+      "start": "Sat Dec 19 02:18:57 UTC 2026",
+      "finish": "Sat Dec 19 02:21:29 UTC 2026",
+      "wall_s": 152.145412399,
+      "user_s": 137.601086,
+      "sys_s": 14.534058,
+      "rss_kib": 22097236,
+      "minor_faults": 5724214,
+      "major_faults": 0,
+      "cycles": {
+        "raw": 322829862500,
+        "enabled_ns": 150036235193,
+        "running_ns": 112524913595
+      },
+      "instructions": {
+        "raw": 260647008877,
+        "enabled_ns": 150036235193,
+        "running_ns": 112528523576
+      },
+      "llc_load_misses": {
+        "raw": 790024978,
+        "enabled_ns": 150036235193,
+        "running_ns": 112529753136
+      },
+      "dtlb_load_misses": {
+        "raw": 486495536,
+        "enabled_ns": 150036235193,
+        "running_ns": 112525515272
+      }
+    }
+  ]
+}

@@ -136,6 +136,54 @@ hash buckets, ID maps and the cost of deciding when to free entries.
 The current checker does no such reclamation. No computed last use is
 a trusted input or a premise of the soundness theorem.
 
+### Transparent huge pages and hardware counters
+
+The [optional launcher](src/typed_launch.c) uses anonymous Linux mappings
+and `MADV_HUGEPAGE` for allocations of at least 128 MiB. The kernel
+chooses the actual page size. On this host, samples of
+`/proc/PID/smaps_rollup` during the two preliminary runs showed
+13,322,240 KiB and 14,446,592 KiB of `AnonHugePages` respectively,
+within 316 KiB of anonymous RSS in each case. Those runs accepted in
+109.440 s (wide) and 93.827 s (compact).
+
+The [next three processes](benchmark/page-counters.json) ran one at a
+time on CPU 17 with concurrent proof builds on other cores. Each read
+the complete pruned file and accepted the independent goal and 26
+declaration checks. The counter wrapper and scaling method are described
+[below](#measuring-reuse-in-the-named-dictionary). All four events ran
+for about 75% of their enabled time. Counts are estimates for the entire
+user process, including the launcher.
+
+| Program | Wall s | System s | Minor faults | User cycles per inference | Instructions per inference | LLC load misses (M) | dTLB load misses (M) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| wide with huge page hint | 108.834 | 3.870 | 70,959 | 3,031 | 3,171 | 723 | 282 |
+| compact with hint | 93.771 | 3.812 | 70,904 | 2,586 | 3,198 | 444 | 146 |
+| wide, ordinary allocation | 152.145 | 14.534 | 5,724,214 | 3,926 | 3,170 | 1,053 | 649 |
+
+For the wide checker the instruction counts agree within 0.1%, while
+system time and user cycles both fall. The compact interner stores a
+32-bit filter in the high half of each bucket and skips the chain on
+a definite miss. With the hint it ran slightly more instructions and
+incurred fewer misses than wide. These are single samples under varying
+load. Generic hardware event definitions are processor dependent.
+Use the separate repeated trials to compare with C.
+
+After preparing the pruned file, reproduce the measurements with
+
+```sh
+CPU=17 make test-thp-entry test-counters
+for name in typed-wide-thp typed-compact-thp typed-wide
+do
+    taskset -c 17 build/counters build/$name fermat build/fermat-pruned.50
+done
+```
+
+The build compares each variant's checker bytes and character table
+against the corresponding ordinary build. The page hint changes only
+the external adapter. The entry and altered-dependency tests run on
+both executables. The [JSON](benchmark/page-counters.json) includes
+the SHA-256 digests of the executable, checker, character table and input.
+
 ### Measuring reuse in the named dictionary
 
 `CPU=17 make bench-reuse` runs a diagnostic for this particular pruned
