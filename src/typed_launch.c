@@ -57,6 +57,10 @@ CHECK(required,HT_REQUIRED);
 _Static_assert(sizeof(struct vector)==16,"anchor stride");
 _Static_assert(sizeof(struct context)==HT_PINNED_SIZE,"typed context");
 
+#ifdef HT_ARCHIVE_DUMP
+#include "../benchmark/archive.h"
+#endif
+
 extern const uint8_t ht_class_data[512];
 extern uint64_t ht_cached(const uint8_t *,uint64_t,struct context *);
 
@@ -269,6 +273,9 @@ int main(int argc, char **argv) {
         }
         if (accepted!=1) return 100;
     }
+#ifdef HT_ARCHIVE_DUMP
+    dump_archive(&ctx.ext.checker);
+#endif
     const char *context=ctx.anchor ? "with 26 declaration checks" : "in trace context";
     if (printf("accepted %s statement %s\n",argv[1],context)<0 || fflush(stdout)) return 111;
     return 0;

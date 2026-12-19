@@ -2183,6 +2183,84 @@ versus 5,685,180 for multi. These tasks require their exact closed
 statements in the checked trace contexts and the standard three
 axiom vectors, with no additional declaration pins.
 
+### Proof shortening and sharing
+
+This experiment uses three untrusted producers. Run `CPU=18 make test-shortening`
+on the public fixtures after setup, or `CPU=17 make shorten-fermat` after
+preparing pruned FLT. [The harness](benchmark/shortening.py) applies
+the original pruner after each change and requires fresh acceptance
+by the unmodified C verifier and the combined checker. Every Fermat
+candidate has the original task data and all 26 anchors.
+
+The [four-color report](https://github.com/JUrban/Micromath/blob/four-color/prover/four-color/paper/four-color-compression.tex#L371-L390)
+motivates redirecting uses to an earlier proof before tracing dependencies
+from the desired result. Its case generation and release of temporary
+slots are separate optimizations. We also tested a generalization of
+[Blanqui’s reflexivity simplification](https://easychair.org/publications/paper/mtFT/open#page=6).
+For an ordinary inference whose claim has empty hypotheses and identical
+wire slots on both sides of equality, [emit `R`](benchmark/shorten.cpp)
+immediately before the claim. Any term declarations in between are
+then available. This changed 670,680 instructions in pruned FLT,
+623,135 of them applications of congruence.
+
+A [diagnostic launcher](benchmark/archive.h) dumps type, named term
+and projection IDs only after success, with `cmp` on the entire
+linked image. [The analysis](benchmark/sequents.cpp) compares full
+cells after hash lookup. It counts later occurrences after the first,
+including repeats of a sequent with the same conclusion and the same set
+of hypotheses. The projection cache supplies equality modulo alpha
+conversion. All claim hypotheses are already distinct modulo alpha.
+The original term and type names remain in the trace.
+
+| [Original pruned FLT](benchmark/fermat-sequents.json) | Total | Distinct | Repeats |
+|---|---:|---:|---:|
+| Wire type declarations | 568,791 | 568,791 | 0 |
+| Named term declarations | 212,606,319 | 212,606,319 | 0 |
+| Terms modulo alpha | 212,606,319 | 209,593,468 | 3,012,851 |
+| Sequents with ordered named hypotheses | 109,639,392 | 101,481,899 | 8,157,493 |
+| Sequents with named hypothesis sets | 109,639,392 | 101,481,899 | 8,157,493 |
+| Sequents modulo alpha with hypothesis sets | 109,639,392 | 100,813,983 | 8,825,409 |
+
+The [redirector](benchmark/redirect.cpp) retains original proof slots
+until pruning. It changes a reference only if the resulting operation
+can preserve the exact named output. In particular, EQ_MP consumes
+its second conclusion modulo alpha, and TRANS retains only the two
+outer sides. A naive redirect of every alpha-equivalent sequent fails
+the C claim check on prime.50. The x86 abstraction matcher also
+[requires the exact named bodies](src/absmatch.S). No checker
+condition was weakened for this test.
+
+| [prime.50](benchmark/shortening-prime.json) | Claims | Terms | Bytes |
+|---|---:|---:|---:|
+| Original | 91,068 | 176,338 | 2,398,513 |
+| Reflexivity | 90,323 | 175,316 | 2,383,536 |
+| Sharing | 90,508 | 175,333 | 2,386,569 |
+| Both | 89,763 | 174,311 | 2,371,588 |
+
+### Congruence and beta chains
+
+An internal edge connects two instructions in the selected family if
+the earlier theorem has exactly one use in the file. Witness and
+export uses count too. The resulting components can branch towards
+their premises. The chain column counts all nodes in components of
+at least two steps. The edge count is how many intermediate claims
+could be private if each whole component could use one final claim.
+A checker would still have to justify each component. Rows overlap.
+
+| Family on pruned FLT | All claims | In chains | Internal edges | Largest component |
+|---|---:|---:|---:|---:|
+| `E` application congruence | 26,163,906 | 18,206,946 | 11,544,403 | 7,688 |
+| `EF` including abstraction | 29,022,070 | 21,542,272 | 14,879,566 | 7,688 |
+| `V` transitivity | 10,881,737 | 2,492,206 | 1,373,638 | 460 |
+| `Bs` beta and its direct term instances | 3,582,842 | 1,111,782 | 555,891 | 2 |
+| `EFVBs` | 43,486,649 | 39,833,790 | 36,032,248 | 227,594 |
+| `EFVBsP` including EQ_MP | 67,994,786 | 63,773,279 | 57,449,015 | 428,774 |
+
+Here `s` denotes just those `S` steps that instantiate a `B` directly.
+The largest components make an unbounded recursive decoder a poor fit.
+This is a measurement of proof structure. No time extrapolation or
+new machine rule follows from the edge counts.
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.

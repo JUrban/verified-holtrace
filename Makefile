@@ -225,6 +225,8 @@ core-fermat:
 replay: core
 	scripts/replay.sh
 clean:
+	rm -f build/{archive,archive.image,shorten,sequents,redirect,shortening-fermat.json}
+	rm -f build/{framer.tokens,framer-goal.h,check-framer,check-framer.image,proof-counts.json}
 	rm -f build/paired-checker-{snapshot,base,prime,multi}.json
 	rm -f build/typed-combined{,.bin,.classes} build/typed-combined-{base,start}{,.image,.bin} build/verified-holtrace{,.bin,.image}
 	rm -f build/paired-quartet-{base,snapshot}.json build/typed-quartet{,.bin,.classes} build/typed-quartet-{base,start}{,.image,.bin}
@@ -1675,7 +1677,9 @@ typed-compact:
 prove-compact:
 	python3 scripts/wide.py --compact --compose
 
-build/live: benchmark/live.cpp | build
+build/shorten build/sequents build/redirect: build/%: benchmark/%.cpp benchmark/wire.hpp | build
+	$(CXX) $(CFLAGS) -std=c++17 -o $@ $<
+build/live: benchmark/live.cpp benchmark/wire.hpp | build
 	$(CXX) $(CFLAGS) -std=c++17 -o $@ $<
 
 .PHONY: test-live live-pruned live-joined run-typed-joined bench-typed-joined
@@ -2235,6 +2239,18 @@ link-framer-task: build/framer-goal.h build/startup.bin build/digits.bin build/s
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_ADAPT -DHT_FRAMER_TASK -DHT_START_CORE='"build/verified-holtrace.bin"' -o build/check-framer src/typed_launch.c src/startcall.S
 	objcopy -O binary -j .ht_start build/check-framer build/check-framer.image
 	cmp build/verified-holtrace.image build/check-framer.image
+.PHONY: link-archive
+link-archive: build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h build/multi-goal.h
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_ADAPT -DHT_MULTI -DHT_PAGE_OPTION -DHT_ARCHIVE_DUMP -DHT_START_CORE='"build/verified-holtrace.bin"' -o build/archive src/typed_launch.c src/startcall.S
+	objcopy -O binary -j .ht_start build/archive build/archive.image
+	cmp build/verified-holtrace.image build/archive.image
+.PHONY: shortening-tools test-shortening shorten-fermat
+shortening-tools: checker build/shorten build/sequents build/redirect
+	$(MAKE) link-archive
+test-shortening: shortening-tools
+	taskset -c $${CPU:-18} python3 benchmark/shortening.py prime | cmp - benchmark/shortening-prime.json
+shorten-fermat: shortening-tools
+	taskset -c $${CPU:-17} python3 benchmark/shortening.py fermat >build/shortening-fermat.json
 test-checker: checker build/octets-4-test
 	build/octets-4-test
 	build/octets-4-test build/prime.50

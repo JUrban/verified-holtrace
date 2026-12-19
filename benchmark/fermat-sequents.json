@@ -1,0 +1,86 @@
+{
+  "bytes": 3915837298,
+  "terms": 212606319,
+  "types": 568791,
+  "claims": 109639392,
+  "cells": 234489498,
+  "E": {
+    "members": 26163906,
+    "edges": 11544403,
+    "in_chains": 18206946,
+    "with_beta": 0,
+    "components": 6662543,
+    "largest": 7688
+  },
+  "EF": {
+    "members": 29022070,
+    "edges": 14879566,
+    "in_chains": 21542272,
+    "with_beta": 0,
+    "components": 6662706,
+    "largest": 7688
+  },
+  "V": {
+    "members": 10881737,
+    "edges": 1373638,
+    "in_chains": 2492206,
+    "with_beta": 0,
+    "components": 1118568,
+    "largest": 460
+  },
+  "Bs": {
+    "members": 3582842,
+    "edges": 555891,
+    "in_chains": 1111782,
+    "with_beta": 1111782,
+    "components": 555891,
+    "largest": 2
+  },
+  "BsV": {
+    "members": 14464579,
+    "edges": 2042129,
+    "in_chains": 3774731,
+    "with_beta": 1226062,
+    "components": 1732602,
+    "largest": 460
+  },
+  "EFVBs": {
+    "members": 43486649,
+    "edges": 36032248,
+    "in_chains": 39833790,
+    "with_beta": 2548652,
+    "components": 3801542,
+    "largest": 227594
+  },
+  "EFVBsP": {
+    "members": 67994786,
+    "edges": 57449015,
+    "in_chains": 63773279,
+    "with_beta": 11923092,
+    "components": 6324264,
+    "largest": 428774
+  },
+  "STs": {
+    "members": 29576826,
+    "edges": 282419,
+    "in_chains": 554377,
+    "with_beta": 0,
+    "components": 271958,
+    "largest": 26
+  },
+  "distinct_types": 568791,
+  "distinct_named": 212606319,
+  "distinct_projected": 209593468,
+  "ordered_named": {
+    "duplicates": 8157493,
+    "closed": 5537255
+  },
+  "set_named": {
+    "duplicates": 8157493,
+    "closed": 5537255
+  },
+  "set_alpha": {
+    "duplicates": 8825409,
+    "closed": 6057149
+  }
+}
