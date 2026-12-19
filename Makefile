@@ -226,6 +226,7 @@ replay: core
 	scripts/replay.sh
 clean:
 	rm -f build/marker-{0,15,19,31}{,.image} build/marker.json build/marker-long.json build/anchor-512.50
+	rm -f build/typed-marker{,.bin,.classes} build/typed-marker-{base,start}{,.bin,.image}
 	rm -f build/typed-refs-profile*.json build/paired-refs-{base,snapshot}.json build/typed-refs{,.classes,.bin} build/typed-refs-{start,base}{,.bin,.image}
 	rm -f build/paired-late-{base,snapshot}.json build/typed-late{,.classes,.bin} build/typed-late-{start,base}{,.bin,.image}
 	rm -f build/late.{o,bin} build/bucket-{20,22,25,28}-{4,6,7,8,10,12,15}{,.image} build/bucket-{atom,offset,narrow}.json
@@ -2136,3 +2137,15 @@ bench-marker: typed-refs build/startup.bin build/digits.bin build/short.bin buil
 	CPU=$${CPU:-18} python3 benchmark/local-run.py --marker >build/marker.json
 	taskset -c $${CPU:-18} python3 benchmark/prefix.py 512 build/anchor-512.50
 	CPU=$${CPU:-18} python3 benchmark/local-run.py --marker --long >build/marker-long.json
+
+.PHONY: typed-marker prove-marker test-marker-start
+typed-marker:
+	python3 scripts/wide.py --compact --mask --near --frame --late --refs --marker
+prove-marker:
+	python3 scripts/wide.py --compact --mask --near --frame --late --refs --marker --compose
+test-marker-start: typed-marker test-fast-args
+	for mode in start base; do \
+		taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup build/typed-marker-$$mode build/fermat-pruned.50 && \
+		taskset -c $${CPU:-17} python3 tests/anchors.py build/typed-marker-$$mode && \
+		taskset -c $${CPU:-17} build/typed-marker-$$mode prime build/prime.50 || exit 1; \
+	done
