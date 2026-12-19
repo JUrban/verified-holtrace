@@ -43,6 +43,8 @@ def specialize(root):
         # No changes to visit budgets or other 24-bit quantities.
         for line in src.splitlines():
             if "2 EXP 24" in line and path.name != "hash_mask.ml":
+                if path.name == "startup_preserve.ml" and re.search(r"[id] < 2 EXP 24", line):
+                    continue  # type head bounds, with and without the seeded bucket
                 if not re.search(r"heads|tbl|ht_dict|ht_hash|8\s*\*", line):
                     raise ValueError(f"unclassified bound in {path}: {line}")
         out = re.sub(r"2 EXP 24\b", "2 EXP 28", out)
@@ -120,6 +122,11 @@ def main():
         subprocess.run(["cp", "-R", "--reflink=auto", build/"s2n-bignum", out], check=True)
         if args.compose:
             subprocess.run(["make", "-j2", "check"], cwd=root, check=True)
+            if args.compact:
+                shutil.copy(out/"typed.bin", out/"typed-compact.bin")
+                subprocess.run(["make", "link-start"], cwd=root, check=True)
+                for suffix in ("", ".bin", ".image"):
+                    shutil.copy(out/("typed-start"+suffix), build/("typed-start"+suffix))
             subprocess.run(["scripts/prove.sh", "typed"], cwd=root, check=True)
         else:
             subprocess.run(["make", "-j2", "prove-outer"], cwd=root, check=True)

@@ -1721,8 +1721,10 @@ build/startup.o: src/startup.S | build
 build/startup.bin: build/startup.o
 	objcopy -O binary -j .text $< $@
 	test "$$(wc -c <$@)" = 125
-.PHONY: typed-start test-start
-typed-start: typed-compact build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h
+.PHONY: typed-start test-start link-start
+typed-start: typed-compact
+	$(MAKE) link-start
+link-start: build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_THP -o build/typed-start src/typed_launch.c src/startcall.S
 	objcopy -O binary -j .ht_start build/typed-start build/typed-start.image
 	{ cat build/digits.bin build/short.bin && printf ind && cat build/startup.bin build/typed-compact.bin; } | cmp - build/typed-start.image
