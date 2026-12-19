@@ -43,6 +43,7 @@ let ht_measure_export name =
 ht_measure_export "core";;
 needs "x86/proofs/base.ml";;
 ht_measure_export "x86";;
+if not (List.mem ".." !load_path) then load_path := !load_path @ [".."];;
 needs "../../proof/record.ml";;
 ht_measure_export "record";;
 needs "../../proof/frame.ml";;
