@@ -18,7 +18,9 @@ page advice, the compact checker and its 125-byte initializer checked
 109,639,392 claims in a pruned proof of Fermat’s Last Theorem in
 **129.22 seconds median on one core**. Bernstein’s unmodified C
 checker took **139.24 seconds**. All ten samples showed zero
-anonymous huge pages. The [combined entry proof](proof/startup_machine.ml)
+anonymous huge pages. With huge pages and a modified C allocator, the
+same verified image took **86.54 seconds** against **115.28 seconds**
+for C. The [combined entry proof](proof/startup_machine.ml)
 and [complete image audit](RESULTS.md#linked-startup-trial) passed in a
 fresh HOL Light process.
 
@@ -157,9 +159,23 @@ The median within-pair wall-time ratio was 0.9302. The checker used
 6.98% less time and finished first in all five pairs. The
 [page measurements](benchmark/PAGES.md#neither-program-requests-huge-pages)
 show zero anonymous huge pages in both processes at 65 seconds in each pair.
-The [earlier 90.29 s versus 126.00 s comparison](RESULTS.md#page-advice-for-both-programs)
-gave both programs the same page advice but achieved unequal coverage.
-The timings are specific to these builds and host.
+
+A [second five-pair series](benchmark/paired-snapshot.json) gave C
+a [modified allocator](benchmark/reference-thp.py) that reserves the
+vectors and input buffer. It retained C’s growth and clearing logic.
+The [samples](benchmark/PAGES.md#c-vectors-and-input-snapshot-reserved)
+at 65 seconds showed 99.7944–99.7952% huge-page coverage for C and
+99.9979% for the compact checker. This addresses the coverage gap in
+the [earlier comparison](RESULTS.md#page-advice-for-both-programs).
+
+| Program | Median wall s | Range s | Median user s | Median system s | Peak RSS KiB |
+|---|---:|---:|---:|---:|---:|
+| Modified C, reserved vectors and input | 115.279 | 114.556–121.342 | 107.514 | 7.439 | 23,073,356 |
+| `typed-start` | 86.544 | 86.334–87.218 | 82.656 | 3.817 | 22,064,920 |
+
+The median paired ratio was 0.7550, or 24.50% less time. The long
+proof jobs were paused for the second series. Differences in background
+load and allocation policy limit comparisons across the two series.
 
 Both launchers use the same [26,621-byte image](RESULTS.md#linked-startup-trial)
 with SHA-256 `c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc`.

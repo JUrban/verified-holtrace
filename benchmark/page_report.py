@@ -97,6 +97,7 @@ programs use the x86 checker. Times are in seconds, memory in KiB.
 Run `make test-pages` to check this report against the raw data.""")
     for title, name in (
         ("Neither program requests huge pages", "paired-base"),
+        ("C vectors and input snapshot reserved", "paired-snapshot"),
         ("C vector allocation controls", "all-hints"),
         ("Page advice only in the x86 launchers", "thp-triples"),
     ):

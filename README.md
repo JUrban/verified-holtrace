@@ -6,7 +6,12 @@ The [linked entry theorem HT_START_TASK_MACHINE](proof/startup_machine.ml#L14) c
 
 The [Fermat corollary](proof/startup_machine.ml#L29) fixes [Fermat’s Last Theorem](proof/plain_fermat.ml), eta, choice, infinity and 26 declarations. The same code also has [prime and Jordan corollaries](SOUNDNESS.md#library-instances) in their traces’ own theories. **[Clean HOL Light replays](RESULTS.md#generalized-call-replay)** passed for both wide and compact machine code, including all three corollaries.
 
-**[One core, 109,639,392 claims](RESULTS.md#no-page-advice-in-either-program)** — on pruned FLT the compact checker took **129.22 s** median against **139.24 s** for Bernstein’s unmodified C checker. Neither program requested huge pages. All [ten samples](benchmark/PAGES.md#neither-program-requests-huge-pages) showed zero coverage. The x86 checker used 6.98% less time by median paired ratio. The [same checker image with page advice](RESULTS.md#page-advice-for-both-programs) took 90.29 s against 126.00 s for modified C, with unequal huge-page coverage.
+**One core, 109,639,392 claims** — each row gives five alternating pairs on the same pruned FLT file. Both x86 launchers use the same verified image. Times include allocation, input and exit. The ratio is the median of the five paired wall-time ratios.
+
+| Memory policy | x86 median | C median | x86 / C | [Huge-page coverage at 65 s](benchmark/PAGES.md) |
+|---|---:|---:|---:|---|
+| [No advice, unmodified C](RESULTS.md#no-page-advice-in-either-program) | 129.22 s | 139.24 s | 0.930 | Both 0% |
+| [Huge pages, modified C allocator](RESULTS.md#nearly-full-huge-page-coverage-in-both-programs) | 86.54 s | 115.28 s | 0.755 | x86 99.998%, C 99.79–99.80% |
 
 **[Trust boundary](SOUNDNESS.md#fermat-trust-boundary)** — the derivation has no model premise. The [semantic corollary](SOUNDNESS.md#semantic-corollaries), also replayed from scratch, adds model existence and validity given a universe with a small infinite domain. Both results rely on HOL Light and OCaml, the s2n-bignum x86 model, correct loading of the code, layout and task data, stable input, the OS and hardware. Allocation, I/O and reporting the return bit are external. The checker validates the actual proof from the beginning. No trace digest, theorem import or pruner verdict is trusted.
 

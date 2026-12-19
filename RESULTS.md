@@ -1646,6 +1646,41 @@ ratio in the [six-order study](#all-six-orders-on-one-core) used the
 experimental 26,057-byte version. Neither ratio estimates the effect
 of changing only the checker code in the two runs above.
 
+### Nearly full huge-page coverage in both programs
+
+[Five alternating pairs](benchmark/paired-snapshot.json) compared the
+linked `typed-start` with the C [allocation control](benchmark/reference-thp.py)
+that reserves both the vectors and the input snapshot. The upstream
+C binary remains the [no-advice baseline](#no-page-advice-in-either-program).
+All ten processes accepted the identical pruned FLT file on CPU 17.
+The [samples](benchmark/PAGES.md#c-vectors-and-input-snapshot-reserved)
+at 65 s showed just under 32 MiB of ordinary anonymous memory for C
+and under 0.4 MiB for `typed-start`. This brings both above 99.79%
+huge-page coverage at the sample point.
+
+| Program | Median s | Range s | User s | System s | Peak RSS KiB | Coverage |
+|---|---:|---:|---:|---:|---:|---:|
+| C, vectors and input snapshot reserved | 115.279 | 114.556–121.342 | 107.514 | 7.439 | 23,073,356 | 99.7944–99.7952% |
+| `typed-start` | 86.544 | 86.334–87.218 | 82.656 | 3.817 | 22,064,920 | 99.9979% |
+
+The x86 checker finished first in all five pairs. The median of the
+within-pair ratios was 0.7550 (range 0.7132–0.7577), or 24.50% less
+time. The first C trial had 504,880 minor faults and 13.29 s of system
+time. The last had 165,513 and 7.23 s. All samples are included.
+The long proof jobs were suspended during this series. Short interactive
+proof and build tests ran on other cores. Background load differed
+between this series and the no-advice series. Compare ratios within
+a series. The difference between the series also reflects different
+allocation and input handling.
+
+The C control ELF had SHA-256
+`3dc32d45ca09e32095c443ddfd8775d270bcbf37d2c7e271681158ca1525ed50`.
+The `typed-start` ELF had SHA-256
+`26212ad3d218c3e765f10617eaf27cd3d2093133f69bf5a6dda1966f0287db98`,
+matching the [clean replay](#generalized-call-replay). For both
+sets of measurements use `CPU=17 make bench-base bench-snapshot`
+without parallel make. `make test-pages` checks the archived results.
+
 ### Generalized call replay
 
 A clean `make prove-typed` at
