@@ -1942,8 +1942,24 @@ matched by `cmp`. All these replays used the same host.
 At `d93b6b0`, `make semantic` passed from scratch through
 [HT_FLT_CHECK_ARITH](proof/host_fermat.ml), the host statement under
 the same universe conditions. The [arithmetic postconditions](SOUNDNESS.md#fermat-in-host-arithmetic)
-at `f8785d8` passed incremental checking for the compact driver.
-See [status](STATUS.md) for clean machine replays.
+passed four fresh machine replays at
+[`f8785d8`](https://github.com/JUrban/verified-holtrace/tree/f8785d8998d42caa4d069bc65210356218123455).
+Each used a separate archive with the pinned local dependencies and
+no checkpoints. Each reported `TYPED_CHECKED` after the audit for
+unexpected axioms, hypotheses and free term variables.
+
+| Command | Arithmetic corollary at entry | Byte comparisons |
+|---|---|---|
+| `make prove-typed` | HT_TYPED_ARITH_MACHINE | `typed-wide` ELF, section and class vector |
+| `make prove-compact` | HT_START_ARITH_MACHINE | `typed-start` ELF, image and section |
+| `make prove-mask` | HT_START_ARITH_MACHINE | `typed-mask-start` ELF, image and section |
+| `make prove-near` | HT_START_ARITH_MACHINE | `typed-near-start` ELF, image and section |
+
+All comparisons against the measured builds passed. The three
+startup proofs also contain HT_TYPED_ARITH_MACHINE and the linked
+prime and Jordan corollaries. The universe assumption belongs to
+the semantic and host arithmetic results. The task derivation and
+its FLT instance remain independent of it.
 
 ### Compact machine proof replay
 

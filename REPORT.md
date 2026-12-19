@@ -113,9 +113,8 @@ A further [arithmetic corollary](SOUNDNESS.md#fermat-in-host-arithmetic)
 under that same assumption derives the displayed formula in HOL Light’s
 own natural numbers. The proof uses the pinned subset
 defining `num` and the recursive arithmetic definitions. The functional
-proof passed a clean replay at `d93b6b0` and the machine corollaries
-passed incremental checking at `f8785d8`.
-[Replay status](STATUS.md) distinguishes it from the earlier model results.
+proof passed a clean replay at `d93b6b0`. [Four clean machine replays](RESULTS.md#semantic-proof-replay)
+passed at `f8785d8`, including the linked compact and locality images.
 
 [HT_PRIME_MACHINE and HT_JORDAN_MACHINE](SOUNDNESS.md#library-instances)
 specialize the same theorem to ONE_OR_PRIME and JORDAN_SCHOENFLIES_S2
