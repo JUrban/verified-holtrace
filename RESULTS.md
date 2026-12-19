@@ -1338,10 +1338,12 @@ sign test with the [direct write](proof/mask_append.ml) or the
 [ordinary lookup](proof/mask_store.ml). The theorem assumes a prepared
 key, its correct mask and the processed prefix invariant. It covers
 both paths through publication of the projected record, including the
-out-of-space exit. It passed incremental replay. The recursive close,
-construction of those inputs, cache publication and integration into
-the driver still need proofs for these bytes. `make prove-compact`
-includes the extra object check separately from the linked image.
+out-of-space exit. [HT_MCLOSE_SUBROUTINE](proof/mask_verify.ml)
+covers the 374-byte recursive close, including a false positive
+that leaves the key unchanged and returns the original ID. Both
+passed incremental replay. The outer projection loop and driver
+integration still need proofs for these bytes. `make prove-compact`
+includes these extra object checks separately from the linked image.
 
 ### Experimental filtered interner
 

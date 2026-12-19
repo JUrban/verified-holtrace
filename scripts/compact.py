@@ -93,7 +93,7 @@ let HT_TD_SEED_WORDS ="""),
     # audited independently until the mask build has a full call theorem.
     with (root/"proof/startup_model.ml").open("a") as out:
         print('\nneeds "../../proof/mask_emit.ml";;', file=out)
-        print('needs "../../proof/mask_origin.ml";;', file=out)
+        print('needs "../../proof/mask_verify.ml";;', file=out)
     script = root/"scripts/prove.sh"
     src = script.read_text()
     a = src.index("  machine)\n")
@@ -108,5 +108,6 @@ let HT_TD_SEED_WORDS ="""),
                                  "HT_START_MODEL_MACHINE;HT_START_TASK_MACHINE;HT_START_THEN;HT_START_ENTRY;HT_START_RESET;"
                                  "HT_STARTUP;HT_START_FRAME;HT_START_DATA;HT_COMPACT_PROBE;HT_MAPPEND;HT_MCLASSIFY;HT_MEMIT;"
                                  "HT_MCLOSE_INSPECT;HT_MCLOSE_READY;HT_MORIGIN_COMPARE;"
+                                 "HT_MCLOSE_JOIN;HT_MCLOSE_SUBROUTINE;"
                                  "HT_COMPACT_WALK;HT_COMPACT_FAIL;HT_COMPACT_GENERAL;HT_BIND_SUBROUTINE;"
                                  "HT_FILTER_MISS;HT_COMPACT_SEED;"))
