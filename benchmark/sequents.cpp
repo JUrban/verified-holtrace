@@ -2,26 +2,8 @@
 // (including the sharing suggestions) is an input to the trusted checker.
 #include "wire.hpp"
 #include <algorithm>
-#include <cstring>
-#include <fcntl.h>
-#include <sys/mman.h>
-#include <sys/stat.h>
-#include <unistd.h>
+#include "tracefile.hpp"
 #include <vector>
-
-struct File {
-    const char *data;
-    size_t size;
-    explicit File(const char *path) {
-        int fd=open(path,O_RDONLY);
-        struct stat st;
-        check(fd>=0 && !fstat(fd,&st) && st.st_size>=11);
-        size=st.st_size;
-        data=(const char *)mmap(nullptr,size,PROT_READ,MAP_PRIVATE,fd,0);
-        check(data!=MAP_FAILED && !close(fd));
-    }
-    ~File() { munmap((void*)data,size); }
-};
 
 struct Proof { Id left=none, right=none; };
 static std::vector<Proof> proofs;

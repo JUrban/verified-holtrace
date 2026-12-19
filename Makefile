@@ -225,7 +225,7 @@ core-fermat:
 replay: core
 	scripts/replay.sh
 clean:
-	rm -f build/{archive,archive.image,shorten,sequents,redirect,shortening-fermat.json}
+	rm -f build/{archive,archive.image,shorten,sequents,redirect,blocks,shortening-fermat.json}
 	rm -f build/{framer.tokens,framer-goal.h,check-framer,check-framer.image,proof-counts.json}
 	rm -f build/paired-checker-{snapshot,base,prime,multi}.json
 	rm -f build/typed-combined{,.bin,.classes} build/typed-combined-{base,start}{,.image,.bin} build/verified-holtrace{,.bin,.image}
@@ -1678,7 +1678,8 @@ prove-compact:
 	python3 scripts/wide.py --compact --compose
 
 build/sequents: benchmark/footprint.hpp benchmark/implicit.hpp
-build/shorten build/sequents build/redirect: build/%: benchmark/%.cpp benchmark/wire.hpp | build
+build/sequents build/blocks: benchmark/tracefile.hpp
+build/shorten build/sequents build/redirect build/blocks: build/%: benchmark/%.cpp benchmark/wire.hpp | build
 	$(CXX) $(CFLAGS) -std=c++17 -o $@ $<
 build/live: benchmark/live.cpp benchmark/wire.hpp | build
 	$(CXX) $(CFLAGS) -std=c++17 -o $@ $<
@@ -2251,7 +2252,8 @@ shortening-tools: checker build/shorten build/sequents build/redirect
 .PHONY: reference-implicit test-implicit
 reference-implicit:
 	python3 benchmark/implicit-c.py
-test-implicit: build/sequents reference-implicit
+	python3 benchmark/implicit-c.py --blocks
+test-implicit: build/sequents build/blocks reference-implicit
 	python3 tests/implicit.py
 test-shortening: shortening-tools
 	python3 tests/footprint.py

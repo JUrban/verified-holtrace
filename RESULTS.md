@@ -2430,6 +2430,47 @@ produced 2,396,474,654 bytes (269,797,146 lines), SHA-256
 `b8ddb25cd7514c71f66f9927cb378facf707bf7ea10b49cb5353502b738ff090`.
 This size alone establishes neither acceptance nor a speedup.
 
+### Releasing private proof blocks
+
+The [scheduler](benchmark/blocks.cpp) emits each tree of private
+inferences just before the rule consuming it. It rewrites theorem
+indices and postpones fixed-arity consumers until their term
+declarations are available. The [second C reader](benchmark/implicit-block.h)
+restores the term, type, string and hypothesis arenas after checking
+the explicit result. It rejects retired theorem references and refuses
+interleaved declarations in a block. Both programs are experiments.
+`make test-implicit` tests the two readers, including stale references
+after another allocation, against small examples.
+
+```sh
+# Start from the implicit file above.
+make build/blocks reference-implicit
+taskset -c 11 build/blocks build/implicit-shortened.50 >build/blocks-shortened.50
+sha256sum build/blocks-shortened.50
+taskset -c 11 /usr/bin/time -v build/reference-blocks/holtrace-verify <build/blocks-shortened.50
+```
+
+The scheduled version has 2,449,385,249 bytes and digest
+`2a5a5384c9d4c6f7eae77accd9ab01623792c9d639a24e9eedb970896c008510`.
+The modified C reader completed 269,797,146 lines, 554,788 types,
+134,719,136 explicit terms, 99,098,992 inferences, 99,098,991 theorems
+and 25 subset types. It reconstructed 63,674,763 claims. The largest
+group had 432,840 internal steps. This experiment checked rule
+applications on a file derived from the accepted native proof. The
+modified C program does not enforce the independent statement and
+is outside the x86 theorem.
+
+| Single runs under load | CPU | Wall s | User s | System s | Peak RSS KiB |
+|---|---:|---:|---:|---:|---:|
+| Unmodified C on shortened native proof | 17 | 127.56 | 111.20 | 16.35 | 22,399,148 |
+| Modified C on grouped implicit proof | 11 | 128.95 | 118.14 | 10.79 | 14,475,820 |
+
+These are different files on different cores, unsuitable for a speed
+comparison. On the [128 MiB anchor prefix](#bucket-locality-experiment),
+the unmodified reader peaked at 931,884 KiB. Keeping all reconstructed
+terms raised that to 1,514,284 KiB. Releasing blocks brought it down
+to 611,116 KiB. The smaller input alone did not save memory.
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.
