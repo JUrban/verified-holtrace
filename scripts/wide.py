@@ -95,9 +95,12 @@ def main():
     parser.add_argument("--mask", action="store_true", help="use direct projection in the compact tree")
     parser.add_argument("--near", action="store_true", help="group term keys by their larger child")
     parser.add_argument("--frame", action="store_true", help="use fused printable record reader")
+    parser.add_argument("--late", action="store_true", help="use direct dispatch for e and ordinary t")
     mode.add_argument("--thp", action="store_true", help="ask Linux for huge pages in the launcher")
     mode.add_argument("--multi", action="store_true")
     args = parser.parse_args()
+    if args.late and not args.frame:
+        parser.error("--late requires --frame")
     if args.frame and (not args.near or args.profile):
         parser.error("--frame requires --near without --profile")
     if args.near and not args.mask:
@@ -127,6 +130,9 @@ def main():
                 neighbor.proof(root)
                 if args.frame:
                     framing(root)
+                    if args.late:
+                        import late
+                        late.specialize(root)
     if args.thp:
         once(root/"Makefile", "-DHT_WIDE -o $@ src/typed_launch.c",
              "-DHT_WIDE -DHT_THP -o $@ src/typed_launch.c")
@@ -164,6 +170,8 @@ def main():
         count = 17 if args.mask else 18
         if args.near:
             target = "typed-frame" if args.frame else "typed-near"
+            if args.late:
+                target = "typed-late"
             count = 14
             pair = (out/"near.bin").read_bytes()
             if len(pair) != 115 or core.count(pair) != 3:
@@ -185,7 +193,7 @@ def main():
             for suffix in ("", ".image"):
                 install(out/("typed-start-base"+suffix), build/(target+"-base"+suffix))
             install(out/"typed.bin", build/(target+"-base.bin"))
-            if args.frame:
+            if args.frame and not args.late:
                 subprocess.run(["make", "link-hint-scan"], cwd=root, check=True)
                 for mode in ("scan-start", "scan-base"):
                     for suffix in ("", ".image"):

@@ -225,6 +225,8 @@ core-fermat:
 replay: core
 	scripts/replay.sh
 clean:
+	rm -f build/typed-late{,.classes,.bin} build/typed-late-{start,base}{,.bin,.image}
+	rm -f build/late.{o,bin}
 	rm -f build/typed-scan-{base,start}{,.image,.bin} build/{hint-scan-test,hint-scan.json,paired-scan-{base,snapshot}.json,scan-{base,start}{,.image}}
 	rm -f build/typed-library{,.bin,.image} build/paired-library-{prime,multi}.json
 	rm -f build/typed-{near,mask}{,.bin,.classes,-start,-start.image,-start.bin} build/paired-{near-snapshot,mask-snapshot,base,snapshot,mask}.json
@@ -1981,3 +1983,21 @@ bench-late: typed-near build/recordcode.bin build/frame-byte.bin build/frame-qua
 	taskset -c $${CPU:-17} python3 benchmark/frame.py --late
 	taskset -c $${CPU:-17} python3 benchmark/prefix.py 128 build/anchor-128.50
 	CPU=$${CPU:-17} python3 benchmark/local-run.py --late >build/late-prefix.json
+
+build/late.o: src/late.S src/opaque.h | build
+	$(CC) -c -o $@ $<
+build/late.bin: build/late.o
+	objcopy -O binary -j .text $< $@
+	test "$$(stat -c %s $@)" = 38
+
+.PHONY: typed-late prove-late test-late-start
+typed-late:
+	python3 scripts/wide.py --compact --mask --near --frame --late
+prove-late:
+	python3 scripts/wide.py --compact --mask --near --frame --late --compose
+test-late-start: typed-late
+	for mode in start base; do \
+		taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup build/typed-late-$$mode build/fermat-pruned.50 && \
+		taskset -c $${CPU:-17} python3 tests/anchors.py build/typed-late-$$mode && \
+		taskset -c $${CPU:-17} build/typed-late-$$mode prime build/prime.50 || exit 1; \
+	done

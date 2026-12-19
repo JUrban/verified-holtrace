@@ -8,6 +8,7 @@ import tempfile
 repo = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(repo/"scripts"))
 import compact
+import late
 import neighbor
 import project_mask
 import wide
@@ -48,5 +49,7 @@ with tempfile.TemporaryDirectory(dir=repo/"build") as directory:
     generate(root)
     wide.framing(root)
     generate(root)
+    late.specialize(root)
+    generate(root)
 
-print("PASS: outer, typed, compact, mask, locality and record proof imports and duplicate-driver rejection")
+print("PASS: outer, typed, compact, mask, locality, record and direct dispatch proof imports and duplicate-driver rejection")
