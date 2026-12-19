@@ -2852,6 +2852,26 @@ C and the released checker accepted both the rewritten and pruned
 files. `CPU=18 make test-poly test-instances` rechecks this experiment
 and the identity, capture and conflicting-binding controls.
 
+Applied to the [85,265,785-claim proof](benchmark/atoms-fermat.json),
+the producer found 2,361,542 replacements with 4,699,400 assignments.
+Of the replacements, 1,220,624 involved binders. Only 9,525
+substituted any constant. The remaining replacements renamed free
+variables or identified two or more of them. The producer took
+75.04 s and pruning took about 197 s on CPU 12. C and the released
+checker both accepted the new standalone proof, with the original
+Fermat goal, axiom policy and 26 anchors in the x86 run.
+
+| Compared with original pruned FLT | Claims | Terms | Bytes |
+|---|---:|---:|---:|
+| Original | 109,639,392 | 212,606,319 | 3,915,837,298 |
+| After atomic substitution and pruning | 81,168,680 | 177,879,099 | 3,104,763,596 |
+| Reduction | 25.97% | 16.33% | 20.71% |
+
+Use `CPU=12 KEEP=1 make atoms-fermat` after `lambda-fermat`,
+or `CPU=12 make reduce-fermat` to [run the chain](benchmark/REDUCTIONS.md)
+from pruned FLT. The output `build/fermat-atoms.50` has SHA-256
+`c0205c354584281ce77b70b2f1f6de724509e935bbcb2666cc0f2c9441d87afa`.
+
 ### Matching compound data terms
 
 The optional `--data` variant gives all expressions of a given

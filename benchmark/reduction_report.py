@@ -48,7 +48,7 @@ def paired(path, first, last):
 
 
 def report():
-    chain = stages("fermat", "lambda")
+    chain = stages("fermat", "atoms")
     original = chain[0][1]
     first = dict(**original["sequents"], sha256=original["source"],
                  inferences=109639393, lines=432453897, subsets=25)

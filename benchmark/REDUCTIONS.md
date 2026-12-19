@@ -13,8 +13,9 @@ and 26 declaration checks. The untrusted producer can be discarded.
 | [instances](instances-fermat.json) | 89,833,265 | 193,982,776 | 3,374,586,528 | 6,280,439 | 9,680,319 |
 | [closed](closed-fermat.json) | 86,840,379 | 188,471,146 | 3,282,827,695 | 2,992,886 | 5,511,630 |
 | [lambda](lambda-fermat.json) | 85,265,785 | 185,181,071 | 3,226,691,876 | 1,574,594 | 3,290,075 |
+| [atoms](atoms-fermat.json) | 81,168,680 | 177,879,099 | 3,104,763,596 | 4,097,105 | 7,301,972 |
 
-Cumulative reduction in claims, terms and bytes, respectively, was 22.23%, 12.90%, 17.60%.
+Cumulative reduction in claims, terms and bytes, respectively, was 25.97%, 16.33%, 20.71%.
 
 ## Effect on checking time
 
@@ -42,6 +43,7 @@ include the separate experiments with huge pages.
 | `fermat-instances.50` | `887e0c23a790ef68a2d9e660aa12a76323d9f52b88a1cc84f45f9faebd41353b` |
 | `fermat-closed.50` | `7368b255f8b0975009ca8ae33d538de696281ab30536ac90ead1c9f0b8c961d7` |
 | `fermat-lambda.50` | `7fe1dc650a163b351f27d9143103d0c508f32e3800984cba2fe6660445f48c5d` |
+| `fermat-atoms.50` | `c0205c354584281ce77b70b2f1f6de724509e935bbcb2666cc0f2c9441d87afa` |
 
 `make test-reduction-report` checks the archived counts, digest chain,
 verdict strings and timing records. It reads no proof files. A digest
