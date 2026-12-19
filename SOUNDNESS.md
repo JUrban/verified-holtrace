@@ -142,6 +142,12 @@ interners. There are 55 register tests, 23 memory tests, 68 branch
 sequences, two stack tests and a call/return sequence. Each of the
 14 remaining compact interners still has the overlapping return.
 
+For the [fused reader](tests/forms-frame.md), `make test-frame-cosim`
+reported `FORMS_CHECKED 152` with no skips. The [decoded cases](tests/cosim-frame-results.txt)
+include the byte load and the immediate subtraction and comparison on
+AL. This run covered 57 register cases, 24 memory cases, 68 branch
+sequences, two stack tests and one call/return sequence.
+
 ## Earlier call boundaries
 
 The earlier [definition-aware call](EXTENSIONS.md#auxiliary-declarations)
