@@ -2855,12 +2855,17 @@ ran on other cores, with partial overlap between these series.
 | 99,098,991 claims | x86 | 73.564 | 73.677 | 1.014 | 0.988–1.027 |
 | [Through subsumption](benchmark/subsumed-pairs.json), 13 | C | 137.421 | 125.686 | 0.914 | 0.902–0.924 |
 | 96,113,704 claims | x86 | 73.567 | 67.390 | 0.925 | 0.879–0.952 |
+| [First specialization](benchmark/instances-pairs.json), 13 | C | 137.560 | 121.897 | 0.882 | 0.831–0.903 |
+| 89,833,265 claims | x86 | 73.289 | 65.774 | 0.900 | 0.880–0.912 |
 
 The first rewrite saved 9.61% of the claims. It showed no clear
-speedup in the x86 checker. The second rewrite reduced x86 time in
-all six groups. To reproduce, retain the native files from the
-earlier steps, then run `CPU=17 make bench-shortened` and
-`CPU=13 make bench-subsumed`. Both use unmodified C and
+speedup in the x86 checker. The second and third rewrites reduced
+time in all six groups on both checkers. With 89,833,265 claims, the
+x86 time fell about 10.0% and C time about 11.8% using within-group
+ratios. The median x86/C ratio was 0.533 for the original file and
+0.539 for the shorter one. To reproduce, retain the native files from
+the earlier steps, then run `CPU=17 make bench-shortened` and
+`CPU=13 make bench-subsumed bench-instances`. All use unmodified C and
 `build/verified-holtrace` without explicit page hints.
 
 #### Projection cost after reordering
@@ -2944,6 +2949,11 @@ distinct types. On [prime.50](benchmark/partition-prime.json)
 this policy inserts 1,085 variables. `CPU=18 make test-align`
 checks that both programs accept the proof and that pruning it
 recovers the same bytes as pruning the original.
+
+On the [86,840,379-claim proof](benchmark/partition-fermat.json), this
+inserted 549,841 unused variables at 302,624 sites and increased
+the size by 7,665,240 bytes. Both programs accepted. Reproduce with
+`CPU=11 KEEP=1 make partition-fermat` after `closed-fermat`.
 
 #### Specialization with huge-page advice
 
