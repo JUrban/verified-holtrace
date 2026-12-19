@@ -4,18 +4,16 @@
 
 [HT_START_TASK_MACHINE](proof/startup_machine.ml#L14) covers the measured checker from the first instruction of its 125-byte initializer to return. [Clean HOL Light replays](RESULTS.md#semantic-proof-replay) verified the entire 26,621-byte image, including 515 bytes of data. The [Fermat corollary](proof/startup_machine.ml#L29) fixes [Fermat’s Last Theorem](proof/plain_fermat.ml), eta, choice, infinity and 26 declarations. The same code also has [prime and Jordan corollaries](SOUNDNESS.md#library-instances) in their traces’ own theories.
 
-**One core, 109,639,392 claims.** Without page advice, `typed-near-base` checked the complete pruned FLT proof in **88.41 seconds** median, using **35.05% less time** than Bernstein’s unmodified C checker by median paired ratio. The two launchers below use [the same verified image](RESULTS.md#inline-locality-build). Each row gives five alternating pairs on the same core and warm file, including startup, allocation, input and exit. Other cores were running proofs.
+**One core, 109,639,392 claims.** Without page advice, `typed-scan-base` checked the complete pruned FLT proof in **81.85 seconds** median, using **39.06% less time** than Bernstein’s unmodified C checker by median paired ratio. The two launchers below use [the same verified image](RESULTS.md#record-reader-experiment). Each row gives five alternating pairs on the same core and warm file, including startup, allocation, input and exit. Other cores were running proofs.
 
 | Memory policy | x86 median | C median | Median paired x86 / C | [Huge-page coverage at 45 s](benchmark/PAGES.md) |
 |---|---:|---:|---:|---|
-| [No advice, unmodified C](RESULTS.md#locality-without-page-advice) | 88.41 s | 136.00 s | 0.649 | Both 0% |
-| [Huge pages, modified C allocator](RESULTS.md#matched-runs-with-bucket-locality) | 74.13 s | 122.05 s | 0.607 | x86 99.997%, C 99.729–99.731% |
+| [No advice, unmodified C](RESULTS.md#fused-reader-without-page-advice) | 81.85 s | 135.60 s | 0.609 | Both 0% |
+| [Huge pages, modified C allocator](RESULTS.md#fused-reader-with-huge-pages) | 67.35 s | 122.01 s | 0.551 | x86 99.998%, C 99.731% |
 
-The second row uses `typed-near-start` and a [modified C control](benchmark/reference-thp.py) that reserves vectors and an input buffer to obtain comparable huge-page coverage. See also the [earlier compact baseline](RESULTS.md#no-page-advice-in-either-program).
+The second row uses `typed-scan-start` and a [modified C control](benchmark/reference-thp.py) that reserves vectors and an input buffer to obtain comparable huge-page coverage. Both x86 launchers use an [external SSE2 scan](RESULTS.md#finding-declaration-names) to propose declaration names. The verified checker validates the proposals.
 
-A [faster reader](RESULTS.md#record-reader-experiment) passed its own clean proof. With an SSE2 name scan in the launcher, [five more pairs](RESULTS.md#fused-reader-with-huge-pages) gave **67.35 s** for `typed-scan-start` and **122.01 s** for the same modified C control. Both had over 99.73% sampled coverage.
-
-**[Trust boundary](SOUNDNESS.md#fermat-trust-boundary)** — the derivation has no model premise. Given a universe with a small infinite domain, the [semantic corollaries](SOUNDNESS.md#semantic-corollaries) give model existence, validity and [FLT in HOL Light’s native arithmetic](SOUNDNESS.md#fermat-in-host-arithmetic). All four builds passed [clean replays](RESULTS.md#semantic-proof-replay). Both results rely on HOL Light and OCaml, the s2n-bignum x86 model, correct loading of the code, layout and task data, stable input, the OS and hardware. Allocation, I/O and reporting the return bit are external. The checker validates the actual proof from the beginning. No trace digest, theorem import or pruner verdict is trusted.
+**[Trust boundary](SOUNDNESS.md#fermat-trust-boundary)** — the derivation has no model premise. Given a universe with a small infinite domain, the [semantic corollaries](SOUNDNESS.md#semantic-corollaries) give model existence, validity and [FLT in HOL Light’s native arithmetic](SOUNDNESS.md#fermat-in-host-arithmetic). The [reader](RESULTS.md#record-reader-experiment) and [four earlier builds](RESULTS.md#semantic-proof-replay) passed clean replays. Both results rely on HOL Light and OCaml, the s2n-bignum x86 model, correct loading of the code, layout and task data, stable input, the OS and hardware. Allocation, I/O and reporting the return bit are external. The checker validates the actual proof from the beginning. No trace digest, theorem import or pruner verdict is trusted.
 
 [Technical report](REPORT.md) · [Verification status](STATUS.md) · [Results](RESULTS.md) · [Proof history](HISTORY.md) · [Open work](NEXT_STEPS.md) · [Project specification](HANDOFF.md)
 
@@ -29,20 +27,21 @@ make test              # build, compare linked code and data, run regressions an
 make prove-typed       # original 28-bit checker and call theorem
 make prove-compact     # compact interner, typed call and linked starter
 make prove-near        # larger-child hash and direct projection, linked starter
+make prove-frame       # verified fused reader and both timed launchers
 make typed-compact-thp # same compact checker bytes with Linux page advice
 CPU=17 make test-linked # four linked programs, mutations and allocation failure
-make test-cosim        # optional native x86 model comparison
+make test-frame-cosim  # optional native x86 model comparison
 CPU=17 make test-typed-multi   # full multi.50 check, allow 10 GiB
 CPU=17 make test-library-entry # Linux/GDB audits for prime and multi
 ```
 
-Choose an available CPU in place of 17. Each machine proof target above creates a fresh `build/wide28-*` proof directory. Require successful exit and `TYPED_CHECKED` in the proof log. For a smaller test after `make prove-near`, run `build/typed-near-base prime build/prime.50`. For the full run, [prepare the single-file proof](#fermat) first.
+Choose an available CPU in place of 17. Each machine proof target above creates a fresh `build/wide28-*` proof directory. Require successful exit and `TYPED_CHECKED` in the proof log. For a smaller test after `make prove-frame`, run `build/typed-scan-base prime build/prime.50`. For the full run, [prepare the single-file proof](#fermat) first.
 
 ```sh
-CPU=17 make test-near-base test-near-start
-taskset -c 17 build/typed-near-base fermat build/fermat-pruned.50
-CPU=17 make bench-near-base
-CPU=17 make bench-near-snapshot
+CPU=17 make test-scan-base test-scan-start
+taskset -c 17 build/typed-scan-base fermat build/fermat-pruned.50
+CPU=17 make bench-scan-base
+CPU=17 make bench-scan-snapshot
 ```
 
 The expected verdict is `accepted fermat statement with 26 declaration checks`. The [report](REPORT.md#reproduction) gives the artifact checks. For incremental work see [DMTCP](#incremental-hol-light-sessions). Earlier targets including `make prove` are documented in [HISTORY.md](HISTORY.md).

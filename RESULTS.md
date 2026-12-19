@@ -1858,8 +1858,8 @@ interners accounted for 1,947 of 8,352 samples in the checker (23.31%).
 That includes 1,459 in the three larger-child copies.
 
 In the direct projection build, a lambda sets bit 31 in the mask.
-A free variable whose ID ends in five one bits sets it too. Both cases
-force a lookup even when the named term has no lambda. The [profile
+A free variable whose ID ends in five one bits sets it too. Consequently a term
+without a lambda can still require a lookup. The [profile
 adapter](benchmark/typed-sample.h) counts each possible choice for
 this shared bit after the run. The count uses only nodes with neither
 a lambda nor a bound index. Their masks contain only free-variable
