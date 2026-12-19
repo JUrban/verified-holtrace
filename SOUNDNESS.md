@@ -225,6 +225,12 @@ including the marker bit operations. The two suites used 62 and 63
 register cases respectively, plus 24 memory cases, 68 branch sequences,
 two stack tests and one call/return sequence each.
 
+For the [fused application experiment](tests/forms-fused.md),
+`make test-fused-cosim` passed [160 native comparisons](tests/cosim-fused-results.txt).
+These cover 65 register cases, 24 memory cases, 68 branch sequences,
+two stack tests and a call/return sequence. They include both uses
+of `BTS` with immediate 63 in the new application path.
+
 ## Earlier call boundaries
 
 The earlier [definition-aware call](EXTENSIONS.md#auxiliary-declarations)
@@ -303,13 +309,13 @@ The fixed target is `(λp:bool. p) p = p` with a free p of type bool, no hypothe
 
 HT_PURE_SEMANTIC and HT_MACHINE_SEMANTIC use upstream HOL_IS_SOUND. Semantic validity means the conclusion and hypotheses have Boolean type and every legal valuation satisfying the hypotheses makes the conclusion true. The x86 build renames two colliding identifiers in copies of the upstream model files, element and ch. The standalone semantic build uses the originals. The inaccessible-universe axiom shown in a comment in Model/modelset.ml is inactive. The actual upstream proof uses finite ind_model and proves its size lemma.
 
-The metatheory is HOL Light with its standard ETA_AX, SELECT_AX and INFINITY_AX. The proof driver runs check_axioms() and checks for open hypotheses on exported results. `make audit` also scans the project proof sources for admissions and unsafe shortcuts. The kernel, definitions and inference primitive implementation, OCaml runtime, processor model and its correspondence to hardware remain trusted. This result gives no consistency proof for HOL Light with all its own axioms. A semantic argument for infinite individuals and conservative extensions is outstanding.
+The metatheory is HOL Light with its standard ETA_AX, SELECT_AX and INFINITY_AX. The proof driver runs check_axioms() and checks for open hypotheses on exported results. `make audit` also scans the project proof sources for admissions and unsafe shortcuts. The kernel, definitions and inference primitive implementation, OCaml runtime, processor model and its correspondence to hardware remain trusted. This result gives no consistency proof for HOL Light with all its own axioms. The [typed result](#semantic-corollaries) handles infinite individuals and conservative extensions under its explicit universe hypothesis.
 
 ## Outside the theorem
 
 [src/launch.c](src/launch.c) is unverified. It must snapshot every byte through EOF, provide the exact length and table, enter at state 2, and report success only on a return of exactly 1. Its growth policy rejects streams reaching 8 GiB. Handled allocation failures, failed reads and output errors exit 111. Callers must inspect the exit status, since a write failure can leave partial output. The theorem covers the machine return channel. It does not cover libc, the OS, dynamic loader, process termination, output text, decompression or memory exhaustion in the launcher. No external logical operations occur inside the verified subroutine.
 
-The native C benchmark, FLT tracer, segmented replay, pruner and linker scripts are separate experiments. No precomputed theorem, segment import, trace hash or external checker verdict is a premise of the slice theorem. The current program rejects the FLT inputs. Full coverage, machine-level memory management and success reporting for a general checker are open.
+The native C benchmark, FLT tracer, segmented replay, pruner and linker scripts are separate experiments. No precomputed theorem, segment import, trace hash or external checker verdict is a premise of the slice theorem. The original slice rejects the FLT inputs. The [full checker](#fermat-trust-boundary) has a separate theorem and launcher.
 
 ## Numeric subroutine
 

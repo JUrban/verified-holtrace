@@ -2416,6 +2416,13 @@ for unmodified C, on the same host under load. The entry audit checked
 | `build/check-pruned-frame` ELF | `ba33313521f7c76b65b83b984b03c1813480e50abadc21abe089bcb414f67d6e` |
 | `.ht_start` shared with `build/verified-holtrace` | `a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f` |
 
+A clean archive of `7e3d8f7` passed `make prove-framer-task
+link-framer-task link-pruned-frame` on CPU 9 with the pinned local
+dependencies and no HOL checkpoint. It reached `TYPED_CHECKED` after
+`HT_START_FRAMER_MACHINE` and `HT_START_PRUNED_FRAMER_MACHINE`. Both
+token files, the three linked executables and their complete checker
+images matched the measured copies byte for byte.
+
 After setup and reference preparation, use the following commands
 sequentially to export, prove the tasks and run the measurements.
 
@@ -2473,6 +2480,10 @@ compares against the released checker at the actual entry, including
 the forced allocation failure and a prime.50 entry audit. The
 [six-pair experiment](benchmark/matched.py), `CPU=17 make bench-fused-full`,
 uses the original pruned file with the same page advice.
+The full-file entry audit checked 3,915,837,298 bytes, 3,608 manifest
+rows and 60 disjoint regions, including startup with deliberately
+corrupted seeds. Repeat with `python3 tests/entry.py --compact --startup
+--huge-pages build/checker-fused build/fermat-pruned.50`.
 
 | File | SHA-256 |
 |---|---|

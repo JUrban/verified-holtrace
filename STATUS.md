@@ -12,6 +12,7 @@
 | [Independent kernel replay](RESULTS.md#independent-kernel-replay-of-the-pruned-file) | Fresh HOL Light checked every pruned claim and the exact conclusion with unchanged axioms. | A separate run on this file. |
 | [Hardware tests](SOUNDNESS.md#which-x86-instructions-are-used) | All 158 seeded instruction comparisons passed for the recommended image. | Representative cases on this host. |
 | [Full pruned FLT](RESULTS.md#combined-checker-without-page-advice) | One core, 109,639,392 claims, five alternating pairs. Medians were 72.89 s and 136.87 s for unmodified C. | Warm input, no page advice. [With huge pages](RESULTS.md#combined-checker-with-huge-pages) the medians were 58.75 s and 127.92 s for a modified C control. |
+| [Exported component](RESULTS.md#pruning-the-exported-proof) | The same image checked a pruned proof of `HT_FRAME_SUBROUTINE`. Both framer tasks passed a fresh machine proof. | A scalar reader with no extra declaration pins. The full machine theorem has not been exported. |
 
 ## Development builds
 
