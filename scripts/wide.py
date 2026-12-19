@@ -20,6 +20,18 @@ def once(path, old, new):
     path.write_text(text.replace(old, new))
 
 
+def install(source, target):
+    # A benchmark may already be executing this output. Avoid ETXTBSY
+    # and keep partially written executables out of subsequent runs.
+    if target.is_file() and source.read_bytes() == target.read_bytes() and (
+            source.stat().st_mode == target.stat().st_mode):
+        return
+    with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
+        staged = Path(tmp)/target.name
+        shutil.copy(source, staged)
+        os.replace(staged, target)
+
+
 def specialize(root):
     once(root/"src/bind.S", "and $0xffffff,%eax", "and $0xfffffff,%eax")
     once(root/"src/bind.S", "2^24 initialized chain heads", "2^28 initialized chain heads")
@@ -136,7 +148,7 @@ def main():
     if args.multi:
         subprocess.run(["make", "build/typed-multi"], cwd=root, check=True)
         for suffix in ("", ".bin"):
-            shutil.copy(out/("typed-multi"+suffix), build/("typed-multi"+suffix))
+            install(out/("typed-multi"+suffix), build/("typed-multi"+suffix))
         return
     if args.profile and not args.near:
         subprocess.run(["make", "build/typed-profile"], cwd=root, check=True)
@@ -161,24 +173,24 @@ def main():
     if args.thp:
         target += "-thp"
     for suffix in ("", ".bin", ".classes"):
-        shutil.copy(out/("typed"+suffix), build/(target+suffix))
+        install(out/("typed"+suffix), build/(target+suffix))
     if args.mask or (args.compact and args.compose):
         shutil.copy(out/"typed.bin", out/"typed-compact.bin")
         subprocess.run(["make", "link-start", "build/mask_project.bin", "build/near.o"], cwd=root, check=True)
         starter = target+"-start" if args.mask else "typed-start"
         for suffix in ("", ".bin", ".image"):
-            shutil.copy(out/("typed-start"+suffix), build/(starter+suffix))
+            install(out/("typed-start"+suffix), build/(starter+suffix))
         if args.near:
             subprocess.run(["make", "link-start-base"], cwd=root, check=True)
             for suffix in ("", ".image"):
-                shutil.copy(out/("typed-start-base"+suffix), build/(target+"-base"+suffix))
-            shutil.copy(out/"typed.bin", build/(target+"-base.bin"))
+                install(out/("typed-start-base"+suffix), build/(target+"-base"+suffix))
+            install(out/"typed.bin", build/(target+"-base.bin"))
             if args.frame:
                 subprocess.run(["make", "link-hint-scan"], cwd=root, check=True)
                 for mode in ("scan-start", "scan-base"):
                     for suffix in ("", ".image"):
-                        shutil.copy(out/(mode+suffix), build/("typed-"+mode+suffix))
-                    shutil.copy(out/"typed.bin", build/("typed-"+mode+".bin"))
+                        install(out/(mode+suffix), build/("typed-"+mode+suffix))
+                    install(out/"typed.bin", build/("typed-"+mode+".bin"))
             if args.profile:
                 subprocess.run(["make", "link-near-profile"], cwd=root, check=True)
                 name = "typed-near-profile"
