@@ -7,6 +7,17 @@
 3. The [combined checker](RESULTS.md#combined-checker) passed its clean proof and paired runs. The [fused application handler](RESULTS.md#clean-fused-proof) also passed the full proof. The [balanced comparisons](RESULTS.md#matched-runs-on-shorter-native-proofs) separate changes to proof size from changes to checker speed. The [unmodified C comparison](RESULTS.md#fused-application-without-page-advice) used no page advice. The [direct x86 comparison](RESULTS.md#comparing-the-two-x86-images-without-page-advice) found no clear gain for fusion under that policy. Keep both controls. For future changes measure [close visits and projection entries](RESULTS.md#why-term-placement-helps) alongside elapsed time. The partitioned layout saved work on both counts.
 4. Keep the [linked route](RESULTS.md#linked-fermat-replays) for independent replay. Refine the [proved segment induction](EXTENSIONS.md#segmented-reference-checker) to machine code and test it on the twenty files. Keep restored contexts, hashes and generated summaries outside the trusted inputs. The [model construction](EXTENSIONS.md#model-extension) now takes an explicit universe supporting infinity.
 
+## Producer experiments
+
+[Attribution](benchmark/PRODUCER.md) puts more than 18.43 million
+surviving claims inside `CYCLOTOMIC_FIELD_PID_13`. First separate the
+Hermite bound, the prime enumeration and the 62 norm certificates.
+Measure the call to `RING_RULE` within each certificate. If those calls
+dominate, compare proofs of the same norm with intermediate products
+reduced modulo the cyclotomic polynomial. Count the cost of proving
+the reductions. Keep the original file as the timing control, and
+replay any regenerated FLT proof from the beginning with both checkers.
+
 ## Reclaiming the archive
 
 [Logical retirement](RESULTS.md#logical-retirement-of-theorems)

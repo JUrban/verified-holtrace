@@ -173,6 +173,13 @@ run `make prove-fused` and `CPU=17 make bench-fused-atoms` after
 `make reduce-fermat`. Only checking the resulting
 proof is timed in the [paired studies](RESULTS.md#matched-runs-on-shorter-native-proofs).
 
+[Source attribution and producer experiments](benchmark/PRODUCER.md)
+trace surviving claims back to HOL Light files. One top-level theorem,
+`CYCLOTOMIC_FIELD_PID_13`, accounts for about 22.7% of the atomic
+proof. A separate [producer test](benchmark/producer-prime.json) on
+`ONE_OR_PRIME` saved 5.75% of claims after the same seven reductions.
+Run `CPU=18 make study-producer` after setup to repeat the smaller test.
+
 ## Incremental HOL Light sessions
 
 For local development after setup and `make check`, [the optional installer](scripts/dmtcp.sh) builds [DMTCP 4.2.0](https://github.com/dmtcp/dmtcp/tree/f8009ce7b4ad211311ca2f72a929b975e4aa1155) into the ignored build directory. Use [checkpoint.py](scripts/checkpoint.py) to reuse a prefix in an independent HOL process.

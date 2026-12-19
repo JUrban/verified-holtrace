@@ -2597,6 +2597,14 @@ on the same host, separate from the clean HOL Light replays.
 
 ### Proof shortening and sharing
 
+[Source attribution and producer experiments](benchmark/PRODUCER.md)
+cover the surviving slots in all seven reductions. The
+[file and rule counts](benchmark/fermat-files.tsv) identify one
+large calculation in `FLT/cyclotomic_class.ml`. The separate
+[regenerated prime proofs](benchmark/producer-prime.json) compare
+two derived rules and reuse of a quantifier specialization, with
+and without subsequent trace shortening.
+
 This experiment uses three untrusted producers. Run `CPU=18 make test-shortening`
 on the public fixtures after setup, or `CPU=17 make shorten-fermat` after
 preparing pruned FLT. [The harness](benchmark/shortening.py) applies
