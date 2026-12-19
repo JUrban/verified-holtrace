@@ -1751,7 +1751,16 @@ the audit reported an open typed interface. The sole free variable was
 `job` in the internal `HT_LATE_REGULAR`. At `71254a2` the audit checks
 it alongside `HT_TD_REGULAR` after [generalizing the task](proof/typed_task.ml#L57).
 The exported theorems still have direct closure checks. The corrected
-audit passed in the incremental session. A fresh replay is running.
+audit passed in the incremental session.
+
+Separate fresh builds at
+[`71254a2`](https://github.com/JUrban/verified-holtrace/tree/71254a23f96d701c2fc74a86387634b22a98a5ab)
+then passed `make prove-late`, `make prove-refs` and `make prove-marker`.
+Each clean HOL Light process reported `TYPED_CHECKED` after the generic
+task theorem, three linked task instances, model and arithmetic corollaries,
+the corrected audit and the byte check. In all three builds `cmp`
+matched both local executables, both linked images and both checker
+sections against the rebuilt artifacts.
 
 | Artifact | SHA-256 |
 |---|---|
@@ -1905,7 +1914,7 @@ checks the payload ends exactly after the third operand. It has the
 same contract as HT_ARGS_SUBROUTINE with the code replaced, including
 the 72-byte scratch allowance. Both passed incrementally. The application and
 abstraction wrappers also passed on the new bytes in a separate
-incremental session. The linked proof via `make prove-refs` is pending.
+incremental session. The [clean linked replay](#dispatch-experiment) passed via `make prove-refs`.
 
 | Artifact | SHA-256 |
 |---|---|
@@ -1993,8 +2002,8 @@ application in the close routine.
 The variable case sets a bit in a zeroed 32-bit register using the
 low five bits of the variable ID. The projection loop and recursive
 close set bit 15 at each lambda. The selection, variable, application,
-lambda and reassembly steps passed incrementally. A clean replay
-of `make prove-marker` is pending.
+lambda and reassembly steps passed incrementally. The [clean replay](#dispatch-experiment)
+of `make prove-marker` also passed.
 
 `CPU=18 PROFILE_MIB=512 make profile-marker` confirmed the [predicted
 count](benchmark/typed-marker-profile-512.json) of 11,540,674 direct
