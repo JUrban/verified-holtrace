@@ -847,7 +847,7 @@ the earlier fragment remain open. No HOL4 theorem is used as a premise.
 
 ### Foundation policy
 
-The FLT machine theorem will state **syntactic derivability from the
+The FLT machine theorem states **syntactic derivability from the
 three permitted HOL axioms** in the checked extension context. A request
 to use an axiom must match the complete typed statement and the definitions
 on which it depends. [foundations.ml](proof/foundations.ml) independently
@@ -857,7 +857,7 @@ HT_X_IDENTITY proves that expanding a permitted statement in an extended
 history gives the same term as expanding it in the pinned history.
 In particular, changing the meaning of ONE_ONE or ONTO is forbidden.
 The [classical targets](#eta-and-choice) exercise the first two statements.
-The third slot is disabled in all current launchers.
+The earlier classical launchers disable the third slot. The typed Fermat launcher supplies all three statements.
 
 A segmented replay may also resolve imports against previously checked
 exports under compatible contexts. Prove the link by induction over

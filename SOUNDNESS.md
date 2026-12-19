@@ -16,7 +16,8 @@ and [the model question](EXTENSIONS.md#model-extension).
 
 The theorem starts at `ht_inference` and ends on return to its caller.
 The result bit is in `RAX`. The following distinctions apply to
-`build/typed-wide fermat` on a single native proof file.
+`build/typed-wide fermat` and the [compact variants](#compact-filter-and-startup)
+on a single native proof file.
 
 | Layer | What the result relies on |
 |---|---|
@@ -1184,6 +1185,38 @@ It checks a particular launch. It does not prove that the adapter
 establishes the predicates on every system or that the file stays
 immutable during the call.
 
+### Compact filter and startup
+
+The [compact replay](RESULTS.md#compact-machine-proof-replay) uses
+[the generated 28-bit specialization](scripts/compact.py). The binary
+contains 18 copies of the [77-byte interner](src/compact.S). The
+upper half of each bucket records the low five bits of all resident
+keys as a bit mask. [HT_FILTER_MISS](proof/chain_mask.ml) justifies
+skipping the chain when the corresponding bit is zero. Otherwise the
+routine compares exact 64-bit keys. Links count eight-byte words,
+IDs count records, and capacities must be below 2^31. Lookup works
+at capacity. On a miss at capacity the jump to offset 3 uses three
+bytes inside the multiplier as a return-zero sequence. The
+[x86 proof](proof/compact.ml) checks that instruction decoding too.
+
+The initial Bool and Ind keys remain 0 and 1. The second record
+links to word offset 2. Bucket zero starts with mask 3 and head 4,
+giving the packed word `0x300000004`. The ordinary compact and
+page-hint launchers must supply those values. The [entry audit](tests/entry.py)
+checks them with `--compact`.
+
+The separate [startup build](src/startcall.S) places the
+[table and name bytes](proof/startup_data.ml) immediately before the
+entry address. The [starter](src/startup.S) reads the three pointers
+at context offsets 32, 56 and 456. It writes the two records, bucket
+zero, the ind operator row and four context words. [HT_START_FRAME](proof/startup_code.ml)
+limits the writes. [The raw entry](proof/startup_entry.ml) requires
+neither preset values at these destinations nor a caller-selected
+table pointer. The remaining zeroed heads, layout, descriptors and
+vectors are still caller obligations. `make prove-compact` now also
+checks the bytes of `.ht_start` and the [combined call](proof/startup_machine.ml)
+from `ht_startup` to return. See [replay status](STATUS.md).
+
 ### Transparent huge pages
 
 `make typed-wide-thp` uses a separate Linux launcher. It requests
@@ -1195,7 +1228,7 @@ requires the extracted checker bytes and character table to match
 `typed-wide` byte for byte. The launcher remains outside the proof.
 
 `make typed-compact-thp` makes the analogous comparison with the
-experimental compact interner and its different type seeds.
+compact interner and its different type seeds.
 `CPU=17 make test-thp-entry` checks both launchers on the pruned input
 and exercises the altered declaration histories. `CPU=17 make bench-thp`
 times both launchers alongside C with the [six-order procedure](RESULTS.md#all-six-orders-on-one-core).

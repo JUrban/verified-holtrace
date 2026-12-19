@@ -1319,6 +1319,50 @@ After preparing the pruned file and reference checker, use
 `CPU=17 make bench-triples` on a similarly quiet host. The target writes
 `build/triples.json` and takes no action on other processes.
 
+### Compact machine proof replay
+
+A clean `make prove-compact` at
+[0e218d4](https://github.com/JUrban/verified-holtrace/tree/0e218d43e431675b73c83ab97531bbbd59cf9c23)
+completed in about 39 minutes on this host. It used the local pinned
+dependencies and an isolated source tree without checkpoints. The log
+contains `val HT_TYPED_MACHINE : thm` and `TYPED_CHECKED`. The audit
+included the compact probe, chain walk, full-table return path,
+interner contract, filter lemma and two-record seed. This proof targets
+the FLT-specific call before the general task and new starter changes.
+
+| Artifact | SHA-256 |
+|---|---|
+| `build/typed-compact` | `267312df19b4b88cc80c1386b5afe8691d04e8314a0f75f0f66a16300f7f7236` |
+| `build/typed-compact-thp` | `35585996810c95d1cd888234d3b2418f849cbdef2792c69fd4251bab86181011` |
+| Both checker sections, 25,981 bytes | `00ffe3237e45d4c4f0cea8aede452fbc802f2d8cce07b6a82cbc3dd5c63d0fed` |
+| Both character tables, 512 bytes | `201f78132d1c709950194015c2cd47a0a29baa065579700f5a030cb8937b02b6` |
+
+All three ordinary artifacts matched the clean build by `cmp`. The
+instructions and character table also matched the [93.771 s run](#transparent-huge-pages-and-hardware-counters).
+The external launchers differ. The [compact proof](proof/compact.ml)
+applies to the shorter interner in both of these builds. The earlier
+26,057-byte version in the six-order table above remains experimental.
+
+### Linked startup trial
+
+`CPU=17 make test-start` checks a 26,621-byte image with 515 bytes
+of constants, 125 bytes of initialization and the compact checker.
+The test writes `0xa5` into all 104 bytes initialized by the starter,
+steps through the prefix and audits all 60 regions at `ht_inference`.
+Both pruned FLT and prime.50 passed the startup test (33 regions for
+prime). The whole process also accepted prime.50 and rejected the four
+coherent alterations to the pinned prefix.
+
+The first `taskset -c 17 build/measure build/typed-start --latency fermat build/fermat-pruned.50`
+accepted with 26 declarations in 90.997 s (87.137 s user, 3.838 s
+system, 70,901 minor faults and 22,064,912 KiB peak RSS). Proof builds
+were running on other cores. The image has SHA-256
+`c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc`
+and the ELF has SHA-256
+`26212ad3d218c3e765f10617eaf27cd3d2093133f69bf5a6dda1966f0287db98`.
+The [new entry point](proof/startup_machine.ml) requires a separate
+combined replay.
+
 ### Clean machine proof replay
 
 A fresh archive of [d23084b](https://github.com/JUrban/verified-holtrace/commit/d23084b84fef7b55a9dde2750d0f0bd238da9cfa)
