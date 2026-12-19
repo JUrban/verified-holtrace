@@ -157,7 +157,8 @@ let HT_TYPED_MACHINE = prove
            (read RAX s = word 0 \/ read RAX s = word 1 /\
             ?ds. ht_flt_check (MAP val bs) = SOME ds /\ ht_pflt_result (MAP ht_translate ds)))`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_typed_layout;ht_td_startup] THEN
-  DISCH_THEN(MP_TAC o MATCH_MP (SPEC `ht_fermat_task` HT_TASK_MACHINE)) THEN
+  DISCH_THEN(MP_TAC o SPECL [`ra:int64`;`b:int64`;`x:int64`;`y:int64`] o
+    MATCH_MP (SPEC `ht_fermat_task` HT_TASK_MACHINE)) THEN
   REWRITE_TAC[hoare] THEN MATCH_MP_TAC MONO_FORALL THEN GEN_TAC THEN
   MATCH_MP_TAC MONO_IMP THEN REWRITE_TAC[] THEN SPEC_TAC(`s:x86state`,`s:x86state`) THEN
   MATCH_MP_TAC EVENTUALLY_MONO THEN MESON_TAC[HT_TASK_FERMAT;HT_FLT_CHECK_PLAIN]);;
