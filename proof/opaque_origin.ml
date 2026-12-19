@@ -147,7 +147,7 @@ let ht_ou_result = new_definition
 
 let ht_ou_insert_spec =
  `!pc stack ra ctx symbols nc env tms names types nodes pin leftn name rhs i j.
-    ht_intro env name rhs /\ ht_slot tms i (Var (ht_user name) (typeof rhs) === rhs) /\
+    ht_fresh env name /\ ht_slot tms i (Var (ht_user name) (typeof rhs) === rhs) /\
     names (val j) name ==>
     ensures x86
      (\s. ht_ou_live pc stack ra ctx symbols nc env tms names types nodes pin leftn s /\
@@ -192,7 +192,7 @@ let HT_OU_INSERT = prove
 
 let HT_OU_INSTALL = prove
  (`!pc stack ra ctx symbols nc env tms names types nodes pin leftn name rhs i.
-    ht_intro env name rhs /\ ht_slot tms i (Var (ht_user name) (typeof rhs) === rhs) ==>
+    ht_fresh env name /\ ht_slot tms i (Var (ht_user name) (typeof rhs) === rhs) ==>
     ensures x86
      (\s. ht_ou_live pc stack ra ctx symbols nc env tms names types nodes pin leftn s /\
           read RIP s = word(pc+523) /\ read RSP s = stack /\ read R14 s = word i)
@@ -201,7 +201,7 @@ let HT_OU_INSTALL = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[ensures] THEN STRIP_TAC THEN X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
   let args = ht_ou_args@[`name:string`;`rhs:term`;`i:num`] in
   MP_TAC(SPECL args HT_OU_NAME) THEN ANTS_TAC THENL
-   [ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[ht_intro;ht_fresh];DISCH_THEN HT_CHAIN_TAC] THENL
+   [ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[ht_fresh];DISCH_THEN HT_CHAIN_TAC] THENL
    [ASM_REWRITE_TAC[];ALL_TAC] THEN
   X_GEN_TAC `t:x86state` THEN STRIP_TAC THEN
   MP_TAC(SPECL (args@[`read RAX t`]) HT_OU_INSERT) THEN
@@ -216,6 +216,49 @@ let ht_ou_step = new_definition
  `ht_ou_step env fresh tys tms db labels name rhs bs <=>
     ht_opaque_advance (CONS 67 (MAP val (bs:byte list))) (env,fresh,tys,tms,db,labels,NONE) =
     SOME(CONS (name,rhs) env,T,tys,tms,db,labels,NONE)`;;
+
+let ht_ou_introduce_spec =
+ `!pc entry stack ra ctx symbols nc env tms names types nodes pin leftn name rhs
+    nb tb mb ptr ws a bs b ys tbl result.
+    ht_fresh env name /\ (ws = [] \/ ?goal. MAP val ws = ht_expected_term goal) /\
+    (!i tm. ht_fz_valid T env name ws tm /\ ht_slot tms i tm /\
+         ht_decode_slot (LENGTH tms) (MAP val bs) = SOME(i,MAP val ys) ==>
+         ht_slot tms i (Var (ht_user name) (typeof rhs) === rhs) /\ result) ==>
+    ensures x86
+     (\s. ht_ou_live pc stack ra ctx symbols nc env tms names types nodes pin leftn s /\
+          ht_oc_ready T pc entry stack ctx pin nb tb mb ptr ws names types nodes tms s /\
+          ht_fz_more T stack ctx pin name env tms names types nodes s /\
+          ht_ox_source T pc stack ctx pin a bs b ys tbl (LENGTH tms) s /\
+          read RIP s = word(pc+422) /\
+          read RSP s = stack /\ read RDI s = a /\ read RSI s = word(LENGTH bs))
+     (\s. ht_ou_result stack ra ctx symbols nc env tms pin leftn name rhs s /\
+          (read RAX s = word 1 ==> result))
+     (ht_ou_frame stack ctx symbols nc)`;;
+
+let HT_OU_INTRODUCE = prove
+ (ht_ou_introduce_spec,
+  REPEAT GEN_TAC THEN REWRITE_TAC[ensures] THEN DISCH_THEN (MAP_EVERY ASSUME_TAC o CONJUNCTS) THEN X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
+  ht_ou_facts `s:x86state` THEN
+  MP_TAC(SPECL [`T`;`pc:num`;`entry:num`;`stack:int64`;`ctx:int64`;`pin:int64`;
+    `nb:int64`;`tb:int64`;`mb:int64`;`ptr:int64`;`ws:int16 list`;`names:num->string->bool`;
+    `types:num->type->bool`;`nodes:num->term->bool`;`tms:term list`;`a:int64`;`bs:byte list`;
+    `b:int64`;`ys:byte list`;`tbl:int64`;`name:string`;`env:(string#term)list`] HT_FZ_MATCH) THEN
+  ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
+  X_GEN_TAC `t:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 MP_TAC ASSUME_TAC) THEN
+  ht_ou_advance `s:x86state` `t:x86state` THEN STRIP_TAC THENL
+   [HT_CHAIN_TAC(SPECL [`pc:num`;`stack:int64`;`ra:int64`] HT_OD_BAD) THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
+    GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN
+    ASM_REWRITE_TAC[ht_ou_result;EQT_ELIM(WORD_REDUCE_CONV `~(word 0:int64 = word 1)`)] THEN
+    MATCH_MP_TAC HT_OU_JOIN THEN EXISTS_TAC `t:x86state` THEN ASM_REWRITE_TAC[] THEN
+    MATCH_MP_TAC HT_OU_REJECT THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
+  RULE_ASSUM_TAC (REWRITE_RULE[]) THEN
+  FIRST_ASSUM (MP_TAC o check (vfree_in `result:bool` o concl) o SPECL [`i:num`;`tm:term`]) THEN
+  ANTS_TAC THENL [ASM_REWRITE_TAC[];STRIP_TAC] THEN
+  MP_TAC(SPECL (ht_ou_args@[`name:string`;`rhs:term`;`i:num`]) HT_OU_INSTALL) THEN
+  ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
+  GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC ASSUME_TAC) THEN
+  MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN ASM_REWRITE_TAC[] THEN
+  MATCH_MP_TAC HT_OU_JOIN THEN EXISTS_TAC `t:x86state` THEN ASM_REWRITE_TAC[]);;
 
 let ht_ou_define_spec =
  `!pc entry stack ra ctx symbols nc env tms names types nodes pin leftn name rhs
@@ -237,30 +280,17 @@ let ht_ou_define_spec =
 
 let HT_OU_DEFINE = prove
  (ht_ou_define_spec,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ensures] THEN STRIP_TAC THEN X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
-  ht_ou_facts `s:x86state` THEN
-  UNDISCH_THEN `rhs = ht_fz_rhs name tms bs` (LABEL_TAC "body") THEN
-  MP_TAC(SPECL [`T`;`pc:num`;`entry:num`;`stack:int64`;`ctx:int64`;`pin:int64`;
-    `nb:int64`;`tb:int64`;`mb:int64`;`ptr:int64`;`ws:int16 list`;`names:num->string->bool`;
-    `types:num->type->bool`;`nodes:num->term->bool`;`tms:term list`;`a:int64`;`bs:byte list`;
-    `b:int64`;`ys:byte list`;`tbl:int64`;`name:string`;`env:(string#term)list`] HT_FZ_MATCH) THEN
-  ANTS_TAC THENL [MATCH_MP_TAC HT_FZ_FORMAT THEN MAP_EVERY EXISTS_TAC [`name:string`;`body:term option`] THEN
-    ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
-  X_GEN_TAC `t:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 MP_TAC ASSUME_TAC) THEN
-  ht_ou_advance `s:x86state` `t:x86state` THEN STRIP_TAC THENL
-   [HT_CHAIN_TAC(SPECL [`pc:num`;`stack:int64`;`ra:int64`] HT_OD_BAD) THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
-    GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN
-    ASM_REWRITE_TAC[ht_ou_result;EQT_ELIM(WORD_REDUCE_CONV `~(word 0:int64 = word 1)`)] THEN
-    MATCH_MP_TAC HT_OU_JOIN THEN EXISTS_TAC `t:x86state` THEN ASM_REWRITE_TAC[] THEN
-    MATCH_MP_TAC HT_OU_REJECT THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
-  MP_TAC(SPECL [`env:(string#term)list`;`tms:term list`;`name:string`;`body:term option`;
-    `ws:int16 list`;`bs:byte list`;`i:num`;`tm:term`;`rhs:term`] HT_FZ_BODY) THEN
-  ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN (MAP_EVERY ASSUME_TAC o CONJUNCTS)] THEN
-  SUBGOAL_THEN `ht_ou_step env fresh tys tms db labels name rhs bs` ASSUME_TAC THENL
-   [REWRITE_TAC[ht_ou_step] THEN MATCH_MP_TAC HT_OP_DEFINE THEN EXISTS_TAC `i:num` THEN
+  REPEAT GEN_TAC THEN REWRITE_TAC[] THEN STRIP_TAC THEN
+  let args,_ = strip_forall ht_ou_define_spec in
+  MATCH_MP_TAC(SPECL (fst(chop_list (length args - 5) args) @
+    [`ht_ou_step env fresh tys tms db labels name rhs bs /\ (body = NONE \/ body = SOME rhs)`])
+    HT_OU_INTRODUCE) THEN CONJ_TAC THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
+  CONJ_TAC THENL
+   [MATCH_MP_TAC HT_FZ_FORMAT THEN MAP_EVERY EXISTS_TAC [`name:string`;`body:term option`] THEN
     ASM_REWRITE_TAC[];ALL_TAC] THEN
-  MP_TAC(SPECL (ht_ou_args@[`name:string`;`rhs:term`;`i:num`]) HT_OU_INSTALL) THEN
-  ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
-  GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC ASSUME_TAC) THEN
-  MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN ASM_REWRITE_TAC[] THEN
-  MATCH_MP_TAC HT_OU_JOIN THEN EXISTS_TAC `t:x86state` THEN ASM_REWRITE_TAC[]);;
+  REPEAT GEN_TAC THEN STRIP_TAC THEN
+  MP_TAC(SPEC_ALL HT_FZ_BODY) THEN ANTS_TAC THENL
+   [REPEAT (FIRST [CONJ_TAC;FIRST_ASSUM MATCH_ACCEPT_TAC]) THEN ASM_MESON_TAC[];DISCH_THEN (MAP_EVERY ASSUME_TAC o CONJUNCTS)] THEN
+  REPEAT CONJ_TAC THEN TRY (FIRST_ASSUM MATCH_ACCEPT_TAC) THEN
+  REWRITE_TAC[ht_ou_step] THEN MATCH_MP_TAC HT_OP_DEFINE THEN EXISTS_TAC `i:num` THEN
+  ASM_MESON_TAC[]);;

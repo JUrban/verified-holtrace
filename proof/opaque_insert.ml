@@ -80,13 +80,12 @@ let HT_OI_OTHER = prove
 let HT_OI_INSTALL = prove
  (`!ctx ptr nc env tms s t name rhs i j.
     nc < 2 EXP 31 /\ j <= nc /\ nonoverlapping (ctx,408) (ptr,8*SUC nc) /\
-    ht_od_table ptr nc env tms s /\ ht_intro env name rhs /\ SUC i < 2 EXP 64 /\
+    ht_od_table ptr nc env tms s /\ ht_fresh env name /\ SUC i < 2 EXP 64 /\
     ht_slot tms i (Var (ht_user name) (typeof rhs) === rhs) /\
     ht_oi_frame ctx ptr j s t /\ read (memory :> bytes64 (ht_cell ptr j)) t = word(SUC i) ==>
     ht_od_table ptr nc (CONS (name,rhs) env) tms t`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_OI_KEEP) THEN
   MATCH_MP_TAC HT_OD_INSERT THEN MAP_EVERY EXISTS_TAC [`s:x86state`;`i:num`;`j:num`] THEN
-  FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_intro] o
-    check (fun h -> fst(strip_comb(concl h)) = `ht_intro`)) THEN ASM_REWRITE_TAC[] THEN
+  ASM_REWRITE_TAC[] THEN
   GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC HT_OI_OTHER THEN
   MAP_EVERY EXISTS_TAC [`ctx:int64`;`nc:num`;`j:num`] THEN ASM_REWRITE_TAC[]);;
