@@ -1407,7 +1407,7 @@ multi. Both executables contained the wide 25,981-byte section.
 
 [HT_START_PRIME_MACHINE and HT_START_JORDAN_MACHINE](proof/startup_machine.ml)
 apply the same derivation results from the linked startup. Both
-passed an incremental session and the closure audit. `make typed-library`
+passed a [clean replay](RESULTS.md#linked-startup-trial) at `7dbcb77`, including the closure audit. `make typed-library`
 builds a single launcher with both target vectors. It checks that its
 entire `.ht_start` matches `typed-start`. The image is independent of
 the choice of task. `CPU=17 make test-library-start` checks both

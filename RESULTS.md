@@ -1932,6 +1932,14 @@ applies to the shorter interner in both of these builds. The earlier
 
 ### Linked startup trial
 
+Fresh `make prove-compact` runs at `8ecac1b` and `7dbcb77` passed
+`TYPED_CHECKED` with the corrected audit import. The second includes
+HT_START_PRIME_MACHINE and HT_START_JORDAN_MACHINE alongside
+HT_START_TASK_MACHINE, HT_START_MACHINE and HT_START_MODEL_MACHINE.
+Both sessions used separate build trees without process checkpoints.
+For each replay the entire `typed-start` ELF, 26,621-byte image and
+25,981-byte checker matched the compact timing artifacts byte for byte.
+
 `CPU=17 make test-start` checks a 26,621-byte image with 515 bytes
 of constants, 125 bytes of initialization and the compact checker.
 The test writes `0xa5` into all 104 bytes initialized by the starter,
