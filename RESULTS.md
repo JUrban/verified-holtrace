@@ -1659,13 +1659,24 @@ the [single-update proof](proof/interpret_entry.ml) and
 At `90baa45` a fresh `make semantic` reported `SEMANTIC_CHECKED`
 through [HT_FLT_CHECK_MODEL](proof/fermat_existence.ml), including
 existence for the checked history under the explicit universe conditions.
-The incremental compact proof also checked
+Clean `make prove-typed` and `make prove-compact` runs at
+[the same revision](https://github.com/JUrban/verified-holtrace/tree/90baa453012ed0896bc380315bd820f58ea7201c)
+both reported `TYPED_CHECKED`. Each loaded the pinned dependencies
+from a separate build directory, without a checkpoint. Both checked
+[HT_TYPED_MODEL_MACHINE](proof/typed_model.ml) in addition to the task
+and three instance theorems. The compact replay also checked
 [HT_START_MODEL_MACHINE](proof/startup_model.ml), including the exact
 axioms, the nonempty model construction and validity. The full image
 audit and `check_axioms()` passed. The machine statements and model
 corollaries had no free variables or outstanding hypotheses. The
 [universe conditions](SOUNDNESS.md#semantic-corollaries) are quantified
 within the result.
+
+The clean wide and compact executables, extracted checker sections
+and character tables matched the corresponding local builds with
+`cmp`. The clean `typed-start` ELF, full image and checker tail also
+matched the [timed build](#linked-startup-trial) byte for byte.
+All these replays used the same host.
 
 ### Compact machine proof replay
 

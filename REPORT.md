@@ -94,9 +94,9 @@ syntactic derivability in the [checked HOL theory](proof/plain_theory.ml).
 formula true in every model of that history and its three axioms.
 [HT_START_MODEL_MACHINE](proof/startup_model.ml) adds model existence
 relative to a [universe](proof/universe.ml) with an infinite small domain.
-The [machine corollary](SOUNDNESS.md#semantic-corollaries) passed in an
-incremental session. The universe assumption applies only to the semantic
-implication.
+Both [machine corollaries](SOUNDNESS.md#semantic-corollaries) passed
+[fresh HOL Light replays](RESULTS.md#generalized-call-replay). The
+universe assumption applies only to the semantic implication.
 
 [HT_PRIME_MACHINE and HT_JORDAN_MACHINE](SOUNDNESS.md#library-instances)
 specialize the same theorem to ONE_OR_PRIME and JORDAN_SCHOENFLIES_S2
