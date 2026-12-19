@@ -1677,6 +1677,7 @@ typed-compact:
 prove-compact:
 	python3 scripts/wide.py --compact --compose
 
+build/sequents: benchmark/footprint.hpp benchmark/implicit.hpp
 build/shorten build/sequents build/redirect: build/%: benchmark/%.cpp benchmark/wire.hpp | build
 	$(CXX) $(CFLAGS) -std=c++17 -o $@ $<
 build/live: benchmark/live.cpp benchmark/wire.hpp | build
@@ -2247,7 +2248,13 @@ link-archive: build/startup.bin build/digits.bin build/short.bin build/typed-goa
 .PHONY: shortening-tools test-shortening shorten-fermat bench-shortened
 shortening-tools: checker build/shorten build/sequents build/redirect
 	$(MAKE) link-archive
+.PHONY: reference-implicit test-implicit
+reference-implicit:
+	python3 benchmark/implicit-c.py
+test-implicit: build/sequents reference-implicit
+	python3 tests/implicit.py
 test-shortening: shortening-tools
+	python3 tests/footprint.py
 	set -o pipefail; taskset -c $${CPU:-18} python3 benchmark/shortening.py prime | cmp - benchmark/shortening-prime.json
 shorten-fermat: shortening-tools
 	ulimit -s 262144 && taskset -c $${CPU:-17} python3 benchmark/shortening.py fermat $(if $(filter 1,$(KEEP)),--keep) >build/shortening-fermat.json

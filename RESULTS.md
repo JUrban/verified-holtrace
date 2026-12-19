@@ -2316,6 +2316,62 @@ The largest components make an unbounded recursive decoder a poor fit.
 This is a measurement of proof structure. No time extrapolation or
 new machine rule follows from the edge counts.
 
+### What is private to intermediate claims
+
+The [reachability pass](benchmark/footprint.hpp) keeps every explicit
+inference operand and every sequent outside the selected internal
+edges. It walks the term graph in reverse declaration order, propagating
+the requirement to keep a term to both of its children. The table
+counts terms reachable only from the omitted sequents. Neither input
+had unused term declarations. The largest family is a measurement
+only, including substitutions for which the new reader requires claims.
+
+| Family | [Pruned claims](benchmark/fermat-pruned-footprint.json) | Private terms | [Shortened claims](benchmark/fermat-shortened-footprint.json) | Private terms |
+|---|---:|---:|---:|---:|
+| `EF` | 14,879,566 | 25,211,709 | 13,350,263 | 24,212,082 |
+| `Bs` | 555,891 | 992,939 | 488,416 | 976,139 |
+| `EFVBs` | 36,032,248 | 55,377,260 | 33,154,937 | 54,065,944 |
+| `EFVBPZUR` | 70,052,013 | 75,766,008 | 63,674,763 | 73,844,420 |
+| All ten ordinary rules | 98,654,214 | 155,975,697 | 89,397,352 | 152,380,727 |
+
+Run `build/sequents build/fermat-pruned.50 --footprint` and repeat for
+`build/fermat-shortened.50`. The [small regression](tests/footprint.py)
+checks exported and multiply referenced premises, explicit inputs,
+sharing with the final goal and unreferenced terms.
+
+### Implicit claims experiment
+
+The separate [reference reader](proof/implicit.ml) uses the header
+`HOLTrace 1 implicit-1`. Prefixing any of `EFVBPZUR` with `I` evaluates
+the rule immediately and stores the computed sequent. The next theorem
+index advances exactly once. Substitutions, definitions, subset updates
+and postulates still require the usual checks. An implicit line cannot
+overwrite a pending ordinary inference. The use-count test belongs to
+the producer. The checker must validate arbitrary placements of `I`.
+
+In an incremental HOL Light session `HT_IMPLICIT_CHECK_SOUND` proved
+derivability in the checked theory, `HT_IMPLICIT_FERMAT` fixed the
+original goal, axioms and 26 declarations, and `HT_IMPLICIT_ARITH`
+carried the same universe premise as the standard arithmetic result.
+[Kernel reductions](proof/implicit_examples.ml) checked a two-rule
+example and twelve rejections. This reader has no machine proof.
+`build/verified-holtrace` continues to require the native header.
+
+`make test-implicit` builds a [modified C experiment](benchmark/implicit-c.py)
+in a separate directory and tests both encodings on prime.50. It
+keeps constructed terms and types after each implicit inference. Like
+the original C program, it does not enforce the independent FLT task.
+The [untrusted producer](benchmark/implicit.hpp) leaves all theorem
+slots in order and renumbers retained terms. Running
+
+```sh
+build/sequents build/fermat-shortened.50 --implicit EFVBPZUR build/implicit-shortened.50
+```
+
+produced 2,396,474,654 bytes (269,797,146 lines), SHA-256
+`b8ddb25cd7514c71f66f9927cb378facf707bf7ea10b49cb5353502b738ff090`.
+This size alone establishes neither acceptance nor a speedup.
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.

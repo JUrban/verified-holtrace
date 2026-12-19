@@ -187,14 +187,19 @@ static void archive(const char *path, const char *dest) {
     sharing("set_alpha",false,dest);
 }
 
+#include "footprint.hpp"
+
 int main(int argc, char **argv) {
-    if (argc!=2 && argc!=4) return 2;
+    bool examine=argc==3 && !strcmp(argv[2],"--footprint");
+    bool encode=argc==5 && !strcmp(argv[2],"--implicit");
+    if (argc!=2 && argc!=4 && !examine && !encode) return 2;
     read_trace(argv[1]);
     // Lowercase s is INST applied directly to a BETA result.
     for (Id i=0;i<proofs.size();i++)
         if (rule[i]=='S' && rule[proofs[i].left]=='B') rule[i]='s';
     for (const char *family: {"E","EF","V","Bs","BsV","EFVBs","EFVBsP","STs"})
         chains(family);
+    if (examine || encode) footprint(argv[1],encode?argv[3]:nullptr,encode?argv[4]:nullptr);
     std::vector<Proof>().swap(proofs);
     std::vector<unsigned char>().swap(uses);
     if (argc==4) archive(argv[2],argv[3]);

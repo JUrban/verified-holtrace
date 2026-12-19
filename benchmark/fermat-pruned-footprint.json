@@ -1,0 +1,152 @@
+{
+  "bytes": 3915837298,
+  "terms": 212606319,
+  "types": 568791,
+  "claims": 109639392,
+  "cells": 234489498,
+  "E": {
+    "members": 26163906,
+    "edges": 11544403,
+    "in_chains": 18206946,
+    "with_beta": 0,
+    "components": 6662543,
+    "largest": 7688
+  },
+  "EF": {
+    "members": 29022070,
+    "edges": 14879566,
+    "in_chains": 21542272,
+    "with_beta": 0,
+    "components": 6662706,
+    "largest": 7688
+  },
+  "V": {
+    "members": 10881737,
+    "edges": 1373638,
+    "in_chains": 2492206,
+    "with_beta": 0,
+    "components": 1118568,
+    "largest": 460
+  },
+  "Bs": {
+    "members": 3582842,
+    "edges": 555891,
+    "in_chains": 1111782,
+    "with_beta": 1111782,
+    "components": 555891,
+    "largest": 2
+  },
+  "BsV": {
+    "members": 14464579,
+    "edges": 2042129,
+    "in_chains": 3774731,
+    "with_beta": 1226062,
+    "components": 1732602,
+    "largest": 460
+  },
+  "EFVBs": {
+    "members": 43486649,
+    "edges": 36032248,
+    "in_chains": 39833790,
+    "with_beta": 2548652,
+    "components": 3801542,
+    "largest": 227594
+  },
+  "EFVBsP": {
+    "members": 67994786,
+    "edges": 57449015,
+    "in_chains": 63773279,
+    "with_beta": 11923092,
+    "components": 6324264,
+    "largest": 428774
+  },
+  "STs": {
+    "members": 29576826,
+    "edges": 282419,
+    "in_chains": 554377,
+    "with_beta": 0,
+    "components": 271958,
+    "largest": 26
+  },
+  "unused_terms": 0,
+  "unused_bytes": 0,
+  "private": {
+    "E": {
+      "claims": 11544403,
+      "cells": 17636920,
+      "claim_bytes": 66971068,
+      "terms": 19270147,
+      "term_bytes": 151515594
+    },
+    "EF": {
+      "claims": 14879566,
+      "cells": 21640302,
+      "claim_bytes": 80698442,
+      "terms": 25211709,
+      "term_bytes": 199676126
+    },
+    "V": {
+      "claims": 1373638,
+      "cells": 2055807,
+      "claim_bytes": 8085449,
+      "terms": 1236935,
+      "term_bytes": 8327010
+    },
+    "Bs": {
+      "claims": 555891,
+      "cells": 555891,
+      "claim_bytes": 1931533,
+      "terms": 992939,
+      "term_bytes": 6378578
+    },
+    "BsV": {
+      "claims": 2042129,
+      "cells": 2724298,
+      "claim_bytes": 10409209,
+      "terms": 2411266,
+      "term_bytes": 16003784
+    },
+    "EFVBs": {
+      "claims": 36032248,
+      "cells": 57550719,
+      "claim_bytes": 222472462,
+      "terms": 55377260,
+      "term_bytes": 431082819
+    },
+    "EFVBsP": {
+      "claims": 57449015,
+      "cells": 115068729,
+      "claim_bytes": 477256131,
+      "terms": 67356170,
+      "term_bytes": 513885592
+    },
+    "STs": {
+      "claims": 282419,
+      "cells": 316549,
+      "claim_bytes": 1388814,
+      "terms": 1856688,
+      "term_bytes": 17030689
+    },
+    "EFVBsPZ": {
+      "claims": 69205906,
+      "cells": 169257774,
+      "claim_bytes": 722317441,
+      "terms": 76620439,
+      "term_bytes": 580749615
+    },
+    "EFVBPZUR": {
+      "claims": 70052013,
+      "cells": 170951191,
+      "claim_bytes": 728632726,
+      "terms": 75766008,
+      "term_bytes": 578155856
+    },
+    "EFVBsPZSTUR": {
+      "claims": 98654214,
+      "cells": 213860559,
+      "claim_bytes": 883811497,
+      "terms": 155975697,
+      "term_bytes": 1237194004
+    }
+  }
+}
