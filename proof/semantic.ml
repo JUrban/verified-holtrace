@@ -81,3 +81,4 @@ needs "../proof/fermat_model.ml";;
 needs "../proof/fermat_existence.ml";;
 needs "../proof/host_logic.ml";;
 needs "../proof/host_bits.ml";;
+needs "../proof/host_arithmetic.ml";;
