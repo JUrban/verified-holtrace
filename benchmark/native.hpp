@@ -172,6 +172,7 @@ struct Writer {
     bool digit=false, partition=false;
     Id nt=0,nn=0,nq=0,pads=0;
     vector<Id> id, th, inserted;
+    std::unordered_map<Id,Id> positions;
     Writer(FILE *f,bool part):out(f),partition(part),id(tm.size(),none),th(size(),none),inserted(extra.size(),none){}
     void flush() {
         check(fwrite(buf,1,used,out)==used);
@@ -212,8 +213,14 @@ struct Writer {
         check(t<types.size());
         while(nt<=t) bytes(types[nt++]);
     }
-    void pad(bool constant) {
-        while(((nn+1)&31)==15 || (((nn+1)%4==0)!=constant)) {
+    void pad(Id t,bool constant) {
+        Id allowed=constant?0x11111111u:~(0x11111111u|(1u<<15));
+        if(!positions.empty() && !constant) {
+            auto it=positions.find(t);
+            if(it!=positions.end()) allowed=it->second;
+        }
+        check(allowed);
+        while(!(allowed&(1u<<((nn+1)&31)))) {
             start('d');arg(nt>=32?pads%32:0,nt);tail(nt>=32?"htPad":"htFresh");
             char s[20];int n=snprintf(s,sizeof s,"%u",nt>=32?pads/32:pads);
             bytes({s,size_t(n)});ch('\n');
@@ -226,7 +233,7 @@ struct Writer {
         if(!u.atom()) {term(u.left());term(u.b);}
         type(u.ty);
         if(u.atom()) {
-            if(partition) pad(u.a==con);
+            if(partition) pad(t,u.a==con);
             start(u.a==con?'c':'d');arg(u.ty,nt);tail(names[u.b]);
         } else {
             start(u.app()?'e':'f');arg(u.ty,nt);

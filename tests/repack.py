@@ -14,6 +14,8 @@ with tempfile.TemporaryDirectory(dir="build") as directory:
             subprocess.run(["build/repack",src,*opts], stdout=stream, check=True)
     for name, opts in [
         ("raw", []),
+        ("palette", ["--palette"]),
+        ("sparse", ["--sparse"]),
         ("lift", ["--lift","--partition"]),
         ("cuts", ["--cuts"]),
         ("matched", ["--cuts","--match"]),
@@ -26,12 +28,18 @@ with tempfile.TemporaryDirectory(dir="build") as directory:
         results = check_native(out,"prime")
         if name=="raw":
             assert results["claims"]==91068
+        elif name in ("palette","sparse"):
+            assert results["claims"]==91068 and results["terms"]>176338
+            write(source,work/"palette-again",*opts)
+            assert out.read_bytes()==(work/"palette-again").read_bytes()
         elif name=="lift":
             assert results["claims"]==84608 and b"htLift0" in out.read_bytes()
             again = work/"lift-again"
             write(out,again,*opts)
             assert check_native(again,"prime")["claims"]==83969
             assert b"htLiftX0" in again.read_bytes()
+            write(again,work/"merged","--merge","--cuts","--partition")
+            assert check_native(work/"merged","prime")["claims"]==81842
         elif name=="cuts":
             assert results["claims"]<90000
         elif name=="matched":
