@@ -173,6 +173,12 @@ def main():
             for suffix in ("", ".image"):
                 shutil.copy(out/("typed-start-base"+suffix), build/(target+"-base"+suffix))
             shutil.copy(out/"typed.bin", build/(target+"-base.bin"))
+            if args.frame:
+                subprocess.run(["make", "link-hint-scan"], cwd=root, check=True)
+                for mode in ("scan-start", "scan-base"):
+                    for suffix in ("", ".image"):
+                        shutil.copy(out/(mode+suffix), build/("typed-"+mode+suffix))
+                    shutil.copy(out/"typed.bin", build/("typed-"+mode+".bin"))
             if args.profile:
                 subprocess.run(["make", "link-near-profile"], cwd=root, check=True)
                 name = "typed-near-profile"

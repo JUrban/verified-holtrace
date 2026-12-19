@@ -1519,6 +1519,30 @@ machine replay is pending.
 | 26,621-byte image | `60cb8cf93942531ed1f4bb9c970923841c080802a221a6c024ba8032dbf5d63b` |
 | 25,981-byte checker | `fa835d470b08cb56950c735b664962c9d1d92b30c197c23d5e6e47d9d0758668` |
 
+### Finding declaration names
+
+The external adapter scans the file for `C` and `A` records to propose a
+name manifest. The [SSE2 version](src/hint_scan.h) checks 16 consecutive
+pairs of bytes for LF followed by one of those tags. The first record
+is handled separately. It supplies hints to exactly the same 26,621-byte
+[reader build](#record-reader-experiment). The [machine checks](SOUNDNESS.md#testing-the-caller)
+still cover every record and check the names.
+
+`CPU=18 make bench-hint-scan` compares just the search, excluding name
+parsing and checking. [Five alternating pairs](benchmark/hint-scan.json)
+on the warm pruned file found the same 3,583 record offsets each time.
+The 3,558 constants and the two functions of each of the 25 type
+definitions supply 3,608 names. Median time was 3.165 s for one `memchr`
+per line and 0.499 s for the vector scan. Both scans shared one process
+and one mapping. The first scalar pass includes the initial mapping faults.
+Other proof and timing jobs ran on separate cores.
+
+`CPU=18 make test-scan-start test-scan-base` checks the [byte pairs, lanes
+and guard pages](tests/hint_scan.c), audits the full entry layout and runs
+the anchor regressions with and without page advice. Both executables
+passed. The scanner belongs to the unverified adapter. Use
+`CPU=17 make bench-scan-snapshot bench-scan-base` for whole-process timing.
+
 ### Dispatch experiment
 
 `CPU=18 make bench-shortcut` tests [three experimental paths](benchmark/shortcut.S)

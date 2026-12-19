@@ -1275,6 +1275,13 @@ descriptors and stable, accessible memory. The call theorem covers
 the checker section, excluding the adapter's file mapping, allocations,
 reporting and exit status. It makes no claim that every valid input fits.
 
+The [optional vector scan](src/hint_scan.h) changes only the search for
+proposed names in the adapter. The uniqueness guard and the checks against
+actual declarations cover even an arbitrary manifest satisfying the call
+contract. A scanner bug can cause rejection or failure to meet the memory
+contract. The scanner cannot authorize an extra definition or a different
+pinned statement in a call satisfying that contract.
+
 ### Testing the caller
 
 `CPU=17 make test-typed-entry` uses Linux, GDB with Python and

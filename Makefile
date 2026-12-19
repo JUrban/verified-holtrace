@@ -225,6 +225,7 @@ core-fermat:
 replay: core
 	scripts/replay.sh
 clean:
+	rm -f build/typed-scan-{base,start}{,.image,.bin} build/{hint-scan-test,hint-scan.json,paired-scan-{base,snapshot}.json,scan-{base,start}{,.image}}
 	rm -f build/typed-library{,.bin,.image} build/paired-library-{prime,multi}.json
 	rm -f build/typed-{near,mask}{,.bin,.classes,-start,-start.image,-start.bin} build/paired-{near-snapshot,mask-snapshot,base,snapshot,mask}.json
 	rm -f build/typed-frame{,.classes,.bin} build/typed-frame-{start,base}{,.bin,.image}
@@ -1947,3 +1948,30 @@ bench-shortcut: typed-near build/recordcode.bin build/frame-byte.bin build/frame
 	taskset -c $${CPU:-17} python3 benchmark/frame.py --shortcut
 	taskset -c $${CPU:-17} python3 benchmark/prefix.py 128 build/anchor-128.50
 	CPU=$${CPU:-17} python3 benchmark/local-run.py --shortcut >build/shortcut-prefix.json
+
+.PHONY: link-hint-scan test-scan-start
+link-hint-scan: build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_THP -o build/scan-start src/typed_launch.c src/startcall.S
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -o build/scan-base src/typed_launch.c src/startcall.S
+	for mode in start base; do \
+		objcopy -O binary -j .ht_start build/scan-$$mode build/scan-$$mode.image && \
+		cmp build/typed-start.image build/scan-$$mode.image || exit 1; \
+	done
+test-scan-start: typed-frame build/hint-scan-test
+	build/hint-scan-test
+	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup build/typed-scan-start build/fermat-pruned.50
+	taskset -c $${CPU:-17} python3 tests/anchors.py build/typed-scan-start
+	taskset -c $${CPU:-17} build/typed-scan-base prime build/prime.50
+build/hint-scan-test: tests/hint_scan.c src/hint_scan.h | build
+	$(CC) $(CFLAGS) -Isrc -o $@ $<
+
+.PHONY: bench-hint-scan bench-scan-snapshot bench-scan-base test-scan-base
+bench-hint-scan: build/hint-scan-test
+	CPU=$${CPU:-18} python3 benchmark/hint_run.py >build/hint-scan.json
+bench-scan-snapshot: typed-frame reference-snapshot build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot build/reference-snapshot/holtrace-verify build/typed-scan-start build/fermat-pruned.50 >build/paired-scan-snapshot.json
+bench-scan-base: typed-frame build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --base build/holtrace-20261122/holtrace-verify build/typed-scan-base build/fermat-pruned.50 >build/paired-scan-base.json
+test-scan-base: typed-frame
+	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup build/typed-scan-base build/fermat-pruned.50
+	taskset -c $${CPU:-17} python3 tests/anchors.py build/typed-scan-base

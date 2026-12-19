@@ -100,7 +100,14 @@ static const uint8_t *skip_index(const uint8_t *p, const uint8_t *q) {
     return p;
 }
 
+#ifdef HT_HINT_SCAN
+#include "hint_scan.h"
+#endif
+
 static int hints(struct context *ctx, const uint8_t *p, const uint8_t *end) {
+#ifdef HT_HINT_SCAN
+    if (p<end && end[-1]!='\n') return 0;
+#endif
     struct ht_pin *rows=allocate(max_rows,sizeof(*rows));
     size_t n=0;
     while (p<end) {
@@ -122,7 +129,11 @@ static int hints(struct context *ctx, const uint8_t *p, const uint8_t *end) {
                 if (i) rows[n++]=(struct ht_pin){.name=name,.size=r-name};
             }
         }
+#ifdef HT_HINT_SCAN
+        p=next_declaration(q+1,end);
+#else
         p=q+1;
+#endif
     }
     ctx->next=rows;
     ctx->remaining=n;
