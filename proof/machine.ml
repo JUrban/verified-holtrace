@@ -10,6 +10,7 @@ needs "../../proof/index_contract.ml";;
 needs "../../proof/arena.ml";;
 needs "../../proof/fetch.ml";;
 needs "../../proof/pool.ml";;
+needs "../../proof/chain_mask.ml";;
 needs "../../proof/intern.ml";;
 needs "../../proof/fast.ml";;
 needs "../../proof/dag.ml";;
