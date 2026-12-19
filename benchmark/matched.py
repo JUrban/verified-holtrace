@@ -17,7 +17,8 @@ def identity(proof):
         claims = 109639392
     else:
         stem = {"closed": "closed", "aligned": "align", "separated": "separate",
-                "partitioned": "partition"}[proof]
+                "partitioned": "partition", "atoms": "atoms",
+                "atoms-partitioned": "partition-atoms"}[proof]
         report = json.loads(Path(__file__).with_name(f"{stem}-fermat.json").read_text())
         sha = report["after"]["sha256"]
         claims = report["after"]["claims"]
@@ -37,10 +38,16 @@ def treatment(name, proof):
 def summarize(path):
     report = json.loads(Path(path).read_text())
     a, b = report["treatments"]
-    if a["binary"] != "build/verified-holtrace":
+    if a["binary"] == "build/checker-fused":
+        if (b["binary"] != a["binary"] or a["elf"] != b["elf"]
+                or a["path"] != "build/fermat-atoms.50" or b["path"] != "build/fermat-atoms-partitioned.50"):
+            raise ValueError("unexpected comparison for the fused image")
+    elif a["binary"] != "build/verified-holtrace":
         raise ValueError("unexpected control")
-    if a["binary"] == b["binary"]:
-        if a["elf"] != b["elf"] or a["path"] != "build/fermat-closed.50":
+    elif a["binary"] == b["binary"]:
+        valid = {f"build/fermat-{k}.50" for k in ("aligned","separated","partitioned")}
+        if (a["elf"] != b["elf"] or a["path"] != "build/fermat-closed.50"
+                or b["path"] not in valid):
             raise ValueError("different programs or wrong baseline in input comparison")
     elif (a["path"] != "build/fermat-pruned.50" or a["path"] != b["path"]
           or b["binary"] != "build/checker-fused"):
@@ -85,12 +92,14 @@ def summarize(path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("experiment", choices=["fused", "aligned", "separated", "partitioned"])
+    parser.add_argument("experiment", choices=["fused", "aligned", "separated", "partitioned", "atoms-partitioned"])
     parser.add_argument("--huge-pages", action="store_true")
     args = parser.parse_args()
     info = machine()
     if args.experiment == "fused":
         tasks = [treatment(name, "pruned") for name in images]
+    elif args.experiment == "atoms-partitioned":
+        tasks = [treatment("checker-fused", key) for key in ("atoms", args.experiment)]
     else:
         tasks = [treatment("verified-holtrace", key) for key in ("closed", args.experiment)]
     pairs, ratios = [], []

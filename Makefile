@@ -2320,6 +2320,11 @@ separate-fermat: checker build/align
 	taskset -c $${CPU:-11} python3 benchmark/align.py fermat --opaque >build/separate-fermat.json
 partition-fermat: checker build/align
 	taskset -c $${CPU:-11} python3 benchmark/align.py fermat --partition >build/partition-fermat.json
+.PHONY: partition-atoms-fermat bench-partition-atoms
+partition-atoms-fermat: checker build/align
+	taskset -c $${CPU:-14} python3 benchmark/align.py fermat --partition-atoms >build/partition-atoms-fermat.json
+bench-partition-atoms: fused-checker build/measure
+	CPU=$${CPU:-17} python3 benchmark/matched.py atoms-partitioned --huge-pages >build/partition-atoms-pairs.json
 bench-aligned bench-separated bench-partitioned: checker build/measure
 	CPU=$${CPU:-17} python3 benchmark/matched.py $(@:bench-%=%) --huge-pages >build/$(@:bench-%=%)-pairs.json
 .PHONY: test-poly poly-fermat atoms-fermat data-fermat
