@@ -8,6 +8,9 @@ Follow the [fixed-checker challenge](CHALLENGE.md). Reproving the
 puts `CYCLOTOMIC_FIELD_PID_13` at about 3% of the resulting proof,
 even including the full cost of the new supporting library. The source
 already exploits the Galois action to use one witness per rational prime.
+The [new rule profile](benchmark/PRODUCER.md#what-remains-after-the-norm-replacement)
+shows that substitutions, equality modus ponens and application
+congruence account for 73.47% of the remaining claims.
 
 1. Extend the [phrase and derived rule recorder](benchmark/PRODUCER.md)
    beyond the `ONE_OR_PRIME` prefix. Verify export offsets against the

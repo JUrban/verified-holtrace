@@ -165,7 +165,9 @@ The [updated file counts](benchmark/fermat-norm-files.tsv) track the
 slots get their own row. The original `FLT/cyclotomic_class.ml`
 contribution fell from 18,892,020 to 1,302,053 claims. After it,
 the largest original files are `Elliptic/ecthreefive.ml` (1,143,556)
-and `Library/ringtheory.ml` (1,027,034).
+and `Library/ringtheory.ml` (1,027,034). The [rule counts](benchmark/PRODUCER.md#what-remains-after-the-norm-replacement)
+track which surviving substitutions were introduced by rewriting
+other rules.
 
 The [phrase boundaries](benchmark/PRODUCER.md#bounding-a-single-named-theorem)
 put 845,101 to 854,094 of the surviving original slots inside

@@ -1,4 +1,5 @@
 """Selection order, file boundaries and the real pruner on prime.50."""
+from collections import Counter
 from pathlib import Path
 import struct
 import subprocess
@@ -6,7 +7,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, "benchmark")
-from attribution import account, boundaries, reproduce, split_pid
+from attribution import account, boundaries, reproduce, split_pid, norm_rules, tally, history, concentration
 from production import EXPORT, materialize, survivors
 
 
@@ -45,6 +46,32 @@ with tempfile.TemporaryDirectory(dir="build") as directory:
     for bad in ([0,1,1], [0,1,1,1,1], [1,2,1,0], [1,0,0,0]):
         (work/"last.map").write_bytes(bytes(bad))
         reject(read)
+    # A new library supplies the first two claims. Keep old slots 0 and 2.
+    (work/"data.rules").write_bytes(b"EPS")
+    (work/"norms.map").write_bytes(bytes([1,0,1]))
+    assert norm_rules(work, b"XUES", 2).read() == b"ES"
+    for wrong in (b"XUSE", b"XUEP", b"XUESP", b"XU", b"X"):
+        reject(lambda: norm_rules(work, wrong, 2))
+    reject(lambda: tally({}, "new", b"?"))
+    assert concentration([0,5,4,1]) == dict(files=3, files_for_half=1, top_ten=10, claims=10)
+    (work/"pruned.rules").write_bytes(b"EPS")
+    rows = {"tree/test.ml": Counter(norms=1,norms_S=1),
+            "<final INST>": Counter(norms=1,norms_S=1),
+            "<new norm proofs>": Counter(norms=2,norms_X=1,norms_U=1)}
+    def audit():
+        return history(work, {"pruned":3, "norms":2}, rows, b"XUSS", 2)
+    result = audit()
+    assert result["sources"]["claims"] == 1
+    assert result["rules"]["S"]["pruned_tags"] == {"S":1, "E":1}
+    assert result["rules"]["X"]["new"] == 1
+    assert result["rules"]["P"]["sources"]["files_for_half"] == 0
+    rows["<final INST>"]["norms_S"] = 0
+    reject(audit)
+    rows["<final INST>"]["norms_S"] = 1
+    for bad in ([1,0,1,0], [1,0], [1,0,2]):
+        (work/"norms.map").write_bytes(bytes(bad))
+        reject(lambda: norm_rules(work, b"XUES", 2))
+        reject(audit)
     # Intersect total and segment MB ranges across a segment break.
     log.write_text("""@@FB /test/tree/FLT/cyclotomic_class.ml cpu=1.0 seg=2 bytes=2500000@@
 val CYCLOTOMIC_FIELD_PID_11 : thm =

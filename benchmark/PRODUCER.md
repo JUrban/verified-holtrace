@@ -69,10 +69,42 @@ Count slots on both sides of the uncertain interval to get bounds.
 The [PID rule](https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/FLT/cyclotomic_class.ml#L776-L797)
 proves a Hermite bound, enumerates primes and checks 62 certificates
 for the case of 13. The [certificate rule](https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/FLT/cyclotomic_class.ml#L593-L644)
-expands a norm and calls `RING_RULE`. The available log does not
-separate these costs. Instrument those calls and price alternative
-norm calculations by the size of the checked output. An expensive
-phrase can include work shared with later files.
+expands a norm and calls `RING_RULE`. The log alone cannot separate
+these costs. The [dependency analysis](../CHALLENGE.md#accounting-for-shared-work)
+identifies 17,594,179 claims used exclusively by the original ring
+subproofs in the compound certificate.
+
+### What remains after the norm replacement
+
+[All files and primitive rules](fermat-norm-files.tsv) ·
+[Original and final rules at surviving slots](fermat-norm-history.json)
+
+The three most frequent rules now account for 73.47% of all
+63,586,720 claims. The table counts a slot under the rule that
+actually produces it in each file.
+
+| HOL Light primitive | After compound substitution | After reproving norms | Of which in the new library |
+|---|---:|---:|---:|
+| `INST` (S) | 22,329,146 | 17,531,185 | 285,392 |
+| `EQ_MP` (P) | 17,490,290 | 16,309,036 | 84,825 |
+| `MK_COMB` (E) | 19,214,158 | 12,873,889 | 382,333 |
+| `TRANS` (V) | 8,073,163 | 4,103,679 | 239,232 |
+
+Follow the selection maps from the original pruned file to identify
+each surviving claim’s earlier rule. The 17,531,185 substitutions
+include 15,384,787 surviving S slots, 1,861,006 slots that used to
+have another opcode and 285,392 new claims. A slot can retain its
+opcode even if a rewrite changed its operands. Counting substitutions
+alone would overstate what optimizing the original `INST` calls could
+save. The diagnostic extracts opcodes directly from the final file and
+checks the entire suffix against the selected compound proof.
+
+Excluding the new library and the synthetic final copy, 2,978 source
+files contributed 62,542,313 claims. The ten largest account for 12.70%.
+It takes 219 files, in descending order, to reach half. This makes
+common derived rules across files a promising target for the next
+producer study. Direct caller attribution still covers only the
+[initial segment](#linking-the-pilot-to-flt).
 
 ## Changing the producer
 
@@ -179,3 +211,10 @@ The last two commands reuse existing maps. The optional `--pid` needs
 the two timed memory markers, which can differ between hosts. Omit
 it for file-level results alone. All attribution data are untrusted
 and can be discarded before checking.
+
+For the [norm replacement](../CHALLENGE.md#reproduction), run
+`CPU=17 make attribute-norms` once after `make challenge` and
+`make attribute-fermat`. Then `CPU=17 make norm-rule-history` checks
+the rule changes and source counts against the published JSON. To
+repeat the file comparison without rebuilding the proof, run
+`python3 benchmark/attribution.py --norms | cmp - benchmark/fermat-norm-files.tsv`.

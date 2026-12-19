@@ -1,0 +1,202 @@
+{
+  "sources": {
+    "claims": 62542313,
+    "files": 2978,
+    "top_ten": 7940613,
+    "files_for_half": 219
+  },
+  "rules": {
+    "R": {
+      "total": 2449983,
+      "new": 33116,
+      "pruned_tags": {
+        "R": 2251484,
+        "E": 155516,
+        "F": 275,
+        "P": 7625,
+        "V": 218,
+        "S": 1386,
+        "T": 363
+      },
+      "sources": {
+        "claims": 2416867,
+        "files": 2929,
+        "top_ten": 282728,
+        "files_for_half": 232
+      }
+    },
+    "U": {
+      "total": 380012,
+      "new": 1513,
+      "pruned_tags": {
+        "U": 378499
+      },
+      "sources": {
+        "claims": 378499,
+        "files": 2757,
+        "top_ten": 61241,
+        "files_for_half": 210
+      }
+    },
+    "B": {
+      "total": 1271024,
+      "new": 3063,
+      "pruned_tags": {
+        "B": 1267961
+      },
+      "sources": {
+        "claims": 1267961,
+        "files": 2886,
+        "top_ten": 151898,
+        "files_for_half": 251
+      }
+    },
+    "E": {
+      "total": 12873889,
+      "new": 382333,
+      "pruned_tags": {
+        "E": 12491556
+      },
+      "sources": {
+        "claims": 12491556,
+        "files": 2943,
+        "top_ten": 1774744,
+        "files_for_half": 172
+      }
+    },
+    "F": {
+      "total": 2132539,
+      "new": 4187,
+      "pruned_tags": {
+        "F": 2128352
+      },
+      "sources": {
+        "claims": 2128352,
+        "files": 2830,
+        "top_ten": 296146,
+        "files_for_half": 184
+      }
+    },
+    "P": {
+      "total": 16309036,
+      "new": 84825,
+      "pruned_tags": {
+        "P": 16224211
+      },
+      "sources": {
+        "claims": 16224211,
+        "files": 2930,
+        "top_ten": 2032506,
+        "files_for_half": 252
+      }
+    },
+    "V": {
+      "total": 4103679,
+      "new": 239232,
+      "pruned_tags": {
+        "V": 3864447
+      },
+      "sources": {
+        "claims": 3864447,
+        "files": 2921,
+        "top_ten": 947606,
+        "files_for_half": 84
+      }
+    },
+    "Z": {
+      "total": 6184232,
+      "new": 10138,
+      "pruned_tags": {
+        "Z": 6174094
+      },
+      "sources": {
+        "claims": 6174094,
+        "files": 2864,
+        "top_ten": 660680,
+        "files_for_half": 265
+      }
+    },
+    "S": {
+      "total": 17531185,
+      "new": 285392,
+      "pruned_tags": {
+        "E": 627724,
+        "F": 1408,
+        "P": 694708,
+        "V": 465217,
+        "Z": 71395,
+        "S": 15384787,
+        "T": 554
+      },
+      "sources": {
+        "claims": 17245792,
+        "files": 2937,
+        "top_ten": 2349861,
+        "files_for_half": 214
+      }
+    },
+    "T": {
+      "total": 347536,
+      "new": 492,
+      "pruned_tags": {
+        "T": 347044
+      },
+      "sources": {
+        "claims": 347044,
+        "files": 2726,
+        "top_ten": 60420,
+        "files_for_half": 154
+      }
+    },
+    "X": {
+      "total": 3,
+      "new": 3,
+      "pruned_tags": {},
+      "sources": {
+        "claims": 0,
+        "files": 0,
+        "top_ten": 0,
+        "files_for_half": 0
+      }
+    },
+    "C": {
+      "total": 3552,
+      "new": 98,
+      "pruned_tags": {
+        "C": 3454
+      },
+      "sources": {
+        "claims": 3454,
+        "files": 669,
+        "top_ten": 631,
+        "files_for_half": 79
+      }
+    },
+    "D": {
+      "total": 25,
+      "new": 7,
+      "pruned_tags": {
+        "D": 18
+      },
+      "sources": {
+        "claims": 18,
+        "files": 9,
+        "top_ten": 18,
+        "files_for_half": 2
+      }
+    },
+    "A": {
+      "total": 25,
+      "new": 7,
+      "pruned_tags": {
+        "A": 18
+      },
+      "sources": {
+        "claims": 18,
+        "files": 9,
+        "top_ten": 18,
+        "files_for_half": 2
+      }
+    }
+  }
+}

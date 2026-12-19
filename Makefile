@@ -2383,7 +2383,9 @@ study-producer: shortening-tools build/retained build/join-fermat
 link-producer:
 	set -o pipefail; taskset -c $${CPU:-18} python3 benchmark/production.py --link build/attribution | cmp - benchmark/fermat-prefix.tsv
 
-.PHONY: test-attribution attribute-fermat attribute-norms
+.PHONY: test-attribution attribute-fermat attribute-norms norm-rule-history
+norm-rule-history: build/claim-rules
+	set -o pipefail && taskset -c $${CPU:-17} python3 benchmark/attribution.py --rule-history | cmp - benchmark/fermat-norm-history.json
 attribute-norms: test-attribution
 	ulimit -s 262144 && set -o pipefail && taskset -c $${CPU:-17} python3 benchmark/attribution.py --collect-norms | cmp - benchmark/fermat-norm-files.tsv
 test-attribution: shortening-tools build/retained build/claim-rules test-join

@@ -4,6 +4,8 @@ from bisect import bisect_left
 from collections import Counter, defaultdict
 from contextlib import ExitStack
 import csv
+from io import BytesIO
+from itertools import accumulate, compress
 import json
 import mmap
 from pathlib import Path, PurePosixPath
@@ -98,7 +100,25 @@ def split_pid(log, ends, limits):
     return lo, hi, end
 
 
-def account(folder, limits, counts, rule_stages=RULE_STAGES):
+def tally(row, name, codes):
+    if codes.translate(None, RULES.encode()):
+        raise ValueError("bad rule stream")
+    for tag in RULES:
+        row[name+"_"+tag] += codes.count(ord(tag))
+
+
+def norm_rules(folder, actual, prefix):
+    """Check that the original rule tags survive in exactly the selected order."""
+    before = (folder/"data.rules").read_bytes()
+    selection = (folder/"norms.map").read_bytes()
+    if (len(before) != len(selection) or selection.translate(None, b"\x00\x01")
+            or not 0 <= prefix <= len(actual)
+            or bytes(compress(before, selection)) != actual[prefix:]):
+        raise ValueError("rule stream disagrees with norm replacement map")
+    return BytesIO(actual[prefix:])
+
+
+def account(folder, limits, counts, rule_stages=RULE_STAGES, extra_rules=None):
     names = list(counts)
     result = defaultdict(Counter)
     with ExitStack() as context:
@@ -111,6 +131,8 @@ def account(folder, limits, counts, rule_stages=RULE_STAGES):
             raise ValueError("wrong number of input slots")
         masks = {name:read(name+".map") for name in names[1:]}
         rules = {name:read(name+".rules") for name in rule_stages}
+        if extra_rules:
+            rules.update(extra_rules)
         start = 0
         for file, end in limits:
             stop = bisect_left(offsets, end, lo=start)
@@ -129,10 +151,9 @@ def account(folder, limits, counts, rule_stages=RULE_STAGES):
                 n = remaining
                 if name in rules:
                     codes = rules[name].read(n)
-                    if len(codes) != n or codes.translate(None, RULES.encode()):
-                        raise ValueError("bad rule stream")
-                    for tag in RULES:
-                        row[name+"_"+tag] += codes.count(ord(tag))
+                    if len(codes) != n:
+                        raise ValueError("short rule stream")
+                    tally(row, name, codes)
         if start != len(offsets) or any(stream.read(1) for stream in [*rules.values(), *masks.values()]):
             raise ValueError("unused slots")
     totals = Counter()
@@ -141,6 +162,41 @@ def account(folder, limits, counts, rule_stages=RULE_STAGES):
     if {name:totals[name] for name in names} != counts:
         raise ValueError("unexpected retained counts")
     return result
+
+
+def concentration(amounts):
+    sizes = sorted((n for n in amounts if n), reverse=True)
+    total = sum(sizes)
+    half = next((i for i,n in enumerate(accumulate(sizes), 1) if 2*n >= total), 0)
+    return dict(claims=total, files=len(sizes), top_ten=sum(sizes[:10]), files_for_half=half)
+
+
+def history(folder, counts, result, actual, prefix):
+    """Compare the first and last producing opcode at each surviving old slot."""
+    before = (folder/"pruned.rules").read_bytes()
+    subsequent = list(counts)
+    for stage in subsequent[subsequent.index("pruned")+1:]:
+        mask = (folder/(stage+".map")).read_bytes()
+        if len(mask) != len(before) or mask.translate(None, b"\x00\x01"):
+            raise ValueError(f"invalid selection for {stage}")
+        before = bytes(compress(before,mask))
+        if len(before) != counts[stage]:
+            raise ValueError(f"unexpected selection size for {stage}")
+    pairs = Counter(zip(before.decode("ascii"), actual[prefix:].decode("ascii"), strict=True))
+    files = [row for name,row in result.items() if not name.startswith("<")]
+    summary = {}
+    for tag in RULES:
+        origins = {x:pairs[x,tag] for x in RULES if pairs[x,tag]}
+        key = "norms_"+tag
+        total = sum(row[key] for row in result.values())
+        fresh = result["<new norm proofs>"][key]
+        if fresh+sum(origins.values()) != total:
+            raise ValueError(f"inconsistent sources of {tag}")
+        summary[tag] = dict(total=total, new=fresh, pruned_tags=origins,
+                            sources=concentration(row[key] for row in files))
+    if sum(item["total"] for item in summary.values()) != len(actual):
+        raise ValueError("unaccounted claims")
+    return dict(sources=concentration(row["norms"] for row in files), rules=summary)
 
 
 def collect(folder, paths):
@@ -167,6 +223,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--collect", action="store_true")
     parser.add_argument("--norms", action="store_true", help="show counts after reproving the norms")
+    parser.add_argument("--rule-history", action="store_true",
+                        help="compare pruned and final opcodes on surviving slots")
     parser.add_argument("--collect-norms", action="store_true",
                         help="generate the extra mask after --collect and make challenge")
     parser.add_argument("--pid", action="store_true",
@@ -186,23 +244,33 @@ def main():
     if args.collect:
         collect(args.dir, paths)
     counts = dict(COUNTS)
-    if args.collect_norms or args.norms:
+    extra = {}
+    if args.collect_norms or args.norms or args.rule_history:
         from norm_proof import generate, fragments, merge, OUTPUT, DATA
         new = json.loads(Path(__file__).with_name("challenge-norms.json").read_text())["proof"]
         prefix = json.loads(Path(__file__).with_name("norm-cost.json").read_text())["new"]["claims"]
+        if sha(OUTPUT) != new["sha256"]:
+            raise ValueError("different norm proof")
         if args.collect_norms:
-            if sha(DATA) != CHAIN[-1][2]["sha256"] or sha(OUTPUT) != new["sha256"]:
+            if sha(DATA) != CHAIN[-1][2]["sha256"]:
                 raise ValueError("different source or candidate")
             with tempfile.TemporaryDirectory(dir="build") as work:
                 tmp = Path(work)
                 aux = fragments(generate((tmp/"session").resolve()), tmp)
                 candidate, _ = merge(aux, DATA, tmp, trace=True)
                 subprocess.run(["cmp", candidate, OUTPUT], check=True)
-                (args.dir/"norms.map").hardlink_to(tmp/"norms.map")
+                saved = args.dir/"norms.map"
+                if saved.exists():
+                    subprocess.run(["cmp", saved, tmp/"norms.map"], check=True)
+                else:
+                    saved.hardlink_to(tmp/"norms.map")
         counts["norms"] = new["claims"] - prefix
+        with OUTPUT.open("rb") as source:
+            actual = subprocess.check_output(["build/claim-rules"], stdin=source)
+        extra["norms"] = norm_rules(args.dir, actual, prefix)
     if args.pid:
         lo, hi, end = split_pid(RUN/"trace.log", ends, limits)
-    result = account(args.dir, limits, counts)
+    result = account(args.dir, limits, counts, extra_rules=extra)
     if args.pid:
         definite, uncertain = result.pop("<PID_13>"), result.pop("<boundary>")
         print(f"CYCLOTOMIC_FIELD_PID_13 begins in [{lo}, {hi}), ends at {end}", file=sys.stderr)
@@ -216,7 +284,11 @@ def main():
     rank = "atoms"
     if "norms" in counts:
         result["<new norm proofs>"]["norms"] = prefix
-        columns = ["data","norms"]
+        tally(result["<new norm proofs>"], "norms", actual[:prefix])
+        if args.rule_history:
+            print(json.dumps(history(args.dir, counts, result, actual, prefix), indent=2))
+            return
+        columns = ["data","norms"] + ["norms_"+tag for tag in RULES]
         rank = "norms"
     out.writerow(["file", *columns])
     for name in sorted(result, key=lambda x:(-result[x][rank], x)):
