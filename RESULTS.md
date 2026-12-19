@@ -1298,6 +1298,18 @@ and verdict has SHA-256
 The test compares every block directly. The control checker matched
 `build/typed-compact.bin` by `cmp`.
 
+[Five alternating pairs](benchmark/paired-origin.json) on CPU 17 with
+other proof jobs active gave 93.209 s median for the compact control
+(range 92.716–93.292) and 84.754 s for the candidate (84.616–85.126).
+The candidate used 9.04% less wall time by median within-pair ratio
+and finished first every time. Peak RSS differed by less than 16 KiB.
+Both requested huge pages and accepted all 109,639,392 claims with
+the goal and required declarations. The 26,871-byte experimental
+section has SHA-256
+`ac7f7d3d82ebcbe9563361dd193c2f53cc5a1ec7da8df527d26c5a68c979644b`.
+It uses tagged cache IDs and three extra calls to strip tags before
+indexing. These changes remain outside the verified checker.
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.
