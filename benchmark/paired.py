@@ -44,7 +44,8 @@ elif args.library:
         raise ValueError("unexpected linked checker")
     info.update(target=target, checker_image=image, page_advice=False)
 elif args.base:
-    if (c, candidate) != ("build/holtrace-20261122/holtrace-verify", "build/typed-start-base"):
+    if c != "build/holtrace-20261122/holtrace-verify" or candidate not in (
+            "build/typed-start-base", "build/typed-near-base"):
         raise ValueError("use unmodified C and the linked starter without explicit page hints")
     info["page_advice"] = False
 elif args.hint_c:
@@ -52,12 +53,21 @@ elif args.hint_c:
         raise ValueError("use the separately built reference with page advice")
     info["c_variant"] = "reference-thp.py"
 programs = [dict(binary=b, sha256=digest(b)) for b in (c, candidate)]
+if args.base or args.snapshot:
+    image = digest(candidate+".image")
+    if image != {
+            "build/typed": "c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc",
+            "build/typed-mask": "7815c641bcebe364abf05560924b757256e3d2e18ff6b2a6a080ee27e668c063",
+            "build/typed-near": "2c2026f327b537db4eab1a487537d02436e0038ac28487badec47331994ee4e8",
+    }[candidate.removesuffix("-base").removesuffix("-start")]:
+        raise ValueError("unexpected linked checker")
+    info["checker_image"] = image
 if not args.origin:
     variant = "snapshot" if args.snapshot else "hint" if args.hint_c else "original"
     programs[0]["image_sha256"] = check_reference(c, variant)
 sample_pages = args.hint_c or args.base or args.snapshot
 # Leave time to read smaps even if locality reduces the wall time below 65 s.
-delay = 45 if candidate == "build/typed-near-start" else 65
+delay = 45 if candidate.startswith("build/typed-near-") else 65
 if delay != 65:
     info["page_sample_delay_s"] = delay
 pairs = []

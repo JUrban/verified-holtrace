@@ -143,6 +143,11 @@ def main():
         starter = target+"-start" if args.mask else "typed-start"
         for suffix in ("", ".bin", ".image"):
             shutil.copy(out/("typed-start"+suffix), build/(starter+suffix))
+        if args.near:
+            subprocess.run(["make", "link-start-base"], cwd=root, check=True)
+            for suffix in ("", ".image"):
+                shutil.copy(out/("typed-start-base"+suffix), build/("typed-near-base"+suffix))
+            shutil.copy(out/"typed.bin", build/"typed-near-base.bin")
     if args.prove or args.compose:
         for directory in ("local", "hol-light", "holtrace-20261122"):
             (out/directory).symlink_to(build/directory)
