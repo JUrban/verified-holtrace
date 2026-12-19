@@ -7,8 +7,8 @@ from run import digest, machine, run
 
 info = machine()
 flags = sys.argv[1:]
-if flags not in ([], ["--full"], ["--frame"], ["--frame", "--full"], ["--shortcut"], ["--late"], ["--atom"], ["--offset"], ["--narrow"], ["--quick"]):
-    raise SystemExit("use [--frame] [--full] or --shortcut, --late, --atom, --offset, --narrow, --quick")
+if flags not in ([], ["--full"], ["--frame"], ["--frame", "--full"], ["--shortcut"], ["--late"], ["--atom"], ["--offset"], ["--narrow"], ["--quick"], ["--refs"]):
+    raise SystemExit("use [--frame] [--full] or --shortcut, --late, --atom, --offset, --narrow, --quick, --refs")
 full = "--full" in flags
 if full:
     trace = Path("build/fermat-pruned.50")
@@ -25,6 +25,8 @@ if "--shortcut" in flags:
     names = ["frame-byte", "shortcut-1", "shortcut-2", "shortcut-3"]
 if "--late" in flags:
     names = ["frame-byte", "shortcut-3", "shortcut-4", "shortcut-5"]
+if "--refs" in flags:
+    names = ["typed-late-start"] + [f"refs-{mode}" for mode in range(4)]
 if "--quick" in flags:
     names = ["typed-late-start", "quick-1", "quick-2", "quick-3"]
 if "--atom" in flags:

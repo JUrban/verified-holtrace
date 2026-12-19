@@ -1756,6 +1756,31 @@ prefix ran with proofs and a separate timing series on other cores.
 Digit first took 1.7% less time by ratio of medians. These are exploratory
 executables. The existing machine theorem uses the original decoder.
 
+### Resolving three references with shared registers
+
+`CPU=18 make bench-refs` replaces the two 419-byte decoders for
+application and abstraction records in the direct dispatch build.
+Both need one type and two term references. The [new routine](benchmark/refs.S)
+keeps the byte cursor, remaining length and classification tables in
+registers through all three lookups. Each call checks its own bounds
+before reading the arena. Carry signals failure. The two specialized
+probes additionally recognize absolute type index 0 and index 1 with
+a space.
+
+| Probe | First class | Specialized types | Median s | Range s |
+|---|---|---|---:|---:|
+| Unchanged dispatch | Short | No | 2.1458 | 2.1312–2.1535 |
+| `refs-0` | Short | No | 2.0505 | 2.0417–2.0593 |
+| `refs-1` | Digit | No | 2.0559 | 2.0537–2.0707 |
+| `refs-2` | Short | Yes | 2.0424 | 2.0351–2.0580 |
+| `refs-3` | Digit | Yes | 2.0475 | 2.0432–2.0539 |
+
+[Five rotations](benchmark/refs.json) used the same 128 MiB anchor
+prefix and preflight checks as the single-reference probes. The
+simplest version, `refs-0`, took 4.44% less time by ratio of medians.
+Its range overlaps that of `refs-2`. Further work starts with `refs-0`
+to avoid introducing special type cases. These probes are unverified.
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.

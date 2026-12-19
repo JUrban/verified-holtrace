@@ -2071,3 +2071,15 @@ bench-quick: typed-late build/indexcode.bin build/quick-1.bin build/quick-2.bin 
 	taskset -c $${CPU:-18} python3 benchmark/quick.py
 	taskset -c $${CPU:-18} python3 benchmark/prefix.py 128 build/anchor-128.50
 	CPU=$${CPU:-18} python3 benchmark/local-run.py --quick >build/quick.json
+
+build/refs-%.o: benchmark/refs.S | build
+	$(CC) -c -DHT_REFS=$* -o $@ $<
+build/refs-%.bin: build/refs-%.o
+	objcopy -O binary -j .text $< $@
+build/refs-%-test: tests/index.c tests/pair.S build/trio.o build/index.o build/refs-%.o build/sequence.so build/slot.so build/duo.so build/fetch.so build/pair.so build/args.so build/fun.so build/tycon.so
+	$(CC) $(CFLAGS) -o $@ tests/index.c tests/pair.S build/trio.o build/index.o build/refs-$*.o -Lbuild -l:sequence.so -l:slot.so -l:duo.so -l:fetch.so -l:pair.so -l:args.so -l:fun.so -l:tycon.so -Wl,-rpath,'$$ORIGIN'
+.PHONY: bench-refs
+bench-refs: typed-late build/argscode.bin build/refs-0.bin build/refs-0-test build/refs-1.bin build/refs-2.bin build/refs-3.bin build/refs-1-test build/refs-2-test build/refs-3-test build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h build/measure
+	taskset -c $${CPU:-18} python3 benchmark/quick.py --refs
+	taskset -c $${CPU:-18} python3 benchmark/prefix.py 128 build/anchor-128.50
+	CPU=$${CPU:-18} python3 benchmark/local-run.py --refs >build/refs.json

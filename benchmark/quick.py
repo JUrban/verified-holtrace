@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib
 import subprocess
+import sys
 import tempfile
 
 
@@ -9,11 +10,17 @@ build = Path("build")
 original = (build/"typed-late-start.image").read_bytes()
 if hashlib.sha256(original).hexdigest() != "83db34c2f53ba4ac31f5f4c63bea1406f17d72f442d8d2e985c180b7256e4092":
     raise ValueError("unexpected dispatch candidate")
-decoder = (build/"indexcode.bin").read_bytes()
-if len(decoder) != 292 or original.count(decoder) != 17:
+if sys.argv[1:] == ["--refs"]:
+    source, size, copies, prefix, modes = "argscode", 419, 2, "refs", range(4)
+elif not sys.argv[1:]:
+    source, size, copies, prefix, modes = "indexcode", 292, 17, "quick", range(1,4)
+else:
+    raise SystemExit("use --refs or no arguments")
+decoder = (build/(source+".bin")).read_bytes()
+if len(decoder) != size or original.count(decoder) != copies:
     raise ValueError("unexpected index placement")
-for mode in (1, 2, 3):
-    name = f"build/quick-{mode}"
+for mode in modes:
+    name = f"build/{prefix}-{mode}"
     subprocess.run([name+"-test"], check=True)
     bs = Path(name+".bin").read_bytes()
     if len(bs) != len(decoder):
