@@ -33,15 +33,18 @@ if args.origin:
     info["control"] = "compact with graph dump disabled"
 elif args.snapshot:
     if c != "build/reference-snapshot/holtrace-verify" or candidate not in (
+            "build/verified-holtrace",
             "build/typed-start", "build/typed-mask-start", "build/typed-near-start", "build/typed-scan-start",
             "build/typed-late-start", "build/typed-refs-start", "build/typed-marker-start", "build/typed-quartet-start"):
         raise ValueError("use the reserved snapshot and the linked starter with page hints")
     info["c_variant"] = "reference-thp.py --snapshot"
 elif args.library:
-    if c != "build/holtrace-20261122/holtrace-verify" or candidate not in ("build/typed-library", "build/typed-adapt"):
+    if c != "build/holtrace-20261122/holtrace-verify" or candidate not in (
+            "build/verified-holtrace", "build/typed-library", "build/typed-adapt"):
         raise ValueError("use unmodified C and the linked library binary")
     image = digest(candidate+".image")
     if image != {
+            "build/verified-holtrace": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f",
             "build/typed-library": "c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc",
             "build/typed-adapt": "2c2026f327b537db4eab1a487537d02436e0038ac28487badec47331994ee4e8",
     }[candidate]:
@@ -49,6 +52,7 @@ elif args.library:
     info.update(target=target, checker_image=image, page_advice=False)
 elif args.base:
     if c != "build/holtrace-20261122/holtrace-verify" or candidate not in (
+            "build/verified-holtrace",
             "build/typed-start-base", "build/typed-near-base", "build/typed-scan-base", "build/typed-late-base", "build/typed-refs-base", "build/typed-marker-base", "build/typed-quartet-base"):
         raise ValueError("use unmodified C and the linked starter without explicit page hints")
     info["page_advice"] = False
@@ -60,6 +64,7 @@ programs = [dict(binary=b, sha256=digest(b)) for b in (c, candidate)]
 if args.base or args.snapshot:
     image = digest(candidate+".image")
     if image != {
+            "build/verified-holtrace": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f",
             "build/typed": "c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc",
             "build/typed-mask": "7815c641bcebe364abf05560924b757256e3d2e18ff6b2a6a080ee27e668c063",
             "build/typed-near": "2c2026f327b537db4eab1a487537d02436e0038ac28487badec47331994ee4e8",
@@ -76,9 +81,12 @@ if not args.origin:
     programs[0]["image_sha256"] = check_reference(c, variant)
 sample_pages = args.hint_c or args.base or args.snapshot
 # Leave time to read smaps even if locality reduces the wall time below 65 s.
-delay = 45 if candidate.startswith(("build/typed-near-", "build/typed-scan-", "build/typed-late-", "build/typed-refs-", "build/typed-marker-", "build/typed-quartet-")) else 65
+delay = 45 if candidate.startswith(("build/verified-holtrace", "build/typed-near-", "build/typed-scan-", "build/typed-late-", "build/typed-refs-", "build/typed-marker-", "build/typed-quartet-")) else 65
 if delay != 65:
     info["page_sample_delay_s"] = delay
+huge_pages = candidate == "build/verified-holtrace" and args.snapshot
+if candidate == "build/verified-holtrace":
+    info["checker_arguments"] = (["--huge-pages"] if huge_pages else []) + [target, path]
 pairs = []
 for i in range(25 if target == "prime" else 5):
     order = [i % 2, 1 - i % 2]
@@ -86,7 +94,8 @@ for i in range(25 if target == "prime" else 5):
     for j in order:
         program = programs[j]
         verdict, timing = run(program["binary"], path, bool(j) or args.origin, faults=sample_pages or bool(args.library),
-                              sample_pages=sample_pages, sample_delay=delay, target=target)
+                              sample_pages=sample_pages, sample_delay=delay, target=target,
+                              huge_pages=bool(j) and huge_pages)
         if verdict != program.setdefault("verdict", verdict):
             raise ValueError("verdict changed")
         pair.append(dict(program=j, **timing))

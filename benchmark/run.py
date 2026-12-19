@@ -48,13 +48,15 @@ def read_pages(pid):
     return dict(anonymous_kib=sizes["Anonymous"], anon_huge_kib=sizes["AnonHugePages"])
 
 
-def run(binary, path, typed, faults=False, sample_pages=False, sample_delay=65, target="fermat"):
+def run(binary, path, typed, faults=False, sample_pages=False, sample_delay=65, target="fermat", huge_pages=False):
     with open(path, 'rb') as stream:
         start = time.monotonic_ns()
         command = ['build/measure', binary]
         if typed or faults:
             command.append('--latency')
         if typed:
+            if huge_pages:
+                command.append("--huge-pages")
             command.extend([target, path])
         if sample_pages:
             with subprocess.Popen(command, stdin=stream, stdout=subprocess.PIPE,

@@ -1789,7 +1789,7 @@ alone give little reason to switch the default build.
 ### Malformed inputs at the linked entry
 
 `CPU=18 make test-linked` builds the locality, fused reader, direct
-dispatch, shared operand, marker bit 15 and four-byte versions without page advice. It needs no FLT data. Their
+dispatch, shared operand, marker bit 15, four-byte and combined versions without page advice. It needs no FLT data. Their
 [linked executables](tests/linked.py) agreed on all 2,083 cases, with
 53 acceptances. The input set includes all prefixes of the box trace,
 all 256 opcodes at three positions, printable and malformed records at
@@ -2076,6 +2076,37 @@ full `make prove-quartet` replay is pending.
 | `build/typed-quartet-base` | `de1ca66722c68e6760a001872a3b01d3bee6542af9c0bfc692f4b7eed61a48d3` |
 | 26,621-byte image | `7bb1667bef311885d89290b543c0bac2db1492a6626c4929f5070b1fd643efc3` |
 | 25,981-byte checker | `ffe5bf41c28e3597b9bc48c53345493430e539ec4e05a68c4cbba35b9b05ea79` |
+
+### Combined checker
+
+`make checker` builds `build/verified-holtrace` with the direct dispatch,
+shared operand decoder, bit 15 classifier and four-byte reader.
+The external adapter selects the [active bucket count](#choosing-the-active-bucket-count-from-file-size)
+and supports `prime`, `multi` and `fermat`. For example, after setup
+run `build/verified-holtrace prime build/prime.50`. The optional
+`--huge-pages` flag goes before the task. Both policies use one ELF.
+
+| Artifact built at `fdb9d4a` | SHA-256 |
+|---|---|
+| `build/verified-holtrace` | `b5c89f4575d6113d861264a63c9da70c96c9cf40976234dc8cbcf56d2f458c79` |
+| 26,621-byte image | `a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f` |
+| 25,981-byte checker | `6a9c2e2c37cd5b4687d454455f23d3763d51bbce56adde27c9f924eab3ec7522` |
+
+The [instruction inventory](tests/forms-checker.md) records 101 forms
+over 7,450 core and 21 initializer positions. The [linked regression](#malformed-inputs-at-the-linked-entry)
+passed across all seven binaries. `CPU=18 make test-checker-entry`
+covers the record harness, declaration tests and prime.50 under both
+policies. The entry audit passed on all three tasks and also on pruned
+FLT with `--huge-pages`. The combined checker is experimental pending
+a clean `make prove-checker`. The build compares its entire section
+with the image supplied to the HOL Light proof.
+
+For five alternating pairs per FLT comparison, use
+`CPU=17 make bench-checker-snapshot bench-checker-base`. The former
+selects `--huge-pages` and the C snapshot control, the latter the default
+policy and unmodified C. `CPU=17 make bench-checker-library` uses
+the default policy for prime.50 and multi.50. The harness records the
+arguments and verifies the linked section hash.
 
 ### Experimental filtered interner
 

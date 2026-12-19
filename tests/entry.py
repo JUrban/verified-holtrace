@@ -163,6 +163,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--compact", action="store_true")
     parser.add_argument("--startup", action="store_true")
+    parser.add_argument("--huge-pages", action="store_true")
     parser.add_argument("--target", choices=("prime", "multi", "fermat"), default="fermat")
     parser.add_argument("elf")
     parser.add_argument("trace")
@@ -172,7 +173,7 @@ if __name__ == "__main__":
            "-ex", "set disable-randomization off", "-ex", "break *ht_inference",
            "-ex", "run", "-ex", "delete breakpoints",
            "-ex", "python import runpy; runpy.run_path('tests/entry.py')['audit'](gdb)",
-           "--args", elf, args.target, trace]
+           "--args", elf, *(["--huge-pages"] if args.huge_pages else []), args.target, trace]
     if args.startup:
         pos = cmd.index("run")+1
         cmd[pos:pos] = ["-ex", "python import runpy; runpy.run_path('tests/entry.py')['poison'](gdb)",

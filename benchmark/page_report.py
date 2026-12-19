@@ -30,6 +30,7 @@ def summarize(path):
             "typed-start-base": "26fec9258f16c191d28955426cb3d2c8dac567b39958c61cfc435685c7ce06b4",
         }
         images = {
+            "verified-holtrace": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f",
             "typed": "c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc",
             "typed-mask": "7815c641bcebe364abf05560924b757256e3d2e18ff6b2a6a080ee27e668c063",
             "typed-near": "2c2026f327b537db4eab1a487537d02436e0038ac28487badec47331994ee4e8",
@@ -40,13 +41,19 @@ def summarize(path):
             "typed-scan": "60cb8cf93942531ed1f4bb9c970923841c080802a221a6c024ba8032dbf5d63b",
         }
         variant = names[1].removesuffix("-base").removesuffix("-start")
+        if variant == "verified-holtrace":
+            thp = "c_variant" in report
+            if (names[0] != ("reference-snapshot" if thp else "holtrace-20261122")
+                    or report.get("checker_arguments") != (
+                        (["--huge-pages"] if thp else []) + ["fermat", report["file"]])):
+                raise ValueError("unexpected combined checker arguments or C control")
         if "checker_image" in report:
             if report["checker_image"] != images[variant]:
                 raise ValueError("unexpected checker image")
         elif programs[1]["sha256"] != legacy[names[1]]:
             raise ValueError("unexpected legacy checker")
     for program, name in zip(programs, names):
-        if name.startswith("typed-"):
+        if name.startswith("typed-") or name == "verified-holtrace":
             expected = "accepted fermat statement with 26 declaration checks"
         else:
             expected = ("verified 3915837298 bytes, 432453897 lines, 568791 types, 212606319 terms, "

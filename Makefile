@@ -225,6 +225,8 @@ core-fermat:
 replay: core
 	scripts/replay.sh
 clean:
+	rm -f build/paired-checker-{snapshot,base,prime,multi}.json
+	rm -f build/typed-combined{,.bin,.classes} build/typed-combined-{base,start}{,.image,.bin} build/verified-holtrace{,.bin,.image}
 	rm -f build/paired-quartet-{base,snapshot}.json build/typed-quartet{,.bin,.classes} build/typed-quartet-{base,start}{,.image,.bin}
 	rm -f build/marker-{0,15,19,31}{,.image} build/marker.json build/marker-long.json build/anchor-512.50
 	rm -f build/octets-{4,8}{,.bin,.image,.o,-test} build/octets.json
@@ -2049,7 +2051,7 @@ bench-adapt: test-adapt build/measure
 	done
 
 .PHONY: test-linked
-test-linked: typed-near typed-frame typed-late typed-refs typed-marker typed-quartet
+test-linked: typed-near typed-frame typed-late typed-refs typed-marker typed-quartet checker
 	taskset -c $${CPU:-17} python3 tests/linked.py
 
 # Use stdin so a local symlink to a trace works as well as a regular file.
@@ -2228,3 +2230,21 @@ test-checker-entry: test-checker
 	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup --target prime build/verified-holtrace build/prime.50
 	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup --target multi build/verified-holtrace build/multi.50
 	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup build/verified-holtrace build/fermat-pruned.50
+	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup --huge-pages build/verified-holtrace build/fermat-pruned.50
+
+.PHONY: bench-checker-snapshot bench-checker-base
+bench-checker-snapshot: checker reference-snapshot build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot build/reference-snapshot/holtrace-verify build/verified-holtrace build/fermat-pruned.50 >build/paired-checker-snapshot.json
+bench-checker-base: checker build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --base build/holtrace-20261122/holtrace-verify build/verified-holtrace build/fermat-pruned.50 >build/paired-checker-base.json
+.PHONY: bench-checker-library
+bench-checker-library: checker build/measure
+	for job in prime multi; do \
+		CPU=$${CPU:-17} python3 benchmark/paired.py --library $$job build/holtrace-20261122/holtrace-verify build/verified-holtrace build/$$job.50 >build/paired-checker-$$job.json || exit 1; \
+	done
+
+.PHONY: test-checker-forms test-checker-cosim
+test-checker-forms: checker
+	python3 tests/forms.py --checker | cmp - tests/forms-checker.md
+test-checker-cosim: test-checker-forms
+	tests/cosim.sh --checker

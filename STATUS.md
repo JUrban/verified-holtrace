@@ -15,7 +15,7 @@
 
 ## Development builds
 
-[Direct dispatch](RESULTS.md#dispatch-experiment) passed the linked proof incrementally. A clean run reached the final theorems and failed an internal closure audit on `job`. The [corrected audit](scripts/late.py) passes incrementally. The [shared operand decoder](RESULTS.md#shared-operand-decoder), [marker change](RESULTS.md#marker-bit-15-build) and [four-byte reader](RESULTS.md#four-byte-machine-reader) passed local proofs. Fresh replays and paired measurements decide which build to recommend next.
+[Direct dispatch](RESULTS.md#dispatch-experiment) passed the linked proof incrementally. A clean run reached the final theorems and failed an internal closure audit on `job`. The [corrected audit](scripts/late.py) passes incrementally. The [shared operand decoder](RESULTS.md#shared-operand-decoder), [marker change](RESULTS.md#marker-bit-15-build) and [four-byte reader](RESULTS.md#four-byte-machine-reader) passed local proofs. The [combined checker](RESULTS.md#combined-checker) passed the linked tests. Its clean replay and paired timing runs are in progress.
 
 ## Open work
 
