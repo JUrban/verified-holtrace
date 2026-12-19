@@ -130,27 +130,34 @@ merging lemmas removed **10,957,607 claims** (17.23%). Sparse placement
 changes the numbering of expressions and adds spacing declarations.
 It leaves the 52,629,113 claims unchanged.
 
-[Four alternating pairs](benchmark/layout-baseline-huge.json) used
-`build/verified-holtrace --huge-pages fermat` on CPU 17. Each process
-started from the beginning of a warm file, with the original goal,
-axioms and pins. The sparse proof won every pair. Its time ranged from
-**29.86 to 30.04 seconds**. The median reduction within pairs was
-**12.4%**. In each process more than 99.99% of anonymous resident
-memory was backed by huge pages at 24 seconds.
+The released checker ran on CPU 17. Each process started from the
+beginning of a warm file, with the original goal, axioms and pins.
+We waited for proof production to finish before these series.
+Each series alternated the order of the two files across four pairs.
+The sparse proof won all eight pairs.
 
-| Wall seconds on one core | Pair 1 | Pair 2 | Pair 3 | Pair 4 | Median |
-|---|---:|---:|---:|---:|---:|
-| Norm proof | 34.27 | 34.19 | 34.16 | 34.43 | **34.23** |
-| Sparse proof | 30.01 | 29.97 | 30.04 | 29.86 | **29.99** |
+| Page policy and records | Norm proof median | Sparse proof median | Median time saved within pairs |
+|---|---:|---:|---:|
+| [No advice](benchmark/layout-baseline-plain.json) | 42.50 s | 37.30 s | 12.2% |
+| [Huge pages requested](benchmark/layout-baseline-huge.json) | 34.23 s | **29.99 s** | 12.4% |
 
-The earlier 42.58 and 45.27 s runs used no page advice. Comparing
-them directly to 29.99 s would include changes in memory policy and
-machine load. Huge-page availability varies by host and over time.
-This series measures the combined effect of proof shortening and
-placement on the same checker.
+The 30-second result uses `--huge-pages`. The shorter proof ranged from
+**29.86 to 30.04 seconds** in that series. At 24 seconds, more than
+99.99% of anonymous resident memory was backed by huge pages in each
+process in that series, versus zero in the series without page advice.
+Huge-page availability varies by host and over time. Comparing the old
+42–45 s runs directly to 29.99 s would include the change in page policy.
+
+| Wall seconds on one core | Pair 1 | Pair 2 | Pair 3 | Pair 4 |
+|---|---:|---:|---:|---:|
+| Norm proof, no advice | 42.47 | 42.46 | 42.61 | 42.53 |
+| Sparse proof, no advice | 37.29 | 37.26 | 37.31 | 37.38 |
+| Norm proof, huge pages | 34.27 | 34.19 | 34.16 | 34.43 |
+| Sparse proof, huge pages | 30.01 | 29.97 | 30.04 | 29.86 |
 
 ```sh
 CPU=17 python3 benchmark/layout_time.py --baseline
+CPU=17 python3 benchmark/layout_time.py --baseline --plain
 ```
 
 ## Variable placement
@@ -188,7 +195,8 @@ memory was backed by huge pages in all four processes. A few tenths
 of a second in a short series is weak evidence of a speed difference.
 Sparse keeps 96.8% of the reduction in binder visits with about one
 sixth as many extra declarations. Both checkers accepted both layouts.
-The sparse file has SHA-256
+Regenerating the sparse file from the merged proof gave identical bytes.
+Its SHA-256 is
 `edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac`.
 
 After `make challenge-merged` the [timing script](benchmark/layout_time.py)

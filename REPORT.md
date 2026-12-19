@@ -32,7 +32,9 @@ On this file the release took 45.27 s and 42.58 s in
 [Sharing learned lemmas and placing variables](CHALLENGE.md#the-30-second-run)
 then gave **52,629,113 claims**. In four alternating pairs with huge
 pages on both files the same released program took **34.23 s median**
-on the norm proof and **29.99 s** on the shorter proof.
+on the norm proof and **29.99 s** on the shorter proof. Four more
+pairs without page advice gave **42.50 s** and **37.30 s** respectively.
+The shorter proof saved about 12% under each memory policy.
 [Other experiments](#later-experiments-on-the-same-flt-task) cover a
 second proved image and term placement on earlier proofs.
 

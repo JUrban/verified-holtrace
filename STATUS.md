@@ -22,7 +22,7 @@ uses an unverified reader and serves as an independent cross-check.
 **Sub-second FLT remains open.** The paired studies above took 72.89 s
 and 58.75 s median for the release. The [shorter proof with sparse
 variable placement](CHALLENGE.md#the-30-second-run) took **29.99 s
-median** in four runs with huge pages. The
+median** with huge pages and 37.30 s without page advice, four runs each. The
 [proof-shortening challenge](CHALLENGE.md) holds the task and release
 fixed and ranks complete proofs by claim count.
 

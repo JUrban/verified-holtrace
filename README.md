@@ -22,7 +22,7 @@ trust the software that produced it.
   [73 seconds versus 137 seconds for Bernstein’s C checker](RESULTS.md#combined-checker-without-page-advice).
 * **Shorter proof.** The same release checked a
   [52.6-million-claim proof in 29.99 seconds median](CHALLENGE.md#the-30-second-run)
-  on one core with huge pages.
+  on one core with huge pages. Without page advice it took 37.30 seconds.
 * **Mathematical meaning.** A [further theorem](SOUNDNESS.md#fermat-in-host-arithmetic)
   gives FLT in HOL Light’s own arithmetic under an explicit assumption
   about a universe containing an infinite domain.
@@ -85,7 +85,7 @@ cannot justify a mathematical step.
 
 The second row uses `--huge-pages` and a [modified C control](benchmark/reference-thp.py) that reserves vectors and an input buffer to obtain comparable huge-page coverage. The x86 launcher uses an [external SSE2 scan](RESULTS.md#finding-declaration-names) to propose declaration names. The verified checker validates the proposals.
 
-**Shorter FLT proof.** [Seven reductions](benchmark/REDUCTIONS.md), [new proofs of 62 norm identities](CHALLENGE.md#reproving-the-cyclotomic-norms) and [sharing learned lemmas](CHALLENGE.md#merging-the-learned-proofs) removed **52.00%** of the original claims. With `--huge-pages` on both files, the release took [34.23 s median on the norm proof and 29.99 s on the new proof](CHALLENGE.md#the-30-second-run). Timings exclude proof generation. [Reproduction commands](#reproduce-a-shorter-native-proof) · [Cold input and zstd timings](RESULTS.md#local-storage-and-compressed-input)
+**Shorter FLT proof.** [Seven reductions](benchmark/REDUCTIONS.md), [new proofs of 62 norm identities](CHALLENGE.md#reproving-the-cyclotomic-norms) and [sharing learned lemmas](CHALLENGE.md#merging-the-learned-proofs) removed **52.00%** of the original claims. The [matched timings](CHALLENGE.md#the-30-second-run) went from 42.50 s to 37.30 s median without page advice and from 34.23 s to 29.99 s with huge pages. Timings exclude proof generation. [Reproduction commands](#reproduce-a-shorter-native-proof) · [Cold input and zstd timings](RESULTS.md#local-storage-and-compressed-input)
 
 [Earlier proof layouts and alternative checker builds](RESULTS.md#fusing-the-application-handler)
 are reported separately.
@@ -207,7 +207,8 @@ The first command generates the [shorter proof](CHALLENGE.md#reproduction)
 and runs both checkers without page advice. The second runs the same
 released checker with huge pages requested. For the [four alternating
 pairs](CHALLENGE.md#the-30-second-run), run
-`CPU=17 python3 benchmark/layout_time.py --baseline`.
+`CPU=17 python3 benchmark/layout_time.py --baseline`. Add `--plain`
+to repeat the comparison without page advice.
 
 The older reduction and checker experiments have separate targets.
 

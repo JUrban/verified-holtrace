@@ -1,5 +1,6 @@
 """Check the score records and make sure a valid proof of another goal loses."""
 from pathlib import Path
+from statistics import median
 import csv
 import json
 import subprocess
@@ -52,7 +53,8 @@ for name,sha in {**LAYOUTS,"merged":profiles[5]["proof"]["sha256"]}.items():
     assert run["stats"]["claims"] == profiles[5]["proof"]["claims"]
     assert run["stats"]["ops"] == 26 and not run["stats"]["remaining"]
 for file,other,pairs,advice in [("layout-huge","palette",2,True),
-                                ("layout-baseline-huge","norms",4,True)]:
+                                ("layout-baseline-huge","norms",4,True),
+                                ("layout-baseline-plain","norms",4,False)]:
     study = json.loads(Path(f"benchmark/{file}.json").read_text())
     assert study["programs"] == profiles[0]["programs"] and study["page_advice"] == advice
     assert study["cpu"] == profiles[0]["cpu"]
@@ -67,6 +69,15 @@ for file,other,pairs,advice in [("layout-huge","palette",2,True),
             assert 0 <= sample["pages"]["anon_huge_kib"] <= sample["pages"]["anonymous_kib"]
             if advice:
                 assert sample["pages"]["anon_huge_kib"] > .9999*sample["pages"]["anonymous_kib"]
+            else:
+                assert sample["pages"]["anon_huge_kib"] == 0
+    if other=="norms":
+        times = [[s["wall_s"] for s in study["results"][key]["samples"]]
+                 for key in ("norms","sparse")]
+        savings = [100*(1-y/x) for x,y in zip(*times,strict=True)]
+        assert min(savings)>0
+        assert [round(median(t),2) for t in times] == ([34.23,29.99] if advice else [42.50,37.30])
+        assert round(median(savings),1) == (12.4 if advice else 12.2)
 cost = json.loads(Path("benchmark/norm-cost.json").read_text())
 assert cost["lemmas"] == AUX and cost["export"] == RAW
 assert cost["data"] == profiles[1]["proof"]["sha256"]
