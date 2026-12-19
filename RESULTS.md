@@ -3117,6 +3117,29 @@ separate series, so a comparison across files is unpaired. Reproduce
 with `CPU=17 make bench-instances-snapshot bench-closed-snapshot`,
 then `make test-pages` to audit the [archived samples](benchmark/PAGES.md).
 
+#### Fused application on the atomic proof
+
+[Five alternating pairs](benchmark/paired-fused-atoms.json) on CPU 17
+used the [cleanly proved fused image](#clean-fused-proof) and the
+preallocated C control, both with huge-page advice. Each process
+started from the beginning of the same warm 3,104,763,596-byte
+certificate. All runs accepted the 81,168,680 claims. The verified
+checker also enforced the task and all 26 anchors.
+
+| Program | Median s | Range s | User median s | System median s | Peak KiB |
+|---|---:|---:|---:|---:|---:|
+| Modified C, reserved snapshot | 100.875 | 97.386–115.109 | 93.422 | 7.447 | 19,759,620 |
+| `checker-fused --huge-pages` | 49.070 | 49.028–49.456 | 45.839 | 3.214 | 18,634,992 |
+
+The within-pair wall-time ratio had median 0.486 and range
+0.428–0.507. [Coverage at 30 s](benchmark/PAGES.md) was 99.997%
+in every x86 run. C reached 91.35% in its first run and 99.57%
+in the other four. Other cores ran full-file comparisons and
+correctness tests. Offline proof production is excluded.
+Run `CPU=17 make bench-fused-atoms` after `make reduce-fermat`.
+The smaller [compound proof](#matching-compound-data-terms)
+is a different input.
+
 ### Congruence and beta chains
 
 An internal edge connects two instructions in the selected family if

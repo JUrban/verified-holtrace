@@ -1,6 +1,6 @@
 # Huge-page coverage during pruned FLT checking
 
-Each row measures a fresh process on CPU 17. Wall time includes allocation,
+Each row measures a fresh process on one core. Wall time includes allocation,
 reading the warm input, checking it and exiting. The parent sampled
 `smaps_rollup` on the same core 30 seconds after launch for the shortened
 proofs, 45 seconds for the newer original-file pairs and 65 seconds for
@@ -11,13 +11,13 @@ different points in the file.
 
 The [experiment notes](../RESULTS.md#measuring-actual-page-coverage)
 describe each allocation policy. `holtrace-20261122` is the upstream
-C checker. `reference-…` programs use modified C allocation. `typed-…`
-programs use the x86 checker. Times are in seconds, memory in KiB.
+C checker. `reference-…` programs use modified C allocation. `typed-…`,
+`verified-holtrace` and `checker-fused` use the x86 checker. Times are in seconds, memory in KiB.
 Run `make test-pages` to check this report against the raw data.
 
 ## Neither program requests huge pages
 
-[Raw measurements](paired-base.json)
+[Raw measurements](paired-base.json) on CPU 17
 
 | Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
 |---:|---|---:|---:|---:|---:|---:|
@@ -41,7 +41,7 @@ Median within-pair wall-time ratio (`typed-start-base` / `holtrace-20261122`) wa
 
 ## C vectors and input snapshot reserved
 
-[Raw measurements](paired-snapshot.json)
+[Raw measurements](paired-snapshot.json) on CPU 17
 
 | Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
 |---:|---|---:|---:|---:|---:|---:|
@@ -65,7 +65,7 @@ Median within-pair wall-time ratio (`typed-start` / `reference-snapshot`) was 0.
 
 ## Direct projection against the reserved C snapshot
 
-[Raw measurements](paired-mask-snapshot.json)
+[Raw measurements](paired-mask-snapshot.json) on CPU 17
 
 | Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
 |---:|---|---:|---:|---:|---:|---:|
@@ -89,7 +89,7 @@ Median within-pair wall-time ratio (`typed-mask-start` / `reference-snapshot`) w
 
 ## Locality against the reserved C snapshot
 
-[Raw measurements](paired-near-snapshot.json)
+[Raw measurements](paired-near-snapshot.json) on CPU 17
 
 | Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
 |---:|---|---:|---:|---:|---:|---:|
@@ -113,7 +113,7 @@ Median within-pair wall-time ratio (`typed-near-start` / `reference-snapshot`) w
 
 ## Locality without page advice
 
-[Raw measurements](paired-near-base.json)
+[Raw measurements](paired-near-base.json) on CPU 17
 
 | Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
 |---:|---|---:|---:|---:|---:|---:|
@@ -137,7 +137,7 @@ Median within-pair wall-time ratio (`typed-near-base` / `holtrace-20261122`) was
 
 ## Fused reader against the reserved C snapshot
 
-[Raw measurements](paired-scan-snapshot.json)
+[Raw measurements](paired-scan-snapshot.json) on CPU 17
 
 | Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
 |---:|---|---:|---:|---:|---:|---:|
@@ -161,7 +161,7 @@ Median within-pair wall-time ratio (`typed-scan-start` / `reference-snapshot`) w
 
 ## Fused reader without page advice
 
-[Raw measurements](paired-scan-base.json)
+[Raw measurements](paired-scan-base.json) on CPU 17
 
 | Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
 |---:|---|---:|---:|---:|---:|---:|
@@ -185,7 +185,7 @@ Median within-pair wall-time ratio (`typed-scan-base` / `holtrace-20261122`) was
 
 ## Direct dispatch against the reserved C snapshot
 
-[Raw measurements](paired-late-snapshot.json)
+[Raw measurements](paired-late-snapshot.json) on CPU 17
 
 | Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
 |---:|---|---:|---:|---:|---:|---:|
@@ -209,7 +209,7 @@ Median within-pair wall-time ratio (`typed-late-start` / `reference-snapshot`) w
 
 ## Direct dispatch without page advice
 
-[Raw measurements](paired-late-base.json)
+[Raw measurements](paired-late-base.json) on CPU 17
 
 | Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
 |---:|---|---:|---:|---:|---:|---:|
@@ -233,7 +233,7 @@ Median within-pair wall-time ratio (`typed-late-base` / `holtrace-20261122`) was
 
 ## Combined checker against the reserved C snapshot
 
-[Raw measurements](paired-checker-snapshot.json)
+[Raw measurements](paired-checker-snapshot.json) on CPU 17
 
 | Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
 |---:|---|---:|---:|---:|---:|---:|
@@ -257,7 +257,7 @@ Median within-pair wall-time ratio (`verified-holtrace` / `reference-snapshot`) 
 
 ## Combined checker against unmodified C
 
-[Raw measurements](paired-checker-base.json)
+[Raw measurements](paired-checker-base.json) on CPU 17
 
 | Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
 |---:|---|---:|---:|---:|---:|---:|
@@ -281,7 +281,7 @@ Median within-pair wall-time ratio (`verified-holtrace` / `holtrace-20261122`) w
 
 ## 89,833,265 claims against the reserved C snapshot
 
-[Raw measurements](paired-instances-snapshot.json)
+[Raw measurements](paired-instances-snapshot.json) on CPU 17
 
 | Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
 |---:|---|---:|---:|---:|---:|---:|
@@ -305,7 +305,7 @@ Median within-pair wall-time ratio (`verified-holtrace` / `reference-snapshot`) 
 
 ## 86,840,379 claims against the reserved C snapshot
 
-[Raw measurements](paired-closed-snapshot.json)
+[Raw measurements](paired-closed-snapshot.json) on CPU 17
 
 | Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
 |---:|---|---:|---:|---:|---:|---:|
@@ -327,9 +327,33 @@ Median within-pair wall-time ratio (`verified-holtrace` / `reference-snapshot`) 
 | `build/reference-snapshot/holtrace-verify` | 103.647 | 102.649–113.641 | 99.290 | 4.451 | 20,107,540 | 99.5676%–99.5881% |
 | `build/verified-holtrace` | 50.667 | 49.948–52.009 | 47.090 | 3.354 | 19,458,040 | 99.9970%–99.9971% |
 
+## Fused application, 81,168,680 claims against the reserved C snapshot
+
+[Raw measurements](paired-fused-atoms.json) on CPU 17
+
+| Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | `reference-snapshot` | 115.109 | 30.031 | 7,292,928 | 7,983,660 | 91.3482% |
+| 1 | `checker-fused` | 49.220 | 30.030 | 10,436,608 | 10,436,916 | 99.9970% |
+| 2 | `checker-fused` | 49.070 | 30.030 | 10,518,528 | 10,518,836 | 99.9971% |
+| 2 | `reference-snapshot` | 104.605 | 30.030 | 8,515,584 | 8,551,968 | 99.5746% |
+| 3 | `reference-snapshot` | 97.535 | 30.030 | 8,515,584 | 8,551,968 | 99.5746% |
+| 3 | `checker-fused` | 49.456 | 30.030 | 10,426,368 | 10,426,676 | 99.9970% |
+| 4 | `checker-fused` | 49.046 | 30.030 | 10,481,664 | 10,481,980 | 99.9970% |
+| 4 | `reference-snapshot` | 97.386 | 30.030 | 8,515,584 | 8,551,972 | 99.5745% |
+| 5 | `reference-snapshot` | 100.875 | 30.030 | 8,515,584 | 8,551,968 | 99.5746% |
+| 5 | `checker-fused` | 49.028 | 30.030 | 10,469,376 | 10,469,688 | 99.9970% |
+
+Median within-pair wall-time ratio (`checker-fused` / `reference-snapshot`) was 0.4860, ranging from 0.4276 to 0.5071.
+
+| Program | Median s | Range s | User s | System s | Peak RSS KiB | Coverage range |
+|---|---:|---:|---:|---:|---:|---:|
+| `build/reference-snapshot/holtrace-verify` | 100.875 | 97.386–115.109 | 93.422 | 7.447 | 19,759,620 | 91.3482%–99.5746% |
+| `build/checker-fused` | 49.070 | 49.028–49.456 | 45.839 | 3.214 | 18,634,992 | 99.9970%–99.9971% |
+
 ## C vector allocation controls
 
-[Raw measurements](all-hints.json)
+[Raw measurements](all-hints.json) on CPU 17
 
 | Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
 |---:|---|---:|---:|---:|---:|---:|
@@ -360,7 +384,7 @@ Median within-pair wall-time ratio (`verified-holtrace` / `reference-snapshot`) 
 
 ## Page advice only in the x86 launchers
 
-[Raw measurements](thp-triples.json)
+[Raw measurements](thp-triples.json) on CPU 17
 
 | Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
 |---:|---|---:|---:|---:|---:|---:|

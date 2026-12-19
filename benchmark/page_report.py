@@ -128,7 +128,7 @@ def summarize(path):
 def archive():
     print("""# Huge-page coverage during pruned FLT checking
 
-Each row measures a fresh process on CPU 17. Wall time includes allocation,
+Each row measures a fresh process on one core. Wall time includes allocation,
 reading the warm input, checking it and exiting. The parent sampled
 `smaps_rollup` on the same core 30 seconds after launch for the shortened
 proofs, 45 seconds for the newer original-file pairs and 65 seconds for
@@ -139,8 +139,8 @@ different points in the file.
 
 The [experiment notes](../RESULTS.md#measuring-actual-page-coverage)
 describe each allocation policy. `holtrace-20261122` is the upstream
-C checker. `reference-…` programs use modified C allocation. `typed-…`
-programs use the x86 checker. Times are in seconds, memory in KiB.
+C checker. `reference-…` programs use modified C allocation. `typed-…`,
+`verified-holtrace` and `checker-fused` use the x86 checker. Times are in seconds, memory in KiB.
 Run `make test-pages` to check this report against the raw data.""")
     for title, name in (
         ("Neither program requests huge pages", "paired-base"),
@@ -156,11 +156,14 @@ Run `make test-pages` to check this report against the raw data.""")
         ("Combined checker against unmodified C", "paired-checker-base"),
         ("89,833,265 claims against the reserved C snapshot", "paired-instances-snapshot"),
         ("86,840,379 claims against the reserved C snapshot", "paired-closed-snapshot"),
+        ("Fused application, 81,168,680 claims against the reserved C snapshot", "paired-fused-atoms"),
         ("C vector allocation controls", "all-hints"),
         ("Page advice only in the x86 launchers", "thp-triples"),
     ):
-        print(f"\n## {title}\n\n[Raw measurements]({name}.json)\n")
-        summarize(Path(__file__).with_name(name+".json"))
+        path = Path(__file__).with_name(name+".json")
+        cpu = json.loads(path.read_text())["cpu"]
+        print(f"\n## {title}\n\n[Raw measurements]({name}.json) on CPU {cpu}\n")
+        summarize(path)
 
 
 if __name__ == "__main__":
