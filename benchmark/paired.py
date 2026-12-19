@@ -14,7 +14,10 @@ modes.add_argument("--library", choices=("prime", "multi"))
 modes.add_argument("--base", action="store_true")
 modes.add_argument("--snapshot", action="store_true")
 modes.add_argument("--origin", action="store_true")
-parser.add_argument("--instances", action="store_true",
+proof = parser.add_mutually_exclusive_group()
+proof.add_argument("--closed", dest="instances", action="store_const", const="closed",
+                   help="use the pinned closed-literal proof of Fermat")
+proof.add_argument("--instances", action="store_const", const="instances",
                     help="use the pinned native specialization proof of Fermat")
 for field in ("c", "candidate", "path"):
     parser.add_argument(field)
@@ -26,7 +29,7 @@ expected = None
 if args.instances:
     if not (args.snapshot or args.base) or candidate != "build/verified-holtrace":
         raise ValueError("use --snapshot or --base with the combined checker")
-    data = json.loads(Path(__file__).with_name("instances-fermat.json").read_text())
+    data = json.loads(Path(__file__).with_name(f"{args.instances}-fermat.json").read_text())
     if data["image"] != digest(candidate+".image") or fingerprint != data["after"]["sha256"]:
         raise ValueError("wrong checker or instance proof")
     expected = data["after"]["reference"]

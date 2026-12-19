@@ -2680,6 +2680,25 @@ Re-pruning reduced the previous 82,818 claims to 82,147. Both checkers
 accepted the file before and after pruning. `CPU=18 make test-instances`
 repeats both searches and all controls.
 
+On [FLT](benchmark/closed-fermat.json), this pass found 1,206,091
+replacements with 2,238,939 variable assignments. After pruning it
+removed another 2,992,886 claims and 5,511,630 term declarations.
+Unmodified C and the released checker both accepted the new native
+proof. The latter checked all 26 anchors and the same closed FLT goal.
+
+| Compared with original pruned FLT | Claims | Terms | Bytes |
+|---|---:|---:|---:|
+| Original | 109,639,392 | 212,606,319 | 3,915,837,298 |
+| After the closed pass and pruning | 86,840,379 | 188,471,146 | 3,282,827,695 |
+| Reduction | 20.79% | 11.35% | 16.17% |
+
+Starting with `build/fermat-instances.50`, run
+`CPU=14 KEEP=1 make closed-fermat` to produce `build/fermat-closed.50`.
+Its SHA-256 is
+`7368b255f8b0975009ca8ae33d538de696281ab30536ac90ead1c9f0b8c961d7`.
+This measurement concerns proof size. In particular, a substitution
+can be more expensive to check than the inferences it replaces.
+
 ### Congruence and beta chains
 
 An internal edge connects two instructions in the selected family if

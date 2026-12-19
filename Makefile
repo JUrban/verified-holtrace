@@ -2325,6 +2325,12 @@ test-shortening: shortening-tools
 shorten-fermat: shortening-tools
 	ulimit -s 262144 && taskset -c $${CPU:-17} python3 benchmark/shortening.py fermat $(if $(filter 1,$(KEEP)),--keep) >build/shortening-fermat.json
 .PHONY: bench-subsumed bench-instances bench-instances-snapshot
+.PHONY: bench-closed-snapshot bench-closed
+bench-closed-snapshot: checker reference-snapshot build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot --closed build/reference-snapshot/holtrace-verify build/verified-holtrace build/fermat-closed.50 >build/paired-closed-snapshot.json
+bench-closed: checker build/measure
+	CPU=$${CPU:-14} python3 benchmark/shortened-pairs.py fermat --closed >build/closed-pairs.json
+	python3 benchmark/shortened-pairs.py --summary build/closed-pairs.json
 bench-instances-snapshot: checker reference-snapshot build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot --instances build/reference-snapshot/holtrace-verify build/verified-holtrace build/fermat-instances.50 >build/paired-instances-snapshot.json
 bench-instances: checker build/measure
