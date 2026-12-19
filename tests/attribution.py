@@ -6,7 +6,8 @@ import sys
 import tempfile
 
 sys.path.insert(0, "benchmark")
-from attribution import account, boundaries, reproduce
+from attribution import account, boundaries, reproduce, split_pid
+from production import EXPORT, materialize, survivors
 
 
 def reject(call):
@@ -44,6 +45,30 @@ with tempfile.TemporaryDirectory(dir="build") as directory:
     for bad in ([0,1,1], [0,1,1,1,1], [1,2,1,0], [1,0,0,0]):
         (work/"last.map").write_bytes(bytes(bad))
         reject(read)
+    # Intersect total and segment MB ranges across a segment break.
+    log.write_text("""@@FB /test/tree/FLT/cyclotomic_class.ml cpu=1.0 seg=2 bytes=2500000@@
+val CYCLOTOMIC_FIELD_PID_11 : thm =
+@@HTMEM cpu=1 seg=2 seg_mb=1 total_mb=3 files=1 phrases=10@@
+val CYCLOTOMIC_FIELD_PID_13 : thm =
+@@HTMEM cpu=5 seg=3 seg_mb=1 total_mb=6 files=1 phrases=11@@
+@@FE /test/tree/FLT/cyclotomic_class.ml ok=true cpu=5.0 seg=3 bytes=6250000 rss_kb=1@@
+""")
+    ends = [1500000, 5000000, 6400000]
+    points = list(boundaries(log, ends))
+    assert split_pid(log, ends, points) == (3000000, 3500000, 6250000)
+    assert ("<boundary>", 3500000) in points and ("<PID_13>", 6250000) in points
+    log.write_text(log.read_text().replace("phrases=11", "phrases=12"))
+    reject(lambda: split_pid(log, ends, list(boundaries(log, ends))))
+    # The EOF copy relies on a particular export and distances to the
+    # referenced theorem and term. Refuse changes to that suffix.
+    raw = b"P!@\nt@\nR&\ne0^&\nt!\nE1CBG!\ne1 0#\ne0!$\nt!\n" + EXPORT
+    assert materialize(raw) == raw + b"S#\nt%\n"
+    reject(lambda: materialize(raw.replace(b"/#", b"/!")))
+    reject(lambda: materialize(raw.replace(b"e0!$\n", b"")))
+    assert survivors([7,3,1], bytes([1,0,1])) == [7,1]
+    reject(lambda: survivors([1], b""))
+    reject(lambda: survivors([1,2], bytes([0,2])))
+
     # A fresh rewrite with recording enabled must still match both pinned
     # checker verdicts, the digest and the original claim count.
     result = reproduce("prime", "shortened", work, maps=work)
