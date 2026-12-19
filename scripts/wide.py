@@ -102,8 +102,11 @@ def main():
     parser.add_argument("--late", action="store_true", help="use direct dispatch for e and ordinary t")
     mode.add_argument("--thp", action="store_true", help="ask Linux for huge pages in the launcher")
     mode.add_argument("--multi", action="store_true")
+    parser.add_argument("--deep", action="store_true", help="use a 384 KiB work stack")
     parser.add_argument("--framer-task", action="store_true", help="prove and emit the framer task")
     args = parser.parse_args()
+    if args.deep and (not args.checker or args.profile):
+        parser.error("--deep requires --checker without profiling")
     if args.framer_task and not (args.checker and args.compose):
         parser.error("--framer-task needs --checker --compose")
     if args.checker:
@@ -162,6 +165,9 @@ def main():
                             if args.marker:
                                 import marker
                                 marker.specialize(root)
+    if args.deep:
+        import deep
+        deep.specialize(root)
     if args.thp:
         once(root/"Makefile", "-DHT_WIDE -o $@ src/typed_launch.c",
              "-DHT_WIDE -DHT_THP -o $@ src/typed_launch.c")
@@ -202,7 +208,7 @@ def main():
             if args.late:
                 target = "typed-quartet" if args.quartet else "typed-marker" if args.marker else "typed-refs" if args.refs else "typed-late"
             if args.checker:
-                target = "typed-combined"
+                target = "typed-deep" if args.deep else "typed-combined"
             count = 14
             pair = (out/"near.bin").read_bytes()
             if len(pair) != 115 or core.count(pair) != 3:
@@ -235,8 +241,9 @@ def main():
             if args.checker:
                 subprocess.run(["make", "link-checker"], cwd=root, check=True)
                 test_linked("verified-holtrace")
+                dest = "checker-deep" if args.deep else "verified-holtrace"
                 for suffix in ("", ".image", ".bin"):
-                    install(out/("verified-holtrace"+suffix), build/("verified-holtrace"+suffix))
+                    install(out/("verified-holtrace"+suffix), build/(dest+suffix))
             if args.frame and not args.late:
                 subprocess.run(["make", "link-hint-scan"], cwd=root, check=True)
                 for mode in ("scan-start", "scan-base"):
@@ -277,7 +284,7 @@ def main():
                      '(ht_write_framer "../framer.tokens"; print_endline "TYPED_CHECKED")')
             subprocess.run(["scripts/prove.sh", "typed"], cwd=root, check=True)
             if args.framer_task:
-                install(out/"framer.tokens", build/"framer.tokens")
+                install(out/"framer.tokens", build/("deep-framer.tokens" if args.deep else "framer.tokens"))
         else:
             subprocess.run(["make", "-j2", "prove-outer"], cwd=root, check=True)
 

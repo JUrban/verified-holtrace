@@ -1678,8 +1678,8 @@ prove-compact:
 	python3 scripts/wide.py --compact --compose
 
 build/sequents: benchmark/subsume.hpp benchmark/footprint.hpp benchmark/implicit.hpp
-build/sequents build/blocks: benchmark/tracefile.hpp
-build/shorten build/sequents build/redirect build/blocks: build/%: benchmark/%.cpp benchmark/wire.hpp | build
+build/depth build/sequents build/blocks: benchmark/tracefile.hpp
+build/depth build/shorten build/sequents build/redirect build/blocks: build/%: benchmark/%.cpp benchmark/wire.hpp | build
 	$(CXX) $(CFLAGS) -std=c++17 -o $@ $<
 build/live: benchmark/live.cpp benchmark/wire.hpp | build
 	$(CXX) $(CFLAGS) -std=c++17 -o $@ $<
@@ -2241,6 +2241,16 @@ link-framer-task: build/framer-goal.h build/startup.bin build/digits.bin build/s
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_ADAPT -DHT_FRAMER_TASK -DHT_START_CORE='"build/verified-holtrace.bin"' -o build/check-framer src/typed_launch.c src/startcall.S
 	objcopy -O binary -j .ht_start build/check-framer build/check-framer.image
 	cmp build/verified-holtrace.image build/check-framer.image
+.PHONY: deep-checker prove-deep link-deep-task
+deep-checker:
+	python3 scripts/wide.py --checker --deep
+prove-deep:
+	python3 scripts/wide.py --checker --deep --compose --framer-task
+link-deep-task: build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h
+	python3 scripts/pins.py build/deep-framer.tokens build/framer-goal.h --framer
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_ADAPT -DHT_FRAMER_TASK -DHT_START_CORE='"build/checker-deep.bin"' -o build/check-framer-deep src/typed_launch.c src/startcall.S
+	objcopy -O binary -j .ht_start build/check-framer-deep build/check-framer-deep.image
+	cmp build/checker-deep.image build/check-framer-deep.image
 .PHONY: link-archive
 link-archive: build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h build/multi-goal.h
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_ADAPT -DHT_MULTI -DHT_PAGE_OPTION -DHT_ARCHIVE_DUMP -DHT_START_CORE='"build/verified-holtrace.bin"' -o build/archive src/typed_launch.c src/startcall.S
