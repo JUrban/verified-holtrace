@@ -1050,6 +1050,46 @@ full-file comparison in which the experimental checker beats C.
 The published typed machine theorem uses the earlier section and still
 requires a concrete initial layout and a proof of the record-handler contract.
 
+### All six orders on one core
+
+[The three-way run](benchmark/triples.json) compares C, the original
+wide checker and the filtered checker on the same warm 3,915,837,298-byte
+pruned FLT file. On CPU 17 each ran once per group in a fresh process.
+The [six orders](benchmark/triples.py) put each program first, second and
+third twice each. Long HOL Light jobs were paused for the entire series.
+Short interactive proof steps and edits continued on other cores.
+Wall time includes starting the checker, reading or mapping the input,
+checking and exiting. C reads stdin. Both x86 builds additionally check
+the axiom policy, 26 declarations and exact goal. All 18 processes
+accepted. The raw data include the input and binary hashes and verdicts.
+
+| Program | Median | Range | Peak RSS |
+|---|---:|---:|---:|
+| C reference | 127.227 s | 126.277–129.222 s | 23,052,332 KiB |
+| Original wide x86 | 136.700 s | 136.172–140.015 s | 22,097,236 KiB |
+| Experimental filtered x86 | 110.457 s | 109.731–110.832 s | 22,097,236 KiB |
+
+Compute the wall-time ratio within each group, then take the median
+of those six ratios. This avoids combining C baselines from sessions
+with different host loads.
+
+| Time ratio | Median | Range |
+|---|---:|---:|
+| Wide / C | 1.0759 | 1.0538–1.1068 |
+| Filtered / C | 0.8682 | 0.8555–0.8761 |
+| Filtered / wide | 0.8069 | 0.7916–0.8119 |
+
+Filtered finished first in all six groups, using 13.18% less time than
+C and 19.31% less than wide by these ratios. Wide took 7.59% longer
+than C. These measurements apply to the pinned builds and warm-file
+conditions here. The conditional machine theorem covers the original
+wide section. Its handler proof remains incomplete and the filter
+instructions still need verification.
+
+After preparing the pruned file and reference checker, use
+`CPU=17 make bench-triples` on a similarly quiet host. The target writes
+`build/triples.json` and takes no action on other processes.
+
 ### A second library under the T visit limit
 
 `CPU=17 make test-typed-multi` uses the public `multi.50` installed
