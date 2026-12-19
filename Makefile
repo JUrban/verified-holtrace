@@ -2248,9 +2248,9 @@ link-archive: build/startup.bin build/digits.bin build/short.bin build/typed-goa
 shortening-tools: checker build/shorten build/sequents build/redirect
 	$(MAKE) link-archive
 test-shortening: shortening-tools
-	taskset -c $${CPU:-18} python3 benchmark/shortening.py prime | cmp - benchmark/shortening-prime.json
+	set -o pipefail; taskset -c $${CPU:-18} python3 benchmark/shortening.py prime | cmp - benchmark/shortening-prime.json
 shorten-fermat: shortening-tools
-	taskset -c $${CPU:-17} python3 benchmark/shortening.py fermat >build/shortening-fermat.json
+	ulimit -s 262144 && taskset -c $${CPU:-17} python3 benchmark/shortening.py fermat $(if $(filter 1,$(KEEP)),--keep) >build/shortening-fermat.json
 test-checker: checker build/octets-4-test
 	build/octets-4-test
 	build/octets-4-test build/prime.50

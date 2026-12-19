@@ -44,7 +44,7 @@ def check_pruned(src, out, task, name):
                            map(int, match.groups()), strict=True)))
 
 
-def experiment(task, tmp):
+def experiment(task, tmp, keep=None):
     if task == "prime":
         src = Path("build/prime.50")
         digest = "dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631"
@@ -72,9 +72,16 @@ def experiment(task, tmp):
     for mode, source in [("sharing",src), ("combined",simple)]:
         switch = transform(shared, "build/redirect", source, reps)
         report[mode] = dict(**switch, **check_pruned(shared, tmp/"pruned", task, name))
+    if keep is not None:
+        # The temporary directory and the destination are siblings under build.
+        # Hard linking fails if the destination already exists.
+        os.link(tmp/"pruned", keep)
     return report
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] not in (["prime"], ["fermat"], ["fermat", "--keep"]):
+        raise SystemExit("use prime, fermat or fermat --keep")
+    keep = Path("build/fermat-shortened.50") if "--keep" in sys.argv else None
     with tempfile.TemporaryDirectory(dir="build") as directory:
-        print(json.dumps(experiment(sys.argv[1], Path(directory)), indent=2))
+        print(json.dumps(experiment(sys.argv[1], Path(directory), keep), indent=2))
