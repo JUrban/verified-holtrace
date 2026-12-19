@@ -73,7 +73,7 @@ def specialize(root):
          ("let HT_TD_SEED_WORDS =", """let HT_COMPACT_SEED = prove
  (`ht_filtered_word [(1,word 1);(0,word 0)] = word 12884901892`,
   REWRITE_TAC[ht_filtered_word;ht_chain_mask;ht_chain_bit;ht_head;SND;FST;ARITH] THEN
-  CONV_TAC WORD_REDUCE_CONV);;
+  CONV_TAC WORD_REDUCE_CONV THEN CONV_TAC NUM_REDUCE_CONV THEN CONV_TAC WORD_REDUCE_CONV);;
 
 let HT_TD_SEED_WORDS ="""),
          ("ASM_CASES_TAC `d = 0` THEN ASM_REWRITE_TAC[ht_head;FST;ARITH]",
