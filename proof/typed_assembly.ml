@@ -63,7 +63,7 @@ needs "../../proof/typed_instance.ml";;
 needs "../../proof/typed_transition.ml";;
 needs "../../proof/typed_companion.ml";;
 needs "../../proof/typed_cases.ml";;
-needs "../../proof/typed_ordinary.ml";;
+needs "../../proof/typed_normal.ml";;
 needs "../../proof/typed_forward.ml";;
 needs "../../proof/typed_pick.ml";;
 needs "../../proof/typed_claim.ml";;
@@ -94,3 +94,47 @@ let HT_TD_DECL_MACHINE = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_DECL_CASE;;
 let HT_TD_CONST_MACHINE = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_CONST_CASE;;
 let HT_TD_PARTIAL = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_REDUCED;;
 let HT_TD_SINGLETON_MACHINE = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_SINGLETON;;
+
+(* Make the interface explicit. No arbitrary machine predicate or
+   per-record transition assumption occurs at the call boundary. *)
+let ht_typed_layout = new_definition
+ `ht_typed_layout a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+       ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors <=>
+    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+       ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
+    ht_td_a_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+       ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
+    ht_td_b_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+       ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
+    ht_td_d_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+       ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
+    ht_td_law_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+       ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
+    ht_td_x_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+       ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
+    ht_td_def_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+       ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
+    ht_td_c_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+       ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
+    ht_td_user_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+       ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
+    ht_td_decl_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+       ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
+    ht_td_const_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+       ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
+    ht_td_ordinary_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+       ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors`;;
+
+let HT_TYPED_MACHINE = prove
+ (`!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+       ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors.
+    ht_typed_layout a bs (pc+114) stack layout classes cells ends room limit pool base cap lb lc lh ids
+       ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
+    ==> hoare x86
+      (ht_td_startup a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+         ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors)
+      (\s. ht_drive_return stack ra b x y (read RAX s) s /\
+           (read RAX s = word 0 \/ read RAX s = word 1 /\
+            ?ds. ht_flt_check (MAP val bs) = SOME ds /\ ht_pflt_result (MAP ht_translate ds)))`,
+  REWRITE_TAC[ht_typed_layout] THEN
+  MATCH_ACCEPT_TAC (REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_ALL_CASES));;
