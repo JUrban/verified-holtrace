@@ -52,5 +52,10 @@ def specialize(root):
             p.write_text(new)
     if counts != expected:
         raise ValueError(f"unexpected stack operands {counts}")
-    p = root/"tests/entry.py"
-    p.write_text(adjust(p.read_text()))
+    # Match the boundary cases and the size of their synthetic DAGs.
+    for name in ("smatch.c", "tmatch.c", "visit.c"):
+        p = root/"tests"/name
+        new = adjust(p.read_text())
+        for n in (6200, 7000, 7001):
+            new = new.replace(f"[{n}]", f"[{n+(SCALE-1)*6144}]")
+        p.write_text(new)

@@ -8,16 +8,19 @@ base=$PWD
 export OCAMLPATH="$base/local" CAML_LD_LIBRARY_PATH="$base/local/zarith"
 export HOLLIGHT_DIR=$base/replay-hol
 name=frame-export
-if [[ ${BUFFERED:-0} == 1 || ${INDEXED:-0} == 1 ]]; then
+if [[ ${BUFFERED:-0} == 1 || ${INDEXED:-0} == 1 || ${IDENTITY:-0} == 1 ]]; then
     name=frame-buffered
     work=$(mktemp -d "$base/exp-XXXXXXXX")
     args=()
-    if [[ ${INDEXED:-0} == 1 ]]; then
+    if [[ ${IDENTITY:-0} == 1 ]]; then
+        name=frame-identity
+        args=(--identity)
+    elif [[ ${INDEXED:-0} == 1 ]]; then
         name=frame-indexed
         args=(--indexed)
     fi
     python3 ../scripts/buffer-export.py "$HOLLIGHT_DIR" "$work/hol" "${args[@]}"
-    if [[ $name == frame-indexed ]]; then
+    if [[ $name == frame-indexed || $name == frame-identity ]]; then
         (cd "$work/hol"
          cp "$base/../scripts/export-slot.c" export_slot.c
          echo 'let () = ()' >export_cache.ml

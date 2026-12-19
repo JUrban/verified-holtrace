@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../build"
 base=$PWD
 export OCAMLPATH="$base/local" CAML_LD_LIBRARY_PATH="$base/local/zarith" LINE_EDITOR=env
-if [[ $1 == machine || $1 == exports || $1 == specified || $1 == outer || $1 == typed ]]; then
+if [[ $1 == machine || $1 == exports || $1 == specified || $1 == outer || $1 == typed || $1 == framer ]]; then
     # Rename two Model identifiers already used by the x86 theory.
     for model in modelset semantics; do
         sed -e 's/\belement\b/ht_model_element/g' -e 's/\bch\b/ht_model_ch/g' \
@@ -16,6 +16,11 @@ if [[ $1 == machine || $1 == exports || $1 == specified || $1 == outer || $1 == 
     cd s2n-bignum
 fi
 case $1 in
+  framer)
+    file=../../proof/framer_identity.ml
+    audit='check_axioms(); if hyp HT_FRAME_SUBROUTINE <> [] || frees(concl HT_FRAME_SUBROUTINE) <> [] || not(aconv (concl HT_FRAME_SUBROUTINE) ht_frame_spec) then failwith "incorrect framer identity" else (ht_framer_identity "../framer.sexp"; print_endline "FRAMER_CHECKED");;'
+    marker=FRAMER_CHECKED
+    ;;
   typed)
     python3 ../../scripts/export-modules.py --typed
     file=../../proof/typed_model.ml

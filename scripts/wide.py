@@ -174,6 +174,11 @@ def main():
     out = root/"build"
     out.mkdir()
     subprocess.run(["make", "-j2", "build/typed", "audit"], cwd=root, check=True)
+    if args.deep:
+        for unit in ("smatch", "tmatch", "visit"):
+            binary = "build/" + unit + "-test"
+            subprocess.run(["make", binary], cwd=root, check=True)
+            subprocess.run([binary], cwd=root, check=True)
     if args.filter:
         subprocess.run(["make", "build/try-filter"], cwd=root, check=True)
         for suffix in ("", ".bin", ".classes"):

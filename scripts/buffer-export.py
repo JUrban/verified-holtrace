@@ -5,7 +5,7 @@ import shutil
 import sys
 
 
-def adapt(text, indexed=False):
+def adapt(text, indexed=False, identity=False):
     # The upstream exporter flushes one buffered channel after each line and
     # times individual dictionary accesses. Only record time at stage boundaries.
     text, n = re.subn(r"^ +dedup_trace_\w+_time := .*Sys\.time\(\);\n", "",
@@ -29,6 +29,21 @@ def adapt(text, indexed=False):
         text = text.replace("Hashtbl.add thm2id th id", "Hashtbl.add thm2id hc id")
         if text.count("thm_id th") != 4 or text.count("Hashtbl.add thm2id hc id") != 1:
             raise ValueError("unexpected theorem dictionary")
+        if identity:
+            # DECODE_LEN_THM in s2n-bignum relies on physical sharing of the
+            # decoded suffix. Assign numeric IDs without replacing any kernel
+            # object by an earlier structurally equal one.
+            for kind, var in (("type", "ty"), ("term", "tm"), ("thm", "th")):
+                name = "id2"+kind
+                text = re.sub(r"let "+name+r" = Dynarray.make 0 \w+",
+                              "let "+name+" = ref 0", text)
+                text = text.replace("Dynarray.length "+name, "!"+name)
+                text = text.replace("Dynarray.get "+name+" id,id", var+",id")
+                text = text.replace("Dynarray.add_last "+name+" "+var, "incr "+name)
+                if text.count("!"+name) != 2 or text.count("incr "+name) != 1:
+                    raise ValueError(f"unexpected references to {name}")
+            if "Dynarray." in text[text.index("module Holtrace_save:"):]:
+                raise ValueError("unhandled use of the original archive")
         return '#load "export_cache.cma";;\n' + text
 
     # Default structural hashes of large terms collide frequently when they
@@ -54,4 +69,7 @@ if __name__ == "__main__":
     src, dest = map(Path, sys.argv[1:3])
     shutil.copytree(src, dest)
     out = dest/"holtrace_save.ml"
-    out.write_text(adapt(out.read_text(), sys.argv[3:] == ['--indexed']))
+    options = sys.argv[3:]
+    if options not in ([], ["--indexed"], ["--identity"]):
+        raise SystemExit("use src dest [--indexed|--identity]")
+    out.write_text(adapt(out.read_text(), bool(options), options == ["--identity"]))

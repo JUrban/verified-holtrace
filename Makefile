@@ -2232,8 +2232,13 @@ link-checker: build/startup.bin build/digits.bin build/short.bin build/typed-goa
 .PHONY: link-framer-task count-proof
 count-proof:
 	python3 scripts/count-proof.py
-.PHONY: export-frame
-export-frame: build/frame-byte.o build/walk.o build/index.o build/scan.o build/header.o build/get.o build/put.o build/line.o build/fetch.o build/pair.o build/record.o
+.PHONY: export-frame framer-identity check-joined
+check-joined: checker build/measure
+	CPU=$${CPU:-13} python3 benchmark/joined-check.py >build/checker-joined.json
+framer-identity:
+	scripts/prove.sh framer
+export-frame framer-identity: build/frame-byte.o build/walk.o build/index.o build/scan.o build/header.o build/get.o build/put.o build/line.o build/fetch.o build/pair.o build/record.o
+export-frame:
 	scripts/export-frame.sh
 build/framer-goal.h: build/framer.tokens scripts/pins.py
 	python3 scripts/pins.py $< $@ --framer
@@ -2241,6 +2246,7 @@ link-framer-task: build/framer-goal.h build/startup.bin build/digits.bin build/s
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_ADAPT -DHT_FRAMER_TASK -DHT_START_CORE='"build/verified-holtrace.bin"' -o build/check-framer src/typed_launch.c src/startcall.S
 	objcopy -O binary -j .ht_start build/check-framer build/check-framer.image
 	cmp build/verified-holtrace.image build/check-framer.image
+	cp build/verified-holtrace.bin build/check-framer.bin
 .PHONY: deep-checker prove-deep link-deep-task
 deep-checker:
 	python3 scripts/wide.py --checker --deep
@@ -2251,6 +2257,11 @@ link-deep-task: build/startup.bin build/digits.bin build/short.bin build/typed-g
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_ADAPT -DHT_FRAMER_TASK -DHT_START_CORE='"build/checker-deep.bin"' -o build/check-framer-deep src/typed_launch.c src/startcall.S
 	objcopy -O binary -j .ht_start build/check-framer-deep build/check-framer-deep.image
 	cmp build/checker-deep.image build/check-framer-deep.image
+	cp build/checker-deep.bin build/check-framer-deep.bin
+.PHONY: test-deep
+test-deep: checker deep-checker build/depth
+	taskset -c $${CPU:-18} python3 tests/depth.py
+	taskset -c $${CPU:-18} python3 tests/entry.py --compact --startup --deep --target prime build/checker-deep build/prime.50
 .PHONY: link-archive
 link-archive: build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h build/multi-goal.h
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_ADAPT -DHT_MULTI -DHT_PAGE_OPTION -DHT_ARCHIVE_DUMP -DHT_START_CORE='"build/verified-holtrace.bin"' -o build/archive src/typed_launch.c src/startcall.S

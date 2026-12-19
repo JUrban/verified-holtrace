@@ -73,7 +73,9 @@ def audit(gdb):
     code = Path(os.environ["HT_ELF"]+".bin").read_bytes()
     assert read(pc, len(code)) == code
     region("code", pc, len(code))
-    region("stack", stack-49688, 49688+8)
+    deep = os.environ.get("HT_DEEP") == "1"
+    workspace = 49688 + (7*49152 if deep else 0)
+    region("stack", stack-workspace, workspace+8)
     region("context", ctx, 512)
     region("input", a, length)
     with open(os.environ["HT_TRACE"], "rb") as f:
@@ -123,7 +125,11 @@ def audit(gdb):
 
     target = os.environ["HT_TARGET"]
     _, prime, fermat, eta, choice, infinity = tokens("typed")
-    goal = {"fermat": fermat, "prime": prime, "multi": tokens("multi")[0]}[target]
+    if target == "framer":
+        name = "deep-framer" if deep else "framer"
+        goal = list(map(int, Path("build", name+".tokens").read_text().split()))
+    else:
+        goal = {"fermat": fermat, "prime": prime, "multi": tokens("multi")[0]}[target]
     for offset, row in ((352, goal), (408, eta), (424, choice), (440, infinity)):
         vector(ctx+offset, row, f"target {offset}")
     vr, required = words(ctx+496, 2)
@@ -164,7 +170,8 @@ if __name__ == "__main__":
     parser.add_argument("--compact", action="store_true")
     parser.add_argument("--startup", action="store_true")
     parser.add_argument("--huge-pages", action="store_true")
-    parser.add_argument("--target", choices=("prime", "multi", "fermat"), default="fermat")
+    parser.add_argument("--deep", action="store_true")
+    parser.add_argument("--target", choices=("prime", "multi", "fermat", "framer"), default="fermat")
     parser.add_argument("elf")
     parser.add_argument("trace")
     args = parser.parse_args()
@@ -181,7 +188,7 @@ if __name__ == "__main__":
         pos = cmd.index("run")-1
         cmd[pos:pos] = ["-ex", "break *ht_startup"]
     env = dict(os.environ, HT_TEST_STARTUP=str(int(args.startup)), HT_ELF=elf, HT_TRACE=trace, HT_TARGET=args.target,
-               HT_COMPACT=str(int(compact)), DEBUGINFOD_URLS="")
+               HT_COMPACT=str(int(compact)), HT_DEEP=str(int(args.deep)), DEBUGINFOD_URLS="")
     r = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, text=True, timeout=180)
     print(r.stdout, end="")
     if args.startup and "STARTUP_POISONED" not in r.stdout.splitlines():
