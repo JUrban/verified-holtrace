@@ -109,6 +109,9 @@ static void projection_origins(const struct ht_projection *p, uint64_t named) {
     enum { BOUND=1, LAMBDA=2, SEEN=128 };
     uint8_t *kind=calloc(used+1,1);
     uint64_t hist[4]={0}, form[3]={0}, eligible=0, spare=0;
+#ifdef HT_NEAR_PROFILE
+    uint64_t excluded[32]={0};
+#endif
     if (!kind || p->filled>named) exit(111);
     for (uint64_t i=1;i<=used;i++) {
         uint64_t key=p->pool.records[i-1].key;
@@ -127,6 +130,12 @@ static void projection_origins(const struct ht_projection *p, uint64_t named) {
         if (kind[i]==0) {
             ++form[tag];
             if (!(p->masks[i]>>31)) ++spare;
+#ifdef HT_NEAR_PROFILE
+            /* Plain nodes contain no lambda marker. Their masks give
+               the free-variable collisions for every possible bit. */
+            for (uint32_t m=p->masks[i];m;m&=m-1)
+                ++excluded[__builtin_ctz(m)];
+#endif
         }
     }
     for (uint64_t i=1;i<=p->filled;i++) {
@@ -151,6 +160,11 @@ static void projection_origins(const struct ht_projection *p, uint64_t named) {
     }
     free(kind);
     if (eligible!=hist[0]) exit(111);
+#ifdef HT_NEAR_PROFILE
+    if (hist[0]-excluded[31]!=spare) exit(111);
+    for (unsigned bit=0;bit<32;bit++)
+        fprintf(stderr,"direct_%u=%lu\n",bit,hist[0]-excluded[bit]);
+#endif
     fprintf(stderr,"plain=%lu bound_only=%lu lambda_only=%lu both=%lu\n",
             hist[0],hist[1],hist[2],hist[3]);
     fprintf(stderr,"plain_vars=%lu plain_primitives=%lu plain_apps=%lu plain_mask31_clear=%lu\n",

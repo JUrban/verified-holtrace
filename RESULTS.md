@@ -1822,8 +1822,9 @@ and relative references, including rejection on overflow or a missing
 slot. [HT_FAST_ARGS](proof/fast_args.ml) composes three calls and
 checks the payload ends exactly after the third operand. It has the
 same contract as HT_ARGS_SUBROUTINE with the code replaced, including
-the 72-byte scratch allowance. Both passed incrementally. The linked
-proof via `make prove-refs` is pending.
+the 72-byte scratch allowance. Both passed incrementally. The application and
+abstraction wrappers also passed on the new bytes in a separate
+incremental session. The linked proof via `make prove-refs` is pending.
 
 | Artifact | SHA-256 |
 |---|---|
@@ -1831,6 +1832,30 @@ proof via `make prove-refs` is pending.
 | `build/typed-refs-base` | `9b5c752f3e1e638b77c8c4b0c6a8a961b20df7b3bb5688203ec2dce4330130c3` |
 | 26,621-byte image | `44347f7a37566b3f1c4cca6981e698a4abd3aff4aa8066c1b963baac2a1677a2` |
 | 25,981-byte checker | `74f0acbaca9e51c0688cf597d525d2bf9eaa523b0fa8674472252cb8ea20855e` |
+
+### Which mask bit to reserve
+
+`CPU=18 PROFILE_MIB=512 make profile-refs` repeats the [locality
+profile](#locality-profile) on the [shared operand image](benchmark/typed-refs-profile-512.json).
+Every pool histogram, cursor and final graph count matched. The
+interners accounted for 1,947 of 8,352 samples in the checker (23.31%).
+That includes 1,459 in the three larger-child copies.
+
+In the direct projection build, a lambda sets bit 31 in the mask.
+A free variable whose ID ends in five one bits sets it too. Both cases
+force a lookup even when the named term has no lambda. The [profile
+adapter](benchmark/typed-sample.h) counts each possible choice for
+this shared bit after the run. The count uses only nodes with neither
+a lambda nor a bound index. Their masks contain only free-variable
+bits, so this gives the exact number of direct allocations for
+any single marker, given the same graph. All close and substitution
+tests must still treat a set bit as inconclusive.
+
+On this prefix 13,115,611 projected nodes had neither kind of binder.
+With bit 31, 6,719,698 of them took the direct path. Bit 19 would
+admit 11,629,360. Whether that saves time also depends on how often
+a binder or substitution variable hits this bit in the rest of the
+graph.
 
 ### Experimental filtered interner
 
