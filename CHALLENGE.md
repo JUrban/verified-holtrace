@@ -6,9 +6,10 @@ Lower is better. The original [project specification](HANDOFF.md)
 remains the reference for checker verification.
 
 **Shortest proof in this repository** · [52,629,113 claims](benchmark/challenge-merged.json),
-52.00% fewer than the original pruned proof. The released checker took
-40.10 seconds on one core without page advice. We rank by claims and
-[measure time separately](#measurements).
+52.00% fewer than the original pruned proof. With [sparse variable
+placement](#variable-placement) the released checker took
+**29.99 seconds median** on one core with huge pages. The [matched
+comparison](#the-30-second-run) holds the page policy fixed.
 
 ## Fixed task and checkers
 
@@ -116,6 +117,36 @@ precomputed mathematical results.
 The [first seven reductions](benchmark/REDUCTIONS.md) use the existing
 proof stream. [Source attribution](benchmark/PRODUCER.md) identifies
 the cost of the cyclotomic class number proof within that stream.
+
+## The 30-second run
+
+The previous norm proof contains 63,586,720 claims. Sharing and
+merging lemmas removed **10,957,607 claims** (17.23%). Sparse placement
+changes the numbering of expressions and adds spacing declarations.
+It leaves the 52,629,113 claims unchanged.
+
+[Four alternating pairs](benchmark/layout-baseline-huge.json) used
+`build/verified-holtrace --huge-pages fermat` on CPU 17. Each process
+started from the beginning of a warm file, with the original goal,
+axioms and pins. The sparse proof won every pair. Its time ranged from
+**29.86 to 30.04 seconds**. The median reduction within pairs was
+**12.4%**. In each process more than 99.99% of anonymous resident
+memory was backed by huge pages at 24 seconds.
+
+| Wall seconds on one core | Pair 1 | Pair 2 | Pair 3 | Pair 4 | Median |
+|---|---:|---:|---:|---:|---:|
+| Norm proof | 34.27 | 34.19 | 34.16 | 34.43 | **34.23** |
+| Sparse proof | 30.01 | 29.97 | 30.04 | 29.86 | **29.99** |
+
+The earlier 42.58 and 45.27 s runs used no page advice. Comparing
+them directly to 29.99 s would include changes in memory policy and
+machine load. Huge-page availability varies by host and over time.
+This series measures the combined effect of proof shortening and
+placement on the same checker.
+
+```sh
+CPU=17 python3 benchmark/layout_time.py --baseline
+```
 
 ## Variable placement
 

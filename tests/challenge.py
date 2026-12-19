@@ -43,15 +43,22 @@ for name,sha in {**LAYOUTS,"merged":profiles[5]["proof"]["sha256"]}.items():
     assert run["sha256"] == sha and run["image"] == IMAGE and run["full"]
     assert run["stats"]["claims"] == profiles[5]["proof"]["claims"]
     assert run["stats"]["ops"] == 26 and not run["stats"]["remaining"]
-study = json.loads(Path("benchmark/layout-huge.json").read_text())
-assert study["programs"] == profiles[0]["programs"] and study["page_advice"]
-assert study["order"] == ["sparse","palette","palette","sparse"]
-for version,d in study["results"].items():
-    assert d["verdict"] == profiles[0]["proof"]["checker"] and d["sha256"] == LAYOUTS[version]
-    assert len(d["samples"]) == 2
-    for sample in d["samples"]:
-        assert sample["wall_s"] > sample["pages"]["elapsed_s"] >= 24
-        assert 0 < sample["pages"]["anon_huge_kib"] <= sample["pages"]["anonymous_kib"]
+for file,other,pairs,advice in [("layout-huge","palette",2,True),
+                                ("layout-baseline-huge","norms",4,True)]:
+    study = json.loads(Path(f"benchmark/{file}.json").read_text())
+    assert study["programs"] == profiles[0]["programs"] and study["page_advice"] == advice
+    assert study["cpu"] == profiles[0]["cpu"]
+    assert study["order"] == ["sparse",other,other,"sparse"] * (pairs//2)
+    assert set(study["results"]) == {"sparse",other}
+    for version,d in study["results"].items():
+        sha = profiles[2]["proof"]["sha256"] if version=="norms" else LAYOUTS[version]
+        assert d["verdict"] == profiles[0]["proof"]["checker"] and d["sha256"] == sha
+        assert len(d["samples"]) == pairs
+        for sample in d["samples"]:
+            assert sample["wall_s"] > sample["pages"]["elapsed_s"] >= 24
+            assert 0 <= sample["pages"]["anon_huge_kib"] <= sample["pages"]["anonymous_kib"]
+            if advice:
+                assert sample["pages"]["anon_huge_kib"] > .9999*sample["pages"]["anonymous_kib"]
 cost = json.loads(Path("benchmark/norm-cost.json").read_text())
 assert cost["lemmas"] == AUX and cost["export"] == RAW
 assert cost["data"] == profiles[1]["proof"]["sha256"]

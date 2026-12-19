@@ -14,9 +14,10 @@ congruence account for 73.47% of the remaining claims.
 
 [Learning and merging lemmas](CHALLENGE.md#merging-the-learned-proofs)
 then saved another 10,957,607 claims. Regenerating each of the three
-stages gave identical files. On the released binary the merged proof
-took 40.10 seconds in a pair without page advice. Keep the 30-second
-goal distinct from the minimum claim count.
+stages gave identical files. The [30-second target](CHALLENGE.md#the-30-second-run)
+was reached with sparse placement and huge pages. Keep reporting
+results without page advice as well. Fewer claims can still mean more
+substitution and binder work per claim.
 
 1. Extend the [phrase and derived rule recorder](benchmark/PRODUCER.md)
    beyond the `ONE_OR_PRIME` prefix. Verify export offsets against the

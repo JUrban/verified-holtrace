@@ -20,8 +20,9 @@ Candle uses HOL4 and CakeML. Our [Candle replay](benchmark/candle/README.md)
 uses an unverified reader and serves as an independent cross-check.
 
 **Sub-second FLT remains open.** The paired studies above took 72.89 s
-and 58.75 s median for the release. On a [shorter proof](CHALLENGE.md#measurements),
-one run without page advice took 40.10 s. The
+and 58.75 s median for the release. The [shorter proof with sparse
+variable placement](CHALLENGE.md#the-30-second-run) took **29.99 s
+median** in four runs with huge pages. The
 [proof-shortening challenge](CHALLENGE.md) holds the task and release
 fixed and ranks complete proofs by claim count.
 

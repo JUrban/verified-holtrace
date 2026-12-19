@@ -29,6 +29,10 @@ The [measurements](#experiment) separate the two memory policies.
 after seven reductions brought the proof down to **63,586,720 claims**.
 On this file the release took 45.27 s and 42.58 s in
 [two pairs without page advice](CHALLENGE.md#measurements).
+[Sharing learned lemmas and placing variables](CHALLENGE.md#the-30-second-run)
+then gave **52,629,113 claims**. In four alternating pairs with huge
+pages on both files the same released program took **34.23 s median**
+on the norm proof and **29.99 s** on the shorter proof.
 [Other experiments](#later-experiments-on-the-same-flt-task) cover a
 second proved image and term placement on earlier proofs.
 
@@ -368,7 +372,7 @@ keeps the original witnesses. It uses the cyclotomic equation to
 reduce powers modulo 13 between multiplications. Whole-proof checking
 confirmed a reduction from 80,136,980 to **63,586,720 claims**.
 Even charging the entire new library to `CYCLOTOMIC_FIELD_PID_13`
-puts it at [2.97–2.99% of the current proof](CHALLENGE.md#where-the-remaining-claims-come-from).
+puts it at [2.97–2.99% of the norm proof](CHALLENGE.md#where-the-remaining-claims-come-from).
 The [rule profile](benchmark/PRODUCER.md#what-remains-after-the-norm-replacement)
 shows that half of the surviving claims attributed to original source
 files come from the 219 largest contributors.

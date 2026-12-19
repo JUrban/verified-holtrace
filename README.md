@@ -20,8 +20,9 @@ trust the software that produced it.
   the requested theorem follows from the allowed foundations.
 * **Fermat on one CPU core.** The original pruned proof took about
   [73 seconds versus 137 seconds for Bernstein’s C checker](RESULTS.md#combined-checker-without-page-advice).
-* **Shorter proof.** The [52.6-million-claim certificate](CHALLENGE.md#measurements)
-  took about 40 seconds on the same release.
+* **Shorter proof.** The same release checked a
+  [52.6-million-claim proof in 29.99 seconds median](CHALLENGE.md#the-30-second-run)
+  on one core with huge pages.
 * **Mathematical meaning.** A [further theorem](SOUNDNESS.md#fermat-in-host-arithmetic)
   gives FLT in HOL Light’s own arithmetic under an explicit assumption
   about a universe containing an infinite domain.
@@ -84,7 +85,7 @@ cannot justify a mathematical step.
 
 The second row uses `--huge-pages` and a [modified C control](benchmark/reference-thp.py) that reserves vectors and an input buffer to obtain comparable huge-page coverage. The x86 launcher uses an [external SSE2 scan](RESULTS.md#finding-declaration-names) to propose declaration names. The verified checker validates the proposals.
 
-**Shorter FLT proof.** [Seven reductions](benchmark/REDUCTIONS.md), [new proofs of 62 norm identities](CHALLENGE.md#reproving-the-cyclotomic-norms) and [sharing learned lemmas](CHALLENGE.md#merging-the-learned-proofs) cut the claim count by **52.00%**. The resulting 52,629,113 claims took **40.10 s** on the release and **80.83 s** on unmodified C in [one pair](CHALLENGE.md#measurements) without page advice. Timings exclude proof generation. [Reproduction commands](#reproduce-a-shorter-native-proof) · [Cold input and zstd timings](RESULTS.md#local-storage-and-compressed-input)
+**Shorter FLT proof.** [Seven reductions](benchmark/REDUCTIONS.md), [new proofs of 62 norm identities](CHALLENGE.md#reproving-the-cyclotomic-norms) and [sharing learned lemmas](CHALLENGE.md#merging-the-learned-proofs) removed **52.00%** of the original claims. With `--huge-pages` on both files, the release took [34.23 s median on the norm proof and 29.99 s on the new proof](CHALLENGE.md#the-30-second-run). Timings exclude proof generation. [Reproduction commands](#reproduce-a-shorter-native-proof) · [Cold input and zstd timings](RESULTS.md#local-storage-and-compressed-input)
 
 [Earlier proof layouts and alternative checker builds](RESULTS.md#fusing-the-application-handler)
 are reported separately.
