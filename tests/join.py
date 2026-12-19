@@ -71,4 +71,15 @@ for tag in b"ACD":
 run(prime, again.replace(b"]prod]ABS_prod]", b"]prod]ABS_bad]"),
     error=b"different type definition")
 run(prime, again.replace(b"C!T\n", b"C@T\n", 1), error=b"different constant definition")
+# Context comparison is independent of the export label. Reorder the
+# axioms without changing the propositions or the number of declarations.
+with tempfile.TemporaryDirectory() as td:
+    left, right = Path(td)/"left", Path(td)/"right"
+    left.write_bytes(base)
+    right.write_bytes(base + export)
+    cmd = ["build/join-fermat", "--contexts", left, right]
+    assert subprocess.check_output(cmd, stderr=subprocess.PIPE) == b"3 axioms, 0 constants, 0 type definitions\n"
+    right.write_bytes(base.replace(b"d!p", b"d!t").replace(b"d!q", b"d!p").replace(b"d!t", b"d!q"))
+    result = subprocess.run(cmd, capture_output=True)
+    assert result.returncode == 1 and b"different theory updates" in result.stderr
 print("PASS: exact imports, closed exports, last goal, repeated C and A/D, all rule operands")

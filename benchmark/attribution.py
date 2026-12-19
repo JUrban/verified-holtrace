@@ -166,6 +166,8 @@ def collect(folder, paths):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--collect", action="store_true")
+    parser.add_argument("--pid", action="store_true",
+                        help="also bound PID_13 when the two timed phrase markers exist")
     parser.add_argument("--dir", type=Path, default=Path("build/attribution"))
     args = parser.parse_args()
     cuts = json.loads(Path(__file__).with_name("segments-20.json").read_text())["segments"]
@@ -180,13 +182,15 @@ def main():
     limits = list(boundaries(RUN/"trace.log", ends))
     if args.collect:
         collect(args.dir, paths)
-    lo, hi, end = split_pid(RUN/"trace.log", ends, limits)
+    if args.pid:
+        lo, hi, end = split_pid(RUN/"trace.log", ends, limits)
     result = account(args.dir, limits, COUNTS)
-    definite, uncertain = result.pop("<PID_13>"), result.pop("<boundary>")
-    print(f"CYCLOTOMIC_FIELD_PID_13 begins in [{lo}, {hi}), ends at {end}", file=sys.stderr)
-    for stage in RULE_STAGES:
-        print(stage, definite[stage], definite[stage]+uncertain[stage], file=sys.stderr)
-    result["tree/FLT/cyclotomic_class.ml"].update(definite + uncertain)
+    if args.pid:
+        definite, uncertain = result.pop("<PID_13>"), result.pop("<boundary>")
+        print(f"CYCLOTOMIC_FIELD_PID_13 begins in [{lo}, {hi}), ends at {end}", file=sys.stderr)
+        for stage in RULE_STAGES:
+            print(stage, definite[stage], definite[stage]+uncertain[stage], file=sys.stderr)
+        result["tree/FLT/cyclotomic_class.ml"].update(definite + uncertain)
     out = csv.writer(sys.stdout, delimiter="\t", lineterminator="\n")
     columns = [*COUNTS] + [stage+"_"+tag for stage in RULE_STAGES for tag in RULES]
     out.writerow(["file", *columns])

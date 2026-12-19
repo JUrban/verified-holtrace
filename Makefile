@@ -2368,6 +2368,13 @@ test-matched:
 	@set -e; for results in fused-full fused-no-hints separated-pairs partitioned-pairs partition-atoms-pairs; do \
 		python3 benchmark/matched.py --summary benchmark/$$results.json; \
 	done
+.PHONY: study-producer link-producer
+study-producer: shortening-tools build/retained build/join-fermat
+	test -e build/flt/hol-light-trace/.ht-ready || SETUP_ONLY=1 scripts/fermat.sh
+	set -o pipefail; taskset -c $${CPU:-18} python3 benchmark/production.py | cmp - benchmark/producer-prime.json
+link-producer:
+	set -o pipefail; taskset -c $${CPU:-18} python3 benchmark/production.py --link build/attribution | cmp - benchmark/fermat-prefix.tsv
+
 .PHONY: test-attribution attribute-fermat
 test-attribution: shortening-tools build/retained build/claim-rules test-join
 	taskset -c $${CPU:-18} python3 tests/attribution.py

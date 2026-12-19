@@ -72,6 +72,7 @@ static Id width(Id n) {
     return 1 + (31 - __builtin_clz(n | 1)) / 5;
 }
 struct Writer {
+    bool silent = false;
     string buf;
     bool separate;
     void start(char tag) {
@@ -105,6 +106,7 @@ struct Writer {
         buf += s;
     }
     void emit() {
+        if (silent) return;
         buf += '\n';
         require(fwrite(buf.data(), 1, buf.size(), stdout) == buf.size(), "write failed");
     }
@@ -167,6 +169,12 @@ struct Join {
     Map<Id,Claim> visible;
     Id claims = 0, imports = 0, exports = 0, axioms = 0, redeclared = 0;
     Claim top;
+    // In diagnostic mode compare every ordered theory update. Repeated
+    // names still undergo the ordinary equation, type and predicate checks.
+    vector<string> history;
+    void update(char tag, const string &key) {
+        if (out.silent) history.push_back(tag+key);
+    }
     // Optional diagnostic sidecar. Offsets count input bytes across cuts.
     FILE *origins = nullptr;
     uint64_t position = 0;
@@ -242,6 +250,7 @@ struct Join {
                 Claim c = in.get(th);
                 require(!pending && c.closed != none, "open export");
                 string name = in.name();
+                if (out.silent) continue;
                 if (name == goal) {
                     require(last && top.index == none, "unexpected final name");
                     top = c;
@@ -300,6 +309,7 @@ struct Join {
                 case 'C': {
                     Id intro = in.get(tm);
                     string name = in.name();
+                    update(tag,name);
                     auto [it, fresh] = constants.emplace(name, Constant{intro,{}});
                     if (fresh) {
                         out.ref(intro,terms.size()); out.name(name);
@@ -317,6 +327,7 @@ struct Join {
                     Claim witness = in.get(th);
                     require(witness.closed != none, "open type witness");
                     string desc = in.name();
+                    update(tag,desc);
                     auto end = desc.find(']',1);
                     require(desc[0]==']' && end!=string::npos && end>1, "bad type descriptor");
                     auto [it,fresh] = definitions.emplace(desc.substr(1,end-1),
@@ -337,6 +348,7 @@ struct Join {
                 }
                 case 'D': {
                     Definition &d = *in.get(def);
+                    update(tag,d.descriptor);
                     if (d.second.index == none) {
                         out.ref(d.index,definitions.size());
                         save = &d.second;
@@ -345,6 +357,7 @@ struct Join {
                 }
                 case 'X': {
                     expected = in.get(tm);
+                    if (out.silent) update(tag,std::to_string(expected));
                     if (first) {
                         // Only the independently replayed first segment can introduce X.
                         require(++axioms <= 3, "too many initial axioms");
@@ -395,6 +408,21 @@ int main(int argc, char **argv) {
     path = argv[0];
     require(argc >= 2, "usage: join-fermat seg.0001.50 ... > joined.50");
     Join join;
+    if (string(argv[1]) == "--contexts") {
+        require(argc >= 4, "expected at least two traces");
+        join.out.silent = true;
+        vector<string> original;
+        for (int n=2; n<argc; ++n) {
+            path = argv[n];
+            join.history.clear();
+            join.segment(n==2,n==argc-1);
+            if (n==2) original = join.history;
+            else require(join.history == original, "different theory updates");
+        }
+        printf("%u axioms, %zu constants, %zu type definitions\n",
+               join.axioms,join.constants.size(),join.definitions.size());
+        return 0;
+    }
     if (string(argv[1]) == "--origins") {
         require(argc >= 4, "expected --origins output and segments");
         join.origins = fopen(argv[2], "wbx");

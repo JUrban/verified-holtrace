@@ -1,0 +1,1600 @@
+{
+  "image": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f",
+  "prefix": "75c924c7429c8ac8f003b613dfce847f1c3addfe0fe8f15c9c688cee22f01a8f",
+  "contexts": {
+    "raw": "3 axioms, 182 constants, 12 type definitions",
+    "pruned_and_reduced": "3 axioms, 82 constants, 6 type definitions"
+  },
+  "runs": {
+    "baseline": {
+      "raw_claims": 750264,
+      "raw_bytes": 19347742,
+      "raw_sha256": "247b7d7f0f9ac5a08898a5704fc964d95f6c39c08e480a8768820e6154941702",
+      "all_with_final_copy": {
+        "sha256": "85caa3d732a19c26fec47a28c937d6bfff45ad0073c7aa61efb84f9be7ef4b72",
+        "reference": "verified 19347748 bytes, 2830055 lines, 4018 types, 1325505 terms, 750265 infs, 750265 thms, 12 typedefs",
+        "checker": "accepted prime statement in trace context",
+        "bytes": 19347748,
+        "lines": 2830055,
+        "types": 4018,
+        "terms": 1325505,
+        "inferences": 750265,
+        "claims": 750265,
+        "subsets": 12
+      },
+      "pruned": {
+        "sha256": "91ba808706ae4ef4de8dbef43f14a3746aa202eca4dde12d4e87ea98a11ec0ad",
+        "reference": "verified 2369753 bytes, 354531 lines, 609 types, 171652 terms, 91134 infs, 91134 thms, 6 typedefs",
+        "checker": "accepted prime statement in trace context",
+        "bytes": 2369753,
+        "lines": 354531,
+        "types": 609,
+        "terms": 171652,
+        "inferences": 91134,
+        "claims": 91134,
+        "subsets": 6
+      },
+      "reduced": {
+        "shortened": {
+          "sha256": "09122666e33d0da73adb8f86055deb3831433df8eaa47c88faf2d9ca8ce8d15e",
+          "reference": "verified 2349765 bytes, 351014 lines, 609 types, 170121 terms, 90141 infs, 90141 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2349765,
+          "lines": 351014,
+          "types": 609,
+          "terms": 170121,
+          "inferences": 90141,
+          "claims": 90141,
+          "subsets": 6
+        },
+        "subsumed": {
+          "sha256": "82de171c1ad836ea73dfc841b8aeee0953343cc98bbad37793d29b89a8025e8f",
+          "reference": "verified 2308999 bytes, 345604 lines, 591 types, 168191 terms, 88410 infs, 88410 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2308999,
+          "lines": 345604,
+          "types": 591,
+          "terms": 168191,
+          "inferences": 88410,
+          "claims": 88410,
+          "subsets": 6
+        },
+        "instances": {
+          "sha256": "f00ab0b85ab1ef61028e33287ee7c69594669491eb7ed369d8c791082b04256e",
+          "reference": "verified 2187547 bytes, 325868 lines, 587 types, 159557 terms, 82861 infs, 82861 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2187547,
+          "lines": 325868,
+          "types": 587,
+          "terms": 159557,
+          "inferences": 82861,
+          "claims": 82861,
+          "subsets": 6
+        },
+        "closed": {
+          "sha256": "468320b75523750e6bbfffbb2f180d37d37fe8f6383ba65d6c409706c43be2f9",
+          "reference": "verified 2168601 bytes, 323395 lines, 587 types, 158328 terms, 82239 infs, 82239 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2168601,
+          "lines": 323395,
+          "types": 587,
+          "terms": 158328,
+          "inferences": 82239,
+          "claims": 82239,
+          "subsets": 6
+        },
+        "lambda": {
+          "sha256": "3152b9645ad9e98f0bcd94aaa21ce6e18f4f5815a22e8b1b727bc24cb40db0ba",
+          "reference": "verified 2115446 bytes, 315373 lines, 585 types, 154576 terms, 80105 infs, 80105 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2115446,
+          "lines": 315373,
+          "types": 585,
+          "terms": 154576,
+          "inferences": 80105,
+          "claims": 80105,
+          "subsets": 6
+        },
+        "atoms": {
+          "sha256": "cca83ef8c1c1f2a4029ab781e91a46058ff316c68f743392c18690c808bd157d",
+          "reference": "verified 2092267 bytes, 311967 lines, 585 types, 152886 terms, 79247 infs, 79247 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2092267,
+          "lines": 311967,
+          "types": 585,
+          "terms": 152886,
+          "inferences": 79247,
+          "claims": 79247,
+          "subsets": 6
+        },
+        "data": {
+          "sha256": "7b26012d0c0a5f6b927b575958af5bf76bffb745f22df88f792cb98b94b8f29e",
+          "reference": "verified 2087144 bytes, 311130 lines, 585 types, 152431 terms, 79056 infs, 79056 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2087144,
+          "lines": 311130,
+          "types": 585,
+          "terms": 152431,
+          "inferences": 79056,
+          "claims": 79056,
+          "subsets": 6
+        }
+      },
+      "top_sites": [
+        {
+          "file": "bool.ml",
+          "line": 163,
+          "binding": "MP",
+          "claims": 12713
+        },
+        {
+          "file": "equal.ml",
+          "line": 57,
+          "binding": "AP_TERM",
+          "claims": 10905
+        },
+        {
+          "file": "bool.ml",
+          "line": 103,
+          "binding": "CONJ",
+          "claims": 6853
+        },
+        {
+          "file": "drule.ml",
+          "line": 101,
+          "binding": "INSTANTIATE",
+          "claims": 6691
+        },
+        {
+          "file": "bool.ml",
+          "line": 181,
+          "binding": "DISCH",
+          "claims": 6546
+        },
+        {
+          "file": "equal.ml",
+          "line": 66,
+          "binding": "SYM",
+          "claims": 4893
+        },
+        {
+          "file": "equal.ml",
+          "line": 214,
+          "binding": "ONCE_DEPTH_CONV,DEPTH_CONV,REDEPTH_CONV,TOP_DEPTH_CONV,TOP_SWEEP_CONV",
+          "claims": 4156
+        },
+        {
+          "file": "equal.ml",
+          "line": 46,
+          "binding": "BETA_CONV",
+          "claims": 4069
+        },
+        {
+          "file": "equal.ml",
+          "line": 62,
+          "binding": "AP_THM",
+          "claims": 3201
+        },
+        {
+          "file": "bool.ml",
+          "line": 124,
+          "binding": "CONJUNCT1",
+          "claims": 3019
+        },
+        {
+          "file": "equal.ml",
+          "line": 344,
+          "binding": "CONV_RULE",
+          "claims": 2977
+        },
+        {
+          "file": "bool.ml",
+          "line": 302,
+          "binding": "GEN",
+          "claims": 2824
+        }
+      ],
+      "top_phrases": [
+        {
+          "file": "realarith.ml",
+          "line": 559,
+          "binding": "GEN_REAL_ARITH",
+          "claims": 11779
+        },
+        {
+          "file": "realax.ml",
+          "line": 125,
+          "binding": "DIST_LE_CASES,DIST_ADDBOUND,DIST_TRIANGLE,DIST_ADD2,DIST_ADD2_REV",
+          "claims": 3453
+        },
+        {
+          "file": "quot.ml",
+          "line": 129,
+          "binding": "lift_theorem",
+          "claims": 2751
+        },
+        {
+          "file": "normalizer.ml",
+          "line": 9,
+          "binding": "SEMIRING_NORMALIZERS_CONV",
+          "claims": 2484
+        },
+        {
+          "file": "realarith.ml",
+          "line": 180,
+          "binding": "GEN_REAL_ARITH",
+          "claims": 1871
+        },
+        {
+          "file": "nums.ml",
+          "line": 116,
+          "binding": "num_Axiom",
+          "claims": 1729
+        },
+        {
+          "file": "realax.ml",
+          "line": 1224,
+          "binding": "NADD_INV_WELLDEF",
+          "claims": 1264
+        },
+        {
+          "file": "int.ml",
+          "line": 107,
+          "binding": "int_add_th",
+          "claims": 1211
+        },
+        {
+          "file": "realax.ml",
+          "line": 1638,
+          "binding": "TREAL_INV_WELLDEF",
+          "claims": 1019
+        },
+        {
+          "file": "arith.ml",
+          "line": 657,
+          "binding": "num_WF",
+          "claims": 754
+        },
+        {
+          "file": "realax.ml",
+          "line": 564,
+          "binding": "NADD_LE_EXISTS",
+          "claims": 681
+        },
+        {
+          "file": "nums.ml",
+          "line": 56,
+          "binding": "NUM_REP_RULES,NUM_REP_INDUCT,NUM_REP_CASES",
+          "claims": 676
+        }
+      ],
+      "unknown_sites": 0,
+      "unknown_phrases": 0
+    },
+    "sym": {
+      "raw_claims": 734470,
+      "raw_bytes": 19186249,
+      "raw_sha256": "aad832dbe8f998e1107e80933f41da7e9d4076237b99c7dfc1198a09163ef22c",
+      "all_with_final_copy": {
+        "sha256": "e3e12922c4bd523cf7932ecc5e27b8d915089560b262b6e3403b3d08be450e4b",
+        "reference": "verified 19186255 bytes, 2774949 lines, 3924 types, 1302081 terms, 734471 infs, 734471 thms, 12 typedefs",
+        "checker": "accepted prime statement in trace context",
+        "bytes": 19186255,
+        "lines": 2774949,
+        "types": 3924,
+        "terms": 1302081,
+        "inferences": 734471,
+        "claims": 734471,
+        "subsets": 12
+      },
+      "pruned": {
+        "sha256": "1fdf1794f27a474fe2d4770c525ab73a1cd6962959cdb6d52025aa3fc366a1c9",
+        "reference": "verified 2321109 bytes, 341692 lines, 591 types, 166591 terms, 87254 infs, 87254 thms, 6 typedefs",
+        "checker": "accepted prime statement in trace context",
+        "bytes": 2321109,
+        "lines": 341692,
+        "types": 591,
+        "terms": 166591,
+        "inferences": 87254,
+        "claims": 87254,
+        "subsets": 6
+      },
+      "reduced": {
+        "shortened": {
+          "sha256": "fcd8e72f2cda71b899b8931a7ed31d1c3cc8336c2b7b0e16ad998b7e9511fc64",
+          "reference": "verified 2300889 bytes, 338197 lines, 591 types, 165066 terms, 86269 infs, 86269 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2300889,
+          "lines": 338197,
+          "types": 591,
+          "terms": 165066,
+          "inferences": 86269,
+          "claims": 86269,
+          "subsets": 6
+        },
+        "subsumed": {
+          "sha256": "bd85f99267bbdf5d244fc02171a7cc5c975223031a2cbfeacc910ef09f3f3ba7",
+          "reference": "verified 2269156 bytes, 334224 lines, 575 types, 163561 terms, 85043 infs, 85043 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2269156,
+          "lines": 334224,
+          "types": 575,
+          "terms": 163561,
+          "inferences": 85043,
+          "claims": 85043,
+          "subsets": 6
+        },
+        "instances": {
+          "sha256": "47ae2603df96324fa636d67adb0f9493c1e46b62b2027ebf3c28e6fb0fe98137",
+          "reference": "verified 2154964 bytes, 316786 lines, 575 types, 155881 terms, 80164 infs, 80164 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2154964,
+          "lines": 316786,
+          "types": 575,
+          "terms": 155881,
+          "inferences": 80164,
+          "claims": 80164,
+          "subsets": 6
+        },
+        "closed": {
+          "sha256": "e2c7da0fc2836f2139129673d4c255abd762e2aa0b6e9608bac190fe5c8c4935",
+          "reference": "verified 2135578 bytes, 314482 lines, 575 types, 154727 terms, 79589 infs, 79589 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2135578,
+          "lines": 314482,
+          "types": 575,
+          "terms": 154727,
+          "inferences": 79589,
+          "claims": 79589,
+          "subsets": 6
+        },
+        "lambda": {
+          "sha256": "a2b68d7195b5b8bb9e7b7e8397d1b102c73a8faaf7087ecf2bd10f62b3a69b95",
+          "reference": "verified 2083435 bytes, 306683 lines, 573 types, 151070 terms, 77519 infs, 77519 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2083435,
+          "lines": 306683,
+          "types": 573,
+          "terms": 151070,
+          "inferences": 77519,
+          "claims": 77519,
+          "subsets": 6
+        },
+        "atoms": {
+          "sha256": "97f1ee9b8f44a8374292510acdb74bfb4c07ea24b2b2e97f0d1a786afee640cd",
+          "reference": "verified 2060531 bytes, 303335 lines, 573 types, 149406 terms, 76677 infs, 76677 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2060531,
+          "lines": 303335,
+          "types": 573,
+          "terms": 149406,
+          "inferences": 76677,
+          "claims": 76677,
+          "subsets": 6
+        },
+        "data": {
+          "sha256": "9f990957c260b3fca8313deca339c03d127fe3e332d69bd43c98e3900431b9e6",
+          "reference": "verified 2055596 bytes, 302529 lines, 573 types, 148966 terms, 76494 infs, 76494 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2055596,
+          "lines": 302529,
+          "types": 573,
+          "terms": 148966,
+          "inferences": 76494,
+          "claims": 76494,
+          "subsets": 6
+        }
+      },
+      "top_sites": [
+        {
+          "file": "bool.ml",
+          "line": 163,
+          "binding": "MP",
+          "claims": 12713
+        },
+        {
+          "file": "equal.ml",
+          "line": 57,
+          "binding": "AP_TERM",
+          "claims": 9062
+        },
+        {
+          "file": "bool.ml",
+          "line": 103,
+          "binding": "CONJ",
+          "claims": 6847
+        },
+        {
+          "file": "drule.ml",
+          "line": 101,
+          "binding": "INSTANTIATE",
+          "claims": 6690
+        },
+        {
+          "file": "bool.ml",
+          "line": 181,
+          "binding": "DISCH",
+          "claims": 6543
+        },
+        {
+          "file": "equal.ml",
+          "line": 224,
+          "binding": "ONCE_DEPTH_CONV,DEPTH_CONV,REDEPTH_CONV,TOP_DEPTH_CONV,TOP_SWEEP_CONV",
+          "claims": 4070
+        },
+        {
+          "file": "equal.ml",
+          "line": 46,
+          "binding": "BETA_CONV",
+          "claims": 4069
+        },
+        {
+          "file": "equal.ml",
+          "line": 72,
+          "binding": "SYM",
+          "claims": 3413
+        },
+        {
+          "file": "equal.ml",
+          "line": 62,
+          "binding": "AP_THM",
+          "claims": 3213
+        },
+        {
+          "file": "bool.ml",
+          "line": 124,
+          "binding": "CONJUNCT1",
+          "claims": 3018
+        },
+        {
+          "file": "equal.ml",
+          "line": 354,
+          "binding": "CONV_RULE",
+          "claims": 2977
+        },
+        {
+          "file": "bool.ml",
+          "line": 302,
+          "binding": "GEN",
+          "claims": 2824
+        }
+      ],
+      "top_phrases": [
+        {
+          "file": "realarith.ml",
+          "line": 559,
+          "binding": "GEN_REAL_ARITH",
+          "claims": 11765
+        },
+        {
+          "file": "realax.ml",
+          "line": 125,
+          "binding": "DIST_LE_CASES,DIST_ADDBOUND,DIST_TRIANGLE,DIST_ADD2,DIST_ADD2_REV",
+          "claims": 3272
+        },
+        {
+          "file": "quot.ml",
+          "line": 129,
+          "binding": "lift_theorem",
+          "claims": 2691
+        },
+        {
+          "file": "normalizer.ml",
+          "line": 9,
+          "binding": "SEMIRING_NORMALIZERS_CONV",
+          "claims": 2464
+        },
+        {
+          "file": "realarith.ml",
+          "line": 180,
+          "binding": "GEN_REAL_ARITH",
+          "claims": 1842
+        },
+        {
+          "file": "nums.ml",
+          "line": 116,
+          "binding": "num_Axiom",
+          "claims": 1661
+        },
+        {
+          "file": "realax.ml",
+          "line": 1224,
+          "binding": "NADD_INV_WELLDEF",
+          "claims": 1231
+        },
+        {
+          "file": "int.ml",
+          "line": 107,
+          "binding": "int_add_th",
+          "claims": 1166
+        },
+        {
+          "file": "realax.ml",
+          "line": 1638,
+          "binding": "TREAL_INV_WELLDEF",
+          "claims": 936
+        },
+        {
+          "file": "arith.ml",
+          "line": 657,
+          "binding": "num_WF",
+          "claims": 748
+        },
+        {
+          "file": "realax.ml",
+          "line": 1720,
+          "binding": "-",
+          "claims": 672
+        },
+        {
+          "file": "pair.ml",
+          "line": 73,
+          "binding": "PAIR_EQ",
+          "claims": 668
+        }
+      ],
+      "unknown_sites": 0,
+      "unknown_phrases": 0
+    },
+    "spec": {
+      "raw_claims": 732475,
+      "raw_bytes": 18900766,
+      "raw_sha256": "2ac26599ca8745861a515b8627920e22fcfbb9de47f44340906becf195069e66",
+      "all_with_final_copy": {
+        "sha256": "db3c1d1618745897c035e7dafbe81af19c249e4899d43810e3636bca3f30f6fb",
+        "reference": "verified 18900772 bytes, 2761296 lines, 4018 types, 1292324 terms, 732476 infs, 732476 thms, 12 typedefs",
+        "checker": "accepted prime statement in trace context",
+        "bytes": 18900772,
+        "lines": 2761296,
+        "types": 4018,
+        "terms": 1292324,
+        "inferences": 732476,
+        "claims": 732476,
+        "subsets": 12
+      },
+      "pruned": {
+        "sha256": "dc81a9a3158b03c05963f4e96632a5dc43203f3d04d4005380fde9307d7756f3",
+        "reference": "verified 2307559 bytes, 344814 lines, 609 types, 166929 terms, 88637 infs, 88637 thms, 6 typedefs",
+        "checker": "accepted prime statement in trace context",
+        "bytes": 2307559,
+        "lines": 344814,
+        "types": 609,
+        "terms": 166929,
+        "inferences": 88637,
+        "claims": 88637,
+        "subsets": 6
+      },
+      "reduced": {
+        "shortened": {
+          "sha256": "80fa71a93e757d4c41c0582f163f222b2254cf335a68c4f713b026e1e1a833cc",
+          "reference": "verified 2287845 bytes, 341344 lines, 609 types, 165421 terms, 87656 infs, 87656 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2287845,
+          "lines": 341344,
+          "types": 609,
+          "terms": 165421,
+          "inferences": 87656,
+          "claims": 87656,
+          "subsets": 6
+        },
+        "subsumed": {
+          "sha256": "609d424a54216f9b5b4123f19bb5da1a72da948aca4da0cd572d96ae06f0853c",
+          "reference": "verified 2249851 bytes, 336341 lines, 591 types, 163686 terms, 86031 infs, 86031 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2249851,
+          "lines": 336341,
+          "types": 591,
+          "terms": 163686,
+          "inferences": 86031,
+          "claims": 86031,
+          "subsets": 6
+        },
+        "instances": {
+          "sha256": "fbaba22e6cab150da64884f8572811fee11c1ff822d8582f72486f3f9deadbc6",
+          "reference": "verified 2138580 bytes, 318176 lines, 587 types, 155807 terms, 80890 infs, 80890 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2138580,
+          "lines": 318176,
+          "types": 587,
+          "terms": 155807,
+          "inferences": 80890,
+          "claims": 80890,
+          "subsets": 6
+        },
+        "closed": {
+          "sha256": "9eae54cfbd7105bd613748e65614734d5eee27cfb43c3594cc2ef582c280581a",
+          "reference": "verified 2119952 bytes, 315756 lines, 587 types, 154603 terms, 80282 infs, 80282 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2119952,
+          "lines": 315756,
+          "types": 587,
+          "terms": 154603,
+          "inferences": 80282,
+          "claims": 80282,
+          "subsets": 6
+        },
+        "lambda": {
+          "sha256": "135fee70ba6c6a64de5784188819a6c1058b158ad1a5640511aa39f7e88aaa7e",
+          "reference": "verified 2069240 bytes, 308087 lines, 585 types, 151016 terms, 78242 infs, 78242 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2069240,
+          "lines": 308087,
+          "types": 585,
+          "terms": 151016,
+          "inferences": 78242,
+          "claims": 78242,
+          "subsets": 6
+        },
+        "atoms": {
+          "sha256": "5776dd8309f987e26ac69fd752bb071c31af9ccf12a2b62163c8bd2876804202",
+          "reference": "verified 2048118 bytes, 305013 lines, 585 types, 149486 terms, 77470 infs, 77470 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2048118,
+          "lines": 305013,
+          "types": 585,
+          "terms": 149486,
+          "inferences": 77470,
+          "claims": 77470,
+          "subsets": 6
+        },
+        "data": {
+          "sha256": "48fe0b14c6dc1af2de6e655550866b83e6ab6771b4fa0102b42841e16c5961dd",
+          "reference": "verified 2043194 bytes, 304206 lines, 585 types, 149045 terms, 77287 infs, 77287 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2043194,
+          "lines": 304206,
+          "types": 585,
+          "terms": 149045,
+          "inferences": 77287,
+          "claims": 77287,
+          "subsets": 6
+        }
+      },
+      "top_sites": [
+        {
+          "file": "equal.ml",
+          "line": 57,
+          "binding": "AP_TERM",
+          "claims": 10905
+        },
+        {
+          "file": "bool.ml",
+          "line": 163,
+          "binding": "MP",
+          "claims": 8142
+        },
+        {
+          "file": "bool.ml",
+          "line": 103,
+          "binding": "CONJ",
+          "claims": 6851
+        },
+        {
+          "file": "drule.ml",
+          "line": 101,
+          "binding": "INSTANTIATE",
+          "claims": 6691
+        },
+        {
+          "file": "bool.ml",
+          "line": 181,
+          "binding": "DISCH",
+          "claims": 6543
+        },
+        {
+          "file": "equal.ml",
+          "line": 66,
+          "binding": "SYM",
+          "claims": 4893
+        },
+        {
+          "file": "equal.ml",
+          "line": 214,
+          "binding": "ONCE_DEPTH_CONV,DEPTH_CONV,REDEPTH_CONV,TOP_DEPTH_CONV,TOP_SWEEP_CONV",
+          "claims": 4156
+        },
+        {
+          "file": "equal.ml",
+          "line": 46,
+          "binding": "BETA_CONV",
+          "claims": 4069
+        },
+        {
+          "file": "equal.ml",
+          "line": 62,
+          "binding": "AP_THM",
+          "claims": 3201
+        },
+        {
+          "file": "bool.ml",
+          "line": 124,
+          "binding": "CONJUNCT1",
+          "claims": 3018
+        },
+        {
+          "file": "equal.ml",
+          "line": 344,
+          "binding": "CONV_RULE",
+          "claims": 2977
+        },
+        {
+          "file": "bool.ml",
+          "line": 302,
+          "binding": "GEN",
+          "claims": 2824
+        }
+      ],
+      "top_phrases": [
+        {
+          "file": "realarith.ml",
+          "line": 559,
+          "binding": "GEN_REAL_ARITH",
+          "claims": 11779
+        },
+        {
+          "file": "realax.ml",
+          "line": 125,
+          "binding": "DIST_LE_CASES,DIST_ADDBOUND,DIST_TRIANGLE,DIST_ADD2,DIST_ADD2_REV",
+          "claims": 3453
+        },
+        {
+          "file": "quot.ml",
+          "line": 129,
+          "binding": "lift_theorem",
+          "claims": 2677
+        },
+        {
+          "file": "normalizer.ml",
+          "line": 9,
+          "binding": "SEMIRING_NORMALIZERS_CONV",
+          "claims": 2355
+        },
+        {
+          "file": "realarith.ml",
+          "line": 180,
+          "binding": "GEN_REAL_ARITH",
+          "claims": 1753
+        },
+        {
+          "file": "nums.ml",
+          "line": 116,
+          "binding": "num_Axiom",
+          "claims": 1635
+        },
+        {
+          "file": "int.ml",
+          "line": 107,
+          "binding": "int_add_th",
+          "claims": 1209
+        },
+        {
+          "file": "realax.ml",
+          "line": 1224,
+          "binding": "NADD_INV_WELLDEF",
+          "claims": 1198
+        },
+        {
+          "file": "realax.ml",
+          "line": 1638,
+          "binding": "TREAL_INV_WELLDEF",
+          "claims": 993
+        },
+        {
+          "file": "arith.ml",
+          "line": 657,
+          "binding": "num_WF",
+          "claims": 738
+        },
+        {
+          "file": "realax.ml",
+          "line": 1720,
+          "binding": "-",
+          "claims": 665
+        },
+        {
+          "file": "realax.ml",
+          "line": 564,
+          "binding": "NADD_LE_EXISTS",
+          "claims": 653
+        }
+      ],
+      "unknown_sites": 0,
+      "unknown_phrases": 0
+    },
+    "both": {
+      "raw_claims": 716681,
+      "raw_bytes": 18741551,
+      "raw_sha256": "6ae13b0c8dbec3161c7fa5fe474dc7314f8b3478f230a4caba16143b773c15d4",
+      "all_with_final_copy": {
+        "sha256": "4b5db2964b2a31be8ecb74c4fef35b191c0ad1c9915a96c685c2b15af55dd12c",
+        "reference": "verified 18741557 bytes, 2706190 lines, 3924 types, 1268900 terms, 716682 infs, 716682 thms, 12 typedefs",
+        "checker": "accepted prime statement in trace context",
+        "bytes": 18741557,
+        "lines": 2706190,
+        "types": 3924,
+        "terms": 1268900,
+        "inferences": 716682,
+        "claims": 716682,
+        "subsets": 12
+      },
+      "pruned": {
+        "sha256": "ec669ff3d59d578cd70d5f5cef00a2a3599975247e9ff170f5ef71d368203a44",
+        "reference": "verified 2259072 bytes, 331975 lines, 591 types, 161868 terms, 84757 infs, 84757 thms, 6 typedefs",
+        "checker": "accepted prime statement in trace context",
+        "bytes": 2259072,
+        "lines": 331975,
+        "types": 591,
+        "terms": 161868,
+        "inferences": 84757,
+        "claims": 84757,
+        "subsets": 6
+      },
+      "reduced": {
+        "shortened": {
+          "sha256": "9ab1bfd03e975952b53a7e8fd4e9a8ba4be7266b45710908c1e7e95a0fe750d7",
+          "reference": "verified 2239246 bytes, 328527 lines, 591 types, 160366 terms, 83784 infs, 83784 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2239246,
+          "lines": 328527,
+          "types": 591,
+          "terms": 160366,
+          "inferences": 83784,
+          "claims": 83784,
+          "subsets": 6
+        },
+        "subsumed": {
+          "sha256": "9df336febe3c9fb8bffc6c609475731dbbcc73c3ecc59d516e1c89afe466d02c",
+          "reference": "verified 2210088 bytes, 324937 lines, 575 types, 159044 terms, 82658 infs, 82658 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2210088,
+          "lines": 324937,
+          "types": 575,
+          "terms": 159044,
+          "inferences": 82658,
+          "claims": 82658,
+          "subsets": 6
+        },
+        "instances": {
+          "sha256": "2416af105611d5e57af399ef2de818d68590994a3a56ed9d0d4813f544b6c2c1",
+          "reference": "verified 2104969 bytes, 308878 lines, 575 types, 152023 terms, 78139 infs, 78139 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2104969,
+          "lines": 308878,
+          "types": 575,
+          "terms": 152023,
+          "inferences": 78139,
+          "claims": 78139,
+          "subsets": 6
+        },
+        "closed": {
+          "sha256": "6e8bc04d67f4caaa0b6c36bd81c0ba89f21def4b8b47d512f8e60dbe3e800283",
+          "reference": "verified 2085700 bytes, 306595 lines, 575 types, 150878 terms, 77570 infs, 77570 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2085700,
+          "lines": 306595,
+          "types": 575,
+          "terms": 150878,
+          "inferences": 77570,
+          "claims": 77570,
+          "subsets": 6
+        },
+        "lambda": {
+          "sha256": "e15b0f83fec5f0d805c99968f544e9c44cc73e03c02c25377f193d11e2464027",
+          "reference": "verified 2035474 bytes, 299149 lines, 573 types, 147386 terms, 75594 infs, 75594 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2035474,
+          "lines": 299149,
+          "types": 573,
+          "terms": 147386,
+          "inferences": 75594,
+          "claims": 75594,
+          "subsets": 6
+        },
+        "atoms": {
+          "sha256": "b0bc71bf0ab14073b81e770819f948eb588a9e2c0fac9697a188c32ce238b4ba",
+          "reference": "verified 2014556 bytes, 296133 lines, 573 types, 145882 terms, 74838 infs, 74838 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2014556,
+          "lines": 296133,
+          "types": 573,
+          "terms": 145882,
+          "inferences": 74838,
+          "claims": 74838,
+          "subsets": 6
+        },
+        "data": {
+          "sha256": "d063d933a883162433eb25f1a7052e850568c2cc25c6b52117bc30d368cdf521",
+          "reference": "verified 2009751 bytes, 295357 lines, 573 types, 145456 terms, 74663 infs, 74663 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2009751,
+          "lines": 295357,
+          "types": 573,
+          "terms": 145456,
+          "inferences": 74663,
+          "claims": 74663,
+          "subsets": 6
+        }
+      },
+      "top_sites": [
+        {
+          "file": "equal.ml",
+          "line": 57,
+          "binding": "AP_TERM",
+          "claims": 9062
+        },
+        {
+          "file": "bool.ml",
+          "line": 163,
+          "binding": "MP",
+          "claims": 8142
+        },
+        {
+          "file": "bool.ml",
+          "line": 103,
+          "binding": "CONJ",
+          "claims": 6845
+        },
+        {
+          "file": "drule.ml",
+          "line": 101,
+          "binding": "INSTANTIATE",
+          "claims": 6690
+        },
+        {
+          "file": "bool.ml",
+          "line": 181,
+          "binding": "DISCH",
+          "claims": 6540
+        },
+        {
+          "file": "equal.ml",
+          "line": 224,
+          "binding": "ONCE_DEPTH_CONV,DEPTH_CONV,REDEPTH_CONV,TOP_DEPTH_CONV,TOP_SWEEP_CONV",
+          "claims": 4070
+        },
+        {
+          "file": "equal.ml",
+          "line": 46,
+          "binding": "BETA_CONV",
+          "claims": 4069
+        },
+        {
+          "file": "equal.ml",
+          "line": 72,
+          "binding": "SYM",
+          "claims": 3413
+        },
+        {
+          "file": "equal.ml",
+          "line": 62,
+          "binding": "AP_THM",
+          "claims": 3213
+        },
+        {
+          "file": "bool.ml",
+          "line": 124,
+          "binding": "CONJUNCT1",
+          "claims": 3017
+        },
+        {
+          "file": "equal.ml",
+          "line": 354,
+          "binding": "CONV_RULE",
+          "claims": 2977
+        },
+        {
+          "file": "bool.ml",
+          "line": 302,
+          "binding": "GEN",
+          "claims": 2824
+        }
+      ],
+      "top_phrases": [
+        {
+          "file": "realarith.ml",
+          "line": 559,
+          "binding": "GEN_REAL_ARITH",
+          "claims": 11765
+        },
+        {
+          "file": "realax.ml",
+          "line": 125,
+          "binding": "DIST_LE_CASES,DIST_ADDBOUND,DIST_TRIANGLE,DIST_ADD2,DIST_ADD2_REV",
+          "claims": 3272
+        },
+        {
+          "file": "quot.ml",
+          "line": 129,
+          "binding": "lift_theorem",
+          "claims": 2617
+        },
+        {
+          "file": "normalizer.ml",
+          "line": 9,
+          "binding": "SEMIRING_NORMALIZERS_CONV",
+          "claims": 2335
+        },
+        {
+          "file": "realarith.ml",
+          "line": 180,
+          "binding": "GEN_REAL_ARITH",
+          "claims": 1724
+        },
+        {
+          "file": "nums.ml",
+          "line": 116,
+          "binding": "num_Axiom",
+          "claims": 1567
+        },
+        {
+          "file": "realax.ml",
+          "line": 1224,
+          "binding": "NADD_INV_WELLDEF",
+          "claims": 1165
+        },
+        {
+          "file": "int.ml",
+          "line": 107,
+          "binding": "int_add_th",
+          "claims": 1164
+        },
+        {
+          "file": "realax.ml",
+          "line": 1638,
+          "binding": "TREAL_INV_WELLDEF",
+          "claims": 910
+        },
+        {
+          "file": "arith.ml",
+          "line": 657,
+          "binding": "num_WF",
+          "claims": 732
+        },
+        {
+          "file": "realax.ml",
+          "line": 1720,
+          "binding": "-",
+          "claims": 666
+        },
+        {
+          "file": "pair.ml",
+          "line": 73,
+          "binding": "PAIR_EQ",
+          "claims": 624
+        }
+      ],
+      "unknown_sites": 0,
+      "unknown_phrases": 0
+    },
+    "reuse": {
+      "raw_claims": 728587,
+      "raw_bytes": 18763889,
+      "raw_sha256": "03122529e17a07432af03d2ac9acdd92d61de035aa935909c63aefc86a344248",
+      "all_with_final_copy": {
+        "sha256": "56a43e473219f7b2265c1866f3b1bc1bdfa064c8fbe5517c61d12a8b909aec57",
+        "reference": "verified 18763895 bytes, 2741657 lines, 4018 types, 1280461 terms, 728588 infs, 728588 thms, 12 typedefs",
+        "checker": "accepted prime statement in trace context",
+        "bytes": 18763895,
+        "lines": 2741657,
+        "types": 4018,
+        "terms": 1280461,
+        "inferences": 728588,
+        "claims": 728588,
+        "subsets": 12
+      },
+      "pruned": {
+        "sha256": "77e09dec111b9815b4e109966753bec696b3e86778772444b259d29e9d0e61fa",
+        "reference": "verified 2285982 bytes, 341477 lines, 607 types, 165026 terms, 87921 infs, 87921 thms, 6 typedefs",
+        "checker": "accepted prime statement in trace context",
+        "bytes": 2285982,
+        "lines": 341477,
+        "types": 607,
+        "terms": 165026,
+        "inferences": 87921,
+        "claims": 87921,
+        "subsets": 6
+      },
+      "reduced": {
+        "shortened": {
+          "sha256": "b0ccc8ba0008e2e00c8cea926f08489bef6cb0df0beb73991ee0336d5f73226c",
+          "reference": "verified 2266351 bytes, 338005 lines, 607 types, 163518 terms, 86939 infs, 86939 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2266351,
+          "lines": 338005,
+          "types": 607,
+          "terms": 163518,
+          "inferences": 86939,
+          "claims": 86939,
+          "subsets": 6
+        },
+        "subsumed": {
+          "sha256": "1ff6bccded57421edfaeb9001be25bcf3d19e94050aed9f0bb6658b1d92a08d6",
+          "reference": "verified 2229153 bytes, 333070 lines, 589 types, 161813 terms, 85333 infs, 85333 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2229153,
+          "lines": 333070,
+          "types": 589,
+          "terms": 161813,
+          "inferences": 85333,
+          "claims": 85333,
+          "subsets": 6
+        },
+        "instances": {
+          "sha256": "851a6862d16ba0f3277aeb7c2c334aa1715f09b6a15db7ec9c34ce37b12ab8e5",
+          "reference": "verified 2123074 bytes, 315708 lines, 585 types, 154281 terms, 80420 infs, 80420 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2123074,
+          "lines": 315708,
+          "types": 585,
+          "terms": 154281,
+          "inferences": 80420,
+          "claims": 80420,
+          "subsets": 6
+        },
+        "closed": {
+          "sha256": "bce8b87836e6145c791cec1a02ca466044e6f86bbaa335e5a056b3e2e3b804ba",
+          "reference": "verified 2104340 bytes, 313280 lines, 585 types, 153061 terms, 79816 infs, 79816 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2104340,
+          "lines": 313280,
+          "types": 585,
+          "terms": 153061,
+          "inferences": 79816,
+          "claims": 79816,
+          "subsets": 6
+        },
+        "lambda": {
+          "sha256": "3d799bb9db8683e0b2fa89c265b92064ca555a01dbf38e0aa937e670a6921578",
+          "reference": "verified 2060563 bytes, 306769 lines, 585 types, 150040 terms, 78071 infs, 78071 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2060563,
+          "lines": 306769,
+          "types": 585,
+          "terms": 150040,
+          "inferences": 78071,
+          "claims": 78071,
+          "subsets": 6
+        },
+        "atoms": {
+          "sha256": "81fe3fe858e6e91107cb8828120928ab31c0d36bf61d2a15e295da58f0db11b1",
+          "reference": "verified 2039906 bytes, 303771 lines, 585 types, 148556 terms, 77314 infs, 77314 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2039906,
+          "lines": 303771,
+          "types": 585,
+          "terms": 148556,
+          "inferences": 77314,
+          "claims": 77314,
+          "subsets": 6
+        },
+        "data": {
+          "sha256": "006bfbc4f7e4999fb7eab3d028148ebc5d131d25d9b9c7b7151d21a0a4a3c73a",
+          "reference": "verified 2034773 bytes, 302951 lines, 585 types, 148092 terms, 77136 infs, 77136 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2034773,
+          "lines": 302951,
+          "types": 585,
+          "terms": 148092,
+          "inferences": 77136,
+          "claims": 77136,
+          "subsets": 6
+        }
+      },
+      "top_sites": [
+        {
+          "file": "equal.ml",
+          "line": 57,
+          "binding": "AP_TERM",
+          "claims": 10882
+        },
+        {
+          "file": "bool.ml",
+          "line": 163,
+          "binding": "MP",
+          "claims": 8108
+        },
+        {
+          "file": "bool.ml",
+          "line": 103,
+          "binding": "CONJ",
+          "claims": 6841
+        },
+        {
+          "file": "drule.ml",
+          "line": 101,
+          "binding": "INSTANTIATE",
+          "claims": 6662
+        },
+        {
+          "file": "bool.ml",
+          "line": 181,
+          "binding": "DISCH",
+          "claims": 6528
+        },
+        {
+          "file": "equal.ml",
+          "line": 66,
+          "binding": "SYM",
+          "claims": 4887
+        },
+        {
+          "file": "equal.ml",
+          "line": 214,
+          "binding": "ONCE_DEPTH_CONV,DEPTH_CONV,REDEPTH_CONV,TOP_DEPTH_CONV,TOP_SWEEP_CONV",
+          "claims": 4156
+        },
+        {
+          "file": "equal.ml",
+          "line": 46,
+          "binding": "BETA_CONV",
+          "claims": 3644
+        },
+        {
+          "file": "equal.ml",
+          "line": 62,
+          "binding": "AP_THM",
+          "claims": 3195
+        },
+        {
+          "file": "bool.ml",
+          "line": 124,
+          "binding": "CONJUNCT1",
+          "claims": 3010
+        },
+        {
+          "file": "equal.ml",
+          "line": 344,
+          "binding": "CONV_RULE",
+          "claims": 2858
+        },
+        {
+          "file": "bool.ml",
+          "line": 308,
+          "binding": "GEN",
+          "claims": 2773
+        }
+      ],
+      "top_phrases": [
+        {
+          "file": "realarith.ml",
+          "line": 559,
+          "binding": "GEN_REAL_ARITH",
+          "claims": 11779
+        },
+        {
+          "file": "realax.ml",
+          "line": 125,
+          "binding": "DIST_LE_CASES,DIST_ADDBOUND,DIST_TRIANGLE,DIST_ADD2,DIST_ADD2_REV",
+          "claims": 3453
+        },
+        {
+          "file": "quot.ml",
+          "line": 129,
+          "binding": "lift_theorem",
+          "claims": 2676
+        },
+        {
+          "file": "normalizer.ml",
+          "line": 9,
+          "binding": "SEMIRING_NORMALIZERS_CONV",
+          "claims": 2345
+        },
+        {
+          "file": "realarith.ml",
+          "line": 180,
+          "binding": "GEN_REAL_ARITH",
+          "claims": 1750
+        },
+        {
+          "file": "nums.ml",
+          "line": 116,
+          "binding": "num_Axiom",
+          "claims": 1615
+        },
+        {
+          "file": "int.ml",
+          "line": 107,
+          "binding": "int_add_th",
+          "claims": 1205
+        },
+        {
+          "file": "realax.ml",
+          "line": 1224,
+          "binding": "NADD_INV_WELLDEF",
+          "claims": 1169
+        },
+        {
+          "file": "realax.ml",
+          "line": 1638,
+          "binding": "TREAL_INV_WELLDEF",
+          "claims": 977
+        },
+        {
+          "file": "arith.ml",
+          "line": 657,
+          "binding": "num_WF",
+          "claims": 734
+        },
+        {
+          "file": "realax.ml",
+          "line": 1720,
+          "binding": "-",
+          "claims": 665
+        },
+        {
+          "file": "realax.ml",
+          "line": 564,
+          "binding": "NADD_LE_EXISTS",
+          "claims": 653
+        }
+      ],
+      "unknown_sites": 0,
+      "unknown_phrases": 0
+    },
+    "combined": {
+      "raw_claims": 712793,
+      "raw_bytes": 18605538,
+      "raw_sha256": "e323074c6a4e0c3e57e4e0125ea3deaf78c80d91fd81c8d0404abb22d07c4094",
+      "all_with_final_copy": {
+        "sha256": "dc6002d4ccbc85f273bfd17528ddd054db5d6a52b8637f6731c4d17fbcd9bc42",
+        "reference": "verified 18605544 bytes, 2686551 lines, 3924 types, 1257037 terms, 712794 infs, 712794 thms, 12 typedefs",
+        "checker": "accepted prime statement in trace context",
+        "bytes": 18605544,
+        "lines": 2686551,
+        "types": 3924,
+        "terms": 1257037,
+        "inferences": 712794,
+        "claims": 712794,
+        "subsets": 12
+      },
+      "pruned": {
+        "sha256": "70257e7d2b285ef914069c846a1651e7e3af2dc57c4a31a7a9754e3f45bd80e8",
+        "reference": "verified 2237718 bytes, 328652 lines, 589 types, 159971 terms, 84045 infs, 84045 thms, 6 typedefs",
+        "checker": "accepted prime statement in trace context",
+        "bytes": 2237718,
+        "lines": 328652,
+        "types": 589,
+        "terms": 159971,
+        "inferences": 84045,
+        "claims": 84045,
+        "subsets": 6
+      },
+      "reduced": {
+        "shortened": {
+          "sha256": "9713ae0d646925ae9b0fe11c5f05e0a52e5a338d021ded6193c0f210879c33ff",
+          "reference": "verified 2217723 bytes, 325202 lines, 589 types, 158469 terms, 83071 infs, 83071 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2217723,
+          "lines": 325202,
+          "types": 589,
+          "terms": 158469,
+          "inferences": 83071,
+          "claims": 83071,
+          "subsets": 6
+        },
+        "subsumed": {
+          "sha256": "8573f5e55cf0482b22308b42c6e74aa8ecdb59ba9e6d8b956ded519a9906dd27",
+          "reference": "verified 2189164 bytes, 321680 lines, 573 types, 157177 terms, 81964 infs, 81964 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2189164,
+          "lines": 321680,
+          "types": 573,
+          "terms": 157177,
+          "inferences": 81964,
+          "claims": 81964,
+          "subsets": 6
+        },
+        "instances": {
+          "sha256": "d85b46a64d858929b5875f8b42b37f2758d4d77ece8830065dd4bae1f65f8ebe",
+          "reference": "verified 2089418 bytes, 306410 lines, 573 types, 150497 terms, 77669 infs, 77669 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2089418,
+          "lines": 306410,
+          "types": 573,
+          "terms": 150497,
+          "inferences": 77669,
+          "claims": 77669,
+          "subsets": 6
+        },
+        "closed": {
+          "sha256": "03293d0f56389b400eb6e08f5de624fa5a50640ec4405c965ad9a24b1bcbc205",
+          "reference": "verified 2070073 bytes, 304119 lines, 573 types, 149336 terms, 77104 infs, 77104 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2070073,
+          "lines": 304119,
+          "types": 573,
+          "terms": 149336,
+          "inferences": 77104,
+          "claims": 77104,
+          "subsets": 6
+        },
+        "lambda": {
+          "sha256": "fd5f0abcf758de0a3a2cd0a04aebc8e163dcb20f9331774258da98a5b612360d",
+          "reference": "verified 2026718 bytes, 297831 lines, 573 types, 146410 terms, 75423 infs, 75423 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2026718,
+          "lines": 297831,
+          "types": 573,
+          "terms": 146410,
+          "inferences": 75423,
+          "claims": 75423,
+          "subsets": 6
+        },
+        "atoms": {
+          "sha256": "30dc951388ad0e8d07f4578d677de9a4eee921a37114c5a19d933668889af64d",
+          "reference": "verified 2006270 bytes, 294891 lines, 573 types, 144952 terms, 74682 infs, 74682 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2006270,
+          "lines": 294891,
+          "types": 573,
+          "terms": 144952,
+          "inferences": 74682,
+          "claims": 74682,
+          "subsets": 6
+        },
+        "data": {
+          "sha256": "bee0af083c310fd21c88322e97d5e44fb822c4fbaf816a5ee7f3fd6756c64394",
+          "reference": "verified 2001316 bytes, 294102 lines, 573 types, 144503 terms, 74512 infs, 74512 thms, 6 typedefs",
+          "checker": "accepted prime statement in trace context",
+          "bytes": 2001316,
+          "lines": 294102,
+          "types": 573,
+          "terms": 144503,
+          "inferences": 74512,
+          "claims": 74512,
+          "subsets": 6
+        }
+      },
+      "top_sites": [
+        {
+          "file": "equal.ml",
+          "line": 57,
+          "binding": "AP_TERM",
+          "claims": 9041
+        },
+        {
+          "file": "bool.ml",
+          "line": 163,
+          "binding": "MP",
+          "claims": 8108
+        },
+        {
+          "file": "bool.ml",
+          "line": 103,
+          "binding": "CONJ",
+          "claims": 6835
+        },
+        {
+          "file": "drule.ml",
+          "line": 101,
+          "binding": "INSTANTIATE",
+          "claims": 6661
+        },
+        {
+          "file": "bool.ml",
+          "line": 181,
+          "binding": "DISCH",
+          "claims": 6525
+        },
+        {
+          "file": "equal.ml",
+          "line": 224,
+          "binding": "ONCE_DEPTH_CONV,DEPTH_CONV,REDEPTH_CONV,TOP_DEPTH_CONV,TOP_SWEEP_CONV",
+          "claims": 4070
+        },
+        {
+          "file": "equal.ml",
+          "line": 46,
+          "binding": "BETA_CONV",
+          "claims": 3644
+        },
+        {
+          "file": "equal.ml",
+          "line": 72,
+          "binding": "SYM",
+          "claims": 3409
+        },
+        {
+          "file": "equal.ml",
+          "line": 62,
+          "binding": "AP_THM",
+          "claims": 3207
+        },
+        {
+          "file": "bool.ml",
+          "line": 124,
+          "binding": "CONJUNCT1",
+          "claims": 3009
+        },
+        {
+          "file": "equal.ml",
+          "line": 354,
+          "binding": "CONV_RULE",
+          "claims": 2858
+        },
+        {
+          "file": "bool.ml",
+          "line": 308,
+          "binding": "GEN",
+          "claims": 2773
+        }
+      ],
+      "top_phrases": [
+        {
+          "file": "realarith.ml",
+          "line": 559,
+          "binding": "GEN_REAL_ARITH",
+          "claims": 11765
+        },
+        {
+          "file": "realax.ml",
+          "line": 125,
+          "binding": "DIST_LE_CASES,DIST_ADDBOUND,DIST_TRIANGLE,DIST_ADD2,DIST_ADD2_REV",
+          "claims": 3272
+        },
+        {
+          "file": "quot.ml",
+          "line": 129,
+          "binding": "lift_theorem",
+          "claims": 2616
+        },
+        {
+          "file": "normalizer.ml",
+          "line": 9,
+          "binding": "SEMIRING_NORMALIZERS_CONV",
+          "claims": 2325
+        },
+        {
+          "file": "realarith.ml",
+          "line": 180,
+          "binding": "GEN_REAL_ARITH",
+          "claims": 1721
+        },
+        {
+          "file": "nums.ml",
+          "line": 116,
+          "binding": "num_Axiom",
+          "claims": 1547
+        },
+        {
+          "file": "int.ml",
+          "line": 107,
+          "binding": "int_add_th",
+          "claims": 1160
+        },
+        {
+          "file": "realax.ml",
+          "line": 1224,
+          "binding": "NADD_INV_WELLDEF",
+          "claims": 1136
+        },
+        {
+          "file": "realax.ml",
+          "line": 1638,
+          "binding": "TREAL_INV_WELLDEF",
+          "claims": 894
+        },
+        {
+          "file": "arith.ml",
+          "line": 657,
+          "binding": "num_WF",
+          "claims": 728
+        },
+        {
+          "file": "realax.ml",
+          "line": 1720,
+          "binding": "-",
+          "claims": 666
+        },
+        {
+          "file": "int.ml",
+          "line": 23,
+          "binding": "is_int",
+          "claims": 618
+        }
+      ],
+      "unknown_sites": 0,
+      "unknown_phrases": 0
+    }
+  }
+}
