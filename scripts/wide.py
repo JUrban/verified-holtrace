@@ -277,7 +277,7 @@ def main():
                     proof = os.environ.get("PROFILE_PROOF",
                         "shortened" if os.environ.get("PROFILE_SHORT") == "1" else "pruned")
                     if proof not in ("pruned", "shortened", "subsumed", "instances", "closed", "aligned", "separated", "partitioned",
-                                     "lambda", "poly", "atoms", "atoms-partitioned", "data"):
+                                     "lambda", "poly", "atoms", "atoms-partitioned", "data", "norms", "norms-partitioned"):
                         raise ValueError("unexpected proof variant")
                     if proof != "pruned":
                         name += "-"+proof

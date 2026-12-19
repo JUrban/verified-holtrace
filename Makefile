@@ -2479,3 +2479,9 @@ test-checker-forms: checker
 	python3 tests/forms.py --checker | cmp - tests/forms-checker.md
 test-checker-cosim: test-checker-forms
 	tests/cosim.sh --checker
+
+.PHONY: test-repack
+build/repack: benchmark/repack.cpp benchmark/native.hpp benchmark/pattern.hpp benchmark/shortcuts.hpp benchmark/tracefile.hpp benchmark/wire.hpp | build
+	$(CXX) $(CFLAGS) -std=c++17 -o $@ $<
+test-repack: checker build/repack
+	taskset -c $${CPU:-17} python3 tests/repack.py
