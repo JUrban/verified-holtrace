@@ -2083,3 +2083,18 @@ bench-refs: typed-late build/argscode.bin build/refs-0.bin build/refs-0-test bui
 	taskset -c $${CPU:-18} python3 benchmark/quick.py --refs
 	taskset -c $${CPU:-18} python3 benchmark/prefix.py 128 build/anchor-128.50
 	CPU=$${CPU:-18} python3 benchmark/local-run.py --refs >build/refs.json
+
+build/operand.o: src/operand.S | build
+	$(CC) -c -o $@ $<
+build/operand.bin: build/operand.o
+	objcopy -O binary -j .text $< $@
+	test "$$(stat -c %s $@)" = 200
+build/fast_args.o: src/fast_args.S build/operand.bin
+	$(CC) -c -o $@ $<
+build/fast_args.bin: build/fast_args.o
+	objcopy -O binary -j .text $< $@
+	test "$$(stat -c %s $@)" = 419
+.PHONY: test-fast-args
+test-fast-args: build/fast_args.bin build/refs-0.bin build/refs-0-test
+	cmp build/fast_args.bin build/refs-0.bin
+	build/refs-0-test
