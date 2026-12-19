@@ -149,6 +149,9 @@ with 26 declaration checks` for the checker. The [proof script](scripts/prove.sh
 rejects load failures and checks the axioms, theorem closure and checker
 bytes. For the independent kernel replay run `make replay` followed by
 `CPU=18 make replay-single`. No checkpoint is required.
+[Two clean replays](RESULTS.md#clean-machine-proof-replay) passed on the
+same host, including one from a fresh public clone at this revision.
+All three program artifacts below matched byte for byte.
 
 | Artifact | SHA-256 |
 |---|---|

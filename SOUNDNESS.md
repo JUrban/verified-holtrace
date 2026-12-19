@@ -1199,3 +1199,31 @@ experimental compact interner and its different type seeds.
 `CPU=17 make test-thp-entry` checks both launchers on the pruned input
 and exercises the altered declaration histories. `CPU=17 make bench-thp`
 times both launchers alongside C with the [six-order procedure](RESULTS.md#all-six-orders-on-one-core).
+
+### Parameterizing the typed call
+
+[HT_TASK_MACHINE](proof/typed_assembly.ml) carries one [task](proof/typed_task.ml)
+through the loop. Its goal and three axiom descriptors encode closed
+Boolean terms. The plan has fewer than 2^64 entries. The entry
+conditions require the corresponding cursor count, descriptor words
+and axiom vectors. On success [HT_TASK_PLAIN](proof/typed_requirements.ml)
+gives a checked theory, its required declarations, the well-formed closed
+statement and a direct derivation with empty hypotheses. Only axioms
+authorized by this task are permitted. A caller selecting arbitrary
+axioms is responsible for what those axioms mean.
+
+An empty plan requests the conclusion in the trace's checked theory.
+To associate a familiar mathematical meaning with the symbols, supply
+their defining equations and subset specifications. The machine checks
+a subset's operator number, representation predicate, parameter list and
+both conversion functions. The second bijection law omits the external
+type name. `ht_entry_shape` erases just this field. Constants match
+exactly. The reserved index policy also recovers `prod` and `num` at
+indices 1 and 2, which suffices to recover the entire [Fermat plan](proof/typed_pins.ml).
+Other operators take their introduction number plus two. No trace
+producer gets to choose different definitions for the pinned entries.
+
+The [replay script](scripts/prove.sh) universally quantifies the shared
+task variable of intermediate lemmas before checking closure. It checks
+the exported general and Fermat call theorems directly for free variables
+and undischarged hypotheses. Both theorems concern the same instructions.

@@ -1223,6 +1223,16 @@ resulting ELF with GNU objcopy gave the identical 25,981 bytes.
 | `build/typed-wide.classes` | `201f78132d1c709950194015c2cd47a0a29baa065579700f5a030cb8937b02b6` |
 | `build/typed-wide` | `e35ad007df1b40aa66ea23068e595521696d37fa50605e9bbb4f920cb440bfd5` |
 
+A separate [fresh public clone at d36fbde](https://github.com/JUrban/verified-holtrace/tree/d36fbdea4fd734fb7b7f836330fcadb82345d958)
+also passed `make setup` and `make prove-typed` without checkpoints.
+It rebuilt the pinned proof dependencies. Only the compressed public
+multi input was prefilled and its hash was checked. The proof target
+took 39 min 28.29 s wall, 2,360.00 s user and 8.98 s system, with
+1,560,216 KiB peak RSS. The new log contains `HT_TYPED_MACHINE` and
+`TYPED_CHECKED`. All three artifacts matched by `cmp`. Both clean
+replays ran on the same host. These results cover the FLT-specific
+development before the generalization over tasks.
+
 The executable hash matches the [six-order run](benchmark/triples.json).
 The section matches the [measured checker](#checking-the-fixed-flt-history).
 This build accepted the full pruned proof again on CPU 17 in 164.255 s
