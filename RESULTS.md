@@ -80,6 +80,55 @@ Run `CPU=17 make run-typed-joined` or `CPU=17 make run-typed-pruned`.
 Use the [six-order experiment](#all-six-orders-on-one-core) for a
 controlled comparison of the pruned file.
 
+### Last use and peak live sets
+
+The pruned trace has one named key per term declaration. For lifetime analysis we count wire declarations, including
+any repeated ones, as separate nodes. Peaks in different rows can occur
+on different lines.
+
+| Resource | Pruned total | Pruned peak | Fraction | Joined total | Joined peak |
+|---|---:|---:|---:|---:|---:|
+| Addressable term slots | 212,606,319 | 4,171,415 | 1.962% | 363,373,411 | 6,049,128 |
+| Reachable named terms | 212,606,319 | 7,384,673 | 3.473% | 363,373,411 | 10,574,707 |
+| Addressable theorem slots | 109,639,392 | 261,193 | 0.238% | 207,386,250 | 262,639 |
+| Theorem bodies including pending uses | 109,639,392 | 261,194 | 0.238% | 207,386,250 | 262,640 |
+| Sequent cells | 234,489,498 | 342,264 | 0.146% | 415,503,935 | 344,156 |
+
+The [analyzer](benchmark/live.cpp) scans the bytes once. It decodes
+the zero-based, relative and shortcut indices and records the last
+explicit reference to each term and theorem. Slot lifetimes run from
+declaration to that reference. A declaration with no uses still occupies
+a slot on its own line. A second calculation accounts for data kept
+alive even when its wire index can be forgotten.
+
+* An ordinary request keeps its operands and premises until the claim.
+  An A record checks its witness immediately. The final theorem is needed at EOF.
+* Each claim keeps all its hypotheses and conclusion for its lifetime.
+  We retain each C equation and A predicate through EOF. These are the
+  roots of the named term graph along with explicit term references.
+* One pass over term declarations in reverse order extends the lifetime
+  of each child through its latest surviving parent. Both children of
+  applications and abstractions count, including the binder variable.
+* A prefix sum of additions at birth and removals just after last use
+  gives the peak. The header counts as line 1. Within one line all inputs
+  and the new result count together. The [forward oracle](tests/live.py)
+  recomputes reachability on every line of 12 small generated graphs.
+
+Run `CPU=17 make live-pruned` and `CPU=17 make live-joined` after
+conversion. The [wrapper](benchmark/live.py) checks file hashes and
+totals against the C runs. See the [pruned](benchmark/live-pruned.json)
+and [joined](benchmark/live-joined.json) results for peak locations
+and counts at EOF. The offline analyzer itself used up to 10,607,812
+and 18,579,548 KiB respectively in the initial runs.
+
+On pruned FLT the reachable graph peaked at 1/28.79 of all declared
+terms. A live theorem store would need about 1/420 as many bodies at
+peak. These ratios describe a hypothetical store with last-use knowledge.
+They exclude the input, names, types, projection cache, temporary nodes,
+hash buckets, ID maps and the cost of deciding when to free entries.
+The current checker does no such reclamation. No computed last use is
+a trusted input or a premise of the soundness theorem.
+
 ### Independent kernel replay of the pruned file
 
 `CPU=18 make replay-single` finished with `SINGLE_REPLAY_OK` on the

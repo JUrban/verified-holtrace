@@ -7,6 +7,25 @@
 3. Test bypassing projected hash insertions for terms with neither abstraction nor bound index. Check exact equality on collisions, including repeated declarations. [The origin audit](RESULTS.md) estimates potential coverage.
 4. Keep the [linked route](RESULTS.md#linked-fermat-replays) for independent replay. Prove cross-segment imports by induction on earlier checked exports. Keep restored contexts, hashes and generated summaries outside the trusted inputs. The separate [semantic extension](EXTENSIONS.md#model-extension) needs a universe supporting infinity.
 
+## Reclaiming the archive
+
+[Measured pruned peaks](RESULTS.md#last-use-and-peak-live-sets) of
+261,194 theorem bodies and 342,264 sequent cells make the theorem
+archive a useful first test. Keep logical theorem indices monotone
+for absolute and relative references. A reclaimed entry must decode
+to failure, even after its storage is reused. Keep pending operands,
+premises and the final goal accessible until the consuming instruction
+finishes. A proposed release list can be untrusted only if the machine
+checks every subsequent access, including those from pending requests.
+
+The named term graph needs additional invariants. Preserve children
+reachable through live parents, hypotheses and statements, as well as
+definitions and subset predicates. Remove stale hash links before
+reuse, keep IDs unique among live nodes and invalidate derived cache
+entries. The projected graph has separate lifetimes. Measure these
+before extrapolating from the named graph. Include hint generation,
+input size and lookup overhead in any speed comparison.
+
 ## Representation and foundations
 
 Keep the existing named DAG as the wire representation. The B rule checks that its argument is the actual binder variable, and goal and definition matching need the original names. [HT_LOCAL_RACONV](proof/local.ml) proves equality of locally nameless projections equivalent to Model alpha conversion in paired environments. A node under different binders can have different projections. Cache empty-environment projections and use HT_LOCAL_BIND to close each abstraction over its child. Compare full keys on collisions. The [eight direct tests](proof/direct.ml) use sets of projections. The executable checks distinctness and scans the projected sequences in wire order while retaining named terms for later instructions. The [projection experiment](benchmark/projection/README.md) favors a free-variable filter. Bound traversal on heavily shared inputs. The [filter proof](proof/free_mask.ml) covers negative answers. [HT_CLOSE_SUBROUTINE](proof/close_verify.ml) now covers the complete recursive x86 close. The [outer loop](proof/project_return.ml) now proves successful projection from a valid named DAG and cache. The cached R case uses this invariant for comparisons. [HT_LOCAL_INST](proof/local_inst.ml) accounts for formerly distinct free variables becoming equal.

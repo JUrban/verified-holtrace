@@ -1,0 +1,40 @@
+{
+  "sha256": "cbcc78988ae79518a2a15759b0d2c2f085ea616a8126a61fa10c1a37830b0a2a",
+  "bytes": 6775192809,
+  "lines": 779602010,
+  "types": 1456097,
+  "instructions": 207386250,
+  "constants": 4078,
+  "subsets": 34,
+  "axioms": 3,
+  "term_slots": {
+    "total": 363373411,
+    "peak": 6049128,
+    "line": 457754736,
+    "eof": 0
+  },
+  "theorem_slots": {
+    "total": 207386250,
+    "peak": 262639,
+    "line": 444612737,
+    "eof": 0
+  },
+  "theorems": {
+    "total": 207386250,
+    "peak": 262640,
+    "line": 444612742,
+    "eof": 1
+  },
+  "sequent_cells": {
+    "total": 415503935,
+    "peak": 344156,
+    "line": 444612742,
+    "eof": 1
+  },
+  "term_nodes": {
+    "total": 363373411,
+    "peak": 10574707,
+    "line": 457881740,
+    "eof": 140517
+  }
+}
