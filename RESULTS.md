@@ -2852,6 +2852,18 @@ dictionary holds 11,191,701 fewer entries and close makes
 | Move `d` | 138,171,243 | 107,190,270 | 339,907,869 |
 | Move `c` and `d` | 131,589,707 | 113,781,486 | 356,683,828 |
 
+#### Separating constant and variable masks
+
+The `--partition` variant assigns all `c` records to one-based IDs
+divisible by four. This reserves eight bits for constants. The
+original `d` records avoid those eight bits and the lambda marker.
+Padding costs up to three unused variables at any site. Once 32
+types are available, up to 32 padding variables share a name with
+distinct types. On [prime.50](benchmark/partition-prime.json)
+this policy inserts 1,085 variables. `CPU=18 make test-align`
+checks that both programs accept the proof and that pruning it
+recovers the same bytes as pruning the original.
+
 #### Specialization with huge-page advice
 
 [Five alternating pairs](benchmark/paired-instances-snapshot.json)

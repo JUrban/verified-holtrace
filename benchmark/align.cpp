@@ -12,21 +12,39 @@ static void term() {
     Id i=index_arg(slot.size());
     w.arg(slot[i],terms);
 }
-static void variable(bool pad) {
+// Reserve eight equally spaced bits for constants in the partition
+// experiment. All non-padding variables then avoid both the marker
+// and every constant bit. IDs start at 1 in the machine dictionary.
+static void variable(bool pad, bool partition, bool constant) {
     ++variables;
-    if ((terms+1)%32!=15) return;
+    auto conflict=[&]() {
+        Id bit=(terms+1)%32;
+        return bit==15 || (partition && ((bit%4==0)!=constant));
+    };
+    if (!conflict()) return;
     ++conflicts;
     if (!pad) return;
-    check(types && terms<INT32_MAX-1);
-    fprintf(w.out,"d0 htPad%u\n",pads++);
-    ++terms;
+    do {
+        check(types && terms<INT32_MAX-1);
+        if (partition && types>=32) {
+            // Share a name among distinct types to reduce string traffic.
+            fprintf(w.out,"d%c htPad%u\n","0123456789ABCDEFGHIJKLMNOPQRSTUV"[pads%32],pads/32);
+        } else if (partition) {
+            fprintf(w.out,"d0 htPadEarly%u\n",pads);
+        } else {
+            fprintf(w.out,"d0 htPad%u\n",pads);
+        }
+        ++terms;
+        ++pads;
+    } while (conflict());
 }
 
 int main(int argc, char **argv) {
-    bool opaque=false, pack=false;
+    bool opaque=false, pack=false, partition=false;
     if (argc<2) return 2;
     for (int i=2;i<argc;++i) {
         if (!strcmp(argv[i],"--opaque")) opaque=true;
+        else if (!strcmp(argv[i],"--partition")) partition=opaque=true;
         else if (!strcmp(argv[i],"--pack-only")) pack=true;
         else return 2;
     }
@@ -41,7 +59,7 @@ int main(int argc, char **argv) {
         endp=(const char *)memchr(p,'\n',f.data+f.size-p);
         check(endp && endp!=p && *p);
         cur=p+1;
-        if (*p=='d' || (opaque && *p=='c')) variable(!pack);
+        if (*p=='d' || (opaque && *p=='c')) variable(!pack,partition,*p=='c');
         if (strchr("abcdDEPTVZ/",*p)) {
             if (*p=='a' || *p=='b') ++types;
             if (*p=='c' || *p=='d') {

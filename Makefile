@@ -2309,15 +2309,18 @@ reference-implicit:
 	python3 benchmark/implicit-c.py --blocks
 test-implicit: build/sequents build/blocks reference-implicit
 	python3 tests/implicit.py
-.PHONY: test-align align-fermat separate-fermat bench-aligned bench-separated
+.PHONY: test-align align-fermat separate-fermat partition-fermat bench-aligned bench-separated bench-partitioned
 test-align: checker build/align
 	set -o pipefail; taskset -c $${CPU:-18} python3 benchmark/align.py prime | cmp - benchmark/align-prime.json
 	set -o pipefail; taskset -c $${CPU:-18} python3 benchmark/align.py prime --opaque | cmp - benchmark/separate-prime.json
+	set -o pipefail; taskset -c $${CPU:-18} python3 benchmark/align.py prime --partition | cmp - benchmark/partition-prime.json
 align-fermat: checker build/align
 	taskset -c $${CPU:-11} python3 benchmark/align.py fermat >build/align-fermat.json
 separate-fermat: checker build/align
 	taskset -c $${CPU:-11} python3 benchmark/align.py fermat --opaque >build/separate-fermat.json
-bench-aligned bench-separated: checker build/measure
+partition-fermat: checker build/align
+	taskset -c $${CPU:-11} python3 benchmark/align.py fermat --partition >build/partition-fermat.json
+bench-aligned bench-separated bench-partitioned: checker build/measure
 	CPU=$${CPU:-17} python3 benchmark/matched.py $(@:bench-%=%) --huge-pages >build/$(@:bench-%=%)-pairs.json
 .PHONY: test-poly poly-fermat
 test-poly: checker build/sequents

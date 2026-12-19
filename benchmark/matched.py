@@ -18,7 +18,8 @@ def treatment(name, proof):
         sha = "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36"
         claims = 109639392
     else:
-        stem = {"closed": "closed", "aligned": "align", "separated": "separate"}[proof]
+        stem = {"closed": "closed", "aligned": "align", "separated": "separate",
+                "partitioned": "partition"}[proof]
         report = json.loads(Path(__file__).with_name(f"{stem}-fermat.json").read_text())
         sha = report["after"]["sha256"]
         claims = report["after"]["claims"]
@@ -30,7 +31,7 @@ def treatment(name, proof):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("experiment", choices=["fused", "aligned", "separated"])
+    parser.add_argument("experiment", choices=["fused", "aligned", "separated", "partitioned"])
     parser.add_argument("--huge-pages", action="store_true")
     args = parser.parse_args()
     info = machine()

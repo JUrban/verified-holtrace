@@ -9,7 +9,7 @@ from shortening import sha, transform, check_native
 from subsume import report
 
 
-def produce(task, folder, opaque):
+def produce(task, folder, flag):
     if task == "prime":
         src = Path("build/prime.50")
         digest = "dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631"
@@ -19,14 +19,15 @@ def produce(task, folder, opaque):
     if sha(src) != digest:
         raise ValueError(f"unrecognized input {src}")
     control = folder/"packed"
-    flags = ["--opaque"] if opaque else []
+    flags = [flag] if flag else []
     original = transform(control, "build/align", src, "--pack-only", *flags)
     if sha(control) != digest:
         raise ValueError("the control packing changed the input")
     out = folder/"aligned"
     data = transform(out, "build/align", src, *flags)
     if (original["claims"] != data["claims"] or original["terms"]+data["pads"] != data["terms"]
-            or data["conflicts"] != data["pads"] or original["variables"] != data["variables"]):
+            or not (data["conflicts"] <= data["pads"] <= data["conflicts"]*3)
+            or (flag != "--partition" and data["conflicts"] != data["pads"]) or original["variables"] != data["variables"]):
         raise ValueError("inconsistent alignment report")
     result = check_native(out, task)
     if task == "prime":
@@ -41,12 +42,13 @@ def produce(task, folder, opaque):
             elif packed != canonical:
                 raise ValueError("alignment changed the pruned proof")
     elif os.getenv("KEEP") == "1":
-        os.link(out, "build/fermat-separated.50" if opaque else "build/fermat-aligned.50")
+        name = {None:"aligned", "--opaque":"separated", "--partition":"partitioned"}[flag]
+        os.link(out, f"build/fermat-{name}.50")
     return report(task, src, data, result)
 
 
 if __name__ == "__main__":
-    if len(sys.argv)<2 or sys.argv[1] not in ("prime", "fermat") or sys.argv[2:] not in ([], ["--opaque"]):
-        raise SystemExit("use (prime | fermat) [--opaque]")
+    if len(sys.argv)<2 or sys.argv[1] not in ("prime", "fermat") or sys.argv[2:] not in ([], ["--opaque"], ["--partition"]):
+        raise SystemExit("use (prime | fermat) [--opaque | --partition]")
     with tempfile.TemporaryDirectory(dir="build") as directory:
-        print(json.dumps(produce(sys.argv[1], Path(directory), bool(sys.argv[2:])), indent=2))
+        print(json.dumps(produce(sys.argv[1], Path(directory), sys.argv[2] if sys.argv[2:] else None), indent=2))
