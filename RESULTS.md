@@ -2193,6 +2193,63 @@ versus 5,685,180 for multi. These tasks require their exact closed
 statements in the checked trace contexts and the standard three
 axiom vectors, with no additional declaration pins.
 
+### Exporting a checker proof
+
+A separate `make count-proof` builds a private instrumented HOL Light
+tree. [The counter](scripts/count-proof.py) shadows the ten primitive
+rules and three theory-extension calls just after `basics.ml`. It counts
+calls that return successfully, including repeated proofs and auxiliary
+lemmas, before exporter sharing or pruning. This run reached `TYPED_CHECKED`
+and reproduced the [combined image](#combined-checker). Use the stock
+clean replays above for the machine proof.
+
+| [Cumulative calls](benchmark/proof-counts.json) | Ten ordinary rules | Three extension functions |
+|---|---:|---:|
+| Core library | 6,082,595 | 285 |
+| After x86 base | 30,615,408 | 1,910 |
+| Before the scalar framer module | 54,843,282 | 2,139 |
+| Before its final subroutine proof | 55,958,339 | 2,141 |
+| After that proof | 56,345,214 | 2,141 |
+| Generic call theorem | 455,718,099 | 3,933 |
+| Generic call including startup | 461,650,197 | 3,962 |
+| End of the instrumented build | 463,541,064 | 4,037 |
+
+The [framer module](proof/frame.ml) contributed 1,501,932 ordinary
+calls, or 75,097 per non-padding instruction across its twenty
+instructions. The final subroutine proof alone used 386,875. The full
+run loads dependencies in a different order from a framer-only export.
+These counts give a cost for proving code, not a HOLTrace file size.
+
+The [framer task](proof/frame_task.ml) obtains its exact goal from
+`ht_frame_spec` independently of the exported proof. It pins operator
+indices for the unpruned bootstrap. `make prove-framer-task` at
+`5e8bbe3` passed a clean replay through `HT_START_FRAMER_MACHINE`
+and generated the same 72,353 words as the incremental proof. The
+subsequent `make link-framer-task` at `25d3976` used that goal and
+checker image to reproduce the separate framer launcher. The main
+executable continues to use its original three tasks.
+
+| Artifact | SHA-256 |
+|---|---|
+| `build/framer.tokens` text | `584f1079471cfdb1d929cf4c6cfbe5fff00665a12653eb821d893799bb40f395` |
+| `build/check-framer` ELF | `431316702f3343bf4a91e2f6cc05e3ea1ea0ddd401b8711cd3d8903e893737a8` |
+
+The [export script](scripts/export-frame.sh) starts with an empty
+file. `CPU=5 make export-frame` uses the stock exporter. `CPU=12 BUFFERED=1 make export-frame`
+uses a [private copy](scripts/buffer-export.py) with buffered writes,
+deeper bounded dictionary hashes and no individual lookup timers.
+The kernel source is unchanged. The two exports matched for all
+44,838,272 bytes of the core library (1,708,712 claims), digest
+`f90fd844445eb01c41ec813981f01de49c87f913d74b4ec7005786024e0d91f0`.
+The stage took 638.36 and 337.58 CPU seconds respectively in single
+runs under load. The full proof export is a separate experiment.
+
+The task requires the exact framer statement and standard three
+axioms. Its declaration pin list is empty. Success would give
+derivability in the trace’s checked theory. Identifying all the x86
+definitions with the original development would require further
+work. A self-check by itself cannot establish consistency.
+
 ### Proof shortening and sharing
 
 This experiment uses three untrusted producers. Run `CPU=18 make test-shortening`
@@ -2349,12 +2406,13 @@ and postulates still require the usual checks. An implicit line cannot
 overwrite a pending ordinary inference. The use-count test belongs to
 the producer. The checker must validate arbitrary placements of `I`.
 
-In an incremental HOL Light session `HT_IMPLICIT_CHECK_SOUND` proved
+`HT_IMPLICIT_CHECK_SOUND` proved
 derivability in the checked theory, `HT_IMPLICIT_FERMAT` fixed the
 original goal, axioms and 26 declarations, and `HT_IMPLICIT_ARITH`
 carried the same universe premise as the standard arithmetic result.
 [Kernel reductions](proof/implicit_examples.ml) checked a two-rule
-example and twelve rejections. This reader has no machine proof.
+example and twelve rejections. A clean `make semantic` replay at
+`80c33b3` reached `SEMANTIC_CHECKED`. This reader has no machine proof.
 `build/verified-holtrace` continues to require the native header.
 
 `make test-implicit` builds a [modified C experiment](benchmark/implicit-c.py)
