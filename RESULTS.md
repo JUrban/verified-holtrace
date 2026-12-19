@@ -1432,6 +1432,34 @@ After preparing the pruned file and reference checker, use
 `CPU=17 make bench-triples` on a similarly quiet host. The target writes
 `build/triples.json` and takes no action on other processes.
 
+### Compact and wide checkers with page advice
+
+[All six orders](benchmark/thp-triples.json) used the same warm file and
+CPU 17. Only the two x86 launchers requested transparent huge pages.
+The 18 fresh processes all accepted. A clean HOL Light replay and
+other proof work ran on separate cores. Each row gives the median of
+six times, their range, median user and system times, maximum RSS and
+the observed range of `AnonHugePages / Anonymous` at about 65 seconds.
+
+| Program | Median s | Range s | User s | System s | Peak RSS KiB | Coverage |
+|---|---:|---:|---:|---:|---:|---:|
+| Unmodified C | 132.765 | 131.972–134.900 | 116.980 | 15.621 | 23,052,332 | 0% |
+| `typed-wide-thp` | 107.644 | 107.018–108.509 | 103.704 | 3.808 | 22,120,220 | 99.9976–99.9977% |
+| `typed-compact-thp` | 91.851 | 90.793–92.325 | 87.973 | 3.818 | 22,064,924 | 99.9978–99.9979% |
+
+The compact checker took **14.93% less time than wide** by the median
+of six within-group ratios (0.8507). Both checker sections passed
+[clean call proofs](#generalized-call-replay). The compact and wide
+ratios to C were 0.6888 and 0.8093. Those latter comparisons combine
+checker and allocation differences. This compact build starts at
+`ht_inference`. The linked starter has its own measurements below.
+
+Run `CPU=17 make bench-thp` and then
+`python3 benchmark/page_report.py build/thp-triples.json`. The
+[report script](benchmark/page_report.py) checks order coverage, ratios,
+medians and sample bounds before printing every process's two page
+counts and the summary. It also reads the committed raw JSON.
+
 ### Measuring actual page coverage
 
 `CPU=17 make bench-all-hints` compares the linked starter with the C

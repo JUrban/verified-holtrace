@@ -3,7 +3,7 @@
 ## Priority for the typed driver
 
 1. Repeat the [clean call proof](RESULTS.md#clean-machine-proof-replay) on another host when available. Compare the 25,981 linked bytes and class table against the measured build. Run the [entry regression](tests/entry.py) again after any changes to the launcher or memory layout.
-2. Repeat the [six-order procedure](RESULTS.md#all-six-orders-on-one-core) with the proved compact and wide sections using transparent huge pages. Also measure the effect of granting C the same page advice. Keep the earlier 26,057-byte test build separate.
+2. The [six-order series](RESULTS.md#compact-and-wide-checkers-with-page-advice) measured both proved sections with transparent huge pages. Compare the linked starter with both C allocation controls and repeat without page hints. Keep the earlier 26,057-byte test build separate.
 3. Prove the bypass for projected hash insertions. The tagged-cache prototype matched the control's output on pruned FLT and saved [9.04%](benchmark/paired-origin.json) in matched runs. Test whether storing the tag in the free-variable filter can keep all cache consumers unchanged and fit the existing projection routine.
 4. Keep the [linked route](RESULTS.md#linked-fermat-replays) for independent replay. Prove cross-segment imports by induction on earlier checked exports. Keep restored contexts, hashes and generated summaries outside the trusted inputs. The [model construction](EXTENSIONS.md#model-extension) now takes an explicit universe supporting infinity.
 
