@@ -871,6 +871,17 @@ The latter statement concerns `ind_model`, distinct from the host type
 does not enable its commented universe axiom. We retain Model validity
 for the present axiom-free fragment, including expanded constants.
 
+The [universe interface](proof/universe.ml) makes the carrier, family
+of small nonempty domains, Boolean injection and codes for extensional
+functions explicit parameters. It uses a distinguished value outside
+all domains for invalid applications. [Evaluation on alpha classes](proof/view_semantics.ml)
+interprets binder closure by updating the typed valuation. Term and
+type substitution commute with evaluation. In a [family of valuations](proof/worlds.ml)
+closed under arbitrary assignments of user variables and type
+instantiation, well-typed terms denote elements of their domains.
+The name assignment condition keeps constant interpretations fixed.
+These results introduce no host axiom and do not assume any trace.
+
 A separate semantic bridge for all of FLT remains open. It must state
 the requisite universe assumptions explicitly, interpret an infinite
 individual domain, support function spaces and choice, and interpret
