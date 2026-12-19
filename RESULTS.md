@@ -1482,6 +1482,35 @@ The starter took 74.129 s median (73.591–74.773), versus 122.051 s
 the two executables within each pair. The earlier series for the
 compact build used a quieter host.
 
+### Local storage and compressed input
+
+`CPU=17 make bench-storage bench-zstd` compares `typed-near-base` with
+unmodified C without page advice. [The harness](benchmark/ingest.py)
+copies the plain or compressed file into a private work directory on
+the local filesystem, syncs that copy and uses `POSIX_FADV_DONTNEED`
+on it alone. Before each launch, `mincore` must show **zero** resident
+pages in the input file. This tests the Linux page cache. Device,
+controller and filesystem caches can still be warm. No global cache
+setting changes. Each series has five pairs with alternating order.
+The [warm input runs](#matched-runs-with-bucket-locality) use different
+conditions.
+
+For compressed input, each timed run begins by launching zstd on the
+same CPU with asynchronous I/O disabled. It creates a new local file.
+The checker reads it after zstd exits. Both programs use this same
+staging method. Time includes file creation, decompression, closing
+the output, checking and exit. It excludes pre-run eviction and the
+post-run SHA-256 comparison of the decoded trace. The combined CPU
+time sums the two processes and peak RSS takes the larger of the
+two. Neither decompression nor the filesystem is verified. The
+machine theorem concerns the bytes actually presented to the checker.
+
+`CPU=18 make test-ingest` passed both modes on prime.50. On this host
+zstd 1.5.5 with `--single-thread --no-asyncio -3` compressed the pruned
+input to 1,143,236,549 bytes, SHA-256
+`b8fff64fb13d127f7edb76d3a3671a556d9746a5dbeaae5e043240925ee35e56`.
+Full-file timings are pending.
+
 ### Locality profile
 
 Run `CPU=18 PROFILE_MIB=512 make profile-near` for the

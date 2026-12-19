@@ -2046,3 +2046,16 @@ bench-adapt: test-adapt build/measure
 .PHONY: test-linked
 test-linked: typed-near typed-frame typed-late
 	taskset -c $${CPU:-17} python3 tests/linked.py
+
+# Use stdin so a local symlink to a trace works as well as a regular file.
+build/prime.50.zst build/fermat-pruned.50.zst: build/%.50.zst: build/%.50
+	taskset -c $${CPU:-17} zstd --single-thread --no-asyncio -3 -c <$< >$@.tmp
+	mv $@.tmp $@
+.PHONY: test-ingest bench-storage bench-zstd
+test-ingest: typed-near build/measure build/prime.50.zst
+	CPU=$${CPU:-17} python3 benchmark/ingest.py plain --prime >build/test-ingest-plain.json
+	CPU=$${CPU:-17} python3 benchmark/ingest.py zstd --prime >build/test-ingest-zstd.json
+bench-storage: typed-near build/measure
+	CPU=$${CPU:-17} python3 benchmark/ingest.py plain >build/paired-storage.json
+bench-zstd: typed-near build/measure build/fermat-pruned.50.zst
+	CPU=$${CPU:-17} python3 benchmark/ingest.py zstd >build/paired-zstd.json
