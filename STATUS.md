@@ -21,7 +21,10 @@
 
 `build/checker-fused` has a [clean linked proof](RESULTS.md#clean-fused-proof)
 at `9a538fd`, 160 [native comparisons](tests/cosim-fused-results.txt)
-and [six pairs on the original pruned proof](RESULTS.md#fusing-the-application-handler).
+and [five pairs against unmodified C](RESULTS.md#fused-application-without-page-advice).
+Medians were 70.60 s and 134.04 s on the original pruned file.
+The [partitioned atomic proof](RESULTS.md#partitioned-atomic-proof)
+took 44.68 s median with huge pages.
 Use `make fused-checker` and `make prove-fused` to reproduce this variant.
 
 ## Open work

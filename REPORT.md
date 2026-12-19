@@ -294,7 +294,16 @@ pages. The first C sample had only 91.35% coverage. This experiment
 excludes proof production. It is separate from the size result on
 the 80,136,980-claim certificate.
 
-These experiments can be reproduced from `ec753cf` with the same
+**Term placement.** Variables and defined constants can collide in a
+32-bit approximation of free variables. Separating their bit positions
+with unused term declarations made the file 0.28% larger. In
+[six pairs](RESULTS.md#partitioned-atomic-proof), the same fused
+image took 48.76 s median on the atomic proof and 44.68 s on the
+reordered one. The number of claims stayed fixed. The median paired
+reduction was 6.88% in elapsed time and 7.42% in user CPU time.
+The 44.68 s figure measures checking the existing certificate.
+
+These experiments can be reproduced from `f088757` with the same
 locked dependencies, after preparing `build/fermat-pruned.50`.
 
 ```sh
@@ -303,4 +312,6 @@ CPU=12 THROUGH=data make reduce-fermat
 make prove-fused
 CPU=11 make bench-fused-base
 CPU=17 make bench-fused-full bench-fused-atoms
+CPU=14 KEEP=1 make partition-atoms-fermat
+CPU=17 make bench-partition-atoms
 ```

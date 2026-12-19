@@ -3128,6 +3128,31 @@ uses 548,504 padding variables at 301,444 sites. The control repacked
 The SHA-256 of `build/fermat-atoms-partitioned.50` is
 `82b282e87619c144e6bfd48575be44f1a65fd8e2059298a02983d75f10e0301d`.
 
+#### Partitioned atomic proof
+
+[Six alternating pairs](benchmark/partition-atoms-pairs.json) used
+`build/checker-fused --huge-pages` on CPU 17. The two proofs contain
+the same 81,168,680 claims. The partitioned version adds 8,586,137
+bytes of padding and changes term references. All twelve runs
+accepted the exact FLT task and 26 anchors.
+
+| Proof | Median s | Range s | User median s | System median s | Peak KiB |
+|---|---:|---:|---:|---:|---:|
+| Atomic | 48.757 | 46.090–52.905 | 45.394 | 3.189 | 18,634,996 |
+| Partitioned atomic | 44.681 | 44.517–46.529 | 41.415 | 3.174 | 18,555,900 |
+
+The partitioned proof won every pair on both elapsed and user CPU
+time. Median paired savings were 6.88% and 7.42% respectively. All
+30 s samples showed at least 99.997% huge-page coverage. One control
+took 7.29 s in the kernel. Other cores were running separate
+comparisons. The times include startup, input and exit and exclude
+offline proof production. This comparison varies only the input to
+the verified checker.
+
+Run `CPU=17 make bench-partition-atoms` and use
+`python3 benchmark/matched.py --summary benchmark/partition-atoms-pairs.json`
+to audit the published pairs.
+
 #### Specialization with huge-page advice
 
 [Five alternating pairs](benchmark/paired-instances-snapshot.json)
