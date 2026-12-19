@@ -2085,7 +2085,11 @@ at driver offset 1012. [HT_QUARTET_LIVE](proof/quartet_link.ml)
 uses the checked dispatch image at offset 229 and a 783-byte offset
 within it. Both stack words are disjoint from the 144-byte reader.
 The call, loop and availability arguments passed in isolation. The
-full `make prove-quartet` replay is pending.
+full `make prove-quartet` replay at
+[`fc0c567`](https://github.com/JUrban/verified-holtrace/tree/fc0c5672fa1342251d31da119179ab7ec1f2165c)
+finished with `TYPED_CHECKED` including the model and arithmetic results.
+Both linked executables and their full images and tails matched the
+rebuilt files exactly.
 
 | Artifact | SHA-256 |
 |---|---|
@@ -2161,6 +2165,23 @@ in each [45-second sample](benchmark/PAGES.md#combined-checker-against-unmodifie
 The median within-pair wall-time ratio was 0.5342 (range 0.5316–0.5354).
 This uses the original pruned file with the same SHA-256 digest and
 all 109,639,392 claims in both programs.
+
+### Combined checker on the library tasks
+
+`CPU=17 make bench-checker-library` used the same executable and
+unmodified C on warm files without page advice. All comparisons
+alternated order, with fresh single-threaded processes and proof
+replays running on other cores. Every run accepted.
+
+| Input | Pairs | C median (range) | Checker median (range) | Median paired ratio |
+|---|---:|---:|---:|---:|
+| [prime.50](benchmark/paired-checker-prime.json) | 25 | 81.38 ms (78.30–88.76) | 41.87 ms (40.13–45.91) | 0.5130 |
+| [multi.50](benchmark/paired-checker-multi.json) | 5 | 29.309 s (29.254–29.311) | 15.765 s (15.748–15.791) | 0.5380 |
+
+Peak RSS in KiB was 18,860 versus 18,916 for prime, and 5,938,732
+versus 5,685,180 for multi. These tasks require their exact closed
+statements in the checked trace contexts and the standard three
+axiom vectors, with no additional declaration pins.
 
 ### Experimental filtered interner
 

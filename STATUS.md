@@ -15,7 +15,7 @@
 
 ## Development builds
 
-[Direct dispatch](RESULTS.md#dispatch-experiment), the [shared operand decoder](RESULTS.md#shared-operand-decoder) and the [marker change](RESULTS.md#marker-bit-15-build) passed clean linked proofs at `71254a2`. The [four-byte reader](RESULTS.md#four-byte-machine-reader) passed its local proof. The [combined checker](RESULTS.md#combined-checker) passed the linked tests. Its clean replay and paired timing runs are in progress.
+[Direct dispatch](RESULTS.md#dispatch-experiment), the [shared operand decoder](RESULTS.md#shared-operand-decoder) and the [marker change](RESULTS.md#marker-bit-15-build) passed clean linked proofs at `71254a2`. The [four-byte reader](RESULTS.md#four-byte-machine-reader) passed a clean linked replay at `fc0c567`. The [combined checker](RESULTS.md#combined-checker) passed the linked tests. [Both timing series](RESULTS.md#combined-checker-without-page-advice) are complete. Its clean proof replay is in progress.
 
 ## Open work
 
