@@ -13,6 +13,8 @@
 
 The second row uses `typed-near-start` and a [modified C control](benchmark/reference-thp.py) that reserves vectors and an input buffer to obtain comparable huge-page coverage. See also the [earlier compact baseline](RESULTS.md#no-page-advice-in-either-program).
 
+A [faster reader](RESULTS.md#record-reader-experiment) passed its own clean proof. With an SSE2 name scan in the launcher, [five more pairs](RESULTS.md#fused-reader-with-huge-pages) gave **67.35 s** for `typed-scan-start` and **122.01 s** for the same modified C control. Both had over 99.73% sampled coverage.
+
 **[Trust boundary](SOUNDNESS.md#fermat-trust-boundary)** — the derivation has no model premise. Given a universe with a small infinite domain, the [semantic corollaries](SOUNDNESS.md#semantic-corollaries) give model existence, validity and [FLT in HOL Light’s native arithmetic](SOUNDNESS.md#fermat-in-host-arithmetic). All four builds passed [clean replays](RESULTS.md#semantic-proof-replay). Both results rely on HOL Light and OCaml, the s2n-bignum x86 model, correct loading of the code, layout and task data, stable input, the OS and hardware. Allocation, I/O and reporting the return bit are external. The checker validates the actual proof from the beginning. No trace digest, theorem import or pruner verdict is trusted.
 
 [Technical report](REPORT.md) · [Verification status](STATUS.md) · [Results](RESULTS.md) · [Proof history](HISTORY.md) · [Open work](NEXT_STEPS.md) · [Project specification](HANDOFF.md)
