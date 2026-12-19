@@ -175,6 +175,32 @@ machine code directly.
 [Proof-shortening challenge](CHALLENGE.md) · [Earlier builds](HISTORY.md) ·
 [Open work](NEXT_STEPS.md) · [Original specification](HANDOFF.md)
 
+## Credits
+
+Josef Urban prompted the project. He credits Astra (xhigh 6.3) with the
+checker, machine-code proofs, measurements and tools, proof shortening
+and documentation. Claude (Opus 5.5, xhigh) read the repository during
+development and suggested changes.
+
+* D. J. Bernstein designed [HOLTrace](https://holtrace.cr.yp.to/format.html)
+  and provided the C checker and pruner. John Harrison developed HOL Light,
+  its [Model development](https://github.com/jrh13/hol-light/tree/18bf208633d206f69a63d7691630ed5ade0626fb/Model)
+  and [self-verification results](https://www.cl.cam.ac.uk/~jrh13/papers/holhol.html).
+  We use the [s2n-bignum framework and x86 model](https://github.com/awslabs/s2n-bignum/tree/662afc22c16f59e8c75d58b126958dc07be496a3)
+  of Harrison and the s2n-bignum contributors.
+* The [HOL Light Fermat authors](https://github.com/hol-light-family/Fermat/tree/65219203458bc475f762099ebee7ca2dec060843)
+  built the proof we check. They [ported parts](https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/doc/DIFFERENCES.md)
+  from the [Lean formalization](https://github.com/anthropics/fermats-last-theorem/blob/6e837e75355538c7f80bab5b956861e86c4eacc2/README.md#licence-and-attribution),
+  which credits the Imperial College London FLT project led by Kevin
+  Buzzard, flt-regular and Mathlib.
+* Ramana Kumar, Rob Arthan, Magnus O. Myreen and Scott Owens informed
+  the [treatment of definitions](EXTENSIONS.md#model-extension).
+  Oskar Abrahamsson’s OpenTheory checker and the CakeML and Candle teams
+  provided [precedents for verified checking](#how-this-fits-in).
+* [Astra’s four-colour paper](https://github.com/JUrban/Micromath/blob/6ee24dcc66d56c195cfbcc19f0dcd5ae007fc340/prover/four-color/paper/four-color-compression.tex)
+  inspired the shortening challenge. It builds on the work of
+  [Mirek Olšák and the Micromath project](https://olsak.net/mirek/micromath-4-color/).
+
 ## Reproduce
 
 This section covers the full development, including the HOL Light proof

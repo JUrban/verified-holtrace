@@ -2220,6 +2220,20 @@ run on the same host also reached `TYPED_CHECKED`. All three SHA-256
 values above matched, as did [both normalized C images](REPORT.md#reproduction).
 Neither replay used a checkpoint.
 
+The second [run record](benchmark/checker-replay.json) gives an
+approximate replay duration of 45 minutes. The HOL Light log spans
+2,693 seconds from filesystem creation to last write. That interval
+includes loading dependencies and excludes the preceding build. It gives no CPU time. At that revision, 841 tracked
+`proof/*.ml` files contained 94,722 newline characters, including
+earlier drivers and other experiments. This source inventory includes files outside any single theorem’s proof.
+
+The [recorder](benchmark/replay_record.py) checks the log markers and
+compares the proved section with the executable. To collect an analogous
+record on Linux with filesystem birth times, run
+`make prove-checker >build/checker.log 2>&1` after setup, then
+`python3 benchmark/replay_record.py build/checker.log`. Run from a
+checkout with no tracked changes.
+
 For five alternating pairs per FLT comparison, use
 `CPU=17 make bench-checker-snapshot bench-checker-base`. The former
 selects `--huge-pages` and the C snapshot control, the latter the default
