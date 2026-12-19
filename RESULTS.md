@@ -2738,6 +2738,25 @@ repeats all three specialization passes and [tests](tests/instances.py)
 replacement under a binder, capture and disagreement between free
 occurrences inside and outside the binder.
 
+On [FLT](benchmark/lambda-fermat.json), the matcher replaced 629,406
+inferences. Of these, 207,770 traversed open abstractions. As the
+budgets also increased, the overall saving cannot be attributed
+solely to matching under binders. The index filled and 4,073,268
+queries exhausted their search budget. Both checkers accepted the
+result after pruning, including all 26 anchors in the x86 run.
+
+| Compared with original pruned FLT | Claims | Terms | Bytes |
+|---|---:|---:|---:|
+| Original | 109,639,392 | 212,606,319 | 3,915,837,298 |
+| After the lambda pass and pruning | 85,265,785 | 185,181,071 | 3,226,691,876 |
+| Reduction | 22.23% | 12.90% | 17.60% |
+
+From `build/fermat-closed.50`, run `CPU=14 KEEP=1 make lambda-fermat`.
+The SHA-256 of `build/fermat-lambda.50` is
+`7fe1dc650a163b351f27d9143103d0c508f32e3800984cba2fe6660445f48c5d`.
+The offline matcher and pruner took 515 s and 202 s on this run.
+The size reduction gives no direct measure of checking time.
+
 ### Reusing type instances
 
 A [separate pass](benchmark/poly.hpp) looks for earlier sequents

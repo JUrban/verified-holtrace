@@ -15,6 +15,8 @@ modes.add_argument("--base", action="store_true")
 modes.add_argument("--snapshot", action="store_true")
 modes.add_argument("--origin", action="store_true")
 proof = parser.add_mutually_exclusive_group()
+proof.add_argument("--lambda", dest="instances", action="store_const", const="lambda",
+                   help="use the pinned proof specialized beneath binders")
 proof.add_argument("--closed", dest="instances", action="store_const", const="closed",
                    help="use the pinned closed-literal proof of Fermat")
 proof.add_argument("--instances", action="store_const", const="instances",
