@@ -1710,6 +1710,29 @@ lowest median in both offset series. The range in the last series
 (2.125–2.153 s) overlaps the control (2.127–2.178 s), so these data
 alone do not warrant changing the ten-bit offset.
 
+### Reference decoding in the dispatch build
+
+`CPU=18 make bench-quick` compares [three decoder probes](benchmark/quick.S)
+with the direct dispatch build. Each replaces exactly 17 copies of
+the 292-byte index decoder. They use 32-bit loads for the byte classes,
+process the first digit separately and test overflow before any shift
+that could exceed 64 bits. [The harness](benchmark/quick.py) checks
+each against the [reference parser and guard pages](tests/index.c),
+compares the expected linked image, and tests box, prime.50 and the
+pruned anchor prefix before the timed runs.
+
+| First classification | Median s | Range s |
+|---|---:|---:|
+| Unchanged dispatch build | 2.1401 | 2.1372–2.1416 |
+| Short token first | 2.1187 | 2.1153–2.1314 |
+| Digit first | 2.1038 | 2.0987–2.1156 |
+| Zero first | 2.1215 | 2.1170–2.1247 |
+
+These [four rotations](benchmark/quick.json) on the 128 MiB anchor
+prefix ran with proofs and a separate timing series on other cores.
+Digit first took 1.7% less time by ratio of medians. These are exploratory
+executables. The existing machine theorem uses the original decoder.
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.

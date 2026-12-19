@@ -2059,3 +2059,15 @@ bench-storage: typed-near build/measure
 	CPU=$${CPU:-17} python3 benchmark/ingest.py plain >build/paired-storage.json
 bench-zstd: typed-near build/measure build/fermat-pruned.50.zst
 	CPU=$${CPU:-17} python3 benchmark/ingest.py zstd >build/paired-zstd.json
+
+build/quick-%.o: benchmark/quick.S | build
+	$(CC) -c -DHT_QUICK=$* -o $@ $<
+build/quick-%.bin: build/quick-%.o
+	objcopy -O binary -j .text $< $@
+build/quick-%-test: tests/index.c tests/pair.S build/trio.o build/quick-%.o build/sequence.so build/slot.so build/duo.so build/fetch.so build/pair.so build/args.so build/fun.so build/tycon.so
+	$(CC) $(CFLAGS) -o $@ tests/index.c tests/pair.S build/trio.o build/quick-$*.o -Lbuild -l:sequence.so -l:slot.so -l:duo.so -l:fetch.so -l:pair.so -l:args.so -l:fun.so -l:tycon.so -Wl,-rpath,'$$ORIGIN'
+.PHONY: bench-quick
+bench-quick: typed-late build/indexcode.bin build/quick-1.bin build/quick-2.bin build/quick-3.bin build/quick-1-test build/quick-2-test build/quick-3-test build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h build/measure
+	taskset -c $${CPU:-18} python3 benchmark/quick.py
+	taskset -c $${CPU:-18} python3 benchmark/prefix.py 128 build/anchor-128.50
+	CPU=$${CPU:-18} python3 benchmark/local-run.py --quick >build/quick.json
