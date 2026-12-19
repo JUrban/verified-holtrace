@@ -7,12 +7,15 @@ from run import digest, machine, run
 
 info = machine()
 flags = sys.argv[1:]
-if flags not in ([], ["--full"], ["--frame"], ["--frame", "--full"], ["--shortcut"], ["--late"], ["--atom"], ["--offset"], ["--narrow"], ["--quick"], ["--refs"]):
-    raise SystemExit("use [--frame] [--full] or --shortcut, --late, --atom, --offset, --narrow, --quick, --refs")
+if flags not in ([], ["--full"], ["--frame"], ["--frame", "--full"], ["--shortcut"], ["--late"], ["--atom"], ["--offset"], ["--narrow"], ["--quick"], ["--refs"], ["--marker"], ["--marker", "--long"]):
+    raise SystemExit("use [--frame] [--full] or --shortcut, --late, --atom, --offset, --narrow, --quick, --refs, --marker [--long]")
 full = "--full" in flags
 if full:
     trace = Path("build/fermat-pruned.50")
     sha = "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36"
+elif "--long" in flags:
+    trace = Path("build/anchor-512.50")
+    sha = "d673fa6d7f251dc81bad8080264a40813332eb2a369d8653ea10e5bb554705fa"
 else:
     trace = Path("build/anchor-128.50")
     sha = "89b5d0326dfb6c3429ba00c12de16c7057b4ea2f7699426c72faf1ab845aeb32"
@@ -27,6 +30,9 @@ if "--late" in flags:
     names = ["frame-byte", "shortcut-3", "shortcut-4", "shortcut-5"]
 if "--refs" in flags:
     names = ["typed-late-start"] + [f"refs-{mode}" for mode in range(4)]
+if "--marker" in flags:
+    bits = (0, 19) if "--long" in flags else (31, 0, 15, 19)
+    names = ["typed-refs-start"] + [f"marker-{bit}" for bit in bits]
 if "--quick" in flags:
     names = ["typed-late-start", "quick-1", "quick-2", "quick-3"]
 if "--atom" in flags:

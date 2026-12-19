@@ -1873,6 +1873,47 @@ admit 11,629,360. Whether that saves time also depends on how often
 a binder or substitution variable hits this bit in the rest of the
 graph.
 
+The [full pruned profile](benchmark/typed-refs-profile.json) changed
+the ranking. `CPU=17 PROFILE_MIB=full make profile-refs` accepted all
+109,639,392 claims with the 26 required declarations. The larger-child
+interners accounted for 15,445 of 63,865 samples and the other compact
+interners for 739, or 25.34% combined. The audit found the same
+125,398,995 plain projections as the [wide build](#which-projections-can-reuse-named-terms).
+The maximum chain lengths were 278 in the named table and 277 in the
+projection table. These lengths warrant a full-file timing comparison.
+
+| Marker | Direct allocations on pruned FLT | Remaining projected dictionary entries |
+|---|---:|---:|
+| 31, current | 25,514,009 | 249,432,826 |
+| 19, best on 512 MiB | 70,640,474 | 204,306,361 |
+| 0 | 107,976,068 | 166,970,767 |
+| 15, best on full input | 114,425,587 | 160,521,248 |
+
+`CPU=18 make bench-marker` tests [alternative encodings](benchmark/marker.py).
+It uses BTS to form the variable mask and BT to select a bucket
+probe. The bit 31 version controls for changing the instruction
+sequence. All candidates passed prime.50 and the declaration tests.
+Each rotation checks the same [closed prefix](benchmark/prefix.py)
+ending with a repeated defining theorem. The candidates are timing
+probes with no linked proof yet.
+
+| Program | [128 MiB](benchmark/marker.json), median s (5 runs) | [512 MiB](benchmark/marker-long.json), median s (3 runs) |
+|---|---:|---:|
+| `typed-refs-start` | 2.058 | 8.516 |
+| `marker-31` | 2.057 | — |
+| `marker-0` | 2.046 | 8.454 |
+| `marker-15` | 2.043 | — |
+| `marker-19` | 2.046 | 8.425 |
+
+The two alternatives in the longer trial were selected from the
+prefix counts before the full-file audit finished. One earlier
+128 MiB series was discarded and repeated in full because prefix
+generation shared the timing core. The published series retains
+outliers, including a 4.885 s control run and two longer-prefix runs
+with over 120,000 minor faults. Proof jobs and a full-file profile
+ran on other cores. The small differences on these prefixes give
+little evidence about full-file performance.
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.
