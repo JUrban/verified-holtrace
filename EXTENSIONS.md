@@ -1,5 +1,7 @@
 # Library targets and context extensions
 
+This file follows the development from early library prefixes through subset types and model construction. For the current executable see [instruction coverage](DESIGN.md#file-semantics) and the [complete call proof](SOUNDNESS.md#composition-of-the-typed-driver).
+
 ## First named target
 
 After `make reference`, `make core` copies the first 9,465 lines of
@@ -815,8 +817,9 @@ from the empty context. A successful [FLT check](proof/full_fermat.ml)
 entails syntactic derivability with empty hypotheses in an actual
 theory retaining the independent specification. Every type definition
 needs its own checked witness, including types outside the goal.
-This is a soundness implication for the HOL function. The x86 checker
-still stops before the first A.
+This result concerns the HOL function. The subsequent
+[typed machine proof](SOUNDNESS.md#composition-of-the-typed-driver)
+covers both A and D, including both bijection claims.
 
 `make semantic` [evaluates](proof/full_examples.ml) the 260 bytes of
 [box.50](tests/box.50). This introduces a polymorphic type from the
@@ -829,7 +832,7 @@ evaluates the pure ten-rule and truth fixtures.
 
 ### Model extension
 
-The intended semantics follows Kumar, Arthan, Myreen and Owens,
+The model construction follows Kumar, Arthan, Myreen and Owens,
 [HOL with definitions](https://doi.org/10.1007/978-3-319-08970-6_20)
 and [Self-Formalisation of Higher-Order Logic](https://doi.org/10.1007/s10817-015-9357-x).
 The [HOL4 theory](https://github.com/CakeML/cakeml/blob/7babc3d091ea644e651f0b3835c7a2d336ac306c/candle/standard/semantics/holExtensionScript.sml#L389-L398)
@@ -837,7 +840,7 @@ handles a type definition using a closed predicate, an earlier
 inhabitation proof and freshness. A constructor takes interpretations
 of its parameters to the subset satisfying the predicate. The semantic
 obligation is to extend each old model while preserving all old
-interpretations. This would complement the syntactic slice theorem.
+interpretations. This complements the syntactic slice theorem.
 
 That [extension theorem](https://github.com/CakeML/cakeml/blob/7babc3d091ea644e651f0b3835c7a2d336ac306c/candle/standard/semantics/holExtensionScript.sml#L812-L836)
 excludes arbitrary additional axioms. The [infinity model](https://github.com/CakeML/cakeml/blob/7babc3d091ea644e651f0b3835c7a2d336ac306c/candle/standard/semantics/holAxiomsScript.sml#L689-L711)

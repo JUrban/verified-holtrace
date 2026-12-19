@@ -1403,6 +1403,17 @@ It checks a particular launch. It does not prove that the adapter
 establishes the predicates on every system or that the file stays
 immutable during the call.
 
+We repeated the two-breakpoint test on `build/checker-fused` with
+[the partitioned atomic input](RESULTS.md#partitioned-atomic-proof).
+The initializer restored the poisoned destinations. The test read
+all 3,113,349,733 input bytes, 3,603 manifest rows and 60 disjoint
+regions. Reproduce the test on the timed file with
+
+```sh
+taskset -c 18 python3 tests/entry.py --compact --startup --huge-pages \
+  build/checker-fused build/fermat-atoms-partitioned.50
+```
+
 ### Compact filter and startup
 
 The [compact replay](RESULTS.md#compact-machine-proof-replay) uses
