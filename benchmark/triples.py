@@ -8,6 +8,8 @@ from run import digest, machine, run
 
 info = machine()
 c, wide, filtered, path = sys.argv[1:]
+# Keep historical field names when comparing the original three programs.
+label = "compact" if Path(filtered).name.startswith("typed-compact") else "filtered"
 fingerprint = digest(path)
 if fingerprint != '6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36':
     raise ValueError('unexpected pruned FLT input')
@@ -28,8 +30,8 @@ for number, order in enumerate(orders, 1):
         samples.append(dict(program=j, **timing))
         wall[j] = timing['wall_s']
         print(number, samples[-1], file=sys.stderr, flush=True)
-    triples.append(dict(samples=samples, wide_over_c=wall[1]/wall[0],
-                        filtered_over_c=wall[2]/wall[0], filtered_over_wide=wall[2]/wall[1]))
+    triples.append({"samples": samples, "wide_over_c": wall[1]/wall[0],
+                    label+"_over_c": wall[2]/wall[0], label+"_over_wide": wall[2]/wall[1]})
 for j, cfg in enumerate(programs):
     if digest(cfg['binary']) != cfg['sha256']:
         raise ValueError('binary changed')

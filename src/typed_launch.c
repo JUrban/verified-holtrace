@@ -58,6 +58,18 @@ extern const uint8_t ht_class_data[512];
 extern uint64_t ht_cached(const uint8_t *,uint64_t,struct context *);
 
 static void *allocate(size_t n, size_t width) {
+#ifdef HT_THP
+    /* Anonymous mappings have the zero initialization required by the
+       entry contract. This Linux hint is optional for the kernel. */
+    if (!width || n>SIZE_MAX/width) exit(111);
+    size_t bytes=n*width;
+    if (bytes >= (1u<<27)) {
+        void *pages=mmap(NULL,bytes,PROT_READ|PROT_WRITE,
+                         MAP_PRIVATE|MAP_ANONYMOUS,-1,0);
+        if (pages==MAP_FAILED || madvise(pages,bytes,MADV_HUGEPAGE)) exit(111);
+        return pages;
+    }
+#endif
     void *p=calloc(n,width);
     if (!p) exit(111);
     return p;

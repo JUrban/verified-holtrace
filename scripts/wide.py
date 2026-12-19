@@ -58,6 +58,7 @@ def main():
     mode.add_argument("--profile", action="store_true")
     mode.add_argument("--filter", action="store_true")
     parser.add_argument("--compact", action="store_true")
+    mode.add_argument("--thp", action="store_true", help="ask Linux for huge pages in the launcher")
     mode.add_argument("--multi", action="store_true")
     args = parser.parse_args()
     if args.compact and (args.filter or args.profile or args.multi or args.prove):
@@ -74,6 +75,9 @@ def main():
     if args.compact:
         import compact
         compact.specialize(root)
+    if args.thp:
+        once(root/"Makefile", "-DHT_WIDE -o $@ src/typed_launch.c",
+             "-DHT_WIDE -DHT_THP -o $@ src/typed_launch.c")
     out = root/"build"
     out.mkdir()
     subprocess.run(["make", "-j2", "build/typed", "audit"], cwd=root, check=True)
@@ -106,6 +110,8 @@ def main():
         binder = (out/"bindcode.bin").read_bytes()
         if len(binder) != 77 or (out/"typed.bin").read_bytes().count(binder) != 18:
             raise ValueError("unexpected linked compact binder count")
+    if args.thp:
+        target += "-thp"
     for suffix in ("", ".bin", ".classes"):
         shutil.copy(out/("typed"+suffix), build/(target+suffix))
     if args.prove or args.compose:

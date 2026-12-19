@@ -1183,3 +1183,19 @@ The test stops before the checker runs and supplies no timing data.
 It checks a particular launch. It does not prove that the adapter
 establishes the predicates on every system or that the file stays
 immutable during the call.
+
+### Transparent huge pages
+
+`make typed-wide-thp` uses a separate Linux launcher. It requests
+`MADV_HUGEPAGE` on private, zero-filled anonymous mappings for arrays
+of at least 128 MiB. A failed mapping or advice call gives exit 111.
+Linux can accept the hint and still use base pages. This changes neither
+the logical layout requirements nor the entry assumptions. The build
+requires the extracted checker bytes and character table to match
+`typed-wide` byte for byte. The launcher remains outside the proof.
+
+`make typed-compact-thp` makes the analogous comparison with the
+experimental compact interner and its different type seeds.
+`CPU=17 make test-thp-entry` checks both launchers on the pruned input
+and exercises the altered declaration histories. `CPU=17 make bench-thp`
+times both launchers alongside C with the [six-order procedure](RESULTS.md#all-six-orders-on-one-core).

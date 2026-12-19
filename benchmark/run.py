@@ -30,8 +30,10 @@ def run(binary, path, typed):
             raise RuntimeError((child.returncode, verdict, child.stderr))
         elapsed = (time.monotonic_ns() - start) / 1e9
         user, system, rss = child.stderr.split()[-3:]
-        return verdict, dict(wall_s=elapsed, user_s=float(user), sys_s=float(system),
-                             rss_kib=int(rss))
+        result = dict(wall_s=elapsed, user_s=float(user), sys_s=float(system), rss_kib=int(rss))
+        if typed:
+            result["minor_faults"] = int(child.stderr.split()[-4])
+        return verdict, result
 
 
 def bench(binary, path, typed):
