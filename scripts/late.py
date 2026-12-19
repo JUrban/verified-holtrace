@@ -55,7 +55,7 @@ def specialize(root):
     once(path, "fresh] HT_TD_FORWARD) THEN", """fresh] HT_LATE_FORWARD) THEN
   FIRST_ASSUM (ASSUME_TAC o MATCH_MP HT_LATE_CODE o REWRITE_RULE[ASSUME `ht_drive_mc = ht_typeddrive_mc`]) THEN
   SUBGOAL_THEN (vsubst [ht_at_ctx,`ctx:int64`]
-    `nonoverlapping (word(pc+191),38) (word_add ctx (word 400),8)`) ASSUME_TAC THENL
+    `nonoverlapping (word(pc+191):int64,38) (word_add ctx (word 400),8)`) ASSUME_TAC THENL
    [MATCH_MP_TAC HT_LATE_CLEAR THEN ASM_REWRITE_TAC[];ALL_TAC] THEN""")
     for name in ("typed_defclaim", "typed_c", "typed_user", "typed_x", "typed_decl"):
         once(p/(name+".ml"), "ht_outer_select;", "ht_late_select;ht_late_hit;ht_outer_select;")
