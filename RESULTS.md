@@ -1689,7 +1689,7 @@ branch chooses the corresponding handler.
 The direct route with delayed store uses the full 38 bytes. Both
 variants passed the same declaration and prime tests as the earlier
 experiment. These prefix timings include unrelated proof load. The
-machine proof for the direct route is outstanding.
+direct route has a separate replay below.
 
 `CPU=17 make test-late-start` builds the direct route from [late.S](src/late.S)
 with the vector name scanner. The image matches `shortcut-4` byte for
@@ -1698,8 +1698,13 @@ positions and 21 startup positions. Both page policies passed the
 60-region entry audit, the declaration checks and prime.50. Standalone
 HOL Light checks passed for the [tag and carry tests](proof/late_code.ml),
 [declaration hook](proof/late_hook.ml), [two-way branch](proof/late_forward.ml)
-and [claim entry](proof/late_inner.ml). `make prove-late` runs the linked
-proof in a separate build directory. Full replay is pending.
+and [claim entry](proof/late_inner.ml). After the 64-bit address
+annotation in `40c2afa`, the incremental replay reached HT_TASK_MACHINE,
+HT_START_TASK_MACHINE, all three linked instances, HT_START_MODEL_MACHINE
+and HT_START_ARITH_MACHINE. They have no open hypotheses or free term
+variables. `check_axioms()` and `ht_check_start()` passed, and `cmp`
+matched the linked executable and image against the timing build.
+A fresh `make prove-late` replay is pending.
 
 | Artifact | SHA-256 |
 |---|---|

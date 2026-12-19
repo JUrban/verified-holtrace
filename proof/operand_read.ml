@@ -280,3 +280,170 @@ let HT_OPERAND_SCAN = prove
     ANTS_TAC THENL
      [ASM_REWRITE_TAC[] THEN REPEAT STRIP_TAC THEN ASM_ARITH_TAC;
       REWRITE_TAC[ht_operand_changes;SOME_FLAGS]]]);;
+
+let HT_OPERAND_ZERO = prove
+ (`!c. ht_digit c ==> (ht_value c = 0 <=> c = 48)`,
+  REWRITE_TAC[ht_digit;ht_value] THEN ARITH_TAC);;
+
+let HT_OPERAND_MAG = prove
+ (`!c xs. ht_read_mag (CONS c xs) =
+    if ht_digit c then ht_op_tail T (ht_value c) xs else NONE`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_read_mag;NOT_CONS_NIL;HD;TL;ht_scan;ht_op_tail] THEN
+  ASM_CASES_TAC `ht_digit c` THEN ASM_REWRITE_TAC[LET_DEF;LET_END_DEF;LENGTH;LT_REFL;
+    MULT_CLAUSES;ADD_CLAUSES] THEN
+  MP_TAC(SPECL [`xs:num list`;`ht_value c`] HT_SCAN) THEN
+  STRUCT_CASES_TAC (ISPEC `ht_scan xs (ht_value c)` PAIR_SURJECTIVE) THEN
+  ASM_SIMP_TAC[LET_DEF;LET_END_DEF;HT_OPERAND_ZERO;LT_SUC_LE]);;
+
+let HT_OPERAND_NEG_ZERO = prove
+ (`!n c xs. ht_digit c /\ ht_value c = 0 ==>
+    ht_adjust n T (ht_read_mag (CONS c xs)) = NONE`,
+  GEN_TAC THEN GEN_TAC THEN LIST_INDUCT_TAC THEN STRIP_TAC THEN
+  ASM_REWRITE_TAC[HT_OPERAND_MAG;ht_op_tail;ht_scan;LET_DEF;LET_END_DEF;ht_adjust;FST] THEN
+  ASM_CASES_TAC `ht_digit h` THEN ASM_REWRITE_TAC[LET_DEF;LET_END_DEF;ht_adjust;FST;ARITH;ADD_CLAUSES;MULT_CLAUSES] THEN
+  MP_TAC(SPECL [`t:num list`;`ht_value h`] HT_SCAN) THEN
+  STRUCT_CASES_TAC (ISPEC `ht_scan t (ht_value h)` PAIR_SURJECTIVE) THEN
+  REWRITE_TAC[FST;SND;LENGTH;MULT_CLAUSES;ADD_CLAUSES;LET_DEF;LET_END_DEF] THEN
+  STRIP_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[ht_adjust] THEN ASM_ARITH_TAC);;
+
+let ht_operand_neg =
+ `!bs pc stk ra base xs z tbl.
+    SUC(LENGTH bs) < 2 EXP 64 /\ LENGTH xs < 2 EXP 64 ==>
+    ensures x86
+     (\s. bytes_loaded s (word pc) ht_operand_mc /\ read RIP s = word(pc + 62) /\
+          ht_op_regs pc stk ra base xs 45 s /\
+          read RDI s = word_sub z (word(SUC(LENGTH bs))) /\ read RSI s = word(SUC(LENGTH bs)) /\
+          read R9 s = word(2 EXP 59) /\ read RDX s = tbl /\ ht_digits tbl s /\
+          ht_input s (word_sub z (word(LENGTH bs))) bs)
+     (ht_op_return z xs stk ra (ht_adjust (LENGTH xs) T (ht_read_mag(MAP val bs))))
+     ht_operand_changes`;;
+
+let HT_OPERAND_CLASS_ZERO = prove
+ (`!c. val(word_zx(word(ht_class c):int64):int32) = 0 <=>
+        ht_digit c /\ ht_value c = 0`,
+  GEN_TAC THEN MP_TAC(SPEC `c:num` HT_DIGIT) THEN
+  REWRITE_TAC[WORD_ZX_WORD;VAL_WORD;DIMINDEX_32;DIMINDEX_64;ht_class] THEN
+  COND_CASES_TAC THEN ASM_REWRITE_TAC[] THENL
+   [DISCH_TAC THEN ASM_SIMP_TAC[MOD_LT;ARITH_RULE `n < 32 ==> n < 2 EXP 32 /\ n < 2 EXP 64`];
+    CONV_TAC NUM_REDUCE_CONV]);;
+
+let HT_OPERAND_NEG_LOAD_TAC =
+  REWRITE_TAC[ht_op_regs;ht_arena;ht_digits;HT_INPUT_CONS;ht_input] THEN
+  ENSURES_INIT_TAC "s0" THEN X86_STEPS_TAC HT_OPERAND_EXEC [1] THEN
+  RULE_ASSUM_TAC (REWRITE_RULE[WORD_RULE `word_sub (word(SUC n)) (word 1):int64 = word n`]) THEN
+  SUBGOAL_THEN `~(val(word(SUC(LENGTH(t:byte list))):int64) = 0)`
+   (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th])) THENL
+   [REWRITE_TAC[VAL_WORD;DIMINDEX_64] THEN
+    SUBGOAL_THEN `SUC(LENGTH(t:byte list)) < 2 EXP 64` ASSUME_TAC THENL
+     [ASM_ARITH_TAC;ASM_SIMP_TAC[MOD_LT;NOT_SUC]];
+    ALL_TAC] THEN
+  X86_STEPS_TAC HT_OPERAND_EXEC [2;3] THEN
+  RULE_ASSUM_TAC (REWRITE_RULE[HT_OPERAND_ADVANCE]) THEN
+  X86_STEPS_TAC HT_OPERAND_EXEC [4] THEN X86_VSTEPS_TAC HT_OPERAND_EXEC [5] THEN
+  SUBGOAL_THEN `read RAX s5 = word(ht_class(val(h:byte)))` ASSUME_TAC THENL
+   [ASM_REWRITE_TAC[HT_OPERAND_ZX;MULT_CLAUSES;WORD_VAL;HT_CLASS];ALL_TAC] THEN
+  DISCARD_OLDSTATE_TAC "s5" THEN X86_STEPS_TAC HT_OPERAND_EXEC [6;7] THEN
+  RULE_ASSUM_TAC(REWRITE_RULE[HT_OPERAND_CLASS_ZERO]);;
+
+let HT_OPERAND_NEG = prove
+ (ht_operand_neg,
+  LIST_INDUCT_TAC THEN REWRITE_TAC[ht_operand_changes;SOME_FLAGS;LENGTH;MAP] THEN
+  REPEAT GEN_TAC THEN STRIP_TAC THENL
+   [REWRITE_TAC[ht_op_regs;ht_arena;ht_digits;ht_input;ht_read_mag;ht_adjust] THEN
+    X86_SIM_TAC HT_OPERAND_EXEC (1--5) THEN ASM_REWRITE_TAC[ht_op_return;ht_op_found];ALL_TAC] THEN
+  ASM_CASES_TAC `ht_digit(val(h:byte))` THENL
+   [ALL_TAC;
+    ASM_REWRITE_TAC[HT_OPERAND_MAG;ht_adjust] THEN HT_OPERAND_NEG_LOAD_TAC THEN
+    HT_BRANCH_TAC `ht_digit(val(h:byte))` THEN X86_STEPS_TAC HT_OPERAND_EXEC [8;9] THEN
+    RULE_ASSUM_TAC(REWRITE_RULE[HT_OPERAND_CLASS]) THEN HT_BRANCH_TAC `ht_digit(val(h:byte))` THEN
+    X86_STEPS_TAC HT_OPERAND_EXEC (10--12) THEN ENSURES_FINAL_STATE_TAC THEN
+    ASM_REWRITE_TAC[ht_op_return;ht_op_found]] THEN
+  ASM_CASES_TAC `ht_value(val(h:byte)) = 0` THENL
+   [ASM_SIMP_TAC[HT_OPERAND_NEG_ZERO] THEN HT_OPERAND_NEG_LOAD_TAC THEN
+    HT_BRANCH_TAC `ht_digit(val(h:byte))` THEN HT_BRANCH_TAC `ht_value(val(h:byte)) = 0` THEN
+    X86_STEPS_TAC HT_OPERAND_EXEC (8--10) THEN ENSURES_FINAL_STATE_TAC THEN
+    ASM_REWRITE_TAC[ht_op_return;ht_op_found];ALL_TAC] THEN
+  ASM_REWRITE_TAC[HT_OPERAND_MAG] THEN
+  ENSURES_SEQUENCE_TAC `pc + 88`
+   `\s. ht_op_regs pc stk ra base xs 45 s /\
+        read RDI s = word_sub z (word(SUC(LENGTH(t:byte list)))) /\
+        read RSI s = word(SUC(LENGTH t)) /\ read RAX s = word(ht_value(val(h:byte))) /\
+        read R9 s = word(2 EXP 59) /\ read RDX s = tbl /\ ht_digits tbl s /\
+        ht_input s (word_sub z (word(LENGTH t))) t` THEN CONJ_TAC THENL
+   [HT_OPERAND_NEG_LOAD_TAC THEN
+    HT_BRANCH_TAC `ht_digit(val(h:byte))` THEN HT_BRANCH_TAC `~(ht_value(val(h:byte)) = 0)` THEN
+    X86_STEPS_TAC HT_OPERAND_EXEC [8;9] THEN
+    RULE_ASSUM_TAC(REWRITE_RULE[HT_OPERAND_CLASS]) THEN HT_BRANCH_TAC `ht_digit(val(h:byte))` THEN
+    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[ht_class;HT_OPERAND_ADVANCE];
+    MP_TAC(SPECL [`t:byte list`;`T`;`pc:num`;`stk:int64`;`ra:int64`;`base:int64`;
+       `xs:int64 list`;`z:int64`;`45`;`ht_value(val(h:byte))`;`tbl:int64`] HT_OPERAND_SCAN) THEN
+    ANTS_TAC THENL
+     [FIRST_ASSUM (ASSUME_TAC o MATCH_MP HT_DIGIT) THEN ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC;
+      REWRITE_TAC[ht_operand_changes;SOME_FLAGS]]]);;
+
+let ht_operand_number =
+ `!h t pc stk ra base xs z tbl.
+    SUC(LENGTH t) < 2 EXP 64 /\ LENGTH xs < 2 EXP 64 ==>
+    ensures x86
+     (\s. bytes_loaded s (word pc) ht_operand_mc /\ read RIP s = word(pc + 44) /\
+          ht_op_regs pc stk ra base xs (val h) s /\
+          read RDI s = word_sub z (word(SUC(LENGTH t))) /\ read RSI s = word(SUC(LENGTH t)) /\
+          read R9 s = word(2 EXP 59) /\ read RDX s = tbl /\ ht_digits tbl s /\
+          ht_input s (word_sub z (word(LENGTH t))) (t:byte list))
+     (ht_op_return z xs stk ra (ht_adjust (LENGTH xs) (val(h:byte) = 45)
+       (ht_read_mag (if val h = 45 then MAP val t else CONS (val h) (MAP val t)))))
+     ht_operand_changes`;;
+
+let HT_OPERAND_DASH = prove
+ (`!h:byte. val(word_sub (word_zx(word (val h):int64):int32) (word 45)) = 0 <=>
+     val h = 45`,
+  GEN_TAC THEN MP_TAC(ISPEC `h:byte` VAL_BOUND) THEN REWRITE_TAC[DIMINDEX_8] THEN
+  REWRITE_TAC[VAL_WORD_SUB_EQ_0;GSYM VAL_EQ;WORD_ZX_WORD;DIMINDEX_64;DIMINDEX_32;VAL_WORD] THEN
+  DISCH_TAC THEN ASM_SIMP_TAC[MOD_LT;ARITH_RULE `n < 2 EXP 8 ==> n < 2 EXP 32 /\ n < 2 EXP 64`] THEN
+  CONV_TAC NUM_REDUCE_CONV);;
+
+let HT_OPERAND_SIGN_TAC =
+  REWRITE_TAC[ht_op_regs;ht_arena;HT_DIGITS_BOUND;ht_input] THEN
+  ENSURES_INIT_TAC "s0" THEN X86_STEPS_TAC HT_OPERAND_EXEC [1;2] THEN
+  RULE_ASSUM_TAC (REWRITE_RULE[HT_OPERAND_DASH]) THEN HT_BRANCH_TAC `val(h:byte) = 45`;;
+
+let HT_OPERAND_POS_TAC =
+  HT_OPERAND_SIGN_TAC THEN X86_VSTEPS_TAC HT_OPERAND_EXEC [3] THEN
+  SUBGOAL_THEN `read RAX s3 = word(ht_class(val(h:byte)))` ASSUME_TAC THENL
+   [MP_TAC(ISPEC `h:byte` VAL_BOUND) THEN REWRITE_TAC[DIMINDEX_8;ARITH] THEN
+    DISCH_TAC THEN ASM_SIMP_TAC[HT_OPERAND_ZX;MULT_CLAUSES;WORD_VAL;HT_CLASS];
+    ALL_TAC] THEN
+  DISCARD_OLDSTATE_TAC "s3" THEN X86_STEPS_TAC HT_OPERAND_EXEC [4;5] THEN
+  RULE_ASSUM_TAC (REWRITE_RULE[HT_OPERAND_CLASS]) THEN HT_BRANCH_TAC `ht_digit(val(h:byte))`;;
+
+let HT_OPERAND_NUMBER = prove
+ (ht_operand_number,
+  REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[ht_operand_changes;SOME_FLAGS] THEN
+  ASM_CASES_TAC `val(h:byte) = 45` THENL
+   [REWRITE_TAC[ASSUME `val(h:byte) = 45`] THEN
+    ENSURES_SEQUENCE_TAC `pc + 62`
+     `\s. ht_op_regs pc stk ra base xs 45 s /\
+          read RDI s = word_sub z (word(SUC(LENGTH(t:byte list)))) /\ read RSI s = word(SUC(LENGTH t)) /\
+          read R9 s = word(2 EXP 59) /\ read RDX s = tbl /\ ht_digits tbl s /\
+          ht_input s (word_sub z (word(LENGTH t))) t` THEN CONJ_TAC THENL
+     [REWRITE_TAC[ht_op_regs;ht_arena;ht_digits;ht_input] THEN X86_SIM_TAC HT_OPERAND_EXEC [1;2];
+      MATCH_MP_TAC (REWRITE_RULE[ht_operand_changes;SOME_FLAGS] HT_OPERAND_NEG) THEN
+      ASM_REWRITE_TAC[]];ALL_TAC] THEN
+  ASM_CASES_TAC `ht_digit(val(h:byte))` THEN ASM_REWRITE_TAC[HT_OPERAND_MAG] THENL
+   [ALL_TAC;HT_OPERAND_POS_TAC THEN X86_STEPS_TAC HT_OPERAND_EXEC (6--8) THEN
+    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[ht_op_return;ht_adjust;ht_op_found]] THEN
+  ENSURES_SEQUENCE_TAC `pc + 88`
+   `\s. ht_op_regs pc stk ra base xs (val(h:byte)) s /\
+        read RDI s = word_sub z (word(SUC(LENGTH(t:byte list)))) /\
+        read RSI s = word(SUC(LENGTH t)) /\ read RAX s = word(ht_value(val h)) /\
+        read R9 s = word(2 EXP 59) /\ read RDX s = tbl /\ ht_digits tbl s /\
+        ht_input s (word_sub z (word(LENGTH t))) t` THEN CONJ_TAC THENL
+   [HT_OPERAND_POS_TAC THEN X86_STEPS_TAC HT_OPERAND_EXEC [6] THEN
+    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[ht_class];
+    MP_TAC(SPECL [`t:byte list`;`T`;`pc:num`;`stk:int64`;`ra:int64`;`base:int64`;
+       `xs:int64 list`;`z:int64`;`val(h:byte)`;`ht_value(val(h:byte))`;`tbl:int64`] HT_OPERAND_SCAN) THEN
+    ANTS_TAC THENL
+     [FIRST_ASSUM (ASSUME_TAC o MATCH_MP HT_DIGIT) THEN
+      MP_TAC(ISPEC `h:byte` VAL_BOUND) THEN REWRITE_TAC[DIMINDEX_8] THEN
+      ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC;
+      ASM_REWRITE_TAC[ht_operand_changes;SOME_FLAGS]]]);;
