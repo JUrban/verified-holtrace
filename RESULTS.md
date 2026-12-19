@@ -1359,8 +1359,10 @@ The loop tracks the named origin of every binder-free projection in the
 processed prefix. A new named slot therefore cannot append a duplicate.
 
 `make prove-mask` runs a separate [driver proof](scripts/project_mask.py)
-with the changed routine in place. The complete call proof is being
-replayed. `make prove-compact` checks the new subroutines independently
+with the changed routine in place. The fresh `8ecac1b` replay passed
+`TYPED_CHECKED` through HT_START_TASK_MACHINE, HT_START_MACHINE
+and HT_START_MODEL_MACHINE. The ELF, startup image and checker bytes
+matched the measured build. `make prove-compact` checks the new subroutines independently
 while retaining the original routine in its linked image.
 `CPU=17 make test-mask-start` passed the pruned FLT entry audit and
 the dependency regressions. The prime.50 entry audit passed as well.
@@ -1451,8 +1453,12 @@ The standalone interner passed `make test-near`. The linked candidate
 passed prime.50, the declaration regressions, the 128 MiB prefix and
 the entry test on all 3,915,837,298 bytes of the pruned file. The
 entry test stops before the first record. `make prove-near` runs the
-machine proof in a fresh directory. This variant is experimental
-pending the combined proof and full-file measurements.
+machine proof in a fresh directory. At `8ecac1b` the complete replay
+passed `TYPED_CHECKED`, including HT_TASK_MACHINE, HT_TYPED_MACHINE,
+HT_START_TASK_MACHINE, HT_START_MACHINE and HT_START_MODEL_MACHINE.
+The executable, full image and checker section from the fresh proof
+tree matched the [timed build](#matched-runs-with-bucket-locality)
+byte for byte. All five runs accepted the full pruned FLT file.
 
 | Artifact | SHA-256 |
 |---|---|

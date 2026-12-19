@@ -24,6 +24,14 @@ for C. The [combined entry proof](proof/startup_machine.ml)
 and [complete image audit](RESULTS.md#linked-startup-trial) passed in a
 fresh HOL Light process.
 
+A [later build](RESULTS.md#inline-locality-build) appends certain
+binder-free projections directly and groups hash buckets by the larger
+child ID. `make prove-near` passed from scratch at `8ecac1b`. The linked
+image and the ELF were identical to those used in [five matched pairs](RESULTS.md#matched-runs-with-bucket-locality).
+With proof load on other cores the locality build took 74.129 s median
+and the modified C control 122.051 s. At 45 s both had over 99.72%
+huge-page coverage. These are separate runs from the compact comparison.
+
 ## The call theorem
 
 The following is [the theorem](proof/typed_assembly.ml#L128) with

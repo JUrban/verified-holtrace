@@ -13,6 +13,8 @@ The [Fermat corollary](proof/startup_machine.ml#L29) fixes [Fermat’s Last Theo
 | [No advice, unmodified C](RESULTS.md#no-page-advice-in-either-program) | 129.22 s | 139.24 s | 0.930 | Both 0% |
 | [Huge pages, modified C allocator](RESULTS.md#nearly-full-huge-page-coverage-in-both-programs) | 86.54 s | 115.28 s | 0.755 | x86 99.998%, C 99.79–99.80% |
 
+**Faster verified build.** [`build/typed-near-start`](RESULTS.md#inline-locality-build) groups hash buckets by the larger child ID. It passed the clean linked proof at `8ecac1b`. In a separate [five-pair series](RESULTS.md#matched-runs-with-bucket-locality) it took **74.13 s** against **122.05 s** for the same modified C allocator (paired ratio 0.607). Both had over 99.72% huge-page coverage at 45 s. Other cores were running proofs in this series.
+
 **[Trust boundary](SOUNDNESS.md#fermat-trust-boundary)** — the derivation has no model premise. The [semantic corollary](SOUNDNESS.md#semantic-corollaries), also replayed from scratch, adds model existence and validity given a universe with a small infinite domain. Both results rely on HOL Light and OCaml, the s2n-bignum x86 model, correct loading of the code, layout and task data, stable input, the OS and hardware. Allocation, I/O and reporting the return bit are external. The checker validates the actual proof from the beginning. No trace digest, theorem import or pruner verdict is trusted.
 
 [Technical report](REPORT.md) · [Verification status](STATUS.md) · [Results](RESULTS.md) · [Proof history](HISTORY.md) · [Open work](NEXT_STEPS.md) · [Project specification](HANDOFF.md)
@@ -26,6 +28,7 @@ make setup             # fetch pinned sources, build HOL Light and C, unpack pub
 make test              # build, compare linked code and data, run regressions and fuzz
 make prove-typed       # original 28-bit checker and call theorem
 make prove-compact     # compact interner, typed call and linked starter
+make prove-near        # larger-child hash and direct projection, linked starter
 make typed-compact-thp # same compact checker bytes with Linux page advice
 make test-cosim        # optional native x86 model comparison
 CPU=17 make test-typed-multi   # full multi.50 check, allow 10 GiB
@@ -39,6 +42,7 @@ CPU=17 make test-start
 taskset -c 17 build/typed-start fermat build/fermat-pruned.50
 CPU=17 make bench-base
 CPU=17 make bench-snapshot
+CPU=17 make test-near-start bench-near-snapshot
 ```
 
 The expected verdict is `accepted fermat statement with 26 declaration checks`. The [report](REPORT.md#reproduction) gives the artifact checks. For incremental work see [DMTCP](#incremental-hol-light-sessions). Earlier targets including `make prove` are documented in [HISTORY.md](HISTORY.md).
