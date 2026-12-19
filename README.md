@@ -15,7 +15,7 @@
 
 The second row uses `--huge-pages` and a [modified C control](benchmark/reference-thp.py) that reserves vectors and an input buffer to obtain comparable huge-page coverage. The x86 launcher uses an [external SSE2 scan](RESULTS.md#finding-declaration-names) to propose declaration names. The verified checker validates the proposals.
 
-[Reusing and specializing earlier proofs](RESULTS.md#matching-closed-subterms-as-literals) removed **22,799,013 claims** and **24,135,173 term declarations**. Both checkers accepted the resulting 86,840,379-claim native FLT proof. With huge-page advice, [five pairs on this shorter proof](RESULTS.md#specialization-with-huge-page-advice) took **50.67 s** median for x86 and **103.65 s** for the modified C control, excluding proof production. Further passes brought the [checked proof](RESULTS.md#matching-compound-data-terms) to **80,136,980 claims** and 3.07 GB. The table above uses the original pruned file. [Cold input and zstd timings](RESULTS.md#local-storage-and-compressed-input) include the cost of reading from a cold Linux page cache.
+[Seven proof reductions](benchmark/REDUCTIONS.md) removed 29,502,412 claims and 36,949,827 term declarations. Both checkers accepted the resulting [80,136,980-claim proof](RESULTS.md#matching-compound-data-terms). On the preceding 81,168,680-claim file, the [verified fused variant](RESULTS.md#fused-application-on-the-atomic-proof) took **49.07 s** median against **100.88 s** for the modified C control. Both requested huge pages. These timings exclude offline proof production. [Cold input and zstd timings](RESULTS.md#local-storage-and-compressed-input) use the original pruned file.
 
 **[Trust boundary](SOUNDNESS.md#fermat-trust-boundary)** — the derivation has no model premise. Given a universe with a small infinite domain, the [semantic corollaries](SOUNDNESS.md#semantic-corollaries) give model existence, validity and [FLT in HOL Light’s native arithmetic](SOUNDNESS.md#fermat-in-host-arithmetic). These results rely on HOL Light and OCaml, the s2n-bignum x86 model, correct loading of the code, layout and task data, stable input, the OS and hardware. Allocation, I/O and reporting the return bit are external. The checker validates the actual proof from the beginning. No trace digest, theorem import or pruner verdict is trusted.
 
@@ -154,7 +154,9 @@ installation. Repeating the command resumes at the last available
 stage after checking its digest. Even with the final file present it
 reruns both checkers. It refuses to overwrite a different file.
 Use `CPU=17 THROUGH=closed make reduce-fermat` to stop at the input
-for `CPU=17 make bench-closed-snapshot`. Only checking the resulting
+for `CPU=17 make bench-closed-snapshot`. To reproduce the fused comparison
+run `make prove-fused` and `CPU=17 make bench-fused-atoms` after
+`make reduce-fermat`. Only checking the resulting
 proof is timed in the [paired studies](RESULTS.md#matched-runs-on-shorter-native-proofs).
 
 ## Incremental HOL Light sessions

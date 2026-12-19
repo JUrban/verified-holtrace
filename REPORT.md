@@ -278,6 +278,13 @@ with the released image used the same original proof. The fused
 implementation used 2.7% less user CPU time by median paired ratio.
 Variation in page allocation increased the apparent wall-time gain.
 
+[Five further alternating pairs](RESULTS.md#fused-application-on-the-atomic-proof)
+measured the fused image and modified C on the 81,168,680-claim
+proof. The medians were 49.07 s and 100.88 s. Both requested huge
+pages. The first C sample had only 91.35% coverage. This experiment
+excludes proof production. It is separate from the size result on
+the 80,136,980-claim certificate.
+
 These experiments can be reproduced from `ec753cf` with the same
 locked dependencies, after preparing `build/fermat-pruned.50`.
 
@@ -285,5 +292,5 @@ locked dependencies, after preparing `build/fermat-pruned.50`.
 CPU=18 make test-reduce test-fused-checker
 CPU=12 THROUGH=data make reduce-fermat
 make prove-fused
-CPU=17 make bench-fused-full
+CPU=17 make bench-fused-full bench-fused-atoms
 ```
