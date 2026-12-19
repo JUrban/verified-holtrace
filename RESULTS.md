@@ -196,6 +196,24 @@ growth policy, compiler flags and command-line interface. The typed
 launcher requests the same advice on its large anonymous arrays.
 Equal hints do not imply equal kernel page choices.
 
+[Five alternating pairs](benchmark/paired-hints.json) on CPU 17 checked
+the same warm 3,915,837,298-byte pruned file. The programs ran one
+at a time in fresh processes. Proof jobs were active on other cores.
+Both accepted every time. Times include process startup and exit.
+
+| Program | Median wall s | Range s | Median user s | Median system s | Median minor faults | Max RSS KiB |
+|---|---:|---:|---:|---:|---:|---:|
+| C with advice | 126.002 | 125.548–128.078 | 117.323 | 8.862 | 1,310,659 | 23,052,636 |
+| `typed-start` | 90.288 | 90.070–90.865 | 86.461 | 3.783 | 70,903 | 22,064,920 |
+
+The median within-pair wall-time ratio was 0.717415, or **28.26% less
+time** for `typed-start`. The C executable with advice has SHA-256
+`97dec35e3a5f6e6d41f7e48db13c1801a9f438859cb7b94f2593ed6a958dce94`.
+The [startup image and ELF](#linked-startup-trial) matched the trial.
+The C program checks supplied axiom lines without enforcing the separate
+FLT goal and declaration policy. The [unmodified C comparison](#all-six-orders-on-one-core)
+is a different experiment.
+
 The first run of this C variant on CPU 17 accepted in 125.660 s with
 117.165 s user, 8.485 s system, 1,310,156 minor faults and 23,052,248
 KiB peak RSS. After about 65 s, `smaps_rollup` reported 2,631,680 KiB
@@ -1387,6 +1405,18 @@ contract](SOUNDNESS.md#parameterizing-the-typed-call) quantifies over
 the supplied statement, list of required declarations and three
 permitted axiom statements.
 
+Two more fresh archives at
+[da4f124](https://github.com/JUrban/verified-holtrace/tree/da4f12433e8dd2839a8a1c67113d0d7f0f61e53d)
+passed `make prove-typed` and `make prove-compact`. Each replay ran
+without checkpoints, with the corresponding 28-bit interner. Both logs
+contain HT_TASK_MACHINE, HT_TYPED_MACHINE, HT_PRIME_MACHINE,
+HT_JORDAN_MACHINE and `TYPED_CHECKED`. The audit checks for unexpected
+axioms, open hypotheses and free term variables. For each variant
+`cmp` confirmed that the ELF, checker and character table matched the
+local builds recorded below. This includes the 25,981-byte compact
+checker inside the linked starter. These two replays start at
+`ht_inference`.
+
 ### Compact machine proof replay
 
 A clean `make prove-compact` at
@@ -1482,5 +1512,7 @@ The multi launcher SHA-256 was
 One run on CPU 17 took 34.297165 seconds wall, 27.335589 user,
 6.959895 system and 9,065,792 KiB peak RSS with 3,213,038 minor
 faults. The 2^26 visit budget sufficed here. It still bounds
-completeness on arbitrary inputs. This is a coverage test with other
-cores busy and no end-to-end machine theorem for the multi target.
+completeness on arbitrary inputs. This timing was a coverage test with
+other cores busy. The [generalized replay](#generalized-call-replay)
+subsequently checked HT_JORDAN_MACHINE for the statement in the
+trace's own theory.
