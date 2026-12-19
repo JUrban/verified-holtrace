@@ -144,4 +144,3 @@ if __name__ == "__main__":
     print(r.stdout, end="")
     if r.returncode or not any(line.startswith("ENTRY_CHECKED ") for line in r.stdout.splitlines()):
         sys.exit("typed entry audit failed")
-
