@@ -86,6 +86,30 @@ Median within-pair wall-time ratio (`typed-mask-start` / `reference-snapshot`) w
 | `build/reference-snapshot/holtrace-verify` | 122.864 | 122.160–138.848 | 116.764 | 6.322 | 23,073,752 | 99.7767%–99.7944% |
 | `build/typed-mask-start` | 89.688 | 89.334–91.364 | 85.788 | 3.825 | 22,064,920 | 99.9978%–99.9979% |
 
+## Locality against the reserved C snapshot
+
+[Raw measurements](paired-near-snapshot.json)
+
+| Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | `reference-snapshot` | 122.026 | 45.045 | 11,808,768 | 11,840,636 | 99.7309% |
+| 1 | `typed-near-start` | 74.129 | 45.045 | 11,814,912 | 11,815,236 | 99.9973% |
+| 2 | `typed-near-start` | 73.987 | 45.045 | 11,827,200 | 11,827,516 | 99.9973% |
+| 2 | `reference-snapshot` | 122.051 | 45.045 | 11,808,768 | 11,840,628 | 99.7309% |
+| 3 | `reference-snapshot` | 122.463 | 45.045 | 11,808,768 | 11,840,632 | 99.7309% |
+| 3 | `typed-near-start` | 74.773 | 45.045 | 11,749,376 | 11,749,688 | 99.9973% |
+| 4 | `typed-near-start` | 73.591 | 45.045 | 11,870,208 | 11,870,524 | 99.9973% |
+| 4 | `reference-snapshot` | 121.269 | 45.045 | 11,808,768 | 11,840,632 | 99.7309% |
+| 5 | `reference-snapshot` | 126.030 | 45.045 | 11,726,848 | 11,758,708 | 99.7291% |
+| 5 | `typed-near-start` | 74.284 | 45.045 | 11,767,808 | 11,768,128 | 99.9973% |
+
+Median within-pair wall-time ratio (`typed-near-start` / `reference-snapshot`) was 0.6068, ranging from 0.5894 to 0.6106.
+
+| Program | Median s | Range s | User s | System s | Peak RSS KiB | Coverage range |
+|---|---:|---:|---:|---:|---:|---:|
+| `build/reference-snapshot/holtrace-verify` | 122.051 | 121.269–126.030 | 116.120 | 5.794 | 23,073,628 | 99.7291%–99.7309% |
+| `build/typed-near-start` | 74.129 | 73.591–74.773 | 70.208 | 3.815 | 22,064,920 | 99.9973%–99.9973% |
+
 ## C vector allocation controls
 
 [Raw measurements](all-hints.json)

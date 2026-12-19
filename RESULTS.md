@@ -1460,6 +1460,22 @@ pending the combined proof and full-file measurements.
 | 26,621-byte image | `2c2026f327b537db4eab1a487537d02436e0038ac28487badec47331994ee4e8` |
 | 25,981-byte checker | `138b1cb55a8f2017bc06746156deaa76e77794c29fbb92f671419de3b3c41e68` |
 
+### Matched runs with bucket locality
+
+`CPU=17 make bench-near-snapshot` ran [five alternating pairs](benchmark/paired-near-snapshot.json)
+of the locality starter and the C snapshot control described
+[below](#nearly-full-huge-page-coverage-in-both-programs). Both requested
+huge pages. All ten processes accepted the same pruned file. The
+[page samples](benchmark/PAGES.md#locality-against-the-reserved-c-snapshot)
+at 45 seconds show 99.9973% coverage in the x86 launcher and
+99.7291–99.7309% in the modified C control.
+
+The starter took 74.129 s median (73.591–74.773), versus 122.051 s
+(121.269–126.030) for C. The median within-pair ratio was 0.6068
+(0.5894–0.6106). Other cores ran proof jobs. This series compares
+the two executables within each pair. The earlier series for the
+compact build used a quieter host.
+
 ### Locality profile
 
 Run `CPU=18 PROFILE_MIB=512 make profile-near` for the
