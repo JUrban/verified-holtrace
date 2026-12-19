@@ -4,7 +4,9 @@
 
 [HT_START_TASK_MACHINE](proof/startup_machine.ml#L14) covers the measured checker from the first instruction of its 125-byte initializer to return. [Clean HOL Light replays](RESULTS.md#semantic-proof-replay) verified the entire 26,621-byte image, including 515 bytes of data. The [Fermat corollary](proof/startup_machine.ml#L29) fixes [Fermat’s Last Theorem](proof/plain_fermat.ml), eta, choice, infinity and 26 declarations. The same code also has [prime and Jordan corollaries](SOUNDNESS.md#library-instances) in their traces’ own theories.
 
-**One core, 109,639,392 claims.** Without page advice, `typed-scan-base` checked the complete pruned FLT proof in **81.85 seconds** median, using **39.06% less time** than Bernstein’s unmodified C checker by median paired ratio. The two launchers below use [the same verified image](RESULTS.md#record-reader-experiment). Each row gives five alternating pairs on the same core and warm file, including startup, allocation, input and exit. Other cores were running proofs.
+**Use `build/typed-scan-base`.** For transparent huge pages use `build/typed-scan-start`. Both run the same verified image. Other build names refer to [earlier versions](HISTORY.md) or [experiments](STATUS.md).
+
+**One core, 109,639,392 claims.** Without page advice, `typed-scan-base` checked the complete pruned FLT proof in **81.85 seconds** median, using **39.06% less time** than Bernstein’s unmodified C checker by median paired ratio. Each row gives five alternating pairs on the same core and warm file, including startup, allocation, input and exit. Other cores were running proofs.
 
 | Memory policy | x86 median | C median | Median paired x86 / C | [Huge-page coverage at 45 s](benchmark/PAGES.md) |
 |---|---:|---:|---:|---|
