@@ -1481,6 +1481,16 @@ local builds recorded below. This includes the 25,981-byte compact
 checker inside the linked starter. These two replays start at
 `ht_inference`.
 
+### Semantic proof replay
+
+A fresh `make semantic` at
+[9ddcbee](https://github.com/JUrban/verified-holtrace/tree/9ddcbeeb5a1344dc61e7ab9c726f3915b24a5542)
+reported `SEMANTIC_CHECKED`. It includes [HT_PLAIN_SOUND](proof/entails.ml),
+[HT_MODEL_WITNESS and HT_MODEL_SOUND](proof/subset_model.ml) and
+[HT_FLT_CHECK_VALID](proof/fermat_model.ml). Validity quantifies over
+models interpreting the checked history and the permitted axioms.
+These theorems do not assert that a model exists.
+
 ### Compact machine proof replay
 
 A clean `make prove-compact` at

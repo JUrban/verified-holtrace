@@ -133,6 +133,13 @@ def samples(key, rows):
 
 groups = collect()
 pool = {"reg": [], "mem": []}
+print("""# Instruction forms in the linked checker
+
+The 18 compact interners each save three bytes by returning zero on a
+full-table miss via `31 c0 c3` (XOR and RET) inside the little-endian
+IMUL immediate `0x61c3c031`. The counts include both decodings.
+See [the coverage notes](../SOUNDNESS.md#which-x86-instructions-are-used).
+""")
 print("| Form | Core | Starter | Representative bytes or harness |")
 print("|---|---:|---:|---|")
 for key, rows in sorted(groups.items()):

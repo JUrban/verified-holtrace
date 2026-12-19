@@ -21,3 +21,5 @@ if grep -aE '(^|# *)(Error|Exception)(:| in)|Parse error|Unbound (value|module)'
     exit 1
 fi
 grep -a '^PASS ' run.log | cut -d' ' -f2 | sort | uniq -c
+# Extract the actual decoded sequences, including multiline results.
+awk '/^PASS / {show=1} show {print} /\]$/ {show=0}' run.log | sed -E 's/[[:space:]]+$//' > decoded.txt

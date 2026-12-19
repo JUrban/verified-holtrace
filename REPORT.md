@@ -85,6 +85,8 @@ declarations. The [independent specification](proof/fermat_goal.ml)
 fixes 22 constant equations and the types `prod` and `num` for the
 statement, plus `ONE_ONE` and `ONTO` for the axiom policy. This is
 syntactic derivability in the [checked HOL theory](proof/plain_theory.ml).
+[HT_FLT_CHECK_VALID](proof/fermat_model.ml) additionally proves the
+formula true in every model of that history and its three axioms.
 Model existence for the extended theory with infinity remains open.
 
 [HT_PRIME_MACHINE and HT_JORDAN_MACHINE](SOUNDNESS.md#library-instances)
@@ -110,6 +112,7 @@ The [instruction inventory](SOUNDNESS.md#which-x86-instructions-are-used)
 lists 90 forms and explains the overlapping error return in the compact
 interner. The separate `make test-cosim` target compares representative
 instructions with native hardware using the pinned upstream simulator.
+All [146 sampled cases](tests/cosim-results.txt) passed on this host.
 
 The [GDB test](tests/entry.py) reads actual process memory at entry.
 On pruned FLT, the startup test poisons 104 bytes at 13 destinations

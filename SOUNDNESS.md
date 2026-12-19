@@ -61,6 +61,17 @@ uses seeded inputs and rejects skips and traps. The upstream comparator
 allows architecturally undefined outputs. This samples defined behavior
 on a native CPU. It leaves the processor model in the trust boundary.
 
+The fresh HOL Light run on the Xeon Platinum 8173M reported
+`FORMS_CHECKED 146` with no skips. It included 52 register cases,
+23 memory cases, 68 branch sequences, one push, one pop and one
+call/return sequence. The [decoded cases](tests/cosim-results.txt)
+include both variable-offset `BTS` encodings, the multiplier and the
+RIP-relative load of an address. The count exceeds 90 because the
+upstream harness exercises extra branch conditions and directions,
+and multiple bit-test encodings are included. Each case tests a
+sampled state. The [compact binder test](tests/compact.c) independently
+executes full hits and misses, including the overlapping return path.
+
 ## Earlier call boundaries
 
 The earlier [definition-aware call](EXTENSIONS.md#auxiliary-declarations)
