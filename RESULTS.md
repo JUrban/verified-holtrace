@@ -987,6 +987,41 @@ slot on this input. That observation does not justify assuming
 uniqueness on another input. Any optimized path must still handle a
 repeated key, including a repeated variable, soundly.
 
+### Which projections can reuse named terms
+
+A [second full-file audit](benchmark/typed-origins.json) ran the same
+wide machine code on CPU 17. Its input, code hashes, all five chain
+histograms and final checker counts agree with the first profile.
+After sampling, [the adapter](benchmark/typed-sample.h) classifies
+each projected node using its already stored children. It cross-checks
+the cache for all 212,606,319 named nodes. Reproduce both audits with
+`CPU=17 make profile-typed-wide`. Audit time is excluded from the
+three-way comparison below.
+
+| Contains a lambda | Contains a bound index | Projected keys | Share |
+|---|---|---:|---:|
+| No | No | 125,398,995 | 45.61% |
+| No | Yes | 20,552,014 | 7.47% |
+| Yes | No | 736,545 | 0.27% |
+| Yes | Yes | 128,259,281 | 46.65% |
+
+Each key in the first row had exactly one named origin with the expected
+encoding. There were 478,603 variable keys, 154,864 primitives and
+124,765,528 applications. These are candidates for skipping a second
+hash lookup. The next row shows why a test for lambdas alone would fail
+inside a closure. Closing a free variable can introduce a bound index
+before the enclosing lambda is built.
+
+A tagged representation would need to distinguish both ID spaces in
+the 31-bit child fields and preserve lookup through the substitution
+matchers. An alternative is to allocate a projected slot directly for
+each eligible named node. Returning the original slot when closing
+leaves it unchanged is important for maintaining unique IDs. Using
+free-variable mask bit 31 to conservatively exclude ineligible nodes
+would leave only 25,514,009 candidates (9.28%). The audit measures
+potential coverage. No timing improvement or proof follows from the
+counts alone.
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.
