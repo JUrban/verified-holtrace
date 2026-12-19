@@ -1624,6 +1624,27 @@ proof in a separate build directory. Full replay is pending.
 | 26,621-byte image | `83db34c2f53ba4ac31f5f4c63bea1406f17d72f442d8d2e985c180b7256e4092` |
 | 25,981-byte checker | `2db20cad7cafa40deb96d79112c8389cf752a0b1cd75e07513bc28f072e39a0b` |
 
+### Malformed inputs at the linked entry
+
+`CPU=18 make test-linked` builds the locality, fused reader and direct
+dispatch versions without page advice. It needs no FLT data. Their
+[linked executables](tests/linked.py) agreed on all 2,083 cases, with
+53 acceptances. The input set includes all prefixes of the box trace,
+all 256 opcodes at three positions, printable and malformed records at
+page boundaries and 1,024 seeded mutations. A prefix ending immediately
+before the last export is a complete proof. The test checks the exact
+verdict and exit status on known cases and agreement on the others.
+Each executable also returned 111 with no verdict when limited to
+256 MiB of address space on the valid input.
+
+[The build script](scripts/wide.py) also runs the box and, when installed,
+prime.50 [regressions](tests/typed.py) on the linked starter executables
+before copying them out of the build directory. These tests cover
+changes to S, T and X, a repeated definition, overflowing reference,
+type and symbol collisions and a mismatched final inference. Their
+purpose is to catch integration errors in the assembled programs and
+launchers. Agreement alone does not establish soundness.
+
 ### Bucket widths on the direct dispatch prefix
 
 `CPU=18 make bench-buckets` changes [only the immediate operands](benchmark/buckets.py)

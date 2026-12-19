@@ -30,6 +30,7 @@ make prove-typed       # original 28-bit checker and call theorem
 make prove-compact     # compact interner, typed call and linked starter
 make prove-near        # larger-child hash and direct projection, linked starter
 make typed-compact-thp # same compact checker bytes with Linux page advice
+CPU=17 make test-linked # three linked programs, mutations and allocation failure
 make test-cosim        # optional native x86 model comparison
 CPU=17 make test-typed-multi   # full multi.50 check, allow 10 GiB
 CPU=17 make test-library-entry # Linux/GDB audits for prime and multi

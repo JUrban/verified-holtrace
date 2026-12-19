@@ -2042,3 +2042,7 @@ bench-adapt: test-adapt build/measure
 	for job in prime multi; do \
 		CPU=$${CPU:-17} python3 benchmark/paired.py --library $$job build/holtrace-20261122/holtrace-verify build/typed-adapt build/$$job.50 > build/paired-adapt-$$job.json || exit 1; \
 	done
+
+.PHONY: test-linked
+test-linked: typed-near typed-frame typed-late
+	taskset -c $${CPU:-17} python3 tests/linked.py

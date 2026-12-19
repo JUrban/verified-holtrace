@@ -185,17 +185,26 @@ def main():
     if args.mask or (args.compact and args.compose):
         shutil.copy(out/"typed.bin", out/"typed-compact.bin")
         subprocess.run(["make", "link-start", "build/mask_project.bin", "build/near.o"], cwd=root, check=True)
+        # Run on the exact linked executables too. This covers the actual
+        # startup path and each compiled version of the manifest scanner.
+        tests = ["python3", "tests/typed.py", "--binary"]
+        def test_linked(name):
+            subprocess.run(tests + ["build/"+name] + (["--prime"] if (out/"prime.50").exists() else []),
+                           cwd=root, check=True)
+        test_linked("typed-start")
         starter = target+"-start" if args.mask else "typed-start"
         for suffix in ("", ".bin", ".image"):
             install(out/("typed-start"+suffix), build/(starter+suffix))
         if args.near:
             subprocess.run(["make", "link-start-base"], cwd=root, check=True)
+            test_linked("typed-start-base")
             for suffix in ("", ".image"):
                 install(out/("typed-start-base"+suffix), build/(target+"-base"+suffix))
             install(out/"typed.bin", build/(target+"-base.bin"))
             if args.frame and not args.late:
                 subprocess.run(["make", "link-hint-scan"], cwd=root, check=True)
                 for mode in ("scan-start", "scan-base"):
+                    test_linked(mode)
                     for suffix in ("", ".image"):
                         install(out/(mode+suffix), build/("typed-"+mode+suffix))
                     install(out/"typed.bin", build/("typed-"+mode+".bin"))

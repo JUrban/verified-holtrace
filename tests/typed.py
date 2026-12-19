@@ -1,14 +1,22 @@
-"""Whole-file tests for the development driver with type definitions."""
+"""Whole-file tests for the typed checker and its linked starters."""
+import argparse
 from hashlib import sha256
 import os
 from pathlib import Path
 import subprocess
-import sys
 import tempfile
 
 
+parser = argparse.ArgumentParser()
+parser.add_argument("--prime", action="store_true")
+parser.add_argument("--binary", default="build/typed")
+args = parser.parse_args()
+if not __debug__:
+    raise RuntimeError("Python assertions must be enabled")
+
+
 def run(target, path, valid):
-    result = subprocess.run(["build/typed", target, path], capture_output=True, timeout=20)
+    result = subprocess.run([args.binary, target, path], capture_output=True, timeout=20)
     expected = f"accepted {target} statement in trace context\n".encode() if valid else b""
     assert result.returncode == (0 if valid else 100), (path, target, result)
     assert result.stdout == expected and not result.stderr, result
@@ -43,7 +51,7 @@ with tempfile.TemporaryDirectory() as tmp:
     run("box", path, True)
 print("PASS: typed box replay, wrong target, changed witness, shadowing, pending requests and claims")
 
-if sys.argv[1:] == ["--prime"]:
+if args.prime:
     prime = Path("build/prime.50")
     data = prime.read_bytes()
     assert sha256(data).hexdigest() == "dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631"
@@ -52,14 +60,16 @@ if sys.argv[1:] == ["--prime"]:
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "mutated.50"
         for src, dst in [(b"]prod]", b"]num]"), (b"]mk_num]", b"]ABS_prod]"),
+                         (b"\nS!14)\n", b"\nS!14!\n"), (b"\nT-L&0\n", b"\nT-L&!\n"),
+                         (b"\nC!T\n", b"\nC!T\nC!T\n"), (b"\nR&\n", b"\nR" + b"V"*64 + b"\n"),
                          (b"X!\nt!\n", b"X@\nt!\n"), (b"P!@\nt@\n/!ONE_OR_PRIME", b"R!\nt@\n/!ONE_OR_PRIME")]:
             assert src in data
             path.write_bytes(data.replace(src, dst, 1))
             run("prime", path, False)
-    print("PASS: prime.50 and wrong goal, type or symbol collision, changed X and final inference")
+    print("PASS: prime.50 and wrong goal, type or symbol collision, changed S/T/X, overflow and final inference")
 
 for fixture, count in (("truth", 25), ("conj", 24), ("box", 26)):
-    p = subprocess.run(["build/typed", "anchors", f"tests/{fixture}.50"],
+    p = subprocess.run([args.binary, "anchors", f"tests/{fixture}.50"],
                        env={**os.environ, "HT_STATS": "1"}, capture_output=True, timeout=20)
     assert p.returncode == 100 and not p.stdout and p.stderr.startswith(f"required={count}\n".encode()), p
 print("PASS: declaration cursor advances on the expected equations only")
