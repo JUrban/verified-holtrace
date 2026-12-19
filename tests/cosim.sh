@@ -9,6 +9,7 @@ case "$*" in
     "") table=tests/forms.md ;;
     --mask) table=tests/forms-mask.md ;;
     --near) table=tests/forms-near.md ;;
+    --quartet) table=tests/forms-quartet.md ;;
     --marker) table=tests/forms-marker.md ;;
     --refs) table=tests/forms-refs.md ;;
     --late) table=tests/forms-late.md ;;

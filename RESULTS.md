@@ -1789,7 +1789,7 @@ alone give little reason to switch the default build.
 ### Malformed inputs at the linked entry
 
 `CPU=18 make test-linked` builds the locality, fused reader, direct
-dispatch, shared operand and marker bit 15 versions without page advice. It needs no FLT data. Their
+dispatch, shared operand, marker bit 15 and four-byte versions without page advice. It needs no FLT data. Their
 [linked executables](tests/linked.py) agreed on all 2,083 cases, with
 53 acceptances. The input set includes all prefixes of the box trace,
 all 256 opcodes at three positions, printable and malformed records at
@@ -2049,6 +2049,33 @@ offset. Only the earliest flagged byte needs to be exact. Fewer than
 four remaining bytes take the original scalar path to avoid any load
 past the input. These are exploratory timings, with proof jobs active
 and a full-trace benchmark on a separate core.
+
+### Four-byte machine reader
+
+`CPU=18 make test-quartet-start` ran the record harness including
+all byte pairs and the 359,399 records of prime.50. Both page policies
+passed the 60-region entry audit, declaration tests and prime.50.
+The page-advised executable matched the four-byte probe byte for byte.
+The [instruction inventory](tests/forms-quartet.md) has 101 forms over
+7,450 core and 21 initializer positions. The [linked regression](#malformed-inputs-at-the-linked-entry)
+also passed with this version included.
+
+[HT_QUARTET_SUBROUTINE](proof/quartet.ml) passed incrementally.
+The first hit is selected by `BSF` only when its input is nonzero.
+The last zero to three bytes reuse the scalar loop proof.
+The [driver specialization](scripts/quartet.py) calls the first copy
+at driver offset 1012. [HT_QUARTET_LIVE](proof/quartet_link.ml)
+uses the checked dispatch image at offset 229 and a 783-byte offset
+within it. Both stack words are disjoint from the 144-byte reader.
+The call, loop and availability arguments passed in isolation. The
+full `make prove-quartet` replay is pending.
+
+| Artifact | SHA-256 |
+|---|---|
+| `build/typed-quartet-start` | `755661845e0ae3dbef9c8912975ebda379ab84df424f33d3c66adb58b32fd853` |
+| `build/typed-quartet-base` | `de1ca66722c68e6760a001872a3b01d3bee6542af9c0bfc692f4b7eed61a48d3` |
+| 26,621-byte image | `7bb1667bef311885d89290b543c0bac2db1492a6626c4929f5070b1fd643efc3` |
+| 25,981-byte checker | `ffe5bf41c28e3597b9bc48c53345493430e539ec4e05a68c4cbba35b9b05ea79` |
 
 ### Experimental filtered interner
 

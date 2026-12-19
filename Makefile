@@ -225,7 +225,7 @@ core-fermat:
 replay: core
 	scripts/replay.sh
 clean:
-	rm -f build/typed-quartet{,.bin,.classes} build/typed-quartet-{base,start}{,.image,.bin}
+	rm -f build/paired-quartet-{base,snapshot}.json build/typed-quartet{,.bin,.classes} build/typed-quartet-{base,start}{,.image,.bin}
 	rm -f build/marker-{0,15,19,31}{,.image} build/marker.json build/marker-long.json build/anchor-512.50
 	rm -f build/octets-{4,8}{,.bin,.image,.o,-test} build/octets.json
 	rm -f build/typed-marker-profile*.json build/paired-marker-{base,snapshot}.json build/typed-marker{,.bin,.classes} build/typed-marker-{base,start}{,.bin,.image}
@@ -2049,7 +2049,7 @@ bench-adapt: test-adapt build/measure
 	done
 
 .PHONY: test-linked
-test-linked: typed-near typed-frame typed-late typed-refs typed-marker
+test-linked: typed-near typed-frame typed-late typed-refs typed-marker typed-quartet
 	taskset -c $${CPU:-17} python3 tests/linked.py
 
 # Use stdin so a local symlink to a trace works as well as a regular file.
@@ -2194,3 +2194,15 @@ test-quartet-start: typed-quartet build/octets-4-test
 		taskset -c $${CPU:-17} python3 tests/anchors.py build/typed-quartet-$$mode && \
 		taskset -c $${CPU:-17} build/typed-quartet-$$mode prime build/prime.50 || exit 1; \
 	done
+
+.PHONY: test-quartet-forms test-quartet-cosim
+test-quartet-forms: typed-quartet
+	python3 tests/forms.py --quartet | cmp - tests/forms-quartet.md
+test-quartet-cosim: test-quartet-forms
+	tests/cosim.sh --quartet
+
+.PHONY: bench-quartet-snapshot bench-quartet-base
+bench-quartet-snapshot: typed-quartet reference-snapshot build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot build/reference-snapshot/holtrace-verify build/typed-quartet-start build/fermat-pruned.50 >build/paired-quartet-snapshot.json
+bench-quartet-base: typed-quartet build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --base build/holtrace-20261122/holtrace-verify build/typed-quartet-base build/fermat-pruned.50 >build/paired-quartet-base.json

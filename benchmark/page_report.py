@@ -33,6 +33,7 @@ def summarize(path):
             "typed": "c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc",
             "typed-mask": "7815c641bcebe364abf05560924b757256e3d2e18ff6b2a6a080ee27e668c063",
             "typed-near": "2c2026f327b537db4eab1a487537d02436e0038ac28487badec47331994ee4e8",
+            "typed-quartet": "7bb1667bef311885d89290b543c0bac2db1492a6626c4929f5070b1fd643efc3",
             "typed-marker": "6bf2b259bdbb67d4ea9e40fe3e62d3db2975ca60a6789262456bdfbec835aee9",
             "typed-refs": "44347f7a37566b3f1c4cca6981e698a4abd3aff4aa8066c1b963baac2a1677a2",
             "typed-late": "83db34c2f53ba4ac31f5f4c63bea1406f17d72f442d8d2e985c180b7256e4092",
@@ -107,7 +108,7 @@ def archive():
 Each row measures a fresh process on CPU 17. Wall time includes allocation,
 reading the warm input, checking it and exiting. The parent sampled
 `smaps_rollup` on the same core about 65 seconds after launch, or 45
-seconds for pairs with `typed-near`, `typed-scan`, `typed-late`, `typed-refs` and `typed-marker`. Coverage is
+seconds for pairs with `typed-near`, `typed-scan`, `typed-late`, `typed-refs`, `typed-marker` and `typed-quartet`. Coverage is
 `AnonHugePages / Anonymous` at that instant. The samples give each program
 equal elapsed time to allocate memory. The programs can have reached
 different points in the file.

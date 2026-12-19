@@ -10,7 +10,7 @@ import tempfile
 proof = Path("tests/box.50").read_bytes()
 last = proof.index(b"/!BOX_REP")
 verdict = b"accepted box statement in trace context\n"
-programs = ["build/typed-"+name for name in ("near-base", "scan-base", "late-base", "refs-base", "marker-base")]
+programs = ["build/typed-"+name for name in ("near-base", "scan-base", "late-base", "refs-base", "marker-base", "quartet-base")]
 os.environ.pop("HT_STATS", None)
 
 
