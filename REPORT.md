@@ -12,16 +12,16 @@ the parser, all ten inference rules, definitions, subset types and
 the final sequent comparison. No part of the proof trace is assumed
 correct.
 
-[Clean HOL Light replays](RESULTS.md#record-reader-experiment) verified
+[Clean HOL Light replays](RESULTS.md#combined-checker) verified
 the generic call and its three specializations. The [linked entry](proof/startup_machine.ml)
-includes a 125-byte initializer. On one core, the [fused reader](RESULTS.md#record-reader-experiment)
+includes a 125-byte initializer. On one core, the [combined checker](RESULTS.md#combined-checker)
 checked 109,639,392 claims in a pruned proof of Fermat’s Last Theorem
-in **81.85 seconds median**. Bernstein’s unmodified C checker took
-**135.60 seconds**. Neither requested huge pages. The verified checker
+in **72.89 seconds median**. Bernstein’s unmodified C checker took
+**136.87 seconds**. Neither requested huge pages. The verified checker
 finished first in all five pairs.
 
 With huge pages and a modified C allocator the same verified image took
-**67.35 seconds** against **122.01 seconds** for C. Both programs had
+**58.75 seconds** against **127.92 seconds** for C. Both programs had
 over 99.73% anonymous huge-page coverage at the sample point in each pair.
 The [measurements](#experiment) separate the two memory policies.
 
@@ -76,8 +76,10 @@ directions. The [compact interner](proof/compact.ml) uses a bit mask
 to exclude impossible bucket hits and checks full keys on collisions.
 The [bucket function](proof/term_hash.ml) groups compound terms by
 the larger child ID. Some binder-free projections can be appended
-directly. The [record reader](proof/frame.ml) checks printability
-and locates the terminating line feed in one pass. Each claim is
+directly. The [record reader](proof/quartet.ml) checks printability
+and locates the terminating line feed in groups of up to four bytes.
+The [build script](scripts/wide.py) composes this with direct dispatch,
+a shared operand decoder and a bit mask for the active table size. Each claim is
 validated before publication. At EOF no request may remain and all
 declaration requirements must have been met.
 [The composition](SOUNDNESS.md#composition-of-the-typed-driver)
@@ -115,9 +117,8 @@ own natural numbers. The proof uses the pinned subset
 defining `num` and the recursive arithmetic definitions. The functional
 proof passed a clean replay at `d93b6b0`. [Four clean machine replays](RESULTS.md#semantic-proof-replay)
 passed at `f8785d8`, including the linked compact and locality images.
-The [timed image](RESULTS.md#record-reader-experiment) passed the same
-arithmetic proof at `1c3b054`. Both complete executables were reproduced
-byte for byte.
+The [timed image](RESULTS.md#combined-checker) passed the same
+arithmetic proof at `fdb9d4a`. Its executable was reproduced byte for byte.
 
 [HT_PRIME_MACHINE and HT_JORDAN_MACHINE](SOUNDNESS.md#library-instances)
 specialize the same theorem to ONE_OR_PRIME and JORDAN_SCHOENFLIES_S2
@@ -139,12 +140,12 @@ The C launcher, register-saving wrapper, allocation, file selection,
 printing, OS failure handling and hardware remain external. The
 [trust table](SOUNDNESS.md#fermat-trust-boundary) details the contract.
 
-The [instruction inventory](tests/forms-frame.md) lists 96 forms.
+The [instruction inventory](tests/forms-checker.md) lists 101 forms.
 The [overlapping error return](SOUNDNESS.md#which-x86-instructions-are-used)
 in the compact interner reuses three bytes of an immediate operand.
-The proof checks both decodings. `make test-frame-cosim` compares
+The proof checks both decodings. `make test-checker-cosim` compares
 representative instructions with native hardware using the pinned
-upstream simulator. All [152 sampled cases](tests/cosim-frame-results.txt)
+upstream simulator. All [158 sampled cases](tests/cosim-checker-results.txt)
 passed on this host. This finite test leaves the x86 model trusted.
 
 On pruned FLT, the startup test poisons 104 bytes at 13 destinations
@@ -163,40 +164,41 @@ with 207,386,250 claims. A [separate HOL Light replay](RESULTS.md#independent-ke
 checked every pruned claim without imports and confirmed the same
 closed goal and unchanged axioms.
 
-[Five alternating pairs](benchmark/paired-scan-base.json) used one
+[Five alternating pairs](benchmark/paired-checker-base.json) used one
 logical CPU (17) of an Intel Xeon Platinum 8173M. Each sample ran a
 fresh process on the same warm 3,915,837,298-byte file. Time includes
-startup, input access and exit. Proof jobs ran on other cores. C reads
+startup, input access and exit. Proof jobs ran on other cores,
+as did a trace rewrite during part of the first series. C reads
 stdin and permits supplied axioms. The x86 checker additionally enforces
 the goal, axioms and declaration policy. All ten runs accepted.
 
 | Program | Median wall s | Range s | Median user s | Median system s | Peak RSS KiB |
 |---|---:|---:|---:|---:|---:|
-| Unmodified C, 20261122 | 135.597 | 133.989–136.534 | 119.061 | 16.368 | 23,052,332 |
-| `typed-scan-base` | 81.853 | 81.750–84.722 | 68.176 | 13.577 | 21,641,168 |
+| Unmodified C, 20261122 | 136.872 | 136.197–137.731 | 121.018 | 16.191 | 23,052,332 |
+| `verified-holtrace` | 72.892 | 72.759–73.644 | 59.407 | 13.017 | 21,136,696 |
 
-The median within-pair wall-time ratio was 0.60944, or 39.06% less time.
-The [45-second samples](benchmark/PAGES.md#fused-reader-without-page-advice)
+The median within-pair wall-time ratio was 0.53422, or 46.58% less time.
+The [45-second samples](benchmark/PAGES.md#combined-checker-against-unmodified-c)
 showed zero anonymous huge pages in both processes in each pair.
 
-A [second five-pair series](benchmark/paired-scan-snapshot.json) used a
+A [second five-pair series](benchmark/paired-checker-snapshot.json) used a
 [modified C allocator](benchmark/reference-thp.py) that reserves vectors
 and an input buffer. It retained C’s growth and clearing logic. The
-[samples at 45 seconds](benchmark/PAGES.md#fused-reader-against-the-reserved-c-snapshot)
-showed 99.7309% huge-page coverage for C and 99.9975–99.9976% for
+[samples at 45 seconds](benchmark/PAGES.md#combined-checker-against-the-reserved-c-snapshot)
+showed 99.7309% huge-page coverage for C and 99.9978–99.9979% for
 the x86 checker. This addresses the coverage gap in the [earlier
 comparison](RESULTS.md#page-advice-for-both-programs).
 
 | Program | Median wall s | Range s | Median user s | Median system s | Peak RSS KiB |
 |---|---:|---:|---:|---:|---:|
-| Modified C, reserved vectors and input | 122.011 | 121.184–122.303 | 114.518 | 7.535 | 23,074,820 |
-| `typed-scan-start` | 67.354 | 66.859–68.139 | 63.491 | 3.780 | 22,064,916 |
+| Modified C, reserved vectors and input | 127.915 | 127.164–129.399 | 115.988 | 12.412 | 23,071,960 |
+| `verified-holtrace --huge-pages` | 58.751 | 58.437–59.293 | 54.926 | 3.786 | 21,958,396 |
 
-The median paired ratio was 0.55071. Background proof load and allocation
-policy limit comparisons across the two series. Both launchers use the
-same [26,621-byte image](RESULTS.md#record-reader-experiment).
-`typed-scan-start` uses `MADV_HUGEPAGE` on large allocations.
-`typed-scan-base` uses `calloc`.
+The median paired ratio was 0.45954. Background proof load and allocation
+policy limit comparisons across the two series. Both checker runs use
+the same [26,621-byte image](RESULTS.md#combined-checker) and linked
+executable. The default launcher uses `calloc`. With `--huge-pages` it
+uses `mmap` and requests `MADV_HUGEPAGE` for allocations of at least 128 MiB.
 
 ## Reproduction
 
@@ -208,23 +210,20 @@ Proof replay runs separately from timed checking.
 set -e
 git clone https://github.com/JUrban/verified-holtrace.git
 cd verified-holtrace
-git checkout --detach 1c3b0542162a2dada41cd32a97fecebb193c3f26
+git checkout --detach 7f2319f4a6b1905a90886a660bea03fde4095031
 make setup
-make prove-frame
-objcopy -O binary -j .ht_start build/typed-scan-start build/extracted.bin
-cmp build/extracted.bin build/typed-scan-start.image
-cmp build/typed-scan-base.bin build/typed-scan-start.bin
-sha256sum build/typed-scan-{base,start}{,.image,.bin}
-build/typed-scan-start prime build/prime.50
+make prove-checker
+objcopy -O binary -j .ht_start build/verified-holtrace build/extracted.bin
+cmp build/extracted.bin build/verified-holtrace.image
+sha256sum build/verified-holtrace{,.image,.bin}
+build/verified-holtrace prime build/prime.50
 make fermat > build/fermat.log 2>&1
 CPU=18 make join-fermat
 CPU=18 make prune-fermat
 sha256sum build/fermat-pruned.50
-CPU=17 make test-scan-base test-scan-start
-taskset -c 17 build/typed-scan-base fermat build/fermat-pruned.50
-CPU=17 make bench-scan-base
-cmp build/typed-scan-start.image build/typed-scan-base.image
-CPU=17 make bench-scan-snapshot
+CPU=17 make test-checker-entry
+taskset -c 17 build/verified-holtrace fermat build/fermat-pruned.50
+CPU=17 make bench-checker-base bench-checker-snapshot
 ```
 
 Require successful commands, `TYPED_CHECKED` in the fresh proof log,
@@ -238,9 +237,8 @@ host. No checkpoint is required.
 | Artifact | SHA-256 |
 |---|---|
 | Pruned input | `6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36` |
-| Fused reader checker, 25,981 bytes | `fa835d470b08cb56950c735b664962c9d1d92b30c197c23d5e6e47d9d0758668` |
-| `.ht_start` with 515 bytes of data and 125-byte prefix | `60cb8cf93942531ed1f4bb9c970923841c080802a221a6c024ba8032dbf5d63b` |
-| `typed-scan-base` ELF | `9f5c05b0911cb7e0669e7f036cf3e5fe8c62b9a15f76e8fd052baa38ab279ff4` |
-| `typed-scan-start` ELF | `6ffd6ae23558c9d109618b3009f4184883086d260bc667f20e675e36eae4d350` |
+| Checker, 25,981 bytes | `6a9c2e2c37cd5b4687d454455f23d3763d51bbce56adde27c9f924eab3ec7522` |
+| `.ht_start` with 515 bytes of data and 125-byte prefix | `a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f` |
+| `verified-holtrace` ELF | `b5c89f4575d6113d861264a63c9da70c96c9cf40976234dc8cbcf56d2f458c79` |
 | Unmodified C, allocated image without build ID | `e96ed5f01adbe5edd791340e8ee3d161664484ccdaa49ea58775b64bb8850877` |
 | Modified C, allocated image without build ID | `9d16235f8d5d7f03758a4361c9981711e1a774644376c0a5866d7d6d283f595c` |

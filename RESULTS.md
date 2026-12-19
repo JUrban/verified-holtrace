@@ -2119,9 +2119,12 @@ passed across all seven binaries. `CPU=18 make test-checker`
 uses public fixtures for the record harness and prime.50 under both
 policies. `CPU=18 make test-checker-entry` adds the declaration tests
 on a prefix of pruned FLT. The entry audit passed on all three tasks and also on pruned
-FLT with `--huge-pages`. The combined checker is experimental pending
-a clean `make prove-checker`. The build compares its entire section
-with the image supplied to the HOL Light proof.
+FLT with `--huge-pages`. A clean `make prove-checker` at `fdb9d4a` from a
+source archive finished with `TYPED_CHECKED`. This covered `HT_TASK_MACHINE`,
+`HT_START_TASK_MACHINE`, the FLT, prime and Jordan instances and both
+the model and host arithmetic corollaries. The build compared the linked
+section with the image supplied to HOL Light. The checker, the complete
+section and the ELF matched the timed build byte for byte.
 
 For five alternating pairs per FLT comparison, use
 `CPU=17 make bench-checker-snapshot bench-checker-base`. The former

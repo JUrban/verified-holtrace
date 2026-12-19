@@ -16,10 +16,11 @@ and the [semantic corollaries](#semantic-corollaries).
 
 The [linked starter theorem](proof/startup_machine.ml) starts at
 `ht_startup` and ends on return to the caller with the result in `RAX`.
-It covers the [fused reader image](RESULTS.md#record-reader-experiment)
-in `typed-scan-base` and `typed-scan-start`. Separate replays cover
+It covers the [combined checker](RESULTS.md#combined-checker)
+in `build/verified-holtrace`, including the 125-byte initializer.
+Separate replays cover the [fused reader](RESULTS.md#record-reader-experiment),
 the [locality build](RESULTS.md#inline-locality-build) and compact
-baseline `typed-start`. It includes the 125-byte initializer.
+baseline `typed-start`.
 The core theorem starts at `ht_inference`. Both use a single native proof file.
 
 | Layer | What the result relies on |

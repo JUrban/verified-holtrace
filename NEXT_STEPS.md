@@ -2,9 +2,9 @@
 
 ## Priority for the typed driver
 
-1. Repeat the [clean call proof](RESULTS.md#clean-machine-proof-replay) on another host when available. Compare the 25,981 linked bytes and class table against the measured build. Run the [entry regression](tests/entry.py) again after any changes to the launcher or memory layout.
+1. Repeat the [clean call proof](RESULTS.md#clean-machine-proof-replay) on another host when available. Compare all 26,621 bytes of `.ht_start` against the measured build. Run the [entry regression](tests/entry.py) again after any changes to the launcher or memory layout.
 2. The [six-order series](RESULTS.md#compact-and-wide-checkers-with-page-advice) measured both proved sections with transparent huge pages. The linked starter beat C in all five pairs [without page hints](RESULTS.md#no-page-advice-in-either-program) and in all five pairs [with near-full coverage](RESULTS.md#nearly-full-huge-page-coverage-in-both-programs). Use the same controls for future builds. Keep the earlier 26,057-byte test build separate.
-3. The [fused reader replay](RESULTS.md#record-reader-experiment) and both paired series passed [with](RESULTS.md#fused-reader-with-huge-pages) and [without page advice](RESULTS.md#fused-reader-without-page-advice). Complete clean replays of [direct dispatch](RESULTS.md#dispatch-experiment) and the [shared operand decoder](RESULTS.md#shared-operand-decoder). Compare both on the complete proof before selecting a successor.
+3. The [combined checker](RESULTS.md#combined-checker) passed its clean proof and paired runs. Measure the effect of [proof shortening](RESULTS.md#proof-shortening-and-sharing) after pruning and rechecking the complete result. Separate input changes from improvements in checker speed.
 4. Keep the [linked route](RESULTS.md#linked-fermat-replays) for independent replay. Refine the [proved segment induction](EXTENSIONS.md#segmented-reference-checker) to machine code and test it on the twenty files. Keep restored contexts, hashes and generated summaries outside the trusted inputs. The [model construction](EXTENSIONS.md#model-extension) now takes an explicit universe supporting infinity.
 
 ## Reclaiming the archive

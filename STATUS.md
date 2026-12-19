@@ -1,6 +1,6 @@
 # Verification status
 
-**Use `build/typed-scan-base`**, built by `make prove-frame`. For transparent huge pages use `build/typed-scan-start`. Both run the [same 26,621 bytes](RESULTS.md#record-reader-experiment) from initializer to return. [Reproduction instructions](README.md#reproduce) include the proof and executable checks.
+**Use `build/verified-holtrace`**, built by `make checker` and proved with `make prove-checker`. The optional `--huge-pages` flag uses the [same 26,621 bytes](RESULTS.md#combined-checker) from initializer to return. [Reproduction instructions](README.md#reproduce) include the proof and executable checks.
 
 | Evidence | What it establishes | Boundary |
 |---|---|---|
@@ -10,12 +10,12 @@
 | [Model and native arithmetic](SOUNDNESS.md#fermat-in-host-arithmetic) | The linked FLT corollaries give a model of the history and Fermat’s Last Theorem over HOL Light’s `num`. | Success and a universe with a small infinite domain are required. |
 | [Universe constructions](SOUNDNESS.md#what-can-be-constructed-inside-hol-light) | A finite-domain instance is proved outright. Harrison’s proposed bounds suffice for the infinite case. | [Both fresh replays passed](RESULTS.md#universe-construction-replays). The infinite bound remains an explicit premise. |
 | [Independent kernel replay](RESULTS.md#independent-kernel-replay-of-the-pruned-file) | Fresh HOL Light checked every pruned claim and the exact conclusion with unchanged axioms. | A separate run on this file. |
-| [Hardware tests](SOUNDNESS.md#which-x86-instructions-are-used) | All 152 seeded instruction comparisons passed for the recommended image. | Representative cases on this host. |
-| [Full pruned FLT](RESULTS.md#fused-reader-without-page-advice) | One core, 109,639,392 claims, five alternating pairs. Medians were 81.85 s and 135.60 s for unmodified C. | Warm input, no page advice. [With huge pages](RESULTS.md#fused-reader-with-huge-pages) the medians were 67.35 s and 122.01 s for a modified C control. |
+| [Hardware tests](SOUNDNESS.md#which-x86-instructions-are-used) | All 158 seeded instruction comparisons passed for the recommended image. | Representative cases on this host. |
+| [Full pruned FLT](RESULTS.md#combined-checker-without-page-advice) | One core, 109,639,392 claims, five alternating pairs. Medians were 72.89 s and 136.87 s for unmodified C. | Warm input, no page advice. [With huge pages](RESULTS.md#combined-checker-with-huge-pages) the medians were 58.75 s and 127.92 s for a modified C control. |
 
 ## Development builds
 
-[Direct dispatch](RESULTS.md#dispatch-experiment), the [shared operand decoder](RESULTS.md#shared-operand-decoder) and the [marker change](RESULTS.md#marker-bit-15-build) passed clean linked proofs at `71254a2`. The [four-byte reader](RESULTS.md#four-byte-machine-reader) passed a clean linked replay at `fc0c567`. The [combined checker](RESULTS.md#combined-checker) passed the linked tests. [Both timing series](RESULTS.md#combined-checker-without-page-advice) are complete. Its clean proof replay is in progress.
+[Direct dispatch](RESULTS.md#dispatch-experiment), the [shared operand decoder](RESULTS.md#shared-operand-decoder) and the [marker change](RESULTS.md#marker-bit-15-build) passed clean linked proofs at `71254a2`. The [four-byte reader](RESULTS.md#four-byte-machine-reader) passed a clean linked replay at `fc0c567`. The [combined checker](RESULTS.md#combined-checker) passed the linked tests and a clean proof replay at `fdb9d4a`. [Library timings](RESULTS.md#combined-checker-on-the-library-tasks) use the same executable.
 
 ## Open work
 

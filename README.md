@@ -2,20 +2,20 @@
 
 **[HT_TASK_MACHINE](proof/typed_assembly.ml#L128)** is a HOL Light theorem about a 25,981-byte x86-64 HOLTrace checker. For any input bytes and [task](proof/typed_task.ml), under the call contract, returning 1 implies a derivation of the specified closed goal with empty hypotheses in the checked theory. The task supplies three permitted axiom statements and a list of required declarations. The proof covers parsing, all ten inference rules, definitions, subset types and the final comparison.
 
-[HT_START_TASK_MACHINE](proof/startup_machine.ml#L14) covers the measured checker from the first instruction of its 125-byte initializer to return. [Clean HOL Light replays](RESULTS.md#semantic-proof-replay) verified the entire 26,621-byte image, including 515 bytes of data. The [Fermat corollary](proof/startup_machine.ml#L29) fixes [Fermat’s Last Theorem](proof/plain_fermat.ml), eta, choice, infinity and 26 declarations. The same code also has [prime and Jordan corollaries](SOUNDNESS.md#library-instances) in their traces’ own theories.
+[HT_START_TASK_MACHINE](proof/startup_machine.ml#L14) covers the measured checker from the first instruction of its 125-byte initializer to return. [Clean HOL Light replays](RESULTS.md#combined-checker) verified the entire 26,621-byte image, including 515 bytes of data. The [Fermat corollary](proof/startup_machine.ml#L29) fixes [Fermat’s Last Theorem](proof/plain_fermat.ml), eta, choice, infinity and 26 declarations. The same code also has [prime and Jordan corollaries](SOUNDNESS.md#library-instances) in their traces’ own theories.
 
-**Use `build/typed-scan-base`.** For transparent huge pages use `build/typed-scan-start`. Both run the same verified image. Other build names refer to [earlier versions](HISTORY.md) or [experiments](STATUS.md).
+**Use `build/verified-holtrace`.** Add `--huge-pages` before the task to request transparent huge pages. Other build names refer to [earlier versions](HISTORY.md) or [experiments](STATUS.md).
 
-**One core, 109,639,392 claims.** Without page advice, `typed-scan-base` checked the complete pruned FLT proof in **81.85 seconds** median, using **39.06% less time** than Bernstein’s unmodified C checker by median paired ratio. Each row gives five alternating pairs on the same core and warm file, including startup, allocation, input and exit. Other cores were running proofs.
+**One core, 109,639,392 claims.** Without page advice, the checker verified the complete pruned FLT proof in **72.89 seconds** median, using **46.58% less time** than Bernstein’s unmodified C checker by median paired ratio. Each row gives five alternating pairs on the same core and warm file, including startup, allocation, input and exit. Other cores were running proofs.
 
 | Memory policy | x86 median | C median | Median paired x86 / C | [Huge-page coverage at 45 s](benchmark/PAGES.md) |
 |---|---:|---:|---:|---|
-| [No advice, unmodified C](RESULTS.md#fused-reader-without-page-advice) | 81.85 s | 135.60 s | 0.609 | Both 0% |
-| [Huge pages, modified C allocator](RESULTS.md#fused-reader-with-huge-pages) | 67.35 s | 122.01 s | 0.551 | x86 99.998%, C 99.731% |
+| [No advice, unmodified C](RESULTS.md#combined-checker-without-page-advice) | 72.89 s | 136.87 s | 0.534 | Both 0% |
+| [Huge pages, modified C allocator](RESULTS.md#combined-checker-with-huge-pages) | 58.75 s | 127.92 s | 0.460 | x86 99.998%, C 99.731% |
 
-The second row uses `typed-scan-start` and a [modified C control](benchmark/reference-thp.py) that reserves vectors and an input buffer to obtain comparable huge-page coverage. Both x86 launchers use an [external SSE2 scan](RESULTS.md#finding-declaration-names) to propose declaration names. The verified checker validates the proposals.
+The second row uses `--huge-pages` and a [modified C control](benchmark/reference-thp.py) that reserves vectors and an input buffer to obtain comparable huge-page coverage. The x86 launcher uses an [external SSE2 scan](RESULTS.md#finding-declaration-names) to propose declaration names. The verified checker validates the proposals.
 
-**[Trust boundary](SOUNDNESS.md#fermat-trust-boundary)** — the derivation has no model premise. Given a universe with a small infinite domain, the [semantic corollaries](SOUNDNESS.md#semantic-corollaries) give model existence, validity and [FLT in HOL Light’s native arithmetic](SOUNDNESS.md#fermat-in-host-arithmetic). The [reader](RESULTS.md#record-reader-experiment) and [four earlier builds](RESULTS.md#semantic-proof-replay) passed clean replays. Both results rely on HOL Light and OCaml, the s2n-bignum x86 model, correct loading of the code, layout and task data, stable input, the OS and hardware. Allocation, I/O and reporting the return bit are external. The checker validates the actual proof from the beginning. No trace digest, theorem import or pruner verdict is trusted.
+**[Trust boundary](SOUNDNESS.md#fermat-trust-boundary)** — the derivation has no model premise. Given a universe with a small infinite domain, the [semantic corollaries](SOUNDNESS.md#semantic-corollaries) give model existence, validity and [FLT in HOL Light’s native arithmetic](SOUNDNESS.md#fermat-in-host-arithmetic). These results rely on HOL Light and OCaml, the s2n-bignum x86 model, correct loading of the code, layout and task data, stable input, the OS and hardware. Allocation, I/O and reporting the return bit are external. The checker validates the actual proof from the beginning. No trace digest, theorem import or pruner verdict is trusted.
 
 [Technical report](REPORT.md) · [Verification status](STATUS.md) · [Results](RESULTS.md) · [Proof history](HISTORY.md) · [Open work](NEXT_STEPS.md) · [Project specification](HANDOFF.md)
 
@@ -26,24 +26,18 @@ Use x86-64 Linux. The tested host has Ubuntu 24.04, GCC 13.3, binutils 2.42, GNU
 ```sh
 make setup             # fetch pinned sources, build HOL Light and C, unpack public inputs
 make test              # build, compare linked code and data, run regressions and fuzz
-make prove-typed       # original 28-bit checker and call theorem
-make prove-compact     # compact interner, typed call and linked starter
-make prove-near        # larger-child hash and direct projection, linked starter
-make prove-frame       # verified fused reader and both timed launchers
-make typed-compact-thp # same compact checker bytes with Linux page advice
-CPU=17 make test-linked # seven linked programs, mutations and allocation failure
-make test-frame-cosim  # optional native x86 model comparison
-CPU=17 make test-typed-multi   # full multi.50 check, allow 10 GiB
-CPU=17 make test-library-entry # Linux/GDB audits for prime and multi
+make checker           # build the linked executable
+CPU=17 make test-checker test-checker-forms
+make prove-checker     # fresh proof of the checker and linked entry
+make test-checker-cosim # optional native x86 model comparison
 ```
 
-Choose an available CPU in place of 17. Each machine proof target above creates a fresh `build/wide28-*` proof directory. Require successful exit and `TYPED_CHECKED` in the proof log. For a smaller test after `make prove-frame`, run `build/typed-scan-base prime build/prime.50`. For the full run, [prepare the single-file proof](#fermat) first.
+Choose an available CPU in place of 17. `make prove-checker` creates a fresh `build/wide28-*` proof directory. Require successful exit and `TYPED_CHECKED` in the proof log. For a smaller test run `build/verified-holtrace prime build/prime.50`. For the full run, [prepare the single-file proof](#fermat) first.
 
 ```sh
-CPU=17 make test-scan-base test-scan-start
-taskset -c 17 build/typed-scan-base fermat build/fermat-pruned.50
-CPU=17 make bench-scan-base
-CPU=17 make bench-scan-snapshot
+CPU=17 make test-checker-entry
+taskset -c 17 build/verified-holtrace fermat build/fermat-pruned.50
+CPU=17 make bench-checker-base bench-checker-snapshot
 ```
 
 The expected verdict is `accepted fermat statement with 26 declaration checks`. The [report](REPORT.md#reproduction) gives the artifact checks. For incremental work see [DMTCP](#incremental-hol-light-sessions). Earlier targets including `make prove` are documented in [HISTORY.md](HISTORY.md).
