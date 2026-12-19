@@ -67,12 +67,11 @@ let ht_close_inspect_spec =
      (ht_close_frame p)`;;
 
 
-let HT_CLOSE_INSPECT = prove
- (ht_close_inspect_spec,
-  REWRITE_TAC[fst HT_CLOSE_EXEC;C_ARGUMENTS;ht_close_frame;SOME_FLAGS;
+let ht_close_inspect_tac exec branch =
+  (REWRITE_TAC[fst exec;C_ARGUMENTS;ht_close_frame;SOME_FLAGS;
               ht_key_addr] THEN
   REPEAT STRIP_TAC THEN ENSURES_INIT_TAC "s0" THEN
-  X86_STEPS_TAC HT_CLOSE_EXEC (1--4) THEN
+  X86_STEPS_TAC exec (1--4) THEN
   SUBGOAL_THEN `val(word_zx (v:int64):int32) MOD 32 = val v MOD 32`
     (fun th -> RULE_ASSUM_TAC (REWRITE_RULE[th;WORD_BLAST
        `word_zx (word_zx (w:int32):int64):int32 = w`])) THENL
@@ -81,26 +80,29 @@ let HT_CLOSE_INSPECT = prove
     REWRITE_TAC[MOD_MOD_EXP_MIN] THEN CONV_TAC NUM_REDUCE_CONV;ALL_TAC] THEN
   ASM_CASES_TAC `bit (val(v:int64) MOD 32) (mask:int32)` THEN
   FIRST_X_ASSUM (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th]) THEN ASSUME_TAC th) THENL
-   [ALL_TAC; X86_STEPS_TAC HT_CLOSE_EXEC [5;6] THEN
-    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[ht_close_branch;ht_close_finish]] THEN
-  X86_STEPS_TAC HT_CLOSE_EXEC [5;6] THEN
+   [ALL_TAC; X86_STEPS_TAC exec [5;6] THEN
+    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[branch;ht_close_finish]] THEN
+  X86_STEPS_TAC exec [5;6] THEN
   ASM_CASES_TAC `n:int64 = word 0` THEN
   FIRST_X_ASSUM (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[VAL_EQ_0;th]) THEN ASSUME_TAC th) THENL
-   [X86_STEPS_TAC HT_CLOSE_EXEC [7;8] THEN ENSURES_FINAL_STATE_TAC THEN
-    ASM_REWRITE_TAC[ht_close_branch;ht_close_finish]; ALL_TAC] THEN
-  X86_STEPS_TAC HT_CLOSE_EXEC [7;8] THEN
+   [X86_STEPS_TAC exec [7;8] THEN ENSURES_FINAL_STATE_TAC THEN
+    ASM_REWRITE_TAC[branch;ht_close_finish]; ALL_TAC] THEN
+  X86_STEPS_TAC exec [7;8] THEN
   ASM_CASES_TAC `fuel:int64 = word 0` THEN
   FIRST_X_ASSUM (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[VAL_WORD_SUB_EQ_0;VAL_EQ;VAL_EQ_0;th]) THEN ASSUME_TAC th) THENL
-   [X86_STEPS_TAC HT_CLOSE_EXEC [9;10] THEN ENSURES_FINAL_STATE_TAC THEN
-    ASM_REWRITE_TAC[ht_close_branch;ht_close_finish]; ALL_TAC] THEN
-  X86_STEPS_TAC HT_CLOSE_EXEC (9--18) THEN
+   [X86_STEPS_TAC exec [9;10] THEN ENSURES_FINAL_STATE_TAC THEN
+    ASM_REWRITE_TAC[branch;ht_close_finish]; ALL_TAC] THEN
+  X86_STEPS_TAC exec (9--18) THEN
   ASM_CASES_TAC `2 <= val(word_ushr (k:int64) 62)` THEN
   FIRST_X_ASSUM (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th]) THEN ASSUME_TAC th) THENL
-   [ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[ht_close_branch];ALL_TAC] THEN
-  X86_STEPS_TAC HT_CLOSE_EXEC [19;20;21] THEN
+   [ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[branch];ALL_TAC] THEN
+  X86_STEPS_TAC exec [19;20;21] THEN
   ASM_CASES_TAC `k:int64 = word_shl v 31` THEN
   FIRST_X_ASSUM (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[VAL_WORD_SUB_EQ_0;VAL_EQ;th]) THEN
     ASSUME_TAC th) THENL
-   [X86_STEPS_TAC HT_CLOSE_EXEC [22;23;24];
-    X86_STEPS_TAC HT_CLOSE_EXEC [22;23]] THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[ht_close_branch;ht_close_finish]);;
+   [X86_STEPS_TAC exec [22;23;24];
+    X86_STEPS_TAC exec [22;23]] THEN
+  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[branch;ht_close_finish]);;
+
+let HT_CLOSE_INSPECT = prove
+ (ht_close_inspect_spec,ht_close_inspect_tac HT_CLOSE_EXEC ht_close_branch);;

@@ -69,9 +69,8 @@ let ht_close_ready_spec =
     ==> ht_close_ready pc stack ra i j v d n named types nodes t s`;;
 
 
-let HT_CLOSE_READY = prove
- (ht_close_ready_spec,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ht_close_branch;ht_close_ready] THEN
+let ht_close_ready_tac branch ready skip masks =
+  (REPEAT GEN_TAC THEN REWRITE_TAC[branch;ready] THEN
   DISCH_THEN(REPEAT_TCL CONJUNCTS_THEN
    (fun th -> if is_cond(concl th) then MP_TAC th else ASSUME_TAC th)) THEN
   SUBGOAL_THEN `val(word j:int64) = ht_named_id named v` SUBST1_TAC THENL
@@ -80,7 +79,7 @@ let HT_CLOSE_READY = prove
     MATCH_MP_TAC MOD_LT THEN ASM_ARITH_TAC;ALL_TAC] THEN
   COND_CASES_TAC THENL
    [DISCH_TAC THEN DISJ2_TAC THEN DISJ1_TAC THEN ASM_REWRITE_TAC[] THEN
-    MP_TAC(SPECL [`t:ht_local`;`ht_named_id named`;`v:term`;`d:num`] HT_MASK_SKIP) THEN
+    MP_TAC(SPECL [`t:ht_local`;`ht_named_id named`;`v:term`;`d:num`] skip) THEN
     ASM_REWRITE_TAC[] THEN MESON_TAC[];
     ALL_TAC] THEN
   COND_CASES_TAC THENL [DISCH_TAC THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
@@ -99,7 +98,10 @@ let HT_CLOSE_READY = prove
     ASM_REWRITE_TAC[] THEN DISCH_THEN SUBST1_TAC THEN
     COND_CASES_TAC THEN STRIP_TAC THENL
      [DISJ2_TAC THEN DISJ2_TAC THEN DISJ1_TAC THEN
-      ASM_REWRITE_TAC[ht_close;ht_close_ref;ht_free_mask;ht_ref_mask;WORD_ZX_0] THEN
+      ASM_REWRITE_TAC([ht_close;ht_close_ref;ht_ref_mask;WORD_ZX_0] @ masks) THEN
       REWRITE_TAC[ht_lkey] THEN MAP_EVERY EXISTS_TAC [`0`;`0`;`d:num`] THEN
       ASM_REWRITE_TAC[ht_pack;ht_lshape;ht_lref_shape;MULT_CLAUSES;ADD_CLAUSES] THEN ARITH_TAC;
       DISJ2_TAC THEN DISJ1_TAC THEN ASM_REWRITE_TAC[]]]);;
+
+let HT_CLOSE_READY = prove
+ (ht_close_ready_spec,ht_close_ready_tac ht_close_branch ht_close_ready HT_MASK_SKIP [ht_free_mask]);;
