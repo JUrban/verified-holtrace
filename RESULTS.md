@@ -2512,6 +2512,20 @@ keeps all pairs. Run `python3 benchmark/matched.py --summary
 benchmark/fused-full.json` to check order, proof identity, verdicts,
 image digests, page samples and ratios against the recorded data.
 
+#### Clean regression run
+
+A fresh `git archive` of `9d7d612` passed the following targets
+with the pinned local dependencies. Both linked executables and
+their corresponding `.image` and `.bin` files matched the benchmark
+copies byte for byte. This run checks builds and behavior. The machine
+proof is a separate HOL Light process.
+
+```sh
+CPU=16 make -j2 test test-pages test-checker test-checker-forms test-ingest \
+  test-reduce test-align test-implicit test-shortening test-subsume \
+  test-instances test-poly test-fused-checker
+```
+
 ### Proof shortening and sharing
 
 This experiment uses three untrusted producers. Run `CPU=18 make test-shortening`

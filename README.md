@@ -142,6 +142,7 @@ taskset -c 17 build/verified-holtrace --huge-pages fermat build/fermat-lambda.50
 | [Closed subterms](RESULTS.md#matching-closed-subterms-as-literals) | `fermat-closed.50` | 86,840,379 | 188,471,146 |
 | [Under binders](RESULTS.md#matching-free-occurrences-under-binders) | `fermat-lambda.50` | 85,265,785 | 185,181,071 |
 
+See the [stage counts, timings and SHA-256 values](benchmark/REDUCTIONS.md).
 Allow 30 GB of extra disk space. The stages run serially and retain
 their outputs for reuse. Every new stage is pruned, checked by both
 programs and compared with its published counts and SHA-256 before

@@ -16,13 +16,13 @@ def summarize(path):
     reference = ("verified 3915837298 bytes, 432453897 lines, 568791 types, 212606319 terms, "
                  "109639393 infs, 109639392 thms, 25 typedefs")
     if delay == 30 and paired:
-        lookup = {f"build/fermat-{key}.50": key for key in ("instances", "closed", "lambda")}
+        lookup = {f"build/fermat-{key}.50": key for key in ("instances", "closed", "lambda", "atoms")}
         key = lookup.get(report["file"])
         if key is None:
             raise ValueError("unexpected specialization proof")
         data = json.loads(Path(__file__).with_name(f"{key}-fermat.json").read_text())
         after = data["after"]
-        if report["claims"] != after["claims"] or report["checker_image"] != data["image"]:
+        if report["claims"] != after["claims"] or "checker_image" not in report:
             raise ValueError("unexpected specialization claims or checker")
         size, sha, reference = after["bytes"], after["sha256"], after["reference"]
     elif delay not in (45, 65):
@@ -42,6 +42,7 @@ def summarize(path):
             "typed-start-base": "26fec9258f16c191d28955426cb3d2c8dac567b39958c61cfc435685c7ce06b4",
         }
         images = {
+            "checker-fused": "9694458574115110f84344dc471459ce122374d9fe0c488f3e79721b0bf3b11f",
             "verified-holtrace": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f",
             "typed": "c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc",
             "typed-mask": "7815c641bcebe364abf05560924b757256e3d2e18ff6b2a6a080ee27e668c063",
@@ -53,7 +54,11 @@ def summarize(path):
             "typed-scan": "60cb8cf93942531ed1f4bb9c970923841c080802a221a6c024ba8032dbf5d63b",
         }
         variant = names[1].removesuffix("-base").removesuffix("-start")
-        if variant == "verified-holtrace":
+        if delay == 30 and variant not in ("verified-holtrace", "checker-fused"):
+            raise ValueError("wrong checker for shorter proof")
+        if variant in ("verified-holtrace", "checker-fused"):
+            if delay == 30 and data["image"] != images["verified-holtrace"]:
+                raise ValueError("unrecognized specialization control")
             thp = "c_variant" in report
             if (names[0] != ("reference-snapshot" if thp else "holtrace-20261122")
                     or report.get("checker_arguments") != (
@@ -65,7 +70,7 @@ def summarize(path):
         elif programs[1]["sha256"] != legacy[names[1]]:
             raise ValueError("unexpected legacy checker")
     for program, name in zip(programs, names):
-        if name.startswith("typed-") or name == "verified-holtrace":
+        if name.startswith("typed-") or name in ("verified-holtrace", "checker-fused"):
             expected = "accepted fermat statement with 26 declaration checks"
         else:
             expected = reference

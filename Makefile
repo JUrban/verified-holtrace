@@ -2352,8 +2352,10 @@ test-subsume: checker build/sequents
 	set -o pipefail; taskset -c $${CPU:-18} env KEEP=0 python3 benchmark/subsume.py prime | cmp - benchmark/subsume-prime.json
 subsume-fermat: checker build/sequents
 	ulimit -s 262144 && taskset -c $${CPU:-17} python3 benchmark/subsume.py fermat >build/subsume-fermat.json
-.PHONY: test-reduce reduce-fermat
-test-reduce: shortening-tools
+.PHONY: test-reduce reduce-fermat test-reduction-report
+test-reduction-report:
+	set -o pipefail; python3 benchmark/reduction_report.py | cmp - benchmark/REDUCTIONS.md
+test-reduce: shortening-tools test-reduction-report
 	taskset -c $${CPU:-18} python3 tests/reduce.py
 reduce-fermat: shortening-tools
 	ulimit -s 262144 && taskset -c $${CPU:-17} python3 benchmark/reduce.py --through $(or $(THROUGH),lambda)
@@ -2364,6 +2366,13 @@ shorten-fermat: shortening-tools
 	ulimit -s 262144 && taskset -c $${CPU:-17} python3 benchmark/shortening.py fermat $(if $(filter 1,$(KEEP)),--keep) >build/shortening-fermat.json
 .PHONY: bench-subsumed bench-instances bench-instances-snapshot
 .PHONY: bench-closed-snapshot bench-closed
+.PHONY: bench-atoms-snapshot bench-fused-atoms bench-fused-base
+bench-atoms-snapshot: checker reference-snapshot build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot --atoms build/reference-snapshot/holtrace-verify build/verified-holtrace build/fermat-atoms.50 >build/paired-atoms-snapshot.json
+bench-fused-atoms: checker fused-checker reference-snapshot build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot --atoms build/reference-snapshot/holtrace-verify build/checker-fused build/fermat-atoms.50 >build/paired-fused-atoms.json
+bench-fused-base: fused-checker build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --base build/holtrace-20261122/holtrace-verify build/checker-fused build/fermat-pruned.50 >build/paired-fused-base.json
 .PHONY: bench-lambda-snapshot
 bench-lambda-snapshot: checker reference-snapshot build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot --lambda build/reference-snapshot/holtrace-verify build/verified-holtrace build/fermat-lambda.50 >build/paired-lambda-snapshot.json

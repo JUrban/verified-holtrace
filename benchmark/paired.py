@@ -15,12 +15,9 @@ modes.add_argument("--base", action="store_true")
 modes.add_argument("--snapshot", action="store_true")
 modes.add_argument("--origin", action="store_true")
 proof = parser.add_mutually_exclusive_group()
-proof.add_argument("--lambda", dest="instances", action="store_const", const="lambda",
-                   help="use the pinned proof specialized beneath binders")
-proof.add_argument("--closed", dest="instances", action="store_const", const="closed",
-                   help="use the pinned closed-literal proof of Fermat")
-proof.add_argument("--instances", action="store_const", const="instances",
-                    help="use the pinned native specialization proof of Fermat")
+for key in ("instances", "closed", "lambda", "atoms"):
+    proof.add_argument("--"+key, dest="instances", action="store_const", const=key,
+                       help="use the pinned Fermat proof from the "+key+" pass")
 for field in ("c", "candidate", "path"):
     parser.add_argument(field)
 args = parser.parse_args()
@@ -28,11 +25,13 @@ c, candidate, path = args.c, args.candidate, args.path
 fingerprint = digest(path)
 target = args.library or "fermat"
 expected = None
+linked = candidate in ("build/verified-holtrace", "build/checker-fused")
 if args.instances:
-    if not (args.snapshot or args.base) or candidate != "build/verified-holtrace":
-        raise ValueError("use --snapshot or --base with the combined checker")
+    if not (args.snapshot or args.base) or not linked:
+        raise ValueError("use --snapshot or --base with a linked checker")
     data = json.loads(Path(__file__).with_name(f"{args.instances}-fermat.json").read_text())
-    if data["image"] != digest(candidate+".image") or fingerprint != data["after"]["sha256"]:
+    if (data["image"] != digest("build/verified-holtrace.image")
+            or fingerprint != data["after"]["sha256"] or path != f"build/fermat-{args.instances}.50"):
         raise ValueError("wrong checker or instance proof")
     expected = data["after"]["reference"]
     info["claims"] = data["after"]["claims"]
@@ -50,7 +49,7 @@ if args.origin:
 elif args.snapshot:
     if c != "build/reference-snapshot/holtrace-verify" or candidate not in (
             "build/verified-holtrace",
-            "build/typed-start", "build/typed-mask-start", "build/typed-near-start", "build/typed-scan-start",
+            "build/checker-fused", "build/typed-start", "build/typed-mask-start", "build/typed-near-start", "build/typed-scan-start",
             "build/typed-late-start", "build/typed-refs-start", "build/typed-marker-start", "build/typed-quartet-start"):
         raise ValueError("use the reserved snapshot and the linked starter with page hints")
     info["c_variant"] = "reference-thp.py --snapshot"
@@ -69,7 +68,7 @@ elif args.library:
 elif args.base:
     if c != "build/holtrace-20261122/holtrace-verify" or candidate not in (
             "build/verified-holtrace",
-            "build/typed-start-base", "build/typed-near-base", "build/typed-scan-base", "build/typed-late-base", "build/typed-refs-base", "build/typed-marker-base", "build/typed-quartet-base"):
+            "build/checker-fused", "build/typed-start-base", "build/typed-near-base", "build/typed-scan-base", "build/typed-late-base", "build/typed-refs-base", "build/typed-marker-base", "build/typed-quartet-base"):
         raise ValueError("use unmodified C and the linked starter without explicit page hints")
     info["page_advice"] = False
 elif args.hint_c:
@@ -80,6 +79,7 @@ programs = [dict(binary=b, sha256=digest(b)) for b in (c, candidate)]
 if args.base or args.snapshot:
     image = digest(candidate+".image")
     if image != {
+            "build/checker-fused": "9694458574115110f84344dc471459ce122374d9fe0c488f3e79721b0bf3b11f",
             "build/verified-holtrace": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f",
             "build/typed": "c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc",
             "build/typed-mask": "7815c641bcebe364abf05560924b757256e3d2e18ff6b2a6a080ee27e668c063",
@@ -97,11 +97,11 @@ if not args.origin:
     programs[0]["image_sha256"] = check_reference(c, variant)
 sample_pages = args.hint_c or args.base or args.snapshot
 # Leave time to read smaps even if locality reduces the wall time below 65 s.
-delay = 30 if args.instances else 45 if candidate.startswith(("build/verified-holtrace", "build/typed-near-", "build/typed-scan-", "build/typed-late-", "build/typed-refs-", "build/typed-marker-", "build/typed-quartet-")) else 65
+delay = 30 if args.instances else 45 if candidate.startswith(("build/verified-holtrace", "build/checker-fused", "build/typed-near-", "build/typed-scan-", "build/typed-late-", "build/typed-refs-", "build/typed-marker-", "build/typed-quartet-")) else 65
 if delay != 65:
     info["page_sample_delay_s"] = delay
-huge_pages = candidate == "build/verified-holtrace" and args.snapshot
-if candidate == "build/verified-holtrace":
+huge_pages = linked and args.snapshot
+if linked:
     info["checker_arguments"] = (["--huge-pages"] if huge_pages else []) + [target, path]
 pairs = []
 for i in range(25 if target == "prime" else 5):
