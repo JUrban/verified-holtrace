@@ -1053,5 +1053,17 @@ equation fixes the symbol name and the exact theorem. The
 symbol and term tables at either stack depth. [HT_OT_PUBLISH](proof/opaque_theorem.ml)
 connects the decoded slot to a singleton in the archive. HT_TD_DEF_MACHINE
 includes the optional comparison of the new fact against the current FLT
-dependency and the return to the loop. The C record that creates the
-request and the t path for ordinary inference are separate obligations.
+dependency and the return to the loop. Ordinary inference claims
+remain in the handler premise.
+
+For [C](proof/typed_c.ml), an empty manifest or a pending ordinary
+inference forces rejection. The initial uniqueness scan and
+[consumed prefix](proof/typed_c_enter.ml) give freshness of the proposed
+name even when the previous history includes type declarations.
+[HT_TD_INSTALL](proof/typed_define.ml) ties the stored equation to the
+decoded slot and checks the side conditions for extending this theory.
+On a successful write, [HT_TD_C_UPDATE](proof/typed_c_update.ml)
+reconstructs the type directory and bijection table, advances the
+manifest by one name, extends the symbol table and records the equation
+as the pending claim. The dependency cursor can advance only when
+the corresponding t passes the monitor.
