@@ -125,8 +125,9 @@ def archive():
 
 Each row measures a fresh process on CPU 17. Wall time includes allocation,
 reading the warm input, checking it and exiting. The parent sampled
-`smaps_rollup` on the same core about 65 seconds after launch, or 45
-seconds for pairs with `typed-near`, `typed-scan`, `typed-late`, `typed-refs`, `typed-marker` and `typed-quartet`. Coverage is
+`smaps_rollup` on the same core 30 seconds after launch for the shortened
+proofs, 45 seconds for the newer original-file pairs and 65 seconds for
+the earlier series. Coverage is
 `AnonHugePages / Anonymous` at that instant. The samples give each program
 equal elapsed time to allocate memory. The programs can have reached
 different points in the file.
@@ -148,6 +149,8 @@ Run `make test-pages` to check this report against the raw data.""")
         ("Direct dispatch without page advice", "paired-late-base"),
         ("Combined checker against the reserved C snapshot", "paired-checker-snapshot"),
         ("Combined checker against unmodified C", "paired-checker-base"),
+        ("89,833,265 claims against the reserved C snapshot", "paired-instances-snapshot"),
+        ("86,840,379 claims against the reserved C snapshot", "paired-closed-snapshot"),
         ("C vector allocation controls", "all-hints"),
         ("Page advice only in the x86 launchers", "thp-triples"),
     ):

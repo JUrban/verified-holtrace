@@ -2867,6 +2867,17 @@ coverage, and all C samples showed at least 99.59%. Use
 `python3 benchmark/page_report.py benchmark/paired-instances-snapshot.json`
 to audit the page samples and timing summary.
 
+On the [86,840,379-claim proof](benchmark/paired-closed-snapshot.json)
+the same two programs took 50.667 s and 103.647 s median, respectively.
+The five within-pair ratios ranged from 0.446 to 0.502 with median
+0.487. Peak RSS was 19,458,040 KiB for x86 and 20,107,540 KiB for C.
+Each 30 s sample showed at least 99.99% and 99.56% coverage respectively.
+These comparisons time checking an existing file, excluding offline
+production. The two shorter files and the original were timed in
+separate series, so a comparison across files is unpaired. Reproduce
+with `CPU=17 make bench-instances-snapshot bench-closed-snapshot`,
+then `make test-pages` to audit the [archived samples](benchmark/PAGES.md).
+
 ### Congruence and beta chains
 
 An internal edge connects two instructions in the selected family if

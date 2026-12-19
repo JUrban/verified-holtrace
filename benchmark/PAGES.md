@@ -2,8 +2,9 @@
 
 Each row measures a fresh process on CPU 17. Wall time includes allocation,
 reading the warm input, checking it and exiting. The parent sampled
-`smaps_rollup` on the same core about 65 seconds after launch, or 45
-seconds for pairs with `typed-near`, `typed-scan`, `typed-late`, `typed-refs`, `typed-marker` and `typed-quartet`. Coverage is
+`smaps_rollup` on the same core 30 seconds after launch for the shortened
+proofs, 45 seconds for the newer original-file pairs and 65 seconds for
+the earlier series. Coverage is
 `AnonHugePages / Anonymous` at that instant. The samples give each program
 equal elapsed time to allocate memory. The programs can have reached
 different points in the file.
@@ -277,6 +278,54 @@ Median within-pair wall-time ratio (`verified-holtrace` / `holtrace-20261122`) w
 |---|---:|---:|---:|---:|---:|---:|
 | `build/holtrace-20261122/holtrace-verify` | 136.872 | 136.197–137.731 | 121.018 | 16.191 | 23,052,332 | 0.0000%–0.0000% |
 | `build/verified-holtrace` | 72.892 | 72.759–73.644 | 59.407 | 13.017 | 21,136,696 | 0.0000%–0.0000% |
+
+## 89,833,265 claims against the reserved C snapshot
+
+[Raw measurements](paired-instances-snapshot.json)
+
+| Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | `reference-snapshot` | 105.753 | 30.031 | 8,775,680 | 8,811,244 | 99.5964% |
+| 1 | `verified-holtrace` | 49.969 | 30.030 | 10,995,712 | 10,996,028 | 99.9971% |
+| 2 | `verified-holtrace` | 49.221 | 30.030 | 11,126,784 | 11,127,100 | 99.9972% |
+| 2 | `reference-snapshot` | 102.861 | 30.030 | 8,812,544 | 8,848,112 | 99.5980% |
+| 3 | `reference-snapshot` | 105.908 | 30.030 | 8,775,680 | 8,811,248 | 99.5963% |
+| 3 | `verified-holtrace` | 51.332 | 30.030 | 10,811,392 | 10,811,704 | 99.9971% |
+| 4 | `verified-holtrace` | 59.012 | 30.030 | 10,747,904 | 10,748,216 | 99.9971% |
+| 4 | `reference-snapshot` | 118.549 | 30.031 | 8,775,680 | 8,811,244 | 99.5964% |
+| 5 | `reference-snapshot` | 120.889 | 30.030 | 8,640,512 | 8,676,080 | 99.5900% |
+| 5 | `verified-holtrace` | 97.956 | 30.030 | 0 | 228 | 0.0000% |
+
+Median within-pair wall-time ratio (`verified-holtrace` / `reference-snapshot`) was 0.4847, ranging from 0.4725 to 0.8103.
+
+| Program | Median s | Range s | User s | System s | Peak RSS KiB | Coverage range |
+|---|---:|---:|---:|---:|---:|---:|
+| `build/reference-snapshot/holtrace-verify` | 105.908 | 102.861–120.889 | 101.253 | 4.744 | 21,523,736 | 99.5900%–99.5980% |
+| `build/verified-holtrace` | 51.332 | 49.221–97.956 | 47.830 | 3.487 | 19,914,240 | 0.0000%–99.9972% |
+
+## 86,840,379 claims against the reserved C snapshot
+
+[Raw measurements](paired-closed-snapshot.json)
+
+| Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | `reference-snapshot` | 105.777 | 30.031 | 8,263,680 | 8,299,564 | 99.5676% |
+| 1 | `verified-holtrace` | 49.948 | 30.030 | 10,770,432 | 10,770,744 | 99.9971% |
+| 2 | `verified-holtrace` | 49.954 | 30.030 | 10,762,240 | 10,762,556 | 99.9971% |
+| 2 | `reference-snapshot` | 102.649 | 30.030 | 8,675,328 | 8,711,208 | 99.5881% |
+| 3 | `reference-snapshot` | 103.545 | 30.030 | 8,675,328 | 8,711,208 | 99.5881% |
+| 3 | `verified-holtrace` | 50.762 | 30.030 | 10,663,936 | 10,664,248 | 99.9971% |
+| 4 | `verified-holtrace` | 50.667 | 30.030 | 10,682,368 | 10,682,676 | 99.9971% |
+| 4 | `reference-snapshot` | 113.641 | 30.030 | 8,675,328 | 8,711,212 | 99.5881% |
+| 5 | `reference-snapshot` | 103.647 | 30.030 | 8,675,328 | 8,711,208 | 99.5881% |
+| 5 | `verified-holtrace` | 52.009 | 30.030 | 10,471,424 | 10,471,736 | 99.9970% |
+
+Median within-pair wall-time ratio (`verified-holtrace` / `reference-snapshot`) was 0.4867, ranging from 0.4459 to 0.5018.
+
+| Program | Median s | Range s | User s | System s | Peak RSS KiB | Coverage range |
+|---|---:|---:|---:|---:|---:|---:|
+| `build/reference-snapshot/holtrace-verify` | 103.647 | 102.649–113.641 | 99.290 | 4.451 | 20,107,540 | 99.5676%–99.5881% |
+| `build/verified-holtrace` | 50.667 | 49.948–52.009 | 47.090 | 3.354 | 19,458,040 | 99.9970%–99.9971% |
 
 ## C vector allocation controls
 
