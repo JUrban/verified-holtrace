@@ -181,8 +181,45 @@ static void sweep(const char *what, size_t total) {
     std::fill(delta.begin(), delta.end(), 0);
 }
 
+// Experimental named-key table. Give each wire declaration a physical
+// slot whose previous owner has expired before this declaration. The
+// backing graph and its logical IDs are never overwritten by the probe.
+static void assignments(const char *path) {
+    for (const auto &t : terms) delta[t.life.born] = 1;
+    for (Id i=1;i<=line;i++) delta[i] += delta[i-1];
+    // delta[last] is the first zero-based insertion after the last use.
+    // The dependency graph has been consumed. Reuse its two link fields.
+    std::vector<Id> expired(terms.size()+1, none);
+    for (Id i=0;i<terms.size();++i) {
+        auto &t = terms[i];
+        Id when = delta[t.life.keep];
+        check(i < when && when <= terms.size());
+        t.left = expired[when];
+        expired[when] = i;
+    }
+    Id free=none, slots=0;
+    for (Id i=0;i<terms.size();++i) {
+        for (Id j=expired[i];j!=none;) {
+            Id next=terms[j].left;
+            terms[j].left=free;
+            free=j;
+            j=next;
+        }
+        if (free==none) terms[i].right=++slots;
+        else {
+            terms[i].right=terms[free].right;
+            free=terms[free].left;
+        }
+    }
+    FILE *f=fopen(path,"wb");
+    check(f && fwrite(&slots,sizeof slots,1,f)==1);
+    for (const auto &t : terms) check(fwrite(&t.right,sizeof t.right,1,f)==1);
+    check(!fclose(f));
+    fprintf(stderr,"reusable key slots: %u\n",slots);
+}
+
 int main(int argc, char **argv) {
-    if (argc != 2) return 2;
+    if (argc != 2 && argc != 3) return 2;
     int fd = open(argv[1],O_RDONLY);
     struct stat st;
     check(fd >= 0 && !fstat(fd,&st) && st.st_size >= 11);
@@ -240,5 +277,6 @@ int main(int argc, char **argv) {
         }
     }
     sweep("term_nodes",terms.size());
+    if (argc==3) assignments(argv[2]);
     puts("\n}");
 }

@@ -3,6 +3,7 @@
 These are dependency fixtures, not mathematical certificates. This test
 builds the graph before serialization and never parses an index.
 """
+import array
 import json
 from pathlib import Path
 import random
@@ -74,6 +75,7 @@ def fixture(seed):
 def oracle(rows, tb, tt, hb, ht, pinned, active, children, claims):
     history = {k: [] for k in ("term_slots", "theorem_slots", "theorems",
                                "sequent_cells", "term_nodes")}
+    active_graph = []
     for when in range(1, len(rows)+2):
         terms = {i for i in range(len(tb)) if tb[i] <= when <= tt[i]}
         proofs = {i for i in range(len(hb)) if hb[i] <= when <= ht[i]}
@@ -97,7 +99,8 @@ def oracle(rows, tb, tt, hb, ht, pinned, active, children, claims):
                     terms.add(i)
                     todo.append(i)
         history["term_nodes"].append(len(terms))
-    return history
+        active_graph.append(terms)
+    return history, active_graph
 
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -105,8 +108,17 @@ with tempfile.TemporaryDirectory() as tmp:
     for seed in range(12):
         data = fixture(seed)
         path.write_text("\n".join(data[0])+"\n")
-        result = json.loads(subprocess.check_output(["build/live", path]))
-        for key, counts in oracle(*data).items():
+        hints = path.with_suffix(".slots")
+        result = json.loads(subprocess.check_output(["build/live", path, hints],
+                                                    stderr=subprocess.PIPE))
+        counts_by_kind, graphs = oracle(*data)
+        capacity, *physical = array.array("I", hints.read_bytes())
+        assert len(physical) == len(data[1])
+        assert all(1 <= i <= capacity for i in physical)
+        assert capacity == max(counts_by_kind["term_nodes"])
+        for graph in graphs:
+            assert len({physical[i] for i in graph}) == len(graph)
+        for key, counts in counts_by_kind.items():
             value = result[key]
             assert value["peak"] == max(counts), (seed, key, value)
             assert value["line"] == counts.index(max(counts))+1, (seed, key, value)
