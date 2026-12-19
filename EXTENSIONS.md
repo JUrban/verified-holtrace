@@ -882,9 +882,20 @@ instantiation, well-typed terms denote elements of their domains.
 The name assignment condition keeps constant interpretations fixed.
 These results introduce no host axiom and do not assume any trace.
 
-A separate semantic bridge for all of FLT remains open. It must state
-the requisite universe assumptions explicitly, interpret an infinite
-individual domain, support function spaces and choice, and interpret
-each checked type extension by the nonempty subset selected by its
-predicate. The witness supplies a default for abstraction outside
-that subset. A syntactic result alone would not establish this bridge.
+[HT_PLAIN_SOUND](proof/entails.ml) proves the semantic inference rules
+for all ten operations on alpha classes. It requires the supplied facts
+to be true throughout the family. [HT_MODEL_SOUND](proof/subset_model.ml)
+discharges that condition for the primitive declaration facts. A
+constant denotes its defining body. The subset interpretation uses
+inclusion for representation, and identity with a chosen fallback
+on the complement for abstraction. HT_MODEL_WITNESS uses the earlier
+derivation to prove that the new domain is small and nonempty.
+[HT_FLT_CHECK_VALID](proof/fermat_model.ml) concludes truth of the
+fixed formula in every valuation of every such model of the translated
+history and three axiom statements.
+
+This result alone allows an empty class of models. Constructing a
+model for each checked history remains open. It calls for an infinite
+individual domain, validity of the three exact axiom statements,
+and a proof that extending the signature preserves the entire family,
+including all type instances of each polymorphic definition.
