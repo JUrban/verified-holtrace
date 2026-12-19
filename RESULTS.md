@@ -2240,6 +2240,51 @@ condition was weakened for this test.
 | Sharing | 90,508 | 175,333 | 2,386,569 |
 | Both | 89,763 | 174,311 | 2,371,588 |
 
+### Rechecking shortened Fermat proofs
+
+Each row went through the original pruner with `FERMAT_LAST_THEOREM`
+as the root, then through Bernstein’s unmodified C verifier and the
+[combined checker](#combined-checker). Both accepted every file.
+All x86 runs used the original goal, three allowed axioms and 26
+declaration requirements. The checker reads the whole proof from
+the beginning. The annotations, shared representatives and optimization
+code have no authority over the verdict.
+
+| [Fermat proof](benchmark/shortening-fermat.json) | Claims | Terms | Bytes |
+|---|---:|---:|---:|
+| Original pruned | 109,639,392 | 212,606,319 | 3,915,837,298 |
+| Reflexivity | 108,786,959 | 211,336,998 | 3,893,204,411 |
+| Sharing | 99,836,283 | 209,803,143 | 3,638,637,062 |
+| Both | 99,098,991 | 208,563,556 | 3,619,267,048 |
+
+Redirecting 42,577,278 premise references allowed the pruner to drop
+9,803,109 claims. Several uses can refer to the same claim. Pruning
+can also discard premises used only in discarded proofs. After the
+reflexivity pass 41,988,788 references changed. Together the passes
+removed 10,540,401 claims (9.61%), 4,042,763 terms (1.90%) and
+296,570,250 bytes (7.57%). The named term graph still accounts for
+208.6 million slots, so a speedup cannot be read off the claim count.
+
+The [archived measurements](benchmark/shortening-fermat.json) include
+each hash and both verdicts. The combined result has SHA-256
+`1bc2eeeb0c72dbbd1c7be11d0c24356da3a42ae89384b3d9b8376411e4ba26d5`.
+To retain it for timing, start with `build/fermat-pruned.50` and no
+`build/fermat-shortened.50`. Allow 25 GB of extra disk space.
+
+```sh
+CPU=17 KEEP=1 make shorten-fermat
+cmp build/shortening-fermat.json benchmark/shortening-fermat.json
+CPU=17 make bench-shortened
+```
+
+The [timing harness](benchmark/shortened-pairs.py) crosses both
+programs with both inputs on one core, without explicit page hints.
+Six orders put each treatment before each other treatment three times.
+The timer covers a fresh checker process on a warm file, with production
+and pruning outside the timed interval. The initial acceptance tests
+overlapped other large jobs and used different memory policies. They
+are excluded from the timing comparison.
+
 ### Congruence and beta chains
 
 An internal edge connects two instructions in the selected family if
