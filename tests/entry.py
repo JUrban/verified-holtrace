@@ -127,6 +127,8 @@ def audit(gdb):
     _, prime, fermat, eta, choice, infinity = tokens("typed")
     if target == "framer":
         name = "deep-framer" if deep else "framer"
+        if os.environ["HT_PRUNED_FRAME"] == "1":
+            name = "pruned-framer"
         goal = list(map(int, Path("build", name+".tokens").read_text().split()))
     else:
         goal = {"fermat": fermat, "prime": prime, "multi": tokens("multi")[0]}[target]
@@ -171,10 +173,13 @@ if __name__ == "__main__":
     parser.add_argument("--startup", action="store_true")
     parser.add_argument("--huge-pages", action="store_true")
     parser.add_argument("--deep", action="store_true")
+    parser.add_argument("--pruned-frame", action="store_true")
     parser.add_argument("--target", choices=("prime", "multi", "fermat", "framer"), default="fermat")
     parser.add_argument("elf")
     parser.add_argument("trace")
     args = parser.parse_args()
+    if args.pruned_frame and (args.deep or args.target != "framer"):
+        parser.error("--pruned-frame requires the standard image and --target framer")
     elf, trace, compact = args.elf, args.trace, args.compact
     cmd = ["gdb", "-nx", "-q", "-batch", "-iex", "set auto-load off", "-ex", "set python print-stack full",
            "-ex", "set disable-randomization off", "-ex", "break *ht_inference",
@@ -188,7 +193,8 @@ if __name__ == "__main__":
         pos = cmd.index("run")-1
         cmd[pos:pos] = ["-ex", "break *ht_startup"]
     env = dict(os.environ, HT_TEST_STARTUP=str(int(args.startup)), HT_ELF=elf, HT_TRACE=trace, HT_TARGET=args.target,
-               HT_COMPACT=str(int(compact)), HT_DEEP=str(int(args.deep)), DEBUGINFOD_URLS="")
+               HT_COMPACT=str(int(compact)), HT_DEEP=str(int(args.deep)),
+               HT_PRUNED_FRAME=str(int(args.pruned_frame)), DEBUGINFOD_URLS="")
     r = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, text=True, timeout=180)
     print(r.stdout, end="")
     if args.startup and "STARTUP_POISONED" not in r.stdout.splitlines():

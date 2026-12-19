@@ -2254,6 +2254,14 @@ link-framer-task: build/framer-goal.h build/startup.bin build/digits.bin build/s
 	objcopy -O binary -j .ht_start build/check-framer build/check-framer.image
 	cmp build/verified-holtrace.image build/check-framer.image
 	cp build/verified-holtrace.bin build/check-framer.bin
+.PHONY: link-pruned-frame
+link-pruned-frame: build/pruned-framer.tokens build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h
+	mkdir -p build/pruned-include
+	python3 scripts/pins.py build/pruned-framer.tokens build/pruned-include/framer-goal.h --framer
+	$(CC) $(CFLAGS) -Ibuild/pruned-include $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_ADAPT -DHT_FRAMER_TASK -DHT_START_CORE='"build/verified-holtrace.bin"' -o build/check-pruned-frame src/typed_launch.c src/startcall.S
+	objcopy -O binary -j .ht_start build/check-pruned-frame build/check-pruned-frame.image
+	cmp build/verified-holtrace.image build/check-pruned-frame.image
+	cp build/verified-holtrace.bin build/check-pruned-frame.bin
 .PHONY: deep-checker prove-deep link-deep-task
 deep-checker:
 	python3 scripts/wide.py --checker --deep

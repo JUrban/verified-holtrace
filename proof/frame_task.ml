@@ -17,14 +17,14 @@ let HT_FRAMER_DECODE = prove
  (`ht_decode_tm ht_framer_target = ht_plain_framer`,
   REWRITE_TAC[ht_framer_target;HT_DECODE_TM]);;
 
-let HT_FRAMER_TOKENS =
-  let pieces = PURE_REWRITE_CONV [ht_framer_target;ht_plain_framer;
-     ht_encode_tm;ht_encode_type;ht_expected_term] `ht_expected_term ht_framer_target` in
+let ht_frame_tokens target plain =
+  let pieces = PURE_REWRITE_CONV [target;plain;
+     ht_encode_tm;ht_encode_type;ht_expected_term] (mk_comb(`ht_expected_term`,lhs(concl target))) in
   let heads = [`ht_expected_type`;`ht_expected_name`] in
   let chunks = find_terms (fun q -> is_comb q && mem (rator q) heads) (rand(concl pieces)) in
   CONV_RULE (RAND_CONV (ONCE_REWRITE_CONV (map ht_typed_compute chunks))) pieces;;
 
-let ht_framer_words =
+let ht_frame_words tokens =
   let nil = `[]:num list` in
   let rec flatten tm acc =
     if tm = nil then acc else
@@ -33,7 +33,11 @@ let ht_framer_words =
       | "CONS",[x;xs] -> dest_small_numeral x::flatten xs acc
       | "APPEND",[xs;ys] -> flatten xs (flatten ys acc)
       | _ -> failwith "unexpected symbolic framer vector" in
-  flatten (rand(concl HT_FRAMER_TOKENS)) [];;
+  flatten (rand(concl tokens)) [];;
+
+
+let HT_FRAMER_TOKENS = ht_frame_tokens ht_framer_target ht_plain_framer;;
+let ht_framer_words = ht_frame_words HT_FRAMER_TOKENS;;
 
 let HT_FRAMER_FORMED =
   let compute = ht_language_compute
@@ -51,7 +55,9 @@ let HT_START_FRAMER_MACHINE =
   ht_start_library `ht_framer_target` `ht_plain_framer` HT_FRAMER_MACHINE;;
 
 (* Emit only after reflection, goal reduction and the machine instance. *)
-let ht_write_framer path =
+let ht_write_frame_words words path =
   let oc = open_out_bin path in
-  output_string oc (String.concat " " (map string_of_int ht_framer_words) ^ "\n");
+  output_string oc (String.concat " " (map string_of_int words) ^ "\n");
   close_out oc;;
+
+let ht_write_framer = ht_write_frame_words ht_framer_words;;

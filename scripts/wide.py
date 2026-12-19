@@ -281,15 +281,22 @@ def main():
             subprocess.run(["make", "-j2", "check"], cwd=root, check=True)
             if args.framer_task:
                 prove = root/"scripts/prove.sh"
-                once(prove, "file=../../proof/startup_model.ml", "file=../../proof/frame_task.ml")
-                once(prove, "HT_START_ARITH_MACHINE;", "HT_START_ARITH_MACHINE;"
-                     "HT_FRAMER_DECODE;HT_FRAMER_TOKENS;HT_FRAMER_FIELDS;HT_FRAMER_SOUND;"
-                     "HT_FRAMER_MACHINE;HT_START_FRAMER_MACHINE;")
+                task = "frame_task" if args.deep else "pruned_frame_task"
+                once(prove, "file=../../proof/startup_model.ml", f"file=../../proof/{task}.ml")
+                audit = ("HT_FRAMER_DECODE;HT_FRAMER_TOKENS;HT_FRAMER_FIELDS;HT_FRAMER_SOUND;"
+                         "HT_FRAMER_MACHINE;HT_START_FRAMER_MACHINE;")
+                export = 'ht_write_framer "../framer.tokens"; '
+                if not args.deep:
+                    audit += audit.replace("FRAMER", "PRUNED_FRAMER")
+                    export += 'ht_write_pruned_framer "../pruned-framer.tokens"; '
+                once(prove, "HT_START_ARITH_MACHINE;", "HT_START_ARITH_MACHINE;" + audit)
                 once(prove, 'print_endline "TYPED_CHECKED"',
-                     '(ht_write_framer "../framer.tokens"; print_endline "TYPED_CHECKED")')
+                     '(' + export + 'print_endline "TYPED_CHECKED")')
             subprocess.run(["scripts/prove.sh", "typed"], cwd=root, check=True)
             if args.framer_task:
                 install(out/"framer.tokens", build/("deep-framer.tokens" if args.deep else "framer.tokens"))
+                if not args.deep:
+                    install(out/"pruned-framer.tokens", build/"pruned-framer.tokens")
         else:
             subprocess.run(["make", "-j2", "prove-outer"], cwd=root, check=True)
 
