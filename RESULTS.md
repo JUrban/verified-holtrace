@@ -2905,6 +2905,22 @@ are slightly more than the 84,806 from the atomic pass. The reason to
 try this pass after the atomic one is that different matches can
 survive the bound of twelve candidate proofs per bucket.
 
+On [FLT](benchmark/data-fermat.json), the pass tried 260,634,477
+candidates after the atomic pass. It replaced 457,750 inferences,
+374,419 of which used at least one compound expression. Another
+pruning pass eliminated 1,031,700 claims and 2,222,607 term slots.
+Both programs accepted the resulting 80,136,980 claims from the
+beginning. The released checker checked all 26 anchors and the same
+closed goal. The new file is 3,072,656,638 bytes, 21.53% smaller
+than the original pruned input. Claims fell by 26.91% and named term
+declarations by 17.38%. These are size measurements. The additional
+substitution work could offset the saved checks.
+
+`CPU=12 THROUGH=data make reduce-fermat` reproduces all stages.
+After `atoms-fermat` the last step can also be run separately as
+`CPU=12 KEEP=1 make data-fermat`. The SHA-256 of `build/fermat-data.50` is
+`80341f87762b645433a72ce0a623808f1060f3fe96fd008a42a1d4e262ce431b`.
+
 ### Matched runs on shorter native proofs
 
 Each [six-order comparison](benchmark/shortened-pairs.py) crosses

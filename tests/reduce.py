@@ -7,11 +7,11 @@ sys.path.insert(0, "benchmark")
 from reduce import reproduce, stages
 
 
-assert [name for name,_,_ in stages("fermat","atoms")] == [
-    "shortened","subsumed","instances","closed","lambda","atoms"]
+assert [name for name,_,_ in stages("fermat","data")] == [
+    "shortened","subsumed","instances","closed","lambda","atoms","data"]
 with TemporaryDirectory(dir="build") as directory:
     work = Path(directory)
-    for name, n in (("shortened",89763),("atoms",84806),("instances",82818),("lambda",79988)):
+    for name, n in (("shortened",89763),("atoms",84806),("data",84994),("instances",82818),("lambda",79988)):
         report = reproduce("prime", name, work)
         assert report["claims"] == n, report
         assert report["checker"] == "accepted prime statement in trace context"

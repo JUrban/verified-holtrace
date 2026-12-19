@@ -15,7 +15,7 @@
 
 The second row uses `--huge-pages` and a [modified C control](benchmark/reference-thp.py) that reserves vectors and an input buffer to obtain comparable huge-page coverage. The x86 launcher uses an [external SSE2 scan](RESULTS.md#finding-declaration-names) to propose declaration names. The verified checker validates the proposals.
 
-[Reusing and specializing earlier proofs](RESULTS.md#matching-closed-subterms-as-literals) removed **22,799,013 claims** and **24,135,173 term declarations**. Both checkers accepted the resulting 86,840,379-claim native FLT proof. With huge-page advice, [five pairs on this shorter proof](RESULTS.md#specialization-with-huge-page-advice) took **50.67 s** median for x86 and **103.65 s** for the modified C control, excluding proof production. Two further passes brought the [checked proof](RESULTS.md#matching-atomic-terms-by-type) to **81,168,680 claims** and 3.10 GB. The table above uses the original pruned file. [Cold input and zstd timings](RESULTS.md#local-storage-and-compressed-input) include the cost of reading from a cold Linux page cache.
+[Reusing and specializing earlier proofs](RESULTS.md#matching-closed-subterms-as-literals) removed **22,799,013 claims** and **24,135,173 term declarations**. Both checkers accepted the resulting 86,840,379-claim native FLT proof. With huge-page advice, [five pairs on this shorter proof](RESULTS.md#specialization-with-huge-page-advice) took **50.67 s** median for x86 and **103.65 s** for the modified C control, excluding proof production. Further passes brought the [checked proof](RESULTS.md#matching-compound-data-terms) to **80,136,980 claims** and 3.07 GB. The table above uses the original pruned file. [Cold input and zstd timings](RESULTS.md#local-storage-and-compressed-input) include the cost of reading from a cold Linux page cache.
 
 **[Trust boundary](SOUNDNESS.md#fermat-trust-boundary)** — the derivation has no model premise. Given a universe with a small infinite domain, the [semantic corollaries](SOUNDNESS.md#semantic-corollaries) give model existence, validity and [FLT in HOL Light’s native arithmetic](SOUNDNESS.md#fermat-in-host-arithmetic). These results rely on HOL Light and OCaml, the s2n-bignum x86 model, correct loading of the code, layout and task data, stable input, the OS and hardware. Allocation, I/O and reporting the return bit are external. The checker validates the actual proof from the beginning. No trace digest, theorem import or pruner verdict is trusted.
 
@@ -142,9 +142,12 @@ taskset -c 17 build/verified-holtrace --huge-pages fermat build/fermat-atoms.50
 | [Closed subterms](RESULTS.md#matching-closed-subterms-as-literals) | `fermat-closed.50` | 86,840,379 | 188,471,146 |
 | [Under binders](RESULTS.md#matching-free-occurrences-under-binders) | `fermat-lambda.50` | 85,265,785 | 185,181,071 |
 | [Atomic substitution](RESULTS.md#matching-atomic-terms-by-type) | `fermat-atoms.50` | 81,168,680 | 177,879,099 |
+| [Compound substitution](RESULTS.md#matching-compound-data-terms) | `fermat-data.50` | 80,136,980 | 175,656,492 |
 
 See the [stage counts, timings and SHA-256 values](benchmark/REDUCTIONS.md).
-Allow 30 GB of extra disk space. The stages run serially and retain
+By default the command stops at atomic substitution. To include the
+last row run `CPU=17 THROUGH=data make reduce-fermat`. Allow 35 GB
+of extra disk space. The stages run serially and retain
 their outputs for reuse. Every new stage is pruned, checked by both
 programs and compared with its published counts and SHA-256 before
 installation. Repeating the command resumes at the last available

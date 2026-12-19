@@ -22,9 +22,9 @@ def stages(task, target):
         chain.append(("shortened", original, original["combined"]))
         digest = original["combined"]["sha256"]
     if target != "shortened":
-        steps = ("subsume", "instances", "closed", "lambda", "atoms")
-        if task=="prime" and target=="atoms":
-            steps = ("atoms",)
+        steps = ("subsume", "instances", "closed", "lambda", "atoms", "data")
+        if task == "prime" and target in ("atoms","data"):
+            steps = (target,)
         for step in steps:
             report = load(step)
             if report["image"] != original["image"] or report["source"] != digest:
@@ -94,6 +94,6 @@ def reproduce(task, target, dest):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--through", default="atoms",
-                        choices=("shortened","subsumed","instances","closed","lambda","atoms"))
+                        choices=("shortened","subsumed","instances","closed","lambda","atoms","data"))
     args = parser.parse_args()
     print(json.dumps(reproduce("fermat", args.through, Path("build")), indent=2))
