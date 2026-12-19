@@ -60,9 +60,29 @@ model of that history and policy the exact [reflected FLT formula](proof/plain_f
 evaluates to true. The [construction](EXTENSIONS.md#model-extension)
 uses full function spaces over small domains. The existence of such a
 universe is an explicit assumption for the additional semantic claim.
-The syntactic derivation has no universe premise. Identifying the
-displayed formula and definitions with the intended mathematics remains
-part of reviewing the specification. See [replay status](STATUS.md).
+The syntactic derivation has no universe premise.
+
+### Fermat in host arithmetic
+
+[HT_START_ARITH_MACHINE](proof/startup_model.ml) and
+[HT_TYPED_ARITH_MACHINE](proof/typed_model.ml) use the same call contracts.
+A successful return still entails `ht_flt_check` and `ht_pflt_result`.
+It also implies the following HOL Light proposition.
+
+```ocaml
+!u i. ht_universe_ok u /\ ht_usmall u i /\ INFINITE i
+      ==> (!n x y z:num.
+             3 <= n /\ ~(x = 0) /\ ~(y = 0) /\ ~(z = 0)
+             ==> ~(x EXP n + y EXP n = z EXP n))
+```
+
+Here `num`, `<=`, `+` and `EXP` are HOL Light’s own type and operations.
+[HT_FLT_CHECK_ARITH](proof/host_fermat.ml) proves the implication from
+the functional check. It uses [the pinned definitions](EXTENSIONS.md#reading-the-statement-in-host-arithmetic)
+to interpret the statement. Neither the universe nor a successful run
+on a particular input is asserted as an axiom. Running the program
+supplies experimental evidence for the return value. The proof covers
+all input bytes satisfying the call contract. See [replay status](STATUS.md).
 
 ## Which x86 instructions are used?
 

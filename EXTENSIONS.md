@@ -930,6 +930,32 @@ history and three axiom statements.
 model for each such history given `ht_universe_ok u` and a small
 infinite domain `i`. No model of the declarations needs to be supplied.
 These are explicit hypotheses of the semantic implication. The proof
-does not construct the universe itself, postulate its existence, or
-derive the host HOL Light arithmetic theorem from its reflected syntax.
-See the [machine corollaries](SOUNDNESS.md#semantic-corollaries).
+neither constructs the universe nor postulates its existence.
+
+### Reading the statement in host arithmetic
+
+[HT_FLT_CHECK_ARITH](proof/host_fermat.ml) takes the same assumptions.
+It chooses a countable subset of `i` for the individuals and applies
+HT_FLT_CHECK_MODEL there. The goal can then be evaluated in the default
+valuation. The following steps justify that evaluation in HOL Light.
+
+1. [Embeddings](proof/host_embedding.ml) identify each host type with a
+   small domain. The function embedding covers the entire function space,
+   which permits quantification over predicates. The [logical operations](proof/host_logic.ml)
+   include a choice operation transported from the model. The proof
+   uses its witness property, allowing arbitrary choices of witness.
+2. The pinned [IND_SUC and IND_0](proof/host_ind.ml) select an injection
+   and an individual outside its range. The iterates of this injection
+   are distinct. Their image is exactly the least closed subset defined
+   by NUM_REP. The [actual subset declaration](proof/host_num.ml) gives
+   the interpretation of zero and successor on this image.
+3. [Binary numerals](proof/host_bits.ml) and [the four arithmetic operations](proof/host_arithmetic.ml)
+   satisfy their host recursion equations. The trace selects a family
+   of functions by choice and applies it to a tag. [Uniqueness](proof/host_family.ml)
+   gives the same function for every tag. The proof needs no particular
+   enumeration of the tag domain.
+4. HT_HOST_GOAL evaluates the exact reflected formula to the Boolean
+   encoding of the literal HOL Light proposition. HT_HOST_VALID uses
+   truth in the model and injectivity of that encoding. The
+   [x86 corollaries](SOUNDNESS.md#fermat-in-host-arithmetic) preserve
+   the universe assumption on this extra implication.
