@@ -1613,6 +1613,14 @@ through HT_START_ARITH_MACHINE. All four executables, extracted images
 and 25,981-byte checker sections matched the corresponding local builds
 with `cmp`. This includes both timed `typed-scan` executables.
 
+A further replay at `1c3b054` started with an anonymous GitHub clone on
+this host. It ran setup, public tests, `test-pages`, `test-near` and
+`make prove-frame`. The clean proof finished at `TYPED_CHECKED`.
+All four executables, images and tails matched again. The original C
+checker and the reserved C snapshot passed the normalized reference
+checks. This repeats the build from the published sources on the same
+hardware.
+
 | Artifact | SHA-256 |
 |---|---|
 | `build/typed-frame-base` | `032715680885deb1a09b3dc58d816ea2c039c5c8381dace862d2eb149738b5ac` |
@@ -2108,6 +2116,25 @@ selects `--huge-pages` and the C snapshot control, the latter the default
 policy and unmodified C. `CPU=17 make bench-checker-library` uses
 the default policy for prime.50 and multi.50. The harness records the
 arguments and verifies the linked section hash.
+
+### Combined checker with huge pages
+
+The [five alternating pairs](benchmark/paired-checker-snapshot.json)
+on CPU 17 used warm input, with proof replays on other cores.
+Both programs accepted the complete pruned FLT trace each time.
+The C control uses [modified allocation](#c-vector-allocation-controls).
+At 45 s the [samples](benchmark/PAGES.md#combined-checker-against-the-reserved-c-snapshot)
+showed 99.73% of C and over 99.99% of checker anonymous RSS on huge
+pages throughout the series.
+
+| Program | Median s | Range s | Median user s | Median system s | Peak RSS KiB |
+|---|---:|---:|---:|---:|---:|
+| C snapshot | 127.915 | 127.164–129.399 | 115.988 | 12.412 | 23,071,960 |
+| Combined with `--huge-pages` | 58.751 | 58.437–59.293 | 54.926 | 3.786 | 21,958,396 |
+
+The median within-pair wall-time ratio was 0.4595 (range 0.4582–0.4601).
+These comparisons include the whole launcher call, input mapping,
+declaration checks and final goal comparison on the checker side.
 
 ### Experimental filtered interner
 
