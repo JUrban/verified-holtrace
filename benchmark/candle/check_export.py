@@ -80,16 +80,18 @@ def encode_output(form):
     return tag, value
 
 
-def check_export(data):
+def check_export(data, target=None):
     # The instrumented REPL emits each outer record at column zero.
     # This check only extracts the sequent and the axiom declarations.
     if data.count(b"(Sequent ") != 1 or data.count(b"(NewAxiom") != 3:
         raise ValueError("unexpected number of exported statements")
+    # The pretty-printed framer sequent spans 163,924 bytes.
+    limit = 65536 if target is None else 262144
     forms = []
     for m in re.finditer(rb"^\((?:Sequent|NewAxiom)\b", data, re.M):
         start = m.start()
         depth = 0
-        for i in range(start, min(start + 65536, len(data))):
+        for i in range(start, min(start + limit, len(data))):
             depth += (data[i] == 40) - (data[i] == 41)
             if depth == 0:
                 forms.append(data[start:i+1])
@@ -97,7 +99,7 @@ def check_export(data):
         else:
             raise ValueError("oversized or truncated record")
     want = statements()
-    expected = [(b"Sequent", want["flt_target"])]
+    expected = [(b"Sequent", want["flt_target"] if target is None else target)]
     expected += [(b"NewAxiom", want[n]) for n in ("eta", "select_axiom", "infinity")]
     if sorted(map(encode_output, forms)) != sorted(expected):
         raise ValueError("unexpected target, hypothesis or axiom in Candle export")

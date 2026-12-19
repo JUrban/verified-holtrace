@@ -2294,7 +2294,7 @@ runs there. At a claim boundary at byte 104,278,019, C accepted all
 claims and rejected the unfinished proof at the goal check.
 
 The task requires the exact framer statement and standard three
-axioms. Its declaration pin list is empty. Success would give
+axioms. Its declaration pin list is empty. Success gives
 derivability in the trace’s checked theory. Identifying all the x86
 definitions with the original development would require further
 work. A self-check by itself cannot establish consistency.
@@ -2334,6 +2334,107 @@ same numeric IDs while returning the original objects to HOL. It
 keeps counters in place of three archives of old OCaml objects.
 The producer is untrusted. A failed export is never published as
 `frame-identity.50`.
+
+### Rechecking the scalar framer proof
+
+The [complete export](benchmark/framer.json) of `HT_FRAME_SUBROUTINE`
+starts at the HOL Light bootstrap. No theorem is imported. The
+identity-preserving producer finished with `FRAME_EXPORTED`. The
+SHA-256 of `build/frame-identity.50` is
+`54ec713fc1b97a26ba9a442e521e65786f89c4fbbae71076be4d5fa7352966f8`.
+It has three axiom records, 2,050 constant definitions, 47 type
+definitions and one final name. Counts below are cumulative.
+
+| Through | Bytes | Claims | Export CPU s |
+|---|---:|---:|---:|
+| HOL Light core | 44,838,272 | 1,708,712 | 140.98 |
+| x86 base | 277,283,874 | 8,725,704 | 947.14 |
+| Record reader | 315,388,341 | 9,972,373 | 1,851.07 |
+| Scalar framer | 317,550,498 | 10,040,854 | 1,938.09 |
+| Final name | 317,550,520 | 10,040,854 | |
+
+The framer module adds 68,481 exported claims for 20 non-padding
+instructions, about 3,424 claims per instruction. The earlier
+primitive-call count includes repeatedly produced facts that the
+exporter reuses by ID. The dependency cost dominates this small
+component. Neither ratio estimates the full checker accurately.
+
+The complete file contains 130 abstraction bodies deeper than
+1,024 nodes, with a maximum of 2,115. The larger-stack build and C
+accepted it in single runs of 6.02 and 10.03 s respectively on CPU 18.
+The entry audit checked 2,144 manifest rows and 33 disjoint regions.
+This [task](proof/frame_task.ml) uses the original operator numbering.
+A clean `make prove-deep link-deep-task` at `46522f2` reached
+`HT_START_FRAMER_MACHINE` and `TYPED_CHECKED`. The two linked executables,
+their images, the core and the framer vector all matched the measured
+builds byte for byte. The larger-stack image has SHA-256
+`f07f130415120878937e38c1dde33c5f4f29f7956b6c633ca33ad3d466775b99`.
+The `check-framer-deep` ELF has SHA-256
+`c0f4e09c7a741fcd1716fad11f79149f38d2cc3784752fcb11831c64e6d7b50f`.
+
+#### Candle cross-check
+
+[Candle](benchmark/candle/framer.json) also replayed all 10,040,854
+claims on CPU 18 with an 11 GiB heap. Replay took 214.99 s and
+the process took 244.32 s including startup and printing. There
+were 15,027 hypothesis order differences and no other mismatches.
+[The separate comparison](benchmark/candle/check_export.py) matched
+the printed closed goal against the independently reflected assertion
+and checked all three axiom statements. Two runs produced the same
+[printed export](benchmark/candle/framer.sexp). This uses the patched
+FFI and an unverified reader. After `make candle-setup` and
+`make framer-identity`, run `CPU=18 make candle-framer`.
+
+#### Pruning the exported proof
+
+Selecting only `HT_FRAME_SUBROUTINE` with the upstream pruner yields
+51,011,754 bytes and 1,720,127 claims. C accepts. The x86 checker
+requires both subset laws and rejected the first missing claim, for
+`sum` after claim 101,251. The [producer](benchmark/prune-framer.py)
+now performs two passes. It discovers the required type operators
+and then temporarily names both laws of each of these 39 operators
+as additional roots. It removes the temporary names after pruning.
+The resulting proof has 27 additional claims and costs 1,342 extra
+bytes. It reaches a maximum abstraction body depth of 545.
+
+The [pruned task](proof/pruned_frame_task.ml) reflects the same
+`ht_frame_spec` with the new indices of `tybit0`, `word`,
+`component`, `address_uarch_event` and `x86state`. HOL Light derives
+the 64,387 words of the target from this statement. Their serialized
+text has SHA-256
+`b9a16f7a51aba60e3f53b50e101de367543c7acaf79f7b861306508d8d7e7829`.
+The checker with the original vector reads all 1,720,154 claims
+and rejects at the goal comparison. The checker with the new vector
+accepts. [Five alternating pairs](benchmark/pruned-frame.json) on
+CPU 11 gave medians of 1.367 s for the released image and 1.926 s
+for unmodified C, on the same host under load. The entry audit checked
+1,500 manifest rows and 33 disjoint regions.
+
+| Artifact | SHA-256 |
+|---|---|
+| `build/frame-laws.50` | `d67d1a94725e86cd4f128b382833d7b5fe01af34026bb313ad775ef60ceecc33` |
+| `build/check-pruned-frame` ELF | `ba33313521f7c76b65b83b984b03c1813480e50abadc21abe089bcb414f67d6e` |
+| `.ht_start` shared with `build/verified-holtrace` | `a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f` |
+
+After setup and reference preparation, use the following commands
+sequentially to export, prove the tasks and run the measurements.
+
+```sh
+CPU=12 IDENTITY=1 make export-frame
+make prove-framer-task
+CPU=11 make replay-pruned-frame
+make prove-deep
+CPU=18 make replay-framer
+```
+
+Both tasks require the exact closed assertion in the checked trace
+theory. Their lists of additional declaration pins are empty.
+The tests therefore do not identify the trace definitions of x86,
+`ensures` or `ht_frame_mc` with those in the source files. In
+particular, the framer is a scalar component, and the released driver
+uses the four-byte reader. This experiment provides an independent
+replay of a component proof. It does not check `HT_START_TASK_MACHINE`
+or prove consistency of the system carrying out the experiment.
 
 ### Fusing the application handler
 

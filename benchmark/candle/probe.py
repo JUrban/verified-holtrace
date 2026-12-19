@@ -17,6 +17,14 @@ fixtures = {
                 [42552965, 97531, 20114456, 11161282, 25, 18413, 3], 16384),
 }
 name = sys.argv[1]
+base = Path(__file__).parent
+if name == "framer":
+    from check_export import check_export
+    framer = json.loads((base.parent / "framer.json").read_text())
+    target = Path("build/framer.sexp").read_bytes()
+    if hashlib.sha256(target).hexdigest() != "cb5396c20a0ea816f6e407017f9397875ee5180c68fa8d7272b591df466b13bd":
+        raise ValueError("unexpected framer goal")
+    fixtures[name] = ("build/frame-identity.50", framer["source"], framer["counts"][:7], 16384)
 src, expected, totals, heap = fixtures[name]
 smaller = int(os.environ.get("CANDLE_HEAP_MIB", str(heap)))
 if not 0 < smaller <= heap:
@@ -24,8 +32,13 @@ if not 0 < smaller <= heap:
 suffix = "" if smaller == heap else f"-{smaller}"
 heap = smaller
 cpu = int(os.environ.get("CPU", "18"))
-base = Path(__file__).parent
-command = (base / "boot.ml").read_bytes() + (base / (name + ".ml")).read_bytes()
+command = (base / "boot.ml").read_bytes()
+if name == "framer":
+    command += ("let framer = " + json.dumps(target.decode("ascii")) + ";;\n").encode()
+    sizes = " ".join(str(int(x)) for x in totals[1:4])
+    command += (base / "framer.ml").read_bytes().replace(b"FRAMER_SIZES", sizes.encode())
+else:
+    command += (base / (name + ".ml")).read_bytes()
 with open(src, "rb") as f:
     h = hashlib.sha256()
     for b in iter(lambda: f.read(1 << 20), b""):
@@ -65,6 +78,9 @@ if (code or counts != totals or not differences or not begin or not done or
         b"EXCEPTION:" in report or b"ERROR:" in report or b"EXPORT_OK" not in report or
         b"(Sequent " not in report or report.count(b"(NewAxiom") != 3):
     raise SystemExit(f"probe failed, inspect {log}")
+if name == "framer":
+    selected = check_export(report, target)
+    Path("build/candle-framer.sexp").write_bytes(selected)
 print(json.dumps(dict(trace=src, sha256=expected, cpu=cpu, heap_mib=heap, stack_mib=128,
     startup_s=round(begin-start,6), replay_s=round(done-begin,6), wall_s=round(wall,6),
     user_s=usage.ru_utime, system_s=usage.ru_stime, peak_kib=usage.ru_maxrss,

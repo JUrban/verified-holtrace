@@ -2274,6 +2274,15 @@ link-deep-task: build/startup.bin build/digits.bin build/short.bin build/typed-g
 	objcopy -O binary -j .ht_start build/check-framer-deep build/check-framer-deep.image
 	cmp build/checker-deep.image build/check-framer-deep.image
 	cp build/checker-deep.bin build/check-framer-deep.bin
+.PHONY: replay-pruned-frame candle-framer
+build/frame-laws.50: build/frame-identity.50 benchmark/prune-framer.py
+	ulimit -s 262144 && taskset -c $${CPU:-11} python3 benchmark/prune-framer.py
+replay-pruned-frame: link-pruned-frame link-framer-task build/depth build/measure build/frame-laws.50
+	CPU=$${CPU:-11} taskset -c $${CPU:-11} python3 benchmark/pruned-frame.py >build/pruned-frame.json
+	taskset -c $${CPU:-11} python3 tests/entry.py --compact --startup --pruned-frame --target framer build/check-pruned-frame build/frame-laws.50
+candle-framer:
+	CPU=$${CPU:-18} CANDLE_HEAP_MIB=$${CANDLE_HEAP_MIB:-11264} python3 benchmark/candle/probe.py framer >build/candle-framer.json
+	cmp build/candle-framer.sexp benchmark/candle/framer.sexp
 .PHONY: replay-framer test-deep
 replay-framer: link-deep-task build/depth build/measure
 	CPU=$${CPU:-18} python3 benchmark/framer.py >build/framer.json
