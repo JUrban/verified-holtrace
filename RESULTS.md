@@ -2481,6 +2481,34 @@ run `CPU=13 KEEP=1 make subsume-fermat`. This writes
 The producer and pruner run before checking. Neither supplies information
 to the checker beyond the new proof bytes.
 
+### Reusing instances of earlier theorems
+
+The [instance search](benchmark/instances.hpp) replaces a proof of
+a sequent by a single ordinary `S` when an earlier proof already
+gives a suitable generalization. For example, an equality theorem
+about a variable `x` can be specialized by simultaneously replacing
+every occurrence of `x` with a term of the same type. The producer
+tries only claims with at least one private premise. The upstream
+pruner removes premises that cease to be needed.
+
+A discrimination tree indexes earlier sequents in prefix order,
+visiting the conclusion first. Variables stand for any subtree of
+the corresponding type. A separate match checks repeated occurrences
+across the entire sequent, including variables left unchanged.
+The source pattern has no abstractions, so capture is impossible.
+The replacement terms may contain abstractions. The search uses exact
+wire IDs for names and types, preserves hypothesis order, and limits
+the pattern to two hypotheses, 35 nodes and eight different variables.
+The bounded index and search can miss opportunities. None of those
+limits or heuristics enter the checker.
+
+`CPU=18 make test-instances` runs [small controls](tests/instances.py)
+and compares the [prime.50 result](benchmark/instances-prime.json)
+with a fresh run. The new pass replaced 2,210 derivations on the
+89,029-claim output of subsumption. Both independent checkers accepted
+the rewritten proof before pruning and again after pruning to
+82,818 claims, 163,645 terms and 2,211,449 bytes.
+
 ### Congruence and beta chains
 
 An internal edge connects two instructions in the selected family if

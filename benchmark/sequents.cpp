@@ -173,12 +173,19 @@ static void archive(const char *path, const char *dest) {
 
 #include "footprint.hpp"
 #include "subsume.hpp"
+#include "instances.hpp"
 
 int main(int argc, char **argv) {
     bool examine=argc==3 && !strcmp(argv[2],"--footprint");
     bool encode=argc==5 && !strcmp(argv[2],"--implicit");
     if (argc!=2 && argc!=4 && !examine && !encode) return 2;
     read_trace(argv[1]);
+    if (argc==4 && !strcmp(argv[2],"--instances")) {
+        instances::write(argv[1],argv[3]);
+        puts("}");
+        check(!fflush(stdout));
+        return 0;
+    }
     if (argc==4 && !strcmp(argv[2],"--subsume")) {
         subsume::write(argv[1],argv[3]);
         puts("}");

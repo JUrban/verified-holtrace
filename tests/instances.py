@@ -1,0 +1,33 @@
+"""Exercise repeated typed wildcards in the untrusted substitution pass."""
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+
+
+def ordinary(after, expected):
+    # Terms 1,2 are x,y at bool. 4 is x=x, 6 is y=y and 7 is y=x.
+    # An assumption of x=x only instantiates to the first of those two.
+    src = (b"HOLTrace 1\nb0bool\nb2!!fun\nb2@!fun\nc!=\nd#x\nd#y\n"
+           b"e@0 1\ne#3 1\ne@0 2\ne#5 2\ne#5 1\nU4\nt4 4\n" + after)
+    with tempfile.TemporaryDirectory(dir="build") as tmp:
+        before, out = Path(tmp)/"before", Path(tmp)/"after"
+        before.write_bytes(src)
+        result = json.loads(subprocess.check_output(
+            ["build/sequents",before,"--instances",out]))["instances"]
+        assert result["changed"] == expected, result
+        if expected:
+            assert b"S@&^\n" in out.read_bytes()
+        else:
+            assert out.read_bytes() == src
+        for path in (before, out):
+            with path.open("rb") as f:
+                subprocess.run(["build/holtrace-20261122/holtrace-verify"],
+                               stdin=f, check=True, capture_output=True)
+
+
+ordinary(b"U6\nt6 6\nS!\nt6 6\n", 1)
+ordinary(b"U7\nt7 7\nS!\nt7 7\n", 0)
+ordinary(b"U6\nt6 6\n/!SAVED\nS!\nt6 6\n", 0)
+ordinary(b"U4\nt4 4\nS!\nt4 4\n", 0)
+print("PASS: simultaneous substitution, conflicting occurrence, shared parent, identity")
