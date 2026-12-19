@@ -3048,6 +3048,25 @@ and address changes.
 | Marker reserved | 131,589,707 | 113,781,486 | 356,683,828 |
 | Eight bits for constants | 131,609,274 | 114,293,360 | 258,430,130 |
 
+[Six alternating pairs](benchmark/partitioned-pairs.json) compared the
+last row with the first on CPU 17. All runs used the released checker
+with huge-page advice. Other cores were running a second series,
+a proof job and validation of new certificates.
+
+| Same checker | Wall median s | Range s | User median s | System median s | Peak KiB |
+|---|---:|---:|---:|---:|---:|
+| Original | 52.285 | 48.759–64.318 | 47.342 | 4.743 | 19,458,040 |
+| Partitioned | 48.513 | 48.063–49.872 | 45.088 | 3.367 | 19,517,304 |
+
+The partitioned proof was faster in every pair on both measures.
+The median ratios were 0.925 for elapsed and 0.963 for user CPU time.
+Only the control showed long system times (up to 16.92 s) and uneven
+30 s coverage (95.44%–99.997%). The layout therefore looks promising,
+but the elapsed-time gain includes an allocation effect. Use
+`CPU=17 make bench-partitioned` and `python3 benchmark/matched.py
+--summary benchmark/partitioned-pairs.json`. The file is larger and
+must be used as produced. Pruning can remove the padding.
+
 #### Specialization with huge-page advice
 
 [Five alternating pairs](benchmark/paired-instances-snapshot.json)
