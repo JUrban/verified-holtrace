@@ -1,4 +1,5 @@
-needs "../../proof/outer_declarations.ml";;
+needs "../../proof/flex_plan.ml";;
+needs "../outer-proof/opaque_read_slot.ml";;
 needs "../../proof/outer_refs.ml";;
 
 let HT_OUTER_DESCRIPTOR = prove

@@ -1029,7 +1029,7 @@ uses the actual dictionaries and descriptor to check the required
 formula. [HT_TD_MONITOR_RETURN](proof/typed_monitor_return.ml) preserves
 the updated loop invariant even when the descriptor cursor moves.
 A failed claim can also return through the extra stack frame. Byte 116
-remains in the premise for requests other than subset laws.
+uses a separate path for constant equations and ordinary claims.
 
 [HT_TD_PICK](proof/typed_pick.ml) handles dispatch to the shared gate.
 It preserves the record arguments, return addresses, stores and archive,
@@ -1044,3 +1044,14 @@ matcher inputs from the live dictionaries, carries the archive across
 the comparison stack and checks publication. It advances the input
 pointer past both records and restores the invariant with no request
 pending. The separate handler premise no longer covers any X record.
+
+For [t after C](proof/typed_defclaim.ml), the last consumed manifest row
+is indexed by [the number of names](proof/typed_claim.ml) in the preceding
+history. Each subset contributes both bijection names. The latest pending
+equation fixes the symbol name and the exact theorem. The
+[shared reader](proof/typed_reader.ml) checks the row through the live
+symbol and term tables at either stack depth. [HT_OT_PUBLISH](proof/opaque_theorem.ml)
+connects the decoded slot to a singleton in the archive. HT_TD_DEF_MACHINE
+includes the optional comparison of the new fact against the current FLT
+dependency and the return to the loop. The C record that creates the
+request and the t path for ordinary inference are separate obligations.

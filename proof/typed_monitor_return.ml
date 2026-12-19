@@ -108,9 +108,8 @@ let ht_td_receipt_spec =
     ht_td_receipt pc (word_sub stack (word 24)) ctx (ht_drive_saved stack ra b x y)
       (word_add u (word(2 + LENGTH xs))) more watch t`;;
 
-let HT_TD_RECEIPT = prove
- (ht_td_receipt_spec,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_exit_clear;ht_td_landing;ht_claim_regs;ht_td_receipt] THEN
+let ht_td_receipt_tac landing =
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_exit_clear;landing;ht_claim_regs;ht_td_receipt] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   let ws = `writes:(int64#num)list` and s = `s:x86state` in
   REPEAT CONJ_TAC THENL
@@ -127,7 +126,9 @@ let HT_TD_RECEIPT = prove
     ASM_REWRITE_TAC[] THEN FIRST_ASSUM (MP_TAC o GEN_REWRITE_RULE I [ht_an_watch]) THEN SIMP_TAC[];
     MATCH_MP_TAC HT_SAVED THEN MAP_EVERY EXISTS_TAC [ws;s] THEN ASM_REWRITE_TAC[]] THEN
   MATCH_MP_TAC HT_CODE_FRAME THEN MAP_EVERY EXISTS_TAC [ws;s] THEN
-  ASM_REWRITE_TAC[fst HT_OG_EXEC;fst HT_ANCHOR_EXEC]);;
+  ASM_REWRITE_TAC[fst HT_OG_EXEC;fst HT_ANCHOR_EXEC];;
+
+let HT_TD_RECEIPT = prove (ht_td_receipt_spec,ht_td_receipt_tac ht_td_landing);;
 
 let HT_TD_MONITOR_DONE = prove
  (`!pc stack ctx ra b x y a bs u input s t.

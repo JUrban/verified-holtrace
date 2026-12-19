@@ -1,5 +1,6 @@
 (* Obtain the exact comparison and scanner preconditions at the
    current record, for either side of the descriptor cursor. *)
+needs "../../proof/outer_declarations.ml";;
 needs "../../proof/outer_compare.ml";;
 
 let ht_outer_read_place = new_definition
