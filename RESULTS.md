@@ -2950,15 +2950,20 @@ ran on other cores, with partial overlap between these series.
 | 96,113,704 claims | x86 | 73.567 | 67.390 | 0.925 | 0.879–0.952 |
 | [First specialization](benchmark/instances-pairs.json), 13 | C | 137.560 | 121.897 | 0.882 | 0.831–0.903 |
 | 89,833,265 claims | x86 | 73.289 | 65.774 | 0.900 | 0.880–0.912 |
+| [Closed subterms](benchmark/closed-pairs.json), 13 | C | 135.918 | 116.831 | 0.858 | 0.790–0.895 |
+| 86,840,379 claims | x86 | 72.423 | 63.185 | 0.868 | 0.860–0.892 |
 
 The first rewrite saved 9.61% of the claims. It showed no clear
-speedup in the x86 checker. The second and third rewrites reduced
+speedup in the x86 checker. The next three rewrites reduced
 time in all six groups on both checkers. With 89,833,265 claims, the
 x86 time fell about 10.0% and C time about 11.8% using within-group
 ratios. The median x86/C ratio was 0.533 for the original file and
-0.539 for the shorter one. To reproduce, retain the native files from
+0.539 for the shorter one. With 86,840,379 claims, the x86 time fell
+13.16% and C time fell 14.20%. The corresponding x86/C ratios
+were 0.535 on the original proof and 0.536 on the rewrite.
+To reproduce, retain the native files from
 the earlier steps, then run `CPU=17 make bench-shortened` and
-`CPU=13 make bench-subsumed bench-instances`. All use unmodified C and
+`CPU=13 make bench-subsumed bench-instances bench-closed`. All use unmodified C and
 `build/verified-holtrace` without explicit page hints.
 
 #### Projection cost after reordering

@@ -267,7 +267,10 @@ Each file passed both C and the released checker. Claim counts alone
 are poor predictors of checking time. The first reduction saved
 9.61% of claims and showed no clear improvement on x86. At 89,833,265
 claims, the [balanced comparison](RESULTS.md#matched-runs-on-shorter-native-proofs)
-found a 10.0% reduction for x86 and 11.8% for unmodified C.
+found a 10.0% reduction for x86 and 11.8% for unmodified C. At
+86,840,379 claims, the reductions were 13.16% and 14.20% respectively.
+The ratio of x86 to C time was about 0.54 both before and after the
+rewrite.
 
 **Fused application handler.** [A separate clean replay](RESULTS.md#clean-fused-proof)
 covers the 26,621-byte image with SHA-256

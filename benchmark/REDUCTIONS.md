@@ -33,6 +33,7 @@ include the separate experiments with huge pages.
 | [shortened](shortened-pairs.json) | 0.950 | 1.014 |
 | [subsumed](subsumed-pairs.json) | 0.914 | 0.925 |
 | [instances](instances-pairs.json) | 0.882 | 0.900 |
+| [closed](closed-pairs.json) | 0.858 | 0.868 |
 
 ## File identity
 
