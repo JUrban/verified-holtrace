@@ -47,6 +47,20 @@ let HT_HOST_COUNTABLE = prove
     ASM_MESON_TAC[];
     EXISTS_TAC `f:num->A` THEN ASM_REWRITE_TAC[HT_CARRIER_IN]]);;
 
+let HT_PFLT_ARITH = prove
+ (`!es. ht_pflt_result es ==>
+    !(u:ht_cosmos) i. ht_universe_ok u /\ ht_usmall u i /\ INFINITE i ==>
+    (!n x y z:num.
+       3 <= n /\ ~(x = 0) /\ ~(y = 0) /\ ~(z = 0)
+       ==> ~(x EXP n + y EXP n = z EXP n))`,
+  GEN_TAC THEN DISCH_TAC THEN REPEAT GEN_TAC THEN DISCH_THEN (fun th ->
+    STRIP_ASSUME_TAC th THEN STRIP_ASSUME_TAC (MATCH_MP HT_HOST_COUNTABLE th)) THEN
+  MP_TAC (SPECL [`u:ht_cosmos`;`ht_carrier (e:num->A)`;`es:ht_plain_entry list`] HT_PFLT_MODEL) THEN
+  ASM_SIMP_TAC[HT_EMB_SMALL] THEN STRIP_TAC THEN
+  MATCH_MP_TAC (SPECL [`u:ht_cosmos`;`e:num->A`;`es:ht_plain_entry list`;
+    `ops:num->(A ht_sort)list->A->bool`;`c:string->A ht_sort->A`] HT_HOST_VALID) THEN
+  ASM_REWRITE_TAC[ht_host_context] THEN ASM_MESON_TAC[HT_PFLT_VALID]);;
+
 let HT_FLT_CHECK_ARITH = prove
  (`!bs ds. ht_flt_check bs = SOME ds ==>
     !(u:ht_cosmos) i. ht_universe_ok u /\ ht_usmall u i /\ INFINITE i ==>
@@ -54,11 +68,4 @@ let HT_FLT_CHECK_ARITH = prove
        3 <= n /\ ~(x = 0) /\ ~(y = 0) /\ ~(z = 0)
        ==> ~(x EXP n + y EXP n = z EXP n))`,
   REPEAT GEN_TAC THEN DISCH_THEN (fun th ->
-    ASSUME_TAC (MATCH_MP HT_FLT_CHECK_PLAIN th) THEN ASSUME_TAC (MATCH_MP HT_FLT_CHECK_MODEL th)) THEN
-  REPEAT GEN_TAC THEN DISCH_THEN (fun th ->
-    STRIP_ASSUME_TAC th THEN STRIP_ASSUME_TAC (MATCH_MP HT_HOST_COUNTABLE th)) THEN
-  FIRST_X_ASSUM (MP_TAC o SPECL [`u:ht_cosmos`;`ht_carrier (e:num->A)`]) THEN
-  ASM_SIMP_TAC[HT_EMB_SMALL] THEN STRIP_TAC THEN
-  MATCH_MP_TAC (SPECL [`u:ht_cosmos`;`e:num->A`;`MAP ht_translate ds`;
-    `ops:num->(A ht_sort)list->A->bool`;`c:string->A ht_sort->A`] HT_HOST_VALID) THEN
-  ASM_REWRITE_TAC[ht_host_context]);;
+    ACCEPT_TAC (MATCH_MP HT_PFLT_ARITH (MATCH_MP HT_FLT_CHECK_PLAIN th))));;

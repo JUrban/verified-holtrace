@@ -91,9 +91,10 @@ let ht_pflt_result = new_definition
     ht_pgood es ht_pflt_goal HBoolT /\ ht_pclosed ht_pflt_goal /\
     ht_pderives (set_of_list ht_pflt_axioms) es {} (ht_plain_view ht_pflt_goal)`;;
 
-let HT_FLT_CHECK_PLAIN = prove
- (`!bs ds. ht_flt_check bs = SOME ds ==> ht_pflt_result (MAP ht_translate ds)`,
-  REPEAT GEN_TAC THEN DISCH_THEN (STRIP_ASSUME_TAC o MATCH_MP HT_FLT_CHECK_SOUND) THEN
+let HT_PFLT_DERIVED = prove
+ (`!ds. ht_flt_context ds /\ ht_xproof ht_flt_policy ds [] ht_flt_goal
+        ==> ht_pflt_result (MAP ht_translate ds)`,
+  GEN_TAC THEN STRIP_TAC THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_FLT_SLICE) THEN
   UNDISCH_TAC `ht_flt_context ds` THEN REWRITE_TAC[ht_flt_context;ht_retains] THEN STRIP_TAC THEN
   REWRITE_TAC[ht_pflt_result] THEN REPEAT CONJ_TAC THENL
@@ -105,3 +106,8 @@ let HT_FLT_CHECK_PLAIN = prove
     ASM_REWRITE_TAC[HT_FLT_GOAL;HT_PFLT_GOAL] THEN MESON_TAC[];
     FIRST_ASSUM (MP_TAC o MATCH_MP HT_XPROOF_PLAIN) THEN
     REWRITE_TAC[HT_PFLT_POLICY;ht_to_view;HT_PFLT_GOAL;set_of_list;IMAGE_CLAUSES]]);;
+
+let HT_FLT_CHECK_PLAIN = prove
+ (`!bs ds. ht_flt_check bs = SOME ds ==> ht_pflt_result (MAP ht_translate ds)`,
+  REPEAT GEN_TAC THEN DISCH_THEN (fun th ->
+    MATCH_MP_TAC HT_PFLT_DERIVED THEN ACCEPT_TAC (CONJUNCT2 (MATCH_MP HT_FLT_CHECK_SOUND th))));;
