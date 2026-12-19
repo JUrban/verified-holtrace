@@ -5,8 +5,11 @@
 
 namespace poly {
 constexpr Id bit=Id(1)<<31, mask=bit-1, budget=384, atom_budget=1536;
-static bool atoms;
-static Id with_constant;
+static bool atoms, data;
+static Id with_constant, with_compound;
+// A data sort is any type other than a Boolean or function type.
+// This affects indexing only. Every proposed substitution uses exact types.
+static std::vector<bool> data_sort;
 struct Type { Id name, pos, len; bool flexible; };
 struct Node { Id type, left, right, shape; };
 struct Pair { Id x,y; };
@@ -23,7 +26,7 @@ static Id symbol() {
 }
 
 static void type_record(bool variable) {
-    if (variable) { ty.push_back({symbol(),none,0,true}); return; }
+    if (variable) { data_sort.push_back(true); ty.push_back({symbol(),none,0,true}); return; }
     Id n=index_arg(none), pos=args.size();
     check(n<=size_t(endp-cur) && args.size()+n<none);
     bool flexible=false;
@@ -32,6 +35,8 @@ static void type_record(bool variable) {
         flexible|=ty[t].flexible;
         args.push_back(t);
     }
+    std::string_view name(cur,endp-cur);
+    data_sort.push_back(name!="fun" && name!="bool");
     ty.push_back({symbol(),pos,n,flexible});
 }
 
@@ -47,6 +52,7 @@ static void node(char tag) {
                   (tag=='f'?uint64_t(1)<<63:0));
         if (tag=='f') a|=bit;
     }
+    if (data && data_sort[t]) shape=mix(t);
     bool flexible=a==none ? (atoms ? (tag=='d') : ty[t].flexible)
                           : ((term[a&mask].shape|term[b].shape)&bit) || (!atoms && ty[t].flexible);
     term.push_back({t,a,b,(shape&mask)|(flexible?bit:0)});
@@ -69,8 +75,21 @@ static bool types_match(Id x, Id y) {
     return true;
 }
 
-// Exact named substitution of a free variable by a variable or a
-// constant of its own type. Every binder in this mode is literal.
+// A conservative occurrence test. Even a shadowed occurrence of one
+// of the enclosing binders in a proposed replacement can stop a match.
+static bool clear_of_binders(Id y, Id depth) {
+    if (!depth || !(term[y].shape&bit)) return true;
+    if (!fuel) return false;
+    --fuel;
+    auto v=term[y];
+    if (v.left==none) {
+        for (Id j=0;j<depth;++j) if (scope[j].x==y) return false;
+        return true;
+    }
+    return ((v.left&bit) || clear_of_binders(v.left,depth)) && clear_of_binders(v.right,depth);
+}
+
+// Exact named substitution. Every binder in the pattern is literal.
 static bool atom_match(Id x, Id y, Id depth) {
     if (!fuel) return false;
     --fuel;
@@ -78,10 +97,12 @@ static bool atom_match(Id x, Id y, Id depth) {
     if (u.type!=v.type || ((u.shape^v.shape)&mask)) return false;
     if (!(u.shape&bit)) return x==y;
     if (u.left==none) {
-        if (v.left!=none) return false;
-        for (Id j=0;j<depth;++j) {
-            if (scope[j].x==x) return x==y;
-            if (scope[j].x==y) return false;
+        if (v.left!=none && (!data || !data_sort[u.type])) return false;
+        for (Id j=0;j<depth;++j) if (scope[j].x==x) return x==y;
+        if (v.left!=none) {
+            if (!clear_of_binders(y,depth)) return false;
+        } else {
+            for (Id j=0;j<depth;++j) if (scope[j].x==y) return false;
         }
         for (Id j=0;j<count;++j) if (subst[j].x==x) return subst[j].y==y;
         if (count==12) return false;
@@ -153,9 +174,14 @@ static Id replace(Id i) {
         if (!m) continue;
         count=m;
         if (atoms) {
+            bool constant=false, compound=false;
             for (Id z=0;z<count;++z) {
-                if (!(term[subst[z].y].right&bit)) { ++with_constant; break; }
+                auto target=term[subst[z].y];
+                if (target.left!=none) compound=true;
+                else if (!(target.right&bit)) constant=true;
             }
+            with_constant+=constant;
+            with_compound+=compound;
         }
         opened+=binder_count!=0;
         ++changed; bindings+=m; ++rules[rule[i]];
@@ -164,8 +190,9 @@ static Id replace(Id i) {
     return none;
 }
 
-static void write(const char *input,const char *output,bool mode=false) {
-    atoms=mode;
+static void write(const char *input,const char *output,std::string_view mode) {
+    data=mode=="--data";
+    atoms=data || mode=="--atoms";
     check(terms<mask && types<mask && proofs.size()<mask);
     File f(input);
     PackedOutput w{fopen(output,"wbx")};
@@ -211,9 +238,10 @@ static void write(const char *input,const char *output,bool mode=false) {
     check(!op && i==proofs.size() && ty.size()==types && term.size()==terms);
     w.bytes(begin,f.data+f.size);
     check(!fclose(w.out));
+    if (data) printf(",\"with_compound\":%u",with_compound);
     if (atoms) printf(",\"with_constant\":%u",with_constant);
     printf(",\"%s\":{\"trials\":%u,\"cutoffs\":%u,\"changed\":%u,"
-           "\"under_binders\":%u,\"bindings\":%u,\"rules\":{",atoms?"atoms":"poly",trials,cutoffs,changed,opened,bindings);
+           "\"under_binders\":%u,\"bindings\":%u,\"rules\":{",data?"data":atoms?"atoms":"poly",trials,cutoffs,changed,opened,bindings);
     bool first=true;
     for (int c=0;c<256;++c) if (rules[c]) {
         printf("%s\"%c\":%u", first?"":",",c,rules[c]);

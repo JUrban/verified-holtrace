@@ -1,0 +1,41 @@
+{
+  "task": "prime",
+  "source": "dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631",
+  "image": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f",
+  "before": {
+    "bytes": 2398513,
+    "terms": 176338,
+    "types": 597,
+    "claims": 91068,
+    "cells": 136487,
+    "with_compound": 452,
+    "with_constant": 60,
+    "data": {
+      "trials": 241482,
+      "cutoffs": 0,
+      "changed": 3075,
+      "under_binders": 1481,
+      "bindings": 6074,
+      "rules": {
+        "E": 884,
+        "F": 33,
+        "P": 1321,
+        "S": 198,
+        "V": 333,
+        "Z": 306
+      }
+    }
+  },
+  "after": {
+    "sha256": "15f7f23f7a237426208ce13557d4793b8c0f4c6d0648f1fbbec54f1c60773615",
+    "reference": "verified 2252962 bytes, 336336 lines, 597 types, 165429 terms, 84994 infs, 84994 thms, 6 typedefs",
+    "checker": "accepted prime statement in trace context",
+    "bytes": 2252962,
+    "lines": 336336,
+    "types": 597,
+    "terms": 165429,
+    "inferences": 84994,
+    "claims": 84994,
+    "subsets": 6
+  }
+}

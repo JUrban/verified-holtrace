@@ -46,3 +46,32 @@ def redex(binder):
 probe(redex(b"z"), 1)
 probe(redex(b"x"), 0)
 print("PASS: typed specialization, name mismatch and binder capture after type collapse")
+
+
+def data_case(argument, expected):
+    # The source contains (lambda z:A. x) x. Try x := f y and x := f z
+    # at both occurrences. In the latter case the first would be captured.
+    trace = (b"HOLTrace 1\nb0bool\naA\nb2 1 1fun\nb2 1 0fun\nb2 1 3fun\n"
+             b"d1x\nd1y\nd1z\nd2f\nc4=\nf2 2 0\ne1 5 0\ne3 4 6\ne0 7 6\nU8\nt8 8\n"
+             b"e1 3 "+argument+b"\nf2 2 9\ne1 A 9\ne3 4 B\ne0 C B\nUD\ntD D\nS!\ntD D\n")
+    with tempfile.TemporaryDirectory(dir="build") as tmp:
+        before = Path(tmp)/"source"
+        before.write_bytes(trace)
+        for mode, count in (("data",expected), ("atoms",0)):
+            out = Path(tmp)/mode
+            record = json.loads(subprocess.check_output(
+                ["build/sequents",before,"--"+mode,out]))
+            assert record[mode]["changed"] == count, record
+            assert record.get("with_compound",0) == count
+            if count:
+                assert b"\nS@" in out.read_bytes()
+            else:
+                assert out.read_bytes() == trace
+            with out.open("rb") as f:
+                subprocess.run(["build/holtrace-20261122/holtrace-verify"],
+                               stdin=f, check=True, capture_output=True)
+
+
+data_case(b"1", 1)
+data_case(b"2", 0)
+print("PASS: composite substitution and rejection of nested variable capture")

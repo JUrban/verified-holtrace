@@ -188,8 +188,8 @@ int main(int argc, char **argv) {
         check(!fflush(stdout));
         return 0;
     }
-    if (argc==4 && (!strcmp(argv[2],"--poly") || !strcmp(argv[2],"--atoms"))) {
-        poly::write(argv[1],argv[3],!strcmp(argv[2],"--atoms"));
+    if (argc==4 && (!strcmp(argv[2],"--poly") || !strcmp(argv[2],"--atoms") || !strcmp(argv[2],"--data"))) {
+        poly::write(argv[1],argv[3],argv[2]);
         puts("}");
         check(!fflush(stdout));
         return 0;

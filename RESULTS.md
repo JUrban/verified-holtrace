@@ -2838,6 +2838,24 @@ C and the released checker accepted both the rewritten and pruned
 files. `CPU=18 make test-poly test-instances` rechecks this experiment
 and the identity, capture and conflicting-binding controls.
 
+### Matching compound data terms
+
+The optional `--data` variant gives all expressions of a given
+non-Boolean, non-function type the same fingerprint. This permits
+a free variable of that type to match a compound expression. An
+explicit recursive check rejects proposed replacements containing
+an enclosing binder. The [controls](tests/poly.py) include a variable
+that would become captured inside a proposed application. The
+filter is conservative even about occurrences shadowed by a nested
+abstraction. The emitted proof still uses ordinary `S` instructions.
+
+On the [original prime file](benchmark/data-prime.json), this changed
+3,075 steps, including 452 with a compound substitution. Both checkers
+accepted the result before and after pruning. The 84,994 claims left
+are slightly more than the 84,806 from the atomic pass. The reason to
+try this pass after the atomic one is that different matches can
+survive the bound of twelve candidate proofs per bucket.
+
 ### Matched runs on shorter native proofs
 
 Each [six-order comparison](benchmark/shortened-pairs.py) crosses

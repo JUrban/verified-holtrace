@@ -15,7 +15,7 @@ def produce(task, folder, method="poly"):
         digest = "dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631"
         goal = "ONE_OR_PRIME"
     else:
-        prior = "lambda" if method == "atoms" else "closed"
+        prior = {"poly":"closed", "atoms":"lambda", "data":"atoms"}[method]
         src = Path(f"build/fermat-{prior}.50")
         digest = json.loads(Path(f"benchmark/{prior}-fermat.json").read_text())["after"]["sha256"]
         goal = "FERMAT_LAST_THEOREM"
@@ -32,7 +32,7 @@ def produce(task, folder, method="poly"):
 
 
 if __name__ == "__main__":
-    if len(sys.argv)<2 or sys.argv[1] not in ("prime", "fermat") or sys.argv[2:] not in ([], ["--atoms"]):
-        raise SystemExit("use (prime | fermat) [--atoms]")
+    if len(sys.argv)<2 or sys.argv[1] not in ("prime", "fermat") or sys.argv[2:] not in ([], ["--atoms"], ["--data"]):
+        raise SystemExit("use (prime | fermat) [--atoms | --data]")
     with tempfile.TemporaryDirectory(dir="build") as directory:
-        print(json.dumps(produce(sys.argv[1], Path(directory), "atoms" if sys.argv[2:] else "poly"), indent=2))
+        print(json.dumps(produce(sys.argv[1], Path(directory), sys.argv[2][2:] if sys.argv[2:] else "poly"), indent=2))
