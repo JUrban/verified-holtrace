@@ -1239,6 +1239,39 @@ would leave only 25,514,009 candidates (9.28%). The audit measures
 potential coverage. No timing improvement or proof follows from the
 counts alone.
 
+### Direct allocation for binder-free projections
+
+[The experiment](benchmark/direct.py) uses a single space of physical
+projected IDs. The high bit in a named node's cache entry means its
+projection contains an abstraction. The stored projected child IDs have
+no tag. Equality tests can compare cache entries directly. The S binding
+reader and the S and T comparison readers clear the tag before indexing.
+A binder-free projection gets the next dense ID without searching a
+bucket. A closure that leaves a key unchanged returns its old ID.
+This matters on mask collisions. [The small fixture](tests/box-collision.50)
+assigns variables p and q IDs 1 and 33. Closing g p over q preserves
+the application ID. Closing it over p produces a new application with
+a bound child.
+
+[HOL lemmas](proof/project_direct.ml) establish why the bypass can work.
+A projected term without abstractions or bound indices determines its
+named source. The direct keys already present have sources in the
+processed prefix, so the next eligible named ID must have a fresh key.
+Closing a term that actually changes it cannot create a direct key.
+For the dictionary proof each direct key has its own logical bucket
+outside the physical range. Its record stores a zero link. Adding such
+a record leaves all physical heads unchanged. The machine instructions
+of the experiment still need a separate refinement proof.
+
+`CPU=17 make test-origin` checks the compact control against the
+candidate on the collision fixture and prime.50. [The test](tests/origins.py)
+compares all normalized projection IDs, free-variable masks, projected
+keys and final verdict byte for byte. Physical hash links are intentionally
+excluded. `make test-origin-fermat` extends this test to the whole
+pruned file. `make bench-origin` also times five alternating pairs with
+the graph output disabled. Only this diagnostic uses the experimental
+projection code.
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.
@@ -1340,6 +1373,19 @@ wide section. The 26,057-byte filtered version still needs verification.
 After preparing the pruned file and reference checker, use
 `CPU=17 make bench-triples` on a similarly quiet host. The target writes
 `build/triples.json` and takes no action on other processes.
+
+### Generalized call replay
+
+A clean `make prove-typed` at
+[bf59fda](https://github.com/JUrban/verified-holtrace/tree/bf59fda680c13c6af3c3e473ba95bfccc3d8497d)
+checked HT_TASK_MACHINE and its HT_TYPED_MACHINE corollary with 28-bit
+tables. The proof ended with `TYPED_CHECKED` and no errors. The wide ELF,
+checker section and character table matched the previous wide artifacts
+byte for byte. A separate fresh run of `make -j2 prove-outer test` passed
+the outer proof audit and regression suite. The [generalized entry
+contract](SOUNDNESS.md#parameterizing-the-typed-call) quantifies over
+the supplied statement, list of required declarations and three
+permitted axiom statements.
 
 ### Compact machine proof replay
 

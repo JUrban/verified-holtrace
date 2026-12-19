@@ -163,6 +163,8 @@ let HT_TYPED_MACHINE = prove
   MATCH_MP_TAC MONO_IMP THEN REWRITE_TAC[] THEN SPEC_TAC(`s:x86state`,`s:x86state`) THEN
   MATCH_MP_TAC EVENTUALLY_MONO THEN MESON_TAC[HT_TASK_FERMAT;HT_FLT_CHECK_PLAIN]);;
 
+(* Independent representation lemmas for the projection experiment. *)
+needs "../../proof/project_direct.ml";;
 needs "../../proof/typed_libraries.ml";;
 
 let HT_LIBRARY_MACHINE = prove

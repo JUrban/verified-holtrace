@@ -45,6 +45,7 @@ def project(src):
     shl $4,%r9
     add LP_RECORDS(%rdi),%r9
     mov %rsi,(%r9)
+    movq $0,8(%r9)
     inc %rax
     mov %rax,LP_USED(%rdi)
     mov LP_MASKS(%rdi),%rcx
