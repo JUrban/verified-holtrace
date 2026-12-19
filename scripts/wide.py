@@ -61,9 +61,12 @@ def main():
     mode.add_argument("--filter", action="store_true")
     parser.add_argument("--compact", action="store_true")
     parser.add_argument("--mask", action="store_true", help="use direct projection in the compact tree")
+    parser.add_argument("--near", action="store_true", help="group term keys by their larger child")
     mode.add_argument("--thp", action="store_true", help="ask Linux for huge pages in the launcher")
     mode.add_argument("--multi", action="store_true")
     args = parser.parse_args()
+    if args.near and not args.mask:
+        parser.error("--near requires --mask")
     if args.mask and not args.compact:
         parser.error("--mask requires --compact")
     if args.compact and (args.filter or args.profile or args.multi or args.prove):
@@ -83,6 +86,10 @@ def main():
         if args.mask:
             import project_mask
             project_mask.specialize(root)
+            if args.near:
+                import neighbor
+                neighbor.machine(root)
+                neighbor.proof(root)
     if args.thp:
         once(root/"Makefile", "-DHT_WIDE -o $@ src/typed_launch.c",
              "-DHT_WIDE -DHT_THP -o $@ src/typed_launch.c")
@@ -116,7 +123,15 @@ def main():
     if args.compact:
         target = "typed-mask" if args.mask else "typed-compact"
         binder = (out/"bindcode.bin").read_bytes()
-        if len(binder) != 77 or (out/"typed.bin").read_bytes().count(binder) != (17 if args.mask else 18):
+        core = (out/"typed.bin").read_bytes()
+        count = 17 if args.mask else 18
+        if args.near:
+            target = "typed-near"
+            count = 14
+            pair = (out/"near.bin").read_bytes()
+            if len(pair) != 115 or core.count(pair) != 3:
+                raise ValueError("unexpected linked locality binder count")
+        if len(binder) != 77 or core.count(binder) != count:
             raise ValueError("unexpected linked compact binder count")
     if args.thp:
         target += "-thp"
@@ -125,7 +140,7 @@ def main():
     if args.mask or (args.compact and args.compose):
         shutil.copy(out/"typed.bin", out/"typed-compact.bin")
         subprocess.run(["make", "link-start", "build/mask_project.bin", "build/near.o"], cwd=root, check=True)
-        starter = "typed-mask-start" if args.mask else "typed-start"
+        starter = target+"-start" if args.mask else "typed-start"
         for suffix in ("", ".bin", ".image"):
             shutil.copy(out/("typed-start"+suffix), build/(starter+suffix))
     if args.prove or args.compose:
