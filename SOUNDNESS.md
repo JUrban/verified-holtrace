@@ -135,6 +135,13 @@ the compact interner. The [decoded cases](tests/cosim-mask-results.txt)
 include one new register test for `bts edx,31`. This checks the
 instruction that marks a projection as containing an abstraction.
 
+For the [locality build](tests/forms-near.md), `make test-near-cosim`
+reported `FORMS_CHECKED 149` with no skips. The [decoded cases](tests/cosim-near-results.txt)
+include the 32-bit register ADD and CMOVB used in the three 115-byte
+interners. There are 55 register tests, 23 memory tests, 68 branch
+sequences, two stack tests and a call/return sequence. Each of the
+14 remaining compact interners still has the overlapping return.
+
 ## Earlier call boundaries
 
 The earlier [definition-aware call](EXTENSIONS.md#auxiliary-declarations)
