@@ -134,13 +134,30 @@ static vector<Id> uses() {
     }
     return refs;
 }
+// A producer may insert small derivations before their first live use.
+// Their references carry a high bit only in memory. All are emitted as
+// ordinary records, with the same numbering scheme as the input proof.
+struct Extra { Proof proof; Id limit; char tag; };
+static vector<Extra> extra;
+static vector<Id> extra_cell;
+static void mark(vector<unsigned char> &live, vector<unsigned char> &seen, Id j,Id i) {
+    if(j==none) return;
+    if(j<high) {check(j<i);live[j]=1;return;}
+    Id x=j&low;
+    check(x<extra.size());
+    if(seen[x]) return;
+    seen[x]=1;
+    auto q=extra[x].proof;
+    mark(live,seen,q.l,i);
+    mark(live,seen,q.r,i);
+}
 static vector<unsigned char> reachable() {
-    vector<unsigned char> live(size());
+    vector<unsigned char> live(size()),seen(extra.size());
     live.back()=1;
     for(Id i=size();i--;) {
         if(mandatory(rule[i])) live[i]=1;
         if(!live[i]) continue;
-        for(Id j:{pr[i].l,pr[i].r}) if(j!=none) {check(j<i);live[j]=1;}
+        for(Id j:{pr[i].l,pr[i].r}) mark(live,seen,j,i);
     }
     return live;
 }
@@ -154,8 +171,8 @@ struct Writer {
     size_t used=0;
     bool digit=false, partition=false;
     Id nt=0,nn=0,nq=0,pads=0;
-    vector<Id> id, th;
-    Writer(FILE *f,bool part):out(f),partition(part),id(tm.size(),none),th(size(),none){}
+    vector<Id> id, th, inserted;
+    Writer(FILE *f,bool part):out(f),partition(part),id(tm.size(),none),th(size(),none),inserted(extra.size(),none){}
     void flush() {
         check(fwrite(buf,1,used,out)==used);
         used=0;
@@ -227,14 +244,28 @@ struct Writer {
         if(ty!=none) arg(th[witness],nq);
         tail(name);ch('\n');
     }
+    Id emit(Id j) {
+        if(j==none || j<high) return j==none ? none : th[j];
+        Id x=j&low;
+        if(inserted[x]==none) {
+            auto [q,limit,tag]=extra[x];
+            inference(q,tag);
+            for(Id i=q.first;i<limit;++i) term(extra_cell[i]);
+            start('t');
+            for(Id i=q.first;i<limit;++i) arg(id[extra_cell[i]],nn);
+            ch('\n');inserted[x]=nq++;
+        }
+        return inserted[x];
+    }
     void inference(Proof q,char c) {
         if(c=='A'||c=='C') {define(q.aux,q.l);return;}
+        Id l=emit(q.l),r=emit(q.r);
         if(c=='S'||c=='T') {
             Id last=q.aux+args[q.aux];
             for(Id i=q.aux+1;i<=last;++i) {
                 if(c=='S') term(args[i]); else type(args[i]);
             }
-            start(c);arg(th[q.l],nq);
+            start(c);arg(l,nq);
             for(Id i=q.aux+1;i<=last;++i) {
                 if(c=='S') arg(id[args[i]],nn); else arg(args[i],nt);
             }
@@ -243,8 +274,8 @@ struct Writer {
             if(q.aux!=none) term(q.aux);
             start(c);
             if(q.aux!=none) arg(id[q.aux],nn);
-            if(q.l!=none) arg(th[q.l],nq);
-            if(q.r!=none) arg(th[q.r],nq);
+            if(q.l!=none) arg(l,nq);
+            if(q.r!=none) arg(r,nq);
         }
         ch('\n');
     }

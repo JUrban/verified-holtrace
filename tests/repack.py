@@ -17,6 +17,8 @@ with tempfile.TemporaryDirectory(dir="build") as directory:
         ("cuts", ["--cuts"]),
         ("matched", ["--cuts","--match"]),
         ("placed", ["--cuts","--match","--partition"]),
+        ("shared", ["--cuts","--schemes","--partition"]),
+        ("combined", ["--cuts","--match","--schemes","--partition"]),
     ]:
         out = work/name
         write(source,out,*opts)
@@ -28,6 +30,11 @@ with tempfile.TemporaryDirectory(dir="build") as directory:
         elif name=="matched":
             matched = results
             assert results["claims"]<81000
+        elif name=="shared":
+            assert results["claims"]==83199
+            assert b"htSymX" in out.read_bytes()
+        elif name=="combined":
+            assert results["claims"]<matched["claims"]
         elif name=="placed":
             assert results["claims"]==matched["claims"] and results["terms"]>matched["terms"]
             write(source,work/"repeat",*opts)
