@@ -5,10 +5,10 @@ file accepted from the beginning by the [released checker](README.md#reproduce).
 Lower is better. The original [project specification](HANDOFF.md)
 remains the reference for checker verification.
 
-**Best result in this repository** · [57,093,297 claims](benchmark/challenge-shared.json),
-47.93% fewer than the original pruned proof. After reproving 62 norm
-identities we saved another 6,493,423 claims by looking for instances
-of earlier theorems and deriving reusable lemmas in the certificate.
+**Shortest proof in this repository** · [53,023,789 claims](benchmark/challenge-lifted.json),
+51.64% fewer than the original pruned proof. Both programs checked
+the whole proof. The previous row in the [table](#measurements) still
+has the lower x86 time. We rank by claims and measure time separately.
 
 ## Fixed task and checkers
 
@@ -45,15 +45,20 @@ proof](README.md#single-file-conversion) through `make prune-fermat`.
 Choose an available CPU in place of 17.
 
 ```sh
-CPU=17 make challenge-shared
+CPU=17 make challenge-lifted
 ```
 
-This writes `build/fermat-shared.50`. It checks the hashes of both
+This produces `build/fermat-lifted.50`. It runs two rounds of
+[lemma synthesis](#learning-lemmas-from-repeated-proofs) on the shared
+proof, using about 4.2 GB of temporary space. Each challenge target
+builds its missing prerequisite, rechecks its output and times the
+control. Use `FRESH=1` to rerun the chosen stage even with a cached file.
+
+The preceding target `CPU=17 make challenge-shared` writes `build/fermat-shared.50`. It checks the hashes of both
 intermediate proofs, checks the output with both programs, then runs
 both programs on the original control. The search is offline. Allow
 roughly 15 minutes on this host for the additional passes and about 5 GB
-of temporary disk on top of the norm proof. Use `FRESH=1` to rerun the
-passes even if the final file exists.
+of temporary disk on top of the norm proof.
 
 The prerequisite `CPU=17 make challenge` produces `build/fermat-norms.50`. It builds missing [reduction
 stages](benchmark/REDUCTIONS.md), runs HOL Light for the auxiliary
@@ -91,7 +96,13 @@ remains the primary speed comparison.
 | [Original pruned](benchmark/challenge-control.json) | 109,639,392 | 3,915,837,298 | 69.11 | 126.48 | 21,136,696 | 23,052,332 |
 | [Seven reductions](benchmark/challenge-data.json) | 80,136,980 | 3,072,656,638 | 60.12 | 109.00 | 17,672,768 | 19,585,708 |
 | [New norm proofs](benchmark/challenge-norms.json) | 63,586,720 | 2,331,882,523 | 45.27 | 87.29 | 13,871,916 | 14,965,036 |
-| [Shared lemmas](benchmark/challenge-shared.json) | **57,093,297** | 2,137,835,746 | 40.37 | 81.62 | 12,432,944 | 13,383,596 |
+| [Shared lemmas](benchmark/challenge-shared.json) | 57,093,297 | 2,137,835,746 | 40.37 | 81.62 | 12,432,944 | 13,383,596 |
+| [Learned lemmas](benchmark/challenge-lifted.json) | **53,023,789** | 2,050,797,664 | 41.08 | 80.18 | 11,960,748 | 12,984,876 |
+
+The [control recorded during the two lemma experiments](benchmark/challenge-share-control.json)
+took 70.57 s on x86 and 135.66 s in C. The two shorter proofs differ
+by just 0.71 s in the x86 column. Single pairs cannot establish their
+speed ranking.
 
 A [repeat run](benchmark/challenge-repeat.json) of `CPU=17 make challenge`
 reused the certificates and checked both again from the beginning.
@@ -108,6 +119,30 @@ precomputed mathematical results.
 The [first seven reductions](benchmark/REDUCTIONS.md) use the existing
 proof stream. [Source attribution](benchmark/PRODUCER.md) identifies
 the cost of the cyclotomic class number proof within that stream.
+
+## Learning lemmas from repeated proofs
+
+Suppose several derivations extract the second component of a conjunction
+and then the first component of the result. The producer can prove
+`p ∧ (q ∧ r) ⊢ q` once, then recover each concrete result by substituting
+for `p`, `q` and `r`. The checks still use only primitive instructions.
+
+The [lemma producer](benchmark/lift.hpp) examines small proofs with at
+most one hypothesis per step. It marks the parts of each expression
+that the inference rules inspect. It can replace an uninspected term
+with a variable of the same type, using the same variable everywhere
+that term occurs. It avoids descent under binders. It groups candidates
+by the resulting sequent and estimates whether the saving across
+multiple uses covers the lemma. Before reusing a lemma it compares
+the entire generalized sequent. It writes the proof of the lemma
+and each instantiation into the file and prunes again.
+
+The first round produced **53,627,161** claims. Running the same pass
+again with fresh names produced **53,023,789**, saving 4,069,508 claims
+in all. Both programs checked both files. Regenerating each round also
+gave identical bytes. The two SHA-256 digests in order are
+`66766aefdf4ce63b0a5aa6e6f599e2e8897df66d837f0203a91116957fa0eb47`
+and `83590c55a0e4680af4f9d010abd831ea2b5869c18a381b8b95363ed6e0b75743`.
 
 ## Sharing derivations
 
@@ -135,7 +170,7 @@ norm proof. It uses the original proof language throughout.
    in the checker’s lookup masks. The 545,697 padding declarations count
    towards the bytes and time.
 
-The final SHA-256 is
+The shared proof’s SHA-256 is
 `d91d3d6be4d6032cad6270b65a1077bae1fd45c47a4e41f39678c1cb580d5113`.
 The checker reads no index, hint or prior state.
 

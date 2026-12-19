@@ -20,8 +20,8 @@ trust the software that produced it.
   the requested theorem follows from the allowed foundations.
 * **Fermat on one CPU core.** The original pruned proof took about
   [73 seconds versus 137 seconds for Bernstein’s C checker](RESULTS.md#combined-checker-without-page-advice).
-* **Shorter proof.** The [57.1-million-claim certificate](CHALLENGE.md#measurements)
-  took about 40 seconds on the same release.
+* **Shorter proof.** The [53-million-claim certificate](CHALLENGE.md#measurements)
+  took about 41 seconds on the same release.
 * **Mathematical meaning.** A [further theorem](SOUNDNESS.md#fermat-in-host-arithmetic)
   gives FLT in HOL Light’s own arithmetic under an explicit assumption
   about a universe containing an infinite domain.
@@ -84,7 +84,7 @@ cannot justify a mathematical step.
 
 The second row uses `--huge-pages` and a [modified C control](benchmark/reference-thp.py) that reserves vectors and an input buffer to obtain comparable huge-page coverage. The x86 launcher uses an [external SSE2 scan](RESULTS.md#finding-declaration-names) to propose declaration names. The verified checker validates the proposals.
 
-**Shorter FLT proof.** [Seven reductions](benchmark/REDUCTIONS.md), [new proofs of 62 norm identities](CHALLENGE.md#reproving-the-cyclotomic-norms) and [shared lemmas](CHALLENGE.md#sharing-derivations) cut the claim count by **47.93%**. The resulting 57,093,297 claims took **40.37 s** on the release and **81.62 s** on unmodified C in [one pair](CHALLENGE.md#measurements) without page advice. Timings exclude proof generation. [Reproduction commands](#reproduce-a-shorter-native-proof) · [Cold input and zstd timings](RESULTS.md#local-storage-and-compressed-input)
+**Shorter FLT proof.** [Seven reductions](benchmark/REDUCTIONS.md), [new proofs of 62 norm identities](CHALLENGE.md#reproving-the-cyclotomic-norms) and [lemma synthesis](CHALLENGE.md#learning-lemmas-from-repeated-proofs) cut the claim count by **51.64%**. The resulting 53,023,789 claims took **41.08 s** on the release and **80.18 s** on unmodified C in [one pair](CHALLENGE.md#measurements) without page advice. Timings exclude proof generation. [Reproduction commands](#reproduce-a-shorter-native-proof) · [Cold input and zstd timings](RESULTS.md#local-storage-and-compressed-input)
 
 [Earlier proof layouts and alternative checker builds](RESULTS.md#fusing-the-application-handler)
 are reported separately.
@@ -198,7 +198,7 @@ theorems. The result is a standalone HOLTrace 1 proof. The linked
 checker reads it from the beginning with exactly the original FLT task.
 
 ```sh
-CPU=17 make challenge-shared                 # shortest proof and paired control
+CPU=17 make challenge-lifted                 # shortest proof and paired control
 CPU=18 make test-reduce                      # public controls, including restart
 CPU=14 THROUGH=atoms-partitioned make reduce-fermat
 make fused-checker                           # build the faster linked checker
@@ -216,6 +216,7 @@ branch from the last reduction. Use `CPU=14 THROUGH=data make reduce-fermat`
 to generate the input to the norm replacement, or omit `THROUGH` to stop at atomic
 substitution. `make challenge` includes these reductions and reproves the norms.
 `make challenge-shared` adds the substitution search and shared lemmas.
+`make challenge-lifted` then generalizes repeated derivations twice.
 
 | Stage | Native FLT proof in `build/` | Claims | Named term declarations |
 |---|---|---:|---:|
@@ -229,6 +230,7 @@ substitution. `make challenge` includes these reductions and reproves the norms.
 | [Compound substitution](RESULTS.md#matching-compound-data-terms) | `fermat-data.50` | 80,136,980 | 175,656,492 |
 | [Reproved cyclotomic norms](CHALLENGE.md#reproving-the-cyclotomic-norms) | `fermat-norms.50` | 63,586,720 | 131,490,208 |
 | [Shared lemmas](CHALLENGE.md#sharing-derivations) | `fermat-shared.50` | 57,093,297 | 120,602,522 |
+| [Learned lemmas](CHALLENGE.md#learning-lemmas-from-repeated-proofs) | `fermat-lifted.50` | 53,023,789 | 114,612,586 |
 
 See the [first seven reductions](benchmark/REDUCTIONS.md) and
 [proof generation and timings](CHALLENGE.md#measurements).
