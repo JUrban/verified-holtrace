@@ -148,6 +148,12 @@ include the byte load and the immediate subtraction and comparison on
 AL. This run covered 57 register cases, 24 memory cases, 68 branch
 sequences, two stack tests and one call/return sequence.
 
+`make test-late-cosim` repeated this test for the [direct dispatch
+image](tests/forms-late.md). All [152 cases](tests/cosim-late-results.txt)
+passed, with the same counts per category. This checks representative
+encodings against native execution. The combined checker proof is
+separate.
+
 ## Earlier call boundaries
 
 The earlier [definition-aware call](EXTENSIONS.md#auxiliary-declarations)
