@@ -63,6 +63,7 @@ needs "../../proof/typed_instance.ml";;
 needs "../../proof/typed_transition.ml";;
 needs "../../proof/typed_companion.ml";;
 needs "../../proof/typed_cases.ml";;
+needs "../../proof/typed_ordinary.ml";;
 needs "../../proof/typed_forward.ml";;
 needs "../../proof/typed_pick.ml";;
 needs "../../proof/typed_claim.ml";;
