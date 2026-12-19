@@ -87,6 +87,57 @@ on a particular input is asserted as an axiom. Running the program
 supplies experimental evidence for the return value. The proof covers
 all input bytes satisfying the call contract. See [replay status](STATUS.md).
 
+#### What can be constructed inside HOL Light?
+
+[HT_FINITE_UNIVERSE and HT_FINITE_DOMAIN](proof/universe_codes.ml)
+prove unconditionally that the interface has an instance. Its carrier
+is `num`. The small domains are exactly the nonempty finite subsets
+excluding one reserved code. A function is represented by a code for
+its graph restricted to its domain. The empty graph supplies the reserved
+code. This construction checks even the requirement that a function on a
+small domain may take values anywhere in the carrier. It witnesses
+`ht_universe_ok` and the existence of small sets. It cannot witness
+`INFINITE i` for any of them.
+
+For the infinite case, [HT_HARRISON_UNIVERSE](proof/universe_infinite.ml)
+proves the following implication, with type variables `D` and `J`.
+
+```ocaml
+INFINITE(:D) /\ (:D) <_c (:J) /\
+(!s:J->bool. s <_c (:J) ==> {t | t SUBSET s} <_c (:J))
+==> ?u i. ht_universe_ok u /\ ht_usmall u i /\ INFINITE (i:(J->bool)->bool)
+```
+
+The bound `J` dominates an infinite domain and is closed under taking
+power sets below the bound. The carrier `J->bool` has room to code all
+graphs of size below the bound. Removing the reserved code from a
+countably infinite subset yields the required `i`. `HT_HARRISON_ARITH`
+combines this construction with `HT_FLT_CHECK_ARITH`. A successful
+functional check and these cardinal hypotheses suffice for native FLT.
+No new axiom is installed.
+
+[Harrison’s Model/modelset.ml](https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/Model/modelset.ml#L48-L96)
+proves its active `I_AXIOM` for **finite** individuals and a countable
+bound. Its commented alternative for infinite individuals would supply
+the two cardinal comparisons above, using the power-set clause only at
+`J`. The distinction parallels [Harrison’s two consistency results,
+section 1](https://www.cl.cam.ac.uk/~jrh13/papers/holhol.pdf#page=3).
+Ordinary HOL suffices for the version without infinity. The full result
+uses an additional set-theoretic assumption. [Kumar, Arthan, Myreen
+and Owens, section 3](https://link.springer.com/content/pdf/10.1007/s10817-015-9357-x.pdf#page=6)
+instead parameterize their semantics by a set theory that includes an
+infinite set.
+
+[Gödel’s second incompleteness theorem](https://plato.stanford.edu/entries/goedel-incompleteness/)
+limits what a consistent, effectively axiomatized theory strong enough
+for arithmetic can prove about its own consistency. In particular it
+rules out an internal model construction that the theory can show
+entails its own standard formal consistency statement. Applying that
+argument to this exact interface would require a reduction to such a
+statement for the host logic. We have no such reduction and make no
+claim of independence for this premise or for FLT. The checker’s
+syntactic soundness theorem uses none of these cardinal assumptions.
+
 ## Which x86 instructions are used?
 
 The [instruction inventory](tests/forms.md) covers the compact checker

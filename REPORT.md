@@ -105,6 +105,9 @@ relative to a [universe](proof/universe.ml) with an infinite small domain.
 Both [machine corollaries](SOUNDNESS.md#semantic-corollaries) passed
 [fresh HOL Light replays](RESULTS.md#generalized-call-replay). The
 universe assumption applies only to the semantic implication.
+[Two constructions](SOUNDNESS.md#what-can-be-constructed-inside-hol-light)
+give a universe with finite small sets unconditionally and one with an
+infinite small set under the bounds proposed in HOL Light’s `Model/`.
 
 A further [arithmetic corollary](SOUNDNESS.md#fermat-in-host-arithmetic)
 under that same assumption derives the displayed formula in HOL Light’s

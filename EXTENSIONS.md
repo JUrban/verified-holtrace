@@ -929,8 +929,10 @@ history and three axiom statements.
 [HT_FLT_CHECK_MODEL](proof/fermat_existence.ml) supplies an inhabited
 model for each such history given `ht_universe_ok u` and a small
 infinite domain `i`. No model of the declarations needs to be supplied.
-These are explicit hypotheses of the semantic implication. The proof
-neither constructs the universe nor postulates its existence.
+[The universe constructions](SOUNDNESS.md#what-can-be-constructed-inside-hol-light)
+give finite small sets outright and a small infinite domain under
+Harrison’s proposed cardinal assumptions. Only the second construction
+supplies the premise needed here.
 
 ### Reading the statement in host arithmetic
 
