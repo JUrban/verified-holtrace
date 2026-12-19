@@ -1370,6 +1370,30 @@ probe exactly and has SHA-256
 The 26,621-byte image with the starter has SHA-256
 `7815c641bcebe364abf05560924b757256e3d2e18ff6b2a6a080ee27e668c063`.
 
+### Bucket locality experiment
+
+`CPU=17 make bench-locality` uses a [prefix of pruned FLT](benchmark/prefix.py)
+ending at the last complete claim in the first 128 MiB. A final `S`
+with an empty substitution repeats the theorem defining `<=`. This
+selects a known closed goal and requires the same 26 declarations.
+The resulting file has SHA-256
+`89b5d0326dfb6c3429ba00c12de16c7057b4ea2f7699426c72faf1ab845aeb32`.
+Both C and `typed-start` accepted it. The prefix contains 4,603,293
+theorem statements including the repeated one. It is a test of a
+particular prefix, with no conclusion about FLT.
+
+[Four experimental builds](benchmark/locality.py) share a single
+interner in a trailer. The control uses the compact hash. For keys
+with the high bit set, `sum` uses the sum of the two packed fields.
+`low` adds the bottom ten bits of that sum to the larger field. `mix`
+adds ten bits of the original hash to the larger field. The latter
+two try to keep the bucket near the more recent child. Every hit
+still compares all 64 bits. These are unverified timing probes.
+[The harness](benchmark/local-run.py) rotates all four and the
+unmodified mask starter over five orders. `make bench-locality-full`
+performs one screening pass with each binary on the full pruned FLT
+file with the Fermat goal. Keep the two workloads separate.
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.

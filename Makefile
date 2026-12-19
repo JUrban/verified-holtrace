@@ -1810,3 +1810,21 @@ prove-mask:
 test-mask-start: typed-mask
 	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup build/typed-mask-start build/fermat-pruned.50
 	taskset -c $${CPU:-17} python3 tests/anchors.py build/typed-mask-start
+
+.PHONY: test-mask-forms test-mask-cosim
+test-mask-forms: typed-mask
+	python3 tests/forms.py --mask | cmp - tests/forms-mask.md
+test-mask-cosim: test-mask-forms
+	tests/cosim.sh --mask
+
+.PHONY: bench-mask-snapshot test-locality bench-locality bench-locality-full
+bench-mask-snapshot: typed-mask reference-snapshot build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot build/reference-snapshot/holtrace-verify build/typed-mask-start build/fermat-pruned.50 >build/paired-mask-snapshot.json
+test-locality: typed-mask build/measure
+	taskset -c $${CPU:-17} python3 benchmark/locality.py
+	taskset -c $${CPU:-17} python3 benchmark/prefix.py 128 build/anchor-128.50
+	taskset -c $${CPU:-17} build/holtrace-20261122/holtrace-verify <build/anchor-128.50
+bench-locality: test-locality
+	CPU=$${CPU:-17} python3 benchmark/local-run.py >build/local-prefix.json
+bench-locality-full: test-locality
+	CPU=$${CPU:-17} python3 benchmark/local-run.py --full >build/local-full.json

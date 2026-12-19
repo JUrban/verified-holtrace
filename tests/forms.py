@@ -7,10 +7,17 @@ import subprocess
 import sys
 import tempfile
 
-image = Path("build/typed-start.image").read_bytes()
-core = Path("build/typed-compact.bin").read_bytes()
-if (sha256(image).hexdigest() != "c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc"
-        or image[640:] != core or core[0x6349:0x634b] != b"ar"):
+mask = sys.argv[1:2] == ["--mask"]
+if mask:
+    del sys.argv[1]
+    image = Path("build/typed-mask-start.image").read_bytes()
+    core = Path("build/typed-mask-start.bin").read_bytes()
+    expected = "7815c641bcebe364abf05560924b757256e3d2e18ff6b2a6a080ee27e668c063"
+else:
+    image = Path("build/typed-start.image").read_bytes()
+    core = Path("build/typed-compact.bin").read_bytes()
+    expected = "c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc"
+if (sha256(image).hexdigest() != expected or image[640:] != core or core[0x6349:0x634b] != b"ar"):
     raise ValueError("review the changed code and embedded data before executing samples")
 
 
@@ -133,9 +140,12 @@ def samples(key, rows):
 
 groups = collect()
 pool = {"reg": [], "mem": []}
-print("""# Instruction forms in the linked checker
+count = core.count(bytes.fromhex("4869c131c0c361"))
+if count != (17 if mask else 18):
+    raise ValueError("unexpected interner count")
+print(f"""# Instruction forms in the linked checker{", mask variant" if mask else ""}
 
-The 18 compact interners each save three bytes by returning zero on a
+The {count} compact interners each save three bytes by returning zero on a
 full-table miss via `31 c0 c3` (XOR and RET) inside the little-endian
 IMUL immediate `0x61c3c031`. The counts include both decodings.
 See [the coverage notes](../SOUNDNESS.md#which-x86-instructions-are-used).

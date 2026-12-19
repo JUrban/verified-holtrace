@@ -26,7 +26,8 @@ if args.origin:
         raise ValueError("use a matched pair of projection probes")
     info["control"] = "compact with graph dump disabled"
 elif args.snapshot:
-    if (c, candidate) != ("build/reference-snapshot/holtrace-verify", "build/typed-start"):
+    if c != "build/reference-snapshot/holtrace-verify" or candidate not in (
+            "build/typed-start", "build/typed-mask-start"):
         raise ValueError("use the reserved snapshot and the linked starter with page hints")
     info["c_variant"] = "reference-thp.py --snapshot"
 elif args.base:

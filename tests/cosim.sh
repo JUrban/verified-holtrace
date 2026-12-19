@@ -5,8 +5,13 @@ base=$PWD/build
 dir=$(mktemp -d "$base/cosim-XXXXXXXX")
 echo "$dir"
 cp -R "$base/s2n-bignum/." "$dir"
-python3 tests/forms.py "$dir/x86/x86-insns.ml" > "$dir/forms.md"
-cmp "$dir/forms.md" tests/forms.md
+case "$*" in
+    "") table=tests/forms.md ;;
+    --mask) table=tests/forms-mask.md ;;
+    *) exit 2 ;;
+esac
+python3 tests/forms.py "$@" "$dir/x86/x86-insns.ml" > "$dir/forms.md"
+cmp "$dir/forms.md" "$table"
 cp tests/cosim.ml "$dir/check.ml"
 cd "$dir"
 # Keep the upstream interpreter, state comparison, and native executor.
