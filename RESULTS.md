@@ -1561,11 +1561,22 @@ both remaining cursors. The [linked inventory](tests/forms-frame.md)
 has 96 forms at 7,425 core and 21 startup positions including padding.
 `CPU=18 make test-frame-start` passed on pruned FLT, including the
 60-region audit and declaration checks. The build used by `make prove-frame`
-matches the experimental `frame-byte` executable byte for byte. The full
-machine replay is pending.
+matches the experimental `frame-byte` executable byte for byte.
+
+The full `make prove-frame` replay from a fresh archive of
+[`6e9b37f`](https://github.com/JUrban/verified-holtrace/tree/6e9b37f0c524def23964dd12562703bafb6003ea)
+reported `TYPED_CHECKED`. It includes HT_START_TASK_MACHINE, all three
+linked instances, HT_START_MODEL_MACHINE and HT_START_ARITH_MACHINE.
+Both `typed-frame` launchers matched the fresh executables, images
+and tails with `cmp`. The two `typed-scan` executables use the faster
+external name scanner below. Their full images and tails matched
+the clean proof artifacts too.
 
 | Artifact | SHA-256 |
 |---|---|
+| `build/typed-frame-base` | `032715680885deb1a09b3dc58d816ea2c039c5c8381dace862d2eb149738b5ac` |
+| `build/typed-scan-base` | `9f5c05b0911cb7e0669e7f036cf3e5fe8c62b9a15f76e8fd052baa38ab279ff4` |
+| `build/typed-scan-start` | `6ffd6ae23558c9d109618b3009f4184883086d260bc667f20e675e36eae4d350` |
 | `build/typed-frame-start` | `260272bf544fc74a6b7bbc974521564cf659e28a7d339b6e75d117775d04834d` |
 | 26,621-byte image | `60cb8cf93942531ed1f4bb9c970923841c080802a221a6c024ba8032dbf5d63b` |
 | 25,981-byte checker | `fa835d470b08cb56950c735b664962c9d1d92b30c197c23d5e6e47d9d0758668` |
