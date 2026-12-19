@@ -45,11 +45,21 @@ ht_close_code:
     push %r14
     push %r15
     mov %rdx,%r12
+#if defined(HT_MASK_PROJECT) || defined(HT_TAG_PROJECT)
+    /* A mask hit can be a false positive. Keep both the original ID
+       and the original key across recursion to recognize this case. */
+    shl $32,%rsi
+    or %rsi,%r12
+#endif
     mov %rcx,%r13
     dec %r8
     mov %r8,%r14
+#if defined(HT_MASK_PROJECT) || defined(HT_TAG_PROJECT)
+    mov %rax,%r15
+#else
     mov %eax,%r15d
     and $0x7fffffff,%r15d
+#endif
     shr $31,%rax
     cmp $3,%r10
     je .Llam
@@ -66,8 +76,14 @@ ht_close_code:
     mov %rax,%rbx
     inc %r13
 .Lchild:
+#if defined(HT_MASK_PROJECT) || defined(HT_TAG_PROJECT)
+    mov %r15d,%esi
+    and $0x7fffffff,%esi
+    mov %r12d,%edx
+#else
     mov %r15,%rsi
     mov %r12,%rdx
+#endif
     mov %r13,%rcx
     mov %r14,%r8
     call .Lclose
@@ -76,12 +92,29 @@ ht_close_code:
     mov LP_MASKS(%rdi),%r8
     mov (%r8,%rax,4),%edx
     bt $31,%rbx
+#ifdef HT_MASK_PROJECT
+    jc .Lbitlam
+#else
     jc .Lkey
+#endif
     mov %ebx,%ecx
     or (%r8,%rcx,4),%edx
+#ifdef HT_MASK_PROJECT
+    jmp .Lkey
+.Lbitlam:
+    bts $31,%edx
+#endif
 .Lkey:
     shl $31,%rbx
     lea (%rbx,%rax),%rsi
+#if defined(HT_MASK_PROJECT) || defined(HT_TAG_PROJECT)
+    cmp %r15,%rsi
+    jne .Lchanged
+    mov %r12,%rax
+    shr $32,%rax
+    jmp .Lpop
+.Lchanged:
+#endif
     call .Lintern
 .Lpop:
     pop %r15

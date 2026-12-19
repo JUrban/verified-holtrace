@@ -54,71 +54,8 @@ def tag_project(src):
     mov %edx,(%rcx,%rax,4)
     jmp .Lcache
 .Lemit:""")
-    src = edit(src, "    inc %rbx", """    bts $31,%eax
-.Lcache:
-    inc %rbx""")
+    src = edit(src, ".Lcache:", "    bts $31,%eax\n.Lcache:")
     return src.replace("rawclose.bin", "direct-close.bin")
-
-
-def mask_project(src):
-    # A lambda always raises bit 31. So does one in 32 free variables.
-    # Such collisions cost a probe but leave every cache ID unchanged.
-    src = edit(src, "    je .Lemit", "    je .Ldirect")
-    src = edit(src, "    mov %r13,%rsi", "    bts $31,%edx\n    mov %r13,%rsi")
-    src = edit(src, "    jmp .Lemit", "    jmp .Lclassify")
-    src = edit(src, ".Lemit:", """.Lclassify:
-    test %edx,%edx
-    js .Lemit
-.Ldirect:
-    mov LP_USED(%rdi),%rax
-    cmp LP_CAP(%rdi),%rax
-    jae .Linvalid
-    mov %rax,%r9
-    shl $4,%r9
-    add LP_RECORDS(%rdi),%r9
-    mov %rsi,(%r9)
-    movq $0,8(%r9)
-    inc %rax
-    mov %rax,LP_USED(%rdi)
-    mov LP_MASKS(%rdi),%rcx
-    mov %edx,(%rcx,%rax,4)
-    jmp .Lcache
-.Lemit:""")
-    src = edit(src, "    inc %rbx", ".Lcache:\n    inc %rbx")
-    # Use the copy of the interner already present at the end of close.
-    return edit(src, '''    .incbin "build/rawclose.bin"
-.Lintern:
-    .incbin "build/rawlintern.bin"''', '''    .incbin "build/direct-close.bin"
-    .set .Lintern, .-123
-    .org 744,0x90''')
-
-
-def mask_close(src):
-    src = close(src)
-    src = edit(src, "    jc .Lkey", "    jc .Lbitlam")
-    return edit(src, ".Lkey:", """    jmp .Lkey
-.Lbitlam:
-    bts $31,%edx
-.Lkey:""")
-
-
-def close(src):
-    # Keep the original key in R15 and the original ID in the high
-    # half of R12. Even a mask hit can leave a compound node unchanged.
-    src = edit(src, "    mov %rdx,%r12", """    mov %rdx,%r12
-    shl $32,%rsi
-    or %rsi,%r12""")
-    src = edit(src, "    mov %eax,%r15d\n    and $0x7fffffff,%r15d", "    mov %rax,%r15")
-    src = edit(src, "    mov %r15,%rsi\n    mov %r12,%rdx", """    mov %r15d,%esi
-    and $0x7fffffff,%esi
-    mov %r12d,%edx""")
-    return edit(src, "    call .Lintern", """    cmp %r15,%rsi
-    jne .Lchanged
-    mov %r12,%rax
-    shr $32,%rax
-    jmp .Lpop
-.Lchanged:
-    call .Lintern""")
 
 
 def wrapper(root, mask):
@@ -197,12 +134,17 @@ def main():
         subprocess.run(cmd, check=True, cwd=root)
     call("make", "-j2", "build/typed")
     build = root/"build"
-    for name, transform in [("close", mask_close if mask else close),
-                            ("project", mask_project if mask else tag_project)]:
-        path = "build/direct-"+name
-        (root/(path+".S")).write_text(transform((root/f"src/{name}.S").read_text()))
-        call("gcc", "-Isrc", "-c", "-o", path+".o", path+".S")
-        call("objcopy", "-O", "binary", "-j", ".text", path+".o", path+".bin")
+    if mask:
+        call("make", "build/mask_project.bin")
+        shutil.copy(build/"mask_project.bin", build/"direct-project.bin")
+    else:
+        call("gcc", "-DHT_TAG_PROJECT", "-c", "-o", "build/direct-close.o", "src/close.S")
+        (build/"direct-project.S").write_text(tag_project((root/"src/project.S").read_text()))
+        for name in ("close", "project"):
+            path = "build/direct-"+name
+            if name == "project":
+                call("gcc", "-Isrc", "-c", "-o", path+".o", path+".S")
+            call("objcopy", "-O", "binary", "-j", ".text", path+".o", path+".bin")
     (build/"direct.S").write_text(wrapper(root, mask))
     # Both builds have an optional identical graph dump at return.
     launcher = (root/"src/typed_launch.c").read_text()

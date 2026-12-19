@@ -23,7 +23,11 @@ ht_project:
     je .Lvar
     xor %edx,%edx
     cmp $1,%r10
+#ifdef HT_MASK_PROJECT
+    je .Ldirect
+#else
     je .Lemit
+#endif
     mov LP_CACHE(%rdi),%r8
     mov %esi,%eax
     and $0x7fffffff,%eax
@@ -56,6 +60,9 @@ ht_project:
     je .Lexit
     mov LP_MASKS(%rdi),%r9
     mov (%r9,%rax,4),%edx
+#ifdef HT_MASK_PROJECT
+    bts $31,%edx
+#endif
     mov %r13,%rsi
     mov $3,%ecx
     shl $31,%rcx
@@ -63,17 +70,44 @@ ht_project:
 .Lpack:
     shl $31,%rsi
     add %rax,%rsi
+#ifdef HT_MASK_PROJECT
+    jmp .Lclassify
+#else
     jmp .Lemit
+#endif
 .Lvar:
     lea 1(%rbx),%rcx
     mov %rcx,%rsi
     shl $31,%rsi
     mov $1,%edx
     shl %cl,%edx
+#ifdef HT_MASK_PROJECT
+.Lclassify:
+    /* All lambdas raise bit 31. So do some free variables. */
+    test %edx,%edx
+    js .Lemit
+.Ldirect:
+    /* The named prefix guarantees freshness. No bucket probe or
+       bucket write is needed for this binder-free projection. */
+    mov LP_USED(%rdi),%rax
+    cmp LP_CAP(%rdi),%rax
+    jae .Linvalid
+    mov %rax,%r9
+    shl $4,%r9
+    add LP_RECORDS(%rdi),%r9
+    mov %rsi,(%r9)
+    movq $0,8(%r9)
+    inc %rax
+    mov %rax,LP_USED(%rdi)
+    mov LP_MASKS(%rdi),%rcx
+    mov %edx,(%rcx,%rax,4)
+    jmp .Lcache
+#endif
 .Lemit:
     call .Lintern
     test %rax,%rax
     je .Lexit
+.Lcache:
     inc %rbx
     mov LP_CACHE(%rdi),%rcx
     mov %eax,(%rcx,%rbx,4)
@@ -91,8 +125,15 @@ ht_project:
     pop %rbx
     ret
 .Lclose:
+#ifdef HT_MASK_PROJECT
+    .incbin "build/mask_close.bin"
+    /* Reuse the copy of the interner at the end of close. */
+    .set .Lintern, .-123
+    .org 744,0x90
+#else
     .incbin "build/rawclose.bin"
 .Lintern:
     .incbin "build/rawlintern.bin"
+#endif
 .size ht_project, .-ht_project
 .section .note.GNU-stack,"",@progbits

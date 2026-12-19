@@ -673,6 +673,17 @@ build/project.o: src/project.S src/project.h src/layout.h build/rawclose.bin bui
 build/rawproject.bin: build/project.o
 	objcopy -O binary -j .text $< $@
 	cat build/rawclose.bin build/rawlintern.bin | cmp - <(tail -c $$(cat build/rawclose.bin build/rawlintern.bin | wc -c) $@)
+build/mask_close.o: src/close.S src/project.h src/layout.h build/rawlintern.bin
+	$(CC) -DHT_MASK_PROJECT -c -o $@ $<
+build/mask_close.bin: build/mask_close.o
+	objcopy -O binary -j .text $< $@
+	tail -c 123 $@ | cmp - build/rawlintern.bin
+build/mask_project.o: src/project.S src/project.h src/layout.h build/mask_close.bin
+	$(CC) -DHT_MASK_PROJECT -c -o $@ $<
+build/mask_project.bin: build/mask_project.o
+	objcopy -O binary -j .text $< $@
+	test "$$(wc -c < $@)" -eq 744
+	dd if=$@ bs=1 skip=332 count=374 status=none | cmp - build/mask_close.bin
 build/project.so: build/project.o
 	$(CC) -shared -nostdlib -o $@ $<
 
