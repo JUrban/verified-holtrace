@@ -1770,3 +1770,13 @@ test-mask-fermat: test-mask-origin
 	taskset -c $${CPU:-17} python3 tests/origins.py --mask --fermat
 bench-mask: test-mask-fermat build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py --origin build/mask-control build/mask-direct build/fermat-pruned.50 >build/paired-mask.json
+
+.PHONY: bench-base typed-start-base link-start-base
+typed-start-base: typed-start
+	$(MAKE) link-start-base
+link-start-base: build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -o build/typed-start-base src/typed_launch.c src/startcall.S
+	objcopy -O binary -j .ht_start build/typed-start-base build/typed-start-base.image
+	cmp build/typed-start.image build/typed-start-base.image
+bench-base: typed-start-base build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --base build/holtrace-20261122/holtrace-verify build/typed-start-base build/fermat-pruned.50 >build/paired-base.json

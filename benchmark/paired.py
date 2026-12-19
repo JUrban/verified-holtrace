@@ -10,6 +10,7 @@ info = machine()
 parser = argparse.ArgumentParser()
 modes = parser.add_mutually_exclusive_group()
 modes.add_argument("--hint-c", action="store_true")
+modes.add_argument("--base", action="store_true")
 modes.add_argument("--origin", action="store_true")
 for field in ("c", "candidate", "path"):
     parser.add_argument(field)
@@ -23,6 +24,10 @@ if args.origin:
                               for prefix in ("origin", "mask")]:
         raise ValueError("use a matched pair of projection probes")
     info["control"] = "compact with graph dump disabled"
+elif args.base:
+    if (c, candidate) != ("build/holtrace-20261122/holtrace-verify", "build/typed-start-base"):
+        raise ValueError("use unmodified C and the linked starter without explicit page hints")
+    info["page_advice"] = False
 elif args.hint_c:
     if Path(c) != Path("build/reference-thp/holtrace-verify"):
         raise ValueError("use the separately built reference with page advice")
@@ -36,8 +41,8 @@ for i in range(5):
     pair = []
     for j in order:
         program = programs[j]
-        verdict, timing = run(program["binary"], path, bool(j) or args.origin, faults=args.hint_c,
-                              sample_pages=args.hint_c)
+        verdict, timing = run(program["binary"], path, bool(j) or args.origin, faults=args.hint_c or args.base,
+                              sample_pages=args.hint_c or args.base)
         if verdict != program.setdefault("verdict", verdict):
             raise ValueError("verdict changed")
         pair.append(dict(program=j, **timing))
