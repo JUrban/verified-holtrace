@@ -7,6 +7,7 @@
 
 struct Proof { Id left=none, right=none; };
 static std::vector<Proof> proofs;
+static std::vector<bool> exported;
 static std::vector<unsigned char> rule, uses;
 static std::vector<Id> start, cells;
 static Id types, terms;
@@ -39,13 +40,14 @@ static void read_trace(const char *path) {
         switch (*p) {
         case 'a': case 'b': ++types; break;
         case 'c': case 'd': case 'e': case 'f': ++terms; break;
-        case '/': premise(); break;
+        case '/': exported[premise()]=true; break;
         case 't':
             check(tag && cur<endp);
             while (cur<endp) cells.push_back(index_arg(terms));
             start.push_back(cells.size());
             proofs.push_back(current);
             uses.push_back(0);
+            exported.push_back(false);
             rule.push_back(tag);
             tag=0;
             break;
@@ -170,12 +172,19 @@ static void archive(const char *path, const char *dest) {
 }
 
 #include "footprint.hpp"
+#include "subsume.hpp"
 
 int main(int argc, char **argv) {
     bool examine=argc==3 && !strcmp(argv[2],"--footprint");
     bool encode=argc==5 && !strcmp(argv[2],"--implicit");
     if (argc!=2 && argc!=4 && !examine && !encode) return 2;
     read_trace(argv[1]);
+    if (argc==4 && !strcmp(argv[2],"--subsume")) {
+        subsume::write(argv[1],argv[3]);
+        puts("}");
+        check(!fflush(stdout));
+        return 0;
+    }
     // Lowercase s is INST applied directly to a BETA result.
     for (Id i=0;i<proofs.size();i++)
         if (rule[i]=='S' && rule[proofs[i].left]=='B') rule[i]='s';

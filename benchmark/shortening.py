@@ -26,6 +26,11 @@ def check_pruned(src, out, task, name):
     tools = Path("build/holtrace-20261122")
     with src.open("rb") as f, out.open("wb") as dest:
         subprocess.run([tools/"holtrace-prune", name], stdin=f, stdout=dest, check=True)
+    return check_native(out, task)
+
+
+def check_native(out, task):
+    tools = Path("build/holtrace-20261122")
     with out.open("rb") as f:
         status = subprocess.run([tools/"holtrace-verify"], stdin=f,
                                 capture_output=True, check=True)

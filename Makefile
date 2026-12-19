@@ -1677,7 +1677,7 @@ typed-compact:
 prove-compact:
 	python3 scripts/wide.py --compact --compose
 
-build/sequents: benchmark/footprint.hpp benchmark/implicit.hpp
+build/sequents: benchmark/subsume.hpp benchmark/footprint.hpp benchmark/implicit.hpp
 build/sequents build/blocks: benchmark/tracefile.hpp
 build/shorten build/sequents build/redirect build/blocks: build/%: benchmark/%.cpp benchmark/wire.hpp | build
 	$(CXX) $(CFLAGS) -std=c++17 -o $@ $<
@@ -2255,6 +2255,12 @@ reference-implicit:
 	python3 benchmark/implicit-c.py --blocks
 test-implicit: build/sequents build/blocks reference-implicit
 	python3 tests/implicit.py
+.PHONY: test-subsume subsume-fermat
+test-subsume: checker build/sequents
+	python3 tests/subsume.py
+	set -o pipefail; taskset -c $${CPU:-18} env KEEP=0 python3 benchmark/subsume.py prime | cmp - benchmark/subsume-prime.json
+subsume-fermat: checker build/sequents
+	ulimit -s 262144 && taskset -c $${CPU:-17} python3 benchmark/subsume.py fermat >build/subsume-fermat.json
 test-shortening: shortening-tools
 	python3 tests/footprint.py
 	set -o pipefail; taskset -c $${CPU:-18} python3 benchmark/shortening.py prime | cmp - benchmark/shortening-prime.json

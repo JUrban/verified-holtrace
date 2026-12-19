@@ -2375,6 +2375,28 @@ and pruning outside the timed interval. The initial acceptance tests
 overlapped other large jobs and used different memory policies. They
 are excluded from the timing comparison.
 
+### Reusing proofs with fewer assumptions
+
+The [subsumption pass](benchmark/subsume.hpp) looks for an earlier
+proof of the same named conclusion from a subset of a premise’s
+assumptions. First it works backwards, marking assumptions required by
+the goal, exports, instantiations and merges that wire equality alone
+cannot explain. Then it looks at up to 24 earlier candidates per
+premise, updates references and removes hypotheses no longer needed
+by `E F V P Z`. Deduction can discharge a hypothesis even if an earlier
+change has already removed it. The producer preserves the original
+hypothesis order and makes no changes to declarations. A second
+pruning pass follows the resulting dependency graph.
+
+`CPU=18 make test-subsume` tests the [edge cases](tests/subsume.py)
+and compares [prime.50](benchmark/subsume-prime.json) with saved
+results. Pruning alone retains its 91,068 claims. The rewrite removed
+1,049 hypothesis occurrences from 841 claims and redirected 557
+references. Re-pruning reduced the proof to 89,029 claims, 173,790
+terms and 2,348,594 bytes. Both C and the verified checker accepted
+the rewritten file before and after pruning. The optimization is
+untrusted and the checker uses ordinary HOLTrace 1.
+
 ### Congruence and beta chains
 
 An internal edge connects two instructions in the selected family if
@@ -2513,6 +2535,8 @@ does not read a theorem in this single-file semantics.
 `HT_SPARSE_ARITH` retain the usual statement and arithmetic assumptions.
 [Kernel reductions](proof/retire_examples.ml) exercise stale references
 even when the replacement theorem matches, alongside accepted controls.
+A fresh `make semantic` at `b47cdd0` passed all reductions,
+interface closure and axiom checks with `SEMANTIC_CHECKED`.
 This is a proof about logical theorem slots. The physical storage,
 term and type lifetimes and C rollback above still require refinement.
 The shipped checker uses the original header and stores all claims.
