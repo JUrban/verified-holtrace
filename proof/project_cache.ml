@@ -73,28 +73,6 @@ let HT_CACHE_NAMED = prove
     ASM_MESON_TAC[ht_codes]]);;
 
 
-let HT_LGRAPH_HAS_KEY = prove
- (`!named types nodes ks i t. ht_graph (ht_lkey named types) nodes ks /\ nodes i t
-    ==> ?tag a b. ht_lshape named types nodes t tag a b`,
-  REWRITE_TAC[ht_graph;ht_lkey] THEN MESON_TAC[]);;
-
-let ht_lgraph_cover_spec =
- `!t named types nodes ks i v.
-    ht_graph (ht_lkey named types) nodes ks /\ nodes i t /\ ht_occurs t v
-    ==> ?j. named j v`;;
-
-
-let HT_LGRAPH_COVER = prove
- (ht_lgraph_cover_spec,
-  MATCH_MP_TAC ht_local_INDUCT THEN REWRITE_TAC[ht_occurs] THEN
-  REPEAT CONJ_TAC THEN REPEAT (GEN_TAC ORELSE DISCH_TAC) THEN
-  REPEAT(FIRST_X_ASSUM (CONJUNCTS_THEN ASSUME_TAC)) THEN
-  MP_TAC(SPECL [`named:num->term->bool`;`types:num->type->bool`;
-      `nodes:num->ht_local->bool`;`ks:int64 list`;`i:num`] HT_LGRAPH_HAS_KEY) THEN
-  DISCH_THEN (fun th -> FIRST_ASSUM (fun nd -> FIRST_ASSUM (fun gr ->
-    STRIP_ASSUME_TAC(REWRITE_RULE[ht_lshape] (MATCH_MP th (CONJ gr nd)))))) THEN
-  ASM_MESON_TAC[ht_lref_shape]);;
-
 let HT_LSTORE_EXTEND = prove
  (`!named types nodes ks p cap base tbl masks s ns ts.
     ht_codes named /\ ht_codes ns /\
