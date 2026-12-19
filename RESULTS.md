@@ -1471,6 +1471,24 @@ insertions, respectively, whose residue bit was already set in their
 bucket. These counts exclude hits and include neither the table lookup
 cost nor the number of chain elements compared during a lookup.
 
+### Record reader experiment
+
+`CPU=18 make bench-frame` compares the locality starter with two
+experimental [readers](src/frame.S). Each one scans printable bytes
+through LF and computes the payload length from the pointer difference.
+The `quad` variant first skips complete four-byte printable groups.
+The [link check](benchmark/frame.py) verifies the original 26,621 bytes
+except for the 87-byte record slot. Both readers passed the [guard-page
+tests](tests/line.c), all 359,399 records of prime.50, the linked prime
+check and the declaration tests.
+
+The [rotating prefix trials](benchmark/frame-prefix.json) used the same
+128 MiB workload as the [locality experiment](#bucket-locality-experiment).
+Medians over three rotations on CPU 18 were 2.479 s with the old
+reader, 2.406 s for `byte` and 2.394 s for `quad`. Proof jobs and a
+separate C comparison ran on other cores. These experimental timings
+concern the prefix only. The simpler byte loop is the first proof target.
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.

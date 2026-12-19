@@ -1,4 +1,4 @@
-"""Screen candidate hashes. The local-* programs are experimental."""
+"""Screen candidate hashes and record readers. The local-* and frame-* programs are experimental."""
 import json
 from pathlib import Path
 import subprocess
@@ -6,9 +6,10 @@ import sys
 from run import digest, machine, run
 
 info = machine()
-full = sys.argv[1:] == ["--full"]
-if sys.argv[1:] and not full:
-    raise SystemExit("use --full or no arguments")
+flags = sys.argv[1:]
+if flags not in ([], ["--full"], ["--frame"], ["--frame", "--full"]):
+    raise SystemExit("use [--frame] [--full]")
+full = "--full" in flags
 if full:
     trace = Path("build/fermat-pruned.50")
     sha = "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36"
@@ -18,6 +19,8 @@ else:
 if digest(trace) != sha:
     raise ValueError("unexpected proof")
 names = ["typed-mask-start", "local-control", "local-low", "local-mix", "local-sum"]
+if "--frame" in flags:
+    names = ["typed-near-start", "frame-byte", "frame-quad"]
 programs = [dict(binary="build/"+name, sha256=digest("build/"+name),
                  image=digest(f"build/{name}.image")) for name in names]
 order = list(range(len(names)))

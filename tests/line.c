@@ -95,6 +95,22 @@ int main(int argc, char **argv) {
         end[-1] = 10;
         check(end-3,3);
     }
+    /* Exercise every lane and misalignment up to a guard page.
+       A nonprintable byte after an earlier LF must never matter. */
+    for (size_t len=4;len<=19;len++) {
+        unsigned char *q=end-len;
+        for (size_t pos=0;pos<len;pos++)
+            for (unsigned c=0;c<256;c++) {
+                memset(q,126,len);
+                q[len-1]=10;
+                q[pos]=c;
+                check(q,len);
+                if (pos) {
+                    q[pos-1]=10;
+                    check(q,len);
+                }
+            }
+    }
     memset(p+n,'~',n);
     assert(!check(p+n,n));
     for (size_t i = 0; i < n; ++i) {
@@ -103,5 +119,5 @@ int main(int argc, char **argv) {
         p[n+i] = ' ';
     }
     assert(!munmap(p,3*n));
-    puts("PASS: header mutations and scalar framing at every page position, empty/truncated records and all byte pairs");
+    puts("PASS: header mutations and record framing at every page position, empty/truncated records and all byte pairs");
 }
