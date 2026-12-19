@@ -9,6 +9,7 @@ case "$*" in
     "") table=tests/forms.md ;;
     --mask) table=tests/forms-mask.md ;;
     --near) table=tests/forms-near.md ;;
+    --frame) table=tests/forms-frame.md ;;
     *) exit 2 ;;
 esac
 python3 tests/forms.py "$@" "$dir/x86/x86-insns.ml" > "$dir/forms.md"

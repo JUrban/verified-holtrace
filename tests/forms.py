@@ -8,8 +8,14 @@ import sys
 import tempfile
 
 mask = sys.argv[1:2] == ["--mask"]
-near = sys.argv[1:2] == ["--near"]
-if near:
+frame = sys.argv[1:2] == ["--frame"]
+near = frame or sys.argv[1:2] == ["--near"]
+if frame:
+    del sys.argv[1]
+    image = Path("build/typed-frame-start.image").read_bytes()
+    core = Path("build/typed-frame-start.bin").read_bytes()
+    expected = "60cb8cf93942531ed1f4bb9c970923841c080802a221a6c024ba8032dbf5d63b"
+elif near:
     del sys.argv[1]
     image = Path("build/typed-near-start.image").read_bytes()
     core = Path("build/typed-near-start.bin").read_bytes()
@@ -61,7 +67,7 @@ def form(raw, insn):
                 kind = "i16"
             elif op == "movabs":
                 kind = "i64"
-            elif op in ("bt", "bts", "shl", "shr") or code[0] in (0x80, 0x83, 0x6b, 0xc6):
+            elif op in ("bt", "bts", "shl", "shr") or code[0] in (0x2c, 0x3c, 0x80, 0x83, 0x6b, 0xc6):
                 kind = "i8"
             else:
                 kind = "i32"
@@ -149,7 +155,7 @@ pool = {"reg": [], "mem": []}
 count = core.count(bytes.fromhex("4869c131c0c361"))
 if count != (14 if near else 17 if mask else 18):
     raise ValueError("unexpected interner count")
-variant = ", locality variant" if near else ", mask variant" if mask else ""
+variant = ", fused record reader" if frame else ", locality variant" if near else ", mask variant" if mask else ""
 print(f"""# Instruction forms in the linked checker{variant}
 
 The {count} compact interners each save three bytes by returning zero on a

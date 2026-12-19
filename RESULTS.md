@@ -1489,6 +1489,23 @@ reader, 2.406 s for `byte` and 2.394 s for `quad`. Proof jobs and a
 separate C comparison ran on other cores. These experimental timings
 concern the prefix only. The simpler byte loop is the first proof target.
 
+[HT_FRAME_SUBROUTINE](proof/frame.ml) passed an incremental HOL Light
+replay with no open hypotheses. Its contract substitutes the 87-byte
+reader in the original `ht_record_spec`. The loop retains the first
+byte, checks printability and LF and computes the exact length and
+both remaining cursors. The [linked inventory](tests/forms-frame.md)
+has 96 forms at 7,425 core and 21 startup positions including padding.
+`CPU=18 make test-frame-start` passed on pruned FLT, including the
+60-region audit and declaration checks. The build used by `make prove-frame`
+matches the experimental `frame-byte` executable byte for byte. The full
+machine replay is pending.
+
+| Artifact | SHA-256 |
+|---|---|
+| `build/typed-frame-start` | `260272bf544fc74a6b7bbc974521564cf659e28a7d339b6e75d117775d04834d` |
+| 26,621-byte image | `60cb8cf93942531ed1f4bb9c970923841c080802a221a6c024ba8032dbf5d63b` |
+| 25,981-byte checker | `fa835d470b08cb56950c735b664962c9d1d92b30c197c23d5e6e47d9d0758668` |
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.
@@ -1803,6 +1820,12 @@ A further clean compact run at
 also reported `TYPED_CHECKED`. That revision includes both page
 comparison targets. The same six compact and starter artifacts
 matched by `cmp`. All these replays used the same host.
+
+At `d93b6b0`, `make semantic` passed from scratch through
+[HT_FLT_CHECK_ARITH](proof/host_fermat.ml), the host statement under
+the same universe conditions. The [arithmetic postconditions](SOUNDNESS.md#fermat-in-host-arithmetic)
+at `f8785d8` passed incremental checking for the compact driver.
+See [status](STATUS.md) for clean machine replays.
 
 ### Compact machine proof replay
 
