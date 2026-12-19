@@ -303,6 +303,8 @@ struct Join {
                     *save = c;
                 }
                 if (splice && first) pairs.push_back(pair_key(args));
+                if (splice && last && replace.index!=none)
+                    fprintf(stderr,"coalesced %zu %c\n",th.size(),pending);
                 if (splice && last && args.size()==2) {
                     auto it = lemmas.find(pair_key(args));
                     if (it != lemmas.end()) {

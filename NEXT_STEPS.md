@@ -1,4 +1,26 @@
-# Verification work outstanding
+# Next steps
+
+## Shortening the full FLT proof
+
+Follow the [fixed-checker challenge](CHALLENGE.md). Reproving the
+62 norm identities saved 16,550,260 claims after the seven reductions.
+[Source attribution](CHALLENGE.md#where-the-remaining-claims-come-from)
+puts `CYCLOTOMIC_FIELD_PID_13` at about 3% of the resulting proof,
+even including the full cost of the new supporting library. The source
+already exploits the Galois action to use one witness per rational prime.
+
+1. Extend the [phrase and derived rule recorder](benchmark/PRODUCER.md)
+   beyond the `ONE_OR_PRIME` prefix. Verify export offsets against the
+   reference cuts, then account for the original slots retained after
+   all reductions, including the norm replacement. Report the new
+   proof library separately.
+2. Use that profile to choose repeated work across files. Price changes
+   to tactics or shared lemmas by writing and pruning complete proofs.
+   Keep the same closed goal, three axioms and 26 pins. Rank by the
+   number of claims accepted from scratch by both checkers.
+3. Keep the original pruned proof as the same-core timing control.
+   Report bytes, elapsed time and peak RSS for both programs. Evaluate
+   any changes to the checker separately on a fixed proof.
 
 ## Priority for the typed driver
 
@@ -6,17 +28,6 @@
 2. The [six-order series](RESULTS.md#compact-and-wide-checkers-with-page-advice) measured both proved sections with transparent huge pages. The linked starter beat C in all five pairs [without page hints](RESULTS.md#no-page-advice-in-either-program) and in all five pairs [with near-full coverage](RESULTS.md#nearly-full-huge-page-coverage-in-both-programs). Use the same controls for future builds. Keep the earlier 26,057-byte test build separate.
 3. The [combined checker](RESULTS.md#combined-checker) passed its clean proof and paired runs. The [fused application handler](RESULTS.md#clean-fused-proof) also passed the full proof. The [balanced comparisons](RESULTS.md#matched-runs-on-shorter-native-proofs) separate changes to proof size from changes to checker speed. The [unmodified C comparison](RESULTS.md#fused-application-without-page-advice) used no page advice. The [direct x86 comparison](RESULTS.md#comparing-the-two-x86-images-without-page-advice) found no clear gain for fusion under that policy. Keep both controls. For future changes measure [close visits and projection entries](RESULTS.md#why-term-placement-helps) alongside elapsed time. The partitioned layout saved work on both counts.
 4. Keep the [linked route](RESULTS.md#linked-fermat-replays) for independent replay. Refine the [proved segment induction](EXTENSIONS.md#segmented-reference-checker) to machine code and test it on the twenty files. Keep restored contexts, hashes and generated summaries outside the trusted inputs. The [model construction](EXTENSIONS.md#model-extension) now takes an explicit universe supporting infinity.
-
-## Producer experiments
-
-[Attribution](benchmark/PRODUCER.md) puts more than 18.43 million
-surviving claims inside `CYCLOTOMIC_FIELD_PID_13`. First separate the
-Hermite bound, the prime enumeration and the 62 norm certificates.
-Measure the call to `RING_RULE` within each certificate. If those calls
-dominate, compare proofs of the same norm with intermediate products
-reduced modulo the cyclotomic polynomial. Count the cost of proving
-the reductions. Keep the original file as the timing control, and
-replay any regenerated FLT proof from the beginning with both checkers.
 
 ## Reclaiming the archive
 

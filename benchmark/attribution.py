@@ -166,6 +166,9 @@ def collect(folder, paths):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--collect", action="store_true")
+    parser.add_argument("--norms", action="store_true", help="show counts after reproving the norms")
+    parser.add_argument("--collect-norms", action="store_true",
+                        help="generate the extra mask after --collect and make challenge")
     parser.add_argument("--pid", action="store_true",
                         help="also bound PID_13 when the two timed phrase markers exist")
     parser.add_argument("--dir", type=Path, default=Path("build/attribution"))
@@ -182,19 +185,41 @@ def main():
     limits = list(boundaries(RUN/"trace.log", ends))
     if args.collect:
         collect(args.dir, paths)
+    counts = dict(COUNTS)
+    if args.collect_norms or args.norms:
+        from norm_proof import generate, fragments, merge, OUTPUT, DATA
+        new = json.loads(Path(__file__).with_name("challenge-norms.json").read_text())["proof"]
+        prefix = json.loads(Path(__file__).with_name("norm-cost.json").read_text())["new"]["claims"]
+        if args.collect_norms:
+            if sha(DATA) != CHAIN[-1][2]["sha256"] or sha(OUTPUT) != new["sha256"]:
+                raise ValueError("different source or candidate")
+            with tempfile.TemporaryDirectory(dir="build") as work:
+                tmp = Path(work)
+                aux = fragments(generate((tmp/"session").resolve()), tmp)
+                candidate, _ = merge(aux, DATA, tmp, trace=True)
+                subprocess.run(["cmp", candidate, OUTPUT], check=True)
+                (args.dir/"norms.map").hardlink_to(tmp/"norms.map")
+        counts["norms"] = new["claims"] - prefix
     if args.pid:
         lo, hi, end = split_pid(RUN/"trace.log", ends, limits)
-    result = account(args.dir, limits, COUNTS)
+    result = account(args.dir, limits, counts)
     if args.pid:
         definite, uncertain = result.pop("<PID_13>"), result.pop("<boundary>")
         print(f"CYCLOTOMIC_FIELD_PID_13 begins in [{lo}, {hi}), ends at {end}", file=sys.stderr)
-        for stage in RULE_STAGES:
+        for stage in counts:
+            if stage not in RULE_STAGES and stage != "norms":
+                continue
             print(stage, definite[stage], definite[stage]+uncertain[stage], file=sys.stderr)
         result["tree/FLT/cyclotomic_class.ml"].update(definite + uncertain)
     out = csv.writer(sys.stdout, delimiter="\t", lineterminator="\n")
     columns = [*COUNTS] + [stage+"_"+tag for stage in RULE_STAGES for tag in RULES]
+    rank = "atoms"
+    if "norms" in counts:
+        result["<new norm proofs>"]["norms"] = prefix
+        columns = ["data","norms"]
+        rank = "norms"
     out.writerow(["file", *columns])
-    for name in sorted(result, key=lambda x:(-result[x]["atoms"], x)):
+    for name in sorted(result, key=lambda x:(-result[x][rank], x)):
         out.writerow([name, *(result[name][key] for key in columns)])
 
 

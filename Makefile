@@ -2371,6 +2371,11 @@ test-matched:
 	@set -e; for results in fused-full fused-no-hints separated-pairs partitioned-pairs partition-atoms-pairs; do \
 		python3 benchmark/matched.py --summary benchmark/$$results.json; \
 	done
+.PHONY: challenge test-challenge
+test-challenge: test-splice checker build/measure
+	taskset -c $${CPU:-18} python3 tests/challenge.py
+challenge: test-challenge shortening-tools
+	ulimit -s 262144 && CPU=$${CPU:-17} python3 benchmark/norm_proof.py $(if $(filter 1,$(FRESH)),--fresh)
 .PHONY: study-producer link-producer
 study-producer: shortening-tools build/retained build/join-fermat
 	test -e build/flt/hol-light-trace/.ht-ready || SETUP_ONLY=1 scripts/fermat.sh
@@ -2378,7 +2383,9 @@ study-producer: shortening-tools build/retained build/join-fermat
 link-producer:
 	set -o pipefail; taskset -c $${CPU:-18} python3 benchmark/production.py --link build/attribution | cmp - benchmark/fermat-prefix.tsv
 
-.PHONY: test-attribution attribute-fermat
+.PHONY: test-attribution attribute-fermat attribute-norms
+attribute-norms: test-attribution
+	ulimit -s 262144 && set -o pipefail && taskset -c $${CPU:-17} python3 benchmark/attribution.py --collect-norms | cmp - benchmark/fermat-norm-files.tsv
 test-attribution: shortening-tools build/retained build/claim-rules test-join
 	taskset -c $${CPU:-18} python3 tests/attribution.py
 attribute-fermat: test-attribution

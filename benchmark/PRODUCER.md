@@ -2,14 +2,14 @@
 
 One top-level theorem, `CYCLOTOMIC_FIELD_PID_13`, accounts for about
 **22.7% of the surviving claims** in the [81,168,680-claim FLT proof](REDUCTIONS.md).
-That makes the proof of the class number result for 13 a promising
-place to compare alternative proof generators. The fraction measures
-claim slots. It gives neither a time share nor an achievable saving.
+[Reproving its 62 norm identities](../CHALLENGE.md#reproving-the-cyclotomic-norms)
+subsequently brought FLT down to **63,586,720 claims**. The
+[updated counts](fermat-norm-files.tsv) place the theorem at about
+3% of the new file, including the entire replacement library.
 
 A separate controlled test on `ONE_OR_PRIME` saved **5.75% of claims**
 even after applying the seven existing reductions to both producers.
-All experiments use the released checker unchanged. No new FLT proof
-or timing is claimed here.
+All experiments use the released checker unchanged.
 
 ## Where the FLT slots come from
 

@@ -2983,6 +2983,19 @@ After `atoms-fermat` the last step can also be run separately as
 `CPU=12 KEEP=1 make data-fermat`. The SHA-256 of `build/fermat-data.50` is
 `80341f87762b645433a72ce0a623808f1060f3fe96fd008a42a1d4e262ce431b`.
 
+### Reproving the 62 cyclotomic norm identities
+
+[Reducing powers between multiplications](CHALLENGE.md#reproving-the-cyclotomic-norms)
+saves 16,550,260 claims after compound substitution, counting the
+new proofs and their dependencies. Both checkers accepted the
+2,331,882,523-byte, **63,586,720-claim** file from the beginning.
+The FLT statement, axiom policy, 26 required declarations and released
+checker are unchanged. The [paired measurements](CHALLENGE.md#measurements)
+include the original pruned proof as a control. In the first pair on
+the new proof the release used 45.27 s and 13.23 GiB peak RSS against
+87.29 s and 14.27 GiB for unmodified C, on CPU 17 without page advice.
+Run `CPU=17 make challenge` after `make prune-fermat` to reproduce.
+
 ### Matched runs on shorter native proofs
 
 Each [six-order comparison](benchmark/shortened-pairs.py) crosses

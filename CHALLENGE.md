@@ -5,6 +5,11 @@ file accepted from the beginning by the [released checker](README.md#reproduce).
 Lower is better. The original [project specification](HANDOFF.md)
 remains the reference for checker verification.
 
+**Best result in this repository** · [63,586,720 claims](benchmark/challenge-norms.json),
+42.00% fewer than the original pruned proof. Replacing the 62 norm
+calculations saved 16,550,260 claims after the previous seven passes.
+Two independent producer runs gave identical complete proof files.
+
 ## Fixed task and checkers
 
 * Use the `fermat` task, with the [independent closed statement](proof/plain_fermat.ml),
@@ -37,8 +42,24 @@ remains the reference for checker verification.
 
 Start with [setup](README.md#reproduce) and the [single-file FLT
 proof](README.md#single-file-conversion) through `make prune-fermat`.
-Choose an available CPU in place of 17. To score another candidate
-after building `make checker build/measure`, run
+Choose an available CPU in place of 17.
+
+```sh
+CPU=17 make challenge
+```
+
+This produces `build/fermat-norms.50`. It builds missing [reduction
+stages](benchmark/REDUCTIONS.md), runs HOL Light for the auxiliary
+proof, joins and prunes, then checks the control and candidate with
+both programs. Use `FRESH=1 CPU=17 make challenge` to rebuild the
+norm proofs when the final file already exists. The default reuses
+a matching certificate and always runs both checkers from scratch.
+An existing file with the wrong digest stops the run. Allow room for
+the reduction stages and about 7 GB of additional temporary files.
+The launcher reserves a much larger virtual address range than its
+peak resident set.
+
+To score another candidate, first run `make checker build/measure`.
 
 ```sh
 CPU=17 python3 benchmark/challenge.py --control build/fermat-pruned.50
@@ -62,7 +83,100 @@ remains the primary speed comparison.
 |---|---:|---:|---:|---:|---:|---:|
 | [Original pruned](benchmark/challenge-control.json) | 109,639,392 | 3,915,837,298 | 69.11 | 126.48 | 21,136,696 | 23,052,332 |
 | [Seven reductions](benchmark/challenge-data.json) | 80,136,980 | 3,072,656,638 | 60.12 | 109.00 | 17,672,768 | 19,585,708 |
+| [New norm proofs](benchmark/challenge-norms.json) | **63,586,720** | 2,331,882,523 | 45.27 | 87.29 | 13,871,916 | 14,965,036 |
+
+A [repeat run](benchmark/challenge-repeat.json) of `CPU=17 make challenge`
+reused the certificates and checked both again from the beginning.
+The release and C took 69.39 s and 132.40 s on the control, then
+42.58 s and 86.79 s on the new proof. Peak RSS was unchanged.
+
+The new certificate’s SHA-256 is
+`cd777eb24a19164b28c9461f4c633e845697fedf426f24d478046d33e8f64da7`.
+An initial test with a 28 GiB virtual-address limit exited with status
+111 during allocation. The table uses the normal launcher settings
+for all three files. The checkers and measurement harness used no
+precomputed mathematical results.
 
 The [first seven reductions](benchmark/REDUCTIONS.md) use the existing
 proof stream. [Source attribution](benchmark/PRODUCER.md) identifies
 the cost of the cyclotomic class number proof within that stream.
+
+## Reproving the cyclotomic norms
+
+The [original proof](https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/FLT/cyclotomic_class.ml#L593-L644)
+uses `RING_RULE` to prove a product of twelve conjugates has the
+specified norm. We keep all 62 witnesses, the bound of 5,950, the prime
+enumeration and the Galois argument. The change is confined to the
+universal ring identities inside `RING_RULE`.
+
+In the universal ring subproof the carrier is the whole type and the
+antecedent is $1+x+\cdots+x^{12}=0$. Multiplying by $x-1$ gives
+$x^{13}=1$. The [new HOL Light code](scripts/norms.ml) proves the
+period and memoizes proofs of $x^n=x^{n\bmod 13}$. It reduces exponents
+in each factor, multiplies two reduced polynomials, normalizes, reduces
+powers once more and normalizes again. Each intermediate product thus
+has degree at most 24 before reduction and at most 12 afterwards.
+The original universal ring procedure proves the final, small identity.
+The result has the original unreduced left side, including association,
+coefficient zeros and variable names.
+
+The [producer](scripts/norms.py) builds the needed prefix of HOL Light’s
+ring library in a private copy and extracts the universal ring procedure
+from the pinned source. Each of the 62 results has one hypothesis about
+the carrier. The [joiner](benchmark/join-fermat.cpp) redirects uses only
+when both the conclusion and that hypothesis match in a shared dictionary
+of typed, named terms. The surrounding FLT proof handles the carrier
+hypothesis as before. No open hypothesis is exported from the final
+theorem. The auxiliary input to the join is itself a derivation.
+
+To merge two load orders the [driver](benchmark/norm_proof.py) keeps
+the defining theorem of `ARB` available and consistently renames the
+fresh type variables inferred in `ring_sub` and `ring_pow`. This avoids
+a spurious difference in declaration equations. The join can change
+the order of declarations. The resulting standalone proof is subject
+to the original checker, including the original 26 pins.
+
+### Accounting for shared work
+
+[Per-prime costs](benchmark/norm-cost.json) use zero-based theorem slots.
+The [dependency pass](benchmark/sequents.cpp) walks backwards, tracking
+one bit per selected root plus a bit for outside uses. Keep other
+exports, axioms, definitions and type witnesses live. Count a claim used
+only by one selected proof as private, a claim used by several of them
+once as shared, and leave anything also used elsewhere out of the saving.
+
+| Claims | Previous FLT proof | Standalone replacement proof |
+|---|---:|---:|
+| Private to individual norm identities | 16,583,192 | 854,191 |
+| Shared by several identities only | 1,010,987 | 108,482 |
+| Other claims | 62,542,801 | 81,733 |
+| Total | 80,136,980 | 1,044,406 |
+
+These columns have different scopes. The last row of the first column
+is the full previous proof. The second column includes the supporting
+library for the new lemmas. Redirecting the roots also lets pruning
+remove other work, including repeated declarations. The score comes
+from the final file alone.
+
+### Where the remaining claims come from
+
+The [updated file counts](benchmark/fermat-norm-files.tsv) track the
+62,542,314 surviving slots from the previous proof. The new 1,044,406
+slots get their own row. The original `FLT/cyclotomic_class.ml`
+contribution fell from 18,892,020 to 1,302,053 claims. After it,
+the largest original files are `Elliptic/ecthreefive.ml` (1,143,556)
+and `Library/ringtheory.ml` (1,027,034).
+
+The [phrase boundaries](benchmark/PRODUCER.md#bounding-a-single-named-theorem)
+put 845,101 to 854,094 of the surviving original slots inside
+`CYCLOTOMIC_FIELD_PID_13`. Charging **all** the new claims to this
+theorem, including the supporting library, gives 1,889,507 to
+1,898,500 claims, or **2.97–2.99%** of the whole proof.
+
+After `make challenge` and the [original attribution run](benchmark/PRODUCER.md#reproduction),
+run `CPU=17 make attribute-norms` once to rebuild the norm proofs, join
+them, check the pruned bytes and record `build/attribution/norms.map`.
+The joiner identifies 115 coalesced claims so that each original slot
+has an entry in the map. Rerun `python3 benchmark/attribution.py --norms`
+to use the saved map. Add `--pid` for the phrase bounds if the export
+has the two timed markers. The checker reads none of this profiling data.

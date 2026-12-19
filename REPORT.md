@@ -361,3 +361,11 @@ prime ideals above each of 62 distinct rational primes. It needs one
 norm certificate per prime. The [proof-shortening challenge](CHALLENGE.md)
 measures alternative proofs of these identities by rechecking FLT
 in full. The fraction of claims is not an estimate of elapsed time.
+
+[Reproving these norms](CHALLENGE.md#reproving-the-cyclotomic-norms)
+keeps the original witnesses. It uses the cyclotomic equation to
+reduce powers modulo 13 between multiplications. Whole-proof checking
+confirmed a reduction from 80,136,980 to **63,586,720 claims**.
+The released checker and unmodified C took 45.27 s and 87.29 s on
+this file in [one pair](benchmark/challenge-norms.json) without page
+advice. Two generations of the full certificate agreed byte for byte.

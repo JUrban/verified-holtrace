@@ -1,6 +1,6 @@
 # verified-holtrace
 
-[Mission status](STATUS.md#mission-status) · The verified checker beat C on one core. Sub-second FLT remains open. The [new challenge](CHALLENGE.md) is to shorten the proof on the fixed release.
+[Mission status](STATUS.md#mission-status) · The verified checker beat C on one core. Sub-second FLT remains open. The [proof-shortening challenge](CHALLENGE.md) has reached **63,586,720 claims** on the fixed release.
 
 **[HT_TASK_MACHINE](proof/typed_assembly.ml#L128)** is a HOL Light theorem about a 25,981-byte x86-64 HOLTrace checker. For any input bytes and [task](proof/typed_task.ml), under the call contract, returning 1 implies a derivation of the specified closed goal with empty hypotheses in the checked theory. The task supplies three permitted axiom statements and a list of required declarations. The proof covers parsing, all ten inference rules, definitions, subset types and the final comparison.
 
@@ -19,7 +19,7 @@ The second row uses `--huge-pages` and a [modified C control](benchmark/referenc
 
 **Fused application handler.** `build/checker-fused` has its [own clean proof](RESULTS.md#clean-fused-proof). On the original proof with [no page advice](RESULTS.md#fused-application-without-page-advice) it took **70.60 s** against **134.04 s** for unmodified C, a median paired saving of **47.03%** on CPU 11. In a [direct comparison without page advice](RESULTS.md#comparing-the-two-x86-images-without-page-advice) the two verified builds were close at 71.41 s and 71.53 s.
 
-**Shorter proofs.** On the [same 81,168,680-claim proof](RESULTS.md#same-partitioned-proof-against-c), the fused image took **45.92 s** median against **100.35 s** for the modified C control. Both requested huge pages. A separate [layout comparison](RESULTS.md#partitioned-atomic-proof) measured **44.68 s** for this file. [Seven proof reductions](benchmark/REDUCTIONS.md) produced a separate, smaller proof with 80,136,980 claims. Both checkers accepted it. The timings exclude offline proof production. [Reproduction commands](#reproduce-a-shorter-native-proof) · [Cold input and zstd timings](RESULTS.md#local-storage-and-compressed-input)
+**Shorter proofs.** On the [same 81,168,680-claim proof](RESULTS.md#same-partitioned-proof-against-c), the fused image took **45.92 s** median against **100.35 s** for the modified C control. Both requested huge pages. A separate [layout comparison](RESULTS.md#partitioned-atomic-proof) measured **44.68 s** for this file. After [seven proof reductions](benchmark/REDUCTIONS.md), [reproving 62 norm identities](CHALLENGE.md#reproving-the-cyclotomic-norms) brought the total to 63,586,720 claims. The released checker and unmodified C took 45.27 s and 87.29 s in [one pair without page advice](benchmark/challenge-norms.json). The timings exclude offline proof production. [Reproduction commands](#reproduce-a-shorter-native-proof) · [Cold input and zstd timings](RESULTS.md#local-storage-and-compressed-input)
 
 **[Trust boundary](SOUNDNESS.md#fermat-trust-boundary)** — the derivation has no model premise. Given a universe with a small infinite domain, the [semantic corollaries](SOUNDNESS.md#semantic-corollaries) give model existence, validity and [FLT in HOL Light’s native arithmetic](SOUNDNESS.md#fermat-in-host-arithmetic). These results rely on HOL Light and OCaml, the s2n-bignum x86 model, correct loading of the code, layout and task data, stable input, the OS and hardware. Allocation, I/O and reporting the return bit are external. The checker validates the actual proof from the beginning. No trace digest, theorem import or pruner verdict is trusted.
 
@@ -132,6 +132,7 @@ theorems. The result is a standalone HOLTrace 1 proof. The linked
 checker reads it from the beginning with exactly the original FLT task.
 
 ```sh
+CPU=17 make challenge                        # shortest proof and paired control
 CPU=18 make test-reduce                      # public controls, including restart
 CPU=14 THROUGH=atoms-partitioned make reduce-fermat
 make fused-checker                           # build the faster linked checker
@@ -146,8 +147,8 @@ The [timed layout](RESULTS.md#partitioned-atomic-proof) starts from
 collisions between variable and constant masks, adding 548,504 unused
 variable declarations. It changes no inference. This is a separate
 branch from the last reduction. Use `CPU=14 THROUGH=data make reduce-fermat`
-to generate the smallest proof, or omit `THROUGH` to stop at atomic
-substitution.
+to generate the input to the norm replacement, or omit `THROUGH` to stop at atomic
+substitution. `make challenge` includes these reductions and reproves the norms.
 
 | Stage | Native FLT proof in `build/` | Claims | Named term declarations |
 |---|---|---:|---:|
@@ -159,9 +160,12 @@ substitution.
 | [Under binders](RESULTS.md#matching-free-occurrences-under-binders) | `fermat-lambda.50` | 85,265,785 | 185,181,071 |
 | [Atomic substitution](RESULTS.md#matching-atomic-terms-by-type) | `fermat-atoms.50` | 81,168,680 | 177,879,099 |
 | [Compound substitution](RESULTS.md#matching-compound-data-terms) | `fermat-data.50` | 80,136,980 | 175,656,492 |
+| [Reproved cyclotomic norms](CHALLENGE.md#reproving-the-cyclotomic-norms) | `fermat-norms.50` | 63,586,720 | 131,490,208 |
 
-See the [stage counts, timings and SHA-256 values](benchmark/REDUCTIONS.md).
-Allow 35 GB of extra disk space for one branch. The stages run
+See the [first seven reductions](benchmark/REDUCTIONS.md) and
+[proof generation and timings](CHALLENGE.md#measurements).
+Allow 35 GB of extra disk space for one reduction branch and about 7 GB
+for the norm replacement. The stages run
 serially and retain their outputs for reuse. The producer prunes
 after each reduction, leaving final term placement intact. It checks
 each new file with both C and the released checker and compares its
@@ -178,7 +182,8 @@ proof is timed in the [paired studies](RESULTS.md#matched-runs-on-shorter-native
 [Source attribution and producer experiments](benchmark/PRODUCER.md)
 trace surviving claims back to HOL Light files. One top-level theorem,
 `CYCLOTOMIC_FIELD_PID_13`, accounts for about 22.7% of the atomic
-proof. A separate [producer test](benchmark/producer-prime.json) on
+proof. Including the [new norm proofs](CHALLENGE.md#where-the-remaining-claims-come-from)
+puts it at about 3% of the new certificate. A separate [producer test](benchmark/producer-prime.json) on
 `ONE_OR_PRIME` saved 5.75% of claims after the same seven reductions.
 Run `CPU=18 make study-producer` after setup to repeat the smaller test.
 
