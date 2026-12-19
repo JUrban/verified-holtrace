@@ -104,8 +104,10 @@ def main():
         parser.error("--refs requires --late")
     if args.late and not args.frame:
         parser.error("--late requires --frame")
-    if args.frame and (not args.near or args.profile):
-        parser.error("--frame requires --near without --profile")
+    if args.frame and not args.near:
+        parser.error("--frame requires --near")
+    if args.profile and args.frame and not args.refs:
+        parser.error("linked profiles support --near and --refs")
     if args.near and not args.mask:
         parser.error("--near requires --mask")
     if args.mask and not args.compact:
@@ -216,14 +218,14 @@ def main():
                     install(out/"typed.bin", build/("typed-"+mode+".bin"))
             if args.profile:
                 subprocess.run(["make", "link-near-profile"], cwd=root, check=True)
-                name = "typed-near-profile"
+                name = target+"-profile"
                 size = os.environ.get("PROFILE_MIB", "full")
                 if size != "full":
                     size = str(int(size))
                     name += "-"+size
                 with (build/(name+".json")).open("w") as log:
                     subprocess.run(["python3", "benchmark/typed-profile.py",
-                                    build/"fermat-pruned.50", size, "--near"], cwd=root,
+                                    build/"fermat-pruned.50", size, "--refs" if args.refs else "--near"], cwd=root,
                                    stdout=log, check=True)
                 return
     if args.prove or args.compose:

@@ -1715,8 +1715,8 @@ A fresh `make prove-late` replay is pending.
 
 ### Malformed inputs at the linked entry
 
-`CPU=18 make test-linked` builds the locality, fused reader and direct
-dispatch versions without page advice. It needs no FLT data. Their
+`CPU=18 make test-linked` builds the locality, fused reader, direct
+dispatch and shared operand versions without page advice. It needs no FLT data. Their
 [linked executables](tests/linked.py) agreed on all 2,083 cases, with
 53 acceptances. The input set includes all prefixes of the box trace,
 all 256 opcodes at three positions, printable and malformed records at
@@ -1804,8 +1804,33 @@ a space.
 [Five rotations](benchmark/refs.json) used the same 128 MiB anchor
 prefix and preflight checks as the single-reference probes. The
 simplest version, `refs-0`, took 4.44% less time by ratio of medians.
-Its range overlaps that of `refs-2`. Further work starts with `refs-0`
-to avoid introducing special type cases. These probes are unverified.
+Its range overlaps that of `refs-2`. The proof uses `refs-0` to avoid
+introducing special type cases.
+
+### Shared operand decoder
+
+`CPU=18 make test-refs-start` checks a [200-byte decoder](src/operand.S)
+and [wrapper](src/fast_args.S) against the `refs-0` probe. Both the
+linked image and the complete `typed-refs-start` executable matched
+that probe byte for byte. The two launchers passed prime.50, the
+60-region entry audit and the declaration tests. The [inventory](tests/forms-refs.md)
+has 97 forms, with 7,594 core positions including padding and 21 in
+the starter. The extra form is `sub r32,i8` on the rejection path.
+
+[HT_OPERAND_SUBROUTINE](proof/operand_read.ml) checks short, absolute
+and relative references, including rejection on overflow or a missing
+slot. [HT_FAST_ARGS](proof/fast_args.ml) composes three calls and
+checks the payload ends exactly after the third operand. It has the
+same contract as HT_ARGS_SUBROUTINE with the code replaced, including
+the 72-byte scratch allowance. Both passed incrementally. The linked
+proof via `make prove-refs` is pending.
+
+| Artifact | SHA-256 |
+|---|---|
+| `build/typed-refs-start` | `c1c16e0f0a9342bc657aeff4b99908c204bb7de7eb564bdb758f90df43b79f2b` |
+| `build/typed-refs-base` | `9b5c752f3e1e638b77c8c4b0c6a8a961b20df7b3bb5688203ec2dce4330130c3` |
+| 26,621-byte image | `44347f7a37566b3f1c4cca6981e698a4abd3aff4aa8066c1b963baac2a1677a2` |
+| 25,981-byte checker | `74f0acbaca9e51c0688cf597d525d2bf9eaa523b0fa8674472252cb8ea20855e` |
 
 ### Experimental filtered interner
 

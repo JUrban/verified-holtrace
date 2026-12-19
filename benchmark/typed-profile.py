@@ -13,7 +13,8 @@ import time
 
 cpu = int(os.environ.get("CPU", "17"))
 os.sched_setaffinity(0, {cpu})
-near = sys.argv[3:] == ["--near"]
+refs = sys.argv[3:] == ["--refs"]
+near = refs or sys.argv[3:] == ["--near"]
 if sys.argv[3:] and not near:
     raise ValueError("unexpected profiling mode")
 full = sys.argv[2] == "full"
@@ -56,7 +57,8 @@ if near:
     image = Path("build/typed-profile.image").read_bytes()
     assert image[640:] == code
     extra["image"] = hashlib.sha256(image).hexdigest()
-    assert extra["image"] == "2c2026f327b537db4eab1a487537d02436e0038ac28487badec47331994ee4e8"
+    assert extra["image"] == ("44347f7a37566b3f1c4cca6981e698a4abd3aff4aa8066c1b963baac2a1677a2"
+                              if refs else "2c2026f327b537db4eab1a487537d02436e0038ac28487badec47331994ee4e8")
 parts = [Path(f) for f in Path("build/typed-parts.txt").read_text().splitlines()]
 assert b"".join(p.read_bytes() for p in parts) == code
 with tempfile.TemporaryDirectory(dir="build") as tmp:

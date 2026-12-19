@@ -10,6 +10,7 @@ def specialize(root):
     # including the calling convention expected by both consumers.
     once(root/"Makefile", "check: build/typed build/bijtheorem.so",
          "check: build/args.o build/typed build/bijtheorem.so")
+    once(root/"Makefile", "-DHT_NEAR_PROFILE -DHT_SAMPLE", "-DHT_NEAR_PROFILE -DHT_HINT_SCAN -DHT_SAMPLE")
     for name in ("comb", "abs"):
         path = root/"proof"/(name+".ml")
         once(path, "let ht_"+("combine" if name == "comb" else "abs")+"_mc =",

@@ -225,7 +225,7 @@ core-fermat:
 replay: core
 	scripts/replay.sh
 clean:
-	rm -f build/paired-refs-{base,snapshot}.json build/typed-refs{,.classes,.bin} build/typed-refs-{start,base}{,.bin,.image}
+	rm -f build/typed-refs-profile*.json build/paired-refs-{base,snapshot}.json build/typed-refs{,.classes,.bin} build/typed-refs-{start,base}{,.bin,.image}
 	rm -f build/paired-late-{base,snapshot}.json build/typed-late{,.classes,.bin} build/typed-late-{start,base}{,.bin,.image}
 	rm -f build/late.{o,bin} build/bucket-{20,22,25,28}-{4,6,7,8,10,12,15}{,.image} build/bucket-{atom,offset,narrow}.json
 	rm -f build/typed-scan-{base,start}{,.image,.bin} build/{hint-scan-test,hint-scan.json,paired-scan-{base,snapshot}.json,scan-{base,start}{,.image}}
@@ -2045,7 +2045,7 @@ bench-adapt: test-adapt build/measure
 	done
 
 .PHONY: test-linked
-test-linked: typed-near typed-frame typed-late
+test-linked: typed-near typed-frame typed-late typed-refs
 	taskset -c $${CPU:-17} python3 tests/linked.py
 
 # Use stdin so a local symlink to a trace works as well as a regular file.
@@ -2111,3 +2111,19 @@ test-refs-start: typed-refs test-fast-args
 		taskset -c $${CPU:-17} python3 tests/anchors.py build/typed-refs-$$mode && \
 		taskset -c $${CPU:-17} build/typed-refs-$$mode prime build/prime.50 || exit 1; \
 	done
+
+.PHONY: test-refs-forms test-refs-cosim
+test-refs-forms: typed-refs
+	python3 tests/forms.py --refs | cmp - tests/forms-refs.md
+test-refs-cosim: test-refs-forms
+	tests/cosim.sh --refs
+
+.PHONY: bench-refs-snapshot bench-refs-base
+bench-refs-snapshot: typed-refs reference-snapshot build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot build/reference-snapshot/holtrace-verify build/typed-refs-start build/fermat-pruned.50 >build/paired-refs-snapshot.json
+bench-refs-base: typed-refs build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --base build/holtrace-20261122/holtrace-verify build/typed-refs-base build/fermat-pruned.50 >build/paired-refs-base.json
+
+.PHONY: profile-refs
+profile-refs:
+	CPU=$${CPU:-17} python3 scripts/wide.py --compact --mask --near --frame --late --refs --profile
