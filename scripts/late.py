@@ -83,4 +83,7 @@ def specialize(root):
         FST;SND;ht_outer_select;HT_OUTER_C_OFFSET]]""")
     once(p/"typed_normal.ml", "HT_TD_REGULAR)", "HT_LATE_REGULAR)")
     once(root/"scripts/prove.sh", "HT_FRAME_SUBROUTINE;",
-         "HT_FRAME_SUBROUTINE;HT_LATE_PROBE;HT_LATE_STORE;HT_LATE_HOOK;HT_LATE_DECL_GATE;HT_LATE_FORWARD;HT_LATE_REGULAR;")
+         "HT_FRAME_SUBROUTINE;HT_LATE_PROBE;HT_LATE_STORE;HT_LATE_HOOK;HT_LATE_DECL_GATE;HT_LATE_FORWARD;")
+    # Like HT_TD_REGULAR, the internal rule is parameterized by job.
+    # Exported machine theorems must still pass direct closure checks.
+    once(root/"scripts/prove.sh", "HT_TD_REGULAR;", "HT_TD_REGULAR;HT_LATE_REGULAR;")

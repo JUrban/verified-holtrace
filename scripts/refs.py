@@ -18,5 +18,5 @@ def specialize(root):
         once(path, "concl ht_args_mc", "concl ht_fast_args_mc")
         once(path, ",ht_args_mc,", ",ht_fast_args_mc,")
         once(path, "HT_ARGS_SUBROUTINE)", "HT_FAST_ARGS)")
-    once(root/"scripts/prove.sh", "HT_LATE_REGULAR;",
-         "HT_LATE_REGULAR;HT_OPERAND_SUBROUTINE;HT_FAST_ARGS;")
+    once(root/"scripts/prove.sh", "HT_LATE_FORWARD;",
+         "HT_LATE_FORWARD;HT_OPERAND_SUBROUTINE;HT_FAST_ARGS;")
