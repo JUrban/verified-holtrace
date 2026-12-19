@@ -10,6 +10,7 @@ info = machine()
 parser = argparse.ArgumentParser()
 modes = parser.add_mutually_exclusive_group()
 modes.add_argument("--hint-c", action="store_true")
+modes.add_argument("--library", choices=("prime", "multi"))
 modes.add_argument("--base", action="store_true")
 modes.add_argument("--snapshot", action="store_true")
 modes.add_argument("--origin", action="store_true")
@@ -18,7 +19,12 @@ for field in ("c", "candidate", "path"):
 args = parser.parse_args()
 c, candidate, path = args.c, args.candidate, args.path
 fingerprint = digest(path)
-if fingerprint != "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36":
+target = args.library or "fermat"
+if fingerprint != {
+        "prime": "dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631",
+        "multi": "7d5960716543bdd12c7e2aaddbf97073527f657e8c5f9527a796b6dafc3a8710",
+        "fermat": "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36",
+}[target]:
     raise ValueError("unexpected proof")
 if args.origin:
     if (c, candidate) not in [(f"build/{prefix}-control", f"build/{prefix}-direct")
@@ -30,6 +36,13 @@ elif args.snapshot:
             "build/typed-start", "build/typed-mask-start", "build/typed-near-start"):
         raise ValueError("use the reserved snapshot and the linked starter with page hints")
     info["c_variant"] = "reference-thp.py --snapshot"
+elif args.library:
+    if (c, candidate) != ("build/holtrace-20261122/holtrace-verify", "build/typed-library"):
+        raise ValueError("use unmodified C and the linked library binary")
+    image = digest(candidate+".image")
+    if image != "c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc":
+        raise ValueError("unexpected linked checker")
+    info.update(target=target, checker_image=image, page_advice=False)
 elif args.base:
     if (c, candidate) != ("build/holtrace-20261122/holtrace-verify", "build/typed-start-base"):
         raise ValueError("use unmodified C and the linked starter without explicit page hints")
@@ -48,13 +61,13 @@ delay = 45 if candidate == "build/typed-near-start" else 65
 if delay != 65:
     info["page_sample_delay_s"] = delay
 pairs = []
-for i in range(5):
+for i in range(25 if target == "prime" else 5):
     order = [i % 2, 1 - i % 2]
     pair = []
     for j in order:
         program = programs[j]
-        verdict, timing = run(program["binary"], path, bool(j) or args.origin, faults=sample_pages,
-                              sample_pages=sample_pages, sample_delay=delay)
+        verdict, timing = run(program["binary"], path, bool(j) or args.origin, faults=sample_pages or bool(args.library),
+                              sample_pages=sample_pages, sample_delay=delay, target=target)
         if verdict != program.setdefault("verdict", verdict):
             raise ValueError("verdict changed")
         pair.append(dict(program=j, **timing))

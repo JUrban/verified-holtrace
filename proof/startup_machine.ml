@@ -57,3 +57,28 @@ let ht_check_start () =
   same "../digits.bin"; same "../short.bin"; do_list check [105;110;100];
   do_list (check o dest_small_numeral o rand) (dest_list(rhs(concl ht_startup_mc)));
   same "../typed.bin"; close_in ic;;
+
+(* The two library instances with the same linked initializer. *)
+let ht_start_library_spec =
+ `!a bs pc stack layout cells ends room limit pool arena count lb lc lh ids
+       ra b x y ptr ws op bijbase size root pins axs symbols nc vr vectors tybase tbl.
+    ht_start_layout (ht_library_task g) a bs pc stack layout cells ends room limit pool arena count lb lc lh ids
+       ptr ws op bijbase size root pins axs symbols nc vr vectors tybase tbl
+    ==> hoare x86
+      (ht_start_entry (ht_library_task g) a bs pc stack layout cells ends room limit pool arena count lb lc lh ids
+       ra b x y ptr ws op bijbase size root pins axs symbols nc vr vectors tybase tbl)
+      (\s. ht_drive_return stack ra b x y (read RAX s) s /\
+           (read RAX s = word 0 \/ read RAX s = word 1 /\
+            ?ds. ht_full_check ht_flt_policy (MAP val bs) = SOME(ds,[],g) /\
+                 ht_library_result t (MAP ht_translate ds)))`;;
+
+let ht_start_library g t th =
+  prove (vsubst [g,`g:term`;t,mk_var("t",type_of t)] ht_start_library_spec,
+    REPEAT GEN_TAC THEN REWRITE_TAC[ht_start_layout] THEN STRIP_TAC THEN
+    MATCH_MP_TAC HT_START_THEN THEN ASM_REWRITE_TAC[] THEN
+    MATCH_MP_TAC th THEN ASM_REWRITE_TAC[]);;
+
+let HT_START_PRIME_MACHINE =
+  ht_start_library `ht_prime_target` `ht_plain_prime` HT_PRIME_MACHINE;;
+let HT_START_JORDAN_MACHINE =
+  ht_start_library `ht_jordan_target` `ht_plain_jordan` HT_JORDAN_MACHINE;;

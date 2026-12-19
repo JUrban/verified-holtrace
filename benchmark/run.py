@@ -48,14 +48,14 @@ def read_pages(pid):
     return dict(anonymous_kib=sizes["Anonymous"], anon_huge_kib=sizes["AnonHugePages"])
 
 
-def run(binary, path, typed, faults=False, sample_pages=False, sample_delay=65):
+def run(binary, path, typed, faults=False, sample_pages=False, sample_delay=65, target="fermat"):
     with open(path, 'rb') as stream:
         start = time.monotonic_ns()
         command = ['build/measure', binary]
         if typed or faults:
             command.append('--latency')
         if typed:
-            command.extend(['fermat', path])
+            command.extend([target, path])
         if sample_pages:
             with subprocess.Popen(command, stdin=stream, stdout=subprocess.PIPE,
                                   stderr=subprocess.PIPE) as proc:
@@ -71,8 +71,17 @@ def run(binary, path, typed, faults=False, sample_pages=False, sample_delay=65):
         else:
             child = subprocess.run(command, stdin=stream, capture_output=True)
         verdict = child.stdout.decode().strip()
-        accepted = (verdict == "accepted fermat statement with 26 declaration checks"
-                    if typed else verdict.startswith("verified "))
+        if target == "fermat":
+            accepted = (verdict == "accepted fermat statement with 26 declaration checks"
+                        if typed else verdict.startswith("verified "))
+        else:
+            c_verdict = {
+                "prime": ("verified 2398513 bytes, 359399 lines, 597 types, 176338 terms, "
+                          "91068 infs, 91068 thms, 6 typedefs"),
+                "multi": ("verified 878049841 bytes, 114150258 lines, 235641 types, 57722762 terms, "
+                          "28085600 infs, 28085600 thms, 26 typedefs"),
+            }[target]
+            accepted = verdict == (f"accepted {target} statement in trace context" if typed else c_verdict)
         if child.returncode or not accepted:
             raise RuntimeError((child.returncode, verdict, child.stderr))
         elapsed = (time.monotonic_ns() - start) / 1e9
