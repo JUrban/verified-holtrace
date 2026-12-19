@@ -1738,7 +1738,12 @@ HT_START_TASK_MACHINE, all three linked instances, HT_START_MODEL_MACHINE
 and HT_START_ARITH_MACHINE. They have no open hypotheses or free term
 variables. `check_axioms()` and `ht_check_start()` passed, and `cmp`
 matched the linked executable and image against the timing build.
-A fresh `make prove-late` replay is pending.
+The first clean `make prove-late` reached the same final theorems, then
+the audit reported an open typed interface. The sole free variable was
+`job` in the internal `HT_LATE_REGULAR`. At `71254a2` the audit checks
+it alongside `HT_TD_REGULAR` after [generalizing the task](proof/typed_task.ml#L57).
+The exported theorems still have direct closure checks. The corrected
+audit passed in the incremental session. A fresh replay is running.
 
 | Artifact | SHA-256 |
 |---|---|
@@ -2343,6 +2348,24 @@ startup proofs also contain HT_TYPED_ARITH_MACHINE and the linked
 prime and Jordan corollaries. The universe assumption belongs to
 the semantic and host arithmetic results. The task derivation and
 its FLT instance remain independent of it.
+
+### Universe construction replays
+
+Two fresh `make semantic` runs from Git archives, without checkpoints,
+exited successfully with `SEMANTIC_CHECKED`.
+
+| Revision | Additional results |
+|---|---|
+| `cd7d46381126dd4445dcf79d04dc4147a966c9b6` | [HT_FINITE_UNIVERSE and HT_FINITE_DOMAIN](proof/universe_codes.ml) give a witness on natural-number codes. |
+| `c0687f257908a6a6797418a295d0c0277efec01b` | Repeated the finite construction and added [HT_HARRISON_UNIVERSE and HT_HARRISON_ARITH](proof/universe_infinite.ml). |
+
+The second run checked that all four results have no open hypotheses
+or free term variables and ran `check_axioms()`. The [infinite-domain
+bound](SOUNDNESS.md#what-can-be-constructed-inside-hol-light) occurs
+inside the implications of the latter two theorems. Neither run
+activated the extra axiom proposed in HOL Light’s `Model/modelset.ml`.
+These proofs extend the functional arithmetic result. They do not
+alter the linked image.
 
 ### Compact machine proof replay
 

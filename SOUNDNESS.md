@@ -114,7 +114,7 @@ graphs of size below the bound. Removing the reserved code from a
 countably infinite subset yields the required `i`. `HT_HARRISON_ARITH`
 combines this construction with `HT_FLT_CHECK_ARITH`. A successful
 functional check and these cardinal hypotheses suffice for native FLT.
-No new axiom is installed.
+No new axiom is installed. [Both clean replays](RESULTS.md#universe-construction-replays) passed.
 
 [Harrison’s Model/modelset.ml](https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/Model/modelset.ml#L48-L96)
 proves its active `I_AXIOM` for **finite** individuals and a countable
