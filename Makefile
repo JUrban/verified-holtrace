@@ -1856,3 +1856,9 @@ test-near-start: typed-near
 .PHONY: bench-near-snapshot
 bench-near-snapshot: typed-near reference-snapshot build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot build/reference-snapshot/holtrace-verify build/typed-near-start build/fermat-pruned.50 >build/paired-near-snapshot.json
+
+.PHONY: test-near-forms test-near-cosim
+test-near-forms: typed-near
+	python3 tests/forms.py --near | cmp - tests/forms-near.md
+test-near-cosim: test-near-forms
+	tests/cosim.sh --near

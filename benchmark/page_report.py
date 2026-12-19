@@ -9,6 +9,9 @@ import sys
 def summarize(path):
     report = json.loads(Path(path).read_text())
     programs = report["programs"]
+    delay = report.get("page_sample_delay_s", 65)
+    if delay not in (45, 65):
+        raise ValueError("unexpected page sampling delay")
     paired = "pairs" in report
     groups = ([{"samples": pair} for pair in report["pairs"]] if paired else report["triples"])
     if len(programs) != (2 if paired else 3) or report["size"] != 3915837298 or report["sha256"] != (
@@ -36,7 +39,7 @@ def summarize(path):
             j, pages = sample["program"], sample["pages"]
             wall, when = sample["wall_s"], pages["elapsed_s"]
             huge, anon = pages["anon_huge_kib"], pages["anonymous_kib"]
-            if not (65 <= when < wall and anon > 0 and 0 <= huge <= anon <= sample["rss_kib"]):
+            if not (delay <= when < wall and anon > 0 and 0 <= huge <= anon <= sample["rss_kib"]):
                 raise ValueError("invalid page sample", sample)
             times[j] = wall
             coverage[j].append(huge / anon)

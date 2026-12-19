@@ -43,6 +43,10 @@ if not args.origin:
     variant = "snapshot" if args.snapshot else "hint" if args.hint_c else "original"
     programs[0]["image_sha256"] = check_reference(c, variant)
 sample_pages = args.hint_c or args.base or args.snapshot
+# Leave time to read smaps even if locality reduces the wall time below 65 s.
+delay = 45 if candidate == "build/typed-near-start" else 65
+if delay != 65:
+    info["page_sample_delay_s"] = delay
 pairs = []
 for i in range(5):
     order = [i % 2, 1 - i % 2]
@@ -50,7 +54,7 @@ for i in range(5):
     for j in order:
         program = programs[j]
         verdict, timing = run(program["binary"], path, bool(j) or args.origin, faults=sample_pages,
-                              sample_pages=sample_pages)
+                              sample_pages=sample_pages, sample_delay=delay)
         if verdict != program.setdefault("verdict", verdict):
             raise ValueError("verdict changed")
         pair.append(dict(program=j, **timing))

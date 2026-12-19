@@ -48,7 +48,7 @@ def read_pages(pid):
     return dict(anonymous_kib=sizes["Anonymous"], anon_huge_kib=sizes["AnonHugePages"])
 
 
-def run(binary, path, typed, faults=False, sample_pages=False):
+def run(binary, path, typed, faults=False, sample_pages=False, sample_delay=65):
     with open(path, 'rb') as stream:
         start = time.monotonic_ns()
         command = ['build/measure', binary]
@@ -60,7 +60,7 @@ def run(binary, path, typed, faults=False, sample_pages=False):
             with subprocess.Popen(command, stdin=stream, stdout=subprocess.PIPE,
                                   stderr=subprocess.PIPE) as proc:
                 try:
-                    output = proc.communicate(timeout=65)
+                    output = proc.communicate(timeout=sample_delay)
                 except subprocess.TimeoutExpired:
                     sampled_at = (time.monotonic_ns() - start) / 1e9
                     pages = read_pages(proc.pid)

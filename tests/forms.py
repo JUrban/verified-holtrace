@@ -8,7 +8,13 @@ import sys
 import tempfile
 
 mask = sys.argv[1:2] == ["--mask"]
-if mask:
+near = sys.argv[1:2] == ["--near"]
+if near:
+    del sys.argv[1]
+    image = Path("build/typed-near-start.image").read_bytes()
+    core = Path("build/typed-near-start.bin").read_bytes()
+    expected = "2c2026f327b537db4eab1a487537d02436e0038ac28487badec47331994ee4e8"
+elif mask:
     del sys.argv[1]
     image = Path("build/typed-mask-start.image").read_bytes()
     core = Path("build/typed-mask-start.bin").read_bytes()
@@ -141,9 +147,10 @@ def samples(key, rows):
 groups = collect()
 pool = {"reg": [], "mem": []}
 count = core.count(bytes.fromhex("4869c131c0c361"))
-if count != (17 if mask else 18):
+if count != (14 if near else 17 if mask else 18):
     raise ValueError("unexpected interner count")
-print(f"""# Instruction forms in the linked checker{", mask variant" if mask else ""}
+variant = ", locality variant" if near else ", mask variant" if mask else ""
+print(f"""# Instruction forms in the linked checker{variant}
 
 The {count} compact interners each save three bytes by returning zero on a
 full-table miss via `31 c0 c3` (XOR and RET) inside the little-endian
