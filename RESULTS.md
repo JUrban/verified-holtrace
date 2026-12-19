@@ -2464,8 +2464,8 @@ released image. Each passed prime.50 and the declaration tests.
 
 The last variant took 2.75% less time by ratio of medians on the
 larger prefix. Its range (8.026–8.221 s) overlaps the control
-(8.204–8.465 s). These are four rotations under load. The three
-probes have no machine theorem or full-file timing result here.
+(8.204–8.465 s). These are four rotations under load. The first two
+probes remain prefix experiments.
 
 `make fused-checker` builds the third variant with the standard
 launcher. Its image matches the third probe byte for byte. The
@@ -2490,6 +2490,27 @@ corrupted seeds. Repeat with `python3 tests/entry.py --compact --startup
 | `build/checker-fused` | `f8fa03c9d54c3eda3eb34833565526e33e46f4d58924e0bc38b0f7efc5eed025` |
 | `build/checker-fused.image` | `9694458574115110f84344dc471459ce122374d9fe0c488f3e79721b0bf3b11f` |
 | `build/checker-fused.bin` | `0da7dec2498b598b297153001f479c08677e30f4bbfd2e64e3443fa06f33680b` |
+
+On the [full original pruned file](benchmark/fused-full.json), all
+twelve processes returned success with all 26 anchors on CPU 17. Both
+used `--huge-pages`. Other cores were running a second series, proof
+jobs and validation of rewritten files.
+
+| Six alternating pairs | Wall median s | Range s | User median s | System median s | Peak KiB |
+|---|---:|---:|---:|---:|---:|
+| Released | 64.352 | 57.862–78.899 | 55.512 | 9.068 | 21,958,388 |
+| Fused | 57.802 | 56.987–63.676 | 53.821 | 3.827 | 21,958,392 |
+
+The fused version finished first in all six pairs. The median
+within-pair ratio was 0.944 for wall time and 0.973 for user CPU time.
+All 30 s samples showed at least 99.997% coverage. System time varied
+from 3.79 to 22.57 s in the control, with up to 896,614 minor faults.
+This makes the size of the elapsed-time gain uncertain. In the first
+three pairs, with system time below 5.1 s for both programs, the
+ratios were 0.960, 0.963 and 0.985. The [audit](benchmark/matched.py)
+keeps all pairs. Run `python3 benchmark/matched.py --summary
+benchmark/fused-full.json` to check order, proof identity, verdicts,
+image digests, page samples and ratios against the recorded data.
 
 ### Proof shortening and sharing
 

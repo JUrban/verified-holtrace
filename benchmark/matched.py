@@ -11,9 +11,7 @@ images = {"verified-holtrace": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e
           "checker-fused": "9694458574115110f84344dc471459ce122374d9fe0c488f3e79721b0bf3b11f"}
 
 
-def treatment(name, proof):
-    binary = "build/"+name
-    path = f"build/fermat-{proof}.50"
+def identity(proof):
     if proof == "pruned":
         sha = "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36"
         claims = 109639392
@@ -23,10 +21,66 @@ def treatment(name, proof):
         report = json.loads(Path(__file__).with_name(f"{stem}-fermat.json").read_text())
         sha = report["after"]["sha256"]
         claims = report["after"]["claims"]
+    return sha, claims
+
+
+def treatment(name, proof):
+    binary = "build/"+name
+    path = f"build/fermat-{proof}.50"
+    sha, claims = identity(proof)
     if digest(path) != sha or digest(binary+".image") != images[name]:
         raise ValueError(f"unrecognized {proof} or image for {name}")
     return dict(binary=binary, elf=digest(binary), image=images[name], path=path,
                 sha256=sha, claims=claims)
+
+
+def summarize(path):
+    report = json.loads(Path(path).read_text())
+    a, b = report["treatments"]
+    if a["binary"] != "build/verified-holtrace":
+        raise ValueError("unexpected control")
+    if a["binary"] == b["binary"]:
+        if a["elf"] != b["elf"] or a["path"] != "build/fermat-closed.50":
+            raise ValueError("different programs or wrong baseline in input comparison")
+    elif (a["path"] != "build/fermat-pruned.50" or a["path"] != b["path"]
+          or b["binary"] != "build/checker-fused"):
+        raise ValueError("different proofs or wrong programs in code comparison")
+    for spec in (a, b):
+        name = spec["binary"].removeprefix("build/")
+        proof = spec["path"].removeprefix("build/fermat-").removesuffix(".50")
+        if (spec["image"] != images[name] or spec["path"] != f"build/fermat-{proof}.50"
+                or identity(proof) != (spec["sha256"], spec["claims"])):
+            raise ValueError("unexpected input or checker")
+    results = [[], []]
+    ratios = []
+    user = []
+    for i, pair in enumerate(report["pairs"]):
+        if [r["treatment"] for r in pair] != [i%2, 1-i%2]:
+            raise ValueError("unexpected treatment order")
+        for r in pair:
+            page = r["pages"]
+            if (r["verdict"] != "accepted fermat statement with 26 declaration checks"
+                    or not 30 <= page["elapsed_s"] < r["wall_s"]
+                    or not 0 <= page["anon_huge_kib"] <= page["anonymous_kib"] <= r["rss_kib"]
+                    or not page["anonymous_kib"]):
+                raise ValueError("unexpected verdict or sample")
+            results[r["treatment"]].append(r)
+        x, y = (rows[-1] for rows in results)
+        ratios.append(y["wall_s"]/x["wall_s"])
+        user.append(y["user_s"]/x["user_s"])
+    if (len(ratios) != 6 or ratios != report["ratios"]
+            or median(ratios) != report["median_ratio"]):
+        raise ValueError("inconsistent ratios")
+    print("CPU",report["cpu"],"huge pages requested",report["huge_pages"])
+    for spec, rows in zip((a, b), results):
+        print(spec["binary"], spec["path"])
+        for key in ("wall_s", "user_s", "sys_s", "rss_kib", "minor_faults"):
+            values = [r[key] for r in rows]
+            print(key, "median", median(values), "range", min(values), max(values))
+        coverage = [r["pages"]["anon_huge_kib"]/r["pages"]["anonymous_kib"] for r in rows]
+        print("coverage", min(coverage), max(coverage))
+    for label, values in (("wall",ratios), ("user",user)):
+        print(label, "median ratio", median(values), "pairs", *(round(r,5) for r in values))
 
 
 def main():
@@ -60,4 +114,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv)==3 and sys.argv[1]=="--summary":
+        summarize(sys.argv[2])
+    else:
+        main()
