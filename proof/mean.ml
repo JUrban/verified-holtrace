@@ -4,7 +4,7 @@ needs "../proof/interpretation.ml";;
 
 let HT_MEAN_TYPED = prove
  (`!(u:ht_cosmos) ops c rho sigty syms t a.
-    ht_universe_ok u /\ ht_values u c /\ ht_plain_good sigty syms t a ==>
+    ht_universe_ok u /\ ht_sort_values u c /\ ht_plain_good sigty syms t a ==>
     ht_mean u ops c rho t IN ht_domain u (ht_sortof ops rho a)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   MP_TAC (SPECL [`u:ht_cosmos`;`ht_valuations (u:ht_cosmos) ops c`;
@@ -103,7 +103,7 @@ let HT_FACTOR = prove
 
 let HT_DEFINE_VALUE = prove
  (`!(u:ht_cosmos) ops c es t b.
-     ht_universe_ok u /\ ht_values u c /\ ht_pgood es t b /\
+     ht_universe_ok u /\ ht_sort_values u c /\ ht_pgood es t b /\
      ALL (\x. MEM x (ht_plain_vars b)) (ht_ptmvars t)
      ==> ?f. (!s. f s IN ht_domain u s) /\
              (!rho. f (ht_sortof ops rho b) = ht_mean u ops c rho t)`,
@@ -142,7 +142,7 @@ let HT_PRED_DOMAIN_DEPENDENCE = prove
 
 let HT_PRED_DOMAIN_SMALL = prove
  (`!(u:ht_cosmos) ops c axioms es n k a r vs b p.
-    ht_universe_ok u /\ ht_values u c /\ ht_models u (ht_valuations u ops c) axioms es /\
+    ht_universe_ok u /\ ht_sort_values u c /\ ht_models u (ht_valuations u ops c) axioms es /\
     ht_pupdate axioms es (HPSubset n k a r vs b p) ==>
     !rho. ht_usmall u (ht_pred_domain u ops c b p rho)`,
   REPEAT GEN_TAC THEN DISCH_THEN (CONJUNCTS_THEN2 ASSUME_TAC
@@ -154,7 +154,7 @@ let HT_PRED_DOMAIN_SMALL = prove
 
 let HT_DEFINE_OPERATOR = prove
  (`!(u:ht_cosmos) ops c axioms es n k a r vs b p.
-    ht_universe_ok u /\ ht_values u c /\ ht_models u (ht_valuations u ops c) axioms es /\
+    ht_universe_ok u /\ ht_sort_values u c /\ ht_models u (ht_valuations u ops c) axioms es /\
     ht_pupdate axioms es (HPSubset n k a r vs b p) ==>
     ?f. (!s. ht_usmall u (f s)) /\
         (!rho. f (MAP rho vs) = ht_pred_domain u ops c b p rho)`,

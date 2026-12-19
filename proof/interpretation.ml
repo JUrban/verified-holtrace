@@ -41,8 +41,8 @@ let HT_VALUATIONS_FAMILY = prove
   REWRITE_TAC[ht_family;ht_valuations] THEN
   MESON_TAC[HT_ASSIGNS_WORLD;HT_ASSIGNS_MODIFY;HT_ASSIGNS_INSTANCE]);;
 
-let ht_values = new_definition
- `ht_values (u:ht_cosmos) c <=> !n:string. !s. c n s IN ht_domain u s`;;
+let ht_sort_values = new_definition
+ `ht_sort_values (u:ht_cosmos) c <=> !n:string. !s. c n s IN ht_domain u s`;;
 
 let ht_pick = new_definition
  `ht_pick (u:ht_cosmos) s = @x. x IN ht_domain u s`;;
@@ -70,13 +70,13 @@ let ht_defaults = new_definition
    \p. ht_world_name u c (FST p) (ht_sortof ops rho (SND p))`;;
 
 let HT_DEFAULTS = prove
- (`!(u:ht_cosmos) ops c rho. ht_universe_ok u /\ ht_values u c ==>
+ (`!(u:ht_cosmos) ops c rho. ht_universe_ok u /\ ht_sort_values u c ==>
     ht_assigns u ops c rho (ht_domain u o ht_sortof ops rho) (ht_defaults u ops c rho)`,
-  REWRITE_TAC[ht_values;ht_assigns;ht_defaults;FST;SND;HT_WORLD_NAME;o_THM] THEN
+  REWRITE_TAC[ht_sort_values;ht_assigns;ht_defaults;FST;SND;HT_WORLD_NAME;o_THM] THEN
   REPEAT STRIP_TAC THEN REWRITE_TAC[ht_world_name] THEN COND_CASES_TAC THEN ASM_SIMP_TAC[HT_PICK]);;
 
 let HT_VALUATIONS_INHABITED = prove
- (`!(u:ht_cosmos) ops c. ht_universe_ok u /\ ht_values u c ==>
+ (`!(u:ht_cosmos) ops c. ht_universe_ok u /\ ht_sort_values u c ==>
     ?d v. ht_valuations u ops c d v`,
   REWRITE_TAC[ht_valuations] THEN MESON_TAC[HT_DEFAULTS]);;
 
