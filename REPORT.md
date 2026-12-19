@@ -118,7 +118,8 @@ defining `num` and the recursive arithmetic definitions. The functional
 proof passed a clean replay at `d93b6b0`. [Four clean machine replays](RESULTS.md#semantic-proof-replay)
 passed at `f8785d8`, including the linked compact and locality images.
 The [timed image](RESULTS.md#combined-checker) passed the same
-arithmetic proof at `fdb9d4a`. Its executable was reproduced byte for byte.
+arithmetic proof at `fdb9d4a` and again in a clean public clone
+at `7f2319f`. Its executable was reproduced byte for byte.
 
 [HT_PRIME_MACHINE and HT_JORDAN_MACHINE](SOUNDNESS.md#library-instances)
 specialize the same theorem to ONE_OR_PRIME and JORDAN_SCHOENFLIES_S2

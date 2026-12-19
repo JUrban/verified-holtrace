@@ -2126,6 +2126,13 @@ the model and host arithmetic corollaries. The build compared the linked
 section with the image supplied to HOL Light. The checker, the complete
 section and the ELF matched the timed build byte for byte.
 
+A [fresh public clone at the report revision](https://github.com/JUrban/verified-holtrace/tree/7f2319f4a6b1905a90886a660bea03fde4095031)
+ran `make setup`, `make -j2 test test-pages test-checker test-checker-forms test-ingest`,
+`make reference-snapshot` and `make prove-checker`. This second clean
+run on the same host also reached `TYPED_CHECKED`. All three SHA-256
+values above matched, as did [both normalized C images](REPORT.md#reproduction).
+Neither replay used a checkpoint.
+
 For five alternating pairs per FLT comparison, use
 `CPU=17 make bench-checker-snapshot bench-checker-base`. The former
 selects `--huge-pages` and the C snapshot control, the latter the default
