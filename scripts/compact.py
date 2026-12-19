@@ -96,11 +96,11 @@ let HT_TD_SEED_WORDS ="""),
     src = src[:a] + '  machine) exit 2\n' + src[b:]
     if src.count("HT_TYPED_MACHINE;") != 1:
         raise ValueError("unexpected typed audit")
-    src = src.replace("file=../../proof/typed_assembly.ml", "file=../../proof/startup_machine.ml")
+    src = src.replace("file=../../proof/typed_model.ml", "file=../../proof/startup_model.ml")
     src = src.replace('ht_check_typed "../typed.bin"; check_axioms();',
                       'ht_check_start (); check_axioms();')
     script.write_text(src.replace("HT_TYPED_MACHINE;", "HT_TYPED_MACHINE;HT_START_MACHINE;"
-                                 "HT_START_TASK_MACHINE;HT_START_THEN;HT_START_ENTRY;HT_START_RESET;"
+                                 "HT_START_MODEL_MACHINE;HT_START_TASK_MACHINE;HT_START_THEN;HT_START_ENTRY;HT_START_RESET;"
                                  "HT_STARTUP;HT_START_FRAME;HT_START_DATA;HT_COMPACT_PROBE;"
                                  "HT_COMPACT_WALK;HT_COMPACT_FAIL;HT_BIND_SUBROUTINE;"
                                  "HT_FILTER_MISS;HT_COMPACT_SEED;"))
