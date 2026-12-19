@@ -67,6 +67,30 @@ repeated all five samples. The table uses only the completed batches.
 These are baseline measurements. The C program accepts X statements
 as supplied and does not check the meaning of the final label. The [wide x86 checker](#checking-the-fixed-flt-history) checks the pruned file with the fixed goal and dependencies.
 
+### Independent kernel replay of the pruned file
+
+`CPU=18 make replay-single` finished with `SINGLE_REPLAY_OK` on the
+3,915,837,298-byte file above. The [script](scripts/replay-single.sh)
+starts HOL Light afresh, disables theorem imports, compares the claims
+and checks the exact closed conclusion. The [source lock](README.md#source-lock)
+identifies the unmodified HOLTrace restore worker. Its counts were
+
+| Items | Total | Matched existing | Introduced |
+| --- | ---: | ---: | ---: |
+| Axioms | 3 | 3 | 0 |
+| Type definitions | 25 | 16 | 9 |
+| Constant declarations | 3,558 | 240 | 3,318 |
+
+The kernel processed 568,791 types, 212,606,319 terms and 109,639,392
+claims. The sole named theorem was `FERMAT_LAST_THEOREM`. The script
+compared it against the statement fixed before restoration, checked
+that the hypothesis list was empty and compared the axiom lists before
+and after. The process exited successfully with 30,472.09 s user time,
+253.96 s system time and 36,098,688 KiB peak RSS. The 9 h 32 min 16 s
+wall time includes pauses during separate timing experiments. This is
+an independent correctness check. The x86 checker consumes only the
+proof file and its own initialized state.
+
 ## Conditions
 
 Ubuntu 24.04.3, Linux 7.0.0-44-generic x86-64, glibc 2.39. Intel Xeon Platinum 8173M, nominal 2 GHz, 56 physical cores and 112 logical processors exposed by /proc/cpuinfo. MemTotal 263665776 KiB. No control over frequency or turbo and no exclusive host access. CPU 18 was pinned unless specified otherwise, with concurrent proof work on the host. Hardware cycles were unavailable under perf_event_paranoid=4.

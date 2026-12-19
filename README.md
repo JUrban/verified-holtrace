@@ -410,8 +410,9 @@ C accepts arbitrary X lines. A malicious label alone can name any theorem.
 process with no theorem imports. The restore worker can introduce checked
 definitions. It compares all the claims, forbids new axioms and fails on
 an unresolved X. After restoring, the script checks the exact closed
-statement written before replay and checks the axioms again. A negative
-control with the FERMAT_LAST_THEOREM label attached to ONE_OR_PRIME passed
+statement written before replay and checks the axioms again. The [full pruned replay](RESULTS.md#independent-kernel-replay-of-the-pruned-file)
+checked 109,639,392 claims and matched all three axioms without adding any.
+A negative control with the FERMAT_LAST_THEOREM label attached to ONE_OR_PRIME passed
 the C checker and the kernel inference checks. The final statement
 comparison rejected it.
 
