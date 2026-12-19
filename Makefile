@@ -226,7 +226,7 @@ replay: core
 	scripts/replay.sh
 clean:
 	rm -f build/marker-{0,15,19,31}{,.image} build/marker.json build/marker-long.json build/anchor-512.50
-	rm -f build/typed-marker{,.bin,.classes} build/typed-marker-{base,start}{,.bin,.image}
+	rm -f build/paired-marker-{base,snapshot}.json build/typed-marker{,.bin,.classes} build/typed-marker-{base,start}{,.bin,.image}
 	rm -f build/typed-refs-profile*.json build/paired-refs-{base,snapshot}.json build/typed-refs{,.classes,.bin} build/typed-refs-{start,base}{,.bin,.image}
 	rm -f build/paired-late-{base,snapshot}.json build/typed-late{,.classes,.bin} build/typed-late-{start,base}{,.bin,.image}
 	rm -f build/late.{o,bin} build/bucket-{20,22,25,28}-{4,6,7,8,10,12,15}{,.image} build/bucket-{atom,offset,narrow}.json
@@ -2047,7 +2047,7 @@ bench-adapt: test-adapt build/measure
 	done
 
 .PHONY: test-linked
-test-linked: typed-near typed-frame typed-late typed-refs
+test-linked: typed-near typed-frame typed-late typed-refs typed-marker
 	taskset -c $${CPU:-17} python3 tests/linked.py
 
 # Use stdin so a local symlink to a trace works as well as a regular file.
@@ -2149,3 +2149,15 @@ test-marker-start: typed-marker test-fast-args
 		taskset -c $${CPU:-17} python3 tests/anchors.py build/typed-marker-$$mode && \
 		taskset -c $${CPU:-17} build/typed-marker-$$mode prime build/prime.50 || exit 1; \
 	done
+
+.PHONY: test-marker-forms test-marker-cosim
+test-marker-forms: typed-marker
+	python3 tests/forms.py --marker | cmp - tests/forms-marker.md
+test-marker-cosim: test-marker-forms
+	tests/cosim.sh --marker
+
+.PHONY: bench-marker-snapshot bench-marker-base
+bench-marker-snapshot: typed-marker reference-snapshot build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot build/reference-snapshot/holtrace-verify build/typed-marker-start build/fermat-pruned.50 >build/paired-marker-snapshot.json
+bench-marker-base: typed-marker build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --base build/holtrace-20261122/holtrace-verify build/typed-marker-base build/fermat-pruned.50 >build/paired-marker-base.json

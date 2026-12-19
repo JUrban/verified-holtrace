@@ -1742,7 +1742,7 @@ A fresh `make prove-late` replay is pending.
 ### Malformed inputs at the linked entry
 
 `CPU=18 make test-linked` builds the locality, fused reader, direct
-dispatch and shared operand versions without page advice. It needs no FLT data. Their
+dispatch, shared operand and marker bit 15 versions without page advice. It needs no FLT data. Their
 [linked executables](tests/linked.py) agreed on all 2,083 cases, with
 53 acceptances. The input set includes all prefixes of the box trace,
 all 256 opcodes at three positions, printable and malformed records at
@@ -1923,6 +1923,30 @@ outliers, including a 4.885 s control run and two longer-prefix runs
 with over 120,000 minor faults. Proof jobs and a full-file profile
 ran on other cores. The small differences on these prefixes give
 little evidence about full-file performance.
+
+### Marker bit 15 build
+
+`CPU=18 make test-marker-start test-linked test-marker-forms` checks
+the [assembler and proof specialization](scripts/marker.py). The
+launcher with page advice matched the `marker-15` probe byte for byte.
+Both launchers passed prime.50, the 60-region startup test, declaration
+tests and the five-way linked regression. The [instruction list](tests/forms-marker.md)
+substitutes `bt r32,i8` for `shl r32,cl`. No change was made to the
+31-bit operand fields or the test distinguishing a lambda from an
+application in the close routine.
+
+The variable case sets a bit in a zeroed 32-bit register using the
+low five bits of the variable ID. The projection loop and recursive
+close set bit 15 at each lambda. The selection, variable, application,
+lambda and reassembly steps passed incrementally. A clean replay
+of `make prove-marker` is pending.
+
+| Artifact | SHA-256 |
+|---|---|
+| `build/typed-marker-start` | `6aca6106f25cac37317121a9c916c84e1ead429df82df013193abb7563a81606` |
+| `build/typed-marker-base` | `7ea1830084351e43502e09dabbf10e3f7e047f1f50350815c2a12895b087aec5` |
+| 26,621-byte image | `6bf2b259bdbb67d4ea9e40fe3e62d3db2975ca60a6789262456bdfbec835aee9` |
+| 25,981-byte checker | `9b4d93cb5515a53ec5fc5410c2e49c7c2d77e146edd9175ae13c5732e2edc575` |
 
 ### Experimental filtered interner
 
