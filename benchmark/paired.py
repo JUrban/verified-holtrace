@@ -8,7 +8,9 @@ from run import digest, machine, run
 
 info = machine()
 parser = argparse.ArgumentParser()
-parser.add_argument("--hint-c", action="store_true")
+modes = parser.add_mutually_exclusive_group()
+modes.add_argument("--hint-c", action="store_true")
+modes.add_argument("--origin", action="store_true")
 for field in ("c", "candidate", "path"):
     parser.add_argument(field)
 args = parser.parse_args()
@@ -16,7 +18,11 @@ c, candidate, path = args.c, args.candidate, args.path
 fingerprint = digest(path)
 if fingerprint != "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36":
     raise ValueError("unexpected proof")
-if args.hint_c:
+if args.origin:
+    if (c, candidate) != ("build/origin-control", "build/origin-direct"):
+        raise ValueError("use the two origin probes")
+    info["control"] = "compact with graph dump disabled"
+elif args.hint_c:
     if Path(c) != Path("build/reference-thp/holtrace-verify"):
         raise ValueError("use the separately built reference with page advice")
     info["c_variant"] = "reference-thp.py"
@@ -29,7 +35,7 @@ for i in range(5):
     pair = []
     for j in order:
         program = programs[j]
-        verdict, timing = run(program["binary"], path, bool(j), faults=args.hint_c)
+        verdict, timing = run(program["binary"], path, bool(j) or args.origin, faults=args.hint_c)
         if verdict != program.setdefault("verdict", verdict):
             raise ValueError("verdict changed")
         pair.append(dict(program=j, **timing))
@@ -46,6 +52,7 @@ ratios = []
 for pair in pairs:
     wall = {r["program"]: r["wall_s"] for r in pair}
     ratios.append(wall[1]/wall[0])
+info["direct_over_control" if args.origin else "candidate_over_c"] = ratios
 print(json.dumps(dict(**info, programs=programs, pairs=pairs, file=path, size=Path(path).stat().st_size,
-                      candidate_over_c=ratios, median_ratio=statistics.median(ratios),
+                      median_ratio=statistics.median(ratios),
                       sha256=fingerprint), indent=2))
