@@ -107,3 +107,12 @@ let HT_MEMIT = prove
     THEN ACCEPT_TAC output;
     RULE_ASSUM_TAC (REWRITE_RULE[WORD_RULE `word_sub s (word 8):int64 =
       word_add (word_sub s (word 24)) (word 16)`]) THEN MONOTONE_MAYCHANGE_TAC]);;
+
+let HT_MCHOICE_INIT = prove
+ (`(!pc flag. ht_mchoice pc flag (word(pc+234))) /\
+   (!pc. ht_mchoice pc (word 0) (word(pc+238)))`,
+  REWRITE_TAC[ht_mchoice;WORD_ZX_0;BIT_WORD_0]);;
+
+let HT_MOUTPUT_SAME = prove
+ (`!nodes:num->ht_local->bool. !j u. nodes j u /\ ht_plain_local u ==> ?i. nodes i u`,
+  MESON_TAC[]);;

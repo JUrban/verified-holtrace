@@ -60,9 +60,12 @@ def main():
     mode.add_argument("--profile", action="store_true")
     mode.add_argument("--filter", action="store_true")
     parser.add_argument("--compact", action="store_true")
+    parser.add_argument("--mask", action="store_true", help="use direct projection in the compact tree")
     mode.add_argument("--thp", action="store_true", help="ask Linux for huge pages in the launcher")
     mode.add_argument("--multi", action="store_true")
     args = parser.parse_args()
+    if args.mask and not args.compact:
+        parser.error("--mask requires --compact")
     if args.compact and (args.filter or args.profile or args.multi or args.prove):
         parser.error("--compact supports standalone build or --compose")
     base = Path(__file__).resolve().parents[1]
@@ -77,6 +80,9 @@ def main():
     if args.compact:
         import compact
         compact.specialize(root)
+        if args.mask:
+            import project_mask
+            project_mask.specialize(root)
     if args.thp:
         once(root/"Makefile", "-DHT_WIDE -o $@ src/typed_launch.c",
              "-DHT_WIDE -DHT_THP -o $@ src/typed_launch.c")
@@ -108,25 +114,26 @@ def main():
         return
     target = "typed-filter" if args.filter else "typed-wide"
     if args.compact:
-        target = "typed-compact"
+        target = "typed-mask" if args.mask else "typed-compact"
         binder = (out/"bindcode.bin").read_bytes()
-        if len(binder) != 77 or (out/"typed.bin").read_bytes().count(binder) != 18:
+        if len(binder) != 77 or (out/"typed.bin").read_bytes().count(binder) != (17 if args.mask else 18):
             raise ValueError("unexpected linked compact binder count")
     if args.thp:
         target += "-thp"
     for suffix in ("", ".bin", ".classes"):
         shutil.copy(out/("typed"+suffix), build/(target+suffix))
+    if args.mask or (args.compact and args.compose):
+        shutil.copy(out/"typed.bin", out/"typed-compact.bin")
+        subprocess.run(["make", "link-start", "build/mask_project.bin"], cwd=root, check=True)
+        starter = "typed-mask-start" if args.mask else "typed-start"
+        for suffix in ("", ".bin", ".image"):
+            shutil.copy(out/("typed-start"+suffix), build/(starter+suffix))
     if args.prove or args.compose:
         for directory in ("local", "hol-light", "holtrace-20261122"):
             (out/directory).symlink_to(build/directory)
         subprocess.run(["cp", "-R", "--reflink=auto", build/"s2n-bignum", out], check=True)
         if args.compose:
             subprocess.run(["make", "-j2", "check"], cwd=root, check=True)
-            if args.compact:
-                shutil.copy(out/"typed.bin", out/"typed-compact.bin")
-                subprocess.run(["make", "link-start", "build/mask_project.bin"], cwd=root, check=True)
-                for suffix in ("", ".bin", ".image"):
-                    shutil.copy(out/("typed-start"+suffix), build/("typed-start"+suffix))
             subprocess.run(["scripts/prove.sh", "typed"], cwd=root, check=True)
         else:
             subprocess.run(["make", "-j2", "prove-outer"], cwd=root, check=True)

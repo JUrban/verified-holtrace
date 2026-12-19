@@ -1801,3 +1801,12 @@ bench-snapshot: typed-start reference-snapshot build/measure
 .PHONY: test-pages
 test-pages:
 	python3 benchmark/page_report.py --archive | cmp - benchmark/PAGES.md
+
+.PHONY: typed-mask prove-mask test-mask-start
+typed-mask:
+	python3 scripts/wide.py --compact --mask
+prove-mask:
+	python3 scripts/wide.py --compact --mask --compose
+test-mask-start: typed-mask
+	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup build/typed-mask-start build/fermat-pruned.50
+	taskset -c $${CPU:-17} python3 tests/anchors.py build/typed-mask-start

@@ -48,7 +48,8 @@ let HT_SI_STORAGE = prove
     ALL (nonoverlapping (tbl,8*(2 EXP 24))) writes ==>
     ht_key_reads ks base t`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
-  MP_TAC(SPEC_ALL HT_KEEP_DICTIONARY) THEN
+  MP_TAC(SPECL [`ht_hash cap`;`cap:num`;`base:int64`;`tbl:int64`;`ks:int64 list`;
+                `s:x86state`;`t:x86state`] HT_KEEP_DICTIONARY) THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[] THEN CONJ_TAC THEN MATCH_MP_TAC HT_PROTECTED_WORDS THEN
     EXISTS_TAC `writes:(int64#num)list` THEN ASM_REWRITE_TAC[];
