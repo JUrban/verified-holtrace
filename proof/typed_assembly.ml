@@ -69,6 +69,7 @@ needs "../../proof/typed_claim.ml";;
 needs "../../proof/typed_define.ml";;
 needs "../../proof/typed_c_enter.ml";;
 needs "../../proof/typed_constant.ml";;
+needs "../../proof/typed_croute.ml";;
 
 let HT_TD_IDENTICAL = prove
  (`ht_drive_mc = ht_typeddrive_mc`,
