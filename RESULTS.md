@@ -1628,6 +1628,27 @@ the anchor regressions with and without page advice. Both executables
 passed. The scanner belongs to the unverified adapter. Use
 `CPU=17 make bench-scan-snapshot bench-scan-base` for whole-process timing.
 
+### Fused reader with huge pages
+
+`CPU=17 make bench-scan-snapshot` ran [five alternating pairs](benchmark/paired-scan-snapshot.json)
+of `typed-scan-start` and the [modified C control](#nearly-full-huge-page-coverage-in-both-programs)
+on warm pruned FLT, with proofs on other cores. The checker uses
+the [cleanly replayed reader image](#record-reader-experiment) with
+an SSE2 name scan in the launcher. Every process accepted. The
+[page samples](benchmark/PAGES.md#fused-reader-against-the-reserved-c-snapshot)
+at 45 s showed 99.9975–99.9976% coverage in the x86 launcher and
+99.7309% in C.
+
+| Program | Median s | Range s | Median user s | Median system s | Peak RSS KiB |
+|---|---:|---:|---:|---:|---:|
+| Modified C | 122.011 | 121.184–122.303 | 114.518 | 7.535 | 23,074,820 |
+| `typed-scan-start` | 67.354 | 66.859–68.139 | 63.491 | 3.780 | 22,064,916 |
+
+The median paired wall-time ratio was 0.55071 (0.54809–0.55776).
+This series includes the scan, allocation and process startup and
+exit. It gives no separate estimate of the benefit of the new record
+reader and the launcher change.
+
 ### Dispatch experiment
 
 `CPU=18 make bench-shortcut` tests [three experimental paths](benchmark/shortcut.S)
