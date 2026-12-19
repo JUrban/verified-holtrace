@@ -75,9 +75,12 @@ def specialize(root):
     once(path, "ht_export_route u pc stack ctx (SOME(c,xs,more)) s", "ht_late_route u pc stack ctx c xs more s")
     once(path, """ASM_REWRITE_TAC[ht_export_route;ht_export_call;FST;SND;ht_outer_select;HT_OUTER_C_OFFSET] THEN
     ASM_CASES_TAC `val(c:byte) = 116` THEN ASM_SIMP_TAC[HT_OUTER_C_OFFSET]""",
-         """ASM_CASES_TAC `val(c:byte) = 116` THEN
-    ASM_SIMP_TAC[ht_late_route;ht_late_hit;ht_late_select;ht_i_call;ht_tail_span;
-      ht_export_route;ht_export_call;FST;SND;ht_outer_select;HT_OUTER_C_OFFSET;ARITH]""")
+         """ASM_CASES_TAC `val(c:byte) = 116` THENL
+     [SUBGOAL_THEN `fresh:int64 = word 0` ASSUME_TAC THENL
+       [FIRST_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
+      ASM_REWRITE_TAC[ht_late_route;ht_late_hit;ht_late_select;ht_i_call;ht_tail_span;ARITH];
+      ASM_REWRITE_TAC[ht_late_route;ht_late_hit;ht_late_select;ht_export_route;ht_export_call;
+        FST;SND;ht_outer_select;HT_OUTER_C_OFFSET]]""")
     once(p/"typed_normal.ml", "HT_TD_REGULAR)", "HT_LATE_REGULAR)")
     once(root/"scripts/prove.sh", "HT_FRAME_SUBROUTINE;",
          "HT_FRAME_SUBROUTINE;HT_LATE_PROBE;HT_LATE_STORE;HT_LATE_HOOK;HT_LATE_DECL_GATE;HT_LATE_FORWARD;HT_LATE_REGULAR;")
