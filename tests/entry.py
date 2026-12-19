@@ -37,6 +37,7 @@ def audit(gdb):
         return [list(map(int, row.split())) for row in
                 Path("tests", name+".tokens").read_text().splitlines()]
 
+    compact = os.environ["HT_COMPACT"] == "1"
     spans = []
 
     def region(name, addr, n):
@@ -82,8 +83,8 @@ def audit(gdb):
         width = 8 << 28
         region(name+" heads", heads, width)
         if name == "types":
-            assert used == 2 <= capacity and words(records, 4) == [0, 0, 1, 1]
-            assert words(heads, 1) == [2]
+            assert used == 2 <= capacity and words(records, 4) == [0, 0, 1, 2 if compact else 1]
+            assert words(heads, 1) == [(3 << 32) + 4 if compact else 2]
             clear(heads+8, width-8)
         else:
             assert used == 0
@@ -133,13 +134,14 @@ def audit(gdb):
 
 
 if __name__ == "__main__":
-    elf, trace = sys.argv[1:]
+    compact = sys.argv[1:2] == ["--compact"]
+    elf, trace = sys.argv[2 if compact else 1:]
     cmd = ["gdb", "-nx", "-q", "-batch", "-iex", "set auto-load off", "-ex", "set python print-stack full",
            "-ex", "set disable-randomization off", "-ex", "break *ht_inference",
            "-ex", "run", "-ex", "delete breakpoints",
            "-ex", "python import runpy; runpy.run_path('tests/entry.py')['audit'](gdb)",
            "--args", elf, "fermat", trace]
-    env = dict(os.environ, HT_ELF=elf, HT_TRACE=trace, DEBUGINFOD_URLS="")
+    env = dict(os.environ, HT_ELF=elf, HT_TRACE=trace, HT_COMPACT=str(int(compact)), DEBUGINFOD_URLS="")
     r = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, text=True, timeout=180)
     print(r.stdout, end="")
     if r.returncode or not any(line.startswith("ENTRY_CHECKED ") for line in r.stdout.splitlines()):

@@ -3,11 +3,15 @@ from hashlib import sha256
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 
+binary = sys.argv[1] if len(sys.argv) > 1 else "build/typed"
+
+
 def check(path, left):
-    p = subprocess.run(["build/typed", "anchors", path], capture_output=True,
+    p = subprocess.run([binary, "anchors", path], capture_output=True,
                        env={**os.environ, "HT_STATS": "1"}, timeout=20)
     if left == 0:
         assert (p.returncode, p.stdout, p.stderr) == (
