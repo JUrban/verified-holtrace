@@ -4,7 +4,7 @@
 
 The [Fermat corollary](proof/typed_assembly.ml#L148) fixes [Fermat’s Last Theorem](proof/plain_fermat.ml), eta, choice, infinity and 26 declarations. The same code also has [prime and Jordan corollaries](SOUNDNESS.md#library-instances) in their traces’ own theories. **[Clean HOL Light replays](RESULTS.md#generalized-call-replay)** passed for both wide and compact machine code, including all three corollaries.
 
-**[One core, 109,639,392 claims](RESULTS.md#page-advice-for-both-programs)** — five alternating pairs on pruned FLT gave 90.29 s median for `build/typed-start` and 126.00 s for a copy of Bernstein’s C checker with the same Linux huge-page advice. The measured program adds a 125-byte initialization prefix to the proved compact checker. Its combined proof is being replayed. The [original C comparison](RESULTS.md#all-six-orders-on-one-core) used different builds.
+**[One core, 109,639,392 claims](RESULTS.md#page-advice-for-both-programs)** — five alternating pairs on pruned FLT gave 90.29 s median for `build/typed-start` and 126.00 s for a copy of Bernstein’s C checker with the same Linux huge-page advice. **Actual coverage differed.** In separate samples, huge pages covered about 18% of C’s anonymous memory and over 99% of the compact checker’s. These are whole-program times including allocation. The measured program adds a 125-byte initialization prefix to the proved compact checker. Its combined proof is being replayed. The [original C comparison](RESULTS.md#all-six-orders-on-one-core) used different builds.
 
 **[Trust boundary](SOUNDNESS.md#fermat-trust-boundary)** — the result is syntactic derivability. It relies on HOL Light and OCaml, the s2n-bignum x86 model, correct loading of the code, layout and task data, stable input, the OS and hardware. Allocation, I/O and reporting the return bit are external. The checker validates the actual proof from the beginning. No trace digest, theorem import or pruner verdict is trusted.
 
@@ -72,7 +72,7 @@ CPU=17 make run-typed-joined # same executable on the unpruned file
 CPU=17 make test-typed-entry # Linux/GDB test of the caller on the pruned file
 CPU=17 make test-thp-entry   # check both optional Linux huge-page launchers
 CPU=17 make bench-thp        # unmodified C, wide and compact with page advice
-CPU=17 make bench-all-hints  # all six orders with page advice for C, wide and startup
+CPU=17 make bench-all-hints  # six orders, both C allocation variants and startup
 CPU=17 make live-pruned      # offline lifetime analysis only
 make test-counters           # Linux, report available process counters
 CPU=17 make bench-reuse      # diagnostic reuse of named-key slots

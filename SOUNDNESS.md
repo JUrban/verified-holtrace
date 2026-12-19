@@ -44,7 +44,9 @@ overlapping entries and padding. Two bytes at offsets 0x6349 and
 0x634a spell the names `a` and `r` and are data. The [compact binder](src/compact.S)
 at 18 sites includes `31 c0 c3` inside the multiplier 0x61c3c031.
 A full-table miss branches into this immediate to execute
-`xor eax,eax` and `ret`. Both decodings are counted. The inventory
+`xor eax,eax` and `ret`. This saves three bytes at each site so the replacement fits the
+original 77-byte slot without moving the surrounding calls. The
+machine proof checks both decodings. Both are counted here. The inventory
 checks that every direct branch and call lands at a decoded instruction.
 The starter has 21 more positions. No `BT` or `BTS` uses memory.
 The variable-offset `BTS` forms are `bts r9d,ecx` and `bts r8d,eax`.

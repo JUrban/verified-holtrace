@@ -1400,6 +1400,30 @@ After preparing the pruned file and reference checker, use
 `CPU=17 make bench-triples` on a similarly quiet host. The target writes
 `build/triples.json` and takes no action on other processes.
 
+### Measuring actual page coverage
+
+`CPU=17 make bench-all-hints` compares the linked starter with the C
+build using page advice and a [second allocation control](benchmark/reserve.h).
+It runs each of the six orders once. The second C build keeps the
+upstream access checks, growth schedule and clearing of each newly
+allocated range. At 16 MiB it moves a vector once into a 32 GiB sparse
+anonymous reservation with `MADV_HUGEPAGE`. Subsequent growth within
+the reservation keeps that mapping, with a hard abort beyond it.
+The control needs a large virtual address space. It uses no proof
+contents or precomputed allocation sizes. The unmodified upstream
+sources and executable are kept separately.
+
+For new page-advice series the [timing wrapper](benchmark/run.py)
+samples `Anonymous` and `AnonHugePages` from the checker child's
+`smaps_rollup` around 65 seconds after launch. The parent and child
+share the same CPU. The measurement includes the read. The snapshot
+is neither a peak nor an average over the run.
+
+Upstream C includes debug paths. To allow for different checkout
+locations the harness compares `objcopy -O binary --remove-section=.note.gnu.build-id`
+images against the three expected C builds. It records both this
+fingerprint and the SHA-256 of the entire ELF used for timing.
+
 ### Generalized call replay
 
 A clean `make prove-typed` at

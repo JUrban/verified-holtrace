@@ -1,11 +1,15 @@
-"""Secondary baseline. Apply the same 128 MiB THP threshold to C vectors."""
+"""Secondary C baselines. Change page advice or reserve space for vector growth."""
+import argparse
 from pathlib import Path
 import shutil
 import subprocess
 from run import digest
 
+parser = argparse.ArgumentParser()
+parser.add_argument("--reserve", action="store_true")
+args = parser.parse_args()
 base = Path("build/holtrace-20261122")
-out = Path("build/reference-thp")
+out = Path("build/reference-reserve" if args.reserve else "build/reference-thp")
 out.mkdir(exist_ok=True)
 if digest(base/"vector.h") != "e5c1c67e2d2192e84a1688a266969bf5cb6961c4f3a2b75f9cf852ab6dea52ef":
     raise ValueError("unexpected upstream vector implementation")
@@ -31,7 +35,17 @@ static void vector_advise(void *ptr, size_t bytes) {
     if (madvise((void *) ((uintptr_t)ptr-offset), bytes+offset, MADV_HUGEPAGE)) abort();
 }
 """
-(out/"vector.h").write_text(prefix + src.replace(
-    needle, needle + " " + chr(92) + "\n    vector_advise(VECTOR_newdata, VECTOR_n*sizeof(X));"))
+if args.reserve:
+    grow = "reallocarray(VECTOR_v->VECTOR_data,VECTOR_n,sizeof(X))"
+    release = "free(VECTOR_v->VECTOR_data)"
+    if src.count(grow) != 1 or src.count(release) != 1:
+        raise ValueError("unexpected vector growth or release")
+    used = "VECTOR_v->VECTOR_data,VECTOR_v->VECTOR_allocated*sizeof(X)"
+    src = src.replace(grow, f"vector_grow({used},VECTOR_n*sizeof(X))")
+    src = src.replace(release, f"vector_release({used})")
+    prefix = Path("benchmark/reserve.h").read_text()
+else:
+    src = src.replace(needle, needle + " " + chr(92) + "\n    vector_advise(VECTOR_newdata, VECTOR_n*sizeof(X));")
+(out/"vector.h").write_text(prefix + src)
 subprocess.run(["make", "-B", "DSECCOMP=", "LIBSECCOMP=", "holtrace-verify"], cwd=out, check=True)
 print(digest(out/"holtrace-verify"))

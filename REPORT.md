@@ -128,8 +128,12 @@ closed goal and unchanged axioms.
 on the same warm 3,915,837,298-byte file. Time includes startup, input
 access and exit. Proof jobs ran on other cores. Both programs requested
 `MADV_HUGEPAGE` on allocations of at least 128 MiB. The [C control](benchmark/reference-thp.py)
-adds the advice to vector allocations in a separate build. Actual page
-allocation differs between the programs. C reads stdin and permits
+adds the advice to vector allocations in a separate build. In [separate samples](RESULTS.md#page-advice-for-both-programs)
+around 65 seconds, huge pages covered 2,631,680 of 14,530,584 KiB of C’s
+anonymous memory and 14,446,592 of 14,446,908 KiB for the compact
+checker with the earlier launcher. The five timed pairs did not
+record coverage. These whole-program times include the effects of
+the allocators and the kernel’s page choices. C reads stdin and permits
 supplied axioms. The x86 checker additionally enforces the goal,
 axioms and declaration policy. All ten runs accepted.
 

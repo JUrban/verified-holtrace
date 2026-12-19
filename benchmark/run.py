@@ -9,6 +9,7 @@ import statistics
 import subprocess
 import sys
 import time
+import tempfile
 
 
 def digest(path):
@@ -16,7 +17,37 @@ def digest(path):
         return hashlib.file_digest(f, 'sha256').hexdigest()
 
 
-def run(binary, path, typed, faults=False):
+def check_reference(binary, variant):
+    # The upstream Makefile uses -g. Absolute build paths affect both
+    # debug information and the GNU build ID. Compare allocated contents
+    # without that note, and always record the actual ELF digest too.
+    expected = {
+        "original": "e96ed5f01adbe5edd791340e8ee3d161664484ccdaa49ea58775b64bb8850877",
+        "hint": "70fc18ddebfa5eb5b838fc7feda07ee890ac5c5a08e859b0efff0618db6464d9",
+        "reserve": "12581213165018fbd609172fd797b84e5d5e7705e6a078fa401aec2980a6da05",
+    }
+    with tempfile.TemporaryDirectory() as work:
+        image = Path(work)/"image"
+        subprocess.run(["objcopy", "-O", "binary", "--remove-section=.note.gnu.build-id",
+                        binary, image], check=True)
+        actual = digest(image)
+    if actual != expected[variant]:
+        raise ValueError(f"unexpected {variant} reference image {actual}")
+    return actual
+
+
+def read_pages(pid):
+    # The measure wrapper forks exactly one checker. Read its aggregate
+    # mapping statistics once while the two processes share the same CPU.
+    checker, = Path(f"/proc/{pid}/task/{pid}/children").read_text().split()
+    fields = Path(f"/proc/{checker}/smaps_rollup").read_text().splitlines()
+    sizes = {k.rstrip(":"): int(n) for k, n, unit in
+             (line.split() for line in fields if line.startswith(("Anonymous:", "AnonHugePages:")))
+             if unit == "kB"}
+    return dict(anonymous_kib=sizes["Anonymous"], anon_huge_kib=sizes["AnonHugePages"])
+
+
+def run(binary, path, typed, faults=False, sample_pages=False):
     with open(path, 'rb') as stream:
         start = time.monotonic_ns()
         command = ['build/measure', binary]
@@ -24,7 +55,20 @@ def run(binary, path, typed, faults=False):
             command.append('--latency')
         if typed:
             command.extend(['fermat', path])
-        child = subprocess.run(command, stdin=stream, capture_output=True)
+        if sample_pages:
+            with subprocess.Popen(command, stdin=stream, stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE) as proc:
+                try:
+                    output = proc.communicate(timeout=65)
+                except subprocess.TimeoutExpired:
+                    sampled_at = (time.monotonic_ns() - start) / 1e9
+                    pages = read_pages(proc.pid)
+                    output = proc.communicate()
+                else:
+                    raise RuntimeError("checker exited before the page sample", output)
+                child = subprocess.CompletedProcess(command, proc.returncode, *output)
+        else:
+            child = subprocess.run(command, stdin=stream, capture_output=True)
         verdict = child.stdout.decode().strip()
         accepted = (verdict == "accepted fermat statement with 26 declaration checks"
                     if typed else verdict.startswith("verified "))
@@ -33,6 +77,8 @@ def run(binary, path, typed, faults=False):
         elapsed = (time.monotonic_ns() - start) / 1e9
         user, system, rss = child.stderr.split()[-3:]
         result = dict(wall_s=elapsed, user_s=float(user), sys_s=float(system), rss_kib=int(rss))
+        if sample_pages:
+            result["pages"] = dict(elapsed_s=sampled_at, **pages)
         if typed or faults:
             result["minor_faults"] = int(child.stderr.split()[-4])
         return verdict, result

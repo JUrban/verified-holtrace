@@ -1750,9 +1750,11 @@ test-origin-fermat: test-origin
 bench-origin: test-origin-fermat build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py --origin build/origin-control build/origin-direct build/fermat-pruned.50 >build/paired-origin.json
 
-.PHONY: bench-all-hints
-bench-all-hints: typed-wide-thp typed-start reference-thp build/measure
-	CPU=$${CPU:-17} python3 benchmark/triples.py build/reference-thp/holtrace-verify build/typed-wide-thp build/typed-start build/fermat-pruned.50 >build/all-hints.json
+.PHONY: reference-reserve bench-all-hints
+reference-reserve: | build
+	python3 benchmark/reference-thp.py --reserve
+bench-all-hints: typed-start reference-thp reference-reserve build/measure
+	CPU=$${CPU:-17} python3 benchmark/triples.py build/reference-thp/holtrace-verify build/reference-reserve/holtrace-verify build/typed-start build/fermat-pruned.50 >build/all-hints.json
 
 .PHONY: test-forms test-cosim
 test-forms: typed-start

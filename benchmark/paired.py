@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import statistics
 import sys
-from run import digest, machine, run
+from run import check_reference, digest, machine, run
 
 info = machine()
 parser = argparse.ArgumentParser()
@@ -26,16 +26,17 @@ elif args.hint_c:
     if Path(c) != Path("build/reference-thp/holtrace-verify"):
         raise ValueError("use the separately built reference with page advice")
     info["c_variant"] = "reference-thp.py"
-elif digest(c) != "89f5ba894c30aabfec4fdee70f940fbb6b2d94d1f5803225e4c3915ff60ef0b4":
-    raise ValueError("unexpected upstream build")
 programs = [dict(binary=b, sha256=digest(b)) for b in (c, candidate)]
+if not args.origin:
+    programs[0]["image_sha256"] = check_reference(c, "hint" if args.hint_c else "original")
 pairs = []
 for i in range(5):
     order = [i % 2, 1 - i % 2]
     pair = []
     for j in order:
         program = programs[j]
-        verdict, timing = run(program["binary"], path, bool(j) or args.origin, faults=args.hint_c)
+        verdict, timing = run(program["binary"], path, bool(j) or args.origin, faults=args.hint_c,
+                              sample_pages=args.hint_c)
         if verdict != program.setdefault("verdict", verdict):
             raise ValueError("verdict changed")
         pair.append(dict(program=j, **timing))
