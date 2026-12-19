@@ -78,3 +78,4 @@ needs "../proof/plain_context.ml";;
 needs "../proof/plain_theory.ml";;
 needs "../proof/plain_fermat.ml";;
 needs "../proof/fermat_model.ml";;
+needs "../proof/interpretation.ml";;
