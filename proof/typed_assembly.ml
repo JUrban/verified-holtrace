@@ -64,6 +64,7 @@ needs "../../proof/typed_transition.ml";;
 needs "../../proof/typed_companion.ml";;
 needs "../../proof/typed_cases.ml";;
 needs "../../proof/typed_forward.ml";;
+needs "../../proof/typed_pick.ml";;
 
 let HT_TD_IDENTICAL = prove
  (`ht_drive_mc = ht_typeddrive_mc`,
