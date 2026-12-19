@@ -53,6 +53,25 @@ def specialize(root):
             path.write_text(out)
 
 
+def framing(root):
+    """Use the verified fused record reader in the same 87-byte slot."""
+    once(root/"src/drive.S", "build/recordcode.bin", "build/frame-byte.bin")
+    path = root/"Makefile"
+    old = "src/drive.S build/headercode.bin build/recordcode.bin"
+    if path.read_text().count(old) != 4:
+        raise ValueError("unexpected record reader dependencies")
+    path.write_text(path.read_text().replace(old, old+" build/frame-byte.bin"))
+    for name in ("drive", "typed_drive", "typed_program"):
+        path = root/"proof"/(name+".ml")
+        if name != "typed_drive":
+            once(path, "concl ht_record_mc", "concl ht_frame_mc")
+        if name != "typed_program":
+            once(path, "142,ht_record_mc", "142,ht_frame_mc")
+            once(path, "HT_RECORD_SUBROUTINE", "HT_FRAME_SUBROUTINE")
+    once(root/"proof/drive.ml", "proof/record.ml", "proof/frame.ml")
+    once(root/"scripts/prove.sh", "HT_START_ARITH_MACHINE;", "HT_START_ARITH_MACHINE;HT_FRAME_SUBROUTINE;")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -63,9 +82,12 @@ def main():
     parser.add_argument("--compact", action="store_true")
     parser.add_argument("--mask", action="store_true", help="use direct projection in the compact tree")
     parser.add_argument("--near", action="store_true", help="group term keys by their larger child")
+    parser.add_argument("--frame", action="store_true", help="use fused printable record reader")
     mode.add_argument("--thp", action="store_true", help="ask Linux for huge pages in the launcher")
     mode.add_argument("--multi", action="store_true")
     args = parser.parse_args()
+    if args.frame and (not args.near or args.profile):
+        parser.error("--frame requires --near without --profile")
     if args.near and not args.mask:
         parser.error("--near requires --mask")
     if args.mask and not args.compact:
@@ -91,6 +113,8 @@ def main():
                 import neighbor
                 neighbor.machine(root)
                 neighbor.proof(root)
+                if args.frame:
+                    framing(root)
     if args.thp:
         once(root/"Makefile", "-DHT_WIDE -o $@ src/typed_launch.c",
              "-DHT_WIDE -DHT_THP -o $@ src/typed_launch.c")
@@ -127,7 +151,7 @@ def main():
         core = (out/"typed.bin").read_bytes()
         count = 17 if args.mask else 18
         if args.near:
-            target = "typed-near"
+            target = "typed-frame" if args.frame else "typed-near"
             count = 14
             pair = (out/"near.bin").read_bytes()
             if len(pair) != 115 or core.count(pair) != 3:
@@ -147,8 +171,8 @@ def main():
         if args.near:
             subprocess.run(["make", "link-start-base"], cwd=root, check=True)
             for suffix in ("", ".image"):
-                shutil.copy(out/("typed-start-base"+suffix), build/("typed-near-base"+suffix))
-            shutil.copy(out/"typed.bin", build/"typed-near-base.bin")
+                shutil.copy(out/("typed-start-base"+suffix), build/(target+"-base"+suffix))
+            shutil.copy(out/"typed.bin", build/(target+"-base.bin"))
             if args.profile:
                 subprocess.run(["make", "link-near-profile"], cwd=root, check=True)
                 name = "typed-near-profile"

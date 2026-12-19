@@ -46,5 +46,7 @@ with tempfile.TemporaryDirectory(dir=repo/"build") as directory:
     neighbor.machine(root)
     neighbor.proof(root)
     generate(root)
+    wide.framing(root)
+    generate(root)
 
-print("PASS: outer, typed, compact, mask and locality proof imports and duplicate-driver rejection")
+print("PASS: outer, typed, compact, mask, locality and record proof imports and duplicate-driver rejection")

@@ -1924,3 +1924,12 @@ bench-frame: test-frame
 	CPU=$${CPU:-17} python3 benchmark/local-run.py --frame >build/frame-prefix.json
 bench-frame-full: test-frame
 	CPU=$${CPU:-17} python3 benchmark/local-run.py --frame --full >build/frame-full.json
+
+.PHONY: typed-frame prove-frame test-frame-start
+typed-frame:
+	python3 scripts/wide.py --compact --mask --near --frame
+prove-frame:
+	python3 scripts/wide.py --compact --mask --near --frame --compose
+test-frame-start: typed-frame
+	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup build/typed-frame-start build/fermat-pruned.50
+	taskset -c $${CPU:-17} python3 tests/anchors.py build/typed-frame-start
