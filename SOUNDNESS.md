@@ -1030,3 +1030,17 @@ formula. [HT_TD_MONITOR_RETURN](proof/typed_monitor_return.ml) preserves
 the updated loop invariant even when the descriptor cursor moves.
 A failed claim can also return through the extra stack frame. Byte 116
 remains in the premise for requests other than subset laws.
+
+[HT_TD_PICK](proof/typed_pick.ml) handles dispatch to the shared gate.
+It preserves the record arguments, return addresses, stores and archive,
+including the pending code when no inference supersedes it. If the typed
+gate rejects an attempt to replace a pending subset claim, the proof
+follows the zero return.
+
+For [X](proof/typed_x.ml) success consumes two records. The latest term
+must match a vector of the fixed three-axiom policy and the next line
+must claim that same term, with no hypotheses. The proof derives the
+matcher inputs from the live dictionaries, carries the archive across
+the comparison stack and checks publication. It advances the input
+pointer past both records and restores the invariant with no request
+pending. The separate handler premise no longer covers any X record.
