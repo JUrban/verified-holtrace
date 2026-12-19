@@ -18,6 +18,11 @@
 
 [Direct dispatch](RESULTS.md#dispatch-experiment), the [shared operand decoder](RESULTS.md#shared-operand-decoder) and the [marker change](RESULTS.md#marker-bit-15-build) passed clean linked proofs at `71254a2`. The [four-byte reader](RESULTS.md#four-byte-machine-reader) passed a clean linked replay at `fc0c567`. The [combined checker](RESULTS.md#combined-checker) passed the linked tests and a clean proof replay at `fdb9d4a`. [Library timings](RESULTS.md#combined-checker-on-the-library-tasks) use the same executable.
 
+`build/checker-fused` has a [clean linked proof](RESULTS.md#clean-fused-proof)
+at `9a538fd`, 160 [native comparisons](tests/cosim-fused-results.txt)
+and [six pairs on the original pruned proof](RESULTS.md#fusing-the-application-handler).
+Use `make fused-checker` and `make prove-fused` to reproduce this variant.
+
 ## Open work
 
 The [cross-file induction](EXTENSIONS.md#segmented-reference-checker) is proved at the reference level. Its [machine implementation and further speedups](NEXT_STEPS.md) remain open. The single-file checker starts from the beginning and accepts no imports. The [visit limit](SOUNDNESS.md#the-ten-rule-call) and finite storage can reject valid proofs. Sub-second FLT checking remains a goal.

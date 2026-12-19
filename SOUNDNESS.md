@@ -18,7 +18,8 @@ The [linked starter theorem](proof/startup_machine.ml) starts at
 `ht_startup` and ends on return to the caller with the result in `RAX`.
 It covers the [combined checker](RESULTS.md#combined-checker)
 in `build/verified-holtrace`, including the 125-byte initializer.
-Separate replays cover the [fused reader](RESULTS.md#record-reader-experiment),
+A [fresh replay for `build/checker-fused`](RESULTS.md#clean-fused-proof) covers the alternative application handler in a complete linked image.
+Earlier replays cover the [fused reader](RESULTS.md#record-reader-experiment),
 the [locality build](RESULTS.md#inline-locality-build) and compact
 baseline `typed-start`.
 The core theorem starts at `ht_inference`. Both use a single native proof file.

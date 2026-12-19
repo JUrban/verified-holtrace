@@ -2512,6 +2512,21 @@ keeps all pairs. Run `python3 benchmark/matched.py --summary
 benchmark/fused-full.json` to check order, proof identity, verdicts,
 image digests, page samples and ratios against the recorded data.
 
+#### Clean fused proof
+
+A fresh `git archive` of `9a538fd52154185d95a736da1f4479124d1873e5`
+passed `make prove-fused` on CPU 10 in 44 min 40 s. This used the
+pinned local dependencies and a new HOL Light process without DMTCP.
+The log reported `HT_FUSED_ARGUMENTS`, `HT_TASK_MACHINE`,
+`HT_TYPED_MACHINE`, `HT_START_TASK_MACHINE`, `HT_START_MACHINE`,
+both library corollaries and `HT_START_MODEL_MACHINE` and
+`HT_START_ARITH_MACHINE`. The driver completed the closure and axiom
+checks and printed `TYPED_CHECKED`. The three artifacts in the
+[application table](#fusing-the-application-handler) matched the
+timed executable, checker image and core byte for byte. The linked
+proof covers the same startup and interface as the released image,
+with the same [caller obligations](SOUNDNESS.md#fermat-trust-boundary).
+
 #### Clean regression run
 
 A fresh `git archive` of `9d7d612` passed the following targets
