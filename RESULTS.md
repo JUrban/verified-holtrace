@@ -1576,8 +1576,17 @@ HT_START_TASK_MACHINE and HT_START_MACHINE proofs in a checkpointed
 session. The subsequent image auditor initially failed to parse a
 loop variable in Camlp5. [This fix](https://github.com/JUrban/verified-holtrace/commit/2e19d10)
 changed the variable name. The full image comparison, `check_axioms()`
-and closure checks passed incrementally. A fresh replay of the corrected
-source is in progress.
+and closure checks passed incrementally.
+
+A clean `make prove-compact` at
+[2e19d10](https://github.com/JUrban/verified-holtrace/tree/2e19d103ad0a403810d17c8686f0749ae1ebf18b)
+then passed from scratch with `TYPED_CHECKED`. This includes
+HT_START_TASK_MACHINE, HT_START_MACHINE, the body theorems, all three
+specializations, the complete image comparison and the checks for
+axioms, open hypotheses and free variables. `cmp` matched the timed ELF,
+its extracted image and its 25,981-byte tail against the clean build.
+The standalone compact ELF, code and character tables also matched.
+This run predates the additional semantic corollaries.
 
 ### Clean machine proof replay
 

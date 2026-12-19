@@ -17,9 +17,10 @@ theorem and three corollaries for two different interners. A process
 using the compact checker and a 125-byte initialization prefix checked
 all 109,639,392 claims in a pruned proof of Fermat’s Last Theorem in
 **90.29 seconds median on one core**. A copy of Bernstein’s C verifier
-with the same Linux page advice took **126.00 seconds**. The clean proof
-for the compact checker starts after the prefix. The [combined entry proof](proof/startup_machine.ml) and image audit
-passed incrementally. A clean replay is in progress.
+with the same Linux page advice took **126.00 seconds**. Sampled huge-page
+coverage differed substantially. The [combined entry proof](proof/startup_machine.ml)
+and [complete image audit](RESULTS.md#linked-startup-trial) passed in a
+fresh HOL Light process.
 
 ## The call theorem
 
@@ -37,7 +38,11 @@ memory, capacity and saved-register parameters abbreviated.
                   ht_task_result job (MAP ht_translate ds)))
 ```
 
-The entry is `ht_inference`. The 114-byte offset locates the driver
+This core entry is `ht_inference`. For the timed build,
+[HT_START_TASK_MACHINE](proof/startup_machine.ml#L14) gives the same
+postcondition starting at `ht_startup` with `ht_start_layout` and
+`ht_start_entry`. HT_START_MACHINE specializes it to Fermat.
+The 114-byte offset locates the driver
 after the initial declaration check. The machine proof covers both.
 The s2n-bignum `hoare` predicate requires eventual arrival at the
 postcondition. [ht_drive_return](proof/drive.ml) specifies the return

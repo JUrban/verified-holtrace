@@ -14,18 +14,18 @@ and the [semantic corollaries](#semantic-corollaries).
 
 ## Fermat trust boundary
 
-The theorem starts at `ht_inference` and ends on return to its caller.
-The result bit is in `RAX`. The following distinctions apply to
-`build/typed-wide fermat` and the [compact variants](#compact-filter-and-startup)
-on a single native proof file.
+The [linked starter theorem](proof/startup_machine.ml) for the measured
+`build/typed-start fermat` starts at `ht_startup` and ends on return to
+the caller with the result in `RAX`. It includes the 125-byte initializer.
+The core theorem starts at `ht_inference`. Both use a single native proof file.
 
 | Layer | What the result relies on |
 |---|---|
 | Proof checking | The HOL Light kernel and foundations, its OCaml implementation and runtime, and the system running them. The [replay](scripts/prove.sh) checks axioms and requires a closed theorem. Review the [formal statement and definitions](proof/plain_fermat.ml) to identify the intended mathematical claim. |
 | Object logic | The derivation may use eta, choice and infinity. Definitions and subset types must pass the theory rules. There is no assumption that the proof file, linker, pruner or declaration hints tell the truth. The additional model construction assumes an [explicit universe](proof/universe.ml) with a small infinite domain. |
-| Machine instructions | The pinned s2n-bignum x86 semantics must describe execution on the CPU. [Byte comparison](proof/typed_program.ml) ties the modeled instructions to `.ht_inference`. The build, extraction and loading must deliver these same bytes. Hashes identify artifacts and play no role in the derivation. |
-| Entry data | The [launcher](src/typed_launch.c) must supply the required arguments, return slot, stack and nonoverlapping storage, correctly initialized dictionaries, type seeds, character tables and valid manifest descriptors. The goal, three axiom vectors and 26 declaration vectors must match their independently specified encodings. The checker verifies the proposed declarations. |
-| Actual launch | The [entry audit](#testing-the-caller) checked 59 disjoint ranges on both files, with 3,608 manifest rows on the pruned trace and 4,146 on the unpruned trace. It compared all input and checker bytes and read the initial tables and vectors. These are two concrete states. It supplies no premise to HOL Light. |
+| Machine instructions | The pinned s2n-bignum x86 semantics must describe execution on the CPU. [Byte comparison](proof/typed_program.ml) ties the core to `.ht_inference`, and [the startup audit](proof/startup_machine.ml) checks all of `.ht_start` for the combined call. The build, extraction and loading must deliver these same bytes. Hashes identify artifacts and play no role in the derivation. |
+| Entry data | The [launcher](src/typed_launch.c) must supply the required arguments, return slot, stack and nonoverlapping storage, zeroed dictionary heads and valid manifest descriptors. The linked starter installs the type seeds and character table pointer. For entry at `ht_inference` the caller supplies them. The goal, three axiom vectors and 26 declaration vectors must match their independently specified encodings. The checker verifies the proposed declarations. |
+| Actual launch | The [entry audit](#testing-the-caller) checked 59 disjoint ranges on both files, with 3,608 manifest rows on the pruned trace and 4,146 on the unpruned trace. It compared all input and checker bytes and read the initial tables and vectors. The startup test checked 60 ranges and poisoned all 104 bytes initialized by the starter on pruned FLT. These tests of concrete states supply no premise to HOL Light. |
 | Execution and report | The OS and hardware must keep memory mapped and accessible, the input immutable and execution free of outside interference. The wrapper, file selection, allocation, printing and conversion of `RAX` to process status are external. In particular, Unix exit status 0 denotes an accepted call returning 1. |
 
 ## Semantic corollaries
