@@ -1335,6 +1335,14 @@ of this stream is
 `make bench-mask` runs it before five alternating pairs with both
 dumps disabled.
 
+[All ten timed processes](benchmark/paired-mask.json) accepted on
+CPU 17. The control median was 94.015 s and the mask variant took
+91.956 s. The median of the five within-pair ratios was 0.9731
+(2.69% less time). The variant finished first in all five pairs.
+Several proof replays were running on other cores. The tagged version
+and mask version were timed in separate series. The mask version can
+visit more nodes on collisions. Neither comparison isolates that cost.
+
 The [mask test](proof/project_filter.ml) is proved at the level of
 projected terms. The [shared interner](proof/lintern.ml) also has a
 machine theorem allowing other keys to occupy logical buckets outside
