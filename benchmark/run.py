@@ -76,6 +76,8 @@ def run(binary, path, typed, faults=False, sample_pages=False, sample_delay=65, 
         verdict = child.stdout.decode().strip()
         if not typed and reference_verdict is not None:
             accepted = verdict == reference_verdict
+        elif target == "framer":
+            accepted = verdict == "accepted framer statement in trace context" if typed else verdict.startswith("verified ")
         elif target == "fermat":
             accepted = (verdict == "accepted fermat statement with 26 declaration checks"
                         if typed else verdict.startswith("verified "))

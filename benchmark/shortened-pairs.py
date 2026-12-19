@@ -11,16 +11,23 @@ from run import check_reference, digest, machine, run
 ORDERS = ("0132", "1203", "2310", "3021", "0213", "3120")
 
 
-def study(name):
+def study(name, subsume=False):
     info = machine()
     with Path(__file__).with_name(f"shortening-{name}.json").open() as f:
         stats = json.load(f)
+    variant = "subsumed" if subsume else "shortened"
     short = stats["combined"]
+    if subsume:
+        update = json.loads(Path(__file__).with_name(f"subsume-{name}.json").read_text())
+        parent = stats["source"] if name == "prime" else short["sha256"]
+        if update["source"] != parent or update["image"] != stats["image"]:
+            raise ValueError("unexpected proof or checker in subsumption report")
+        short = update["after"]
     inputs = []
     for path, sha, claims in (
             (f"build/{name}-pruned.50" if name == "fermat" else "build/prime.50",
              stats["source"], stats["sequents"]["claims"]),
-            (f"build/{name}-shortened.50", short["sha256"], short["claims"])):
+            (f"build/{name}-{variant}.50", short["sha256"], short["claims"])):
         if digest(path) != sha:
             raise ValueError(f"{path} does not match the shortening experiment")
         inputs.append(dict(file=path, sha256=sha, claims=claims, size=Path(path).stat().st_size))
@@ -85,7 +92,7 @@ def summarize(report):
 if __name__ == "__main__":
     if len(sys.argv)==3 and sys.argv[1]=="--summary":
         summarize(json.loads(Path(sys.argv[2]).read_text()))
-    elif sys.argv[1:] in (["fermat"], ["prime"]):
-        print(json.dumps(study(sys.argv[1]), indent=2))
+    elif len(sys.argv)>=2 and sys.argv[1] in ("fermat", "prime") and sys.argv[2:] in ([],["--subsume"]):
+        print(json.dumps(study(sys.argv[1], bool(sys.argv[2:])), indent=2))
     else:
-        raise SystemExit("use prime, fermat or --summary REPORT")
+        raise SystemExit("use (prime | fermat) [--subsume] or --summary REPORT")

@@ -225,6 +225,7 @@ core-fermat:
 replay: core
 	scripts/replay.sh
 clean:
+	rm -f build/{checker-deep{,.image,.bin},check-framer-deep{,.image,.bin},check-framer.bin,deep-framer.tokens,framer.sexp,depth,deep-include/framer-goal.h}
 	rm -f build/{archive,archive.image,shorten,sequents,redirect,blocks,shortening-fermat.json}
 	rm -f build/{framer.tokens,framer-goal.h,check-framer,check-framer.image,proof-counts.json}
 	rm -f build/paired-checker-{snapshot,base,prime,multi}.json
@@ -2253,12 +2254,16 @@ deep-checker:
 prove-deep:
 	python3 scripts/wide.py --checker --deep --compose --framer-task
 link-deep-task: build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h
-	python3 scripts/pins.py build/deep-framer.tokens build/framer-goal.h --framer
-	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_ADAPT -DHT_FRAMER_TASK -DHT_START_CORE='"build/checker-deep.bin"' -o build/check-framer-deep src/typed_launch.c src/startcall.S
+	mkdir -p build/deep-include
+	python3 scripts/pins.py build/deep-framer.tokens build/deep-include/framer-goal.h --framer
+	$(CC) $(CFLAGS) -Ibuild/deep-include $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_ADAPT -DHT_FRAMER_TASK -DHT_START_CORE='"build/checker-deep.bin"' -o build/check-framer-deep src/typed_launch.c src/startcall.S
 	objcopy -O binary -j .ht_start build/check-framer-deep build/check-framer-deep.image
 	cmp build/checker-deep.image build/check-framer-deep.image
 	cp build/checker-deep.bin build/check-framer-deep.bin
-.PHONY: test-deep
+.PHONY: replay-framer test-deep
+replay-framer: link-deep-task build/depth build/measure
+	CPU=$${CPU:-18} python3 benchmark/framer.py >build/framer.json
+	taskset -c $${CPU:-18} python3 tests/entry.py --compact --startup --deep --target framer build/check-framer-deep build/frame-identity.50
 test-deep: checker deep-checker build/depth
 	taskset -c $${CPU:-18} python3 tests/depth.py
 	taskset -c $${CPU:-18} python3 tests/entry.py --compact --startup --deep --target prime build/checker-deep build/prime.50
@@ -2287,6 +2292,10 @@ test-shortening: shortening-tools
 	set -o pipefail; taskset -c $${CPU:-18} python3 benchmark/shortening.py prime | cmp - benchmark/shortening-prime.json
 shorten-fermat: shortening-tools
 	ulimit -s 262144 && taskset -c $${CPU:-17} python3 benchmark/shortening.py fermat $(if $(filter 1,$(KEEP)),--keep) >build/shortening-fermat.json
+.PHONY: bench-subsumed
+bench-subsumed: checker build/measure
+	CPU=$${CPU:-13} python3 benchmark/shortened-pairs.py fermat --subsume >build/subsumed-pairs.json
+	python3 benchmark/shortened-pairs.py --summary build/subsumed-pairs.json
 bench-shortened: checker build/measure
 	CPU=$${CPU:-17} python3 benchmark/shortened-pairs.py fermat >build/shortened-pairs.json
 	python3 benchmark/shortened-pairs.py --summary build/shortened-pairs.json

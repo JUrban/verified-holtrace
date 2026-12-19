@@ -577,6 +577,13 @@ partial store and must abort the check. The outer loop must establish
 those preconditions and check for zero. No bound on successful replay
 time follows from this theorem.
 
+The released projection loop supplies 1,024 recursive frames to each
+binder closure. It rejects if a path still requires another frame
+after those have been used. A mask can cut a path short, so the tree
+depth alone need not cause rejection. This limit is independent of
+the visit counts for `S` and `T`. The [deep stack experiment](RESULTS.md#deep-abstractions-and-proof-export)
+has a different image and memory contract.
+
 [HT_CACHE_ALPHA](proof/project_cache.ml) relates equality of two 32-bit
 cache loads directly to Model alpha conversion. It requires the cache
 invariant, which associates every filled named slot with its projection

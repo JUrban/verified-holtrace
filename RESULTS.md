@@ -2198,6 +2198,17 @@ The median within-pair wall-time ratio was 0.5342 (range 0.5316–0.5354).
 This uses the original pruned file with the same SHA-256 digest and
 all 109,639,392 claims in both programs.
 
+### Combined checker on unpruned FLT
+
+`CPU=13 make check-joined` verifies the [unpruned single file](benchmark/checker-joined.json)
+from the beginning. The released image accepted 6,775,192,809 bytes
+and 207,386,250 claims, with the same statement and 26 declaration
+checks as on the pruned file. The warm-file run used `--huge-pages`,
+took 146.135 s wall (96.371 user, 45.788 system) and peaked at
+34,385,588 KiB RSS. At 65 seconds only 15,243,264 of 17,556,704 KiB
+anonymous RSS used huge pages. This was one coverage test under load
+on a different core from the paired benchmarks.
+
 ### Combined checker on the library tasks
 
 `CPU=17 make bench-checker-library` used the same executable and
@@ -2287,6 +2298,42 @@ axioms. Its declaration pin list is empty. Success would give
 derivability in the trace’s checked theory. Identifying all the x86
 definitions with the original development would require further
 work. A self-check by itself cannot establish consistency.
+
+### Deep abstractions and proof export
+
+The [depth scan](benchmark/depth.cpp) counts nodes along a longest
+application or abstraction path, including the final leaf. In a
+154,021,154-byte prefix of the framer export, 38 abstractions had
+bodies deeper than 1,024. The deepest body had 2,113 nodes. The
+released checker reached `t` for claim 4,874,342 and rejected it.
+A GDB breakpoint at `ht_inference+0x1e8d` showed `R8=0` and
+18,247,514,370 remaining projection visits. This is the frame limit,
+independent of the substitution visit limits. Mask tests can skip
+some deep trees.
+
+[The alternate stack configuration](scripts/deep.py) scales the work
+area from 48 to 384 KiB, covering 8,192 recursive frames, or 49,152
+pending words in an iterative walk. It changes the stack displacements
+and comparisons, the byte assertions and the caller footprint. It
+keeps the existing visit budgets. `CPU=18 make test-deep` exercises the
+boundary in both binaries and checks the prime.50 entry layout. The
+[depth tests](tests/depth.py) add a proof under a lambda with the
+bound variable at the bottom of an application chain, then repeat
+the original goal. The smaller build accepts depth 1,024 and rejects
+1,025. The larger one accepts 1,025, 2,113 and 8,192 and rejects 8,193.
+C accepts all five. At a later prefix boundary (255,012,218 bytes),
+the experimental larger build consumed 8,091,468 claims and rejected
+the unfinished proof at EOF. The entry audit checked 33 disjoint
+regions and 1,938 manifest rows.
+
+The indexed producer's first attempt stopped at `DECODE_LEN_THM`.
+That s2n-bignum conversion tests the physical identity of the list
+suffix. Replacing HOL objects by structurally equal earlier ones can
+break this test. `CPU=12 IDENTITY=1 make export-frame` now records the
+same numeric IDs while returning the original objects to HOL. It
+keeps counters in place of three archives of old OCaml objects.
+The producer is untrusted. A failed export is never published as
+`frame-identity.50`.
 
 ### Proof shortening and sharing
 
