@@ -1624,6 +1624,31 @@ proof in a separate build directory. Full replay is pending.
 | 26,621-byte image | `83db34c2f53ba4ac31f5f4c63bea1406f17d72f442d8d2e985c180b7256e4092` |
 | 25,981-byte checker | `2db20cad7cafa40deb96d79112c8389cf752a0b1cd75e07513bc28f072e39a0b` |
 
+### Bucket widths on the direct dispatch prefix
+
+`CPU=18 make bench-buckets` changes [only the immediate operands](benchmark/buckets.py)
+for one class of interner in each series. It compares every image with
+the expected patch, checks prime.50 and the declaration regressions,
+then rotates the programs over the 128 MiB anchor prefix. The 14 compact
+copies serve the named atoms and smaller dictionaries. The three
+larger-child copies serve named compound terms and projections.
+A smaller shift output or offset leaves full key comparisons intact.
+The new programs are unverified timing probes.
+
+| Rotation | Widths in bits | Median seconds, in order | Peak RSS KiB, in order |
+|---|---|---|---|
+| [Compact hash output](benchmark/bucket-atom.json) | 28, 25, 22, 20 | 2.146, 2.169, 2.243, 2.547 | 1,071,976, 1,071,984, 916,328, 891,760 |
+| [Larger-child offset](benchmark/bucket-offset.json) | 10, 7, 12, 15 | 2.163, 2.139, 2.186, 2.306 | 1,071,984, 1,071,976, 1,071,976, 1,071,980 |
+| [Smaller offsets](benchmark/bucket-narrow.json) | 10, 4, 6, 7, 8 | 2.145, 2.155, 2.139, 2.133, 2.137 | 1,071,984 for all |
+
+The first entry of each row is the original dispatch candidate. The
+first two series use four rotations each, the third five. Proof jobs
+and a full-file timing series occupied other cores. Reducing the compact
+hash width traded speed for memory. The seven-bit offset had the
+lowest median in both offset series. The range in the last series
+(2.125–2.153 s) overlaps the control (2.127–2.178 s), so these data
+alone do not warrant changing the ten-bit offset.
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.
@@ -2082,6 +2107,23 @@ pair and second in every multi pair. On multi, user-time medians were
 4.13 s respectively, with 3,105,461 and 1,484,595 median minor faults.
 This is a reason to compare the locality hash and memory policy on
 this workload too.
+
+### Choosing the active bucket count from file size
+
+`CPU=17 make test-adapt` links the locality checker with all three
+target vectors and the SSE2 name scan, without page advice. It passed
+the entry checks on prime, multi and pruned FLT, the declaration
+regressions and a complete prime check. All three use the exact
+[locality image](#inline-locality-build). The size heuristic is external
+and only affects the capacities supplied to the checker.
+
+The launcher still reserves 2^28 heads per table. The two large term
+stores choose the low bits of the capacity for one bucket per 16 bytes
+of input, rounded up to a power of two between 2^12 and 2^28. On the
+878,049,841-byte multi file this selects 2^26 buckets. The previous
+launcher forced the full 2^28 buckets above 512 MiB. On pruned FLT
+both launchers select 2^28. `CPU=17 make bench-adapt` reruns the two
+library comparisons against unmodified C.
 
 ### A second library under the T visit limit
 

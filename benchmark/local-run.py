@@ -7,8 +7,8 @@ from run import digest, machine, run
 
 info = machine()
 flags = sys.argv[1:]
-if flags not in ([], ["--full"], ["--frame"], ["--frame", "--full"], ["--shortcut"], ["--late"]):
-    raise SystemExit("use [--frame] [--full] or --shortcut or --late")
+if flags not in ([], ["--full"], ["--frame"], ["--frame", "--full"], ["--shortcut"], ["--late"], ["--atom"], ["--offset"], ["--narrow"]):
+    raise SystemExit("use [--frame] [--full] or --shortcut, --late, --atom, --offset, --narrow")
 full = "--full" in flags
 if full:
     trace = Path("build/fermat-pruned.50")
@@ -25,6 +25,12 @@ if "--shortcut" in flags:
     names = ["frame-byte", "shortcut-1", "shortcut-2", "shortcut-3"]
 if "--late" in flags:
     names = ["frame-byte", "shortcut-3", "shortcut-4", "shortcut-5"]
+if "--atom" in flags:
+    names = ["typed-late-start"] + [f"bucket-{width}-10" for width in (25,22,20)]
+if "--offset" in flags:
+    names = ["typed-late-start"] + [f"bucket-28-{bits}" for bits in (7,12,15)]
+if "--narrow" in flags:
+    names = ["typed-late-start"] + [f"bucket-28-{bits}" for bits in (4,6,7,8)]
 programs = [dict(binary="build/"+name, sha256=digest("build/"+name),
                  image=digest(f"build/{name}.image")) for name in names]
 order = list(range(len(names)))

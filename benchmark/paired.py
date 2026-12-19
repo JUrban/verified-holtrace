@@ -38,10 +38,13 @@ elif args.snapshot:
         raise ValueError("use the reserved snapshot and the linked starter with page hints")
     info["c_variant"] = "reference-thp.py --snapshot"
 elif args.library:
-    if (c, candidate) != ("build/holtrace-20261122/holtrace-verify", "build/typed-library"):
+    if c != "build/holtrace-20261122/holtrace-verify" or candidate not in ("build/typed-library", "build/typed-adapt"):
         raise ValueError("use unmodified C and the linked library binary")
     image = digest(candidate+".image")
-    if image != "c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc":
+    if image != {
+            "build/typed-library": "c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc",
+            "build/typed-adapt": "2c2026f327b537db4eab1a487537d02436e0038ac28487badec47331994ee4e8",
+    }[candidate]:
         raise ValueError("unexpected linked checker")
     info.update(target=target, checker_image=image, page_advice=False)
 elif args.base:

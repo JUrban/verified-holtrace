@@ -161,9 +161,18 @@ int main(int argc, char **argv) {
     if (close(fd) || data==MAP_FAILED) return 111;
     size_t n=size>=(1u<<29)?1u<<29:size+1;
     unsigned width=12;
+#ifdef HT_ADAPT
+    /* One bucket per 16 input bytes, rounded up to a power of two.
+       Use the file length even when the wire-slot count n has saturated.
+       Keep the same full head reservation for the machine contract. */
+    while (width<bucket_bits && size>(16ull<<width)) ++width;
+    size_t cap=n+(((1u<<width)-1-n)&((1u<<bucket_bits)-1));
+    if (width==bucket_bits && size>=(1u<<29)) cap=(1u<<29)-1;
+#else
     while (width<bucket_bits && n>((bucket_bits==28 ? 8ull : 16ull)<<width)) ++width;
     size_t cap=n+(((1u<<width)-1-n)&((1u<<bucket_bits)-1));
     if (bucket_bits==28 && size>=(1u<<29)) cap=(1u<<29)-1;
+#endif
     /* Symbols, types and theorem labels have much smaller populations
        than the two term stores on the joined traces. */
     size_t small=bucket_bits==28 && cap>0xffffff ? 0xffffff : cap;

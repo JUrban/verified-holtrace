@@ -30,7 +30,10 @@ ht_startup:
 .global ht_inference
 .type ht_inference,@function
 ht_inference:
-    .incbin "build/typed-compact.bin"
+#ifndef HT_START_CORE
+#define HT_START_CORE "build/typed-compact.bin"
+#endif
+    .incbin HT_START_CORE
 .size ht_inference, .-ht_inference
 .size ht_startup, .-ht_startup
 .section .note.GNU-stack,"",@progbits

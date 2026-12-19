@@ -226,8 +226,9 @@ replay: core
 	scripts/replay.sh
 clean:
 	rm -f build/paired-late-{base,snapshot}.json build/typed-late{,.classes,.bin} build/typed-late-{start,base}{,.bin,.image}
-	rm -f build/late.{o,bin}
+	rm -f build/late.{o,bin} build/bucket-{20,22,25,28}-{4,6,7,8,10,12,15}{,.image} build/bucket-{atom,offset,narrow}.json
 	rm -f build/typed-scan-{base,start}{,.image,.bin} build/{hint-scan-test,hint-scan.json,paired-scan-{base,snapshot}.json,scan-{base,start}{,.image}}
+	rm -f build/typed-adapt{,.bin,.image} build/paired-adapt-{prime,multi}.json
 	rm -f build/typed-library{,.bin,.image} build/paired-library-{prime,multi}.json
 	rm -f build/typed-{near,mask}{,.bin,.classes,-start,-start.image,-start.bin} build/paired-{near-snapshot,mask-snapshot,base,snapshot,mask}.json
 	rm -f build/typed-frame{,.classes,.bin} build/typed-frame-{start,base}{,.bin,.image}
@@ -2013,3 +2014,31 @@ bench-late-snapshot: typed-late reference-snapshot build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot build/reference-snapshot/holtrace-verify build/typed-late-start build/fermat-pruned.50 >build/paired-late-snapshot.json
 bench-late-base: typed-late build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py --base build/holtrace-20261122/holtrace-verify build/typed-late-base build/fermat-pruned.50 >build/paired-late-base.json
+
+.PHONY: link-bucket bench-buckets
+link-bucket:
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_THP -o $(PROBE_OUT) src/typed_launch.c $(PROBE_FILE)
+	objcopy -O binary -j .ht_start $(PROBE_OUT) $(PROBE_OUT).image
+bench-buckets: typed-late build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h build/measure
+	taskset -c $${CPU:-18} python3 benchmark/buckets.py
+	taskset -c $${CPU:-18} python3 benchmark/prefix.py 128 build/anchor-128.50
+	CPU=$${CPU:-18} python3 benchmark/local-run.py --atom >build/bucket-atom.json
+	CPU=$${CPU:-18} python3 benchmark/local-run.py --offset >build/bucket-offset.json
+
+.PHONY: typed-adapt test-adapt bench-adapt
+typed-adapt: typed-near build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h build/multi-goal.h
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_ADAPT -DHT_MULTI -DHT_START_CORE='"build/typed-near-start.bin"' -o build/typed-adapt src/typed_launch.c src/startcall.S
+	objcopy -O binary -j .ht_start build/typed-adapt build/typed-adapt.image
+	cmp build/typed-near-start.image build/typed-adapt.image
+	tail -c +641 build/typed-adapt.image >build/typed-adapt.bin
+	cmp build/typed-near-start.bin build/typed-adapt.bin
+test-adapt: typed-adapt
+	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup --target prime build/typed-adapt build/prime.50
+	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup --target multi build/typed-adapt build/multi.50
+	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup build/typed-adapt build/fermat-pruned.50
+	taskset -c $${CPU:-17} python3 tests/anchors.py build/typed-adapt
+bench-adapt: test-adapt build/measure
+	for job in prime multi; do \
+		CPU=$${CPU:-17} python3 benchmark/paired.py --library $$job build/holtrace-20261122/holtrace-verify build/typed-adapt build/$$job.50 > build/paired-adapt-$$job.json || exit 1; \
+	done
+	CPU=$${CPU:-18} python3 benchmark/local-run.py --narrow >build/bucket-narrow.json
