@@ -28,6 +28,19 @@ The core theorem starts at `ht_inference`. Both use a single native proof file.
 | Actual launch | The [entry audit](#testing-the-caller) checked 59 disjoint ranges on both files, with 3,608 manifest rows on the pruned trace and 4,146 on the unpruned trace. It compared all input and checker bytes and read the initial tables and vectors. The startup test checked 60 ranges and poisoned all 104 bytes initialized by the starter on pruned FLT. These tests of concrete states supply no premise to HOL Light. |
 | Execution and report | The OS and hardware must keep memory mapped and accessible, the input immutable and execution free of outside interference. The wrapper, file selection, allocation, printing and conversion of `RAX` to process status are external. In particular, Unix exit status 0 denotes an accepted call returning 1. |
 
+## One inference per claim
+
+The checker accepts a restricted profile of HOLTrace 1. The
+[upstream format](https://holtrace.cr.yp.to/format.html) allows
+multiple inference lines before a theorem and uses the most recent
+one for the claim. The typed driver instead rejects a second inference
+while a request is pending. Declarations can still intervene.
+For example, duplicating the `R#` line of [box.50](tests/box.50)
+gives four inferences for three theorem statements. Upstream C accepts
+this file. The [regression](tests/typed.py) requires rejection in the
+typed driver. The difference concerns which files can be checked.
+Both programs accept the original fixture.
+
 ## Semantic corollaries
 
 [HT_TYPED_MODEL_MACHINE](proof/typed_model.ml) at `ht_inference` and

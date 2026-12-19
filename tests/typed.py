@@ -22,7 +22,8 @@ raw = box.read_bytes()
 with tempfile.TemporaryDirectory() as tmp:
     path = Path(tmp) / "mutated.50"
     for src, dst in [
-        (b"R#", b"X!"), (b"A#@!", b"A#@@"), (b"box]", b"ind]"),
+        # Our profile requires a claim before the next inference.
+        (b"R#", b"R#\nR#"), (b"R#", b"X!"), (b"A#@!", b"A#@@"), (b"box]", b"ind]"),
         (b"pack]unpack", b"pack]pack"), (b"unpack]A]", b"unpack]B]"),
         (b"unpack]A]", b"unpack]A]A]"), (b"unpack]A]", b"unpack]A"),
         (b"b1$box", b"b0box"), (b"b1$box", b"b1$ind"), (b"c$pack", b"c#pack"),
