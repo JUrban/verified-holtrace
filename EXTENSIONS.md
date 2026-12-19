@@ -841,9 +841,33 @@ interpretations. This would complement the syntactic slice theorem.
 
 That [extension theorem](https://github.com/CakeML/cakeml/blob/7babc3d091ea644e651f0b3835c7a2d336ac306c/candle/standard/semantics/holExtensionScript.sml#L812-L836)
 excludes arbitrary additional axioms. The [infinity model](https://github.com/CakeML/cakeml/blob/7babc3d091ea644e651f0b3835c7a2d336ac306c/candle/standard/semantics/holAxiomsScript.sml#L689-L711)
-requires a set theory containing an infinite set. The corresponding
-HOL Light model construction and a semantics-preserving embedding of
-the earlier fragment remain open. No HOL4 theorem is used as a premise.
+requires a set theory containing an infinite set. No HOL4 theorem is used as a premise.
+
+The HOL Light proof in [interpret_history.ml](proof/interpret_history.ml)
+constructs models relative to an explicit [universe](proof/universe.ml).
+Each [sort](proof/sorts.ml) retains its constructor and arguments even
+when two types have identical domains. [HT_MEAN_DEPENDENCE](proof/mean.ml)
+shows that a term depends only on the operators and symbols of its
+signature and the assignments to its own type variables. This lets a
+polymorphic definition assign one value to each instance, independently
+of how the instance was obtained. A subset operator uses the earlier
+witness derivation to obtain an inhabited domain for every argument
+tuple that can occur. The [update proof](proof/interpret_entry.ml)
+installs the operator and its two conversions together.
+
+* HT_REALIZES_UPDATE preserves all old symbol and operator assignments
+  when adding a checked definition to a model in this construction.
+* HT_AXIOM_FREE_MODEL gives an inhabited model for every checked
+  axiom-free history, assuming ht_universe_ok.
+* HT_INHABITED_MODEL also allows axioms, provided they are true whenever
+  expressible in each prefix's interpretation. This condition matters
+  when checking an earlier witness for a type definition.
+
+The last premise for FLT still needs a proof for eta, choice and infinity
+using their pinned definitions and an infinite individual domain. The
+[model-relative validity theorem](proof/fermat_model.ml) alone leaves
+open whether such a model exists. The earlier finite-individual Model
+results are separate.
 
 ### Foundation policy
 
