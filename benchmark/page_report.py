@@ -126,6 +126,7 @@ Run `make test-pages` to check this report against the raw data.""")
         ("Fused reader against the reserved C snapshot", "paired-scan-snapshot"),
         ("Fused reader without page advice", "paired-scan-base"),
         ("Direct dispatch against the reserved C snapshot", "paired-late-snapshot"),
+        ("Direct dispatch without page advice", "paired-late-base"),
         ("C vector allocation controls", "all-hints"),
         ("Page advice only in the x86 launchers", "thp-triples"),
     ):

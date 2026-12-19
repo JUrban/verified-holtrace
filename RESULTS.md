@@ -1769,6 +1769,23 @@ The median within-pair wall-time ratio was 0.5399 (0.5329–0.5446).
 This compares each program from process start to exit on the same
 warm file and core with proof jobs active elsewhere.
 
+### Direct dispatch without page advice
+
+`CPU=17 make bench-late-base` ran [five alternating pairs](benchmark/paired-late-base.json)
+on pruned FLT against the unmodified C checker. All runs accepted the
+warm input. All [ten samples](benchmark/PAGES.md) at 45 seconds recorded
+zero anonymous huge pages. Proofs ran on other cores.
+
+| Program | Median s | Range s | Median user / system s | Peak RSS KiB |
+|---|---:|---:|---:|---:|
+| Unmodified C | 135.309 | 135.028–137.026 | 119.307 / 16.130 | 23,052,332 |
+| `typed-late-base` | 81.053 | 80.667–82.072 | 67.156 / 13.578 | 21,641,168 |
+
+The median paired ratio was 0.5977 (0.5915–0.6078), or 40.23% less
+wall time. The 81.05 s median and the [earlier 81.85 s](#fused-reader-without-page-advice)
+come from separate series. Their ranges overlap. These measurements
+alone give little reason to switch the default build.
+
 ### Malformed inputs at the linked entry
 
 `CPU=18 make test-linked` builds the locality, fused reader, direct
