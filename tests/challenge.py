@@ -1,5 +1,6 @@
 """Check the score records and make sure a valid proof of another goal loses."""
 from pathlib import Path
+import csv
 import json
 import subprocess
 import sys
@@ -42,11 +43,25 @@ for group in ("old","new"):
     assert slots == sorted(set(slots)) and max(slots) < tree["claims"]
     assert tree["shared"] + sum(r[group+"_private"] for r in cost["roots"]) <= tree["claims"]
 
+# The auxiliary proofs occupy the prefix. Each other slot is attributed
+# to an earlier file or to the synthetic copy at the end of the trace.
+with Path("benchmark/fermat-norm-files.tsv").open() as stream:
+    rows = list(csv.DictReader(stream, delimiter="\t"))
+mix = json.loads(Path("benchmark/fermat-norm-history.json").read_text())
+assert sum(int(r["data"]) for r in rows) == profiles[1]["proof"]["claims"]
+assert sum(int(r["norms"]) for r in rows) == profiles[2]["proof"]["claims"]
+assert all(sum(int(r["norms_"+tag]) for tag in mix["rules"]) == int(r["norms"]) for r in rows)
+assert sum(t["new"] for t in mix["rules"].values()) == cost["new"]["claims"]
+for tag, t in mix["rules"].items():
+    assert sum(t["pruned_tags"].values()) + t["new"] == t["total"]
+    assert t["total"] == sum(int(r["norms_"+tag]) for r in rows)
+assert mix["rules"]["X"]["total"] == 3
+
 # Two prefix claims and three uncoalesced original slots. The joiner skips
 # original slots 0 and 3. Pruning keeps original slots 1 and 4.
 events = "aux: 3 terms, 2 claims read,\ncoalesced 0 X\ncoalesced 3 C\n"
 assert retained_main(events,bytes([1,1,1,0,1]),5) == bytes([0,1,0,0,1])
-for bad in (bytes([1,1,0]), bytes([1,0,1,0,1])):
+for bad in (bytes([1,1,0]), bytes([1,0,1,0,1]), bytes([1,1,2,0,1])):
     try:
         retained_main(events,bad,5)
     except ValueError:

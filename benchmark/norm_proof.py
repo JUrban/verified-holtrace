@@ -63,7 +63,8 @@ def retained_main(log, selection, total):
     size = int(re.search(r": \d+ terms, (\d+) claims read,", log)[1])
     dropped = [int(i) for i in re.findall(r"^coalesced (\d+) [XCAD]$", log, re.M)]
     if (len(selection) != size + total - len(dropped) or dropped != sorted(set(dropped))
-            or selection[:size].count(1) != size or any(i>=total for i in dropped)):
+            or selection.translate(None, b"\x00\x01") or selection[:size].count(1) != size
+            or any(i >= total for i in dropped)):
         raise ValueError("unexpected splice map")
     # Insert markers in a single pass rather than moving the whole array.
     result = bytearray(total)

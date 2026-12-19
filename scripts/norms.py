@@ -62,13 +62,16 @@ let () =
         for path in files:
             out.write(f'#use "{path}";;\n')
     with (work/"log").open("w") as log:
-        subprocess.run(command, cwd=folder, env=env, stdin=subprocess.DEVNULL,
-                       stdout=log, stderr=subprocess.STDOUT, check=True)
+        proc = subprocess.run(command, cwd=folder, env=env, stdin=subprocess.DEVNULL,
+                              stdout=log, stderr=subprocess.STDOUT)
     text = (work/"log").read_text(errors="replace")
     found = [int(q) for q in re.findall(r"^NORM (\d+) ", text, re.M)]
-    if (found != primes or "NORM_DONE" not in text.splitlines()
-            or re.search(r"Exception:|Error:|ok=false", text)):
-        raise RuntimeError(f"inspect {work}/log")
+    problem = re.search(r"Exception:|Error:|ok=false", text)
+    if proc.returncode or found != primes or "NORM_DONE" not in text.splitlines() or problem:
+        # The challenge cleans up the temporary HOL directory on failure.
+        end = problem.end()+800 if problem else len(text)
+        raise RuntimeError(f"norm export failed (exit {proc.returncode}, {len(found)} roots)\n"
+                           + text[max(0,end-1600):end])
     return work/"norm.50"
 
 
