@@ -1482,6 +1482,29 @@ The starter took 74.129 s median (73.591–74.773), versus 122.051 s
 the two executables within each pair. The earlier series for the
 compact build used a quieter host.
 
+### Locality without page advice
+
+`CPU=17 make bench-near-base` ran [five alternating pairs](benchmark/paired-near-base.json)
+against the unmodified C checker on the same warm 3,915,837,298 bytes.
+No process requested huge pages. The [45-second samples](benchmark/PAGES.md#locality-without-page-advice)
+showed zero anonymous huge pages in all ten runs. Other cores were
+running proof jobs. Both programs accepted every time.
+
+| Program | Median s | Range s | Median user s | Median system s | Peak RSS KiB |
+|---|---:|---:|---:|---:|---:|
+| Unmodified C | 136.002 | 135.585–136.368 | 119.092 | 16.717 | 23,052,332 |
+| `typed-near-base` | 88.415 | 87.212–88.721 | 74.683 | 13.391 | 21,641,172 |
+
+The median paired wall-time ratio was 0.64946 (0.64134–0.65235).
+The checker used 35.05% less time and finished first in every pair.
+The executable SHA-256 was
+`1c438f360b7ec93b33b9ef22c47d894c1ccdb8417d9218134d00c7f26ff643c3`.
+Both its 26,621-byte image and the extracted checker matched the
+[clean linked proof](#semantic-proof-replay) at `f8785d8` with `cmp`.
+The [page-advised comparison](#matched-runs-with-bucket-locality)
+used the same verified image, a different launcher and a modified C
+memory allocation policy.
+
 ### Local storage and compressed input
 
 `CPU=17 make bench-storage bench-zstd` compares `typed-near-base` with

@@ -120,6 +120,7 @@ Run `make test-pages` to check this report against the raw data.""")
         ("C vectors and input snapshot reserved", "paired-snapshot"),
         ("Direct projection against the reserved C snapshot", "paired-mask-snapshot"),
         ("Locality against the reserved C snapshot", "paired-near-snapshot"),
+        ("Locality without page advice", "paired-near-base"),
         ("C vector allocation controls", "all-hints"),
         ("Page advice only in the x86 launchers", "thp-triples"),
     ):
