@@ -1997,6 +1997,27 @@ projected nodes. Close visits fell from 35,812,740 to 35,795,007.
 These runs include a graph audit after checking, so their times are
 unsuitable for a comparison with C.
 
+`CPU=17 PROFILE_MIB=full make profile-marker` then accepted the full
+pruned proof. The [marker profile](benchmark/typed-marker-profile.json)
+and [operand decoder profile](benchmark/typed-refs-profile.json) agree
+on the input hash, 109,639,392 claims, 212,606,319 named nodes,
+274,946,835 projected nodes and the predicted counts for every bit.
+The marker changes how many projected nodes enter the dictionary.
+
+| Pruned FLT | Bit 31 | Bit 15 |
+|---|---:|---:|
+| Direct allocations | 25,514,009 | 114,425,587 |
+| Projection dictionary entries | 249,432,826 | 160,521,248 |
+| Longest projection chain | 277 | 57 |
+| Projection insertion misses | 154,812,585 | 70,359,887 |
+| Close visits | 387,399,905 | 389,233,484 |
+
+The 88,911,578 extra direct allocations match the reduction in dictionary
+entries exactly. The occupied bit can also trigger unnecessary recursive
+traversal. Full-file visits increased by 0.47% even though the 512 MiB
+prefix showed a small decrease. Both measurements include a separate
+physical chain audit. Use the paired series for wall time.
+
 | Artifact | SHA-256 |
 |---|---|
 | `build/typed-marker-start` | `6aca6106f25cac37317121a9c916c84e1ead429df82df013193abb7563a81606` |
