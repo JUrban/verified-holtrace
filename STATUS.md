@@ -1,5 +1,9 @@
 # Verification status
 
+This page separates the theorems proved in HOL Light from tests of
+particular executions and open work. For a first check of Fermat’s Last
+Theorem (FLT), [start with the published proof](README.md#try-it-yourself).
+
 **Use `build/verified-holtrace`**, built by `make checker` and proved with `make prove-checker`. The optional `--huge-pages` flag uses the [same 26,621 bytes](RESULTS.md#combined-checker) from initializer to return. [Reproduction instructions](README.md#reproduce) include the proof and executable checks.
 
 ## Mission status

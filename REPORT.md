@@ -1,5 +1,9 @@
 # A verified x86-64 HOLTrace checker and a single-core check of Fermat’s Last Theorem
 
+This report connects the statement proved about the checker to the
+programs and files we measured. For a worked example and a guided
+reading of the theorem, see [How it works](HOW_IT_WORKS.md).
+
 ## Result
 
 [HT_TASK_MACHINE](proof/typed_assembly.ml#L128) is a HOL Light theorem
@@ -29,12 +33,14 @@ The [measurements](#experiment) separate the two memory policies.
 after seven reductions brought the proof down to **63,586,720 claims**.
 On this file the release took 45.27 s and 42.58 s in
 [two pairs without page advice](CHALLENGE.md#measurements).
-[Sharing learned lemmas and placing variables](CHALLENGE.md#the-30-second-run)
-then gave **52,629,113 claims**. In four alternating pairs with huge
-pages on both files the same released program took **34.23 s median**
-on the norm proof and **29.99 s** on the shorter proof. Four more
-pairs without page advice gave **42.50 s** and **37.30 s** respectively.
-The shorter proof saved about 12% under each memory policy.
+[Sharing and merging learned proofs](CHALLENGE.md#merging-the-learned-proofs)
+then gave **52,629,113 claims**. [Sparse placement](CHALLENGE.md#variable-placement)
+reduced binder visits by 29.4% at that claim count. In [four alternating
+pairs with huge pages](benchmark/layout-baseline-huge.json), the release
+took **34.23 s median** on the norm proof and **29.99 s** on the sparse
+proof. [Four pairs without page advice](benchmark/layout-baseline-plain.json)
+gave **42.50 s** and **37.30 s** respectively. The roughly 12% time
+savings under each policy combine proof shortening and placement.
 [Other experiments](#later-experiments-on-the-same-flt-task) cover a
 second proved image and term placement on earlier proofs.
 

@@ -1,5 +1,10 @@
 # What a successful check establishes
 
+Start with the [trust boundary](#fermat-trust-boundary) for the released
+checker. [How it works](HOW_IT_WORKS.md#the-machine-theorem-line-by-line)
+explains the generic theorem from entry to return. The sections below
+detail the Fermat result, the proof obligations and the earlier stages.
+
 [HT_TYPED_MACHINE](proof/typed_assembly.ml) quantifies over arbitrary input
 bytes, memory addresses and entry registers. Under `ht_typed_layout` and
 `ht_td_startup` it proves return to the supplied address with restored

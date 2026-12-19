@@ -19,7 +19,7 @@ also affect the time.
 
 ## Can a proof just call its last line FERMAT_LAST_THEOREM?
 
-The name alone carries no weight. The caller supplies the expected
+The [worked example](HOW_IT_WORKS.md#a-proof-you-can-read-in-full) shows why the name carries no weight. The caller supplies the expected
 statement separately. The checker compares the last claim with it and
 requires no outstanding hypotheses. It also checks the definitions
 behind the statement. In a [regression test](tests/challenge.py) we give
@@ -85,7 +85,7 @@ x86 model it refers to.
 ## Can I check my own HOL Light theorem?
 
 The machine theorem is generic. The [command line](src/typed_launch.c)
-selects tasks built into the launcher. For example, after `make setup`
+selects tasks built into the launcher. For example, after `make reference`
 and `make checker` you can run
 
 ```sh

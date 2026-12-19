@@ -1,17 +1,30 @@
 # verified-holtrace
 
-A proof in [HOL Light](https://github.com/jrh13/hol-light) can be exported as a log of
-small logical steps in Daniel J. Bernstein’s [HOLTrace format](https://holtrace.cr.yp.to/).
-This repository provides a separate program that checks the steps and
-compares the result with the theorem you asked for. We wrote the checker
-in x86-64 assembly and proved the correctness of its machine code in HOL Light
-using John Harrison’s [s2n-bignum framework](https://github.com/awslabs/s2n-bignum).
+**Check Fermat’s Last Theorem from the three axioms of HOL in about
+30 seconds on one CPU core.** The checker’s x86-64 machine code has a
+[correctness proof](#what-the-machine-code-theorem-says) in HOL Light.
+The [published certificate](https://github.com/JUrban/verified-holtrace/releases/tag/fermat-sparse-v1)
+contains all 52.6 million claims. The timed run starts with empty proof
+tables and the file in the operating system’s cache, with huge pages enabled.
 
-Even after pruning, the original proof of Fermat’s Last Theorem (FLT)
-has over 100 million steps. Replaying proofs on that scale needs to be
-cheap enough to do routinely. A fast independent check also lets people
-and automated provers try new ways to produce a proof without having to
-trust the software that produced it.
+[Try it yourself](#try-it-yourself) · [How it works](HOW_IT_WORKS.md) ·
+[FAQ](FAQ.md) · [Timings](#results-at-a-glance) · [Proof status](STATUS.md)
+
+### Why a separate checker?
+
+[HOL Light](https://github.com/jrh13/hol-light) can export a proof as a
+log of small logical steps in Daniel J. Bernstein’s
+[HOLTrace format](https://holtrace.cr.yp.to/). A separate program can
+check every step and compare the result with the theorem you asked for.
+That lets you use a proof without trusting the tactics, automated provers
+or rewriting tools that produced it.
+
+A bug in the checker itself could still let a false claim through. We
+used John Harrison’s [s2n-bignum framework](https://github.com/awslabs/s2n-bignum)
+to prove what the actual instructions do for any input. Speed matters
+because even after removing unused steps, the original Fermat proof
+contained over 100 million claims. A check that takes seconds makes it
+practical to rerun the whole proof after each change.
 
 ## Try it yourself
 
@@ -33,6 +46,10 @@ make checker &&
 objcopy -O binary -j .ht_start build/verified-holtrace build/checker.image &&
 echo 'a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f  build/checker.image' | sha256sum -c -
 ```
+
+For a small test before the download, run
+`build/verified-holtrace box tests/box.50`. It should print
+`accepted box statement in trace context`.
 
 Download the 548 MB certificate, check both hashes and run the checker.
 The uncompressed file is 2.03 GB.
