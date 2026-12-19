@@ -2322,10 +2322,13 @@ partition-fermat: checker build/align
 	taskset -c $${CPU:-11} python3 benchmark/align.py fermat --partition >build/partition-fermat.json
 bench-aligned bench-separated bench-partitioned: checker build/measure
 	CPU=$${CPU:-17} python3 benchmark/matched.py $(@:bench-%=%) --huge-pages >build/$(@:bench-%=%)-pairs.json
-.PHONY: test-poly poly-fermat
+.PHONY: test-poly poly-fermat atoms-fermat
 test-poly: checker build/sequents
 	taskset -c $${CPU:-18} python3 tests/poly.py
 	set -o pipefail; taskset -c $${CPU:-18} env KEEP=0 python3 benchmark/poly.py prime | cmp - benchmark/poly-prime.json
+	set -o pipefail; taskset -c $${CPU:-18} env KEEP=0 python3 benchmark/poly.py prime --atoms | cmp - benchmark/atoms-prime.json
+atoms-fermat: checker build/sequents
+	ulimit -s 262144 && taskset -c $${CPU:-12} python3 benchmark/poly.py fermat --atoms >build/atoms-fermat.json
 poly-fermat: checker build/sequents
 	ulimit -s 262144 && taskset -c $${CPU:-12} python3 benchmark/poly.py fermat >build/poly-fermat.json
 .PHONY: test-instances instances-fermat closed-fermat lambda-fermat

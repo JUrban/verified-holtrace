@@ -13,17 +13,21 @@ def ordinary(after, expected):
     with tempfile.TemporaryDirectory(dir="build") as tmp:
         before, out = Path(tmp)/"before", Path(tmp)/"after"
         before.write_bytes(src)
-        result = json.loads(subprocess.check_output(
-            ["build/sequents",before,"--instances",out]))["instances"]
-        assert result["changed"] == expected, result
-        if expected:
-            assert b"S@&^\n" in out.read_bytes()
-        else:
-            assert out.read_bytes() == src
-        for path in (before, out):
-            with path.open("rb") as f:
+        for method in ("atoms","instances"):
+            out.unlink(missing_ok=True)
+            result = json.loads(subprocess.check_output(
+                ["build/sequents",before,"--"+method,out]))[method]
+            assert result["changed"] == expected, result
+            if expected:
+                assert b"S@&^\n" in out.read_bytes()
+            else:
+                assert out.read_bytes() == src
+            with out.open("rb") as f:
                 subprocess.run(["build/holtrace-20261122/holtrace-verify"],
                                stdin=f, check=True, capture_output=True)
+        with before.open("rb") as f:
+            subprocess.run(["build/holtrace-20261122/holtrace-verify"],
+                           stdin=f, check=True, capture_output=True)
 
 
 ordinary(b"U6\nt6 6\nS!\nt6 6\n", 1)
@@ -72,6 +76,11 @@ def open_lambda(body, arg, expected):
         result = json.loads(subprocess.check_output(
             ["build/sequents",before,"--lambda",out]))
         assert result["instances"]["changed"] == result["open_matches"] == expected, result
+        alternative = Path(tmp)/"atomic"
+        variant = json.loads(subprocess.check_output(
+            ["build/sequents",before,"--atoms",alternative]))
+        assert variant["atoms"]["changed"] == variant["atoms"]["under_binders"] == expected, variant
+        assert alternative.read_bytes() == out.read_bytes()
         if expected:
             assert b"S@&^\n" in out.read_bytes()
         else:

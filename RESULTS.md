@@ -2776,6 +2776,25 @@ seven with binders. Pruning reduced 91,068 claims to 90,970. Both
 checkers accepted the rewritten and pruned files. This is a separate
 experiment on the original prime file.
 
+### Matching atomic terms by type
+
+`--atoms` uses the [same producer](benchmark/poly.hpp) with a different
+index. A fingerprint retains the types of variables and constants,
+but omits their names. The candidate check compares every constructor
+and constant exactly. It can substitute a variable or a constant of
+the same type for a free variable, keeping the binders themselves
+literal. A single `S` must reproduce the complete sequent. The search
+allows six terms per sequent, twelve bindings and 1,536 node visits
+per candidate. It can reach large patterns that exceeded the 51-token
+limit of the lambda search.
+
+On [prime.50](benchmark/atoms-prime.json), this replaced 3,404 steps
+including 1,320 with binders and 59 with at least one substitution
+by a constant. Pruning reduced 91,068 claims to 84,806. Unmodified
+C and the released checker accepted both the rewritten and pruned
+files. `CPU=18 make test-poly test-instances` rechecks this experiment
+and the identity, capture and conflicting-binding controls.
+
 ### Matched runs on shorter native proofs
 
 Each [six-order comparison](benchmark/shortened-pairs.py) crosses
