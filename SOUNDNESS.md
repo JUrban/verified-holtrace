@@ -1417,7 +1417,7 @@ passed a [clean replay](RESULTS.md#linked-startup-trial) at `7dbcb77`, including
 builds a single launcher with both target vectors. It checks that its
 entire `.ht_start` matches `typed-start`. The image is independent of
 the choice of task. `CPU=17 make test-library-start` checks both
-entries with the initialization destinations poisoned. The prime
-test checked 33 disjoint ranges and 94 manifest entries.
+entries with the initialization destinations poisoned. Both tests checked 33 disjoint ranges. They found 94 manifest entries
+on prime and 889 on multi.
 `CPU=17 make bench-library` alternates the new launcher with unmodified
-C without page advice in either program.
+C without page advice in either program. See [measurements](RESULTS.md#two-library-tasks-with-the-linked-starter).

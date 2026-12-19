@@ -2044,6 +2044,29 @@ This build accepted the full pruned proof again on CPU 17 in 164.255 s
 were active during that reproduction. See the [trust boundary](SOUNDNESS.md#fermat-trust-boundary)
 for what the proof and separate launcher test establish.
 
+### Two library tasks with the linked starter
+
+`CPU=17 make bench-library` alternates the compact starter with unmodified
+C. Both use a warm input on one core without explicit page advice. Other
+cores ran proof jobs. The launcher includes both goal vectors. The whole
+checker image is identical to the compact FLT starter. The [entry audit](tests/entry.py)
+confirmed 33 disjoint regions in each case, 94 proposed names for prime
+and 889 for multi. The [corollaries](SOUNDNESS.md#library-instances)
+establish derivability in the respective checked histories, without
+separate pins for the conventional meanings of the library definitions.
+
+| Input | Pairs | Claims | x86 median | C median | Median paired ratio | Peak RSS KiB, x86 / C |
+|---|---:|---:|---:|---:|---:|---:|
+| [prime.50](benchmark/paired-library-prime.json) | 25 | 91,068 | 59.89 ms | 78.11 ms | 0.765 | 23,396 / 18,860 |
+| [multi.50](benchmark/paired-library-multi.json) | 5 | 28,085,600 | 31.613 s | 29.236 s | 1.079 | 8,850,748 / 5,938,732 |
+
+All calls accepted. The compact checker finished first in every prime
+pair and second in every multi pair. On multi, user-time medians were
+25.00 s for the checker and 25.09 s for C. System time was 6.64 s and
+4.13 s respectively, with 3,105,461 and 1,484,595 median minor faults.
+This is a reason to compare the locality hash and memory policy on
+this workload too.
+
 ### A second library under the T visit limit
 
 `CPU=17 make test-typed-multi` uses the public `multi.50` installed
