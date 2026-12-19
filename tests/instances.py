@@ -58,3 +58,31 @@ def under_binder(literal, expected):
 under_binder(b"f!0 0\n", 1)
 under_binder(b"f!1 0\n", 0)
 print("PASS: fixed closed lambda and open lambda with a free source variable")
+
+
+def open_lambda(body, arg, expected):
+    # The first sequent assumes (lambda z. x) x. Both x occurrences
+    # must change consistently and the binder must stay fixed.
+    src = (b"HOLTrace 1\nb0bool\nb2!!fun\nd@x\nd@y\nd@z\n"
+           b"f!2 0\ne@3 0\nU4\nt4 4\nf!2 " + body +
+           b"\ne@5 " + arg + b"\nU6\nt6 6\nS!\nt6 6\n")
+    with tempfile.TemporaryDirectory(dir="build") as tmp:
+        before, out = Path(tmp)/"source", Path(tmp)/"result"
+        before.write_bytes(src)
+        result = json.loads(subprocess.check_output(
+            ["build/sequents",before,"--lambda",out]))
+        assert result["instances"]["changed"] == result["open_matches"] == expected, result
+        if expected:
+            assert b"S@&^\n" in out.read_bytes()
+        else:
+            assert out.read_bytes() == src
+        for path in (before, out):
+            with path.open("rb") as f:
+                subprocess.run(["build/holtrace-20261122/holtrace-verify"],
+                               stdin=f, check=True, capture_output=True)
+
+
+open_lambda(b"1", b"1", 1)
+open_lambda(b"2", b"2", 0)
+open_lambda(b"1", b"0", 0)
+print("PASS: substitution under a binder, capture and conflicting external occurrence")

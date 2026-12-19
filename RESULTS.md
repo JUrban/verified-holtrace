@@ -2719,6 +2719,25 @@ Its SHA-256 is
 This measurement concerns proof size. In particular, a substitution
 can be more expensive to check than the inferences it replaces.
 
+### Matching free occurrences under binders
+
+`--lambda` extends the [untrusted matcher](benchmark/instances.hpp)
+with an exact binder token. The free variables in its body can act
+as typed wildcards. Bound occurrences must match literally. For
+each occurrence, including a repeated one, the matcher checks that
+none of the surrounding binders can capture a replacement. It skips
+replacements with an unknown free-variable set under a binder.
+The search also grows to 51 pattern tokens, 384 visits per query and
+at most 33,554,432 index nodes.
+
+On [prime.50](benchmark/lambda-prime.json), 437 of 810 replacements
+traversed an open abstraction. C and the released checker accepted
+both the rewritten file and its pruned version. The latter has
+79,988 claims and 158,374 term slots. `CPU=18 make test-instances`
+repeats all three specialization passes and [tests](tests/instances.py)
+replacement under a binder, capture and disagreement between free
+occurrences inside and outside the binder.
+
 ### Matched runs on shorter native proofs
 
 Each [six-order comparison](benchmark/shortened-pairs.py) crosses
@@ -2791,6 +2810,14 @@ Run `CPU=11 KEEP=1 make align-fermat` after `closed-fermat`.
 The profile commands are `CPU=11 PROFILE_PROOF=closed make profile-checker`
 and `CPU=11 PROFILE_PROOF=aligned make profile-checker`.
 These graph audits are separate from timing.
+
+[Including all `c` records](benchmark/separate-fermat.json) as well
+as `d` records inserts 18,400 unused declarations. The field
+`variables` in this mode counts all 588,800 original `c` and `d`
+records. It includes the two primitive forms even though those
+need no variable bit. C and the released checker again accepted
+all 86,840,379 claims. Reproduce this control with
+`CPU=11 KEEP=1 make separate-fermat` after `closed-fermat`.
 
 #### Specialization with huge-page advice
 

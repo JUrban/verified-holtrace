@@ -2319,11 +2319,14 @@ separate-fermat: checker build/align
 	taskset -c $${CPU:-11} python3 benchmark/align.py fermat --opaque >build/separate-fermat.json
 bench-aligned bench-separated: checker build/measure
 	CPU=$${CPU:-17} python3 benchmark/matched.py $(@:bench-%=%) --huge-pages >build/$(@:bench-%=%)-pairs.json
-.PHONY: test-instances instances-fermat closed-fermat
+.PHONY: test-instances instances-fermat closed-fermat lambda-fermat
 test-instances: checker build/sequents
 	python3 tests/instances.py
 	set -o pipefail; taskset -c $${CPU:-18} env KEEP=0 python3 benchmark/instances.py prime | cmp - benchmark/instances-prime.json
 	set -o pipefail; taskset -c $${CPU:-18} env KEEP=0 python3 benchmark/instances.py prime --closed | cmp - benchmark/closed-prime.json
+	set -o pipefail; taskset -c $${CPU:-18} env KEEP=0 python3 benchmark/instances.py prime --lambda | cmp - benchmark/lambda-prime.json
+lambda-fermat: checker build/sequents
+	ulimit -s 262144 && taskset -c $${CPU:-14} python3 benchmark/instances.py fermat --lambda >build/lambda-fermat.json
 closed-fermat: checker build/sequents
 	ulimit -s 262144 && taskset -c $${CPU:-14} python3 benchmark/instances.py fermat --closed >build/closed-fermat.json
 instances-fermat: checker build/sequents

@@ -1,12 +1,16 @@
 // An untrusted producer for ordinary HOLTrace 1. Index earlier small
-// binder-free sequents, treating every variable as a typed wildcard.
+// sequents, treating free variables as typed wildcards.
 // A successful match can replace a derivation by one simultaneous INST.
 // The actual proof, including all its new S instructions, is rechecked.
 namespace instances {
 constexpr Id var=none-1, abs=none-2, wild=1u<<31;
-constexpr Id length=35, width=3;
+constexpr Id length=51, width=3;
 static Id limit;
-static bool closed;
+static bool closed, lambdas, opened;
+static Id opened_count, scope_ids[length];
+static bool bound(Id depth, Id v) {
+    return std::find(scope_ids,scope_ids+depth,v)!=scope_ids+depth;
+}
 static std::vector<Id> freevar;
 
 // A conservative approximation to the free variables of a wire term.
@@ -22,7 +26,7 @@ static void scope(Id a, Id b, bool lambda) {
         freevar.push_back(x==none ? y : (y==none || x==y) ? x : var);
     }
 }
-struct Term { Id ty, a, b; }; // a is none, var, abs or the function slot
+struct Term { Id ty, a, b; }; // a is a function slot, tag or tagged binder
 struct Node { Id parent, token, sibling, first; };
 struct Pattern { Id claim, next; };
 struct Binding { Id from, to; };
@@ -43,15 +47,24 @@ static Id step(Id node, Id token, bool add) {
     return head=nodes.size()-1;
 }
 
-static bool index_term(Id t) {
-    if (n==length) return false;
+static bool index_term(Id t, Id depth=0) {
+    Id budget=lambdas?length:35;
+    if (n==budget) return false;
     auto [ty,a,b]=term[t];
     if (closed && freevar[t]==none) { path[n++]=t; return true; }
-    if (a==abs) return false;
+    // A lambda token carries the exact named binder. Its bound
+    // occurrences use literal IDs. Only free variables are holes.
+    if (a>=wild && a<var) {
+        if (!lambdas || n+2>=budget) return false;
+        scope_ids[depth]=a-wild;
+        path[n++]=abs; path[n++]=a-wild;
+        return index_term(b,depth+1);
+    }
+    if (a==var && bound(depth,t)) { path[n++]=t; return true; }
     if (a==var) { ++variables; path[n++]=wild|ty; return true; }
     if (a==none) { path[n++]=t; return true; }
     path[n++]=none;
-    return index_term(a) && index_term(b);
+    return index_term(a,depth) && index_term(b,depth);
 }
 
 static void insert(Id i) {
@@ -74,18 +87,28 @@ static void insert(Id i) {
 
 // The index does not enforce equality between occurrences. Check each
 // repeated variable against its binding, including identity bindings.
-static bool match(Id x, Id y) {
+static bool match(Id x, Id y, Id depth=0) {
     auto [ty,a,b]=term[x];
     auto [ty2,c,d]=term[y];
     if (ty!=ty2) return false;
     if (a==var) {
+        if (bound(depth,x)) return x==y;
+        // A replacement may not acquire a new binder, even when
+        // assigned outside this lambda at a previous occurrence.
+        if (depth && (freevar[y]==var || bound(depth,freevar[y]))) return false;
         for (Id j=0;j<pairs;++j) if (subst[j].from==x) return subst[j].to==y;
         if (pairs==8) return false;
         subst[pairs++]={x,y};
         return true;
     }
     if (a==none || (closed && freevar[x]==none)) return x==y;
-    return a<wild && c<wild && match(a,c) && match(b,d);
+    if (a>=wild) {
+        if (!lambdas || a!=c) return false;
+        opened=true;
+        scope_ids[depth]=a-wild;
+        return match(b,d,depth+1);
+    }
+    return c<wild && match(a,c,depth) && match(b,d,depth);
 }
 
 static bool search(Id i, Id j, Id depth) {
@@ -95,7 +118,7 @@ static bool search(Id i, Id j, Id depth) {
         for (Id p=nodes[j].first;p!=none;p=patterns[p].next) {
             Id prior=patterns[p].claim;
             if (prior==proofs[i].left || prior==proofs[i].right) continue;
-            pairs=0;
+            pairs=0; opened=false;
             Id k=start[i], l=start[prior];
             while (k<start[i+1] && match(cells[l],cells[k])) { ++k; ++l; }
             if (k!=start[i+1]) continue;
@@ -105,6 +128,7 @@ static bool search(Id i, Id j, Id depth) {
             if (!m) continue;
             pairs=m;
             found=prior;
+            opened_count+=opened;
             return true;
         }
         return false;
@@ -112,7 +136,7 @@ static bool search(Id i, Id j, Id depth) {
     Id t=pending[--depth];
     auto [ty,a,b]=term[t];
     if (search(i,step(j,wild|ty,false),depth)) return true;
-    if (a==none || (closed && freevar[t]==none)) {
+    if (a==none || (lambdas && a==var) || (closed && freevar[t]==none)) {
         if (search(i,step(j,t,false),depth)) return true;
     }
     if (a<wild) {
@@ -121,6 +145,13 @@ static bool search(Id i, Id j, Id depth) {
             check(depth+1<length+width);
             pending[depth]=b; pending[depth+1]=a;
             if (search(i,next,depth+2)) return true;
+        }
+    }
+    if (lambdas && a>=wild && a<var) {
+        Id next=step(j,abs,false);
+        if (next!=none) {
+            pending[depth]=b;
+            if (search(i,step(next,a-wild,false),depth+1)) return true;
         }
     }
     pending[depth]=t;
@@ -133,7 +164,7 @@ static bool replace(Id i) {
     Id size=start[i+1]-start[i];
     std::copy_n(&cells[start[i]],size,pending);
     ++queries;
-    work=closed?256:128;
+    work=lambdas?384:closed?256:128;
     if (!search(i,size-1,size)) { exhausted+=!work; return false; }
     ++replaced[rule[i]];
     ++accepted;
@@ -142,11 +173,12 @@ static bool replace(Id i) {
     return true;
 }
 
-static void write(const char *input, const char *output, bool ground=false) {
-    closed=ground;
-    limit=closed ? 1u<<24 : 1u<<22;
+static void write(const char *input, const char *output, bool ground=false, bool open=false) {
+    lambdas=open;
+    closed=ground||open;
+    limit=lambdas ? 1u<<25 : closed ? 1u<<24 : 1u<<22;
     if (closed) freevar.reserve(terms);
-    check(types<wild-1 && terms<wild);
+    check(types<wild-3 && terms<wild-3);
     File f(input);
     PackedOutput w{fopen(output,"wbx")};
     check(w.out);
@@ -173,7 +205,9 @@ static void write(const char *input, const char *output, bool ground=false) {
         case 'f': case 'e': {
             Id ty=index_arg(nt), a=index_arg(term.size()), b=index_arg(term.size());
             scope(a,b,*p=='f');
-            term.push_back({ty,*p=='f'?abs:a,b});
+            // The high half of the ID space is disjoint from node IDs.
+            Id code=*p=='f' ? (lambdas ? wild+a : abs) : a;
+            term.push_back({ty,code,b});
             break;
         }
         case '/': break;
@@ -203,6 +237,7 @@ static void write(const char *input, const char *output, bool ground=false) {
     check(!op && i==rule.size() && terms==term.size());
     w.bytes(begin,f.data+f.size);
     check(!fclose(w.out));
+    if (lambdas) printf(",\"open_matches\":%u",opened_count);
     if (closed) printf(",\"closed_terms\":%zu",size_t(std::count(freevar.begin(),freevar.end(),none)));
     printf(",\"instances\":{\"patterns\":%zu,\"nodes\":%zu,\"queries\":%u,"
            "\"cutoffs\":%u,\"changed\":%u,\"bindings\":%u,\"rules\":{",
