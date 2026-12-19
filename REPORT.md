@@ -18,8 +18,8 @@ using the compact checker and a 125-byte initialization prefix checked
 all 109,639,392 claims in a pruned proof of Fermat’s Last Theorem in
 **90.29 seconds median on one core**. A copy of Bernstein’s C verifier
 with the same Linux page advice took **126.00 seconds**. The clean proof
-for the compact checker starts after the prefix. The combined entry
-proof is undergoing a separate replay.
+for the compact checker starts after the prefix. The [combined entry proof](proof/startup_machine.ml) and image audit
+passed incrementally. A clean replay is in progress.
 
 ## The call theorem
 
@@ -106,6 +106,11 @@ The C launcher, register-saving wrapper, allocation, file selection,
 printing, OS failure handling and hardware remain external. The
 [trust table](SOUNDNESS.md#fermat-trust-boundary) details the contract.
 
+The [instruction inventory](SOUNDNESS.md#which-x86-instructions-are-used)
+lists 90 forms and explains the overlapping error return in the compact
+interner. The separate `make test-cosim` target compares representative
+instructions with native hardware using the pinned upstream simulator.
+
 The [GDB test](tests/entry.py) reads actual process memory at entry.
 On pruned FLT, the startup test poisons 104 bytes at 13 destinations
 before the first instruction, then checks the initialized state and 60
@@ -157,7 +162,7 @@ Proof replay runs separately from timed checking.
 set -e
 git clone https://github.com/JUrban/verified-holtrace.git
 cd verified-holtrace
-git checkout --detach 0ee57cf493a0539e402fa06b09ff9d57c684592b
+git checkout --detach 830609b09358622ba804a5b138adabeaa0d7e3d5
 make setup
 make prove-compact
 objcopy -O binary -j .ht_start build/typed-start build/extracted.bin

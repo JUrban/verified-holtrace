@@ -1490,8 +1490,13 @@ were running on other cores. The image has SHA-256
 `c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc`
 and the ELF has SHA-256
 `26212ad3d218c3e765f10617eaf27cd3d2093133f69bf5a6dda1966f0287db98`.
-The [new entry point](proof/startup_machine.ml) requires a separate
-combined replay.
+The [new entry point](proof/startup_machine.ml) passed the combined
+HT_START_TASK_MACHINE and HT_START_MACHINE proofs in a checkpointed
+session. The subsequent image auditor initially failed to parse a
+loop variable in Camlp5. [This fix](https://github.com/JUrban/verified-holtrace/commit/2e19d10)
+changed the variable name. The full image comparison, `check_axioms()`
+and closure checks passed incrementally. A fresh replay of the corrected
+source is in progress.
 
 ### Clean machine proof replay
 
