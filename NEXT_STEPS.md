@@ -3,7 +3,7 @@
 ## Priority for the typed driver
 
 1. Repeat the [clean call proof](RESULTS.md#clean-machine-proof-replay) on another host when available. Compare the 25,981 linked bytes and class table against the measured build. Run the [entry regression](tests/entry.py) again after any changes to the launcher or memory layout.
-2. Keep the experimental interner separate until its negative lookup, exact lookup, insertion and all 18 call sites are covered. Repeat the [single-file run](RESULTS.md#checking-the-fixed-flt-history) on the same core as C. Keep the 2^26 T comparison bound visible as a completeness limit.
+2. Repeat the [six-order procedure](RESULTS.md#all-six-orders-on-one-core) with the proved compact and wide sections using transparent huge pages. Also measure the effect of granting C the same page advice. Keep the earlier 26,057-byte test build separate.
 3. Test bypassing projected hash insertions for terms with neither abstraction nor bound index. Check exact equality on collisions, including repeated declarations. [The origin audit](RESULTS.md) estimates potential coverage.
 4. Keep the [linked route](RESULTS.md#linked-fermat-replays) for independent replay. Prove cross-segment imports by induction on earlier checked exports. Keep restored contexts, hashes and generated summaries outside the trusted inputs. The separate [semantic extension](EXTENSIONS.md#model-extension) needs a universe supporting infinity.
 
@@ -18,7 +18,7 @@ premises and the final goal accessible until the consuming instruction
 finishes. A proposed release list can be untrusted only if the machine
 checks every subsequent access, including those from pending requests.
 
-The named term graph needs additional invariants. Preserve children
+The [named dictionary experiment](RESULTS.md#measuring-reuse-in-the-named-dictionary) found similar performance at 128 MiB and 1 GiB. Shrinking to 32 MiB increased misses and run time. The named term graph needs additional invariants. Preserve children
 reachable through live parents, hypotheses and statements, as well as
 definitions and subset predicates. Remove stale hash links before
 reuse, keep IDs unique among live nodes and invalidate derived cache
