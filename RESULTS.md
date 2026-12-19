@@ -1649,6 +1649,22 @@ This series includes the scan, allocation and process startup and
 exit. It gives no separate estimate of the benefit of the new record
 reader and the launcher change.
 
+### Fused reader without page advice
+
+`CPU=17 make bench-scan-base` ran [five alternating pairs](benchmark/paired-scan-base.json)
+with unmodified C, the same warm file and proofs on other cores.
+Both checkers accepted every run. All ten [samples at 45 seconds](benchmark/PAGES.md#fused-reader-without-page-advice)
+showed zero anonymous huge pages. The [linked checker](#record-reader-experiment)
+is byte-identical to the one in `typed-scan-start` including the
+initializer and class data. The median within-pair wall-time ratio
+was 0.60944 (0.60289–0.62391), a reduction of 39.06%. The medians
+correspond to 47.84 and 28.88 MB/s for x86 and C respectively.
+
+| Program | Median s | Range s | Median user s | Median system s | Peak RSS KiB |
+|---|---:|---:|---:|---:|---:|
+| Unmodified C | 135.597 | 133.989–136.534 | 119.061 | 16.368 | 23,052,332 |
+| `typed-scan-base` | 81.853 | 81.750–84.722 | 68.176 | 13.577 | 21,641,168 |
+
 ### Dispatch experiment
 
 `CPU=18 make bench-shortcut` tests [three experimental paths](benchmark/shortcut.S)

@@ -158,6 +158,30 @@ Median within-pair wall-time ratio (`typed-scan-start` / `reference-snapshot`) w
 | `build/reference-snapshot/holtrace-verify` | 122.011 | 121.184–122.303 | 114.518 | 7.535 | 23,074,820 | 99.7309%–99.7309% |
 | `build/typed-scan-start` | 67.354 | 66.859–68.139 | 63.491 | 3.780 | 22,064,916 | 99.9975%–99.9976% |
 
+## Fused reader without page advice
+
+[Raw measurements](paired-scan-base.json)
+
+| Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | `holtrace-20261122` | 133.989 | 45.045 | 0 | 10,976,196 | 0.0000% |
+| 1 | `typed-scan-base` | 81.853 | 45.045 | 0 | 10,496,960 | 0.0000% |
+| 2 | `typed-scan-base` | 81.750 | 45.045 | 0 | 10,518,220 | 0.0000% |
+| 2 | `holtrace-20261122` | 135.597 | 45.045 | 0 | 10,976,196 | 0.0000% |
+| 3 | `holtrace-20261122` | 134.251 | 45.045 | 0 | 10,976,196 | 0.0000% |
+| 3 | `typed-scan-base` | 81.818 | 45.045 | 0 | 10,523,184 | 0.0000% |
+| 4 | `typed-scan-base` | 82.441 | 45.045 | 0 | 10,507,008 | 0.0000% |
+| 4 | `holtrace-20261122` | 136.534 | 45.045 | 0 | 10,813,656 | 0.0000% |
+| 5 | `holtrace-20261122` | 135.792 | 45.045 | 0 | 10,912,716 | 0.0000% |
+| 5 | `typed-scan-base` | 84.722 | 45.045 | 0 | 10,244,488 | 0.0000% |
+
+Median within-pair wall-time ratio (`typed-scan-base` / `holtrace-20261122`) was 0.6094, ranging from 0.6029 to 0.6239.
+
+| Program | Median s | Range s | User s | System s | Peak RSS KiB | Coverage range |
+|---|---:|---:|---:|---:|---:|---:|
+| `build/holtrace-20261122/holtrace-verify` | 135.597 | 133.989–136.534 | 119.061 | 16.368 | 23,052,332 | 0.0000%–0.0000% |
+| `build/typed-scan-base` | 81.853 | 81.750–84.722 | 68.176 | 13.577 | 21,641,168 | 0.0000%–0.0000% |
+
 ## C vector allocation controls
 
 [Raw measurements](all-hints.json)
