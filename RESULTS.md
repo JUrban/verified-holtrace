@@ -1488,6 +1488,26 @@ The control needs a large virtual address space. It uses no proof
 contents or precomputed allocation sizes. The unmodified upstream
 sources and executable are kept separately.
 
+[All 18 runs](benchmark/all-hints.json) on CPU 17 accepted. Each group
+used a different order. The [per-process table](benchmark/PAGES.md#c-vector-allocation-controls)
+gives the two page counts and elapsed sample time for each run.
+The main batch of proof replays was held until this test finished.
+One earlier replay overlapped the start and short incremental proof
+jobs ran on other cores.
+
+| Program | Median s | Range s | User s | System s | Peak RSS KiB | Coverage |
+|---|---:|---:|---:|---:|---:|---:|
+| C, advice on large vector allocations | 119.223 | 118.480–121.215 | 110.811 | 8.469 | 23,052,616 | 20.03–27.66% |
+| C, vectors reserved | 115.540 | 114.967–117.485 | 108.503 | 6.924 | 23,076,176 | 72.04% |
+| `typed-start` | 86.963 | 86.331–87.400 | 83.007 | 3.796 | 22,064,916 | 99.9979% |
+
+Reserving C vectors reduced wall time by 3.13% using the median
+of the six within-group ratios. The corresponding ratios for
+`typed-start` were 0.7260 against C with advice and 0.7517 against C
+with reserved vectors. Allocation policy and actual coverage still
+differed. All six reserved-vector samples had 4,333,932 KiB of ordinary
+anonymous memory, close to the size of C’s private input snapshot.
+
 For new page-advice series the [timing wrapper](benchmark/run.py)
 samples `Anonymous` and `AnonHugePages` from the checker child's
 `smaps_rollup` around 65 seconds after launch. The parent and child

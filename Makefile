@@ -1797,3 +1797,7 @@ reference-snapshot: | build
 	python3 benchmark/reference-thp.py --snapshot
 bench-snapshot: typed-start reference-snapshot build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot build/reference-snapshot/holtrace-verify build/typed-start build/fermat-pruned.50 >build/paired-snapshot.json
+
+.PHONY: test-pages
+test-pages:
+	python3 benchmark/page_report.py --archive | cmp - benchmark/PAGES.md

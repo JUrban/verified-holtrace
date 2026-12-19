@@ -1,0 +1,76 @@
+# Huge-page coverage during pruned FLT checking
+
+Each row measures a fresh process on CPU 17. Wall time includes allocation,
+reading the warm input, checking it and exiting. The parent sampled
+`smaps_rollup` on the same core about 65 seconds after launch. Coverage is
+`AnonHugePages / Anonymous` at that instant. The samples give each program
+equal elapsed time to allocate memory. The programs can have reached
+different points in the file.
+
+The [experiment notes](../RESULTS.md#measuring-actual-page-coverage)
+describe each allocation policy. `holtrace-20261122` is the upstream
+C checker. `reference-…` programs use modified C allocation. `typed-…`
+programs use the x86 checker. Times are in seconds, memory in KiB.
+Run `make test-pages` to check this report against the raw data.
+
+## C vector allocation controls
+
+[Raw measurements](all-hints.json)
+
+| Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | `reference-thp` | 120.088 | 65.065 | 3,076,096 | 15,355,452 | 20.0326% |
+| 1 | `reference-reserve` | 115.001 | 65.065 | 11,165,696 | 15,499,628 | 72.0385% |
+| 1 | `typed-start` | 86.804 | 65.065 | 15,243,264 | 15,243,580 | 99.9979% |
+| 2 | `reference-reserve` | 114.967 | 65.065 | 11,165,696 | 15,499,628 | 72.0385% |
+| 2 | `typed-start` | 86.331 | 65.065 | 15,302,656 | 15,302,972 | 99.9979% |
+| 2 | `reference-thp` | 118.750 | 65.065 | 4,225,024 | 15,471,700 | 27.3081% |
+| 3 | `typed-start` | 86.567 | 65.065 | 15,280,128 | 15,280,444 | 99.9979% |
+| 3 | `reference-thp` | 119.412 | 65.065 | 3,227,648 | 15,471,700 | 20.8616% |
+| 3 | `reference-reserve` | 115.343 | 65.065 | 11,165,696 | 15,499,628 | 72.0385% |
+| 4 | `reference-thp` | 118.480 | 65.065 | 4,200,448 | 15,471,700 | 27.1492% |
+| 4 | `typed-start` | 87.127 | 65.065 | 15,190,016 | 15,190,336 | 99.9979% |
+| 4 | `reference-reserve` | 115.737 | 65.065 | 11,165,696 | 15,499,628 | 72.0385% |
+| 5 | `typed-start` | 87.123 | 65.065 | 15,216,640 | 15,216,956 | 99.9979% |
+| 5 | `reference-reserve` | 115.786 | 65.065 | 11,165,696 | 15,499,628 | 72.0385% |
+| 5 | `reference-thp` | 119.035 | 65.065 | 4,200,448 | 15,471,700 | 27.1492% |
+| 6 | `reference-reserve` | 117.485 | 65.065 | 11,165,696 | 15,499,628 | 72.0385% |
+| 6 | `reference-thp` | 121.215 | 65.065 | 4,247,552 | 15,355,452 | 27.6615% |
+| 6 | `typed-start` | 87.400 | 65.065 | 15,208,448 | 15,208,764 | 99.9979% |
+
+| Program | Median s | Range s | User s | System s | Peak RSS KiB | Coverage range |
+|---|---:|---:|---:|---:|---:|---:|
+| `build/reference-thp/holtrace-verify` | 119.223 | 118.480–121.215 | 110.811 | 8.469 | 23,052,616 | 20.0326%–27.6615% |
+| `build/reference-reserve/holtrace-verify` | 115.540 | 114.967–117.485 | 108.503 | 6.924 | 23,076,176 | 72.0385%–72.0385% |
+| `build/typed-start` | 86.963 | 86.331–87.400 | 83.007 | 3.796 | 22,064,916 | 99.9979%–99.9979% |
+
+## Page advice only in the x86 launchers
+
+[Raw measurements](thp-triples.json)
+
+| Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | `holtrace-20261122` | 134.900 | 65.065 | 0 | 14,233,564 | 0.0000% |
+| 1 | `typed-wide-thp` | 108.509 | 65.065 | 13,457,408 | 13,457,724 | 99.9977% |
+| 1 | `typed-compact-thp` | 92.158 | 65.065 | 14,671,872 | 14,672,188 | 99.9978% |
+| 2 | `typed-wide-thp` | 107.018 | 65.065 | 13,590,528 | 13,590,848 | 99.9976% |
+| 2 | `typed-compact-thp` | 90.793 | 65.065 | 14,823,424 | 14,823,740 | 99.9979% |
+| 2 | `holtrace-20261122` | 132.255 | 65.065 | 0 | 14,472,456 | 0.0000% |
+| 3 | `typed-compact-thp` | 91.597 | 65.065 | 14,731,264 | 14,731,580 | 99.9979% |
+| 3 | `holtrace-20261122` | 132.401 | 65.066 | 0 | 14,472,460 | 0.0000% |
+| 3 | `typed-wide-thp` | 107.491 | 65.065 | 13,531,136 | 13,531,460 | 99.9976% |
+| 4 | `holtrace-20261122` | 131.972 | 65.065 | 0 | 14,472,460 | 0.0000% |
+| 4 | `typed-compact-thp` | 92.325 | 65.065 | 14,651,392 | 14,651,708 | 99.9978% |
+| 4 | `typed-wide-thp` | 107.947 | 65.065 | 13,498,368 | 13,498,684 | 99.9977% |
+| 5 | `typed-compact-thp` | 92.104 | 65.065 | 14,671,872 | 14,672,196 | 99.9978% |
+| 5 | `typed-wide-thp` | 107.533 | 65.065 | 13,531,136 | 13,531,456 | 99.9976% |
+| 5 | `holtrace-20261122` | 133.256 | 65.065 | 0 | 14,472,460 | 0.0000% |
+| 6 | `typed-wide-thp` | 107.755 | 65.065 | 13,531,136 | 13,531,452 | 99.9977% |
+| 6 | `holtrace-20261122` | 133.129 | 65.065 | 0 | 14,472,460 | 0.0000% |
+| 6 | `typed-compact-thp` | 90.957 | 65.065 | 14,804,992 | 14,805,316 | 99.9978% |
+
+| Program | Median s | Range s | User s | System s | Peak RSS KiB | Coverage range |
+|---|---:|---:|---:|---:|---:|---:|
+| `build/holtrace-20261122/holtrace-verify` | 132.765 | 131.972–134.900 | 116.980 | 15.621 | 23,052,332 | 0.0000%–0.0000% |
+| `build/typed-wide-thp` | 107.644 | 107.018–108.509 | 103.704 | 3.808 | 22,120,220 | 99.9976%–99.9977% |
+| `build/typed-compact-thp` | 91.851 | 90.793–92.325 | 87.973 | 3.818 | 22,064,924 | 99.9978%–99.9979% |

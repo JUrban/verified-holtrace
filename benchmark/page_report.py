@@ -17,6 +17,9 @@ def summarize(path):
     keys = ("c", "reserve", "start") if "c_variant" in report else ("c", "wide", "compact")
     if paired:
         keys = ("c", "start")
+    names = [p["binary"].removeprefix("build/").replace("/holtrace-verify", "") for p in programs]
+    if len(set(names)) != len(programs):
+        raise ValueError("ambiguous program names")
     orders = [tuple(s["program"] for s in g["samples"]) for g in groups]
     if paired:
         if orders != [(0, 1), (1, 0), (0, 1), (1, 0), (0, 1)]:
@@ -37,7 +40,7 @@ def summarize(path):
                 raise ValueError("invalid page sample", sample)
             times[j] = wall
             coverage[j].append(huge / anon)
-            print(f"| {number} | {keys[j]} | {wall:.3f} | {when:.3f} | "
+            print(f"| {number} | `{names[j]}` | {wall:.3f} | {when:.3f} | "
                   f"{huge:,} | {anon:,} | {huge/anon:.4%} |")
         if paired:
             ratios.append(times[1] / times[0])
@@ -63,5 +66,31 @@ def summarize(path):
               f"{min(coverage[j]):.4%}–{max(coverage[j]):.4%} |")
 
 
+def archive():
+    print("""# Huge-page coverage during pruned FLT checking
+
+Each row measures a fresh process on CPU 17. Wall time includes allocation,
+reading the warm input, checking it and exiting. The parent sampled
+`smaps_rollup` on the same core about 65 seconds after launch. Coverage is
+`AnonHugePages / Anonymous` at that instant. The samples give each program
+equal elapsed time to allocate memory. The programs can have reached
+different points in the file.
+
+The [experiment notes](../RESULTS.md#measuring-actual-page-coverage)
+describe each allocation policy. `holtrace-20261122` is the upstream
+C checker. `reference-…` programs use modified C allocation. `typed-…`
+programs use the x86 checker. Times are in seconds, memory in KiB.
+Run `make test-pages` to check this report against the raw data.""")
+    for title, name in (
+        ("C vector allocation controls", "all-hints"),
+        ("Page advice only in the x86 launchers", "thp-triples"),
+    ):
+        print(f"\n## {title}\n\n[Raw measurements]({name}.json)\n")
+        summarize(Path(__file__).with_name(name+".json"))
+
+
 if __name__ == "__main__":
-    summarize(sys.argv[1])
+    if sys.argv[1:] == ["--archive"]:
+        archive()
+    else:
+        summarize(sys.argv[1])
