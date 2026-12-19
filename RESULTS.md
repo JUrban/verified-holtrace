@@ -1460,6 +1460,16 @@ The executable, full image and checker section from the fresh proof
 tree matched the [timed build](#matched-runs-with-bucket-locality)
 byte for byte. All five runs accepted the full pruned FLT file.
 
+A [fresh public clone at `efd5ef6`](https://github.com/JUrban/verified-holtrace/tree/efd5ef66e51f7ab54aeb626c188c26638cf4229d)
+ran `make setup`, `make -j2 test test-pages test-near` and
+`make prove-near` on the same host without a checkpoint. It fetched
+and built its own dependencies. The replay reported `TYPED_CHECKED`
+through HT_START_ARITH_MACHINE. Both executables, both checker sections
+and both full images were identical to the measured artifacts. The
+upstream C executable had different debug data and build ID. Its
+[allocated image](benchmark/run.py) without the build ID matched
+the benchmark digest.
+
 | Artifact | SHA-256 |
 |---|---|
 | `build/typed-near-start` | `8cb9395c10053ad327db55768b36ab4535d4aea79375815c8e3726f6e099bc90` |
