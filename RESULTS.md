@@ -1394,6 +1394,42 @@ unmodified mask starter over five orders. `make bench-locality-full`
 performs one screening pass with each binary on the full pruned FLT
 file with the Fermat goal. Keep the two workloads separate.
 
+### Inline locality build
+
+`CPU=17 make test-near-start` builds a separate linked candidate.
+Its [specializer](scripts/neighbor.py) installs three copies of a
+115-byte [routine](src/compact.S) in the two compound term handlers
+and the projected dictionary. Variables and primitive and user-defined
+constants in the named dictionary keep the original hash. The projected
+dictionary uses the new hash for all physical lookups. The preceding
+trailer experiment uses a different dispatch policy.
+
+For packed fields `a,b` the new bucket starts at `max(a,b)`. The
+routine adds the low ten bits of the compact hash and applies the
+usual table mask. [HT_MAJOR_PACK](proof/near.ml) checks the unsigned
+comparison on the overlapping 32-bit slices. [The probe](scripts/near.py)
+keeps the existing full-key comparison and the residue filter.
+A miss on a full table uses an ordinary `xor eax,eax` and `ret`.
+The 14 remaining compact interners still use the overlapping return.
+[Two new wrappers](src/near_wrap.S) pass the six stack arguments
+directly to the application and abstraction handlers. The projected
+routine consumes the last 38 padding bytes of the direct append build.
+The [instruction inventory](tests/forms-near.md) covers 7,396 core
+positions and the same 21 startup positions.
+
+The standalone interner passed `make test-near`. The linked candidate
+passed prime.50, the declaration regressions, the 128 MiB prefix and
+the entry test on all 3,915,837,298 bytes of the pruned file. The
+entry test stops before the first record. `make prove-near` runs the
+machine proof in a fresh directory. This variant is experimental
+pending the combined proof and full-file measurements.
+
+| Artifact | SHA-256 |
+|---|---|
+| `build/typed-near-start` | `8cb9395c10053ad327db55768b36ab4535d4aea79375815c8e3726f6e099bc90` |
+| 26,621-byte image | `2c2026f327b537db4eab1a487537d02436e0038ac28487badec47331994ee4e8` |
+| 25,981-byte checker | `138b1cb55a8f2017bc06746156deaa76e77794c29fbb92f671419de3b3c41e68` |
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.
