@@ -10,7 +10,7 @@ its translation. That result states well-formedness of the theory under
 the three allowed axioms, inclusion of all 26 required entries, a closed
 Boolean target, and a derivation of that target with empty hypotheses.
 This is a syntactic result. See [the full composition](#composition-of-the-typed-driver)
-and [the model question](EXTENSIONS.md#model-extension).
+and the [semantic corollaries](#semantic-corollaries).
 
 ## Fermat trust boundary
 
@@ -22,11 +22,34 @@ on a single native proof file.
 | Layer | What the result relies on |
 |---|---|
 | Proof checking | The HOL Light kernel and foundations, its OCaml implementation and runtime, and the system running them. The [replay](scripts/prove.sh) checks axioms and requires a closed theorem. Review the [formal statement and definitions](proof/plain_fermat.ml) to identify the intended mathematical claim. |
-| Object logic | The derivation may use eta, choice and infinity. Definitions and subset types must pass the theory rules. There is no assumption that the proof file, linker, pruner or declaration hints tell the truth. Model existence for the extended theory is a separate question. |
+| Object logic | The derivation may use eta, choice and infinity. Definitions and subset types must pass the theory rules. There is no assumption that the proof file, linker, pruner or declaration hints tell the truth. The additional model construction assumes an [explicit universe](proof/universe.ml) with a small infinite domain. |
 | Machine instructions | The pinned s2n-bignum x86 semantics must describe execution on the CPU. [Byte comparison](proof/typed_program.ml) ties the modeled instructions to `.ht_inference`. The build, extraction and loading must deliver these same bytes. Hashes identify artifacts and play no role in the derivation. |
 | Entry data | The [launcher](src/typed_launch.c) must supply the required arguments, return slot, stack and nonoverlapping storage, correctly initialized dictionaries, type seeds, character tables and valid manifest descriptors. The goal, three axiom vectors and 26 declaration vectors must match their independently specified encodings. The checker verifies the proposed declarations. |
 | Actual launch | The [entry audit](#testing-the-caller) checked 59 disjoint ranges on both files, with 3,608 manifest rows on the pruned trace and 4,146 on the unpruned trace. It compared all input and checker bytes and read the initial tables and vectors. These are two concrete states. It supplies no premise to HOL Light. |
 | Execution and report | The OS and hardware must keep memory mapped and accessible, the input immutable and execution free of outside interference. The wrapper, file selection, allocation, printing and conversion of `RAX` to process status are external. In particular, Unix exit status 0 denotes an accepted call returning 1. |
+
+## Semantic corollaries
+
+[HT_TYPED_MODEL_MACHINE](proof/typed_model.ml) at `ht_inference` and
+[HT_START_MODEL_MACHINE](proof/startup_model.ml) at `ht_startup` have
+the same entry contracts as their syntactic counterparts. On success
+they retain the derivation and add the following implication for the
+translated declaration history `es`.
+
+```text
+!u i. ht_universe_ok u /\ ht_usmall u i /\ INFINITE i
+      ==> ht_flt_interpreted u i es
+```
+
+The conclusion supplies an inhabited family of valuations with the
+checked declarations and permitted axioms. It also states that in every
+model of that history and policy the exact [reflected FLT formula](proof/plain_fermat.ml)
+evaluates to true. The [construction](EXTENSIONS.md#model-extension)
+uses full function spaces over small domains. The existence of such a
+universe is an explicit assumption for the additional semantic claim.
+The syntactic derivation has no universe premise. Identifying the
+displayed formula and definitions with the intended mathematics remains
+part of reviewing the specification. See [replay status](STATUS.md).
 
 ## Which x86 instructions are used?
 

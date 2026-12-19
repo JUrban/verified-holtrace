@@ -863,11 +863,19 @@ installs the operator and its two conversions together.
   expressible in each prefix's interpretation. This condition matters
   when checking an earlier witness for a type definition.
 
-The last premise for FLT still needs a proof for eta, choice and infinity
-using their pinned definitions and an infinite individual domain. The
-[model-relative validity theorem](proof/fermat_model.ml) alone leaves
-open whether such a model exists. The earlier finite-individual Model
-results are separate.
+[HT_PFLT_PREFIX_AXIOMS](proof/fermat_existence.ml) discharges the
+last premise for FLT. [HT_PPREFIX](proof/prior.ml) shows that a name
+already introduced in an earlier context has its final pinned declaration
+when the plan requires one. The proof follows the dependencies of each
+axiom as soon as the statement is expressible. For instance, at that
+point infinity requires the pinned meanings of `ONE_ONE` and `ONTO`.
+The [evaluation](proof/pin_eval.ml) and [logical operations](proof/pin_logic.ml)
+prove the meanings of those dependencies from their exact definitions.
+[Eta and choice](proof/axiom_eval.ml) follow from extensionality and the
+interpretation of choice. For [infinity](proof/infinity_codes.ml), take
+a countable sequence of distinct individuals, shift it by one position
+and fix the other individuals. The resulting map misses the first
+individual and is injective.
 
 ### Foundation policy
 
@@ -887,7 +895,7 @@ A segmented replay may also resolve imports against previously checked
 exports under compatible contexts. Prove the link by induction over
 segments from the empty history. No segment digest can provide a premise.
 
-The existing semantic theorems use the default finite carrier in
+The earlier pure-fragment theorems use the default finite carrier in
 `Model/modelset.ml`. HT_FINITE_INDIVIDUALS and HT_NO_FINITE_INFINITY
 prove that this carrier admits no injective, nonsurjective self-map.
 The latter statement concerns `ind_model`, distinct from the host type
@@ -918,8 +926,10 @@ derivation to prove that the new domain is small and nonempty.
 fixed formula in every valuation of every such model of the translated
 history and three axiom statements.
 
-This result alone allows an empty class of models. Constructing a
-model for each checked history remains open. It calls for an infinite
-individual domain, validity of the three exact axiom statements,
-and a proof that extending the signature preserves the entire family,
-including all type instances of each polymorphic definition.
+[HT_FLT_CHECK_MODEL](proof/fermat_existence.ml) supplies an inhabited
+model for each such history given `ht_universe_ok u` and a small
+infinite domain `i`. No model of the declarations needs to be supplied.
+These are explicit hypotheses of the semantic implication. The proof
+does not construct the universe itself, postulate its existence, or
+derive the host HOL Light arithmetic theorem from its reflected syntax.
+See the [machine corollaries](SOUNDNESS.md#semantic-corollaries).

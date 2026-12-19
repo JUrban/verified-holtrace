@@ -87,7 +87,11 @@ statement, plus `ONE_ONE` and `ONTO` for the axiom policy. This is
 syntactic derivability in the [checked HOL theory](proof/plain_theory.ml).
 [HT_FLT_CHECK_VALID](proof/fermat_model.ml) additionally proves the
 formula true in every model of that history and its three axioms.
-Model existence for the extended theory with infinity remains open.
+[HT_START_MODEL_MACHINE](proof/startup_model.ml) adds model existence
+relative to a [universe](proof/universe.ml) with an infinite small domain.
+The [machine corollary](SOUNDNESS.md#semantic-corollaries) passed in an
+incremental session. The universe assumption applies only to the semantic
+implication.
 
 [HT_PRIME_MACHINE and HT_JORDAN_MACHINE](SOUNDNESS.md#library-instances)
 specialize the same theorem to ONE_OR_PRIME and JORDAN_SCHOENFLIES_S2
@@ -165,7 +169,7 @@ Proof replay runs separately from timed checking.
 set -e
 git clone https://github.com/JUrban/verified-holtrace.git
 cd verified-holtrace
-git checkout --detach 830609b09358622ba804a5b138adabeaa0d7e3d5
+git checkout --detach 90baa453012ed0896bc380315bd820f58ea7201c
 make setup
 make prove-compact
 objcopy -O binary -j .ht_start build/typed-start build/extracted.bin

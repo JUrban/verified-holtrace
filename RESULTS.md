@@ -1491,6 +1491,17 @@ reported `SEMANTIC_CHECKED`. It includes [HT_PLAIN_SOUND](proof/entails.ml),
 models interpreting the checked history and the permitted axioms.
 These theorems do not assert that a model exists.
 
+Further clean `make semantic` runs at `df54493` and `65215aa` passed
+the [single-update proof](proof/interpret_entry.ml) and
+[history induction](proof/interpret_history.ml), respectively.
+At `90baa45` the incremental compact proof also checked
+[HT_START_MODEL_MACHINE](proof/startup_model.ml), including the exact
+axioms, the nonempty model construction and validity. The full image
+audit and `check_axioms()` passed. The machine statements and model
+corollaries had no free variables or outstanding hypotheses. The
+[universe conditions](SOUNDNESS.md#semantic-corollaries) are quantified
+within the result.
+
 ### Compact machine proof replay
 
 A clean `make prove-compact` at
