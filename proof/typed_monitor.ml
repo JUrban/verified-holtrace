@@ -102,12 +102,12 @@ let HT_TD_MONITOR_USED = prove
 
 let HT_TD_CURSOR_HEAD = prove
  (`!ctx ds base vs s.
-    ht_td_required ctx ds base vs s /\
+    ht_td_required job ctx ds base vs s /\
     ~(read (memory :> bytes64 (word_add ctx (word 504))) s = word 0) ==>
     ?pin ptr ws rest.
       ht_td_window base vs pin (CONS (ptr,ws) rest) /\
       ht_an_cursor ctx pin (SUC(LENGTH rest)) s /\ SUC(LENGTH rest) < 2 EXP 64 /\
-      ht_anchors ds (CONS (MAP val ws) (ht_td_words rest))`,
+      ht_task_anchors job ds (CONS (MAP val ws) (ht_td_words rest))`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_required] THEN STRIP_TAC THEN
   MP_TAC(ISPEC `rest:(int64#int16 list)list` (cases "list")) THEN
   REWRITE_TAC[EXISTS_PAIR_THM] THEN DISCH_THEN(DISJ_CASES_THEN
@@ -126,13 +126,13 @@ let ht_td_monitor_call_spec =
           bytes_loaded s (word(pc+15185)) ht_opaquegate_mc /\
           bytes_loaded s (word(pc+6691)) ht_expect_mc /\
           read (memory :> bytes64 stack) s = word(pc+54) /\
-          ht_td_required (FST layout) ds base vs s /\ ht_td_vectors base vs s /\
+          ht_td_required job (FST layout) ds base vs s /\ ht_td_vectors base vs s /\
           ~(read (memory :> bytes64 (word_add (FST layout) (word 504))) s = word 0) /\
           read RIP s = word(pc+25794) /\ read RSP s = stack /\ read RAX s = word 1 /\ read RBX s = FST layout /\
           read (memory :> bytes64 (word_add (FST layout) (word 176))) s = word(SUC(LENGTH db)) /\
           ht_decls layout tys tms s /\ ht_proof_store (FST layout) cells ends room limit tms (CONS ([],tm) db) s)
      (\s. read RIP s = word(pc+54) /\ read RSP s = word_add stack (word 8) /\ read RAX s = word 1 /\
-          ht_td_required (FST layout) ds base vs s)
+          ht_td_required job (FST layout) ds base vs s)
      (ht_anchor_effect stack (FST layout))`;;
 
 let ht_td_fetch k = vsubst [ht_at_ctx,`ctx:int64`] (if k = 0 then `read (memory :> bytes64 ctx) s`

@@ -146,28 +146,28 @@ let HT_TD_DISPATCH = prove
   ASM_REWRITE_TAC[ALL]);;
 
 let ht_td_after = new_definition
- `ht_td_after pc stack ctx state_ok keep a c xs more st s <=>
+ `ht_td_after job pc stack ctx state_ok keep a c xs more st s <=>
     (ht_td_out pc stack (word 0) s /\ keep s) \/
     (?tail st'. ht_ax_tail (val (c:byte)) xs more tail /\
        ht_td_resume (ht_ax_cursor (val c) xs (word_add a (word(2 + LENGTH xs)))) tail pc stack ctx s /\
-       ht_td_step ht_flt_policy (CONS (val c) (MAP val xs)) st = SOME st' /\
+       ht_td_step (ht_task_policy job) (CONS (val c) (MAP val xs)) st = SOME st' /\
        state_ok (ht_ax_cursor (val c) xs (word_add a (word(2 + LENGTH xs)))) tail st' s)`;;
 
 let ht_td_handlers = new_definition
- `ht_td_handlers pc stack ctx state_ok keep <=>
+ `ht_td_handlers job pc stack ctx state_ok keep <=>
     !st bs a c xs more watch s.
-      ht_full_live ht_flt_policy st /\ ht_drive_region a bs pc stack /\
+      ht_full_live (ht_task_policy job) st /\ ht_drive_region a bs pc stack /\
       ht_take_record bs = SOME(c,xs,more) /\
       ht_td_landing pc stack ctx a c xs more watch s /\ state_ok a bs st s ==>
-      eventually x86 (ht_td_after pc stack ctx state_ok keep a c xs more st) s`;;
+      eventually x86 (ht_td_after job pc stack ctx state_ok keep a c xs more st) s`;;
 
 let HT_TD_HANDLE = prove
  (`!pc stack ctx run extra keep.
     ht_td_space stack ctx pc /\
-    ht_export_contract T pc (word_sub stack (word 24)) ctx run keep ([],ht_flt_goal) /\
-    ht_td_handlers pc (word_sub stack (word 24)) ctx (ht_td_state pc stack ctx run extra) keep
-    ==> ht_td_rows ht_flt_policy pc (word_sub stack (word 24)) ctx
-          (ht_td_state pc stack ctx run extra) keep`,
+    ht_export_contract T pc (word_sub stack (word 24)) ctx run keep ([],(ht_task_goal job)) /\
+    ht_td_handlers job pc (word_sub stack (word 24)) ctx (ht_td_state job pc stack ctx run extra) keep
+    ==> ht_td_rows (ht_task_policy job) pc (word_sub stack (word 24)) ctx
+          (ht_td_state job pc stack ctx run extra) keep`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_export_contract;ht_td_handlers] THEN
   DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC
    (CONJUNCTS_THEN2 (LABEL_TAC "frame" o CONJUNCT1 o CONJUNCT2) (LABEL_TAC "handlers"))) THEN
@@ -194,19 +194,19 @@ let ht_td_gate_spec =
     ht_drive_mc = ht_typeddrive_mc /\
     LENGTH pins < 2 EXP 64 /\ ALL ht_pin_bounds pins /\
     ht_sg_layout a bs (pc+114) stack layout classes cells ends room limit pool base cap lb lc lh ids ptr ws /\
-    ht_td_space stack (FST layout) (pc+114) /\ MAP val ws = ht_expected_term ht_flt_goal /\
-    ht_td_handlers (pc+114) (word_sub stack (word 24)) (FST layout)
-      (ht_td_state (pc+114) stack (FST layout)
+    ht_td_space stack (FST layout) (pc+114) /\ MAP val ws = ht_expected_term (ht_task_goal job) /\
+    ht_td_handlers job (pc+114) (word_sub stack (word 24)) (FST layout)
+      (ht_td_state job (pc+114) stack (FST layout)
         (ht_outer_active a bs (ht_td_run (pc+114) stack layout classes cells ends room limit pool base cap lb lc lh ids
           ra b x y ptr ws)) extra) (ht_drive_saved stack ra b x y)
     ==> hoare x86
       (\s. ht_td_entry a bs pc stack ra b x y (FST layout) root pins s /\
            ht_td_reset layout classes cells ends room limit pool base cap lb lc lh ids s /\
-           ht_sg_goal (FST layout) ptr ws s /\ ht_td_flags (FST layout) s /\
+           ht_sg_goal (FST layout) ptr ws s /\ ht_td_flags job (FST layout) s /\
            (ht_names_ready [] (MAP SND (MAP FST pins)) ==> ht_td_guard stack (extra ht_full_initial) s))
       (\s. ht_drive_return stack ra b x y (read RAX s) s /\
            (read RAX s = word 0 \/ read RAX s = word 1 /\
-            ?ds. ht_flt_check (MAP val bs) = SOME ds /\ ht_pflt_result (MAP ht_translate ds)))`;;
+            ?ds. ht_task_check job (MAP val bs) = SOME ds /\ ht_task_result job (MAP ht_translate ds)))`;;
 
 let HT_TD_GATE = prove
  (ht_td_gate_spec,

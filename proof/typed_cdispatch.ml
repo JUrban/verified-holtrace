@@ -37,26 +37,26 @@ let ht_td_cdispatch_spec =
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more watch ds tys tms db labels req s.
     val c = 99 /\
-    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     ht_td_croute a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
-    ht_td_arrived a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_arrived job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more watch (ds,tys,tms,db,labels,req) s /\
-    (!t. ht_td_cstate a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    (!t. ht_td_cstate job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more (ds,tys,tms,db,labels,req) t /\
        read (memory :> bytes64 (word_add (FST layout) (word 400))) t = word 99 /\
        (ht_oq_selected (pc+15185) (word_sub (word_sub stack (word 24)) (word 8)) (FST layout) (word_add u (word 1)) (word(LENGTH xs)) t \/
         read RSP t = word_sub (word_sub stack (word 24)) (word 8) /\ read RIP t = word((pc+15185)+3639) \/
         ht_tc_direct (pc+15185) (word_sub (word_sub stack (word 24)) (word 8)) (word_add u (word 1)) xs ds tys tms t) ==>
-       eventually x86 (ht_td_after pc (word_sub stack (word 24)) (FST layout)
-      (ht_td_active a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+       eventually x86 (ht_td_after job pc (word_sub stack (word 24)) (FST layout)
+      (ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
          ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors)
       (ht_drive_saved stack ra b x y) u c xs more (ds,tys,tms,db,labels,req)) t) ==>
-    eventually x86 (ht_td_after pc (word_sub stack (word 24)) (FST layout)
-      (ht_td_active a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    eventually x86 (ht_td_after job pc (word_sub stack (word 24)) (FST layout)
+      (ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
          ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors)
       (ht_drive_saved stack ra b x y) u c xs more (ds,tys,tms,db,labels,req)) s`;;
 

@@ -16,16 +16,16 @@ let ht_td_a_case_spec =
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more watch ds tys tms db labels req s.
     ht_drive_mc = ht_typeddrive_mc /\
-    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
-    ht_td_a_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_a_space job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     val c = 65 /\
-    ht_td_arrived a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_arrived job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more watch (ds,tys,tms,db,labels,req) s ==>
-    eventually x86 (ht_td_after pc (word_sub stack (word 24)) (FST layout)
-      (ht_td_active a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    eventually x86 (ht_td_after job pc (word_sub stack (word 24)) (FST layout)
+      (ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
          ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors)
       (ht_drive_saved stack ra b x y) u c xs more (ds,tys,tms,db,labels,req)) s`;;
 
@@ -58,7 +58,7 @@ let HT_TD_A_CASE = prove
    [FIRST_ASSUM (fun h -> MATCH_MP_TAC (MATCH_MP (REWRITE_RULE[IMP_CONJ] HT_TD_UNWATCHED) h)) THEN
     ASM_REWRITE_TAC[ARITH];ALL_TAC] THEN
   MP_TAC(ISPECL (ht_td_a_locs @ [`word(pc+54):int64`;`word_add u (word 1):int64`;`xs:byte list`] @
-    ht_td_a_at @ [`ht_flt_policy`] @ store @ ht_td_types_args @ tl(tl ht_td_dir_args) @ ht_td_a_dest @
+    ht_td_a_at @ [`(ht_task_policy job)`] @ store @ ht_td_types_args @ tl(tl ht_td_dir_args) @ ht_td_a_dest @
       [`2`;`size:num`;`labels:(num list)list`;`req:ht_request`]) HT_TG_A_MACHINE) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL
    [RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `~watch`;ASSUME `val(c:byte) = 65`;ht_td_sp;ht_td_ra]) THEN

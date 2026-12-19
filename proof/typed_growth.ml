@@ -9,7 +9,7 @@ let ht_td_link_spec =
     ht_space layout /\
     ht_td_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y ptr ws
        u input (tys,tms,db,labels,ht_td_pending req) s /\
-    ht_td_extra a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
+    ht_td_extra job a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
        (ds,tys,tms,db,labels,req) s ==>
     ?p q pin rows rs types old.
        ht_td_manifest root pins ds pin rows /\
@@ -87,7 +87,7 @@ let ht_td_growth_clear = new_definition
 let ht_td_growth_spec =
  `!a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
        ds tys tms db labels req p q pin rows rs types old s t writes us vs ext.
-    ht_td_extra a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
+    ht_td_extra job a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
        (ds,tys,tms,db,labels,req) s /\
     ht_td_growth_clear a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors writes /\
     ht_td_manifest root pins ds pin rows /\
@@ -95,7 +95,7 @@ let ht_td_growth_spec =
     ht_aw_live (FST layout) ds tms types rs p q pin rows 2 size s /\
     ht_protected writes s t /\ ht_td_extend tys tms us vs /\
     ht_known ext old layout us vs t /\ (!i x. types i x ==> ext i x) ==>
-    ht_td_extra a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
+    ht_td_extra job a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
        (ds,us,vs,db,labels,req) t`;;
 
 let HT_TD_GROWTH = prove
@@ -151,14 +151,14 @@ let ht_td_slot_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more ds tys tms db labels req p q pin rows rs types old s t writes us vs ext.
-    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     ht_td_slot_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors writes /\
     ht_outer_suffix a bs u input /\ ht_take_record input = SOME(c,xs,more) /\
     ht_td_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y ptr ws
        u input (tys,tms,db,labels,ht_td_pending req) s /\
-    ht_td_extra a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
+    ht_td_extra job a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
        (ds,tys,tms,db,labels,req) s /\
     ht_tg_status (FST layout) ds req s /\
     ht_td_manifest root pins ds pin rows /\
@@ -169,7 +169,7 @@ let ht_td_slot_spec =
     ht_known ext old layout us vs t /\ (!i x. types i x ==> ext i x) /\
     bytes_loaded t (word(pc+25720)) ht_anchor_mc /\
     bytes_loaded t (word(pc+15185)) ht_opaquegate_mc ==>
-    ht_td_active a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        (word_add u (word(2 + LENGTH xs))) more (ds,us,vs,db,labels,req) t`;;
 

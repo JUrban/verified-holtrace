@@ -67,41 +67,41 @@ let ht_td_words = new_definition
  `ht_td_words vs = MAP (\item:int64#int16 list. MAP val (SND item)) vs`;;
 
 let ht_td_required = new_definition
- `ht_td_required ctx ds base vs s <=>
+ `ht_td_required job ctx ds base vs s <=>
     ?pin rest. ht_td_window base vs pin rest /\ ht_an_cursor ctx pin (LENGTH rest) s /\
-               ht_anchors ds (ht_td_words rest) /\ LENGTH rest < 2 EXP 64`;;
+               ht_task_anchors job ds (ht_td_words rest) /\ LENGTH rest < 2 EXP 64`;;
 
 let HT_TD_WORDS_LENGTH = prove
  (`!vs. LENGTH (ht_td_words vs) = LENGTH vs`,
   REWRITE_TAC[ht_td_words;LENGTH_MAP]);;
 
 let HT_TD_REQUIRED_START = prove
- (`!ctx base vs s. ht_td_words vs = ht_anchor_plan /\ ht_an_cursor ctx base 26 s ==>
-    ht_td_required ctx [] base vs s`,
+ (`!ctx base vs s. ht_td_words vs = (ht_task_vectors job) /\ ht_an_cursor ctx base (LENGTH (ht_task_vectors job)) s ==>
+    ht_td_required job ctx [] base vs s`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[ht_td_required] THEN
   MAP_EVERY EXISTS_TAC [`base:int64`;`vs:(int64#int16 list)list`] THEN
   MP_TAC(SPEC `vs:(int64#int16 list)list` HT_TD_WORDS_LENGTH) THEN
-  ASM_REWRITE_TAC[HT_TD_WINDOW_START;HT_ANCHORS_START;HT_TD_PLAN_LENGTH] THEN
-  DISCH_THEN(SUBST1_TAC o SYM) THEN ASM_REWRITE_TAC[ARITH]);;
+  ASM_REWRITE_TAC[HT_TD_WINDOW_START;HT_TASK_START;HT_TD_PLAN_LENGTH] THEN
+  DISCH_THEN(SUBST1_TAC o SYM) THEN ASM_REWRITE_TAC[HT_TD_PLAN_LENGTH]);;
 
 let HT_TD_REQUIRED_EOF = prove
  (`!ctx ds base vs pc req s.
-    ht_td_required ctx ds base vs s /\ bytes_loaded s (word(pc+25720)) ht_anchor_mc /\
+    ht_td_required job ctx ds base vs s /\ bytes_loaded s (word(pc+25720)) ht_anchor_mc /\
     bytes_loaded s (word(pc+15185)) ht_opaquegate_mc /\
     ht_tg_status ctx ds req s /\ 3+LENGTH(FILTER ht_subset_entry ds) <= 2 EXP 64
-    ==> ?left. ht_td_eof_inputs pc ctx ds req left s`,
+    ==> ?left. ht_td_eof_inputs job pc ctx ds req left s`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_required;ht_an_cursor] THEN STRIP_TAC THEN
   EXISTS_TAC `ht_td_words rest` THEN ASM_REWRITE_TAC[ht_td_eof_inputs;HT_TD_WORDS_LENGTH]);;
 
 let HT_TD_REQUIRED_MORE = prove
- (`!ctx ds base vs s d. ht_td_required ctx ds base vs s ==>
-    ht_td_required ctx (CONS d ds) base vs s`,
-  REWRITE_TAC[ht_td_required] THEN MESON_TAC[HT_ANCHORS_MORE]);;
+ (`!ctx ds base vs s d. ht_td_required job ctx ds base vs s ==>
+    ht_td_required job ctx (CONS d ds) base vs s`,
+  REWRITE_TAC[ht_td_required] THEN MESON_TAC[HT_TASK_MORE]);;
 
 let HT_TD_REQUIRED_KEEP = prove
- (`!ctx ds base vs s t writes. ht_td_required ctx ds base vs s /\
+ (`!ctx ds base vs s t writes. ht_td_required job ctx ds base vs s /\
     ht_protected writes s t /\ ALL (nonoverlapping (word_add ctx (word 496),16)) writes ==>
-    ht_td_required ctx ds base vs t`,
+    ht_td_required job ctx ds base vs t`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_required;ht_an_cursor] THEN STRIP_TAC THEN
   MAP_EVERY EXISTS_TAC [`pin:int64`;`rest:(int64#int16 list)list`] THEN
   FIRST_ASSUM (fun h -> FIRST_ASSUM (fun k ->
@@ -114,10 +114,10 @@ let HT_TD_REQUIRED_STEP = prove
     ht_td_window base vs pin (CONS (ptr,ws) rest) /\
     SUC(LENGTH rest) < 2 EXP 64 /\
     (ht_an_cursor ctx pin (SUC(LENGTH(ht_td_words rest))) s /\
-       ht_anchors ds (CONS (MAP val ws) (ht_td_words rest)) \/
+       ht_task_anchors job ds (CONS (MAP val ws) (ht_td_words rest)) \/
      ht_an_cursor ctx (word_add pin (word 16)) (LENGTH(ht_td_words rest)) s /\
-       ht_anchors ds (ht_td_words rest))
-    ==> ht_td_required ctx ds base vs s`,
+       ht_task_anchors job ds (ht_td_words rest))
+    ==> ht_td_required job ctx ds base vs s`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_required;HT_TD_WORDS_LENGTH] THEN STRIP_TAC THENL
    [MAP_EVERY EXISTS_TAC [`pin:int64`;`CONS (ptr:int64,ws:int16 list) rest`] THEN
     RULE_ASSUM_TAC (REWRITE_RULE[ht_td_words]) THEN ASM_REWRITE_TAC[ht_td_words;MAP;SND;LENGTH];
@@ -129,11 +129,11 @@ let HT_TD_REQUIRED_STEP = prove
 let HT_TD_WATCH_READ = prove
  (`!pc stack ctx a c xs more ds base vs s.
     ht_td_landing pc stack ctx a c xs more T s /\
-    ht_td_required ctx ds base vs s /\ ht_td_vectors base vs s ==>
+    ht_td_required job ctx ds base vs s /\ ht_td_vectors base vs s ==>
     ?pin ptr ws rest.
       ht_td_window base vs pin (CONS (ptr,ws) rest) /\
       ht_an_cursor ctx pin (SUC(LENGTH rest)) s /\ SUC(LENGTH rest) < 2 EXP 64 /\
-      ht_anchors ds (CONS (MAP val ws) (ht_td_words rest)) /\
+      ht_task_anchors job ds (CONS (MAP val ws) (ht_td_words rest)) /\
       ht_td_vector pin (ptr,ws) s`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_landing;ht_an_watch;ht_td_required] THEN STRIP_TAC THEN
   FIRST_ASSUM (fun h -> FIRST_ASSUM (fun k ->
@@ -149,7 +149,7 @@ let ht_td_vector_finish_spec =
  `!pc oldpc entry stack ra ctx pin nb tb mb ptr ws names types nodes tms cells ends db used tm ds base vs rest.
     ht_td_window base vs pin (CONS (ptr,ws) rest) /\ SUC(LENGTH rest) < 2 EXP 64 /\
     SUC used < 2 EXP 64 /\ SUC(LENGTH db) < 2 EXP 64 /\
-    ht_indexed ds /\ ht_anchors ds (CONS (MAP val ws) (ht_td_words rest)) /\
+    ht_indexed ds /\ ht_task_anchors job ds (CONS (MAP val ws) (ht_td_words rest)) /\
     (?d. MEM d ds /\ tm = ht_anchor_fact d) ==>
     ensures x86
      (\s. ht_an_ready pc oldpc entry stack ra ctx pin (LENGTH rest) nb tb mb ptr ws names types nodes tms s /\
@@ -159,7 +159,7 @@ let ht_td_vector_finish_spec =
           read (memory :> bytes64 (word_add ctx (word 200))) s = ends /\
           ht_archive cells ends (SUC used) tms (CONS ([],tm) db) s)
      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\ read RAX s = word 1 /\
-          ht_td_required ctx ds base vs s)
+          ht_td_required job ctx ds base vs s)
      (ht_anchor_effect stack ctx)`;;
 
 let HT_TD_VECTOR_FINISH = prove

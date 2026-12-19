@@ -67,7 +67,7 @@ let HT_TD_CONSTANT = prove
 let HT_TD_CONSTANT_RECORD = prove
  (`!ds tys tms db labels req args tm.
     ht_td_constant ds tys tms args tm ==>
-    ht_full_record ht_flt_policy (CONS 99 args) (ds,tys,tms,db,labels,req) =
+    ht_full_record (ht_task_policy job) (CONS 99 args) (ds,tys,tms,db,labels,req) =
       SOME(ds,tys,CONS tm tms,db,labels,req)`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_constant] THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[ht_full_record;ht_kind;NOT_CONS_NIL;HD;ARITH;ht_bind]);;

@@ -1,5 +1,6 @@
 (* The remaining premises are the initial state, the two real handler
    calls in ht_td_contract and their frame obligations. *)
+needs "../../proof/typed_requirements.ml";;
 needs "../../proof/typed_loop.ml";;
 needs "../../proof/plain_fermat.ml";;
 
@@ -68,21 +69,21 @@ let HT_TD_VERIFY = prove
   GEN_TAC THEN DISCH_TAC THEN MATCH_MP_TAC HT_TD_RETURN THEN
   EXISTS_TAC `pc:num` THEN ASM_REWRITE_TAC[]);;
 
-let ht_td_fermat = new_definition
- `ht_td_fermat (ds,h,p) <=> ht_anchors ds [] /\ h = [] /\ p = ht_flt_goal`;;
+let ht_td_target = new_definition
+ `ht_td_target job (ds,h,p) <=> ht_task_anchors job ds [] /\ h = [] /\ p = (ht_task_goal job)`;;
 
 let HT_TD_ACCEPT = prove
- (`!bs r. ht_td_verdict ht_td_fermat (ht_full_check ht_flt_policy bs) r ==>
+ (`!bs r. ht_td_verdict (ht_td_target job) (ht_full_check (ht_task_policy job) bs) r ==>
     r = word 0 \/ r = word 1 /\
-      ?ds. ht_flt_check bs = SOME ds /\ ht_pflt_result (MAP ht_translate ds)`,
-  REWRITE_TAC[ht_td_verdict;EXISTS_PAIR_THM;ht_td_fermat] THEN
-  MESON_TAC[HT_ANCHORS_DONE;HT_FLT_CHECK_PLAIN]);;
+      ?ds. ht_task_check job bs = SOME ds /\ ht_task_result job (MAP ht_translate ds)`,
+  REWRITE_TAC[ht_td_verdict;EXISTS_PAIR_THM;ht_td_target] THEN
+  MESON_TAC[HT_TASK_DONE;HT_TASK_PLAIN]);;
 
-let HT_TD_FERMAT = prove
+let HT_TD_TARGET = prove
  (`!bs a pc stack ra b x y ctx state_ok.
     ht_drive_storage a bs pc stack /\
-    ht_td_contract ht_flt_policy pc (word_sub stack (word 24)) ctx state_ok
-                      (ht_drive_saved stack ra b x y) ht_td_fermat
+    ht_td_contract (ht_task_policy job) pc (word_sub stack (word 24)) ctx state_ok
+                      (ht_drive_saved stack ra b x y) (ht_td_target job)
     ==> hoare x86
       (\s. ht_td_begin a bs pc stack ra b x y ctx s /\
            (!body u. bs = APPEND ht_magic body /\
@@ -91,7 +92,7 @@ let HT_TD_FERMAT = prove
       (\s. ht_drive_return stack ra b x y (read RAX s) s /\
            (read RAX s = word 0 \/
             read RAX s = word 1 /\
-            ?ds. ht_flt_check (MAP val bs) = SOME ds /\ ht_pflt_result (MAP ht_translate ds)))`,
+            ?ds. ht_task_check job (MAP val bs) = SOME ds /\ ht_task_result job (MAP ht_translate ds)))`,
   REPEAT GEN_TAC THEN DISCH_THEN(MP_TAC o MATCH_MP HT_TD_VERIFY) THEN
   REWRITE_TAC[hoare] THEN
   MATCH_MP_TAC MONO_FORALL THEN GEN_TAC THEN MATCH_MP_TAC MONO_IMP THEN

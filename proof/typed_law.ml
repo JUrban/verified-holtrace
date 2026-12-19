@@ -83,16 +83,16 @@ let ht_td_law_case_spec =
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more watch ds tys tms db labels req s.
     ht_drive_mc = ht_typeddrive_mc /\
-    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     ht_td_law_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     (val c = 116 /\ ht_td_law req) /\
-    ht_td_arrived a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_arrived job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more watch (ds,tys,tms,db,labels,req) s ==>
-    eventually x86 (ht_td_after pc (word_sub stack (word 24)) (FST layout)
-      (ht_td_active a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    eventually x86 (ht_td_after job pc (word_sub stack (word 24)) (FST layout)
+      (ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
          ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors)
       (ht_drive_saved stack ra b x y) u c xs more (ds,tys,tms,db,labels,req)) s`;;
 
@@ -124,7 +124,7 @@ let HT_TD_LAW_CASE = prove
     ASSUME_TAC(MATCH_MP HT_OUTER_SUFFIX (CONJ h k)))) THEN
   MP_TAC(SPECL ([`pc+18763`;`ht_td_sp watch (word_sub stack (word 24))`;`ht_td_ra watch pc`] @
      ht_td_parts [4] @ [`rs:(int64#num)list`;`q:int64`;`prior:num->type->bool`;`old:num->term->bool`;
-      `tys:type list`;`tms:term list`;`req:ht_request`;`ds:ht_entry list`;`ht_flt_policy`;
+      `tys:type list`;`tms:term list`;`req:ht_request`;`ds:ht_entry list`;`(ht_task_policy job)`;
       `db:(term list#term)list`;`cells:int64`;`ends:int64`;`used:num`;`room:num`;`limit:num`;
       `classes:int64`;`word_add u (word 1):int64`;`xs:byte list`;`labels:(num list)list`]) HT_TG_T_MACHINE) THEN
   ANTS_TAC THENL

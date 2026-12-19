@@ -41,14 +41,14 @@ let ht_td_entry_spec =
  `!a bs pc stack ra b x y ctx root pins state_ok.
     LENGTH pins < 2 EXP 64 /\ ALL ht_pin_bounds pins /\
     ht_drive_storage a bs (pc+114) stack /\
-    ht_td_contract ht_flt_policy (pc+114) (word_sub stack (word 24)) ctx state_ok
-                      (ht_drive_saved stack ra b x y) ht_td_fermat
+    ht_td_contract (ht_task_policy job) (pc+114) (word_sub stack (word 24)) ctx state_ok
+                      (ht_drive_saved stack ra b x y) (ht_td_target job)
     ==> hoare x86
       (\s. ht_td_entry a bs pc stack ra b x y ctx root pins s /\
            ht_td_prepare a bs stack ra b x y pins state_ok s)
       (\s. ht_drive_return stack ra b x y (read RAX s) s /\
            (read RAX s = word 0 \/ read RAX s = word 1 /\
-            ?ds. ht_flt_check (MAP val bs) = SOME ds /\ ht_pflt_result (MAP ht_translate ds)))`;;
+            ?ds. ht_task_check job (MAP val bs) = SOME ds /\ ht_task_result job (MAP ht_translate ds)))`;;
 
 let HT_TD_ENTRY = prove
  (ht_td_entry_spec,
@@ -63,7 +63,7 @@ let HT_TD_ENTRY = prove
    [MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN
     RULE_ASSUM_TAC (REWRITE_RULE[ht_mf_preserved;ht_claim_regs]) THEN ASM_REWRITE_TAC[ht_drive_return];
     ALL_TAC] THEN
-  MP_TAC(INST [`pc+114`,`pc:num`] (SPEC_ALL HT_TD_FERMAT)) THEN
+  MP_TAC(INST [`pc+114`,`pc:num`] (SPEC_ALL HT_TD_TARGET)) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];REWRITE_TAC[hoare]] THEN
   DISCH_THEN(MATCH_MP_TAC o SPEC `t:x86state`) THEN CONJ_TAC THENL
    [MATCH_MP_TAC HT_TD_PASS THEN MAP_EVERY EXISTS_TAC

@@ -31,10 +31,10 @@ let ht_td_reader_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more watch ds tys tms db labels req s fresh intro i pin name.
-    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     ht_td_reader_space a bs pc (ht_td_sp watch (word_sub stack (word 24))) layout classes root pins symbols nc /\
-    ht_td_selected a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_selected job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more watch (ds,tys,tms,db,labels,req) fresh s /\
     read (memory :> bytes64 (word_add (FST layout) (word 376))) s = pin /\

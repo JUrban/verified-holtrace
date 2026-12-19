@@ -61,21 +61,21 @@ let ht_td_book = new_definition
        ht_aw_live (FST layout) ds tms prior rs p q pin rows 2 cap s`;;
 
 let ht_td_extra = new_definition
- `ht_td_extra a bs pc layout ind opbase bijbase cap root pins axs symbols nc vr vectors
+ `ht_td_extra job a bs pc layout ind opbase bijbase cap root pins axs symbols nc vr vectors
       (ds,tys,tms,db:(term list#term)list,labels:(num list)list,req) s <=>
     ht_td_fixed pc (FST layout) root pins axs symbols vr vectors s /\
-    ht_td_required (FST layout) ds vr vectors s /\
+    ht_td_required job (FST layout) ds vr vectors s /\
     ht_od_table symbols nc (ht_td_env ds) tms s /\
     ht_td_last ds req /\
     ht_td_book a bs layout ind opbase bijbase cap root pins ds tys tms s`;;
 
 let ht_td_clean = new_definition
- `ht_td_clean ctx ind opbase bijbase cap axs symbols nc vr vectors s <=>
+ `ht_td_clean job ctx ind opbase bijbase cap axs symbols nc vr vectors s <=>
     ht_td_ind ctx opbase bijbase cap ind s /\
     read (memory :> bytes64 (word_add ctx (word 368))) s = symbols /\
     (!j. j <= nc ==> read (memory :> bytes64 (ht_cell symbols j)) s = word 0) /\
     ht_xa_views ctx axs s /\ ht_td_vectors vr vectors s /\
-    ht_an_cursor ctx vr 26 s`;;
+    ht_an_cursor ctx vr (LENGTH (ht_task_vectors job)) s`;;
 
 let HT_TD_BOOK_START = prove
  (`!a bs layout classes ind opbase bijbase cap root pins s.
@@ -186,8 +186,8 @@ let HT_TD_EXTRA_KEEP = prove
  (`!a bs pc layout ind opbase bijbase cap root pins axs symbols nc vr vectors st s t writes.
     ht_td_extra_clear a bs pc layout ind opbase bijbase cap root pins axs symbols nc vr vectors writes /\
     ht_protected writes s t /\
-    ht_td_extra a bs pc layout ind opbase bijbase cap root pins axs symbols nc vr vectors st s
-    ==> ht_td_extra a bs pc layout ind opbase bijbase cap root pins axs symbols nc vr vectors st t`,
+    ht_td_extra job a bs pc layout ind opbase bijbase cap root pins axs symbols nc vr vectors st s
+    ==> ht_td_extra job a bs pc layout ind opbase bijbase cap root pins axs symbols nc vr vectors st t`,
   REWRITE_TAC[FORALL_PAIR_THM] THEN REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_extra_clear;ht_td_extra] THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THENL
    [MATCH_MP_TAC HT_TD_FIXED_KEEP THEN MAP_EVERY EXISTS_TAC [`writes:(int64#num)list`;`s:x86state`];
@@ -200,13 +200,13 @@ let HT_TD_EXTRA_KEEP = prove
 let HT_TD_EXTRA_START = prove
  (`!a bs pc layout classes ind opbase bijbase cap root pins axs symbols nc vr vectors s.
     1 <= cap /\ cap + 2 < 2 EXP 64 /\ ht_names_ready [] (MAP SND (MAP FST pins)) /\
-    ht_td_words vectors = ht_anchor_plan /\
+    ht_td_words vectors = (ht_task_vectors job) /\
     ht_td_blank layout classes s /\ bytes_loaded s (word(pc+18763)) ht_typedgate_mc /\
     read (memory :> bytes64 (word_add (FST layout) (word 376))) s = root /\
     read (memory :> bytes64 (word_add (FST layout) (word 384))) s = word(LENGTH pins) /\
     ht_pins root pins s /\
-    ht_td_clean (FST layout) ind opbase bijbase cap axs symbols nc vr vectors s ==>
-    ht_td_extra a bs pc layout ind opbase bijbase cap root pins axs symbols nc vr vectors ht_full_initial s`,
+    ht_td_clean job (FST layout) ind opbase bijbase cap axs symbols nc vr vectors s ==>
+    ht_td_extra job a bs pc layout ind opbase bijbase cap root pins axs symbols nc vr vectors ht_full_initial s`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_clean] THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[ht_full_initial;ht_td_extra;ht_td_fixed;ht_td_env;ht_td_last;distinctness "ht_request"] THEN
   REPEAT CONJ_TAC THENL

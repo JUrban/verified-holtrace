@@ -30,7 +30,7 @@ let HT_TD_STOP = prove
 let HT_TD_REJECT = prove
  (`!pc stack ctx state_ok a c xs more st ra b x y s.
     ht_td_failed pc (word_sub stack (word 24)) s /\ ht_drive_saved stack ra b x y s ==>
-    eventually x86 (ht_td_after pc (word_sub stack (word 24)) ctx state_ok
+    eventually x86 (ht_td_after job pc (word_sub stack (word 24)) ctx state_ok
         (ht_drive_saved stack ra b x y) a c xs more st) s`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   HT_CHAIN_TAC (SPECL [`pc:num`;`word_sub stack (word 24):int64`] HT_TD_STOP) THENL
@@ -46,7 +46,7 @@ let ht_td_same = new_definition
 
 let HT_TD_SAME_STATE = prove
  (`!run pc stack ctx extra.
-    ht_td_same run ==> ht_td_same (ht_td_state pc stack ctx run extra)`,
+    ht_td_same run ==> ht_td_same (ht_td_state job pc stack ctx run extra)`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_same] THEN DISCH_TAC THEN
   REWRITE_TAC[FORALL_PAIR_THM;ht_td_state] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   CONJ_TAC THENL [FIRST_X_ASSUM MATCH_MP_TAC; MATCH_MP_TAC HT_TD_GUARD_KEEP] THEN
@@ -62,9 +62,9 @@ let ht_td_accept_spec =
     (~(z = word 0) ==> ht_og_need (val c) ctx post s /\
       read (memory :> bytes64 (word_add ctx (word 400))) s = word(val c)) /\
     (~(z = word 0) /\ ht_overlay_filter (val c) post ==>
-      ?st'. ht_td_step ht_flt_policy (CONS (val c) (MAP val xs)) st = SOME st' /\
+      ?st'. ht_td_step (ht_task_policy job) (CONS (val c) (MAP val xs)) st = SOME st' /\
             state_ok (ht_ax_cursor (val c) xs (word_add a (word(2 + LENGTH xs)))) tail st' s)
-    ==> eventually x86 (ht_td_after pc (word_sub stack (word 24)) ctx state_ok
+    ==> eventually x86 (ht_td_after job pc (word_sub stack (word 24)) ctx state_ok
         (ht_drive_saved stack ra b x y) a c xs more st) s`;;
 
 let HT_TD_POST_ACCEPT = prove
@@ -103,7 +103,7 @@ let ht_td_bad = new_definition
 let HT_TD_BAD = prove
  (`!pc stack ctx state_ok a c xs more st ra b x y s watch.
     ht_td_bad pc (word_sub stack (word 24)) watch s /\ ht_drive_saved stack ra b x y s ==>
-    eventually x86 (ht_td_after pc (word_sub stack (word 24)) ctx state_ok
+    eventually x86 (ht_td_after job pc (word_sub stack (word 24)) ctx state_ok
         (ht_drive_saved stack ra b x y) a c xs more st) s`,
   REPEAT GEN_TAC THEN BOOL_CASES_TAC `watch:bool` THEN
   REWRITE_TAC[ht_td_bad;ht_td_sp;ht_td_ra;

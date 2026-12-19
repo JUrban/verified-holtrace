@@ -70,9 +70,9 @@ let HT_TD_LAST = prove
  (`!ctx ds req s ws tys tms db labels r.
     3+LENGTH(FILTER ht_subset_entry ds) <= 2 EXP 64 /\ ht_tg_status ctx ds req s /\
     read (memory :> bytes64 (word_add ctx (word 392))) s = word 0 /\
-    ht_anchors ds ws /\ LENGTH ws < 2 EXP 64 /\ word(LENGTH ws):int64 = word 0 /\
-    ht_drive_verdict ([],ht_flt_goal) (ht_finish_state (tys,tms,db,labels,ht_td_pending req)) r
-    ==> ht_td_verdict ht_td_fermat (ht_full_finish (ds,tys,tms,db,labels,req)) r`,
+    ht_task_anchors job ds ws /\ LENGTH ws < 2 EXP 64 /\ word(LENGTH ws):int64 = word 0 /\
+    ht_drive_verdict ([],(ht_task_goal job)) (ht_finish_state (tys,tms,db,labels,ht_td_pending req)) r
+    ==> ht_td_verdict (ht_td_target job) (ht_full_finish (ds,tys,tms,db,labels,req)) r`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_drive_verdict;ht_finish_state] THEN
   COND_CASES_TAC THEN REWRITE_TAC[option_DISTINCT;ht_td_verdict] THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[] THEN DISJ2_TAC THEN
@@ -82,28 +82,28 @@ let HT_TD_LAST = prove
   SUBGOAL_THEN `req = HIdle` ASSUME_TAC THENL
    [MATCH_MP_TAC HT_TD_IDLE THEN MAP_EVERY EXISTS_TAC [`ctx:int64`;`ds:ht_entry list`;`s:x86state`] THEN
     ASM_REWRITE_TAC[];ALL_TAC] THEN
-  ASM_REWRITE_TAC[ht_full_finish;ht_bind;option_INJ;UNWIND_THM1;ht_td_fermat]);;
+  ASM_REWRITE_TAC[ht_full_finish;ht_bind;option_INJ;UNWIND_THM1;ht_td_target]);;
 
 let ht_td_eof_inputs = new_definition
- `ht_td_eof_inputs pc ctx ds req ws s <=>
+ `ht_td_eof_inputs job pc ctx ds req ws s <=>
     bytes_loaded s (word(pc+25720)) ht_anchor_mc /\
     bytes_loaded s (word(pc+15185)) ht_opaquegate_mc /\
     read (memory :> bytes64 (word_add ctx (word 504))) s = word(LENGTH ws) /\
     ht_tg_status ctx ds req s /\ 3+LENGTH(FILTER ht_subset_entry ds) <= 2 EXP 64 /\
-    ht_anchors ds ws /\ LENGTH ws < 2 EXP 64`;;
+    ht_task_anchors job ds ws /\ LENGTH ws < 2 EXP 64`;;
 
 let ht_td_eof_handler_spec =
  `!pc stack ctx run keep a ds tys tms db labels req ws.
     ht_drive_mc = ht_typeddrive_mc /\
-    ht_export_contract T pc stack ctx run keep ([],ht_flt_goal) /\
-    ht_full_live ht_flt_policy (ds,tys,tms,db,labels,req) /\ ht_drive_region a [] pc stack ==>
+    ht_export_contract T pc stack ctx run keep ([],(ht_task_goal job)) /\
+    ht_full_live (ht_task_policy job) (ds,tys,tms,db,labels,req) /\ ht_drive_region a [] pc stack ==>
     hoare x86
      (\s. ht_td_call a [] 0 pc stack ctx 77 s /\
-          ht_td_eof_inputs pc ctx ds req ws s /\
+          ht_td_eof_inputs job pc ctx ds req ws s /\
           run a [] (tys,tms,db,labels,ht_td_pending req) s)
      (\s. bytes_loaded s (word pc) ht_typeddrive_mc /\ read RIP s = word(pc+77) /\
           read RSP s = stack /\ keep s /\
-          ht_td_verdict ht_td_fermat (ht_full_finish (ds,tys,tms,db,labels,req)) (read RAX s))`;;
+          ht_td_verdict (ht_td_target job) (ht_full_finish (ds,tys,tms,db,labels,req)) (read RAX s))`;;
 
 let HT_TD_EOF_HANDLER = prove
  (ht_td_eof_handler_spec,
@@ -156,10 +156,10 @@ let HT_TD_RUN_CONTRACT = prove
  (`!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws.
     ht_sg_layout a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids ptr ws /\
-    MAP val ws = ht_expected_term ht_flt_goal ==>
+    MAP val ws = ht_expected_term (ht_task_goal job) ==>
     ht_export_contract T pc (word_sub stack (word 24)) (FST layout)
       (ht_td_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y ptr ws)
-      (ht_drive_saved stack ra b x y) ([],ht_flt_goal)`,
+      (ht_drive_saved stack ra b x y) ([],(ht_task_goal job))`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_run] THEN STRIP_TAC THEN
   MATCH_MP_TAC HT_SG_CONTRACT THEN MAP_EVERY EXISTS_TAC [`a:int64`;`bs:byte list`] THEN
   ASM_REWRITE_TAC[HT_SG_EQUIPPED]);;
@@ -169,17 +169,17 @@ let HT_TD_EOF_SITE = prove
        ra b x y ptr ws u ds tys tms db labels req left.
     ht_drive_mc = ht_typeddrive_mc /\
     ht_sg_layout a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids ptr ws /\
-    MAP val ws = ht_expected_term ht_flt_goal /\
-    ht_full_live ht_flt_policy (ds,tys,tms,db,labels,req) /\
+    MAP val ws = ht_expected_term (ht_task_goal job) /\
+    ht_full_live (ht_task_policy job) (ds,tys,tms,db,labels,req) /\
     ht_drive_region u [] pc (word_sub stack (word 24)) ==>
     hoare x86
      (\s. ht_td_call u [] 0 pc (word_sub stack (word 24)) (FST layout) 77 s /\
-          ht_td_eof_inputs pc (FST layout) ds req left s /\
+          ht_td_eof_inputs job pc (FST layout) ds req left s /\
           ht_td_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids
              ra b x y ptr ws u [] (tys,tms,db,labels,ht_td_pending req) s)
      (\s. bytes_loaded s (word pc) ht_typeddrive_mc /\ read RIP s = word(pc+77) /\
           read RSP s = word_sub stack (word 24) /\ ht_drive_saved stack ra b x y s /\
-          ht_td_verdict ht_td_fermat (ht_full_finish (ds,tys,tms,db,labels,req)) (read RAX s))`,
+          ht_td_verdict (ht_td_target job) (ht_full_finish (ds,tys,tms,db,labels,req)) (read RAX s))`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC HT_TD_EOF_HANDLER THEN
   ASM_REWRITE_TAC[] THEN CONV_TAC (DEPTH_CONV ETA_CONV) THEN MATCH_MP_TAC HT_TD_RUN_CONTRACT THEN
   MAP_EVERY EXISTS_TAC [`a:int64`;`bs:byte list`] THEN ASM_REWRITE_TAC[]);;

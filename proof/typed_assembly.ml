@@ -97,12 +97,12 @@ let HT_TD_SINGLETON_MACHINE = REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_SINGLETON;;
 
 (* Make the interface explicit. No arbitrary machine predicate or
    per-record transition assumption occurs at the call boundary. *)
-let ht_typed_layout = new_definition
- `ht_typed_layout a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+let ht_task_layout = new_definition
+ `ht_task_layout job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors <=>
-    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
-    ht_td_a_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_a_space job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     ht_td_b_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
@@ -125,6 +125,26 @@ let ht_typed_layout = new_definition
     ht_td_ordinary_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors`;;
 
+let HT_TASK_MACHINE = prove
+ (`!job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+       ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors.
+    ht_task_layout job a bs (pc+114) stack layout classes cells ends room limit pool base cap lb lc lh ids
+       ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
+    ==> hoare x86
+      (ht_task_startup job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+         ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors)
+      (\s. ht_drive_return stack ra b x y (read RAX s) s /\
+           (read RAX s = word 0 \/ read RAX s = word 1 /\
+            ?ds. ht_task_check job (MAP val bs) = SOME ds /\ ht_task_result job (MAP ht_translate ds)))`,
+  GEN_TAC THEN REWRITE_TAC[ht_task_layout] THEN
+  MATCH_ACCEPT_TAC (REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_ALL_CASES));;
+
+let ht_typed_layout = new_definition
+ `ht_typed_layout = ht_task_layout ht_fermat_task`;;
+
+let ht_td_startup = new_definition
+ `ht_td_startup = ht_task_startup ht_fermat_task`;;
+
 let HT_TYPED_MACHINE = prove
  (`!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors.
@@ -136,5 +156,8 @@ let HT_TYPED_MACHINE = prove
       (\s. ht_drive_return stack ra b x y (read RAX s) s /\
            (read RAX s = word 0 \/ read RAX s = word 1 /\
             ?ds. ht_flt_check (MAP val bs) = SOME ds /\ ht_pflt_result (MAP ht_translate ds)))`,
-  REWRITE_TAC[ht_typed_layout] THEN
-  MATCH_ACCEPT_TAC (REWRITE_RULE[HT_TD_IDENTICAL] HT_TD_ALL_CASES));;
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_typed_layout;ht_td_startup] THEN
+  DISCH_THEN(MP_TAC o MATCH_MP (SPEC `ht_fermat_task` HT_TASK_MACHINE)) THEN
+  REWRITE_TAC[hoare] THEN MATCH_MP_TAC MONO_FORALL THEN GEN_TAC THEN
+  MATCH_MP_TAC MONO_IMP THEN REWRITE_TAC[] THEN SPEC_TAC(`s:x86state`,`s:x86state`) THEN
+  MATCH_MP_TAC EVENTUALLY_MONO THEN MESON_TAC[HT_TASK_FERMAT;HT_FLT_CHECK_PLAIN]);;

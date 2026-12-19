@@ -11,15 +11,15 @@ needs "../../proof/typed_decl.ml";;
 needs "../../proof/typed_const.ml";;
 
 let ht_td_open_cases = new_definition
- `ht_td_open_cases covered a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+ `ht_td_open_cases job covered a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors <=>
     !u input c xs more watch ds tys tms db labels req s.
     ~covered c req /\ ht_td_admissible (ds,tys,tms,db,labels,req) /\
-    ht_td_arrived a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_arrived job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more watch (ds,tys,tms,db,labels,req) s ==>
-    eventually x86 (ht_td_after pc (word_sub stack (word 24)) (FST layout)
-      (ht_td_active a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    eventually x86 (ht_td_after job pc (word_sub stack (word 24)) (FST layout)
+      (ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
          ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors)
       (ht_drive_saved stack ra b x y) u c xs more (ds,tys,tms,db,labels,req)) s`;;
 
@@ -28,14 +28,14 @@ let ht_td_reduce cases =
   let pre,post = dest_imp(concl base) in
   let code,rest = dest_conj pre in
   let config,handlers = dest_conj rest in
-  let args = snd(strip_comb(el 3 (snd(strip_comb handlers)))) in
+  let args = tl(snd(strip_comb(el 4 (snd(strip_comb handlers))))) in
   let shift = INST [`pc+114`,`pc:num`] in
   let calls = map (fun th -> shift(SPECL ht_td_call_args th)) cases in
   let conds = map (conjuncts o fst o dest_imp o concl) calls in
   let branch h = fst(dest_conj(funpow 3 (snd o dest_conj) (fst(dest_imp(concl h))))) in
   let covered = list_mk_abs([`c:byte`;`req:ht_request`],list_mk_disj(map branch calls)) in
   let spaces = map (el 2) conds in
-  let unresolved = list_mk_comb(`ht_td_open_cases`,covered::args) in
+  let unresolved = list_mk_comb(`ht_td_open_cases job`,covered::args) in
   let spec = list_mk_forall(ht_td_args,
     mk_imp(list_mk_conj([code;config] @ spaces @ [unresolved]),post)) in
   prove(spec,

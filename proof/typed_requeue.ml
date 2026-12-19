@@ -32,9 +32,9 @@ let HT_TD_WAIT_UPDATE = prove
 let HT_TD_EXTRA_UPDATE = prove
  (`!a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
        ds tys tms db labels req db' labels' req' k fresh t.
-    ht_td_extra a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors (ds,tys,tms,db,labels,req) t /\
+    ht_td_extra job a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors (ds,tys,tms,db,labels,req) t /\
     ht_td_request_after k fresh req req' ==>
-    ht_td_extra a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
+    ht_td_extra job a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
       (ds,tys,tms,db',labels',req') t`,
   REWRITE_TAC[ht_td_extra;ht_td_request_after;ht_td_last] THEN REPEAT GEN_TAC THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[distinctness "ht_request"]);;
@@ -78,20 +78,20 @@ let ht_td_requeue_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more ds tys tms db labels req fresh s t post.
-    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     ht_td_ordinary (val c) req /\ ht_td_admissible (ds,tys,tms,db,labels,req) /\
-    ht_td_selected a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_selected job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more F (ds,tys,tms,db,labels,req) fresh s /\
-    ht_td_saved a bs pc layout ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
+    ht_td_saved job a bs pc layout ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        (ds,tys,tms,db,labels,req) (val c) fresh t /\
     ht_set_advance (CONS (val c) (MAP val xs)) (tys,tms,db,labels,ht_td_pending req) = SOME post /\
     ht_td_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y ptr ws
        (word_add u (word(2 + LENGTH xs))) more post t /\
     ht_overlay_filter (val c) post ==>
-    ?st'. ht_td_step ht_flt_policy (CONS (val c) (MAP val xs)) (ds,tys,tms,db,labels,req) = SOME st' /\
-          ht_td_active a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ?st'. ht_td_step (ht_task_policy job) (CONS (val c) (MAP val xs)) (ds,tys,tms,db,labels,req) = SOME st' /\
+          ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
            ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
            (word_add u (word(2 + LENGTH xs))) more st' t`;;
 

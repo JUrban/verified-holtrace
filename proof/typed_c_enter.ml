@@ -48,11 +48,11 @@ let ht_td_c_enter_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more ds tys tms db labels req fresh s r pin f rows.
-    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     ht_td_c_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
-    ht_td_selected a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_selected job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more F (ds,tys,tms,db,labels,req) fresh s /\
     ht_td_manifest root pins ds pin (CONS f rows) /\

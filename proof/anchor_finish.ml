@@ -1,6 +1,7 @@
 (* The claim handler has returned one. The final instructions can
    drop a requirement only if the corresponding declaration is already
    in the history. Other checked declarations pass through unchanged. *)
+needs "../../proof/typed_requirements.ml";;
 needs "../../proof/anchor_compare.ml";;
 
 let ht_anchor_effect = new_definition
@@ -20,7 +21,7 @@ let HT_AN_EFFECT = prove
 let ht_anchor_finish_spec =
  `!pc oldpc entry stack ra ctx pin nb tb mb ptr ws names types nodes tms cells ends db used tm ds more.
     SUC used < 2 EXP 64 /\ SUC(LENGTH db) < 2 EXP 64 /\
-    ht_indexed ds /\ ht_anchors ds (CONS (MAP val ws) more) /\
+    ht_indexed ds /\ ht_task_anchors job ds (CONS (MAP val ws) more) /\
     (?d. MEM d ds /\ tm = ht_anchor_fact d) ==>
     ensures x86
      (\s. ht_an_ready pc oldpc entry stack ra ctx pin (LENGTH more) nb tb mb ptr ws names types nodes tms s /\
@@ -30,8 +31,8 @@ let ht_anchor_finish_spec =
           read (memory :> bytes64 (word_add ctx (word 200))) s = ends /\
           ht_archive cells ends (SUC used) tms (CONS ([],tm) db) s)
      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\ read RAX s = word 1 /\
-          (ht_an_cursor ctx pin (SUC(LENGTH more)) s /\ ht_anchors ds (CONS (MAP val ws) more) \/
-           ht_an_cursor ctx (word_add pin (word 16)) (LENGTH more) s /\ ht_anchors ds more))
+          (ht_an_cursor ctx pin (SUC(LENGTH more)) s /\ ht_task_anchors job ds (CONS (MAP val ws) more) \/
+           ht_an_cursor ctx (word_add pin (word 16)) (LENGTH more) s /\ ht_task_anchors job ds more))
      (ht_anchor_effect stack ctx)`;;
 
 let HT_AN_RESULT = prove
@@ -58,6 +59,6 @@ let HT_ANCHOR_FINISH = prove
   ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
    [ASM_CASES_TAC `hit:bool` THEN FIRST_X_ASSUM (fun h -> RULE_ASSUM_TAC(REWRITE_RULE[h])) THEN
     ASM_REWRITE_TAC[] THEN DISJ2_TAC THEN
-    MATCH_MP_TAC HT_ANCHORS_STEP THEN MAP_EVERY EXISTS_TAC [`MAP val (ws:int16 list)`;`tm:term`] THEN
+    MATCH_MP_TAC HT_TASK_STEP THEN MAP_EVERY EXISTS_TAC [`MAP val (ws:int16 list)`;`tm:term`] THEN
     ASM_REWRITE_TAC[] THEN EXISTS_TAC `d:ht_entry` THEN ASM_REWRITE_TAC[];
     MATCH_MP_TAC HT_AN_EFFECT THEN EXISTS_TAC `t:x86state` THEN ASM_REWRITE_TAC[]]);;

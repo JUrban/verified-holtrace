@@ -49,12 +49,12 @@ let ht_td_ordinary_spec =
     ht_td_ordinary k req /\ ht_td_forward k fresh /\
     (k = 116 ==> fresh = word 0) /\
     (val fresh <= 1 /\ ht_td_pending req = NONE ==> ht_full_replaceable req) /\
-    ht_full_live ht_flt_policy (ds,tys,tms,db,labels,req) /\ ht_td_admissible (ds,tys,tms,db,labels,req) /\
+    ht_full_live (ht_task_policy job) (ds,tys,tms,db,labels,req) /\ ht_td_admissible (ds,tys,tms,db,labels,req) /\
     ht_set_advance (CONS k args) (tys,tms,db,labels,ht_td_pending req) = SOME post /\
     ht_overlay_filter k post ==>
     ?db' labels' req'.
       post = (tys,tms,db',labels',ht_td_pending req') /\
-      ht_td_step ht_flt_policy (CONS k args) (ds,tys,tms,db,labels,req) =
+      ht_td_step (ht_task_policy job) (CONS k args) (ds,tys,tms,db,labels,req) =
         SOME(ds,tys,tms,db',labels',req') /\
       ht_td_request_after k fresh req req'`;;
 

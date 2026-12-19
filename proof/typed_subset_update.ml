@@ -20,10 +20,10 @@ let ht_td_a_change_spec =
     ht_td_ranges a bs ind opbase bijbase size ds (word_add p (word 32)) (word_add q (word 64)) rs /\
     (?prev. ht_projection pool prev old s /\ (!i x. prev i x ==> prior i x)) /\
     ALLPAIRS nonoverlapping (ht_projection_regions pool) writes /\ ht_protected writes s t /\
-    ht_al_success (FST layout) layout ht_flt_policy ds tys tms db labels req prior old rs
+    ht_al_success (FST layout) layout (ht_task_policy job) ds tys tms db labels req prior old rs
         p q pin rows 2 size (word_add u (word 1)) xs t ==>
     ?d next.
-      ht_full_record ht_flt_policy (CONS 65 (MAP val xs)) (ds,tys,tms,db,labels,req) =
+      ht_full_record (ht_task_policy job) (CONS 65 (MAP val xs)) (ds,tys,tms,db,labels,req) =
         SOME(CONS d ds,tys,tms,db,labels,next) /\
       ht_td_pending req = NONE /\ ht_td_pending next = NONE /\
       ht_dr_pending (FST layout) (CONS d ds) next t /\
@@ -81,7 +81,7 @@ let ht_td_a_update_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more ds tys tms db labels req p q pin rows rs types old s t writes.
-    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     ht_outer_slot_clear pc stack layout classes cells ends room limit pool base cap lb lc lh ids writes /\
     ht_sg_clear (FST layout) ptr ws writes /\
@@ -91,19 +91,19 @@ let ht_td_a_update_spec =
     ht_outer_suffix a bs u input /\ ht_take_record input = SOME(c,xs,more) /\
     ht_td_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y ptr ws
        u input (tys,tms,db,labels,ht_td_pending req) s /\
-    ht_td_extra a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
+    ht_td_extra job a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
        (ds,tys,tms,db,labels,req) s /\
     ht_td_manifest root pins ds pin rows /\
     ht_td_ranges a bs ind opbase bijbase size ds (word_add p (word 32)) (word_add q (word 64)) rs /\
     (?prev. ht_projection pool prev old s /\ (!i x. prev i x ==> types i x)) /\
     ht_protected writes s t /\
-    ht_al_success (FST layout) layout ht_flt_policy ds tys tms db labels req types old rs
+    ht_al_success (FST layout) layout (ht_task_policy job) ds tys tms db labels req types old rs
         p q pin rows 2 size (word_add u (word 1)) xs t /\
     ht_proof_store (FST layout) cells ends room limit tms db t /\
     bytes_loaded t (word(pc+25720)) ht_anchor_mc /\
     bytes_loaded t (word(pc+15185)) ht_opaquegate_mc ==>
-    ?st'. ht_td_step ht_flt_policy (CONS 65 (MAP val xs)) (ds,tys,tms,db,labels,req) = SOME st' /\
-      ht_td_active a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ?st'. ht_td_step (ht_task_policy job) (CONS 65 (MAP val xs)) (ds,tys,tms,db,labels,req) = SOME st' /\
+      ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        (word_add u (word(2 + LENGTH xs))) more st' t`;;
 

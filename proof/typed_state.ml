@@ -33,14 +33,14 @@ let HT_TD_START_FRAME = prove
     REWRITE_TAC[ht_protected;READ_COMPONENT_COMPOSE] THEN MESON_TAC[]]);;
 
 let ht_td_fields = new_definition
- `ht_td_fields pc ctx extra (ds,tys,tms,db,labels,req) s <=>
-    (?left. ht_td_eof_inputs pc ctx ds req left s) /\
+ `ht_td_fields job pc ctx extra (ds,tys,tms,db,labels,req) s <=>
+    (?left. ht_td_eof_inputs job pc ctx ds req left s) /\
     extra (ds,tys:type list,tms:term list,db:(term list#term)list,labels:(num list)list,req) s`;;
 
 let ht_td_state = new_definition
- `ht_td_state pc stack ctx run extra a bs (ds,tys,tms,db,labels,req) s <=>
+ `ht_td_state job pc stack ctx run extra a bs (ds,tys,tms,db,labels,req) s <=>
     run (a:int64) (bs:byte list) (tys,tms,db,labels,ht_td_pending req) s /\
-    ht_td_guard stack (ht_td_fields pc ctx extra (ds,tys,tms,db,labels,req)) s`;;
+    ht_td_guard stack (ht_td_fields job pc ctx extra (ds,tys,tms,db,labels,req)) s`;;
 
 let ht_td_rows = new_definition
  `ht_td_rows policy pc stack ctx state_ok keep <=>
@@ -57,11 +57,11 @@ let ht_td_rows = new_definition
 let HT_TD_COMPOSE = prove
  (`!pc stack ctx run extra keep.
     ht_drive_mc = ht_typeddrive_mc /\
-    ht_export_contract T pc (word_sub stack (word 24)) ctx run keep ([],ht_flt_goal) /\
-    ht_td_rows ht_flt_policy pc (word_sub stack (word 24)) ctx
-       (ht_td_state pc stack ctx run extra) keep ==>
-    ht_td_contract ht_flt_policy pc (word_sub stack (word 24)) ctx
-       (ht_td_state pc stack ctx run extra) keep ht_td_fermat`,
+    ht_export_contract T pc (word_sub stack (word 24)) ctx run keep ([],(ht_task_goal job)) /\
+    ht_td_rows (ht_task_policy job) pc (word_sub stack (word 24)) ctx
+       (ht_td_state job pc stack ctx run extra) keep ==>
+    ht_td_contract (ht_task_policy job) pc (word_sub stack (word 24)) ctx
+       (ht_td_state job pc stack ctx run extra) keep (ht_td_target job)`,
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "code")
     (CONJUNCTS_THEN2 (LABEL_TAC "run") (LABEL_TAC "rows"))) THEN
   USE_THEN "run" (fun th ->
@@ -88,9 +88,8 @@ let HT_TD_COMPOSE = prove
     REMOVE_THEN "rows" (ACCEPT_TAC o REWRITE_RULE[ht_td_rows])]);;
 
 let HT_TD_PLAN_LENGTH = prove
- (`LENGTH ht_anchor_plan = 26`,
-  REWRITE_TAC[ht_anchor_plan;LENGTH_MAP;LENGTH_REVERSE;ht_flt_plan;LENGTH] THEN
-  CONV_TAC NUM_REDUCE_CONV);;
+ (`LENGTH (ht_task_vectors job) < 2 EXP 64`,
+  REWRITE_TAC[ht_task_vectors;LENGTH_MAP;LENGTH_REVERSE;HT_TASK_FIELDS]);;
 
 let ht_td_space = new_definition
  `ht_td_space stack ctx pc <=>
@@ -98,9 +97,9 @@ let ht_td_space = new_definition
     nonoverlapping (word pc:int64,25867) (word_sub stack (word 40),40)`;;
 
 let ht_td_flags = new_definition
- `ht_td_flags ctx s <=>
+ `ht_td_flags job ctx s <=>
     read (memory :> bytes64 (word_add ctx (word 392))) s = word 0 /\
-    read (memory :> bytes64 (word_add ctx (word 504))) s = word 26`;;
+    read (memory :> bytes64 (word_add ctx (word 504))) s = word (LENGTH (ht_task_vectors job))`;;
 
 let HT_TD_START_FLAGS = prove
  (`!pc stack ctx s t.
@@ -109,13 +108,13 @@ let HT_TD_START_FLAGS = prove
     bytes_loaded s (word(pc+25720)) ht_anchor_mc /\
     bytes_loaded s (word(pc+15185)) ht_opaquegate_mc /\
     read (memory :> bytes64 (word_add ctx (word 152))) s = word 0 /\
-    ht_td_flags ctx s ==> ht_td_eof_inputs pc ctx [] HIdle ht_anchor_plan t`,
+    ht_td_flags job ctx s ==> ht_td_eof_inputs job pc ctx [] HIdle (ht_task_vectors job) t`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_space;ht_td_flags] THEN STRIP_TAC THEN
   SUBGOAL_THEN `ht_same_words (ctx,512) s t` MP_TAC THENL
    [MATCH_MP_TAC HT_PROTECTED_WORDS THEN
     EXISTS_TAC `[(word_sub stack (word 40):int64,40)]` THEN ASM_REWRITE_TAC[ALL];ALL_TAC] THEN
   REWRITE_TAC[ht_same_words] THEN DISCH_TAC THEN
-  REWRITE_TAC[ht_td_eof_inputs;ht_tg_status;LET_DEF;LET_END_DEF;HT_ANCHORS_START;
+  REWRITE_TAC[ht_td_eof_inputs;ht_tg_status;LET_DEF;LET_END_DEF;HT_TASK_START;
     HT_TD_PLAN_LENGTH;FILTER;LENGTH] THEN ASM_SIMP_TAC[ARITH] THEN
   FIRST_ASSUM (ASSUME_TAC o REWRITE_RULE[ht_protected;ALL] o check (fun h ->
     fst(strip_comb(concl h)) = `ht_protected`)) THEN
@@ -134,11 +133,11 @@ let HT_TD_FIELDS_START = prove
     bytes_loaded s (word(pc+25720)) ht_anchor_mc /\
     bytes_loaded s (word(pc+15185)) ht_opaquegate_mc /\
     read (memory :> bytes64 (word_add ctx (word 152))) s = word 0 /\
-    ht_td_flags ctx s /\ ht_td_guard stack (extra ht_full_initial) s
-    ==> ht_td_guard stack (ht_td_fields pc ctx extra ht_full_initial) s`,
+    ht_td_flags job ctx s /\ ht_td_guard stack (extra ht_full_initial) s
+    ==> ht_td_guard stack (ht_td_fields job pc ctx extra ht_full_initial) s`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_full_initial;ht_td_guard;ht_td_fields] THEN
   STRIP_TAC THEN GEN_TAC THEN DISCH_TAC THEN ASM_SIMP_TAC[] THEN
-  EXISTS_TAC `ht_anchor_plan` THEN MATCH_MP_TAC HT_TD_START_FLAGS THEN
+  EXISTS_TAC `(ht_task_vectors job)` THEN MATCH_MP_TAC HT_TD_START_FLAGS THEN
   MAP_EVERY EXISTS_TAC [`stack:int64`;`s:x86state`] THEN ASM_REWRITE_TAC[]);;
 
 let ht_td_prepare_state_spec =
@@ -149,10 +148,10 @@ let ht_td_prepare_state_spec =
     ht_td_space stack (FST layout) (pc+114) /\
     ht_td_entry a bs pc stack ra b x y (FST layout) root pins s /\
     ht_td_reset layout classes cells ends room limit pool base cap lb lc lh ids s /\
-    ht_sg_goal (FST layout) ptr ws s /\ ht_td_flags (FST layout) s /\
+    ht_sg_goal (FST layout) ptr ws s /\ ht_td_flags job (FST layout) s /\
     (ht_names_ready [] (MAP SND (MAP FST pins)) ==> ht_td_guard stack (extra ht_full_initial) s)
     ==> ht_td_prepare a bs stack ra b x y pins
-     (ht_td_state (pc+114) stack (FST layout)
+     (ht_td_state job (pc+114) stack (FST layout)
        (ht_td_run (pc+114) stack layout classes cells ends room limit pool base cap lb lc lh ids
           ra b x y ptr ws) extra) s`;;
 
@@ -181,9 +180,9 @@ let HT_TD_STORAGE = prove
 
 let HT_TD_PREPARE_ACTIVE = prove
  (`!a bs stack ra b x y pins pc ctx run extra s.
-    ht_td_prepare a bs stack ra b x y pins (ht_td_state pc stack ctx run extra) s ==>
+    ht_td_prepare a bs stack ra b x y pins (ht_td_state job pc stack ctx run extra) s ==>
     ht_td_prepare a bs stack ra b x y pins
-      (ht_td_state pc stack ctx (ht_outer_active a bs run) extra) s`,
+      (ht_td_state job pc stack ctx (ht_outer_active a bs run) extra) s`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_prepare;ht_full_initial;ht_td_state;ht_outer_active] THEN
   DISCH_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   FIRST_X_ASSUM (MP_TAC o SPECL [`body:byte list`;`t:x86state`;`u:x86state`]) THEN
@@ -196,19 +195,19 @@ let ht_td_records_spec =
     ht_drive_mc = ht_typeddrive_mc /\
     LENGTH pins < 2 EXP 64 /\ ALL ht_pin_bounds pins /\
     ht_sg_layout a bs (pc+114) stack layout classes cells ends room limit pool base cap lb lc lh ids ptr ws /\
-    ht_td_space stack (FST layout) (pc+114) /\ MAP val ws = ht_expected_term ht_flt_goal /\
-    ht_td_rows ht_flt_policy (pc+114) (word_sub stack (word 24)) (FST layout)
-      (ht_td_state (pc+114) stack (FST layout)
+    ht_td_space stack (FST layout) (pc+114) /\ MAP val ws = ht_expected_term (ht_task_goal job) /\
+    ht_td_rows (ht_task_policy job) (pc+114) (word_sub stack (word 24)) (FST layout)
+      (ht_td_state job (pc+114) stack (FST layout)
         (ht_outer_active a bs (ht_td_run (pc+114) stack layout classes cells ends room limit pool base cap lb lc lh ids
           ra b x y ptr ws)) extra) (ht_drive_saved stack ra b x y)
     ==> hoare x86
       (\s. ht_td_entry a bs pc stack ra b x y (FST layout) root pins s /\
            ht_td_reset layout classes cells ends room limit pool base cap lb lc lh ids s /\
-           ht_sg_goal (FST layout) ptr ws s /\ ht_td_flags (FST layout) s /\
+           ht_sg_goal (FST layout) ptr ws s /\ ht_td_flags job (FST layout) s /\
            (ht_names_ready [] (MAP SND (MAP FST pins)) ==> ht_td_guard stack (extra ht_full_initial) s))
       (\s. ht_drive_return stack ra b x y (read RAX s) s /\
            (read RAX s = word 0 \/ read RAX s = word 1 /\
-            ?ds. ht_flt_check (MAP val bs) = SOME ds /\ ht_pflt_result (MAP ht_translate ds)))`;;
+            ?ds. ht_task_check job (MAP val bs) = SOME ds /\ ht_task_result job (MAP ht_translate ds)))`;;
 
 let HT_TD_RECORDS = prove
  (ht_td_records_spec,
@@ -217,10 +216,10 @@ let HT_TD_RECORDS = prove
   MP_TAC(INST [`pc+114`,`pc:num`] (SPEC_ALL HT_TD_RUN_CONTRACT)) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_TAC] THEN
   SUBGOAL_THEN (vsubst [ht_at_ctx,`ctx:int64`]
-    `ht_td_contract ht_flt_policy (pc+114) (word_sub stack (word 24)) ctx
-      (ht_td_state (pc+114) stack ctx
+    `ht_td_contract (ht_task_policy job) (pc+114) (word_sub stack (word 24)) ctx
+      (ht_td_state job (pc+114) stack ctx
         (ht_outer_active a bs (ht_td_run (pc+114) stack layout classes cells ends room limit pool base cap lb lc lh ids
-          ra b x y ptr ws)) extra) (ht_drive_saved stack ra b x y) ht_td_fermat`)
+          ra b x y ptr ws)) extra) (ht_drive_saved stack ra b x y) (ht_td_target job)`)
     ASSUME_TAC THENL [MATCH_MP_TAC HT_TD_COMPOSE THEN ASM_REWRITE_TAC[] THEN
     MATCH_MP_TAC HT_OUTER_ACTIVE THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
   FIRST_ASSUM (fun contract ->

@@ -34,7 +34,7 @@ let HT_TD_D_ROOM = prove
 
 let HT_TD_D_REQUEST = prove
  (`!ds tys tms db labels req args next s ctx.
-    ht_full_record ht_flt_policy (CONS 68 args) (ds,tys,tms,db,labels,req) =
+    ht_full_record (ht_task_policy job) (CONS 68 args) (ds,tys,tms,db,labels,req) =
       SOME(ds,tys,tms,db,labels,next) /\ ht_dr_pending ctx ds next s ==>
     ht_td_pending req = NONE /\ ht_td_pending next = NONE /\ ht_td_last ds next`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN FIRST_ASSUM (ASSUME_TAC o MATCH_MP HT_TD_LAST_SUBSET) THEN
@@ -81,21 +81,21 @@ let ht_td_d_update_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more ds tys tms db labels req s t next.
-    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     ht_td_d_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     ht_outer_suffix a bs u input /\ ht_take_record input = SOME(c,xs,more) /\
     ht_td_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y ptr ws
        u input (tys,tms,db,labels,ht_td_pending req) s /\
-    ht_td_extra a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
+    ht_td_extra job a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
        (ds,tys,tms,db,labels,req) s /\
     ht_protected (ht_td_d_writes stack (FST layout)) s t /\
     bytes_loaded t (word(pc+25720)) ht_anchor_mc /\
     bytes_loaded t (word(pc+15185)) ht_opaquegate_mc /\
-    ht_full_record ht_flt_policy (CONS 68 (MAP val xs)) (ds,tys,tms,db,labels,req) =
+    ht_full_record (ht_task_policy job) (CONS 68 (MAP val xs)) (ds,tys,tms,db,labels,req) =
       SOME(ds,tys,tms,db,labels,next) /\ ht_dr_pending (FST layout) ds next t ==>
-    ht_td_active a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        (word_add u (word(2 + LENGTH xs))) more (ds,tys,tms,db,labels,next) t`;;
 
@@ -124,16 +124,16 @@ let ht_td_d_case_spec =
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more watch ds tys tms db labels req s.
     ht_drive_mc = ht_typeddrive_mc /\
-    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     ht_td_d_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     val c = 68 /\
-    ht_td_arrived a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_arrived job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more watch (ds,tys,tms,db,labels,req) s ==>
-    eventually x86 (ht_td_after pc (word_sub stack (word 24)) (FST layout)
-      (ht_td_active a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    eventually x86 (ht_td_after job pc (word_sub stack (word 24)) (FST layout)
+      (ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
          ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors)
       (ht_drive_saved stack ra b x y) u c xs more (ds,tys,tms,db,labels,req)) s`;;
 
@@ -147,7 +147,7 @@ let HT_TD_D_CASE = prove
    [FIRST_ASSUM (fun h -> MATCH_MP_TAC (MATCH_MP (REWRITE_RULE[IMP_CONJ] HT_TD_UNWATCHED) h)) THEN
     ASM_REWRITE_TAC[ARITH];ALL_TAC] THEN
   MP_TAC(SPECL ([`pc+18763`;ht_td_call_sp;`word(pc+54):int64`;ht_at_ctx;`classes:int64`;
-    `word_add u (word 1):int64`;`xs:byte list`;`ht_flt_policy`] @ striplist dest_pair ht_td_st)
+    `word_add u (word 1):int64`;`xs:byte list`;`(ht_task_policy job)`] @ striplist dest_pair ht_td_st)
     HT_TG_D_MACHINE) THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_TD_D_ROOM THEN

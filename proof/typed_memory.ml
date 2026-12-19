@@ -37,7 +37,7 @@ let HT_TD_SAME_RUN = prove
 
 let HT_TD_SAME = prove
  (`!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y ptr ws extra.
-    ht_td_same (ht_td_state pc stack (FST layout)
+    ht_td_same (ht_td_state job pc stack (FST layout)
       (ht_outer_active a bs (ht_td_run pc stack layout classes cells ends
       room limit pool base cap lb lc lh ids ra b x y ptr ws)) extra)`,
   REPEAT GEN_TAC THEN MATCH_MP_TAC HT_TD_SAME_STATE THEN REWRITE_TAC[HT_TD_SAME_RUN]);;

@@ -5,14 +5,14 @@ needs "../../proof/typed_ordinary.ml";;
 needs "../../proof/outer_inner.ml";;
 
 let ht_td_saved = new_definition
- `ht_td_saved a bs pc layout ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
+ `ht_td_saved job a bs pc layout ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        st k fresh s <=>
     ht_sg_goal (FST layout) ptr ws s /\
     bytes_loaded s (word(pc+25720)) ht_anchor_mc /\
     bytes_loaded s (word(pc+15185)) ht_opaquegate_mc /\
     read (memory :> bytes64 (word_add (FST layout) (word 400))) s = word k /\
     read (memory :> bytes64 (word_add (FST layout) (word 392))) s = ht_td_flag k fresh /\
-    ht_td_extra a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors st s`;;
+    ht_td_extra job a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors st s`;;
 
 let ht_td_saved_clear = new_definition
  `ht_td_saved_clear a bs pc layout ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors writes <=>
@@ -26,7 +26,7 @@ let ht_td_saved_clear = new_definition
 let HT_TD_SAVED_SAFE = prove
  (`!a bs pc layout ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors st k fresh writes.
     ht_td_saved_clear a bs pc layout ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors writes ==>
-    ht_ev_safe (ht_td_saved a bs pc layout ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
+    ht_ev_safe (ht_td_saved job a bs pc layout ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
         st k fresh) writes`,
   REWRITE_TAC[ht_ev_safe;ht_td_saved_clear;ht_td_saved] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   REPEAT GEN_TAC THEN DISCH_TAC THEN STRIP_TAC THEN
@@ -74,7 +74,7 @@ let HT_TD_INNER_SAFE = prove
     ht_td_ordinary_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors ==>
     ht_inner_safe_for F stack layout cells ends room limit pool base cap lb lc lh ids
-      (ht_td_saved a bs pc layout ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors st k fresh)`,
+      (ht_td_saved job a bs pc layout ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors st k fresh)`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_ordinary_space;ht_inner_safe_for;ht_ev_safe_for;
     LET_DEF;LET_END_DEF] THEN STRIP_TAC THEN REPEAT CONJ_TAC THEN
   MATCH_MP_TAC HT_TD_SAVED_SAFE THEN ASM_REWRITE_TAC[HT_TD_SAVED_EMPTY]);;
@@ -91,16 +91,16 @@ let ht_td_inner_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        st k fresh.
-    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     ht_td_ordinary_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors ==>
     ht_record_contract ht_export_route F T pc (word_sub stack (word 24)) (FST layout)
       (ht_with_exports (ht_ev_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids
-        (ht_ev_extra (ht_td_saved a bs pc layout ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors st k fresh)
+        (ht_ev_extra (ht_td_saved job a bs pc layout ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors st k fresh)
           (ht_drive_saved stack ra b x y))))
-      (ht_ev_extra (ht_td_saved a bs pc layout ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors st k fresh)
-          (ht_drive_saved stack ra b x y)) ([],ht_flt_goal)`;;
+      (ht_ev_extra (ht_td_saved job a bs pc layout ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors st k fresh)
+          (ht_drive_saved stack ra b x y)) ([],(ht_task_goal job))`;;
 
 let HT_TD_INNER = prove
  (ht_td_inner_spec,
@@ -115,22 +115,22 @@ let ht_td_regular_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more ds tys tms db labels req fresh.
-    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     ht_td_ordinary_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
-    ht_full_live ht_flt_policy (ds,tys,tms,db,labels,req) /\
+    ht_full_live (ht_task_policy job) (ds,tys,tms,db,labels,req) /\
     ht_drive_region u input pc (word_sub stack (word 24)) /\
     ht_take_record input = SOME(c,xs,more) /\ ~ht_declaration_opcode (val c) ==>
     hoare x86
      (\s. ht_export_route u pc (word_sub stack (word 24)) (FST layout) (SOME(c,xs,more)) s /\
           ht_td_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y ptr ws
             u input (tys,tms,db,labels,ht_td_pending req) s /\
-          ht_td_saved a bs pc layout ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
+          ht_td_saved job a bs pc layout ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
             (ds,tys,tms,db,labels,req) (val c) fresh s)
      (\t. ht_td_returned pc (word_sub stack (word 24)) (FST layout) (ht_drive_saved stack ra b x y)
             (word_add u (word(2 + LENGTH xs))) more t /\
-          ht_td_saved a bs pc layout ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
+          ht_td_saved job a bs pc layout ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
             (ds,tys,tms,db,labels,req) (val c) fresh t /\
           (read RAX t = word 0 \/ ?post.
              ht_set_advance (CONS (val c) (MAP val xs)) (tys,tms,db,labels,ht_td_pending req) = SOME post /\

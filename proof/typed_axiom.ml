@@ -9,13 +9,13 @@ let HT_TD_XA_VECTORS = prove
     ARITH_RULE `k < 3 <=> k = 0 \/ k = 1 \/ k = 2`] THEN MESON_TAC[]);;
 
 let HT_TD_XA_POLICY = prove
- (`!axs. ht_xa_vectors axs = MAP ht_expected_term ht_flt_axioms ==>
-    ht_xa_allow axs = ht_flt_policy /\ ht_xa_welltyped axs`,
+ (`!axs. ht_xa_vectors axs = MAP ht_expected_term (ht_task_axioms job) ==>
+    ht_xa_allow axs = (ht_task_policy job) /\ ht_xa_welltyped axs`,
   GEN_TAC THEN DISCH_TAC THEN
-  SUBGOAL_THEN `ht_xa_allow axs = ht_flt_policy` ASSUME_TAC THENL
-   [ASM_REWRITE_TAC[FUN_EQ_THM;HT_TD_XA_VECTORS;ht_flt_policy;MEM_MAP] THEN
-    MESON_TAC[HT_EXPECT_INJ];ASM_REWRITE_TAC[ht_xa_welltyped;ht_flt_policy]] THEN
-  MP_TAC(REWRITE_RULE[GSYM ALL_MEM] HT_FLT_AXIOMS) THEN MESON_TAC[]);;
+  SUBGOAL_THEN `ht_xa_allow axs = (ht_task_policy job)` ASSUME_TAC THENL
+   [ASM_REWRITE_TAC[FUN_EQ_THM;HT_TD_XA_VECTORS;ht_task_policy;MEM_MAP] THEN
+    MESON_TAC[HT_EXPECT_INJ];ASM_REWRITE_TAC[ht_xa_welltyped;ht_task_policy]] THEN
+  MP_TAC(REWRITE_RULE[GSYM ALL_MEM] HT_TASK_FIELDS) THEN MESON_TAC[]);;
 
 let HT_TD_XA_READ = prove
  (`!tms. LENGTH tms < 2 EXP 64 /\ ~(LENGTH tms = 0) ==>
@@ -31,10 +31,10 @@ let HT_TD_XA_READ = prove
 
 let HT_TD_XA_STEP = prove
  (`!axs ds tys tms db ns req.
-    ht_xa_vectors axs = MAP ht_expected_term ht_flt_axioms /\
-    ht_full_live ht_flt_policy (ds,tys,tms,db,ns,req) /\ ht_full_replaceable req /\
+    ht_xa_vectors axs = MAP ht_expected_term (ht_task_axioms job) /\
+    ht_full_live (ht_task_policy job) (ds,tys,tms,db,ns,req) /\ ht_full_replaceable req /\
     LENGTH tms < 2 EXP 64 /\ ~(LENGTH tms = 0) /\ ht_xa_allow axs (EL 0 tms) ==>
-    ht_td_step ht_flt_policy [88;33] (ds,tys,tms,db,ns,req) =
+    ht_td_step (ht_task_policy job) [88;33] (ds,tys,tms,db,ns,req) =
     SOME(ds,tys,tms,CONS ([],EL 0 tms) db,ns,HIdle)`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_TD_XA_POLICY) THEN
@@ -45,7 +45,7 @@ let HT_TD_XA_STEP = prove
    [FIRST_ASSUM (MATCH_MP_TAC o BETA_RULE o SPEC `0` o GEN_REWRITE_RULE I [GSYM ALL_EL]) THEN
     ASM_REWRITE_TAC[LT_NZ];ALL_TAC] THEN
   MP_TAC(SPEC `tms:term list` HT_TD_XA_READ) THEN ANTS_TAC THENL [ASM_REWRITE_TAC[];STRIP_TAC] THEN
-  RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `ht_xa_allow axs = ht_flt_policy`]) THEN
+  RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `ht_xa_allow axs = (ht_task_policy job)`]) THEN
   ASM_REWRITE_TAC[ht_td_step;ht_full_record;ht_kind;ht_bind;ht_full_claim;ALL;
     NOT_CONS_NIL;HD;TL;ARITH_EQ;FST;SND]);;
 
@@ -54,8 +54,8 @@ let ht_td_xa_handler_spec =
      cells ends used room limit db ds tys ns req.
     ht_ob_layout pc stack ctx cells ends room limit /\ used <= room /\ LENGTH db <= limit /\
     LENGTH xs < 2 EXP 64 /\ LENGTH more < 2 EXP 64 /\ LENGTH tms < 2 EXP 64 /\
-    ht_xa_vectors axs = MAP ht_expected_term ht_flt_axioms /\
-    ht_full_live ht_flt_policy (ds,tys,tms,db,ns,req) /\ (wait = word 0 ==> ht_full_replaceable req) ==>
+    ht_xa_vectors axs = MAP ht_expected_term (ht_task_axioms job) /\
+    ht_full_live (ht_task_policy job) (ds,tys,tms,db,ns,req) /\ (wait = word 0 ==> ht_full_replaceable req) ==>
     ensures x86
      (\s. bytes_loaded s (word pc) ht_opaquegate_mc /\ read RIP s = word(pc+3421) /\
           read RSP s = stack /\ read RBX s = ctx /\ read RDI s = a /\ read RSI s = word(LENGTH xs) /\
@@ -74,7 +74,7 @@ let ht_td_xa_handler_spec =
              read (memory :> bytes64 (word_add ctx (word 176))) s = word(SUC(LENGTH db)) /\
              read (memory :> bytes64 (word_add ctx (word 392))) s = word 0 /\
              ht_archive cells ends (SUC used) tms (CONS ([],EL 0 tms) db) s /\
-             ht_td_step ht_flt_policy (CONS 88 (MAP val xs)) (ds,tys,tms,db,ns,req) =
+             ht_td_step (ht_task_policy job) (CONS 88 (MAP val xs)) (ds,tys,tms,db,ns,req) =
              SOME(ds,tys,tms,CONS ([],EL 0 tms) db,ns,HIdle)))
      (ht_xa_frame stack ctx cells ends room limit)`;;
 

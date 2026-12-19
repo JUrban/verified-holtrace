@@ -10,12 +10,12 @@ let ht_td_row = [`u:int64`;`input:byte list`;`c:byte`;`xs:byte list`;`more:byte 
 let ht_td_next_ptr = `word_add u (word(2 + LENGTH(xs:byte list))):int64`;;
 let ht_td_st = `(ds:ht_entry list,tys:type list,tms:term list,db:(term list#term)list,
                  labels:(num list)list,req:ht_request)`;;
-let ht_td_active_tm = list_mk_comb(`ht_td_active`,ht_td_args);;
+let ht_td_active_tm = list_mk_comb(`ht_td_active job`,ht_td_args);;
 
 let HT_TD_CODES_KEEP = prove
  (`!pc ctx stack ds req left s t.
     ht_td_space stack ctx pc /\ ht_protected [(word_sub stack (word 40),40)] s t /\
-    ht_td_eof_inputs pc ctx ds req left s ==> ht_td_eof_inputs pc ctx ds req left t`,
+    ht_td_eof_inputs job pc ctx ds req left s ==> ht_td_eof_inputs job pc ctx ds req left t`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_space;ht_td_eof_inputs] THEN STRIP_TAC THEN
   let w = `[(word_sub stack (word 40):int64,40)]` in
   MAP_EVERY (fun q -> MP_TAC(SPECL [q;w;`s:x86state`;`t:x86state`] HT_OUTER_WORD) THEN
@@ -41,16 +41,16 @@ let ht_td_reenter_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input ds tys tms db labels req s.
-    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     ht_outer_suffix a bs u input /\
     ht_td_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y ptr ws
        u input (tys,tms,db,labels,ht_td_pending req) s /\
-    ht_td_extra a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
+    ht_td_extra job a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
        (ds,tys,tms,db,labels,req) s /\
     bytes_loaded s (word(pc+25720)) ht_anchor_mc /\
     bytes_loaded s (word(pc+15185)) ht_opaquegate_mc /\ ht_tg_status (FST layout) ds req s ==>
-    ht_td_active a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input (ds,tys,tms,db,labels,req) s`;;
 
@@ -70,29 +70,29 @@ let HT_TD_REENTER = prove
       [`s:x86state`;`[(word_sub stack (word 40):int64,40)]`]] THEN ASM_REWRITE_TAC[]);;
 
 let ht_td_arrived = new_definition
- `ht_td_arrived a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+ `ht_td_arrived job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more watch st s <=>
-    ht_full_live ht_flt_policy st /\
+    ht_full_live (ht_task_policy job) st /\
     ht_drive_region u input pc (word_sub stack (word 24)) /\
     ht_take_record input = SOME(c,xs,more) /\
     ht_td_landing pc (word_sub stack (word 24)) (FST layout) u c xs more watch s /\
-    ht_td_active a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors u input st s`;;
 
 let ht_td_open_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more watch ds tys tms db labels req s.
-    ht_td_arrived a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_arrived job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more watch (ds,tys,tms,db,labels,req) s ==>
-    ht_full_live ht_flt_policy (ds,tys,tms,db,labels,req) /\ ht_outer_suffix a bs u input /\
+    ht_full_live (ht_task_policy job) (ds,tys,tms,db,labels,req) /\ ht_outer_suffix a bs u input /\
     ht_take_record input = SOME(c,xs,more) /\ LENGTH xs < 2 EXP 64 - 1 /\
     ht_td_landing pc (word_sub stack (word 24)) (FST layout) u c xs more watch s /\
     ht_td_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y ptr ws
        u input (tys,tms,db,labels,ht_td_pending req) s /\
-    ht_td_extra a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
+    ht_td_extra job a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
        (ds,tys,tms,db,labels,req) s /\
     ht_drive_saved stack ra b x y s /\ bytes_loaded s (word pc) ht_drive_mc /\
     bytes_loaded s (word(pc+25720)) ht_anchor_mc /\
@@ -137,7 +137,7 @@ let HT_TD_UNWATCHED = prove
 let HT_TD_PLACE = prove
  (`!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors.
-    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors ==>
     ht_place layout pc (word_sub stack (word 24)) classes`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_config;ht_sg_layout;ht_ev_layout;ht_ev_place;ht_suite_layout;
@@ -147,9 +147,9 @@ let HT_TD_OG_NEED = prove
  (`!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input st s k.
-    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
-    ht_td_active a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors u input st s /\
     ~(k = 102) /\ ~(k = 70) /\ ~(k = 83) ==>
     ?post. ht_og_need k (FST layout) post s`,
@@ -175,7 +175,7 @@ let ht_td_report_spec =
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u c xs more st tail s.
     ht_drive_mc = ht_typeddrive_mc /\
-    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     ~(val c = 102) /\ ~(val c = 70) /\ ~(val c = 83) /\
     ht_ax_tail (val c) xs more tail /\
@@ -183,12 +183,12 @@ let ht_td_report_spec =
       (ht_ax_cursor (val c) xs (word_add u (word(2 + LENGTH xs)))) tail s /\
     (~(read RAX s = word 0) ==>
        read (memory :> bytes64 (word_add (FST layout) (word 400))) s = word(val c) /\
-       ?st'. ht_td_step ht_flt_policy (CONS (val c) (MAP val xs)) st = SOME st' /\
-          ht_td_active a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+       ?st'. ht_td_step (ht_task_policy job) (CONS (val c) (MAP val xs)) st = SOME st' /\
+          ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
            ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
           (ht_ax_cursor (val c) xs (word_add u (word(2 + LENGTH xs)))) tail st' s)
-    ==> eventually x86 (ht_td_after pc (word_sub stack (word 24)) (FST layout)
-      (ht_td_active a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ==> eventually x86 (ht_td_after job pc (word_sub stack (word 24)) (FST layout)
+      (ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
          ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors)
       (ht_drive_saved stack ra b x y) u c xs more st) s`;;
 

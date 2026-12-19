@@ -43,11 +43,11 @@ let ht_td_cread_spec =
        u input c xs more ds tys tms db labels req s.
     val c = 99 /\
     ht_drive_mc = ht_typeddrive_mc /\
-    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     ht_td_const_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
-    ht_td_cstate a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_cstate job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more (ds,tys,tms,db,labels,req) s /\
     read (memory :> bytes64 (word_add (FST layout) (word 400))) s = word 99 /\
@@ -57,8 +57,8 @@ let ht_td_cread_spec =
      read R14 s = word 99 /\
      read (memory :> bytes64 (word_sub (word_sub (word_sub stack (word 24)) (word 8)) (word 8))) s = word((pc+15185)+209) /\
      read RDI s = word_add u (word 1) /\ read RSI s = word(LENGTH xs)) ==>
-    eventually x86 (ht_td_after pc (word_sub stack (word 24)) (FST layout)
-      (ht_td_active a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    eventually x86 (ht_td_after job pc (word_sub stack (word 24)) (FST layout)
+      (ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
          ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors)
       (ht_drive_saved stack ra b x y) u c xs more (ds,tys,tms,db,labels,req)) s`;;
 

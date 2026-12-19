@@ -19,7 +19,7 @@ let ht_td_publish_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input ds tys tms db labels req s t writes v tail used tm.
-    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     ht_td_publish_clear a bs pc stack layout classes pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors writes /\
@@ -27,7 +27,7 @@ let ht_td_publish_spec =
     ht_outer_cursor stack layout classes cells ends room limit pool base cap lb lc lh ids v tail /\
     ht_td_run pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y ptr ws
        u input (tys,tms,db,labels,ht_td_pending req) s /\
-    ht_td_extra a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
+    ht_td_extra job a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
        (ds,tys,tms,db,labels,req) s /\
     ht_td_pending req = NONE /\ ht_protected writes s t /\
     bytes_loaded t (word(pc+25720)) ht_anchor_mc /\
@@ -36,7 +36,7 @@ let ht_td_publish_spec =
     read (memory :> bytes64 (word_add (FST layout) (word 176))) t = word(SUC(LENGTH db)) /\
     read (memory :> bytes64 (word_add (FST layout) (word 392))) t = word 0 /\
     ht_archive cells ends (SUC used) tms (CONS ([],tm) db) t ==>
-    ht_td_active a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        v tail (ds,tys,tms,CONS ([],tm) db,labels,HIdle) t`;;
 

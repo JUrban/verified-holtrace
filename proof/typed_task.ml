@@ -51,3 +51,8 @@ let HT_FERMAT_TASK = prove
 let HT_FERMAT_POLICY = prove
  (`ht_task_policy ht_fermat_task = ht_flt_policy`,
   REWRITE_TAC[FUN_EQ_THM;ht_task_policy;HT_FERMAT_TASK;ht_flt_policy]);;
+
+(* Intermediate lemmas share one schematic task. Generalize it before
+   checking closure, and check exported call theorems directly. *)
+let ht_task_close th =
+  if vfree_in `job:ht_task` (concl th) then GEN `job:ht_task` th else th;;

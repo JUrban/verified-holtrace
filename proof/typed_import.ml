@@ -62,7 +62,7 @@ let HT_TD_DECL_ADVANCE = prove
       SOME(us,vs,db,labels,ht_td_pending req) ==>
     ht_td_extend tys tms us vs /\
     (ht_overlay_filter k (us,vs,db,labels,ht_td_pending req) ==>
-     ht_td_step ht_flt_policy (CONS k args) (ds,tys,tms,db,labels,req) =
+     ht_td_step (ht_task_policy job) (CONS k args) (ds,tys,tms,db,labels,req) =
         SOME(ds,us,vs,db,labels,req))`,
   REPEAT GEN_TAC THEN DISCH_THEN (fun h -> MAP_EVERY ASSUME_TAC (CONJUNCTS h)) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_TD_DECL) THEN

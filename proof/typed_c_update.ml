@@ -53,7 +53,7 @@ let ht_td_c_extra_spec =
     ht_td_c_clear a bs pc layout ind opbase bijbase size root pins axs vr vectors writes /\
     ht_protected writes s t /\
     ht_td_fixed pc (FST layout) root pins axs symbols vr vectors s /\
-    ht_td_required (FST layout) ds vr vectors s /\ ht_indexed ds /\
+    ht_td_required job (FST layout) ds vr vectors s /\ ht_indexed ds /\
     ht_td_manifest root pins ds pin (CONS f rows) /\ SND(FST f) = ht_mf_key name /\
     ht_td_ranges a bs ind opbase bijbase size ds p q rs /\
     ht_known prior old layout tys tms s /\
@@ -61,7 +61,7 @@ let ht_td_c_extra_spec =
     read (memory :> bytes64 (word_add (FST layout) (word 376))) t = word_add pin (word 48) /\
     read (memory :> bytes64 (word_add (FST layout) (word 384))) t = word(LENGTH rows) /\
     ht_od_table symbols nc (CONS (name,rhs) (ht_td_env ds)) tms t ==>
-    ht_td_extra a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
+    ht_td_extra job a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors
       (CONS (HDefine name rhs) ds,tys,tms,db,labels,HIntroduce (HDefine name rhs) (ht_defeq name rhs)) t`;;
 
 let ht_td_c_fields = [`p:int64`;`q:int64`;`pin:int64`;
@@ -109,7 +109,7 @@ let ht_td_c_update_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more ds tys tms db labels name rhs p q pin f rows rs prior old s t writes.
-    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     ht_outer_isolated pc stack layout classes cells ends room limit pool base cap lb lc lh ids writes /\
     ht_sg_clear (FST layout) ptr ws writes /\
@@ -119,7 +119,7 @@ let ht_td_c_update_spec =
        u input (tys,tms,db,labels,NONE) s /\
     ht_protected writes s t /\
     ht_td_fixed pc (FST layout) root pins axs symbols vr vectors s /\
-    ht_td_required (FST layout) ds vr vectors s /\ ht_indexed ds /\
+    ht_td_required job (FST layout) ds vr vectors s /\ ht_indexed ds /\
     ht_td_manifest root pins ds pin (CONS f rows) /\ SND(FST f) = ht_mf_key name /\
     ht_td_ranges a bs ind opbase bijbase size ds p q rs /\
     ht_known prior old layout tys tms s /\
@@ -130,7 +130,7 @@ let ht_td_c_update_spec =
     ht_od_table symbols nc (CONS (name,rhs) (ht_td_env ds)) tms t /\
     bytes_loaded t (word(pc+25720)) ht_anchor_mc /\
     bytes_loaded t (word(pc+15185)) ht_opaquegate_mc ==>
-    ht_td_active a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        (word_add u (word(2 + LENGTH xs))) more
        (CONS (HDefine name rhs) ds,tys,tms,db,labels,HIntroduce (HDefine name rhs) (ht_defeq name rhs)) t`;;

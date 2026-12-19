@@ -33,8 +33,8 @@ let ht_td_checked = new_definition
 
 let HT_TD_CHECKED_STATE = prove
  (`!pc stack ctx run extra a bs st s.
-    ht_td_state pc stack ctx run (ht_td_checked extra) a bs st s <=>
-    ht_td_admissible st /\ ht_td_state pc stack ctx run extra a bs st s`,
+    ht_td_state job pc stack ctx run (ht_td_checked extra) a bs st s <=>
+    ht_td_admissible st /\ ht_td_state job pc stack ctx run extra a bs st s`,
   REWRITE_TAC[FORALL_PAIR_THM;ht_td_state;ht_td_guard;ht_td_fields;ht_td_checked] THEN
   REPEAT GEN_TAC THEN
   SUBGOAL_THEN `ht_protected [(word_sub stack (word 40),40)] s s` MP_TAC THENL
@@ -46,20 +46,20 @@ let HT_TD_CHECKED_START = prove
   REWRITE_TAC[ht_td_guard;ht_td_checked;HT_TD_ADMISSIBLE_START]);;
 
 let ht_td_safe_handlers = new_definition
- `ht_td_safe_handlers pc stack ctx state_ok keep <=>
+ `ht_td_safe_handlers job pc stack ctx state_ok keep <=>
     !st bs a c xs more watch s.
-      ht_td_admissible st /\ ht_full_live ht_flt_policy st /\ ht_drive_region a bs pc stack /\
+      ht_td_admissible st /\ ht_full_live (ht_task_policy job) st /\ ht_drive_region a bs pc stack /\
       ht_take_record bs = SOME(c,xs,more) /\
       ht_td_landing pc stack ctx a c xs more watch s /\ state_ok a bs st s ==>
-      eventually x86 (ht_td_after pc stack ctx state_ok keep a c xs more st) s`;;
+      eventually x86 (ht_td_after job pc stack ctx state_ok keep a c xs more st) s`;;
 
 let HT_TD_CHECKED_AFTER = prove
  (`!pc stack ctx run extra keep a c xs more st s.
     ht_td_admissible st /\
-    eventually x86 (ht_td_after pc (word_sub stack (word 24)) ctx
-      (ht_td_state pc stack ctx run extra) keep a c xs more st) s ==>
-    eventually x86 (ht_td_after pc (word_sub stack (word 24)) ctx
-      (ht_td_state pc stack ctx run (ht_td_checked extra)) keep a c xs more st) s`,
+    eventually x86 (ht_td_after job pc (word_sub stack (word 24)) ctx
+      (ht_td_state job pc stack ctx run extra) keep a c xs more st) s ==>
+    eventually x86 (ht_td_after job pc (word_sub stack (word 24)) ctx
+      (ht_td_state job pc stack ctx run (ht_td_checked extra)) keep a c xs more st) s`,
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC MP_TAC) THEN
   SPEC_TAC (`s:x86state`,`s:x86state`) THEN MATCH_MP_TAC EVENTUALLY_MONO THEN
   GEN_TAC THEN REWRITE_TAC[ht_td_after;HT_TD_CHECKED_STATE] THEN
@@ -70,8 +70,8 @@ let HT_TD_CHECKED_AFTER = prove
 
 let HT_TD_CHECKED_HANDLERS = prove
  (`!pc stack ctx run extra keep.
-    ht_td_safe_handlers pc (word_sub stack (word 24)) ctx (ht_td_state pc stack ctx run extra) keep ==>
-    ht_td_handlers pc (word_sub stack (word 24)) ctx (ht_td_state pc stack ctx run (ht_td_checked extra)) keep`,
+    ht_td_safe_handlers job pc (word_sub stack (word 24)) ctx (ht_td_state job pc stack ctx run extra) keep ==>
+    ht_td_handlers job pc (word_sub stack (word 24)) ctx (ht_td_state job pc stack ctx run (ht_td_checked extra)) keep`,
   REWRITE_TAC[ht_td_safe_handlers;ht_td_handlers;HT_TD_CHECKED_STATE] THEN
   REPEAT GEN_TAC THEN DISCH_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   MATCH_MP_TAC HT_TD_CHECKED_AFTER THEN ASM_REWRITE_TAC[] THEN

@@ -49,16 +49,16 @@ let ht_td_b_case_spec =
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more watch ds tys tms db labels req s.
     ht_drive_mc = ht_typeddrive_mc /\
-    ht_td_config a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     ht_td_b_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     val c = 98 /\
-    ht_td_arrived a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    ht_td_arrived job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
        u input c xs more watch (ds,tys,tms,db,labels,req) s ==>
-    eventually x86 (ht_td_after pc (word_sub stack (word 24)) (FST layout)
-      (ht_td_active a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+    eventually x86 (ht_td_after job pc (word_sub stack (word 24)) (FST layout)
+      (ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
          ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors)
       (ht_drive_saved stack ra b x y) u c xs more (ds,tys,tms,db,labels,req)) s`;;
 
@@ -85,7 +85,7 @@ let HT_TD_B_CASE = prove
   let layout = mk_var("layout",type_of ht_layout_tm) in
   MP_TAC(SPECL ([`pc+18763`;ht_td_call_sp;`word(pc+54):int64`;layout] @ ht_td_types_args @
     [`tys:type list`;`tms:term list`;`ds:ht_entry list`;`word_add u (word 1):int64`;`xs:byte list`;
-     `classes:int64`;`rs:(int64#num)list`;`p:int64`;`2`;`ht_flt_policy`;`db:(term list#term)list`;
+     `classes:int64`;`rs:(int64#num)list`;`p:int64`;`2`;`(ht_task_policy job)`;`db:(term list#term)list`;
      `labels:(num list)list`;`req:ht_request`]) HT_TG_B_MACHINE) THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[ht_type_slots] THEN MATCH_MP_TAC HT_TD_B_ROOM THEN

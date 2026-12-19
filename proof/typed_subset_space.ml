@@ -9,7 +9,7 @@ let ht_td_a_writes = new_definition
     APPEND (ht_tg_open_writes T sp (FST layout)) (ht_tg_a_writes layout sp p q)`;;
 
 let ht_td_a_space = new_definition
- `ht_td_a_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
+ `ht_td_a_space job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors <=>
     !p q n. word_add (word_add p (word 32)) (word(32*n)) = opbase /\
        word_add (word_add q (word 64)) (word(64*n)) = bijbase /\ SUC n <= size ==>
@@ -23,24 +23,24 @@ let ht_td_a_space = new_definition
     ALL (nonoverlapping (symbols,8*SUC nc)) writes /\
     (?region:num->int64#num. ?names live scratch.
       ht_tg_a_site region names live scratch (pc+18763) (word_sub (word_sub stack (word 24)) (word 8))
-         a bs classes ctx layout cells ends room limit ht_flt_policy [] ([]:type list) ([]:term list) [] root pins
+         a bs classes ctx layout cells ends room limit (ht_task_policy job) [] ([]:type list) ([]:term list) [] root pins
          (ht_td_span a bs ind (word_add p (word 32)) (word_add q (word 64)) n) p q size)`;;
 
 let ht_td_promote_spec =
  `!region:num->int64#num. !names live scratch pc stack a bs tbl ctx layout cells ends room limit
       ds tys tms db root pins ind opbase bijbase size p q pin rows rs u input c xs more.
     ht_tg_a_site region names live scratch pc stack a bs tbl ctx layout cells ends room limit
-      ht_flt_policy [] ([]:type list) ([]:term list) [] root pins
+      (ht_task_policy job) [] ([]:type list) ([]:term list) [] root pins
       (ht_td_span a bs ind (word_add p (word 32)) (word_add q (word 64)) (LENGTH(FILTER ht_subset_entry ds)))
       p q size /\
     ht_td_ranges a bs ind opbase bijbase size ds (word_add p (word 32)) (word_add q (word 64)) rs /\
     ht_td_manifest root pins ds pin rows /\
-    ALL ht_td_empty_row pins /\ ht_full_db ht_flt_policy ds db /\
+    ALL ht_td_empty_row pins /\ ht_full_db (ht_task_policy job) ds db /\
     LENGTH(tys:type list) < 2 EXP 64 /\ LENGTH(tms:term list) < 2 EXP 64 /\
     LENGTH db < 2 EXP 64 /\ ht_outer_suffix a bs u input /\ ht_take_record input = SOME(c,xs,more) /\
     LENGTH xs < 2 EXP 64 - 1 ==>
     ht_tg_a_site region names live scratch pc stack (word_add u (word 1)) xs tbl ctx layout
-      cells ends room limit ht_flt_policy ds tys tms db pin rows rs p q size`;;
+      cells ends room limit (ht_task_policy job) ds tys tms db pin rows rs p q size`;;
 
 let ht_td_promote_defs =
  [ht_tg_a_site;ht_tg_a_clear;ht_tg_start_room;ht_al_site;ht_al_guard;ht_aj_gate;ht_aj_site;
