@@ -2,11 +2,10 @@
 
 ## Priority for the typed driver
 
-1. Compose the [actual drive bytes](proof/typed_program.ml) with the full record checker. Track the checked history, pending requests, operator and companion directories, theorem archive and [required declarations](proof/typed_pins.ml) through every record. Prove the paired X and t path implements both reference transitions. Connect successful EOF to the fixed [direct-calculus theorem](proof/plain_fermat.ml).
-2. Discharge each handler contract. The typed gate has dispatch-through-return theorems for [b](proof/typed_b.ml), [A](proof/typed_a.ml), [D](proof/typed_d.ml) and [the two subset claims](proof/typed_t.ml). Connect the constant reader to both directories and prove the older rules preserve the extra invariants. Derive the handler layouts from a common entry condition.
-3. Prove the initialization and return contract including the manifest guard. Check the requested bytes against the exact section in the delivered ELF. Keep the system interface, mapping assumptions and the policy and goal descriptors explicit.
-4. Repeat the [single-file run](RESULTS.md#checking-the-fixed-flt-history) on that executable. Keep the experimental interner separate until its negative lookup, exact lookup, insertion and all 18 call sites are covered. Compare on identical input and the same CPU. Keep the 2^26 T comparison bound visible as a completeness limit and track exhaustion on other libraries.
-5. Keep the [linked route](RESULTS.md#linked-fermat-replays) for independent replay. Prove cross-segment imports by induction on earlier checked exports. Keep restored contexts, hashes and generated summaries outside the trusted inputs. The separate [semantic extension](EXTENSIONS.md#model-extension) needs a universe supporting infinity.
+1. Replay [HT_TYPED_MACHINE](proof/typed_assembly.ml) in a fresh 28-bit build. Compare the linked section and the exact binary used for the single-file run. Check the combined layout conditions against the initialized memory, including the type seeds, descriptors and stack.
+2. Keep the experimental interner separate until its negative lookup, exact lookup, insertion and all 18 call sites are covered. Repeat the [single-file run](RESULTS.md#checking-the-fixed-flt-history) on the same core as C. Keep the 2^26 T comparison bound visible as a completeness limit.
+3. Test bypassing projected hash insertions for terms with neither abstraction nor bound index. Check exact equality on collisions, including repeated declarations. [The origin audit](RESULTS.md) estimates potential coverage.
+4. Keep the [linked route](RESULTS.md#linked-fermat-replays) for independent replay. Prove cross-segment imports by induction on earlier checked exports. Keep restored contexts, hashes and generated summaries outside the trusted inputs. The separate [semantic extension](EXTENSIONS.md#model-extension) needs a universe supporting infinity.
 
 ## Representation and foundations
 

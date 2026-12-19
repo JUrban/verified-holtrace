@@ -19,8 +19,7 @@ and 34 type definitions.
 
 Each checker used one thread. Other jobs overlapped on the host. The
 upstream Python linker used four workers in a separate pass. These figures
-exclude its cost and measure different work. The verified x86 checker
-cannot yet replay FLT. For reproduction see the [upstream commands](README.md#fermat)
+exclude its cost and measure different work. The x86 checker uses the single-file input described below. For reproduction see the [upstream commands](README.md#fermat)
 and [Candle instructions](benchmark/candle/README.md#fermats-last-theorem).
 
 The linker's [printed goal and dependencies](benchmark/fermat-target.txt)
@@ -66,8 +65,7 @@ five. I discarded the entire batch, closed idle prover sessions and
 repeated all five samples. The table uses only the completed batches.
 
 These are baseline measurements. The C program accepts X statements
-as supplied and does not check the meaning of the final label. The x86
-checker cannot yet process the file.
+as supplied and does not check the meaning of the final label. The [wide x86 checker](#checking-the-fixed-flt-history) checks the pruned file with the fixed goal and dependencies.
 
 ## Conditions
 
@@ -947,8 +945,7 @@ The whole executable SHA-256 is
 
 The pinned executable took 15.3% longer than the earlier C run. The two
 x86 ranges overlap. These separate runs do not isolate the cost of the
-new gate. Other cores were running proofs. The x86 composition proof
-is open, so these results measure experimental executables.
+new gate. Other cores were running proofs. The pinned section is the one targeted by the [typed call proof](SOUNDNESS.md#composition-of-the-typed-driver).
 
 `CPU=17 make profile-typed-wide` builds an independently sampled executable
 and checks its inference bytes against the corresponding timed build in

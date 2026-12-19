@@ -1,6 +1,18 @@
 # What a successful check establishes
 
-The current [definition-aware call](EXTENSIONS.md#auxiliary-declarations)
+[HT_TYPED_MACHINE](proof/typed_assembly.ml) quantifies over arbitrary input
+bytes, memory addresses and entry registers. Under `ht_typed_layout` and
+`ht_td_startup` it proves return to the supplied address with restored
+saved registers. A return value of zero includes malformed input and
+capacity exhaustion. Returning 1 implies `ht_flt_check (MAP val bs) = SOME ds`
+for some checked history and [ht_pflt_result](proof/plain_fermat.ml) for
+its translation. That result states well-formedness of the theory under
+the three allowed axioms, inclusion of all 26 required entries, a closed
+Boolean target, and a derivation of that target with empty hypotheses.
+This is a syntactic result. See [the full composition](#composition-of-the-typed-driver)
+and [the model question](EXTENSIONS.md#model-extension).
+
+The earlier [definition-aware call](EXTENSIONS.md#auxiliary-declarations)
 starts with a manifest at pc. The [entry predicate](proof/flex_entry.ml)
 uses a write to RIP only to express the body precondition at pc + 114.
 The [machine proof](proof/outer_machine.ml) executes the manifest and
@@ -898,8 +910,8 @@ its index alone across different histories.
 start at the extended dispatch gate. The former resolves D or rejects.
 The latter requires a pending subset claim, returns the exact requested
 law on success and publishes it in the archive. These are local results.
-The proof that the linked loop maintains their entry conditions and
-only supplies checked declaration facts to the cursor remains open.
+The typed driver proof below supplies the entry conditions and connects
+the cursor to checked declaration facts.
 
 ## Composition of the typed driver
 
@@ -914,14 +926,14 @@ remaining input bytes. A successful X consumes its adjacent claim.
 [HT_TD_ADVANCE](proof/typed_stream.ml) requires both logical transitions
 on those bytes, including the original claim argument.
 
-The proof is conditional on `ht_td_prepare` and `ht_td_contract`. Boot must
+This intermediate theorem is conditional on `ht_td_prepare` and `ht_td_contract`. Boot must
 establish the invariant from the initial memory, the checked names and
 the driver's stack writes. The contract must preserve the caller's
 saved words, tolerate the driver's frame, handle EOF and either reject
 or extend the invariant after a matching full-checker step. The
 postcondition states that a nonzero return is 1, `ht_flt_check`
 succeeds on the input and the translated history satisfies
-`ht_pflt_result`. A conditional result cannot certify the timed run.
+`ht_pflt_result`. The final theorem discharges both conditions below.
 
 `make prove-typed` is the isolated 28-bit composition replay. It loads
 the shared state and goal-comparison proofs with the actual typed
@@ -933,8 +945,7 @@ address. The [EOF proof](proof/typed_eof.ml) uses the common goal
 checker after verifying that all three counters are zero, with the
 pending ordinary inference checked by the common code. It requires the
 actual goal vector, live archive and remaining-declaration invariant at
-EOF. Supplying these for every reachable state remains part of the
-composition proof.
+EOF. The loop invariant supplies these for every reachable state.
 
 [HT_TD_RECORDS](proof/typed_state.ml) specializes the invariant and
 reduces the contract to the record clause `ht_td_rows`. It obtains the
@@ -946,9 +957,9 @@ initialization and loop frames. The proof checks the initial empty
 pending slots and the count of 26, then uses the live archive, pending
 request and remaining declarations at EOF. The isolated typed build
 removes the code equality using `HT_TD_IDENTICAL` in
-`HT_TD_RECORD_MACHINE`. The extra declaration invariant is still
-a parameter. We must establish it at startup and prove the record
-clause for that specific invariant. In particular, initializing the
+`HT_TD_RECORD_MACHINE`. The extra declaration invariant at this stage is
+a parameter. The next steps instantiate it, establish it at startup
+and prove the record clause. In particular, initializing the
 count alone says nothing about the contents of the 26 vectors.
 
 [HT_TD_GATE](proof/typed_dispatch.ml) moves the record premise to the
@@ -986,7 +997,7 @@ cache from the keys in memory. [HT_TD_XA_HANDLER](proof/typed_axiom.ml)
 covers the axiom subroutine with the three required vectors and the
 two logical steps for a successful X and t.
 
-The remaining behavioral premise is `ht_td_handlers`. For every parsed
+At this stage the remaining behavioral premise is `ht_td_handlers`. For every parsed
 record it requires the code at the typed gate either to reject safely
 or to carry the appropriate updated invariant and record semantics back
 to the loop. Each path needs its own buffer separation and capacity
@@ -1061,8 +1072,7 @@ equation fixes the symbol name and the exact theorem. The
 symbol and term tables at either stack depth. [HT_OT_PUBLISH](proof/opaque_theorem.ml)
 connects the decoded slot to a singleton in the archive. HT_TD_DEF_MACHINE
 includes the optional comparison of the new fact against the current FLT
-dependency and the return to the loop. Ordinary inference claims
-remain in the handler premise.
+dependency and the return to the loop. The ordinary claim proof follows below.
 
 For [C](proof/typed_c.ml), an empty manifest or a pending ordinary
 inference forces rejection. The initial uniqueness scan and
@@ -1109,3 +1119,26 @@ export gate. The [two qualified paths](proof/typed_ccommit.ml) preserve
 the same driver invariant, including the pending request, with different
 stack frames. The case requires twice the directory capacity to fit
 in a 64-bit word. This bounds the number of bijection rows.
+
+[HT_TD_REGULAR](proof/typed_inner.ml) applies the shared ten-rule
+machine proof only after excluding all declaration bytes. This matters
+for the frame argument. The declaration wrappers can write the type
+and term dictionaries. Queue, claim and export paths must leave the
+extended directory's references to those dictionaries intact.
+[HT_TD_ORDINARY](proof/typed_ordinary.ml) lifts the queue semantics,
+including the F and S name checks and T replacement types.
+[HT_TD_REQUEUE](proof/typed_requeue.ml) recovers the logical request
+from the pending opcode and the definition flag, including the case
+where a name record leaves the request unchanged.
+
+[HT_TD_ALL_CASES](proof/typed_normal.ml) exhausts the remaining
+byte and request combinations. The final [HT_TYPED_MACHINE](proof/typed_assembly.ml)
+states its layout and entry interface explicitly. Neither `ht_td_handlers`
+nor `ht_td_open_cases` appears in it. The entry conditions describe the
+loaded bytes, input, return slot, register arguments, empty arenas,
+seeded type store, capacities, buffer separation and exact descriptor
+contents. The manifest may point into the untrusted file. The machine
+checks the proposed names. The launcher must still supply well-formed
+descriptors and stable, accessible memory. The call theorem covers
+the checker section, excluding the adapter's file mapping, allocations,
+reporting and exit status. It makes no claim that every valid input fits.
