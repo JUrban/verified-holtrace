@@ -84,3 +84,4 @@ needs "../proof/host_bits.ml";;
 needs "../proof/host_arithmetic.ml";;
 needs "../proof/host_fermat.ml";;
 needs "../proof/universe_codes.ml";;
+needs "../proof/universe_infinite.ml";;
