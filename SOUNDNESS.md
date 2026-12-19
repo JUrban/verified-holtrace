@@ -1370,3 +1370,14 @@ words. For prime, `HT_TYPED_TARGETS` covers the corresponding row of
 compared the loaded data and code at the first instruction. It checked
 32 disjoint ranges per file, 94 manifest entries on prime and 889 on
 multi. Both executables contained the wide 25,981-byte section.
+
+[HT_START_PRIME_MACHINE and HT_START_JORDAN_MACHINE](proof/startup_machine.ml)
+apply the same derivation results from the linked startup. Both
+passed an incremental session and the closure audit. `make typed-library`
+builds a single launcher with both target vectors. It checks that its
+entire `.ht_start` matches `typed-start`. The image is independent of
+the choice of task. `CPU=17 make test-library-start` checks both
+entries with the initialization destinations poisoned. The prime
+test checked 33 disjoint ranges and 94 manifest entries.
+`CPU=17 make bench-library` alternates the new launcher with unmodified
+C without page advice in either program.
