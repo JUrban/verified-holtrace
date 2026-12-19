@@ -80,6 +80,13 @@ Run `CPU=17 make run-typed-joined` or `CPU=17 make run-typed-pruned`.
 Use the [six-order experiment](#all-six-orders-on-one-core) for a
 controlled comparison of the pruned file.
 
+[Five more fresh processes](benchmark/typed-joined.json) checked the
+unpruned file with the same public build on CPU 17. All five accepted.
+The median wall time was 289.416 s, range 288.681–296.821 s, and the
+peak RSS was 34,684,260 KiB. Proof jobs ran on other cores and the
+first sample overlapped a lifetime analysis. These times are unpaired.
+Reproduce with `CPU=17 make bench-typed-joined`.
+
 ### Last use and peak live sets
 
 The pruned trace has one named key per term declaration. For lifetime analysis we count wire declarations, including

@@ -1,0 +1,56 @@
+{
+  "cpu": 17,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "binary": "build/typed-wide",
+  "sha256": "e35ad007df1b40aa66ea23068e595521696d37fa50605e9bbb4f920cb440bfd5",
+  "inputs": [
+    {
+      "file": "build/joined.50",
+      "size": 6775192809,
+      "sha256": "cbcc78988ae79518a2a15759b0d2c2f085ea616a8126a61fa10c1a37830b0a2a",
+      "verdict": "accepted fermat statement with 26 declaration checks",
+      "samples": [
+        {
+          "wall_s": 296.821245808,
+          "user_s": 272.759068,
+          "sys_s": 24.0513,
+          "rss_kib": 34684260
+        },
+        {
+          "wall_s": 289.220285916,
+          "user_s": 265.525901,
+          "sys_s": 23.681188,
+          "rss_kib": 34684260
+        },
+        {
+          "wall_s": 288.681160945,
+          "user_s": 264.849048,
+          "sys_s": 23.817194,
+          "rss_kib": 34684260
+        },
+        {
+          "wall_s": 289.416018811,
+          "user_s": 265.485531,
+          "sys_s": 23.915237,
+          "rss_kib": 34684260
+        },
+        {
+          "wall_s": 289.727942917,
+          "user_s": 266.953382,
+          "sys_s": 22.759964,
+          "rss_kib": 34684260
+        }
+      ],
+      "median_s": 289.416018811,
+      "range_s": [
+        288.681160945,
+        296.821245808
+      ]
+    }
+  ]
+}
