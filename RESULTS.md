@@ -184,6 +184,28 @@ the external adapter. The entry and altered-dependency tests run on
 both executables. The [JSON](benchmark/page-counters.json) includes
 the SHA-256 digests of the executable, checker, character table and input.
 
+### Page advice for both programs
+
+`CPU=17 make bench-start-hints` times the linked starter against a
+[separate C build](benchmark/reference-thp.py). The upstream archive
+and original executable remain unchanged. The script copies the
+verifier sources into `build/reference-thp`, checks the vector header
+digest and adds `madvise(MADV_HUGEPAGE)` after vector reallocations of
+at least 128 MiB, before zeroing new entries. It retains the upstream
+growth policy, compiler flags and command-line interface. The typed
+launcher requests the same advice on its large anonymous arrays.
+Equal hints do not imply equal kernel page choices.
+
+The first run of this C variant on CPU 17 accepted in 125.660 s with
+117.165 s user, 8.485 s system, 1,310,156 minor faults and 23,052,248
+KiB peak RSS. After about 65 s, `smaps_rollup` reported 2,631,680 KiB
+of anonymous huge pages and 14,530,584 KiB of anonymous memory.
+Run `make reference-thp build/measure` and then
+
+```sh
+taskset -c 17 build/measure build/reference-thp/holtrace-verify --latency <build/fermat-pruned.50
+```
+
 ### Measuring reuse in the named dictionary
 
 `CPU=17 make bench-reuse` runs a diagnostic for this particular pruned

@@ -16,12 +16,14 @@ def digest(path):
         return hashlib.file_digest(f, 'sha256').hexdigest()
 
 
-def run(binary, path, typed):
+def run(binary, path, typed, faults=False):
     with open(path, 'rb') as stream:
         start = time.monotonic_ns()
         command = ['build/measure', binary]
+        if typed or faults:
+            command.append('--latency')
         if typed:
-            command.extend(['--latency', 'fermat', path])
+            command.extend(['fermat', path])
         child = subprocess.run(command, stdin=stream, capture_output=True)
         verdict = child.stdout.decode().strip()
         accepted = (verdict == "accepted fermat statement with 26 declaration checks"
@@ -31,7 +33,7 @@ def run(binary, path, typed):
         elapsed = (time.monotonic_ns() - start) / 1e9
         user, system, rss = child.stderr.split()[-3:]
         result = dict(wall_s=elapsed, user_s=float(user), sys_s=float(system), rss_kib=int(rss))
-        if typed:
+        if typed or faults:
             result["minor_faults"] = int(child.stderr.split()[-4])
         return verdict, result
 

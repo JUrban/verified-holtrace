@@ -1,4 +1,5 @@
 """One core, same input, warm page cache and alternating order in successive pairs."""
+import argparse
 import json
 from pathlib import Path
 import statistics
@@ -6,10 +7,21 @@ import sys
 from run import digest, machine, run
 
 info = machine()
-c, candidate, path = sys.argv[1:]
+parser = argparse.ArgumentParser()
+parser.add_argument("--hint-c", action="store_true")
+for field in ("c", "candidate", "path"):
+    parser.add_argument(field)
+args = parser.parse_args()
+c, candidate, path = args.c, args.candidate, args.path
 fingerprint = digest(path)
-assert fingerprint == "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36"
-assert digest(c) == "89f5ba894c30aabfec4fdee70f940fbb6b2d94d1f5803225e4c3915ff60ef0b4"
+if fingerprint != "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36":
+    raise ValueError("unexpected proof")
+if args.hint_c:
+    if Path(c) != Path("build/reference-thp/holtrace-verify"):
+        raise ValueError("use the separately built reference with page advice")
+    info["c_variant"] = "reference-thp.py"
+elif digest(c) != "89f5ba894c30aabfec4fdee70f940fbb6b2d94d1f5803225e4c3915ff60ef0b4":
+    raise ValueError("unexpected upstream build")
 programs = [dict(binary=b, sha256=digest(b)) for b in (c, candidate)]
 pairs = []
 for i in range(5):
@@ -17,14 +29,23 @@ for i in range(5):
     pair = []
     for j in order:
         program = programs[j]
-        verdict, timing = run(program["binary"], path, bool(j))
-        assert verdict == program.setdefault("verdict", verdict)
+        verdict, timing = run(program["binary"], path, bool(j), faults=args.hint_c)
+        if verdict != program.setdefault("verdict", verdict):
+            raise ValueError("verdict changed")
         pair.append(dict(program=j, **timing))
         print(i+1, pair[-1], file=sys.stderr, flush=True)
     pairs.append(pair)
 for j, program in enumerate(programs):
-    assert digest(program["binary"]) == program["sha256"]
+    if digest(program["binary"]) != program["sha256"]:
+        raise ValueError("binary changed")
     times = [r["wall_s"] for pair in pairs for r in pair if r["program"] == j]
     program.update(median_s=statistics.median(times), range_s=[min(times), max(times)])
+if digest(path) != fingerprint:
+    raise ValueError("input changed")
+ratios = []
+for pair in pairs:
+    wall = {r["program"]: r["wall_s"] for r in pair}
+    ratios.append(wall[1]/wall[0])
 print(json.dumps(dict(**info, programs=programs, pairs=pairs, file=path, size=Path(path).stat().st_size,
+                      candidate_over_c=ratios, median_ratio=statistics.median(ratios),
                       sha256=fingerprint), indent=2))
