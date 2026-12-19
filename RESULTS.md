@@ -2541,6 +2541,16 @@ CPU=16 make -j2 test test-pages test-checker test-checker-forms test-ingest \
   test-instances test-poly test-fused-checker
 ```
 
+A second run from an anonymous public clone at
+`f0887571bd9e794218918ef52993e683691a5386` reused the same pinned
+local dependencies and inputs. It passed these targets and `make audit`.
+This includes the compound-substitution controls and the test for an
+altered restart file. The two linked checkers agreed on 2,083 cases,
+including 53 acceptances, and both failed closed under injected
+allocation failure. The two ELF files, their checker images and their
+cores again matched the measured copies. This was a build and test
+on the same host, separate from the clean HOL Light replays.
+
 ### Proof shortening and sharing
 
 This experiment uses three untrusted producers. Run `CPU=18 make test-shortening`
