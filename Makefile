@@ -2244,13 +2244,16 @@ link-archive: build/startup.bin build/digits.bin build/short.bin build/typed-goa
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_ADAPT -DHT_MULTI -DHT_PAGE_OPTION -DHT_ARCHIVE_DUMP -DHT_START_CORE='"build/verified-holtrace.bin"' -o build/archive src/typed_launch.c src/startcall.S
 	objcopy -O binary -j .ht_start build/archive build/archive.image
 	cmp build/verified-holtrace.image build/archive.image
-.PHONY: shortening-tools test-shortening shorten-fermat
+.PHONY: shortening-tools test-shortening shorten-fermat bench-shortened
 shortening-tools: checker build/shorten build/sequents build/redirect
 	$(MAKE) link-archive
 test-shortening: shortening-tools
 	set -o pipefail; taskset -c $${CPU:-18} python3 benchmark/shortening.py prime | cmp - benchmark/shortening-prime.json
 shorten-fermat: shortening-tools
 	ulimit -s 262144 && taskset -c $${CPU:-17} python3 benchmark/shortening.py fermat $(if $(filter 1,$(KEEP)),--keep) >build/shortening-fermat.json
+bench-shortened: checker build/measure
+	CPU=$${CPU:-17} python3 benchmark/shortened-pairs.py fermat >build/shortened-pairs.json
+	python3 benchmark/shortened-pairs.py --summary build/shortened-pairs.json
 test-checker: checker build/octets-4-test
 	build/octets-4-test
 	build/octets-4-test build/prime.50
@@ -2263,6 +2266,9 @@ test-checker-entry: test-checker
 	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup build/verified-holtrace build/fermat-pruned.50
 	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup --huge-pages build/verified-holtrace build/fermat-pruned.50
 
+.PHONY: profile-checker
+profile-checker:
+	CPU=$${CPU:-17} python3 scripts/wide.py --checker --profile
 .PHONY: bench-checker-snapshot bench-checker-base
 bench-checker-snapshot: checker reference-snapshot build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot build/reference-snapshot/holtrace-verify build/verified-holtrace build/fermat-pruned.50 >build/paired-checker-snapshot.json

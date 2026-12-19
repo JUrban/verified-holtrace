@@ -48,7 +48,8 @@ def read_pages(pid):
     return dict(anonymous_kib=sizes["Anonymous"], anon_huge_kib=sizes["AnonHugePages"])
 
 
-def run(binary, path, typed, faults=False, sample_pages=False, sample_delay=65, target="fermat", huge_pages=False):
+def run(binary, path, typed, faults=False, sample_pages=False, sample_delay=65, target="fermat", huge_pages=False,
+        reference_verdict=None):
     with open(path, 'rb') as stream:
         start = time.monotonic_ns()
         command = ['build/measure', binary]
@@ -73,7 +74,9 @@ def run(binary, path, typed, faults=False, sample_pages=False, sample_delay=65, 
         else:
             child = subprocess.run(command, stdin=stream, capture_output=True)
         verdict = child.stdout.decode().strip()
-        if target == "fermat":
+        if not typed and reference_verdict is not None:
+            accepted = verdict == reference_verdict
+        elif target == "fermat":
             accepted = (verdict == "accepted fermat statement with 26 declaration checks"
                         if typed else verdict.startswith("verified "))
         else:

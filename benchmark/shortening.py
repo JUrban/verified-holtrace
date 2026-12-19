@@ -80,8 +80,8 @@ def experiment(task, tmp, keep=None):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] not in (["prime"], ["fermat"], ["fermat", "--keep"]):
-        raise SystemExit("use prime, fermat or fermat --keep")
-    keep = Path("build/fermat-shortened.50") if "--keep" in sys.argv else None
+    if sys.argv[1:] not in (["prime"], ["prime", "--keep"], ["fermat"], ["fermat", "--keep"]):
+        raise SystemExit("use (prime | fermat) [--keep]")
+    keep = Path(f"build/{sys.argv[1]}-shortened.50") if "--keep" in sys.argv else None
     with tempfile.TemporaryDirectory(dir="build") as directory:
         print(json.dumps(experiment(sys.argv[1], Path(directory), keep), indent=2))

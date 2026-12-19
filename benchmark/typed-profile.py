@@ -13,7 +13,7 @@ import time
 
 cpu = int(os.environ.get("CPU", "17"))
 os.sched_setaffinity(0, {cpu})
-marker = sys.argv[3:] == ["--marker"]
+marker = sys.argv[3:] in (["--marker"], ["--checker"])
 refs = marker or sys.argv[3:] == ["--refs"]
 near = refs or sys.argv[3:] == ["--near"]
 if sys.argv[3:] and not near:
@@ -61,6 +61,7 @@ if near:
     expected = {
         "--near": "2c2026f327b537db4eab1a487537d02436e0038ac28487badec47331994ee4e8",
         "--refs": "44347f7a37566b3f1c4cca6981e698a4abd3aff4aa8066c1b963baac2a1677a2",
+        "--checker": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f",
         "--marker": "6bf2b259bdbb67d4ea9e40fe3e62d3db2975ca60a6789262456bdfbec835aee9",
     }
     assert extra["image"] == expected[sys.argv[3]]

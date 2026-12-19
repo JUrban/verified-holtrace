@@ -107,8 +107,8 @@ def main():
     if args.framer_task and not (args.checker and args.compose):
         parser.error("--framer-task needs --checker --compose")
     if args.checker:
-        if args.filter or args.multi or args.thp or args.profile or args.prove:
-            parser.error("--checker supports a standalone build or --compose")
+        if args.filter or args.multi or args.thp or args.prove:
+            parser.error("--checker supports a standalone build, --profile or --compose")
         args.compact = args.mask = args.near = args.frame = args.late = True
         args.refs = args.marker = args.quartet = True
     elif args.quartet and (not args.refs or args.marker or args.profile):
@@ -247,14 +247,18 @@ def main():
             if args.profile:
                 subprocess.run(["make", "link-near-profile"], cwd=root, check=True)
                 name = target+"-profile"
-                mode = "--marker" if args.marker else "--refs" if args.refs else "--near"
+                mode = "--checker" if args.checker else "--marker" if args.marker else "--refs" if args.refs else "--near"
                 size = os.environ.get("PROFILE_MIB", "full")
                 if size != "full":
                     size = str(int(size))
                     name += "-"+size
+                source = build/"fermat-pruned.50"
+                if args.checker and os.environ.get("PROFILE_SHORT") == "1":
+                    name += "-shortened"
+                    source = build/"fermat-shortened.50"
                 with (build/(name+".json")).open("w") as log:
                     subprocess.run(["python3", "benchmark/typed-profile.py",
-                                    build/"fermat-pruned.50", size, mode], cwd=root,
+                                    source, size, mode], cwd=root,
                                    stdout=log, check=True)
                 return
     if args.prove or args.compose:
