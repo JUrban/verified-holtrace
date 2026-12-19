@@ -22,10 +22,11 @@ def transform(path, *args):
     return json.loads(r.stderr)
 
 
-def check_pruned(src, out, task, name):
+def check_pruned(src, out, task, name, retained=None):
     tools = Path("build/holtrace-20261122")
+    command = [tools/"holtrace-prune", name] if retained is None else ["build/retained", retained, name]
     with src.open("rb") as f, out.open("wb") as dest:
-        subprocess.run([tools/"holtrace-prune", name], stdin=f, stdout=dest, check=True)
+        subprocess.run(command, stdin=f, stdout=dest, check=True)
     return check_native(out, task)
 
 

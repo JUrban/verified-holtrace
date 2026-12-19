@@ -1228,6 +1228,10 @@ build/excluded-middle build/pair-exists: build/mono build/classical.h
 .PHONY: test-join
 build/join-fermat: benchmark/join-fermat.cpp | build
 	$(CXX) -std=c++17 -O3 -Wall -Wextra -Werror -o $@ $<
+build/retained: benchmark/retained.c build/holtrace-20261122/holtrace-prune.c | build
+	$(CC) $(CFLAGS) -std=gnu17 -fwrapv -Ibuild/holtrace-20261122 $< build/holtrace-20261122/{in,out,maybesandbox}.c -o $@
+build/claim-rules: benchmark/claim-rules.c | build
+	$(CC) $(CFLAGS) $< -o $@
 test-join: build/join-fermat
 	python3 tests/join.py
 
@@ -2364,6 +2368,11 @@ test-matched:
 	@set -e; for results in fused-full fused-no-hints separated-pairs partitioned-pairs partition-atoms-pairs; do \
 		python3 benchmark/matched.py --summary benchmark/$$results.json; \
 	done
+.PHONY: test-attribution attribute-fermat
+test-attribution: shortening-tools build/retained build/claim-rules test-join
+	taskset -c $${CPU:-18} python3 tests/attribution.py
+attribute-fermat: test-attribution
+	ulimit -s 262144 && set -o pipefail && taskset -c $${CPU:-17} python3 benchmark/attribution.py --collect | cmp - benchmark/fermat-files.tsv
 .PHONY: test-reduce reduce-fermat test-reduction-report
 test-reduction-report:
 	set -o pipefail; python3 benchmark/reduction_report.py | cmp - benchmark/REDUCTIONS.md

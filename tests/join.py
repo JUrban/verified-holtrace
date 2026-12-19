@@ -1,5 +1,6 @@
 """Translator regressions. None of these synthetic labels identifies FLT."""
 from pathlib import Path
+import struct
 import subprocess
 import tempfile
 
@@ -18,6 +19,17 @@ def run(*parts, error=None):
             path.write_bytes(contents)
             paths.append(path)
         result = subprocess.run(["build/join-fermat", *paths], capture_output=True, timeout=20)
+        if not error:
+            sidecar = Path(td, "positions")
+            check = subprocess.run(["build/join-fermat", "--origins", sidecar, *paths],
+                                   capture_output=True, check=True, timeout=20)
+            assert result.stdout == check.stdout
+            ids = [i for i, in struct.iter_unpack("=Q", sidecar.read_bytes())]
+            assert len(ids) == check.stdout.count(b"\nt")
+            src = b"".join(parts)
+            if check.stdout.endswith(b"S$\nt^\n/!" + label):
+                assert ids.pop() == 2**64 - 1
+            assert ids == sorted(set(ids)) and all(src[i-1:i+1] == b"\nt" for i in ids)
     if error:
         assert result.returncode == 1 and error in result.stderr, result.stderr
         return

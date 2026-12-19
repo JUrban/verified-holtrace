@@ -167,12 +167,19 @@ struct Join {
     Map<Id,Claim> visible;
     Id claims = 0, imports = 0, exports = 0, axioms = 0, redeclared = 0;
     Claim top;
+    // Optional diagnostic sidecar. Offsets count input bytes across cuts.
+    FILE *origins = nullptr;
+    uint64_t position = 0;
+    void record(uint64_t offset) {
+        if (origins) require(fwrite(&offset,sizeof offset,1,origins) == 1, "origin write failed");
+    }
 
     void segment(bool first, bool last) {
         std::ifstream input(path, std::ios::binary);
         string line;
         lineno = 1;
         require(getline(input,line) && line == "HOLTrace 1", "expected HOLTrace 1");
+        position += line.size()+1;
         vector<Id> ty, tm;
         vector<Claim> th, publish;
         vector<Definition*> def;
@@ -182,6 +189,8 @@ struct Join {
         vector<Id> args;
         while (getline(input,line)) {
             ++lineno;
+            uint64_t start = position;
+            position += line.size()+1;
             require(!input.eof() && !line.empty() && line.find('\0') == string::npos, "bad record");
             char tag = line[0];
             Reader in{line.c_str()+1};
@@ -253,6 +262,7 @@ struct Join {
                 if (c.index == none) {
                     for (Id i:args) out.ref(i,terms.size());
                     out.emit();
+                    record(start);
                     c = Claim{claims++,closed};
                 }
                 if (save) {
@@ -366,11 +376,13 @@ struct Join {
         // The name can refer to an earlier claim. A zero-substitution INST
         // puts that checked sequent last so EOF and the named export agree.
         if (top.index != claims-1) {
+            record(UINT64_MAX);  // synthetic final INST
             out.start('S'); out.ref(top.index,claims); out.emit();
             out.start('t'); out.ref(top.closed,terms.size()); out.emit();
             ++claims;
         }
         out.start('/'); out.ref(claims-1,claims); out.name(goal); out.emit();
+        if (origins) require(!fclose(origins), "origin close failed");
         require(!fflush(stdout) && !ferror(stdout), "flush failed");
         fprintf(stderr,"types=%zu terms=%u claims=%u axioms=%u constants=%zu typedefs=%zu "
                        "exports=%u resolved=%u repeated_declaration_claims=%u\n",
@@ -383,6 +395,13 @@ int main(int argc, char **argv) {
     path = argv[0];
     require(argc >= 2, "usage: join-fermat seg.0001.50 ... > joined.50");
     Join join;
+    if (string(argv[1]) == "--origins") {
+        require(argc >= 4, "expected --origins output and segments");
+        join.origins = fopen(argv[2], "wbx");
+        require(join.origins, "cannot create origins file");
+        argc -= 2;
+        argv += 2;
+    }
     std::ios::sync_with_stdio(false);
     setvbuf(stdout,nullptr,_IOFBF,1024*1024);
     fputs("HOLTrace 1\n",stdout);

@@ -50,7 +50,7 @@ def stages(task, target):
     return chain
 
 
-def rewrite(task, src, folder, name, report):
+def rewrite(task, src, folder, name, report, retained=None):
     if name == "atoms-partitioned":
         # Padding is part of the layout. Running the pruner again would undo it.
         actual = place(task, src, folder, "--partition", report["source"], folder/"proof")
@@ -71,10 +71,10 @@ def rewrite(task, src, folder, name, report):
         if stats != report["before"]:
             raise ValueError(f"unexpected {mode} statistics")
     goal = "FERMAT_LAST_THEOREM" if task == "fermat" else "ONE_OR_PRIME"
-    return check_pruned(raw, folder/"proof", task, goal)
+    return check_pruned(raw, folder/"proof", task, goal, retained)
 
 
-def reproduce(task, target, dest):
+def reproduce(task, target, dest, maps=None):
     chain = stages(task, target)
     image = sha(Path("build/verified-holtrace.image"))
     if image != chain[0][1]["image"] or sha(Path("build/archive.image")) != image:
@@ -83,7 +83,7 @@ def reproduce(task, target, dest):
     start = 0
     # A cached digest identifies a reproducible input. It never suffices
     # for success, even on a restart with the final proof already present.
-    for i in reversed(range(len(chain))):
+    for i in reversed(range(len(chain))) if maps is None else ():
         name, _, expected = chain[i]
         candidate = dest/f"{task}-{name}.50"
         if os.path.lexists(candidate):
@@ -101,7 +101,8 @@ def reproduce(task, target, dest):
         print(f"Producing {name} from {src}", file=sys.stderr, flush=True)
         with tempfile.TemporaryDirectory(dir=dest) as tmp:
             folder = Path(tmp)
-            actual = rewrite(task, src, folder, name, report)
+            retained = maps/(name+".map") if maps is not None else None
+            actual = rewrite(task, src, folder, name, report, retained)
             if actual != {k:v for k,v in expected.items() if k != "redirected"}:
                 raise ValueError(f"unexpected output for {name}")
             src = dest/f"{task}-{name}.50"
