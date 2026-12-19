@@ -56,7 +56,7 @@ def specialize(root):
   FIRST_ASSUM (ASSUME_TAC o MATCH_MP HT_LATE_CODE o REWRITE_RULE[ASSUME `ht_drive_mc = ht_typeddrive_mc`]) THEN
   SUBGOAL_THEN (vsubst [ht_at_ctx,`ctx:int64`]
     `nonoverlapping (word(pc+191),38) (word_add ctx (word 400),8)`) ASSUME_TAC THENL
-   [RULE_ASSUM_TAC (REWRITE_RULE[ht_outer_changes;ALL;fst HT_DRIVE_EXEC]) THEN NONOVERLAPPING_TAC;ALL_TAC] THEN""")
+   [MATCH_MP_TAC HT_LATE_CLEAR THEN ASM_REWRITE_TAC[];ALL_TAC] THEN""")
     for name in ("typed_defclaim", "typed_c", "typed_user", "typed_x", "typed_decl"):
         once(p/(name+".ml"), "ht_outer_select;", "ht_late_select;ht_late_hit;ht_outer_select;")
     for name in ("typed_decl", "typed_const"):

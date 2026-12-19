@@ -45,3 +45,10 @@ let HT_LATE_FORWARD = prove
     MP_TAC(SPEC_ALL HT_TD_FORWARD) THEN ANTS_TAC THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
     REWRITE_TAC[ensures] THEN DISCH_THEN (MP_TAC o SPEC `s:x86state`) THEN
     ASM_REWRITE_TAC[ht_late_select]]);;
+
+let HT_LATE_CLEAR = prove
+ (`!pc ctx. ALL (nonoverlapping (word pc,LENGTH ht_drive_mc)) (ht_outer_changes ctx) ==>
+    nonoverlapping (word(pc+191),38) (word_add ctx (word 400),8)`,
+  REPEAT STRIP_TAC THEN
+  FIRST_ASSUM (ASSUME_TAC o CONJUNCT1 o REWRITE_RULE[ht_outer_changes;ALL;fst HT_DRIVE_EXEC]) THEN
+  REWRITE_TAC[WORD_ADD] THEN NONOVERLAPPING_TAC);;
