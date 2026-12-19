@@ -19,8 +19,9 @@ fingerprint = digest(path)
 if fingerprint != "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36":
     raise ValueError("unexpected proof")
 if args.origin:
-    if (c, candidate) != ("build/origin-control", "build/origin-direct"):
-        raise ValueError("use the two origin probes")
+    if (c, candidate) not in [(f"build/{prefix}-control", f"build/{prefix}-direct")
+                              for prefix in ("origin", "mask")]:
+        raise ValueError("use a matched pair of projection probes")
     info["control"] = "compact with graph dump disabled"
 elif args.hint_c:
     if Path(c) != Path("build/reference-thp/holtrace-verify"):

@@ -1310,6 +1310,26 @@ section has SHA-256
 It uses tagged cache IDs and three extra calls to strip tags before
 indexing. These changes remain outside the verified checker.
 
+### Keeping the projected IDs unchanged
+
+`CPU=17 make test-mask-origin` tests a second variant of the
+[direct append](benchmark/direct.py). It sets the top bit of a mask
+for every abstraction. The bit propagates by OR through applications.
+A clear bit on an empty-environment projection therefore rules out
+binders. A variable whose ID ends in 31 modulo 32 can set the same
+bit. That costs a bucket lookup and can trigger extra visits when
+closing a binder. Bound indices inside a recursive close are handled
+separately. A changed term still uses the normal interner.
+
+The new code shares the interner inside close and fits within the
+original 744-byte projection routine, leaving the full section at
+25,981 bytes. The bytes differ from the verified compact checker.
+The collision fixture and prime.50 passed. The [control](benchmark/direct.h)
+adds the same extra mask bit by an independent pass over the final
+graph before comparing the two outputs. `make test-mask-fermat`
+extends this comparison to pruned Fermat. `make bench-mask` runs it
+before five alternating pairs with both dumps disabled.
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.

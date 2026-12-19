@@ -1761,3 +1761,12 @@ test-forms: typed-start
 	python3 tests/forms.py | cmp - tests/forms.md
 test-cosim: test-forms
 	tests/cosim.sh
+
+.PHONY: test-mask-origin test-mask-fermat bench-mask
+test-mask-origin: | build
+	taskset -c $${CPU:-17} python3 benchmark/direct.py --mask
+	taskset -c $${CPU:-17} python3 tests/origins.py --mask
+test-mask-fermat: test-mask-origin
+	taskset -c $${CPU:-17} python3 tests/origins.py --mask --fermat
+bench-mask: test-mask-fermat build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --origin build/mask-control build/mask-direct build/fermat-pruned.50 >build/paired-mask.json

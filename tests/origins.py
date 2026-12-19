@@ -8,12 +8,12 @@ import sys
 import tempfile
 
 
-def compare(target, path):
+def compare(target, path, prefix):
     env = dict(os.environ, HT_DUMP="1")
     description = "with 26 declaration checks" if target == "fermat" else "in trace context"
     verdict = f"accepted {target} statement {description}\n".encode()
     with tempfile.TemporaryFile(dir="build") as stored:
-        subprocess.run(["build/origin-control", target, path], env=env, stdout=stored, check=True)
+        subprocess.run([f"build/{prefix}-control", target, path], env=env, stdout=stored, check=True)
         size = stored.tell()
         stored.seek(0)
         filled, n = struct.unpack("<QQ", stored.read(16))
@@ -36,7 +36,7 @@ def compare(target, path):
         assert stored.read() == verdict
         stored.seek(0)
         digest = sha256()
-        with subprocess.Popen(["build/origin-direct", target, path], env=env,
+        with subprocess.Popen([f"build/{prefix}-direct", target, path], env=env,
                               stdout=subprocess.PIPE) as child:
             while data := stored.read(4 << 20):
                 other = child.stdout.read(len(data))
@@ -50,10 +50,14 @@ def compare(target, path):
 
 
 if __name__ == "__main__":
+    prefix = "origin"
+    if "--mask" in sys.argv:
+        sys.argv.remove("--mask")
+        prefix = "mask"
     if sys.argv[1:] == ["--fermat"]:
-        compare("fermat", Path("build/fermat-pruned.50"))
+        compare("fermat", Path("build/fermat-pruned.50"), prefix)
     elif sys.argv[1:]:
         sys.exit("use --fermat or no arguments")
     else:
-        compare("box", Path("tests/box-collision.50"))
-        compare("prime", Path("build/prime.50"))
+        compare("box", Path("tests/box-collision.50"), prefix)
+        compare("prime", Path("build/prime.50"), prefix)
