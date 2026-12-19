@@ -1554,6 +1554,18 @@ were busy with proof work and some runs overlapped trace analysis.
 | Verified checker | 76.33 (73.94–76.76) | 58.59 | 15.14 | 21,136,696 |
 | Unmodified C | 138.29 (135.06–141.89) | 119.35 | 17.64 | 23,052,332 |
 
+[Five pairs including zstd](benchmark/paired-zstd.json) each started
+with zero of 279,111 compressed pages resident. Both checkers accepted
+all decoded files and each file had the original SHA-256. The median
+of the paired total-time ratios was **0.5712** (range 0.5631–0.5983).
+All 20 plain and compressed checker samples reported zero anonymous
+huge pages. Each column gives its own median, except for peak RSS.
+
+| Compressed file, CPU 17 | Total wall s (range) | Decompress s | Check s | Total user s | Total system s | Peak RSS KiB |
+|---|---:|---:|---:|---:|---:|---:|
+| Verified checker | 82.94 (81.36–86.52) | 11.65 | 71.20 | 65.40 | 16.41 | 21,136,696 |
+| Unmodified C | 145.93 (142.44–147.29) | 11.36 | 134.16 | 124.87 | 19.52 | 23,052,332 |
+
 ### Locality profile
 
 Run `CPU=18 PROFILE_MIB=512 make profile-near` for the
@@ -2396,6 +2408,31 @@ references. Re-pruning reduced the proof to 89,029 claims, 173,790
 terms and 2,348,594 bytes. Both C and the verified checker accepted
 the rewritten file before and after pruning. The optimization is
 untrusted and the checker uses ordinary HOLTrace 1.
+
+On the [shortened FLT file](#rechecking-shortened-fermat-proofs) the
+pass changed 750,890 claims, removing 1,445,418 hypothesis occurrences.
+It redirected 451,860 references. Of those, 249,085 reused the same
+assumption set and 202,775 used a strict subset. After re-pruning, C
+and the released image both accepted the [new proof](benchmark/subsume-fermat.json).
+The x86 check used the original goal, three allowed axioms and 26
+declaration pins. This experiment measured reductions in the proof.
+It did not isolate the effect of the strict subset cases on elapsed time.
+
+| FLT, native format | Claims | Terms | File bytes |
+|---|---:|---:|---:|
+| Pruned input | 109,639,392 | 212,606,319 | 3,915,837,298 |
+| Sharing and reflexivity | 99,098,991 | 208,563,556 | 3,619,267,048 |
+| Then subsumption | 96,113,704 | 203,663,095 | 3,521,572,579 |
+| Reduction from input | 12.34% | 4.21% | 10.07% |
+
+The last step alone removed 2,985,287 claims and 4,900,461 term
+declarations. To reproduce it from `build/fermat-shortened.50`,
+run `CPU=13 KEEP=1 make subsume-fermat`. This writes
+`build/subsume-fermat.json` and keeps the accepted file at
+`build/fermat-subsumed.50` (must not already exist). Its SHA-256 is
+`18006c80b39d100e4c84885c53d125fd4f59e577cb559a9d2acdc573a78b92b5`.
+The producer and pruner run before checking. Neither supplies information
+to the checker beyond the new proof bytes.
 
 ### Congruence and beta chains
 
