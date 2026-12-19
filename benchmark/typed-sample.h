@@ -34,6 +34,46 @@ static void sampling(int start) {
    strictly descending links while counting every chain, including
    empty buckets. A chain of length k needed k*(k-1)/2 unsuccessful
    probes just for its k insertions. Duplicate lookups cost extra. */
+#ifdef HT_NEAR_PROFILE
+/* The locality build packs a residue mask with the head, counts
+   links in eight-byte words and bypasses buckets for some projections. */
+static void chains(const char *name, const struct ht_pool *pool, unsigned bits) {
+    const uint64_t mask=pool->capacity & ((1ULL<<bits)-1);
+    const int projected=!strcmp(name,"projection"), terms=!strcmp(name,"terms");
+    uint64_t hist[65]={0}, longest=0, seen=0, probes=0, repeats=0;
+    if ((mask & (mask+1)) || pool->used > pool->capacity) exit(111);
+    for (uint64_t b=0;b<=mask;b++) {
+        uint64_t len=0, last=pool->used+1, bucket=pool->heads[b];
+        uint32_t filter=0;
+        for (uint64_t link=(uint32_t)bucket;link;) {
+            uint64_t i=link/2;
+            if ((link & 1) || i>=last) exit(111);
+            const struct ht_record *rec=pool->records+i-1;
+            uint64_t key=rec->key, h=key*0x61c3c031ULL>>36;
+            if (projected || (terms && (key>>63))) {
+                uint64_t x=(key>>31)&0x7fffffff, y=key&0x7fffffff;
+                h=(x>y ? x : y)+(h&1023);
+            }
+            if ((h&mask)!=b) exit(111);
+            uint32_t bit=1u<<(key&31);
+            repeats+=!!(filter&bit);
+            filter|=bit;
+            last=i;
+            link=rec->prev;
+            probes+=len++;
+        }
+        if (filter!=(bucket>>32)) exit(111);
+        seen+=len;
+        if (len>longest) longest=len;
+        ++hist[len<64 ? len : 64];
+    }
+    if (seen>pool->used || (!projected && seen!=pool->used)) exit(111);
+    fprintf(stderr,"%s_repeated_bit=%lu\n",name,repeats);
+    fprintf(stderr,"pool %s %lu %lu %lu %lu",name,mask+1,seen,longest,probes);
+    for (unsigned i=0;i<=64 && i<=longest;i++) fprintf(stderr," %lu",hist[i]);
+    fputc('\n',stderr);
+}
+#else
 static void chains(const char *name, const struct ht_pool *pool, unsigned bits) {
     const uint64_t mask=pool->capacity & ((1ULL<<bits)-1);
     uint64_t hist[65]={0}, longest=0, seen=0, probes=0;
@@ -57,6 +97,7 @@ static void chains(const char *name, const struct ht_pool *pool, unsigned bits) 
     for (unsigned i=0;i<=64 && i<=longest;i++) fprintf(stderr," %lu",hist[i]);
     fputc('\n',stderr);
 }
+#endif
 
 /* Classify the projected DAG in insertion order. A bound index can
    occur in a node with no lambda, so check both tags. For each eligible

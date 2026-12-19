@@ -6,6 +6,7 @@ in HOL. Keep the 24-bit build and all instruction lengths intact.
 """
 from pathlib import Path
 import argparse
+import os
 import re
 import shutil
 import subprocess
@@ -69,7 +70,7 @@ def main():
         parser.error("--near requires --mask")
     if args.mask and not args.compact:
         parser.error("--mask requires --compact")
-    if args.compact and (args.filter or args.profile or args.multi or args.prove):
+    if args.compact and (args.filter or (args.profile and not args.near) or args.multi or args.prove):
         parser.error("--compact supports standalone build or --compose")
     base = Path(__file__).resolve().parents[1]
     build = base/"build"
@@ -113,7 +114,7 @@ def main():
         for suffix in ("", ".bin"):
             shutil.copy(out/("typed-multi"+suffix), build/("typed-multi"+suffix))
         return
-    if args.profile:
+    if args.profile and not args.near:
         subprocess.run(["make", "build/typed-profile"], cwd=root, check=True)
         with (build/"typed-wide-profile.json").open("w") as log:
             subprocess.run(["python3", "benchmark/typed-profile.py",
@@ -148,6 +149,18 @@ def main():
             for suffix in ("", ".image"):
                 shutil.copy(out/("typed-start-base"+suffix), build/("typed-near-base"+suffix))
             shutil.copy(out/"typed.bin", build/"typed-near-base.bin")
+            if args.profile:
+                subprocess.run(["make", "link-near-profile"], cwd=root, check=True)
+                name = "typed-near-profile"
+                size = os.environ.get("PROFILE_MIB", "full")
+                if size != "full":
+                    size = str(int(size))
+                    name += "-"+size
+                with (build/(name+".json")).open("w") as log:
+                    subprocess.run(["python3", "benchmark/typed-profile.py",
+                                    build/"fermat-pruned.50", size, "--near"], cwd=root,
+                                   stdout=log, check=True)
+                return
     if args.prove or args.compose:
         for directory in ("local", "hol-light", "holtrace-20261122"):
             (out/directory).symlink_to(build/directory)

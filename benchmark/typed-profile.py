@@ -13,6 +13,9 @@ import time
 
 cpu = int(os.environ.get("CPU", "17"))
 os.sched_setaffinity(0, {cpu})
+near = sys.argv[3:] == ["--near"]
+if sys.argv[3:] and not near:
+    raise ValueError("unexpected profiling mode")
 full = sys.argv[2] == "full"
 source = Path(sys.argv[1])
 digest = hashlib.sha256()
@@ -48,6 +51,12 @@ with source.open("rb") as f:
         assert size == len(data) and digest.digest() == hashlib.sha256(data).digest()
 code = Path("build/typed.bin").read_bytes()
 assert code == Path("build/typed-profile.bin").read_bytes()
+extra = {}
+if near:
+    image = Path("build/typed-profile.image").read_bytes()
+    assert image[640:] == code
+    extra["image"] = hashlib.sha256(image).hexdigest()
+    assert extra["image"] == "2c2026f327b537db4eab1a487537d02436e0038ac28487badec47331994ee4e8"
 parts = [Path(f) for f in Path("build/typed-parts.txt").read_text().splitlines()]
 assert b"".join(p.read_bytes() for p in parts) == code
 with tempfile.TemporaryDirectory(dir="build") as tmp:
@@ -87,7 +96,10 @@ for line in p.stderr.decode().splitlines():
             pc[int(off)] += int(hits)
 assert set(pools) == {"names", "types", "terms", "projection", "labels"}
 for pool, key in zip(("names", "types", "terms", "projection"), ("names", "types", "nodes", "projected")):
-    assert pools[pool]["entries"] == stats[key]
+    direct = stats["plain_mask31_clear"] if near and pool == "projection" else 0
+    assert pools[pool]["entries"] + direct == stats[key]
+    if near:
+        assert stats[pool+"_repeated_bit"] <= pools[pool]["entries"]
 assert sum(stats[k] for k in ("plain", "bound_only", "lambda_only", "both")) == stats["projected"]
 assert sum(stats[k] for k in ("plain_vars", "plain_primitives", "plain_apps")) == stats["plain"]
 assert stats["plain_mask31_clear"] <= stats["plain"] <= stats["cache"] <= stats["nodes"]
@@ -110,8 +122,12 @@ def samples_in(needle):
     return hits
 
 
-print(json.dumps(dict(cpu=cpu, size=size, sha256=digest.hexdigest(), full=full,
+if near:
+    extra["locality_binder"] = samples_in("build/near.bin")
+    assert code.count(Path("build/near.bin").read_bytes()) == 3
+    assert code.count(Path("build/bindcode.bin").read_bytes()) == 14
+print(json.dumps(dict(**extra, cpu=cpu, size=size, sha256=digest.hexdigest(), full=full,
                       code=hashlib.sha256(code).hexdigest(), wall_including_audit_s=wall, pools=pools,
                       stats=stats, total=sum(pc.values()), binder=samples_in("build/bindcode.bin"),
-                      chains=samples_in("build/fastcode.bin"), parts=groups.most_common(),
+                      chains=None if near else samples_in("build/fastcode.bin"), parts=groups.most_common(),
                       histogram=pc.most_common()), indent=2))

@@ -1447,6 +1447,30 @@ pending the combined proof and full-file measurements.
 | 26,621-byte image | `2c2026f327b537db4eab1a487537d02436e0038ac28487badec47331994ee4e8` |
 | 25,981-byte checker | `138b1cb55a8f2017bc06746156deaa76e77794c29fbb92f671419de3b3c41e68` |
 
+### Locality profile
+
+Run `CPU=18 PROFILE_MIB=512 make profile-near` for the
+[prefix profile](benchmark/typed-near-profile-512.json). It stops at
+536,870,912 bytes plus an invalid empty record to force rejection.
+The sample adapter uses the same [linked image](#inline-locality-build)
+as the candidate, including the starter. It collects instruction
+pointers every millisecond of CPU time. The [post-run audit](benchmark/typed-sample.h)
+checks descending links, recomputes each physical bucket and its exact
+residue mask and counts plain projections omitted from the table.
+The reported wall time includes this audit. The prefix uses different
+capacity bounds from a short smoke test. Omit `PROFILE_MIB` for the
+complete file.
+
+The checker processed 17,126,902 claims. Of 10,141 samples in the
+checker, 1,586 landed in the larger-child interners and 650 in the
+other compact interners, 22.05% together. The projection dictionary
+held 35,877,953 of 42,597,651 nodes. The other 6,719,698 took the
+direct path. The longest named term and projection chains measured
+35 and 25 entries respectively. The audit counted 502,279 and 448,426
+insertions, respectively, whose residue bit was already set in their
+bucket. These counts exclude hits and include neither the table lookup
+cost nor the number of chain elements compared during a lookup.
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.

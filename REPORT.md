@@ -103,9 +103,10 @@ universe assumption applies only to the semantic implication.
 
 A further [arithmetic corollary](SOUNDNESS.md#fermat-in-host-arithmetic)
 under that same assumption derives the displayed formula in HOL Light’s
-own natural numbers. The proof evaluates the 26-entry specification,
-including the subset defining `num` and the recursive arithmetic
-definitions. This addition passed incremental checking at `f8785d8`.
+own natural numbers. The proof uses the pinned subset
+defining `num` and the recursive arithmetic definitions. The functional
+proof passed a clean replay at `d93b6b0` and the machine corollaries
+passed incremental checking at `f8785d8`.
 [Replay status](STATUS.md) distinguishes it from the earlier model results.
 
 [HT_PRIME_MACHINE and HT_JORDAN_MACHINE](SOUNDNESS.md#library-instances)
