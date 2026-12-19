@@ -154,6 +154,7 @@ Run `make test-pages` to check this report against the raw data.""")
         ("Direct dispatch without page advice", "paired-late-base"),
         ("Combined checker against the reserved C snapshot", "paired-checker-snapshot"),
         ("Combined checker against unmodified C", "paired-checker-base"),
+        ("Fused application against unmodified C", "paired-fused-base"),
         ("89,833,265 claims against the reserved C snapshot", "paired-instances-snapshot"),
         ("86,840,379 claims against the reserved C snapshot", "paired-closed-snapshot"),
         ("Fused application, 81,168,680 claims against the reserved C snapshot", "paired-fused-atoms"),

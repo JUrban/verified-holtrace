@@ -2512,6 +2512,28 @@ keeps all pairs. Run `python3 benchmark/matched.py --summary
 benchmark/fused-full.json` to check order, proof identity, verdicts,
 image digests, page samples and ratios against the recorded data.
 
+#### Fused application without page advice
+
+[Five alternating pairs](benchmark/paired-fused-base.json) used the
+original warm 3,915,837,298-byte pruned proof on CPU 11. Each fresh
+process checked all 109,639,392 claims. The verified checker also
+checked the FLT task and all 26 anchors. Neither program requested
+huge pages. All [45 s samples](benchmark/PAGES.md#fused-application-against-unmodified-c)
+had zero coverage.
+
+| Program | Median s | Range s | User median s | System median s | Peak KiB |
+|---|---:|---:|---:|---:|---:|
+| Unmodified C | 134.043 | 133.189–134.290 | 117.235 | 16.658 | 23,052,332 |
+| `checker-fused` | 70.602 | 69.500–72.268 | 56.994 | 13.231 | 21,136,696 |
+
+The median within-pair wall-time ratio was 0.5297 (0.5188–0.5391),
+or 47.03% less elapsed time. Other cores were running separate
+full-file comparisons. This series compares the fused image with
+upstream C. The released checker ran on a different CPU in its
+[own comparison](#combined-checker-without-page-advice).
+Use `CPU=11 make bench-fused-base` and `make test-pages` to rerun
+the experiment and check the archived report, respectively.
+
 #### Clean fused proof
 
 A fresh `git archive` of `9a538fd52154185d95a736da1f4479124d1873e5`

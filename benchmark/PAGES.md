@@ -279,6 +279,30 @@ Median within-pair wall-time ratio (`verified-holtrace` / `holtrace-20261122`) w
 | `build/holtrace-20261122/holtrace-verify` | 136.872 | 136.197–137.731 | 121.018 | 16.191 | 23,052,332 | 0.0000%–0.0000% |
 | `build/verified-holtrace` | 72.892 | 72.759–73.644 | 59.407 | 13.017 | 21,136,696 | 0.0000%–0.0000% |
 
+## Fused application against unmodified C
+
+[Raw measurements](paired-fused-base.json) on CPU 11
+
+| Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | `holtrace-20261122` | 133.189 | 45.046 | 0 | 10,978,028 | 0.0000% |
+| 1 | `checker-fused` | 70.602 | 45.045 | 0 | 11,911,732 | 0.0000% |
+| 2 | `checker-fused` | 69.500 | 45.045 | 0 | 12,093,672 | 0.0000% |
+| 2 | `holtrace-20261122` | 133.965 | 45.045 | 0 | 10,978,032 | 0.0000% |
+| 3 | `holtrace-20261122` | 134.043 | 45.045 | 0 | 10,978,032 | 0.0000% |
+| 3 | `checker-fused` | 72.268 | 45.045 | 0 | 11,664,344 | 0.0000% |
+| 4 | `checker-fused` | 71.137 | 45.045 | 0 | 11,795,868 | 0.0000% |
+| 4 | `holtrace-20261122` | 134.290 | 45.045 | 0 | 10,978,032 | 0.0000% |
+| 5 | `holtrace-20261122` | 134.078 | 45.045 | 0 | 10,978,032 | 0.0000% |
+| 5 | `checker-fused` | 70.010 | 45.045 | 0 | 12,050,788 | 0.0000% |
+
+Median within-pair wall-time ratio (`checker-fused` / `holtrace-20261122`) was 0.5297, ranging from 0.5188 to 0.5391.
+
+| Program | Median s | Range s | User s | System s | Peak RSS KiB | Coverage range |
+|---|---:|---:|---:|---:|---:|---:|
+| `build/holtrace-20261122/holtrace-verify` | 134.043 | 133.189–134.290 | 117.235 | 16.658 | 23,052,332 | 0.0000%–0.0000% |
+| `build/checker-fused` | 70.602 | 69.500–72.268 | 56.994 | 13.231 | 21,136,696 | 0.0000%–0.0000% |
+
 ## 89,833,265 claims against the reserved C snapshot
 
 [Raw measurements](paired-instances-snapshot.json) on CPU 17
