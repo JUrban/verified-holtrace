@@ -1982,6 +1982,31 @@ unsuitable for a comparison with C.
 | 26,621-byte image | `6bf2b259bdbb67d4ea9e40fe3e62d3db2975ca60a6789262456bdfbec835aee9` |
 | 25,981-byte checker | `9b4d93cb5515a53ec5fc5410c2e49c7c2d77e146edd9175ae13c5732e2edc575` |
 
+### Reading multiple bytes at a time
+
+`CPU=18 make bench-octets` builds two [record readers](benchmark/octets.S)
+in the spare 144 bytes of each operand routine and redirects the record
+call to the first copy. The [probe generator](benchmark/octets.py) checks
+the old image hash, both padding regions, the original call and the exact
+patched image. These probes use the shared operand decoder and its original
+projection mask. Both passed the record harness, prime.50 and the
+declaration tests.
+
+| Reader | Median s | Range s |
+|---|---:|---:|
+| One byte | 2.046 | 2.045–2.050 |
+| Four bytes | 1.968 | 1.967–1.977 |
+| Eight bytes | 1.973 | 1.969–1.978 |
+
+[Three rotations](benchmark/octets.json) used a 134,217,708-byte pruned
+prefix with an anchor goal. The two word sizes overlap. Four bytes
+require fewer temporary registers. A subtraction and an addition flag
+the first invalid byte with a high bit, then a bit scan finds its
+offset. Only the earliest flagged byte needs to be exact. Fewer than
+four remaining bytes take the original scalar path to avoid any load
+past the input. These are exploratory timings, with proof jobs active
+and a full-trace benchmark on a separate core.
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.

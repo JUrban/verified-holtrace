@@ -226,6 +226,7 @@ replay: core
 	scripts/replay.sh
 clean:
 	rm -f build/marker-{0,15,19,31}{,.image} build/marker.json build/marker-long.json build/anchor-512.50
+	rm -f build/octets-{4,8}{,.bin,.image,.o,-test} build/octets.json
 	rm -f build/typed-marker-profile*.json build/paired-marker-{base,snapshot}.json build/typed-marker{,.bin,.classes} build/typed-marker-{base,start}{,.bin,.image}
 	rm -f build/typed-refs-profile*.json build/paired-refs-{base,snapshot}.json build/typed-refs{,.classes,.bin} build/typed-refs-{start,base}{,.bin,.image}
 	rm -f build/paired-late-{base,snapshot}.json build/typed-late{,.classes,.bin} build/typed-late-{start,base}{,.bin,.image}
@@ -2165,3 +2166,16 @@ bench-marker-base: typed-marker build/measure
 .PHONY: profile-marker
 profile-marker:
 	CPU=$${CPU:-17} python3 scripts/wide.py --compact --mask --near --frame --late --refs --marker --profile
+
+build/octets-%.o: benchmark/octets.S | build
+	$(CC) -c -DSPAN=$* -o $@ $<
+build/octets-%.bin: build/octets-%.o
+	objcopy -O binary -j .text $< $@
+build/octets-%-test: tests/line.c tests/line.S build/line.o build/header.o build/octets-%.o
+	$(CC) $(CFLAGS) -o $@ $^
+.PHONY: bench-octets
+bench-octets: typed-refs build/fast_args.bin build/octets-4.bin build/octets-8.bin build/octets-4-test build/octets-8-test build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h build/measure
+	for span in 4 8; do build/octets-$$span-test && build/octets-$$span-test build/prime.50 || exit 1; done
+	taskset -c $${CPU:-18} python3 benchmark/octets.py
+	taskset -c $${CPU:-18} python3 benchmark/prefix.py 128 build/anchor-128.50
+	CPU=$${CPU:-18} python3 benchmark/local-run.py --octets >build/octets.json

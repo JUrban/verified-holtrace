@@ -7,8 +7,8 @@ from run import digest, machine, run
 
 info = machine()
 flags = sys.argv[1:]
-if flags not in ([], ["--full"], ["--frame"], ["--frame", "--full"], ["--shortcut"], ["--late"], ["--atom"], ["--offset"], ["--narrow"], ["--quick"], ["--refs"], ["--marker"], ["--marker", "--long"]):
-    raise SystemExit("use [--frame] [--full] or --shortcut, --late, --atom, --offset, --narrow, --quick, --refs, --marker [--long]")
+if flags not in ([], ["--full"], ["--frame"], ["--frame", "--full"], ["--shortcut"], ["--late"], ["--atom"], ["--offset"], ["--narrow"], ["--quick"], ["--refs"], ["--marker"], ["--marker", "--long"], ["--octets"]):
+    raise SystemExit("use [--frame] [--full] or --shortcut, --late, --atom, --offset, --narrow, --quick, --refs, --marker [--long], --octets")
 full = "--full" in flags
 if full:
     trace = Path("build/fermat-pruned.50")
@@ -33,6 +33,8 @@ if "--refs" in flags:
 if "--marker" in flags:
     bits = (0, 19) if "--long" in flags else (31, 0, 15, 19)
     names = ["typed-refs-start"] + [f"marker-{bit}" for bit in bits]
+if "--octets" in flags:
+    names = ["typed-refs-start", "octets-4", "octets-8"]
 if "--quick" in flags:
     names = ["typed-late-start", "quick-1", "quick-2", "quick-3"]
 if "--atom" in flags:
