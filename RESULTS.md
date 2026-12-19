@@ -2335,6 +2335,30 @@ keeps counters in place of three archives of old OCaml objects.
 The producer is untrusted. A failed export is never published as
 `frame-identity.50`.
 
+### Fusing the application handler
+
+`CPU=16 make bench-fused` rotates the control and [three probes](benchmark/fused.S)
+over the closed 128 MiB anchor prefix. For the larger runs prepare
+`python3 benchmark/prefix.py 512 build/anchor-512.50` and run
+`CPU=16 python3 benchmark/local-run.py --fused --long >build/fused-long.json`.
+The [link check](benchmark/fused.py) holds the initializer, record reader,
+embedded operand decoder, application type checker bytes, interner and
+launcher constant across the experiment. Only the first 273 bytes of
+the application handler can differ. The control image is the full
+released image. Each passed prime.50 and the declaration tests.
+
+| Application path | [128 MiB](benchmark/fused.json), median s | [512 MiB](benchmark/fused-long.json), median s |
+|---|---:|---:|
+| Original | 1.99771 | 8.36955 |
+| Read context fields directly | 1.99344 | 8.18394 |
+| Also inline the type check | 1.96793 | 8.16917 |
+| Also call the three operand reads directly | 1.95693 | 8.13905 |
+
+The last variant took 2.75% less time by ratio of medians on the
+larger prefix. Its range (8.026–8.221 s) overlaps the control
+(8.204–8.465 s). These are four rotations under load. The three
+probes have no machine theorem or full-file timing result here.
+
 ### Proof shortening and sharing
 
 This experiment uses three untrusted producers. Run `CPU=18 make test-shortening`

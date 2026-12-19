@@ -7,7 +7,7 @@ from run import digest, machine, run
 
 info = machine()
 flags = sys.argv[1:]
-if flags not in ([], ["--full"], ["--frame"], ["--frame", "--full"], ["--shortcut"], ["--late"], ["--atom"], ["--offset"], ["--narrow"], ["--quick"], ["--refs"], ["--marker"], ["--marker", "--long"], ["--octets"]):
+if flags not in ([], ["--full"], ["--frame"], ["--frame", "--full"], ["--shortcut"], ["--late"], ["--atom"], ["--offset"], ["--narrow"], ["--quick"], ["--refs"], ["--marker"], ["--marker", "--long"], ["--octets"], ["--fused"], ["--fused", "--long"]):
     raise SystemExit("use [--frame] [--full] or --shortcut, --late, --atom, --offset, --narrow, --quick, --refs, --marker [--long], --octets")
 full = "--full" in flags
 if full:
@@ -22,6 +22,8 @@ else:
 if digest(trace) != sha:
     raise ValueError("unexpected proof")
 names = ["typed-mask-start", "local-control", "local-low", "local-mix", "local-sum"]
+if "--fused" in flags:
+    names = [f"fused-{i}" for i in range(4)]
 if "--frame" in flags:
     names = ["typed-near-start", "frame-byte", "frame-quad"]
 if "--shortcut" in flags:

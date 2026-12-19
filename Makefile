@@ -2033,6 +2033,12 @@ bench-late-base: typed-late build/measure
 link-bucket:
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_THP -o $(PROBE_OUT) src/typed_launch.c $(PROBE_FILE)
 	objcopy -O binary -j .ht_start $(PROBE_OUT) $(PROBE_OUT).image
+.PHONY: test-fused bench-fused
+test-fused: checker build/near.bin build/appcode.bin build/fast_args.bin build/operand.bin
+	taskset -c $${CPU:-16} python3 benchmark/fused.py
+bench-fused: test-fused build/measure
+	taskset -c $${CPU:-16} python3 benchmark/prefix.py 128 build/anchor-128.50
+	CPU=$${CPU:-16} python3 benchmark/local-run.py --fused >build/fused.json
 bench-buckets: typed-late build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h build/measure
 	taskset -c $${CPU:-18} python3 benchmark/buckets.py
 	taskset -c $${CPU:-18} python3 benchmark/prefix.py 128 build/anchor-128.50
