@@ -13,6 +13,30 @@ C checker. `reference-…` programs use modified C allocation. `typed-…`
 programs use the x86 checker. Times are in seconds, memory in KiB.
 Run `make test-pages` to check this report against the raw data.
 
+## Neither program requests huge pages
+
+[Raw measurements](paired-base.json)
+
+| Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | `holtrace-20261122` | 140.737 | 65.065 | 0 | 13,396,272 | 0.0000% |
+| 1 | `typed-start-base` | 129.222 | 65.065 | 0 | 11,664,292 | 0.0000% |
+| 2 | `typed-start-base` | 129.728 | 65.065 | 0 | 11,626,948 | 0.0000% |
+| 2 | `holtrace-20261122` | 139.241 | 65.065 | 0 | 13,500,352 | 0.0000% |
+| 3 | `holtrace-20261122` | 144.334 | 65.065 | 0 | 13,396,272 | 0.0000% |
+| 3 | `typed-start-base` | 129.334 | 65.065 | 0 | 11,563,424 | 0.0000% |
+| 4 | `typed-start-base` | 128.014 | 65.065 | 0 | 11,730,372 | 0.0000% |
+| 4 | `holtrace-20261122` | 137.617 | 65.065 | 0 | 14,233,568 | 0.0000% |
+| 5 | `holtrace-20261122` | 136.334 | 65.065 | 0 | 14,233,568 | 0.0000% |
+| 5 | `typed-start-base` | 127.612 | 65.065 | 0 | 11,757,852 | 0.0000% |
+
+Median within-pair wall-time ratio (`typed-start-base` / `holtrace-20261122`) was 0.9302, ranging from 0.8961 to 0.9360.
+
+| Program | Median s | Range s | User s | System s | Peak RSS KiB | Coverage range |
+|---|---:|---:|---:|---:|---:|---:|
+| `build/holtrace-20261122/holtrace-verify` | 139.241 | 136.334–144.334 | 123.090 | 16.061 | 23,052,332 | 0.0000%–0.0000% |
+| `build/typed-start-base` | 129.222 | 127.612–129.728 | 114.720 | 14.227 | 22,041,684 | 0.0000%–0.0000% |
+
 ## C vector allocation controls
 
 [Raw measurements](all-hints.json)

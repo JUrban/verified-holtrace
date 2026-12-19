@@ -6,7 +6,7 @@ The [linked entry theorem HT_START_TASK_MACHINE](proof/startup_machine.ml#L14) c
 
 The [Fermat corollary](proof/startup_machine.ml#L29) fixes [Fermat’s Last Theorem](proof/plain_fermat.ml), eta, choice, infinity and 26 declarations. The same code also has [prime and Jordan corollaries](SOUNDNESS.md#library-instances) in their traces’ own theories. **[Clean HOL Light replays](RESULTS.md#generalized-call-replay)** passed for both wide and compact machine code, including all three corollaries.
 
-**[One core, 109,639,392 claims](RESULTS.md#page-advice-for-both-programs)** — five alternating pairs on pruned FLT gave 90.29 s median for `build/typed-start` and 126.00 s for a copy of Bernstein’s C checker with the same Linux huge-page advice. **Actual coverage differed.** In separate samples, huge pages covered about 18% of C’s anonymous memory and over 99% of the compact checker’s. These are whole-program times including allocation. The [per-run samples](benchmark/PAGES.md) from a follow-up series put the C build with reserved vectors at 72% coverage. The [original C comparison](RESULTS.md#all-six-orders-on-one-core) used different builds.
+**[One core, 109,639,392 claims](RESULTS.md#no-page-advice-in-either-program)** — on pruned FLT the compact checker took **129.22 s** median against **139.24 s** for Bernstein’s unmodified C checker. Neither program requested huge pages. All [ten samples](benchmark/PAGES.md#neither-program-requests-huge-pages) showed zero coverage. The x86 checker used 6.98% less time by median paired ratio. The [same checker image with page advice](RESULTS.md#page-advice-for-both-programs) took 90.29 s against 126.00 s for modified C, with unequal huge-page coverage.
 
 **[Trust boundary](SOUNDNESS.md#fermat-trust-boundary)** — the derivation has no model premise. The [semantic corollary](SOUNDNESS.md#semantic-corollaries), also replayed from scratch, adds model existence and validity given a universe with a small infinite domain. Both results rely on HOL Light and OCaml, the s2n-bignum x86 model, correct loading of the code, layout and task data, stable input, the OS and hardware. Allocation, I/O and reporting the return bit are external. The checker validates the actual proof from the beginning. No trace digest, theorem import or pruner verdict is trusted.
 
@@ -32,7 +32,8 @@ Choose an available CPU in place of 17. Both `make prove-typed` and `make prove-
 ```sh
 CPU=17 make test-start
 taskset -c 17 build/typed-start fermat build/fermat-pruned.50
-CPU=17 make bench-start-hints
+CPU=17 make bench-base
+CPU=17 make bench-snapshot
 ```
 
 The expected verdict is `accepted fermat statement with 26 declaration checks`. The [report](REPORT.md#reproduction) gives the artifact checks. For incremental work see [DMTCP](#incremental-hol-light-sessions). Earlier targets including `make prove` are documented in [HISTORY.md](HISTORY.md).

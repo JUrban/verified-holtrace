@@ -1618,6 +1618,34 @@ The latter reuses the entire `.ht_start` image with a `calloc` launcher.
 Use `python3 benchmark/page_report.py` with the respective JSON
 paths to inspect all sampled coverage fractions.
 
+### No page advice in either program
+
+[Five alternating pairs](benchmark/paired-base.json) on CPU 17 used
+the upstream `holtrace-20261122/holtrace-verify` and `typed-start-base`.
+The latter uses the same `calloc` launcher path as the ordinary
+compact build with the startup routine linked in. `cmp` verified that
+the entire 26,621-byte `.ht_start` image is identical to `typed-start`.
+Its SHA-256 is `c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc`.
+The launcher changes the ELF hash to
+`26fec9258f16c191d28955426cb3d2c8dac567b39958c61cfc435685c7ce06b4`.
+
+[All ten samples](benchmark/PAGES.md#neither-program-requests-huge-pages)
+at 65 s had zero anonymous huge pages. Every run accepted the full
+pruned FLT file. The x86 checker finished first in all five pairs.
+The median within-pair wall-time ratio was 0.9302 (range 0.8961–0.9360),
+or 6.98% less time. Proof jobs on other cores overlapped this series.
+
+| Program | Median s | Range s | User s | System s | Peak RSS KiB |
+|---|---:|---:|---:|---:|---:|
+| Unmodified C | 139.241 | 136.334–144.334 | 123.090 | 16.061 | 23,052,332 |
+| `typed-start-base` | 129.222 | 127.612–129.728 | 114.720 | 14.227 | 22,041,684 |
+
+The [0.7174 result](#page-advice-for-both-programs) used modified C,
+a different launcher and unequal sampled coverage. The older 0.8682
+ratio in the [six-order study](#all-six-orders-on-one-core) used the
+experimental 26,057-byte version. Neither ratio estimates the effect
+of changing only the checker code in the two runs above.
+
 ### Generalized call replay
 
 A clean `make prove-typed` at
@@ -1676,7 +1704,11 @@ The clean wide and compact executables, extracted checker sections
 and character tables matched the corresponding local builds with
 `cmp`. The clean `typed-start` ELF, full image and checker tail also
 matched the [timed build](#linked-startup-trial) byte for byte.
-All these replays used the same host.
+A further clean compact run at
+[the report revision](https://github.com/JUrban/verified-holtrace/tree/d5b90f801de73a832db62dccb51110aee1be8ddd)
+also reported `TYPED_CHECKED`. That revision includes both page
+comparison targets. The same six compact and starter artifacts
+matched by `cmp`. All these replays used the same host.
 
 ### Compact machine proof replay
 

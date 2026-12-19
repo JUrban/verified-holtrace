@@ -13,12 +13,12 @@ the final sequent comparison. No part of the proof trace is assumed
 correct.
 
 [Two clean replays](RESULTS.md#generalized-call-replay) verified this
-theorem and three corollaries for two different interners. A process
-using the compact checker and a 125-byte initialization prefix checked
-all 109,639,392 claims in a pruned proof of Fermat’s Last Theorem in
-**90.29 seconds median on one core**. A copy of Bernstein’s C verifier
-with the same Linux page advice took **126.00 seconds**. Sampled huge-page
-coverage differed substantially. The [combined entry proof](proof/startup_machine.ml)
+theorem and three corollaries for two different interners. With no
+page advice, the compact checker and its 125-byte initializer checked
+109,639,392 claims in a pruned proof of Fermat’s Last Theorem in
+**129.22 seconds median on one core**. Bernstein’s unmodified C
+checker took **139.24 seconds**. All ten samples showed zero
+anonymous huge pages. The [combined entry proof](proof/startup_machine.ml)
 and [complete image audit](RESULTS.md#linked-startup-trial) passed in a
 fresh HOL Light process.
 
@@ -50,7 +50,8 @@ address, stack pointer, preserved registers and result. Zero can mean
 malformed input, a mismatched task or exhausted capacity. Neither
 acceptance of every valid trace nor a time bound is claimed. In
 particular, the type-instantiation matcher can reject above 2^26 visits
-after unfolding shared subterms.
+after unfolding shared subterms. The [input profile](SOUNDNESS.md#one-inference-per-claim)
+requires a claim before the next ordinary inference.
 
 [ht_task_check and ht_task_result](proof/typed_requirements.ml) connect
 acceptance to a functional checker and then to a direct calculus with
@@ -140,29 +141,30 @@ with 207,386,250 claims. A [separate HOL Light replay](RESULTS.md#independent-ke
 checked every pruned claim without imports and confirmed the same
 closed goal and unchanged axioms.
 
-[Five alternating pairs](benchmark/paired-hints.json) used one logical CPU
+[Five alternating pairs](benchmark/paired-base.json) used one logical CPU
 (17) of an Intel Xeon Platinum 8173M. Each sample ran a fresh process
 on the same warm 3,915,837,298-byte file. Time includes startup, input
-access and exit. Proof jobs ran on other cores. Both programs requested
-`MADV_HUGEPAGE` on allocations of at least 128 MiB. The [C control](benchmark/reference-thp.py)
-adds the advice to vector allocations in a separate build. In [separate samples](RESULTS.md#page-advice-for-both-programs)
-around 65 seconds, huge pages covered 2,631,680 of 14,530,584 KiB of C’s
-anonymous memory and 14,446,592 of 14,446,908 KiB for the compact
-checker with the earlier launcher. The five timed pairs did not
-record coverage. These whole-program times include the effects of
-the allocators and the kernel’s page choices. C reads stdin and permits
+access and exit. Proof jobs ran on other cores. C reads stdin and permits
 supplied axioms. The x86 checker additionally enforces the goal,
 axioms and declaration policy. All ten runs accepted.
 
 | Program | Median wall s | Range s | Median user s | Median system s | Peak RSS KiB |
 |---|---:|---:|---:|---:|---:|
-| Bernstein’s C, 20261122, with page advice | 126.002 | 125.548–128.078 | 117.323 | 8.862 | 23,052,636 |
-| `typed-start` | 90.288 | 90.070–90.865 | 86.461 | 3.783 | 22,064,920 |
+| Unmodified C, 20261122 | 139.241 | 136.334–144.334 | 123.090 | 16.061 | 23,052,332 |
+| `typed-start-base` | 129.222 | 127.612–129.728 | 114.720 | 14.227 | 22,041,684 |
 
-The median within-pair wall-time ratio was 0.7174, or 28.26% less
-time for the compact program. The [older six-order study](RESULTS.md#all-six-orders-on-one-core)
-compares the unmodified C program with the original wide checker and an
-experimental filter. The timings are specific to these builds and host.
+The median within-pair wall-time ratio was 0.9302. The checker used
+6.98% less time and finished first in all five pairs. The
+[page measurements](benchmark/PAGES.md#neither-program-requests-huge-pages)
+show zero anonymous huge pages in both processes at 65 seconds in each pair.
+The [earlier 90.29 s versus 126.00 s comparison](RESULTS.md#page-advice-for-both-programs)
+gave both programs the same page advice but achieved unequal coverage.
+The timings are specific to these builds and host.
+
+Both launchers use the same [26,621-byte image](RESULTS.md#linked-startup-trial)
+with SHA-256 `c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc`.
+The default `typed-start` uses `MADV_HUGEPAGE` on large allocations.
+The [base launcher](RESULTS.md#no-page-advice-in-either-program) uses `calloc`.
 
 ## Reproduction
 
@@ -174,7 +176,7 @@ Proof replay runs separately from timed checking.
 set -e
 git clone https://github.com/JUrban/verified-holtrace.git
 cd verified-holtrace
-git checkout --detach 90baa453012ed0896bc380315bd820f58ea7201c
+git checkout --detach d5b90f801de73a832db62dccb51110aee1be8ddd
 make setup
 make prove-compact
 objcopy -O binary -j .ht_start build/typed-start build/extracted.bin
@@ -188,7 +190,9 @@ CPU=18 make prune-fermat
 sha256sum build/fermat-pruned.50
 taskset -c 17 python3 tests/entry.py --compact --startup build/typed-start build/fermat-pruned.50
 taskset -c 17 build/typed-start fermat build/fermat-pruned.50
-CPU=17 make bench-start-hints
+CPU=17 make bench-base
+cmp build/typed-start.image build/typed-start-base.image
+CPU=17 make bench-snapshot
 ```
 
 Require successful commands, `TYPED_CHECKED` in the fresh proof log,

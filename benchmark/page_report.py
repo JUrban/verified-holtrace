@@ -23,6 +23,14 @@ def summarize(path):
     names = [p["binary"].removeprefix("build/").replace("/holtrace-verify", "") for p in programs]
     if len(set(names)) != len(programs):
         raise ValueError("ambiguous program names")
+    for program, name in zip(programs, names):
+        if name.startswith("typed-"):
+            expected = "accepted fermat statement with 26 declaration checks"
+        else:
+            expected = ("verified 3915837298 bytes, 432453897 lines, 568791 types, 212606319 terms, "
+                        "109639393 infs, 109639392 thms, 25 typedefs")
+        if program["verdict"] != expected:
+            raise ValueError("unexpected Fermat verdict", name)
     orders = [tuple(s["program"] for s in g["samples"]) for g in groups]
     if paired:
         if orders != [(0, 1), (1, 0), (0, 1), (1, 0), (0, 1)]:
@@ -56,6 +64,9 @@ def summarize(path):
                 raise ValueError("incorrect median ratio", key)
     if paired and (ratios != report["candidate_over_c"] or median(ratios) != report["median_ratio"]):
         raise ValueError("incorrect paired ratios")
+    if paired:
+        print(f"\nMedian within-pair wall-time ratio (`{names[1]}` / `{names[0]}`) "
+              f"was {median(ratios):.4f}, ranging from {min(ratios):.4f} to {max(ratios):.4f}.")
     print("\n| Program | Median s | Range s | User s | System s | Peak RSS KiB | Coverage range |")
     print("|---|---:|---:|---:|---:|---:|---:|")
     for j, p in enumerate(programs):
@@ -85,6 +96,7 @@ C checker. `reference-…` programs use modified C allocation. `typed-…`
 programs use the x86 checker. Times are in seconds, memory in KiB.
 Run `make test-pages` to check this report against the raw data.""")
     for title, name in (
+        ("Neither program requests huge pages", "paired-base"),
         ("C vector allocation controls", "all-hints"),
         ("Page advice only in the x86 launchers", "thp-triples"),
     ):
