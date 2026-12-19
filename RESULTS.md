@@ -1313,7 +1313,7 @@ indexing. These changes remain outside the verified checker.
 ### Keeping the projected IDs unchanged
 
 `CPU=17 make test-mask-origin` tests a second variant of the
-[direct append](benchmark/direct.py). It sets the top bit of a mask
+[direct append](src/project.S). It sets the top bit of a mask
 for every abstraction. The bit propagates by OR through applications.
 A clear bit on an empty-environment projection therefore rules out
 binders. A variable whose ID ends in 31 modulo 32 can set the same
@@ -1329,6 +1329,19 @@ adds the same extra mask bit by an independent pass over the final
 graph before comparing the two outputs. `make test-mask-fermat`
 extends this comparison to pruned Fermat. `make bench-mask` runs it
 before five alternating pairs with both dumps disabled.
+
+The [mask test](proof/project_filter.ml) is proved at the level of
+projected terms. The [shared interner](proof/lintern.ml) also has a
+machine theorem allowing other keys to occupy logical buckets outside
+the physical table. [HT_MEMIT](proof/mask_emit.ml) composes the x86
+sign test with the [direct write](proof/mask_append.ml) or the
+[ordinary lookup](proof/mask_store.ml). The theorem assumes a prepared
+key, its correct mask and the processed prefix invariant. It covers
+both paths through publication of the projected record, including the
+out-of-space exit. It passed incremental replay. The recursive close,
+construction of those inputs, cache publication and integration into
+the driver still need proofs for these bytes. `make prove-compact`
+includes the extra object check separately from the linked image.
 
 ### Experimental filtered interner
 
@@ -1481,7 +1494,7 @@ is neither a peak nor an average over the run.
 
 Upstream C includes debug paths. To allow for different checkout
 locations the harness compares `objcopy -O binary --remove-section=.note.gnu.build-id`
-images against the three expected C builds. It records both this
+images against the four expected C builds. It records both this
 fingerprint and the SHA-256 of the entire ELF used for timing.
 
 The C checker separately takes a private snapshot of the input in

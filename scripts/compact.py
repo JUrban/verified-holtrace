@@ -92,7 +92,7 @@ let HT_TD_SEED_WORDS ="""),
     # Also replay the alternate projection routine. Its object bytes are
     # audited independently until the mask build has a full call theorem.
     with (root/"proof/startup_model.ml").open("a") as out:
-        print('\nneeds "../../proof/mask_append.ml";;', file=out)
+        print('\nneeds "../../proof/mask_emit.ml";;', file=out)
     script = root/"scripts/prove.sh"
     src = script.read_text()
     a = src.index("  machine)\n")
@@ -105,6 +105,6 @@ let HT_TD_SEED_WORDS ="""),
                       'ht_check_start (); check_axioms();')
     script.write_text(src.replace("HT_TYPED_MACHINE;", "HT_TYPED_MACHINE;HT_START_MACHINE;"
                                  "HT_START_MODEL_MACHINE;HT_START_TASK_MACHINE;HT_START_THEN;HT_START_ENTRY;HT_START_RESET;"
-                                 "HT_STARTUP;HT_START_FRAME;HT_START_DATA;HT_COMPACT_PROBE;HT_MAPPEND;"
+                                 "HT_STARTUP;HT_START_FRAME;HT_START_DATA;HT_COMPACT_PROBE;HT_MAPPEND;HT_MCLASSIFY;HT_MEMIT;"
                                  "HT_COMPACT_WALK;HT_COMPACT_FAIL;HT_COMPACT_GENERAL;HT_BIND_SUBROUTINE;"
                                  "HT_FILTER_MISS;HT_COMPACT_SEED;"))
