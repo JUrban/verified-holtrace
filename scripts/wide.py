@@ -124,7 +124,7 @@ def main():
             subprocess.run(["make", "-j2", "check"], cwd=root, check=True)
             if args.compact:
                 shutil.copy(out/"typed.bin", out/"typed-compact.bin")
-                subprocess.run(["make", "link-start"], cwd=root, check=True)
+                subprocess.run(["make", "link-start", "build/mask_project.bin"], cwd=root, check=True)
                 for suffix in ("", ".bin", ".image"):
                     shutil.copy(out/("typed-start"+suffix), build/("typed-start"+suffix))
             subprocess.run(["scripts/prove.sh", "typed"], cwd=root, check=True)
