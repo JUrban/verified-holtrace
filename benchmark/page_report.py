@@ -17,6 +17,7 @@ def summarize(path):
                  "109639393 infs, 109639392 thms, 25 typedefs")
     if delay == 30 and paired:
         lookup = {f"build/fermat-{key}.50": key for key in ("instances", "closed", "lambda", "atoms")}
+        lookup["build/fermat-atoms-partitioned.50"] = "partition-atoms"
         key = lookup.get(report["file"])
         if key is None:
             raise ValueError("unexpected specialization proof")

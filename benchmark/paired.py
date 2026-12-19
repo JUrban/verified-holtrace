@@ -15,7 +15,7 @@ modes.add_argument("--base", action="store_true")
 modes.add_argument("--snapshot", action="store_true")
 modes.add_argument("--origin", action="store_true")
 proof = parser.add_mutually_exclusive_group()
-for key in ("instances", "closed", "lambda", "atoms"):
+for key in ("instances", "closed", "lambda", "atoms", "atoms-partitioned"):
     proof.add_argument("--"+key, dest="instances", action="store_const", const=key,
                        help="use the pinned Fermat proof from the "+key+" pass")
 for field in ("c", "candidate", "path"):
@@ -29,7 +29,8 @@ linked = candidate in ("build/verified-holtrace", "build/checker-fused")
 if args.instances:
     if not (args.snapshot or args.base) or not linked:
         raise ValueError("use --snapshot or --base with a linked checker")
-    data = json.loads(Path(__file__).with_name(f"{args.instances}-fermat.json").read_text())
+    stem = "partition-atoms" if args.instances == "atoms-partitioned" else args.instances
+    data = json.loads(Path(__file__).with_name(f"{stem}-fermat.json").read_text())
     if (data["image"] != digest("build/verified-holtrace.image")
             or fingerprint != data["after"]["sha256"] or path != f"build/fermat-{args.instances}.50"):
         raise ValueError("wrong checker or instance proof")

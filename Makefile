@@ -2376,6 +2376,11 @@ bench-atoms-snapshot: checker reference-snapshot build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot --atoms build/reference-snapshot/holtrace-verify build/verified-holtrace build/fermat-atoms.50 >build/paired-atoms-snapshot.json
 bench-fused-atoms: checker fused-checker reference-snapshot build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot --atoms build/reference-snapshot/holtrace-verify build/checker-fused build/fermat-atoms.50 >build/paired-fused-atoms.json
+.PHONY: bench-fused-partition bench-fused-no-hints
+bench-fused-partition: checker fused-checker reference-snapshot build/measure
+	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot --atoms-partitioned build/reference-snapshot/holtrace-verify build/checker-fused build/fermat-atoms-partitioned.50 >build/paired-fused-partition.json
+bench-fused-no-hints: checker fused-checker build/measure
+	CPU=$${CPU:-11} python3 benchmark/matched.py fused >build/fused-no-hints.json
 bench-fused-base: fused-checker build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py --base build/holtrace-20261122/holtrace-verify build/checker-fused build/fermat-pruned.50 >build/paired-fused-base.json
 .PHONY: bench-lambda-snapshot
