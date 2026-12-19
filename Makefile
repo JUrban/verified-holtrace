@@ -2359,6 +2359,7 @@ subsume-fermat: checker build/sequents
 	ulimit -s 262144 && taskset -c $${CPU:-17} python3 benchmark/subsume.py fermat >build/subsume-fermat.json
 .PHONY: test-matched
 test-matched:
+	python3 tests/measurements.py
 	@set -e; for results in fused-full separated-pairs partitioned-pairs partition-atoms-pairs; do \
 		python3 benchmark/matched.py --summary benchmark/$$results.json; \
 	done
