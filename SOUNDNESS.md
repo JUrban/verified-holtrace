@@ -1084,3 +1084,10 @@ well-formed equality or choice type cannot expose the private Ind leaf
 of a type constructor. HT_TD_DECL_BODY applies to primitive c at the
 export gate too. Reaching that gate from the typed c dispatch still
 requires a separate proof.
+
+[HT_TD_INSERT](proof/typed_constant.ml) covers c from the nested
+qualified decoder through the symbol lookup and scheme matcher.
+For a definition in the current theory, the proof uses the guard on
+the actual substitution computed by the matcher. The weaker conclusion
+that some substitution exists would lose the exclusion of raw Ind.
+This theorem starts after the branch that handles bijection names.
