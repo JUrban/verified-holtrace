@@ -447,3 +447,75 @@ let HT_OPERAND_NUMBER = prove
       MP_TAC(ISPEC `h:byte` VAL_BOUND) THEN REWRITE_TAC[DIMINDEX_8] THEN
       ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC;
       ASM_REWRITE_TAC[ht_operand_changes;SOME_FLAGS]]]);;
+
+let ht_operand_spec =
+ `!bs pc stk ra base xs z tbl.
+    LENGTH bs < 2 EXP 64 /\ LENGTH xs < 2 EXP 64 ==>
+    ensures x86
+     (\s. bytes_loaded s (word pc) ht_operand_mc /\ read RIP s = word pc /\
+          read RSP s = stk /\ read (memory :> bytes64 stk) s = ra /\
+          read R8 s = base /\ read RCX s = word(LENGTH xs) /\ ht_arena base xs s /\
+          read RDI s = word_sub z (word(LENGTH bs)) /\ read RSI s = word(LENGTH bs) /\
+          read R9 s = word(2 EXP 59) /\ read RDX s = tbl /\ ht_digits tbl s /\ ht_shorts tbl s /\
+          ht_input s (word_sub z (word(LENGTH bs))) bs)
+     (ht_op_return z xs stk ra (ht_read_index (LENGTH xs) (MAP val bs)))
+     ht_operand_changes`;;
+
+let HT_OPERAND_SHORT_ZERO = prove
+ (`!c. val(word_zx(word(ht_short c):int64):int32) = 0 <=> ht_short c = 0`,
+  GEN_TAC THEN MP_TAC(SPEC `c:num` HT_SHORT_BOUND) THEN
+  REWRITE_TAC[WORD_ZX_WORD;VAL_WORD;DIMINDEX_32;DIMINDEX_64] THEN
+  DISCH_TAC THEN ASM_SIMP_TAC[MOD_LT;ARITH_RULE `n <= 10 ==> n < 2 EXP 32 /\ n < 2 EXP 64`]);;
+
+let HT_OPERAND_HEAD_TAC =
+  REWRITE_TAC[ht_op_regs;ht_arena;ht_digits;ht_shorts;HT_INPUT_CONS;ht_input] THEN
+  ENSURES_INIT_TAC "s0" THEN
+  FIRST_ASSUM (ASSUME_TAC o SPEC `h:byte` o check (can (find_term ((=) `ht_short`)) o concl)) THEN
+  X86_STEPS_TAC HT_OPERAND_EXEC [1;2] THEN
+  SUBGOAL_THEN `~(val(word(SUC(LENGTH(t:byte list))):int64) = 0)`
+   (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th])) THENL
+   [ASM_SIMP_TAC[VAL_WORD;DIMINDEX_64;MOD_LT;NOT_SUC];ALL_TAC] THEN
+  X86_STEPS_TAC HT_OPERAND_EXEC [3] THEN X86_VSTEPS_TAC HT_OPERAND_EXEC [4] THEN
+  SUBGOAL_THEN `read RAX s4 = word(ht_short(val(h:byte)))` ASSUME_TAC THENL
+   [ASM_REWRITE_TAC[HT_OPERAND_ZX;MULT_CLAUSES;WORD_ADD;WORD_ADD_ASSOC;WORD_VAL;
+                   HT_SHORT_WORD;WORD_ZX_0]; ALL_TAC] THEN
+  DISCARD_OLDSTATE_TAC "s4" THEN X86_STEPS_TAC HT_OPERAND_EXEC [5;6] THEN
+  RULE_ASSUM_TAC(REWRITE_RULE[HT_OPERAND_SHORT_ZERO]) THEN HT_BRANCH_TAC `ht_short(val(h:byte)) = 0`;;
+
+let HT_OPERAND_SUBROUTINE = prove
+ (ht_operand_spec,
+  LIST_INDUCT_TAC THEN REWRITE_TAC[ht_operand_changes;SOME_FLAGS;LENGTH;MAP] THEN
+  REPEAT GEN_TAC THEN STRIP_TAC THENL
+   [REWRITE_TAC[ht_arena;ht_digits;ht_shorts;ht_input;ht_read_index] THEN
+    X86_SIM_TAC HT_OPERAND_EXEC (1--5) THEN ASM_REWRITE_TAC[ht_op_return;ht_op_found];ALL_TAC] THEN
+  ASM_CASES_TAC `ht_short(val(h:byte)) = 0` THEN
+  ASM_REWRITE_TAC[ht_read_index;HD;TL;NOT_CONS_NIL;GSYM NOT_LT] THENL
+   [ENSURES_SEQUENCE_TAC `pc + 44`
+     `\s. ht_op_regs pc stk ra base xs (val(h:byte)) s /\
+          read RDI s = word_sub z (word(SUC(LENGTH(t:byte list)))) /\
+          read RSI s = word(SUC(LENGTH t)) /\ read R9 s = word(2 EXP 59) /\
+          read RDX s = tbl /\ ht_digits tbl s /\ ht_input s (word_sub z (word(LENGTH t))) t` THEN
+    CONJ_TAC THENL
+     [HT_OPERAND_HEAD_TAC THEN ENSURES_FINAL_STATE_TAC THEN
+      RULE_ASSUM_TAC(REWRITE_RULE[HT_OPERAND_ADVANCE]) THEN
+      ASM_REWRITE_TAC[HT_OPERAND_ZX;word_zx;HT_OPERAND_ADVANCE];
+      MP_TAC(SPECL [`h:byte`;`t:byte list`;`pc:num`;`stk:int64`;`ra:int64`;
+        `base:int64`;`xs:int64 list`;`z:int64`;`tbl:int64`] HT_OPERAND_NUMBER) THEN
+      ASM_CASES_TAC `val(h:byte) = 45` THEN ASM_REWRITE_TAC[ht_operand_changes;SOME_FLAGS]];
+    ALL_TAC] THEN
+  HT_OPERAND_HEAD_TAC THEN X86_STEPS_TAC HT_OPERAND_EXEC [7;8] THEN
+  MP_TAC(SPEC `val(h:byte)` HT_SHORT_BOUND) THEN DISCH_TAC THEN
+  HT_VAL_TAC [`ht_short(val(h:byte))`;`LENGTH(xs:int64 list)`] THEN
+  HT_OPERAND_SPLIT `LENGTH(xs:int64 list) < ht_short(val(h:byte))` THENL
+   [X86_STEPS_TAC HT_OPERAND_EXEC (9--11);
+    X86_STEPS_TAC HT_OPERAND_EXEC [9;10] THEN X86_VSTEPS_TAC HT_OPERAND_EXEC [11] THEN
+    SUBGOAL_THEN `read RAX s11 = EL (ht_short(val(h:byte))-1) (xs:int64 list)` ASSUME_TAC THENL
+     [SUBGOAL_THEN `val(word_sub (word(LENGTH(xs:int64 list))) (word(ht_short(val(h:byte)))):int64) =
+          LENGTH xs - 1 - (ht_short(val h)-1)` ASSUME_TAC THENL
+       [SUBGOAL_THEN `ht_short(val(h:byte)) < 2 EXP 64` ASSUME_TAC THENL
+         [ASM_ARITH_TAC;ASM_SIMP_TAC[VAL_WORD_SUB_CASES;VAL_WORD;DIMINDEX_64;MOD_LT] THEN ASM_ARITH_TAC];
+        ASM_SIMP_TAC[ARITH_RULE `~(m=0) /\ ~(n < m) ==> m - 1 < n`]];
+      ALL_TAC] THEN
+    DISCARD_OLDSTATE_TAC "s11" THEN X86_STEPS_TAC HT_OPERAND_EXEC [12]] THEN
+  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[ht_op_return;ht_op_found;FST;SND;LENGTH_MAP;
+    HT_OPERAND_ADVANCE;WORD_RULE `word_sub (word(SUC n)) (word 1):int64 = word n`]);;

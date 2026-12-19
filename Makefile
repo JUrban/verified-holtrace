@@ -225,6 +225,7 @@ core-fermat:
 replay: core
 	scripts/replay.sh
 clean:
+	rm -f build/paired-refs-{base,snapshot}.json build/typed-refs{,.classes,.bin} build/typed-refs-{start,base}{,.bin,.image}
 	rm -f build/paired-late-{base,snapshot}.json build/typed-late{,.classes,.bin} build/typed-late-{start,base}{,.bin,.image}
 	rm -f build/late.{o,bin} build/bucket-{20,22,25,28}-{4,6,7,8,10,12,15}{,.image} build/bucket-{atom,offset,narrow}.json
 	rm -f build/typed-scan-{base,start}{,.image,.bin} build/{hint-scan-test,hint-scan.json,paired-scan-{base,snapshot}.json,scan-{base,start}{,.image}}
@@ -2098,3 +2099,15 @@ build/fast_args.bin: build/fast_args.o
 test-fast-args: build/fast_args.bin build/refs-0.bin build/refs-0-test
 	cmp build/fast_args.bin build/refs-0.bin
 	build/refs-0-test
+
+.PHONY: typed-refs prove-refs test-refs-start
+typed-refs:
+	python3 scripts/wide.py --compact --mask --near --frame --late --refs
+prove-refs:
+	python3 scripts/wide.py --compact --mask --near --frame --late --refs --compose
+test-refs-start: typed-refs test-fast-args
+	for mode in start base; do \
+		taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup build/typed-refs-$$mode build/fermat-pruned.50 && \
+		taskset -c $${CPU:-17} python3 tests/anchors.py build/typed-refs-$$mode && \
+		taskset -c $${CPU:-17} build/typed-refs-$$mode prime build/prime.50 || exit 1; \
+	done

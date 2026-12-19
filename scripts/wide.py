@@ -95,10 +95,13 @@ def main():
     parser.add_argument("--mask", action="store_true", help="use direct projection in the compact tree")
     parser.add_argument("--near", action="store_true", help="group term keys by their larger child")
     parser.add_argument("--frame", action="store_true", help="use fused printable record reader")
+    parser.add_argument("--refs", action="store_true", help="share a decoder through the e/f operands")
     parser.add_argument("--late", action="store_true", help="use direct dispatch for e and ordinary t")
     mode.add_argument("--thp", action="store_true", help="ask Linux for huge pages in the launcher")
     mode.add_argument("--multi", action="store_true")
     args = parser.parse_args()
+    if args.refs and not args.late:
+        parser.error("--refs requires --late")
     if args.late and not args.frame:
         parser.error("--late requires --frame")
     if args.frame and (not args.near or args.profile):
@@ -133,6 +136,9 @@ def main():
                     if args.late:
                         import late
                         late.specialize(root)
+                        if args.refs:
+                            import refs
+                            refs.specialize(root)
     if args.thp:
         once(root/"Makefile", "-DHT_WIDE -o $@ src/typed_launch.c",
              "-DHT_WIDE -DHT_THP -o $@ src/typed_launch.c")
@@ -171,7 +177,7 @@ def main():
         if args.near:
             target = "typed-frame" if args.frame else "typed-near"
             if args.late:
-                target = "typed-late"
+                target = "typed-refs" if args.refs else "typed-late"
             count = 14
             pair = (out/"near.bin").read_bytes()
             if len(pair) != 115 or core.count(pair) != 3:

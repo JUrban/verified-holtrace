@@ -11,6 +11,7 @@ import compact
 import late
 import neighbor
 import project_mask
+import refs
 import wide
 
 
@@ -51,5 +52,7 @@ with tempfile.TemporaryDirectory(dir=repo/"build") as directory:
     generate(root)
     late.specialize(root)
     generate(root)
+    refs.specialize(root)
+    generate(root)
 
-print("PASS: outer, typed, compact, mask, locality, record and direct dispatch proof imports and duplicate-driver rejection")
+print("PASS: outer, typed, compact, mask, locality, record, direct dispatch and shared operand proof imports and duplicate-driver rejection")
