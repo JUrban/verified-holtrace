@@ -2262,12 +2262,12 @@ link-pruned-frame: build/pruned-framer.tokens build/startup.bin build/digits.bin
 	objcopy -O binary -j .ht_start build/check-pruned-frame build/check-pruned-frame.image
 	cmp build/verified-holtrace.image build/check-pruned-frame.image
 	cp build/verified-holtrace.bin build/check-pruned-frame.bin
-.PHONY: deep-checker prove-deep link-deep-task
 fused-checker:
 	python3 scripts/wide.py --checker --fused
 .PHONY: fused-checker prove-fused
 prove-fused:
 	python3 scripts/wide.py --checker --fused --compose
+.PHONY: deep-checker prove-deep link-deep-task
 deep-checker:
 	python3 scripts/wide.py --checker --deep
 prove-deep:
@@ -2309,6 +2309,16 @@ reference-implicit:
 	python3 benchmark/implicit-c.py --blocks
 test-implicit: build/sequents build/blocks reference-implicit
 	python3 tests/implicit.py
+.PHONY: test-align align-fermat separate-fermat bench-aligned bench-separated
+test-align: checker build/align
+	set -o pipefail; taskset -c $${CPU:-18} python3 benchmark/align.py prime | cmp - benchmark/align-prime.json
+	set -o pipefail; taskset -c $${CPU:-18} python3 benchmark/align.py prime --opaque | cmp - benchmark/separate-prime.json
+align-fermat: checker build/align
+	taskset -c $${CPU:-11} python3 benchmark/align.py fermat >build/align-fermat.json
+separate-fermat: checker build/align
+	taskset -c $${CPU:-11} python3 benchmark/align.py fermat --opaque >build/separate-fermat.json
+bench-aligned bench-separated: checker build/measure
+	CPU=$${CPU:-17} python3 benchmark/matched.py $(@:bench-%=%) --huge-pages >build/$(@:bench-%=%)-pairs.json
 .PHONY: test-instances instances-fermat closed-fermat
 test-instances: checker build/sequents
 	python3 tests/instances.py
@@ -2359,6 +2369,15 @@ test-checker-entry: test-checker
 	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup build/verified-holtrace build/fermat-pruned.50
 	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup --huge-pages build/verified-holtrace build/fermat-pruned.50
 
+.PHONY: test-fused-checker test-fused-cosim bench-fused-full
+test-fused-checker: checker fused-checker
+	python3 tests/forms.py --fused | cmp - tests/forms-fused.md
+	taskset -c $${CPU:-17} python3 tests/linked.py --fused
+	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup --target prime build/checker-fused build/prime.50
+test-fused-cosim: fused-checker
+	tests/cosim.sh --fused
+bench-fused-full: checker fused-checker build/measure
+	CPU=$${CPU:-17} python3 benchmark/matched.py fused --huge-pages >build/fused-full.json
 .PHONY: profile-checker
 profile-checker:
 	CPU=$${CPU:-17} python3 scripts/wide.py --checker --profile

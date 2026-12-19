@@ -9,7 +9,7 @@ from shortening import sha, transform, check_native
 from subsume import report
 
 
-def produce(task, folder):
+def produce(task, folder, opaque):
     if task == "prime":
         src = Path("build/prime.50")
         digest = "dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631"
@@ -19,11 +19,12 @@ def produce(task, folder):
     if sha(src) != digest:
         raise ValueError(f"unrecognized input {src}")
     control = folder/"packed"
-    original = transform(control, "build/align", src, "--pack-only")
+    flags = ["--opaque"] if opaque else []
+    original = transform(control, "build/align", src, "--pack-only", *flags)
     if sha(control) != digest:
         raise ValueError("the control packing changed the input")
     out = folder/"aligned"
-    data = transform(out, "build/align", src)
+    data = transform(out, "build/align", src, *flags)
     if (original["claims"] != data["claims"] or original["terms"]+data["pads"] != data["terms"]
             or data["conflicts"] != data["pads"] or original["variables"] != data["variables"]):
         raise ValueError("inconsistent alignment report")
@@ -40,12 +41,12 @@ def produce(task, folder):
             elif packed != canonical:
                 raise ValueError("alignment changed the pruned proof")
     elif os.getenv("KEEP") == "1":
-        os.link(out, "build/fermat-aligned.50")
+        os.link(out, "build/fermat-separated.50" if opaque else "build/fermat-aligned.50")
     return report(task, src, data, result)
 
 
 if __name__ == "__main__":
-    if len(sys.argv)!=2 or sys.argv[1] not in ("prime", "fermat"):
-        raise SystemExit("use prime or fermat")
+    if len(sys.argv)<2 or sys.argv[1] not in ("prime", "fermat") or sys.argv[2:] not in ([], ["--opaque"]):
+        raise SystemExit("use (prime | fermat) [--opaque]")
     with tempfile.TemporaryDirectory(dir="build") as directory:
-        print(json.dumps(produce(sys.argv[1], Path(directory)), indent=2))
+        print(json.dumps(produce(sys.argv[1], Path(directory), bool(sys.argv[2:])), indent=2))

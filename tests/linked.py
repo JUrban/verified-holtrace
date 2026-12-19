@@ -4,6 +4,7 @@ import os
 import random
 import resource
 import subprocess
+import sys
 import tempfile
 
 
@@ -12,6 +13,10 @@ last = proof.index(b"/!BOX_REP")
 verdict = b"accepted box statement in trace context\n"
 programs = ["build/typed-"+name for name in ("near-base", "scan-base", "late-base", "refs-base", "marker-base", "quartet-base")]
 programs.append("build/verified-holtrace")
+if sys.argv[1:] == ["--fused"]:
+    programs = ["build/verified-holtrace", "build/checker-fused"]
+elif len(sys.argv)>1:
+    raise SystemExit("use [--fused]")
 os.environ.pop("HT_STATS", None)
 
 

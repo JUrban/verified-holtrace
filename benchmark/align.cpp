@@ -23,9 +23,13 @@ static void variable(bool pad) {
 }
 
 int main(int argc, char **argv) {
-    bool opaque=argc==3 && !strcmp(argv[2],"--opaque");
-    bool pack=argc==3 && !strcmp(argv[2],"--pack-only");
-    if (argc!=2 && !pack && !opaque) return 2;
+    bool opaque=false, pack=false;
+    if (argc<2) return 2;
+    for (int i=2;i<argc;++i) {
+        if (!strcmp(argv[i],"--opaque")) opaque=true;
+        else if (!strcmp(argv[i],"--pack-only")) pack=true;
+        else return 2;
+    }
     File f(argv[1]);
     check(!memcmp(f.data,"HOLTrace 1\n",11));
     w.bytes(f.data,f.data+11);

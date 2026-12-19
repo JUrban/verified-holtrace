@@ -8,14 +8,20 @@ import sys
 import tempfile
 
 mask = sys.argv[1:2] == ["--mask"]
-checker = sys.argv[1:2] == ["--checker"]
+fused = sys.argv[1:2] == ["--fused"]
+checker = fused or sys.argv[1:2] == ["--checker"]
 quartet = checker or sys.argv[1:2] == ["--quartet"]
 marker = quartet or sys.argv[1:2] == ["--marker"]
 refs = marker or sys.argv[1:2] == ["--refs"]
 late = refs or sys.argv[1:2] == ["--late"]
 frame = late or sys.argv[1:2] == ["--frame"]
 near = frame or sys.argv[1:2] == ["--near"]
-if checker:
+if fused:
+    del sys.argv[1]
+    image = Path("build/checker-fused.image").read_bytes()
+    core = Path("build/checker-fused.bin").read_bytes()
+    expected = "9694458574115110f84344dc471459ce122374d9fe0c488f3e79721b0bf3b11f"
+elif checker:
     del sys.argv[1]
     image = Path("build/verified-holtrace.image").read_bytes()
     core = Path("build/verified-holtrace.bin").read_bytes()
@@ -185,7 +191,7 @@ pool = {"reg": [], "mem": []}
 count = core.count(bytes.fromhex("4869c131c0c361"))
 if count != (14 if near else 17 if mask else 18):
     raise ValueError("unexpected interner count")
-variant = ", combined checker" if checker else ", four-byte reader" if quartet else ", marker bit 15" if marker else ", shared operand decoder" if refs else ", direct dispatch" if late else ", fused record reader" if frame else ", locality variant" if near else ", mask variant" if mask else ""
+variant = ", fused application" if fused else ", combined checker" if checker else ", four-byte reader" if quartet else ", marker bit 15" if marker else ", shared operand decoder" if refs else ", direct dispatch" if late else ", fused record reader" if frame else ", locality variant" if near else ", mask variant" if mask else ""
 print(f"""# Instruction forms in the linked checker{variant}
 
 The {count} compact interners each save three bytes by returning zero on a

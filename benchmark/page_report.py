@@ -10,12 +10,24 @@ def summarize(path):
     report = json.loads(Path(path).read_text())
     programs = report["programs"]
     delay = report.get("page_sample_delay_s", 65)
-    if delay not in (45, 65):
-        raise ValueError("unexpected page sampling delay")
     paired = "pairs" in report
     groups = ([{"samples": pair} for pair in report["pairs"]] if paired else report["triples"])
-    if len(programs) != (2 if paired else 3) or report["size"] != 3915837298 or report["sha256"] != (
-            "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36"):
+    size, sha = 3915837298, "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36"
+    reference = ("verified 3915837298 bytes, 432453897 lines, 568791 types, 212606319 terms, "
+                 "109639393 infs, 109639392 thms, 25 typedefs")
+    if delay == 30 and paired:
+        lookup = {f"build/fermat-{key}.50": key for key in ("instances", "closed")}
+        key = lookup.get(report["file"])
+        if key is None:
+            raise ValueError("unexpected specialization proof")
+        data = json.loads(Path(__file__).with_name(f"{key}-fermat.json").read_text())
+        after = data["after"]
+        if report["claims"] != after["claims"] or report["checker_image"] != data["image"]:
+            raise ValueError("unexpected specialization claims or checker")
+        size, sha, reference = after["bytes"], after["sha256"], after["reference"]
+    elif delay not in (45, 65):
+        raise ValueError("unexpected page sampling delay")
+    if len(programs) != (2 if paired else 3) or report["size"] != size or report["sha256"] != sha:
         raise ValueError("unexpected programs or input")
     keys = ("c", "reserve", "start") if "c_variant" in report else ("c", "wide", "compact")
     if paired:
@@ -56,8 +68,7 @@ def summarize(path):
         if name.startswith("typed-") or name == "verified-holtrace":
             expected = "accepted fermat statement with 26 declaration checks"
         else:
-            expected = ("verified 3915837298 bytes, 432453897 lines, 568791 types, 212606319 terms, "
-                        "109639393 infs, 109639392 thms, 25 typedefs")
+            expected = reference
         if program["verdict"] != expected:
             raise ValueError("unexpected Fermat verdict", name)
     orders = [tuple(s["program"] for s in g["samples"]) for g in groups]

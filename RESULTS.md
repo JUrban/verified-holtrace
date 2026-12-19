@@ -2460,6 +2460,26 @@ larger prefix. Its range (8.026–8.221 s) overlaps the control
 (8.204–8.465 s). These are four rotations under load. The three
 probes have no machine theorem or full-file timing result here.
 
+`make fused-checker` builds the third variant with the standard
+launcher. Its image matches the third probe byte for byte. The
+[application proof](proof/fused.ml) uses the wrapper contract
+`ht_wrap_term_goal ht_wrape_mc 101`. The incremental session
+covered the three decoder calls, inlined type test, interning and
+publication. The session used the earlier padding after the operand
+reader. `make prove-fused` replays the full composition with the
+four-byte reader occupying that space. The [instruction inventory](tests/forms-fused.md)
+covers the resulting linked image. `CPU=16 make test-fused-checker`
+compares against the released checker at the actual entry, including
+the forced allocation failure and a prime.50 entry audit. The
+[six-pair experiment](benchmark/matched.py), `CPU=17 make bench-fused-full`,
+uses the original pruned file with the same page advice.
+
+| File | SHA-256 |
+|---|---|
+| `build/checker-fused` | `f8fa03c9d54c3eda3eb34833565526e33e46f4d58924e0bc38b0f7efc5eed025` |
+| `build/checker-fused.image` | `9694458574115110f84344dc471459ce122374d9fe0c488f3e79721b0bf3b11f` |
+| `build/checker-fused.bin` | `0da7dec2498b598b297153001f479c08677e30f4bbfd2e64e3443fa06f33680b` |
+
 ### Proof shortening and sharing
 
 This experiment uses three untrusted producers. Run `CPU=18 make test-shortening`
@@ -2743,6 +2763,49 @@ trace changes which variables have those IDs. A hit can force a
 dictionary probe even for a term with no binders. This mechanism
 accounts for the entry count exactly. Its contribution to elapsed
 time requires a separate controlled run.
+
+#### Moving variable declarations off the marker
+
+The [optional producer](benchmark/align.cpp) inserts one unused
+variable declaration when a variable would have a one-based ID of
+15 modulo 32. It rewrites term references, including type definition
+witness predicates, and leaves theorem numbering unchanged. Its
+prediction of ID placement assumes distinct named terms. The checker
+still resolves every reference normally. `CPU=18 make test-align`
+checks that the repacking control reproduces prime.50 byte for byte
+and that pruning after either insertion policy recovers precisely
+the same pruned certificate as pruning the input.
+
+On the [86,840,379-claim file](benchmark/closed-fermat.json), repacking
+alone reproduced the input SHA-256. [Inserting 8,720 unused variables](benchmark/align-fermat.json)
+cost 117,266 bytes. C and the released checker both accepted it.
+The [original profile](benchmark/typed-combined-profile-closed.json) and
+[aligned profile](benchmark/typed-combined-profile-aligned.json) show
+competing effects. The projection dictionary shrank from 142,781,408
+entries to 138,171,243. Close visits rose from 331,355,304 to
+339,907,869. The [opaque representation](proof/opaque_term.ml) also
+treats nonprimitive constants as variables. Moving just the `d`
+records does not prevent these constants from sharing the marker.
+
+Run `CPU=11 KEEP=1 make align-fermat` after `closed-fermat`.
+The profile commands are `CPU=11 PROFILE_PROOF=closed make profile-checker`
+and `CPU=11 PROFILE_PROOF=aligned make profile-checker`.
+These graph audits are separate from timing.
+
+#### Specialization with huge-page advice
+
+[Five alternating pairs](benchmark/paired-instances-snapshot.json)
+on the 89,833,265-claim proof gave 51.332 s median for the released
+checker and 105.908 s for the modified, preallocated C control.
+The median within-pair ratio was 0.485. All runs used CPU 17 and
+requested huge pages. Other measurements, including a second full-file
+series, were running on other cores. The fifth checker run took
+97.956 s wall time versus 55.338 s of process CPU time. Its 30 s
+sample saw only 228 KiB of anonymous memory. That run remains in
+the results. The first four checker samples showed over 99.99%
+coverage, and all C samples showed at least 99.59%. Use
+`python3 benchmark/page_report.py benchmark/paired-instances-snapshot.json`
+to audit the page samples and timing summary.
 
 ### Congruence and beta chains
 
