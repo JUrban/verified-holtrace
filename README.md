@@ -4,7 +4,7 @@ The current checker is [`build/typed-wide`](src/typed_launch.c), a single-core x
 
 The [clean 28-bit proof replay](RESULTS.md#clean-machine-proof-replay) passed without checkpoints. Its checker and complete executable match the timed build byte for byte. The [entry audit](tests/entry.py) passed on the pruned and unpruned Fermat files. The C adapter, process environment and printed report are outside the call theorem. The faster filtered build has separate code and still needs verification.
 
-**[One-page status](STATUS.md)** · [Trust boundary](SOUNDNESS.md#fermat-trust-boundary) · [Claim comparisons on real traces](RESULTS.md#comparing-hypothesis-lists) · [Candle timings](benchmark/candle/README.md#measurements) · [Next executable milestone](NEXT_STEPS.md)
+**[Technical report](REPORT.md)** · [One-page status](STATUS.md) · [Trust boundary](SOUNDNESS.md#fermat-trust-boundary) · [Claim comparisons on real traces](RESULTS.md#comparing-hypothesis-lists) · [Candle timings](benchmark/candle/README.md#measurements) · [Next executable milestone](NEXT_STEPS.md)
 
 | Evidence | Current scope |
 |---|---|

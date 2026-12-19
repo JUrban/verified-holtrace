@@ -24,7 +24,7 @@ The result bit is in `RAX`. The following distinctions apply to
 | Object logic | The derivation may use eta, choice and infinity. Definitions and subset types must pass the theory rules. There is no assumption that the proof file, linker, pruner or declaration hints tell the truth. Model existence for the extended theory is a separate question. |
 | Machine instructions | The pinned s2n-bignum x86 semantics must describe execution on the CPU. [Byte comparison](proof/typed_program.ml) ties the modeled instructions to `.ht_inference`. The build, extraction and loading must deliver these same bytes. Hashes identify artifacts and play no role in the derivation. |
 | Entry data | The [launcher](src/typed_launch.c) must supply the required arguments, return slot, stack and nonoverlapping storage, correctly initialized dictionaries, type seeds, character tables and valid manifest descriptors. The goal, three axiom vectors and 26 declaration vectors must match their independently specified encodings. The checker verifies the proposed declarations. |
-| Actual launch | The [entry audit](#testing-the-caller) passed on the pruned file with 59 disjoint ranges and 3,608 manifest rows. It compared all input and checker bytes and read the initial tables and vectors. This tests one concrete state. It supplies no premise to HOL Light. |
+| Actual launch | The [entry audit](#testing-the-caller) checked 59 disjoint ranges on both files, with 3,608 manifest rows on the pruned trace and 4,146 on the unpruned trace. It compared all input and checker bytes and read the initial tables and vectors. These are two concrete states. It supplies no premise to HOL Light. |
 | Execution and report | The OS and hardware must keep memory mapped and accessible, the input immutable and execution free of outside interference. The wrapper, file selection, allocation, printing and conversion of `RAX` to process status are external. In particular, Unix exit status 0 denotes an accepted call returning 1. |
 
 ## Earlier call boundaries
@@ -1177,7 +1177,8 @@ entry stack pointer and the return slot. It includes a prospective
 operator slot below the table for the separation condition in
 [ht_td_a_space](proof/typed_subset_space.ml). At capacity the
 [code](src/ainsert.S) returns before writing that slot. For the pruned
-file this test passed with 59 disjoint ranges and 3,608 name rows.
+and unpruned files the test passed with 59 disjoint ranges each and
+3,608 and 4,146 name rows respectively.
 The test stops before the checker runs and supplies no timing data.
 It checks a particular launch. It does not prove that the adapter
 establishes the predicates on every system or that the file stays

@@ -1223,7 +1223,8 @@ resulting ELF with GNU objcopy gave the identical 25,981 bytes.
 | `build/typed-wide.classes` | `201f78132d1c709950194015c2cd47a0a29baa065579700f5a030cb8937b02b6` |
 | `build/typed-wide` | `e35ad007df1b40aa66ea23068e595521696d37fa50605e9bbb4f920cb440bfd5` |
 
-The executable and checker hashes match the [six-order run](benchmark/triples.json).
+The executable hash matches the [six-order run](benchmark/triples.json).
+The section matches the [measured checker](#checking-the-fixed-flt-history).
 This build accepted the full pruned proof again on CPU 17 in 164.255 s
 (145.965 s user, 15.794 s system, 22,097,236 KiB peak RSS). Proof jobs
 were active during that reproduction. See the [trust boundary](SOUNDNESS.md#fermat-trust-boundary)
