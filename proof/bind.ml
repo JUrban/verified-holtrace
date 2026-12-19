@@ -30,6 +30,38 @@ let HT_HASH_ZX = prove
     word_and (word_and w (word 16777215)) c`,
   CONV_TAC WORD_BLAST);;
 
+let HT_BIND_GENERAL = prove
+ (`!hash ks k base cap tbl pc stack ra.
+    ht_hash cap k = hash k /\ LENGTH ks <= cap /\ cap <= 2 EXP 60 /\
+    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 24)) /\
+    ALLPAIRS nonoverlapping [(word pc,LENGTH ht_bind_mc);(stack,8)]
+                              [(base,16*cap);(tbl,8*(2 EXP 24))]
+    ==> ensures x86
+      (\s. bytes_loaded s (word pc) ht_bind_mc /\
+           read RIP s = word pc /\ read RSP s = stack /\
+           read (memory :> bytes64 stack) s = ra /\
+           C_ARGUMENTS [base;word(LENGTH ks);word cap;k;tbl] s /\
+           ht_storage hash ks base s /\ ht_heads hash ks tbl (2 EXP 24) s)
+      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
+           ht_intern_result hash ks base tbl (2 EXP 24) (ht_intern hash cap ks k) s)
+      (MAYCHANGE [RIP;RSP;RAX;RDX;R8;R9;R10] ,,
+       MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
+       MAYCHANGE [memory :> bytes64 (word_add tbl (word(8*hash k)))] ,,
+       MAYCHANGE [memory :> bytes(base,16*cap)])`,
+  REWRITE_TAC[ALLPAIRS;ALL;fst HT_BIND_EXEC;C_ARGUMENTS;SOME_FLAGS] THEN
+  REPEAT STRIP_TAC THEN
+  MP_TAC(SPECL [`cap:num`;`k:int64`] HT_HASH_BOUND) THEN ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
+  REWRITE_TAC[HT_STORAGE;ht_heads] THEN ENSURES_INIT_TAC "s0" THEN
+  X86_STEPS_TAC HT_BIND_EXEC [1;2;3;4;5] THEN
+  RULE_ASSUM_TAC (REWRITE_RULE[HT_HASH_ZX;GSYM ht_hash;
+    ASSUME `ht_hash cap k = (hash:int64->num) k`]) THEN
+  X86_SUBROUTINE_SIM_TAC
+   (ht_bind_mc,HT_BIND_EXEC,22,ht_fast_mc,
+     REWRITE_RULE[HT_STORAGE;ht_heads] HT_FAST_SUBROUTINE)
+   [`hash:int64->num`;`ks:int64 list`;`k:int64`;`base:int64`;`cap:num`;
+    `tbl:int64`;`2 EXP 24`;`pc + 22`;`stack:int64`;`ra:int64`] 6 THEN
+  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[]);;
+
 let HT_BIND_SUBROUTINE = prove
  (`!ks k base cap tbl pc stack ra.
     LENGTH ks <= cap /\ cap <= 2 EXP 60 /\
@@ -48,18 +80,9 @@ let HT_BIND_SUBROUTINE = prove
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
        MAYCHANGE [memory :> bytes64 (word_add tbl (word(8*ht_hash cap k)))] ,,
        MAYCHANGE [memory :> bytes(base,16*cap)])`,
-  REWRITE_TAC[ALLPAIRS;ALL;fst HT_BIND_EXEC;C_ARGUMENTS;SOME_FLAGS] THEN
-  REPEAT STRIP_TAC THEN
-  ASSUME_TAC(SPECL [`cap:num`;`k:int64`] HT_HASH_BOUND) THEN
-  REWRITE_TAC[HT_STORAGE;ht_heads] THEN ENSURES_INIT_TAC "s0" THEN
-  X86_STEPS_TAC HT_BIND_EXEC [1;2;3;4;5] THEN
-  RULE_ASSUM_TAC (REWRITE_RULE[HT_HASH_ZX;GSYM ht_hash]) THEN
-  X86_SUBROUTINE_SIM_TAC
-   (ht_bind_mc,HT_BIND_EXEC,22,ht_fast_mc,
-     REWRITE_RULE[HT_STORAGE;ht_heads] HT_FAST_SUBROUTINE)
-   [`ht_hash cap:int64->num`;`ks:int64 list`;`k:int64`;`base:int64`;`cap:num`;
-    `tbl:int64`;`2 EXP 24`;`pc + 22`;`stack:int64`;`ra:int64`] 6 THEN
-  ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[]);;
+  REPEAT GEN_TAC THEN MP_TAC (SPECL [`ht_hash cap`;`ks:int64 list`;`k:int64`;
+    `base:int64`;`cap:num`;`tbl:int64`;`pc:num`;`stack:int64`;`ra:int64`] HT_BIND_GENERAL) THEN
+  REWRITE_TAC[]);;
 
 let HT_BIND_CONTRACT = prove
  (`!ks k base cap tbl pc stack ra.
