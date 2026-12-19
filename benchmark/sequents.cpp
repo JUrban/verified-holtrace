@@ -174,6 +174,7 @@ static void archive(const char *path, const char *dest) {
 #include "footprint.hpp"
 #include "subsume.hpp"
 #include "instances.hpp"
+#include "poly.hpp"
 
 int main(int argc, char **argv) {
     bool examine=argc==3 && !strcmp(argv[2],"--footprint");
@@ -183,6 +184,12 @@ int main(int argc, char **argv) {
     if (argc==4 && (!strcmp(argv[2],"--instances") || !strcmp(argv[2],"--closed") ||
                     !strcmp(argv[2],"--lambda"))) {
         instances::write(argv[1],argv[3],!strcmp(argv[2],"--closed"),!strcmp(argv[2],"--lambda"));
+        puts("}");
+        check(!fflush(stdout));
+        return 0;
+    }
+    if (argc==4 && !strcmp(argv[2],"--poly")) {
+        poly::write(argv[1],argv[3]);
         puts("}");
         check(!fflush(stdout));
         return 0;

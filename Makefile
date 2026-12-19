@@ -1678,7 +1678,7 @@ typed-compact:
 prove-compact:
 	python3 scripts/wide.py --compact --compose
 
-build/sequents: benchmark/instances.hpp benchmark/subsume.hpp benchmark/footprint.hpp benchmark/implicit.hpp
+build/sequents: benchmark/poly.hpp benchmark/instances.hpp benchmark/subsume.hpp benchmark/footprint.hpp benchmark/implicit.hpp
 build/align build/depth build/sequents build/blocks: benchmark/tracefile.hpp
 build/align build/depth build/shorten build/sequents build/redirect build/blocks: build/%: benchmark/%.cpp benchmark/wire.hpp | build
 	$(CXX) $(CFLAGS) -std=c++17 -o $@ $<
@@ -2319,6 +2319,12 @@ separate-fermat: checker build/align
 	taskset -c $${CPU:-11} python3 benchmark/align.py fermat --opaque >build/separate-fermat.json
 bench-aligned bench-separated: checker build/measure
 	CPU=$${CPU:-17} python3 benchmark/matched.py $(@:bench-%=%) --huge-pages >build/$(@:bench-%=%)-pairs.json
+.PHONY: test-poly poly-fermat
+test-poly: checker build/sequents
+	taskset -c $${CPU:-18} python3 tests/poly.py
+	set -o pipefail; taskset -c $${CPU:-18} env KEEP=0 python3 benchmark/poly.py prime | cmp - benchmark/poly-prime.json
+poly-fermat: checker build/sequents
+	ulimit -s 262144 && taskset -c $${CPU:-12} python3 benchmark/poly.py fermat >build/poly-fermat.json
 .PHONY: test-instances instances-fermat closed-fermat lambda-fermat
 test-instances: checker build/sequents
 	python3 tests/instances.py

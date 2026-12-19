@@ -2738,6 +2738,25 @@ repeats all three specialization passes and [tests](tests/instances.py)
 replacement under a binder, capture and disagreement between free
 occurrences inside and outside the binder.
 
+### Reusing type instances
+
+A [separate pass](benchmark/poly.hpp) looks for earlier sequents
+with the same names and tree structure. A fingerprint ignoring types
+selects candidates. The pass then compares every constructor and
+matches all the type annotations with one simultaneous substitution.
+It checks whether each variable remains under the same binders.
+Renaming needed to avoid capture costs a match opportunity. A
+successful match can replace a derivation by an ordinary `T`
+instruction. An incorrect suggestion would still need to pass the
+normal checks.
+
+`CPU=18 make test-poly` exercises [name and capture tests](tests/poly.py)
+and [prime.50](benchmark/poly-prime.json). Of 66 candidates that
+passed the initial filter, 56 matches gave replacements, including
+seven with binders. Pruning reduced 91,068 claims to 90,970. Both
+checkers accepted the rewritten and pruned files. This is a separate
+experiment on the original prime file.
+
 ### Matched runs on shorter native proofs
 
 Each [six-order comparison](benchmark/shortened-pairs.py) crosses
@@ -2818,6 +2837,20 @@ records. It includes the two primitive forms even though those
 need no variable bit. C and the released checker again accepted
 all 86,840,379 claims. Reproduce this control with
 `CPU=11 KEEP=1 make separate-fermat` after `closed-fermat`.
+The [profile](benchmark/typed-combined-profile-separated.json) from
+`CPU=11 PROFILE_PROOF=separated make profile-checker` recovers
+all 113,781,486 original binder-free nodes on the direct path. Only
+the new 18,400 variables miss that path among eligible nodes.
+However, compacting other variables onto fewer bits also increased
+the close workload. Relative to the pre-insertion proof, the
+dictionary holds 11,191,701 fewer entries and close makes
+25,328,524 more visits.
+
+| Placement | Projection dictionary | Direct allocations | Close visits |
+|---|---:|---:|---:|
+| Original | 142,781,408 | 102,571,385 | 331,355,304 |
+| Move `d` | 138,171,243 | 107,190,270 | 339,907,869 |
+| Move `c` and `d` | 131,589,707 | 113,781,486 | 356,683,828 |
 
 #### Specialization with huge-page advice
 
