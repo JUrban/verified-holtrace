@@ -1370,6 +1370,19 @@ probe exactly and has SHA-256
 The 26,621-byte image with the starter has SHA-256
 `7815c641bcebe364abf05560924b757256e3d2e18ff6b2a6a080ee27e668c063`.
 
+### Matched runs with direct projection
+
+`CPU=17 make bench-mask-snapshot` ran five alternating pairs with
+a warm input and other proof replays on the host. The [raw data](benchmark/paired-mask-snapshot.json)
+and [coverage table](benchmark/PAGES.md#direct-projection-against-the-reserved-c-snapshot)
+identify the same 26,621-byte mask image as above. Median times were
+89.688 s for `typed-mask-start` and 122.864 s for the modified C control,
+a median within-pair ratio of 0.7313. Each program had more than
+99.77% anonymous huge-page coverage at the sample. All ten runs passed.
+The [compact measurements](#nearly-full-huge-page-coverage-in-both-programs)
+were taken in a quieter series. The [earlier paired experiment](benchmark/paired-mask.json)
+compares the two projection strategies directly.
+
 ### Bucket locality experiment
 
 `CPU=17 make bench-locality` uses a [prefix of pruned FLT](benchmark/prefix.py)
