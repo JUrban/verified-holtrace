@@ -57,13 +57,19 @@ _Static_assert(sizeof(struct context)==HT_PINNED_SIZE,"typed context");
 extern const uint8_t ht_class_data[512];
 extern uint64_t ht_cached(const uint8_t *,uint64_t,struct context *);
 
+#ifdef HT_PAGE_OPTION
+static int request_huge_pages;
+#elif defined HT_THP
+#define request_huge_pages 1
+#endif
+
 static void *allocate(size_t n, size_t width) {
-#ifdef HT_THP
+#if defined HT_THP || defined HT_PAGE_OPTION
     /* Anonymous mappings have the zero initialization required by the
        entry contract. This Linux hint is optional for the kernel. */
     if (!width || n>SIZE_MAX/width) exit(111);
     size_t bytes=n*width;
-    if (bytes >= (1u<<27)) {
+    if (request_huge_pages && bytes >= (1u<<27)) {
         void *pages=mmap(NULL,bytes,PROT_READ|PROT_WRITE,
                          MAP_PRIVATE|MAP_ANONYMOUS,-1,0);
         if (pages==MAP_FAILED || madvise(pages,bytes,MADV_HUGEPAGE)) exit(111);
@@ -142,6 +148,13 @@ static int hints(struct context *ctx, const uint8_t *p, const uint8_t *end) {
 
 #define VECTOR(x) ((struct vector){x,sizeof(x)/sizeof(*x)})
 int main(int argc, char **argv) {
+#ifdef HT_PAGE_OPTION
+    if (argc==4 && !strcmp(argv[1],"--huge-pages")) {
+        request_huge_pages=1;
+        ++argv;
+        --argc;
+    }
+#endif
     if (argc!=3) return 111;
     struct vector goal;
     if (!strcmp(argv[1],"box")) goal=VECTOR(ht_box);

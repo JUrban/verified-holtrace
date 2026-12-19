@@ -2206,3 +2206,25 @@ bench-quartet-snapshot: typed-quartet reference-snapshot build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py --snapshot build/reference-snapshot/holtrace-verify build/typed-quartet-start build/fermat-pruned.50 >build/paired-quartet-snapshot.json
 bench-quartet-base: typed-quartet build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py --base build/holtrace-20261122/holtrace-verify build/typed-quartet-base build/fermat-pruned.50 >build/paired-quartet-base.json
+
+.PHONY: checker prove-checker link-checker test-checker test-checker-entry
+checker:
+	python3 scripts/wide.py --checker
+prove-checker:
+	python3 scripts/wide.py --checker --compose
+link-checker: build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h build/multi-goal.h
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_ADAPT -DHT_MULTI -DHT_PAGE_OPTION -o build/verified-holtrace src/typed_launch.c src/startcall.S
+	objcopy -O binary -j .ht_start build/verified-holtrace build/verified-holtrace.image
+	cmp build/typed-start.image build/verified-holtrace.image
+	tail -c +641 build/verified-holtrace.image >build/verified-holtrace.bin
+	cmp build/typed.bin build/verified-holtrace.bin
+test-checker: checker build/octets-4-test
+	build/octets-4-test
+	build/octets-4-test build/prime.50
+	taskset -c $${CPU:-17} python3 tests/anchors.py build/verified-holtrace
+	taskset -c $${CPU:-17} build/verified-holtrace prime build/prime.50
+	taskset -c $${CPU:-17} build/verified-holtrace --huge-pages prime build/prime.50
+test-checker-entry: test-checker
+	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup --target prime build/verified-holtrace build/prime.50
+	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup --target multi build/verified-holtrace build/multi.50
+	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup build/verified-holtrace build/fermat-pruned.50

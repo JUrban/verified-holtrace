@@ -95,6 +95,7 @@ def main():
     parser.add_argument("--mask", action="store_true", help="use direct projection in the compact tree")
     parser.add_argument("--near", action="store_true", help="group term keys by their larger child")
     parser.add_argument("--frame", action="store_true", help="use fused printable record reader")
+    parser.add_argument("--checker", action="store_true", help="build the combined standalone checker")
     parser.add_argument("--quartet", action="store_true", help="use the four-byte record reader")
     parser.add_argument("--marker", action="store_true", help="use lambda marker bit 15")
     parser.add_argument("--refs", action="store_true", help="share a decoder through the e/f operands")
@@ -102,7 +103,12 @@ def main():
     mode.add_argument("--thp", action="store_true", help="ask Linux for huge pages in the launcher")
     mode.add_argument("--multi", action="store_true")
     args = parser.parse_args()
-    if args.quartet and (not args.refs or args.marker or args.profile):
+    if args.checker:
+        if args.filter or args.multi or args.thp or args.profile or args.prove:
+            parser.error("--checker supports a standalone build or --compose")
+        args.compact = args.mask = args.near = args.frame = args.late = True
+        args.refs = args.marker = args.quartet = True
+    elif args.quartet and (not args.refs or args.marker or args.profile):
         parser.error("--quartet requires --refs without --marker or --profile")
     if args.marker and not args.refs:
         parser.error("--marker requires --refs")
@@ -192,6 +198,8 @@ def main():
             target = "typed-frame" if args.frame else "typed-near"
             if args.late:
                 target = "typed-quartet" if args.quartet else "typed-marker" if args.marker else "typed-refs" if args.refs else "typed-late"
+            if args.checker:
+                target = "typed-combined"
             count = 14
             pair = (out/"near.bin").read_bytes()
             if len(pair) != 115 or core.count(pair) != 3:
@@ -221,6 +229,11 @@ def main():
             for suffix in ("", ".image"):
                 install(out/("typed-start-base"+suffix), build/(target+"-base"+suffix))
             install(out/"typed.bin", build/(target+"-base.bin"))
+            if args.checker:
+                subprocess.run(["make", "link-checker"], cwd=root, check=True)
+                test_linked("verified-holtrace")
+                for suffix in ("", ".image", ".bin"):
+                    install(out/("verified-holtrace"+suffix), build/("verified-holtrace"+suffix))
             if args.frame and not args.late:
                 subprocess.run(["make", "link-hint-scan"], cwd=root, check=True)
                 for mode in ("scan-start", "scan-base"):

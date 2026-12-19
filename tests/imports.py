@@ -64,7 +64,9 @@ with tempfile.TemporaryDirectory(dir=repo/"build") as directory:
         shutil.copytree(root/folder, alternate/folder)
     quartet.specialize(alternate)
     generate(alternate)
+    marker.specialize(alternate)
+    generate(alternate)
     marker.specialize(root)
     generate(root)
 
-print("PASS: outer, typed, compact, mask, locality, record, direct dispatch, shared operand, quartet and marker proof imports and duplicate-driver rejection")
+print("PASS: outer, typed, compact, mask, locality, record, direct dispatch, shared operand, quartet, marker and combined proof imports and duplicate-driver rejection")
