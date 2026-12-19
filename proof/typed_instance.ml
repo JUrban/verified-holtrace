@@ -49,14 +49,14 @@ let ht_td_conditional_spec =
            (read RAX s = word 0 \/ read RAX s = word 1 /\
             ?ds. ht_flt_check (MAP val bs) = SOME ds /\ ht_pflt_result (MAP ht_translate ds)))`;;
 
-let HT_TD_CONDITIONAL = prove
- (ht_td_conditional_spec,
+let ht_td_instance_proof spec handlers theorem = prove
+ (spec,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_config;ht_td_active] THEN STRIP_TAC THEN
-  let gate = SPEC_ALL HT_TD_GATE in
+  let gate = SPEC_ALL theorem in
   let extra = find (fun t -> fst(dest_var t) = "extra") (frees(concl gate)) in
   FIRST_ASSUM (fun h ->
     let args = snd(strip_comb(concl h)) in
-    if length args = 5 && fst(strip_comb(concl h)) = `ht_td_handlers` then
+    if length args = 5 && fst(strip_comb(concl h)) = handlers then
       MP_TAC(INST [rand(el 3 args),extra] gate)
     else failwith "handlers") THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];REWRITE_TAC[hoare]] THEN
@@ -71,3 +71,5 @@ let HT_TD_CONDITIONAL = prove
     FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_td_entry;HT_TYPED_BYTES] o
       check (fun h -> fst(strip_comb(concl h)) = `ht_td_entry`)) THEN
     MATCH_MP_TAC HT_TD_EXTRA_START THEN EXISTS_TAC `classes:int64` THEN ASM_REWRITE_TAC[]]);;
+
+let HT_TD_CONDITIONAL = ht_td_instance_proof ht_td_conditional_spec `ht_td_handlers` HT_TD_GATE;;

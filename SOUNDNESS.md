@@ -994,10 +994,18 @@ arguments. No result here establishes this premise from a successful
 test or from the logical well-formedness of the input.
 
 [HT_TD_PARTIAL](proof/typed_assembly.ml) further narrows the obligation
-to [ht_td_outstanding](proof/typed_cases.ml). The excluded branches come
+to [ht_td_open_cases](proof/typed_cases.ml). The excluded branches come
 from the proved cases. The final proof splits on the actual byte and
 pending request and applies the corresponding theorem. The caller
 must supply the static separation conditions of those cases.
+
+The [pending-rule invariant](proof/typed_admissible.ml) records
+`ht_admissible ds r` for an ordinary request `r`. The inference may
+precede its claim by several declarations of terms and types. The
+invariant follows from the empty state and every successful transition,
+including the two records consumed by X. HT_TD_CHECKED_HANDLERS transfers
+the existing case proofs to this strengthened invariant. This adds no
+entry premise and no machine field.
 
 For [D](proof/typed_companion.ml) the write set includes one nested
 stack slot and the two words at context offsets 392 and 400. A failed
