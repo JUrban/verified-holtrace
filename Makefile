@@ -2223,10 +2223,10 @@ link-checker: build/startup.bin build/digits.bin build/short.bin build/typed-goa
 test-checker: checker build/octets-4-test
 	build/octets-4-test
 	build/octets-4-test build/prime.50
-	taskset -c $${CPU:-17} python3 tests/anchors.py build/verified-holtrace
 	taskset -c $${CPU:-17} build/verified-holtrace prime build/prime.50
 	taskset -c $${CPU:-17} build/verified-holtrace --huge-pages prime build/prime.50
 test-checker-entry: test-checker
+	taskset -c $${CPU:-17} python3 tests/anchors.py build/verified-holtrace
 	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup --target prime build/verified-holtrace build/prime.50
 	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup --target multi build/verified-holtrace build/multi.50
 	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup build/verified-holtrace build/fermat-pruned.50

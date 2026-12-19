@@ -2094,9 +2094,10 @@ run `build/verified-holtrace prime build/prime.50`. The optional
 
 The [instruction inventory](tests/forms-checker.md) records 101 forms
 over 7,450 core and 21 initializer positions. The [linked regression](#malformed-inputs-at-the-linked-entry)
-passed across all seven binaries. `CPU=18 make test-checker-entry`
-covers the record harness, declaration tests and prime.50 under both
-policies. The entry audit passed on all three tasks and also on pruned
+passed across all seven binaries. `CPU=18 make test-checker`
+uses public fixtures for the record harness and prime.50 under both
+policies. `CPU=18 make test-checker-entry` adds the declaration tests
+on a prefix of pruned FLT. The entry audit passed on all three tasks and also on pruned
 FLT with `--huge-pages`. The combined checker is experimental pending
 a clean `make prove-checker`. The build compares its entire section
 with the image supplied to the HOL Light proof.
