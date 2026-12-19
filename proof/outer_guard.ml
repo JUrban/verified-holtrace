@@ -1,6 +1,6 @@
 (* Reject C while an ordinary inference awaits its claim or after
    all descriptors have been consumed. The guards only read memory. *)
-needs "../../proof/outer_claim.ml";;
+needs "../outer-proof/opaque_origin.ml";;
 
 let ht_outer_guard_frame = new_definition
  `ht_outer_guard_frame = MAYCHANGE [RIP] ,, MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events]`;;

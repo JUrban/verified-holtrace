@@ -1,6 +1,7 @@
 (* Install the symbol after the guard succeeds. The record parser
    checks the name, and the graph comparison checks the full typed
    introduction equation before the symbol table is updated. *)
+needs "../../proof/outer_claim.ml";;
 needs "../../proof/outer_live.ml";;
 needs "../../proof/outer_more.ml";;
 

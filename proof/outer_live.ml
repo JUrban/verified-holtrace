@@ -1,6 +1,7 @@
 (* The name capacity bounds every suffix ID. The symbol table,
    graph and declaration cursor survive both parsing and comparison. *)
 needs "../../proof/outer_guard.ml";;
+needs "../../proof/outer_refs.ml";;
 
 let ht_outer_live_place = new_definition
  `ht_outer_live_place pc stack layout symbols nc <=>

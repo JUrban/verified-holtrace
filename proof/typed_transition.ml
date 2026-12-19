@@ -234,9 +234,8 @@ let ht_td_back_spec =
       (word_add u (word(2 + LENGTH xs))) more t /\
     bytes_loaded t (word(pc+25720)) ht_anchor_mc`;;
 
-let HT_TD_BACK = prove
- (ht_td_back_spec,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_exit_clear;ht_td_landing;ht_claim_regs;
+let ht_td_back_tac landing =
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_exit_clear;landing;ht_claim_regs;
     ht_td_returned;ht_drive_resume] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   let ws = `writes:(int64#num)list` and s = `s:x86state` in
   REPEAT CONJ_TAC THENL
@@ -247,7 +246,9 @@ let HT_TD_BACK = prove
       [`input:byte list`;`c:byte`] THEN ASM_REWRITE_TAC[];
     MATCH_MP_TAC HT_SAVED THEN MAP_EVERY EXISTS_TAC [ws;s] THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
   MATCH_MP_TAC HT_CODE_FRAME THEN MAP_EVERY EXISTS_TAC [ws;s] THEN
-  ASM_REWRITE_TAC[fst HT_OG_EXEC;fst HT_ANCHOR_EXEC]);;
+  ASM_REWRITE_TAC[fst HT_OG_EXEC;fst HT_ANCHOR_EXEC];;
+
+let HT_TD_BACK = prove (ht_td_back_spec,ht_td_back_tac ht_td_landing);;
 
 let ht_td_call_args = ht_td_args @ ht_td_row @ [`watch:bool`] @ striplist dest_pair ht_td_st @ [`s:x86state`];;
 let ht_td_back_args writes =

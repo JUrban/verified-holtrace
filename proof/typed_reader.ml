@@ -42,6 +42,7 @@ let ht_td_reader_spec =
     pin = ht_pin_at root (if intro then i else SUC i) ==>
     ?na ys ip tp names types nodes.
       EL i pins = ((na,ys),(ip,[]),(tp,[])) /\ LENGTH ys < 2 EXP 64 /\ MAP val ys = ht_text name /\
+      ht_sg_stores layout tys tms names types nodes s /\
       ht_oc_ready intro (pc+15185) (pc+6691) (ht_td_sp watch (word_sub stack (word 24))) (FST layout) pin
         (read (memory :> bytes64 (FST layout)) s)
         (read (memory :> bytes64 (word_add (FST layout) (word 32))) s)

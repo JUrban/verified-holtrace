@@ -167,3 +167,23 @@ let HT_TD_PICK = prove
   MATCH_MP_TAC HT_CODE_FRAME THEN MAP_EVERY EXISTS_TAC [w;`s:x86state`] THEN
   UNDISCH_THEN `ht_drive_mc = ht_typeddrive_mc` (fun _ -> ALL_TAC) THEN
   ASM_REWRITE_TAC[fst HT_OG_EXEC;fst HT_ANCHOR_EXEC]);;
+
+let ht_td_chosen_back_spec =
+ `!a bs pc stack ctx ra b x y writes u input c xs more watch s t ds req fresh.
+    ht_td_exit_clear a bs pc stack writes /\
+    ht_outer_suffix a bs u input /\ ht_take_record input = SOME(c,xs,more) /\
+    ht_td_chosen pc (word_sub stack (word 24)) ctx u c xs more watch ds req fresh s /\
+    bytes_loaded s (word pc) ht_drive_mc /\
+    bytes_loaded s (word(pc+15185)) ht_opaquegate_mc /\
+    bytes_loaded s (word(pc+25720)) ht_anchor_mc /\
+    ht_drive_saved stack ra b x y s /\
+    read RIP t = word(pc+54) /\ read RSP t = word_sub stack (word 24) /\
+    ht_claim_regs s t /\ ht_protected writes s t ==>
+    ht_td_returned pc (word_sub stack (word 24)) ctx (ht_drive_saved stack ra b x y)
+      (word_add u (word(2 + LENGTH xs))) more t /\
+    bytes_loaded t (word(pc+25720)) ht_anchor_mc`;;
+
+let HT_TD_CHOSEN_BACK = prove (ht_td_chosen_back_spec,ht_td_back_tac ht_td_chosen);;
+
+let ht_td_chosen_back_args writes =
+  ht_td_back_args writes @ [`ds:ht_entry list`;`req:ht_request`;`fresh:int64`];;
