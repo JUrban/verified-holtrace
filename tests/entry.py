@@ -9,6 +9,25 @@ import subprocess
 import sys
 
 
+def poison(gdb):
+    """Stop before the startup instructions and corrupt every destination."""
+    pc = int(gdb.parse_and_eval("$rip"))
+    ctx = int(gdb.parse_and_eval("$rdx"))
+    inferior = gdb.selected_inferior()
+    image = Path(os.environ["HT_ELF"]+".image").read_bytes()
+    assert len(image) == 515+125+25981
+    assert bytes(inferior.read_memory(pc-515, len(image))) == image
+
+    def pointer(offset):
+        return int.from_bytes(inferior.read_memory(ctx+offset, 8), "little")
+
+    for addr, n in [(ctx+40, 8), (ctx+144, 8), (ctx+464, 16),
+                    (pointer(32), 32), (pointer(56), 8), (pointer(456), 32)]:
+        assert bytes(inferior.read_memory(addr, n)) == bytes(n)
+        inferior.write_memory(addr, bytes([0xa5])*n)
+    print("STARTUP_POISONED")
+
+
 def audit(gdb):
     if not __debug__:
         raise RuntimeError("Python assertions must be enabled")
@@ -125,6 +144,9 @@ def audit(gdb):
     ind, n, arity, stamp = words(op, 4)
     assert (n, arity, stamp) == (3, 0, 1) and read(ind, 3) == b"ind"
     region("ind", ind, 3)
+    if os.environ.get("HT_TEST_STARTUP") == "1":
+        assert ind == classes+512 and classes == pc-640
+        region("startup", pc-125, 125)
     # The separation test includes a prospective slot even when the
     # table is full. The full case returns before touching this slot.
     region("operators", op-32*size, 32*(size+1))
@@ -140,6 +162,7 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--compact", action="store_true")
+    parser.add_argument("--startup", action="store_true")
     parser.add_argument("--target", choices=("prime", "multi", "fermat"), default="fermat")
     parser.add_argument("elf")
     parser.add_argument("trace")
@@ -150,9 +173,17 @@ if __name__ == "__main__":
            "-ex", "run", "-ex", "delete breakpoints",
            "-ex", "python import runpy; runpy.run_path('tests/entry.py')['audit'](gdb)",
            "--args", elf, args.target, trace]
-    env = dict(os.environ, HT_ELF=elf, HT_TRACE=trace, HT_TARGET=args.target,
+    if args.startup:
+        pos = cmd.index("run")+1
+        cmd[pos:pos] = ["-ex", "python import runpy; runpy.run_path('tests/entry.py')['poison'](gdb)",
+                        "-ex", "continue"]
+        pos = cmd.index("run")-1
+        cmd[pos:pos] = ["-ex", "break *ht_startup"]
+    env = dict(os.environ, HT_TEST_STARTUP=str(int(args.startup)), HT_ELF=elf, HT_TRACE=trace, HT_TARGET=args.target,
                HT_COMPACT=str(int(compact)), DEBUGINFOD_URLS="")
     r = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, text=True, timeout=180)
     print(r.stdout, end="")
+    if args.startup and "STARTUP_POISONED" not in r.stdout.splitlines():
+        sys.exit("startup poisoning failed")
     if r.returncode or not any(line.startswith("ENTRY_CHECKED ") for line in r.stdout.splitlines()):
         sys.exit("typed entry audit failed")

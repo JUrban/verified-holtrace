@@ -157,17 +157,26 @@ int main(int argc, char **argv) {
        than the two term stores on the joined traces. */
     size_t small=bucket_bits==28 && cap>0xffffff ? 0xffffff : cap;
     struct ht_claims s={
-        .rules.decl={pool(small),pool(small),pool(cap),slots(n),slots(n),ht_class_data},
+        .rules.decl={pool(small),pool(small),pool(cap),slots(n),slots(n),
+#ifdef HT_STARTUP
+                     NULL},
+#else
+                     ht_class_data},
+#endif
         .cells=allocate(n,sizeof(uint64_t)),.room=n,
         .ends=allocate(n+1,sizeof(uint64_t)),.limit=n
     };
+#ifndef HT_STARTUP
     /* Bool and the private Ind leaf both hash to bucket zero. Their
        physical IDs are 1 and 2. Neither has a wire slot yet. */
     struct ht_pool *types=&s.rules.decl.types;
     types->records[1]=(struct ht_record){1,1};
     types->heads[0]=types->used=2;
+#endif
     struct ht_operator *ops=allocate(max_ops,sizeof(*ops));
+#ifndef HT_STARTUP
     ops[max_ops-1]=(struct ht_operator){(const uint8_t *)"ind",3,0,1};
+#endif
     struct ht_bijection *pairs=allocate(max_ops,sizeof(*pairs));
     struct context ctx={
         .ext.checker={.core=s,.projection={
@@ -176,7 +185,11 @@ int main(int argc, char **argv) {
         },.ids=allocate(n,sizeof(uint64_t)),.capacity=n},
         .ext.labels=pool(small),.ext.exports=allocate(cap+1,sizeof(uint64_t)),
         .goal=goal,.symbols=allocate(cap+1,sizeof(uint64_t)),
-        .ops=ops+max_ops-1,.nops=1,.marker=2,.pairs=pairs+max_ops,.limit=max_ops
+        .ops=ops+max_ops-1,
+#ifndef HT_STARTUP
+        .nops=1,.marker=2,
+#endif
+        .pairs=pairs+max_ops,.limit=max_ops
     };
     if (goal.words!=ht_box) {
         ctx.eta=VECTOR(ht_eta);
