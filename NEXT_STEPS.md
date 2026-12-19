@@ -2,7 +2,7 @@
 
 ## Priority for the typed driver
 
-1. Replay [HT_TYPED_MACHINE](proof/typed_assembly.ml) in a fresh 28-bit build. Compare the linked section and the exact binary used for the single-file run. Check the combined layout conditions against the initialized memory, including the type seeds, descriptors and stack.
+1. Replay [HT_TYPED_MACHINE](proof/typed_assembly.ml) in a fresh 28-bit build. Compare the linked section and the exact binary used for the single-file run. Run the [entry regression](tests/entry.py) again after any changes to the launcher or memory layout.
 2. Keep the experimental interner separate until its negative lookup, exact lookup, insertion and all 18 call sites are covered. Repeat the [single-file run](RESULTS.md#checking-the-fixed-flt-history) on the same core as C. Keep the 2^26 T comparison bound visible as a completeness limit.
 3. Test bypassing projected hash insertions for terms with neither abstraction nor bound index. Check exact equality on collisions, including repeated declarations. [The origin audit](RESULTS.md) estimates potential coverage.
 4. Keep the [linked route](RESULTS.md#linked-fermat-replays) for independent replay. Prove cross-segment imports by induction on earlier checked exports. Keep restored contexts, hashes and generated summaries outside the trusted inputs. The separate [semantic extension](EXTENSIONS.md#model-extension) needs a universe supporting infinity.

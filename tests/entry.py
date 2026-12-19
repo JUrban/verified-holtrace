@@ -1,0 +1,147 @@
+"""Linux/GDB regression for the typed Fermat entry conditions.
+
+Stop at the first instruction of ht_inference in the linked ELF. This is
+a test of one launch, independent of the HOL proof and timed runs.
+"""
+from pathlib import Path
+import os
+import subprocess
+import sys
+
+
+def audit(gdb):
+    if not __debug__:
+        raise RuntimeError("Python assertions must be enabled")
+
+    def reg(name):
+        return int(gdb.parse_and_eval("$" + name)) % 2**64
+
+    mem = os.open(f"/proc/{gdb.selected_inferior().pid}/mem", os.O_RDONLY)
+    chunk = 4 << 20
+    zeros = bytes(chunk)
+
+    def read(addr, n):
+        b = os.pread(mem, n, addr)
+        assert len(b) == n
+        return b
+
+    def words(addr, n):
+        return list(memoryview(read(addr, 8*n)).cast("Q"))
+
+    def clear(addr, n):
+        for i in range(0, n, chunk):
+            length = min(chunk, n-i)
+            assert read(addr+i, length) == zeros[:length], (hex(addr), i)
+
+    def tokens(name):
+        return [list(map(int, row.split())) for row in
+                Path("tests", name+".tokens").read_text().splitlines()]
+
+    spans = []
+
+    def region(name, addr, n):
+        assert 0 < addr < 2**64-n and n >= 0, name
+        if n:
+            spans.append((addr, addr+n, name))
+
+    def vector(addr, data, name):
+        p, n = words(addr, 2)
+        assert n == len(data) and list(memoryview(read(p, 2*n)).cast("H")) == data, name
+        region(name, p, 2*n)
+
+    pc, stack, ctx, a, length = map(reg, ["rip", "rsp", "rdx", "rdi", "rsi"])
+    code = Path(os.environ["HT_ELF"]+".bin").read_bytes()
+    assert read(pc, len(code)) == code
+    region("code", pc, len(code))
+    region("stack", stack-49688, 49688+8)
+    region("context", ctx, 512)
+    region("input", a, length)
+    with open(os.environ["HT_TRACE"], "rb") as f:
+        assert 0 < length == os.fstat(f.fileno()).st_size < 2**64-1
+        for i in range(0, length, chunk):
+            n = min(chunk, length-i)
+            assert read(a+i, n) == f.read(n), i
+
+    fields = words(ctx, 64)
+
+    def field(offset):
+        return fields[offset//8]
+
+    classes = field(144)
+    region("classes", classes, 512)
+    digits = b"0123456789ABCDEFGHIJKLMNOPQRSTUV"
+    short = b"!@#$%^&*()"
+    assert read(classes, 256) == bytes(digits.index(i) if i in digits else 32 for i in range(256))
+    assert read(classes+256, 256) == bytes(short.find(i)+1 for i in range(256))
+
+    for name, offset in (("names", 0), ("types", 32), ("terms", 64),
+                         ("projection", 216), ("labels", 312)):
+        records, used, capacity, heads = words(ctx+offset, 4)
+        assert 0 < capacity < 2**31
+        region(name, records, 16*capacity)
+        width = 8 << 28
+        region(name+" heads", heads, width)
+        if name == "types":
+            assert used == 2 <= capacity and words(records, 4) == [0, 0, 1, 1]
+            assert words(heads, 1) == [2]
+            clear(heads+8, width-8)
+        else:
+            assert used == 0
+            clear(heads, width)
+    assert all(field(i) == 0 for i in (104, 128, 152, 176, 264, 392))
+    assert field(272) == field(64) and words(field(200), 1) == [0]
+    for name, offset, extra in (("type slots", 96, 16), ("term slots", 120, 16),
+                                ("cells", 184, 8), ("ends", 200, 8), ("scratch", 288, 8)):
+        count = field(offset+extra) + int(name == "ends")
+        assert count <= 2**61
+        region(name, field(offset), 8*count)
+    region("masks", field(248), 4*(field(232)+1))
+    region("cache", field(256), 4*(field(80)+1))
+    region("exports", field(344), 8*(field(328)+1))
+    region("symbols", field(368), 8*(field(16)+1))
+    clear(field(368), 8*(field(16)+1))
+
+    goal, eta, choice, infinity = tokens("typed")[2:]
+    for offset, row in ((352, goal), (408, eta), (424, choice), (440, infinity)):
+        vector(ctx+offset, row, f"target {offset}")
+    vr, required = words(ctx+496, 2)
+    anchors = tokens("anchors")
+    assert required == len(anchors) == 26
+    region("anchors", vr, 16*required)
+    for i, row in enumerate(anchors):
+        vector(vr+16*i, row, f"anchor {i}")
+
+    root, count = words(ctx+376, 2)
+    region("manifest", root, 48*count)
+    for i in range(count):
+        p, n, _, m, _, k = words(root+48*i, 6)
+        assert a <= p <= p+n <= a+length and m == k == 0, i
+    op, used, marker, bij, size = words(ctx+456, 5)
+    assert used == 1 and marker == 2 and 1 <= size < 2**63
+    ind, n, arity, stamp = words(op, 4)
+    assert (n, arity, stamp) == (3, 0, 1) and read(ind, 3) == b"ind"
+    region("ind", ind, 3)
+    # The separation test includes a prospective slot even when the
+    # table is full. The full case returns before touching this slot.
+    region("operators", op-32*size, 32*(size+1))
+    region("bijections", bij-64*size, 64*size)
+    spans.sort()
+    for x, y in zip(spans, spans[1:]):
+        assert x[1] <= y[0], (x, y)
+    os.close(mem)
+    print(f"ENTRY_CHECKED {length} bytes, {count} manifest rows, {len(spans)} disjoint regions")
+
+
+if __name__ == "__main__":
+    elf, trace = sys.argv[1:]
+    cmd = ["gdb", "-nx", "-q", "-batch", "-iex", "set auto-load off", "-ex", "set python print-stack full",
+           "-ex", "set disable-randomization off", "-ex", "break *ht_inference",
+           "-ex", "run", "-ex", "delete breakpoints",
+           "-ex", "python import runpy; runpy.run_path('tests/entry.py')['audit'](gdb)",
+           "--args", elf, "fermat", trace]
+    env = dict(os.environ, HT_ELF=elf, HT_TRACE=trace, DEBUGINFOD_URLS="")
+    r = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, text=True, timeout=180)
+    print(r.stdout, end="")
+    if r.returncode or not any(line.startswith("ENTRY_CHECKED ") for line in r.stdout.splitlines()):
+        sys.exit("typed entry audit failed")
+

@@ -1142,3 +1142,26 @@ checks the proposed names. The launcher must still supply well-formed
 descriptors and stable, accessible memory. The call theorem covers
 the checker section, excluding the adapter's file mapping, allocations,
 reporting and exit status. It makes no claim that every valid input fits.
+
+### Testing the caller
+
+`CPU=17 make test-typed-entry` uses Linux, GDB with Python and
+`/proc` to stop at `ht_inference` in the linked 28-bit executable.
+This is the first instruction of the checked section, at the call from the
+16-byte [System V wrapper](src/inference.S) after three register saves. The [test](tests/entry.py) compares the loaded
+code and input with the files. It reads all five head arrays and the
+symbol array, the two seeded type records, both character tables, the
+goal, the three axiom vectors, all 26 anchors and the manifest. HOL
+Light independently checks the [target](proof/typed_goals.ml) and
+[anchor](proof/typed_pins.ml) token files during proof replay.
+
+The test checks disjoint ranges including 49,688 bytes below the
+entry stack pointer and the return slot. It includes a prospective
+operator slot below the table for the separation condition in
+[ht_td_a_space](proof/typed_subset_space.ml). At capacity the
+[code](src/ainsert.S) returns before writing that slot. For the pruned
+file this test passed with 59 disjoint ranges and 3,608 name rows.
+The test stops before the checker runs and supplies no timing data.
+It checks a particular launch. It does not prove that the adapter
+establishes the predicates on every system or that the file stays
+immutable during the call.
