@@ -2512,6 +2512,28 @@ keeps all pairs. Run `python3 benchmark/matched.py --summary
 benchmark/fused-full.json` to check order, proof identity, verdicts,
 image digests, page samples and ratios against the recorded data.
 
+#### Comparing the two x86 images without page advice
+
+[Six alternating pairs](benchmark/fused-no-hints.json) used CPU 11
+and the original warm pruned proof. Both programs returned success
+with all 26 anchors, and all 30 s samples showed zero huge-page
+coverage. Other cores were running a paired series, the reproduction
+test and profiles during parts of the experiment.
+
+| Program | Median s | Range s | User median s | System median s | Peak KiB |
+|---|---:|---:|---:|---:|---:|
+| `verified-holtrace` | 71.406 | 69.646–76.916 | 57.884 | 13.192 | 21,136,696 |
+| `checker-fused` | 71.534 | 70.286–73.216 | 57.593 | 13.516 | 21,136,696 |
+
+The median fused-to-released ratio was 1.0109 for wall time and
+1.0004 for user time. The fused image finished first in two of six
+pairs. The earlier advantage with huge pages did not persist across
+memory policies. Keep the released checker as the default. These
+results also show why timings against C in different series cannot
+establish which x86 build is faster.
+Run `CPU=11 make bench-fused-no-hints` for a new comparison and
+`make test-matched` to audit the recorded ones.
+
 #### Fused application without page advice
 
 [Five alternating pairs](benchmark/paired-fused-base.json) used the
@@ -3170,6 +3192,37 @@ C counts, the expected x86 verdict and a byte-for-byte match with
 the timed file. Running the command again exercised the restart
 path, including both independent checks. The output again matched
 byte for byte. The clone's fused checker also accepted the file.
+
+#### Why term placement helps
+
+Two diagnostic runs used a [sampling launcher](benchmark/typed-sample.h)
+and compared all 26,621 bytes of its checker section with the
+proved fused image. Both checked the full FLT task. The first
+three columns below are counts from the stores after success.
+The last column is the percentage of recorded instruction samples
+inside either version of the interner. Timing these runs would
+include sampling and a scan of all buckets after return.
+
+| Proof | Direct allocations | Projection dictionary entries | Close visits | Interner samples |
+|---|---:|---:|---:|---:|
+| [Atomic](benchmark/typed-fused-profile-atoms.json) | 40,587,139 | 192,043,121 | 327,441,828 | 29.09% |
+| [Partitioned](benchmark/typed-fused-profile-atoms-partitioned.json) | 108,154,401 | 125,024,363 | 231,536,780 | 22.53% |
+
+The partition frees bit 15 from conflicts with real variable and
+constant IDs. This lets the checker allocate more projections directly
+for terms without binders. It also removes false matches between
+variables and constants when closing a binder. Although the file grew
+slightly, the dictionary held 67,018,758 fewer entries (34.90%) and
+the checker made 95,905,048 fewer close visits (29.29%). The
+[paired timings](#partitioned-atomic-proof) measure the combined
+effect. The profiles cannot attribute a separate speedup to each
+change.
+
+```sh
+CPU=12 PROFILE_PROOF=atoms make profile-fused
+CPU=12 PROFILE_PROOF=atoms-partitioned make profile-fused
+python3 benchmark/matched.py --profiles build
+```
 
 #### Same partitioned proof against C
 

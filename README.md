@@ -15,7 +15,7 @@
 
 The second row uses `--huge-pages` and a [modified C control](benchmark/reference-thp.py) that reserves vectors and an input buffer to obtain comparable huge-page coverage. The x86 launcher uses an [external SSE2 scan](RESULTS.md#finding-declaration-names) to propose declaration names. The verified checker validates the proposals.
 
-**Fastest measured build.** `build/checker-fused` has its [own clean proof](RESULTS.md#clean-fused-proof). On the original proof with [no page advice](RESULTS.md#fused-application-without-page-advice) it took **70.60 s** against **134.04 s** for unmodified C, a median paired saving of **47.03%** on CPU 11.
+**Fused application handler.** `build/checker-fused` has its [own clean proof](RESULTS.md#clean-fused-proof). On the original proof with [no page advice](RESULTS.md#fused-application-without-page-advice) it took **70.60 s** against **134.04 s** for unmodified C, a median paired saving of **47.03%** on CPU 11. In a [direct comparison without page advice](RESULTS.md#comparing-the-two-x86-images-without-page-advice) the two verified builds were close at 71.41 s and 71.53 s.
 
 **Shorter proofs.** On the [same 81,168,680-claim proof](RESULTS.md#same-partitioned-proof-against-c), the fused image took **45.92 s** median against **100.35 s** for the modified C control. Both requested huge pages. A separate [layout comparison](RESULTS.md#partitioned-atomic-proof) measured **44.68 s** for this file. [Seven proof reductions](benchmark/REDUCTIONS.md) produced a separate, smaller proof with 80,136,980 claims. Both checkers accepted it. The timings exclude offline proof production. [Reproduction commands](#reproduce-a-shorter-native-proof) · [Cold input and zstd timings](RESULTS.md#local-storage-and-compressed-input)
 

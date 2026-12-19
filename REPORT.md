@@ -297,6 +297,10 @@ handler. The [six-pair comparison](RESULTS.md#fusing-the-application-handler)
 with the released image used the same original proof. The fused
 implementation used 2.7% less user CPU time by median paired ratio.
 Variation in page allocation increased the apparent wall-time gain.
+[Repeating that comparison without page advice](RESULTS.md#comparing-the-two-x86-images-without-page-advice)
+gave 71.41 s for the released checker and 71.53 s for the fused one.
+The median paired user-time ratio was 1.0004. We keep the released
+checker as the default.
 
 [Five pairs without page advice](RESULTS.md#fused-application-without-page-advice)
 on the same original proof measured 70.60 s median for the fused image
@@ -319,6 +323,9 @@ image took 48.76 s median on the atomic proof and 44.68 s on the
 reordered one. The number of claims stayed fixed. The median paired
 reduction was 6.88% in elapsed time and 7.42% in user CPU time.
 The 44.68 s figure measures checking the existing certificate.
+[Profiling](RESULTS.md#why-term-placement-helps) found 34.90% fewer
+projection dictionary entries and 29.29% fewer visits while closing
+binders.
 
 A [direct comparison on this same file](RESULTS.md#same-partitioned-proof-against-c)
 gave 45.92 s median for the fused checker and 100.35 s for the
@@ -336,7 +343,7 @@ checker even when resuming from a previous run.
 CPU=18 make test-reduce test-fused-checker
 CPU=12 THROUGH=data make reduce-fermat
 make prove-fused
-CPU=11 make bench-fused-base
+CPU=11 make bench-fused-base bench-fused-no-hints
 CPU=17 make bench-fused-full bench-fused-atoms
 CPU=14 THROUGH=atoms-partitioned make reduce-fermat
 CPU=17 make bench-partition-atoms bench-fused-partition

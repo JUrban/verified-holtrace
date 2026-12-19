@@ -2360,7 +2360,8 @@ subsume-fermat: checker build/sequents
 .PHONY: test-matched
 test-matched:
 	python3 tests/measurements.py
-	@set -e; for results in fused-full separated-pairs partitioned-pairs partition-atoms-pairs; do \
+	python3 benchmark/matched.py --profiles benchmark
+	@set -e; for results in fused-full fused-no-hints separated-pairs partitioned-pairs partition-atoms-pairs; do \
 		python3 benchmark/matched.py --summary benchmark/$$results.json; \
 	done
 .PHONY: test-reduce reduce-fermat test-reduction-report

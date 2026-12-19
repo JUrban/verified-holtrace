@@ -61,6 +61,7 @@ def altered(check, report):
         reject(check, path)
 
 
+layout(read("fused-no-hints"), False)
 for name in ("fused-full", "partition-atoms-pairs"):
     layout(read(name), True)
 for name in ("paired-fused-base", "paired-fused-atoms", "paired-fused-partition"):
@@ -73,6 +74,12 @@ for row, name in ((a, "paired-fused-atoms"), (b, "paired-fused-partition")):
     comparison = read(name)
     require((comparison["file"], comparison["sha256"], comparison["claims"])
             == (row["path"], row["sha256"], row["claims"]), name)
+profile = read("typed-fused-profile-atoms")
+matched.profile_summary(profile, a)
+reject(matched.profile_summary, profile, b)
+reject(matched.profile_summary, dict(profile, full=False), a)
+reject(matched.profile_summary, dict(profile, total=0), a)
+reject(matched.profile_summary, dict(profile, image="0"*64), a)
 reject(layout, pair, False)
 pair["pairs"][1].reverse()
 altered(matched.summarize, pair)
