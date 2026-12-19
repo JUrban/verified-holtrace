@@ -254,6 +254,30 @@ Median within-pair wall-time ratio (`verified-holtrace` / `reference-snapshot`) 
 | `build/reference-snapshot/holtrace-verify` | 127.915 | 127.164–129.399 | 115.988 | 12.412 | 23,071,960 | 99.7309%–99.7309% |
 | `build/verified-holtrace` | 58.751 | 58.437–59.293 | 54.926 | 3.786 | 21,958,396 | 99.9978%–99.9979% |
 
+## Combined checker against unmodified C
+
+[Raw measurements](paired-checker-base.json)
+
+| Group | Program | Wall s | Sample s | AnonHugePages KiB | Anonymous KiB | Coverage |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | `holtrace-20261122` | 137.223 | 45.045 | 0 | 10,808,412 | 0.0000% |
+| 1 | `verified-holtrace` | 73.467 | 45.045 | 0 | 11,304,164 | 0.0000% |
+| 2 | `verified-holtrace` | 73.644 | 45.045 | 0 | 11,302,808 | 0.0000% |
+| 2 | `holtrace-20261122` | 137.731 | 45.045 | 0 | 10,808,408 | 0.0000% |
+| 3 | `holtrace-20261122` | 136.872 | 45.045 | 0 | 10,808,408 | 0.0000% |
+| 3 | `verified-holtrace` | 72.763 | 45.045 | 0 | 11,515,492 | 0.0000% |
+| 4 | `verified-holtrace` | 72.759 | 45.045 | 0 | 11,516,996 | 0.0000% |
+| 4 | `holtrace-20261122` | 136.197 | 45.045 | 0 | 10,808,416 | 0.0000% |
+| 5 | `holtrace-20261122` | 136.839 | 45.045 | 0 | 10,808,412 | 0.0000% |
+| 5 | `verified-holtrace` | 72.892 | 45.045 | 0 | 11,489,288 | 0.0000% |
+
+Median within-pair wall-time ratio (`verified-holtrace` / `holtrace-20261122`) was 0.5342, ranging from 0.5316 to 0.5354.
+
+| Program | Median s | Range s | User s | System s | Peak RSS KiB | Coverage range |
+|---|---:|---:|---:|---:|---:|---:|
+| `build/holtrace-20261122/holtrace-verify` | 136.872 | 136.197–137.731 | 121.018 | 16.191 | 23,052,332 | 0.0000%–0.0000% |
+| `build/verified-holtrace` | 72.892 | 72.759–73.644 | 59.407 | 13.017 | 21,136,696 | 0.0000%–0.0000% |
+
 ## C vector allocation controls
 
 [Raw measurements](all-hints.json)

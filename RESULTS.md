@@ -2145,6 +2145,23 @@ The median within-pair wall-time ratio was 0.4595 (range 0.4582–0.4601).
 These comparisons include the whole launcher call, input mapping,
 declaration checks and final goal comparison on the checker side.
 
+### Combined checker without page advice
+
+[Five alternating pairs](benchmark/paired-checker-base.json) on CPU 17
+used warm pruned FLT and the original C executable. Proof jobs were
+active on other cores. A separate trace rewrite also ran during part
+of the series. All ten checks succeeded, with zero huge-page coverage
+in each [45-second sample](benchmark/PAGES.md#combined-checker-against-unmodified-c).
+
+| Program | Median s | Range s | Median user s | Median system s | Peak RSS KiB |
+|---|---:|---:|---:|---:|---:|
+| Unmodified C | 136.872 | 136.197–137.731 | 121.018 | 16.191 | 23,052,332 |
+| Combined | 72.892 | 72.759–73.644 | 59.407 | 13.017 | 21,136,696 |
+
+The median within-pair wall-time ratio was 0.5342 (range 0.5316–0.5354).
+This uses the original pruned file with the same SHA-256 digest and
+all 109,639,392 claims in both programs.
+
 ### Experimental filtered interner
 
 `make typed-filter` builds `build/typed-filter` in the wide configuration.
@@ -2499,6 +2516,20 @@ inside the implications of the latter two theorems. Neither run
 activated the extra axiom proposed in HOL Light’s `Model/modelset.ml`.
 These proofs extend the functional arithmetic result. They do not
 alter the linked image.
+
+### Segmented reference replay
+
+A clean `make semantic` at
+[`7afaf16`](https://github.com/JUrban/verified-holtrace/tree/7afaf166ce0489a2411cf8e41b852378a0fedea0)
+passed `SEMANTIC_CHECKED`. The first archives had used an x86 tactic
+in the standalone proof. Replacing it with three applications of
+`GEN_TAC` let the replay run from HOL Light alone. The closure audit
+includes [HT_CUT_CHECK_SOUND, HT_CUT_FERMAT and HT_CUT_ARITH](proof/cut_link.ml).
+The [kernel reductions](proof/cut_examples.ml) check two files under
+an empty axiom policy, ten rejections, identical and conflicting
+definitions, and two files that independently introduce the same
+polymorphic subset type. The [machine check](#combined-checker)
+continues to use a self-contained file.
 
 ### Compact machine proof replay
 

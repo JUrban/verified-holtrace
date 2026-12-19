@@ -136,6 +136,7 @@ Run `make test-pages` to check this report against the raw data.""")
         ("Direct dispatch against the reserved C snapshot", "paired-late-snapshot"),
         ("Direct dispatch without page advice", "paired-late-base"),
         ("Combined checker against the reserved C snapshot", "paired-checker-snapshot"),
+        ("Combined checker against unmodified C", "paired-checker-base"),
         ("C vector allocation controls", "all-hints"),
         ("Page advice only in the x86 launchers", "thp-triples"),
     ):
