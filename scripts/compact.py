@@ -52,6 +52,8 @@ def stores(root):
 
 
 def specialize(root):
+    import near
+    near.generate(root)
     stores(root)
     edit(root, "node", ("LENGTH ks <= cap /\\ cap <= 2 EXP 60",
                         "LENGTH ks <= cap /\\ cap < 2 EXP 31"))
@@ -92,7 +94,8 @@ let HT_TD_SEED_WORDS ="""),
     # Also replay the alternate projection routine. Its object bytes are
     # audited independently until the mask build has a full call theorem.
     with (root/"proof/startup_model.ml").open("a") as out:
-        print('\nneeds "../../proof/mask_emit.ml";;', file=out)
+        print('\nneeds "../../proof/near_probe.ml";;', file=out)
+        print('needs "../../proof/mask_emit.ml";;', file=out)
         print('needs "../../proof/mask_verify.ml";;', file=out)
     script = root/"scripts/prove.sh"
     src = script.read_text()
@@ -109,5 +112,5 @@ let HT_TD_SEED_WORDS ="""),
                                  "HT_STARTUP;HT_START_FRAME;HT_START_DATA;HT_COMPACT_PROBE;HT_MAPPEND;HT_MCLASSIFY;HT_MEMIT;"
                                  "HT_MCLOSE_INSPECT;HT_MCLOSE_READY;HT_MORIGIN_COMPARE;"
                                  "HT_MCLOSE_JOIN;HT_MCLOSE_SUBROUTINE;"
-                                 "HT_COMPACT_WALK;HT_COMPACT_FAIL;HT_COMPACT_GENERAL;HT_BIND_SUBROUTINE;"
+                                 "HT_MAJOR_PACK;HT_NEAR_GENERAL;HT_COMPACT_WALK;HT_COMPACT_FAIL;HT_COMPACT_GENERAL;HT_BIND_SUBROUTINE;"
                                  "HT_FILTER_MISS;HT_COMPACT_SEED;"))

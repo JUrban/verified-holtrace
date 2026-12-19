@@ -1,4 +1,4 @@
-/* Compare the complete 77-byte binder against a flat list of seen keys.
+/* Compare the complete binder against a flat list of seen keys.
    Check the entire bucket array and link representation after every call. */
 #include <assert.h>
 #include <stdint.h>
@@ -20,6 +20,16 @@ static void reset(void) {
     memset(wanted, 0, sizeof wanted);
 }
 
+static unsigned bucket(uint64_t key, unsigned limit) {
+    uint32_t mix = key * UINT64_C(0x61c3c031) >> 36;
+#ifdef HT_NEAR_HASH
+    uint32_t a = (key>>31)&0x7fffffff, b = key&0x7fffffff;
+    return ((a>b ? a : b) + (mix&1023)) & 0x0fffffff & limit;
+#else
+    return mix & limit;
+#endif
+}
+
 static void check(uint64_t key, unsigned limit) {
     assert(used <= limit && limit <= N);
     uint64_t id = 0;
@@ -27,7 +37,7 @@ static void check(uint64_t key, unsigned limit) {
         if (expected[i].key == key) id = i+1;
     uint64_t got = ht_bind(actual, used, limit, key, buckets);
     if (!id && used < limit) {
-        unsigned b = (key * UINT64_C(0x61c3c031) >> 36) & limit;
+        unsigned b = bucket(key, limit);
         uint64_t old = wanted[b];
         expected[used] = (struct record){key, (uint32_t)old};
         id = ++used;
@@ -46,6 +56,18 @@ int main(void) {
     check(1, 1);
     check(UINT64_C(1) << 63, 1);
     reset();
+#ifdef HT_NEAR_HASH
+    /* Many distinct keys in one bucket with one residue. */
+    uint64_t k = 0;
+    while (used < N) {
+        k += 32;
+        if (!bucket(k,N)) check(k,N);
+    }
+    assert(buckets[0] == (UINT64_C(1) << 32) + 2*N);
+    for (unsigned i = 0; i < N; i++) check(expected[i].key, N);
+    do { k += 32; } while (bucket(k,N));
+    check(k, N);
+#else
     check(0, N);
     check(1, N);
     assert(buckets[0] == (UINT64_C(3) << 32) + 4 && actual[1].next == 2);
@@ -55,6 +77,7 @@ int main(void) {
     for (unsigned i = 0; i < N; i++) check(expected[i].key, N);
     check(UINT64_C(999) << 45, N);
     check(31, N);
+#endif
     for (unsigned limit = 127; limit <= 256; limit += 43) {
         reset();
         uint64_t x = 1;
@@ -64,5 +87,5 @@ int main(void) {
         }
         assert(used == limit);
     }
-    puts("PASS: compact binder, type seeds, 256-deep chain, full hits and misses");
+    puts("PASS: filtered binder, 256-deep chain, full hits and misses");
 }

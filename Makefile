@@ -1828,3 +1828,16 @@ bench-locality: test-locality
 	CPU=$${CPU:-17} python3 benchmark/local-run.py >build/local-prefix.json
 bench-locality-full: test-locality
 	CPU=$${CPU:-17} python3 benchmark/local-run.py --full >build/local-full.json
+
+build/near.o: src/compact.S | build
+	$(CC) -DHT_NEAR_HASH -c -o $@ $<
+build/near.bin: build/near.o
+	objcopy -O binary -j .text $< $@
+
+.PHONY: test-near
+build/near-test: tests/compact.c build/near.o
+	$(CC) $(CFLAGS) -DHT_NEAR_HASH -o $@ $^
+test-near: build/near-test build/near.bin build/compact-test
+	test $$(wc -c <build/near.bin) = 115
+	build/near-test
+	build/compact-test

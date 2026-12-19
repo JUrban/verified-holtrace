@@ -124,7 +124,7 @@ def main():
         shutil.copy(out/("typed"+suffix), build/(target+suffix))
     if args.mask or (args.compact and args.compose):
         shutil.copy(out/"typed.bin", out/"typed-compact.bin")
-        subprocess.run(["make", "link-start", "build/mask_project.bin"], cwd=root, check=True)
+        subprocess.run(["make", "link-start", "build/mask_project.bin", "build/near.o"], cwd=root, check=True)
         starter = "typed-mask-start" if args.mask else "typed-start"
         for suffix in ("", ".bin", ".image"):
             shutil.copy(out/("typed-start"+suffix), build/(starter+suffix))
