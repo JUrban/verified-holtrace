@@ -46,15 +46,17 @@ proof](README.md#single-file-conversion) through `make prune-fermat`.
 Choose an available CPU in place of 17.
 
 ```sh
-CPU=17 make challenge-merged
+CPU=17 make challenge-sparse
+taskset -c 17 build/verified-holtrace --huge-pages fermat build/fermat-sparse.50
 ```
 
-This produces `build/fermat-merged.50`. It builds missing stages in
+The first command produces `build/fermat-sparse.50`. It builds missing stages in
 order and checks each new certificate and the original control with
 both programs. Each target can also be run separately. A matching
 cached file skips generation. The checkers always start from scratch.
 An existing file with the wrong digest stops the run. Use `FRESH=1`
-to rerun the chosen stage even with a cached file.
+to rerun the chosen stage even with a cached file. The second command
+runs the same verifier on the same bytes with huge pages requested.
 
 | Make target | Result under `build/` | Work before checking | Extra temporary space |
 |---|---|---|---:|
@@ -62,6 +64,7 @@ to rerun the chosen stage even with a cached file.
 | `challenge-shared` | `fermat-shared.50` | Find substitutions and [share proofs](#sharing-derivations) | 5 GB |
 | `challenge-lifted` | `fermat-lifted.50` | Two rounds of [lemma synthesis](#learning-lemmas-from-repeated-proofs) | 4.2 GB |
 | `challenge-merged` | `fermat-merged.50` | [Merge repeated proofs and prune](#merging-the-learned-proofs) | 4.2 GB |
+| `challenge-sparse` | `fermat-sparse.50` | [Place variable declarations](#variable-placement) | 2.1 GB |
 
 Allow room for the reduction stages and retained certificates as well.
 The substitution search and shared proofs take about 15 minutes on this
@@ -84,7 +87,8 @@ claims about small timing differences.
 
 CPU 17, Intel Xeon Platinum 8173M, warm local input, no page advice.
 Each row reports one pair. The control ran C first and the candidates
-ran x86 first. Other cores were doing proof production. The
+ran x86 first. Earlier runs shared the host with proof production.
+We waited for those jobs to finish before the sparse pair. The
 [five-pair release study](RESULTS.md#combined-checker-without-page-advice)
 remains the primary speed comparison.
 
@@ -96,11 +100,12 @@ remains the primary speed comparison.
 | [Shared lemmas](benchmark/challenge-shared.json) | 57,093,297 | 2,137,835,746 | 40.37 | 81.62 | 12,432,944 | 13,383,596 |
 | [Learned lemmas](benchmark/challenge-lifted.json) | 53,023,789 | 2,050,797,664 | 41.08 | 80.18 | 11,960,748 | 12,984,876 |
 | [Merged](benchmark/challenge-merged.json) | **52,629,113** | 2,021,240,793 | 40.10 | 80.83 | 11,909,736 | 12,849,580 |
+| [Same claims, sparse placement](benchmark/challenge-sparse.json) | **52,629,113** | 2,032,863,302 | 37.09 | 75.84 | 11,943,744 | 12,863,916 |
 
 The [control recorded during the two lemma experiments](benchmark/challenge-share-control.json)
-took 70.57 s on x86 and 135.66 s in C. The three shortest proofs
-are within a second of each other in the x86 column. Single pairs cannot
-establish their speed ranking.
+took 70.57 s on x86 and 135.66 s in C. Two layouts tie on claims. The merged file
+is smaller, while sparse had the lower x86 time. Host load also changed.
+Single pairs cannot establish their speed ranking.
 
 A [repeat run](benchmark/challenge-repeat.json) of `CPU=17 make challenge`
 reused the certificates and checked both again from the beginning.
@@ -189,8 +194,8 @@ The sparse file has SHA-256
 After `make challenge-merged` the [timing script](benchmark/layout_time.py)
 generates missing layouts and checks their digests. It launches a new
 process for every check, reads memory coverage once, and checks file
-and executable hashes after the series. Use `CPU=17 PROFILE_PROOF=sparse
-make profile-checker` to repeat the count audit. The other profile
+and executable hashes after the series. Use
+`CPU=17 PROFILE_PROOF=sparse make profile-checker` to repeat the count audit. The other profile
 names are `merged` and `palette`.
 
 ```sh

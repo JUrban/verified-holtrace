@@ -2497,3 +2497,7 @@ challenge-lifted: test-repack build/measure
 challenge-merged: test-repack build/measure build/sequents
 	test -e build/fermat-lifted.50 || $(MAKE) challenge-lifted
 	ulimit -s 262144 && CPU=$${CPU:-17} python3 benchmark/shared_proof.py --merge $(if $(filter 1,$(FRESH)),--fresh)
+.PHONY: challenge-sparse
+challenge-sparse: test-repack build/measure
+	test -e build/fermat-merged.50 || $(MAKE) challenge-merged
+	ulimit -s 262144 && CPU=$${CPU:-17} python3 benchmark/shared_proof.py --sparse $(if $(filter 1,$(FRESH)),--fresh)

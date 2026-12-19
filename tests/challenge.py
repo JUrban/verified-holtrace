@@ -38,6 +38,14 @@ for left,right in zip(profiles,profiles[1:-1]):
     assert right["proof"]["bytes"] < left["proof"]["bytes"]
     assert right["proof"]["terms"] < left["proof"]["terms"]
 assert programs()["x86"]["image"] == IMAGE
+sparse = json.loads(Path("benchmark/challenge-sparse.json").read_text())
+assert sparse["programs"] == profiles[0]["programs"] and not sparse["page_advice"]
+assert sparse["cpu"] == profiles[0]["cpu"] and sparse["order"] == ["x86","c"]
+assert sparse["proof"]["sha256"] == LAYOUTS["sparse"]
+assert sparse["proof"]["checker"] == profiles[0]["proof"]["checker"]
+assert sparse["proof"]["claims"] == profiles[5]["proof"]["claims"]
+assert f'{sparse["proof"]["claims"]} thms' in sparse["proof"]["reference"]
+assert all(v["wall_s"] > 0 and v["rss_kib"] > 0 for v in sparse["samples"].values())
 for name,sha in {**LAYOUTS,"merged":profiles[5]["proof"]["sha256"]}.items():
     run = json.loads(Path(f"benchmark/typed-combined-profile-{name}.json").read_text())
     assert run["sha256"] == sha and run["image"] == IMAGE and run["full"]

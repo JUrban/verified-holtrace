@@ -199,7 +199,19 @@ theorems. The result is a standalone HOLTrace 1 proof. The linked
 checker reads it from the beginning with exactly the original FLT task.
 
 ```sh
-CPU=17 make challenge-merged                 # shortest proof and paired control
+CPU=17 make challenge-sparse
+taskset -c 17 build/verified-holtrace --huge-pages fermat build/fermat-sparse.50
+```
+
+The first command generates the [shorter proof](CHALLENGE.md#reproduction)
+and runs both checkers without page advice. The second runs the same
+released checker with huge pages requested. For the [four alternating
+pairs](CHALLENGE.md#the-30-second-run), run
+`CPU=17 python3 benchmark/layout_time.py --baseline`.
+
+The older reduction and checker experiments have separate targets.
+
+```sh
 CPU=18 make test-reduce                      # public controls, including restart
 CPU=14 THROUGH=atoms-partitioned make reduce-fermat
 make fused-checker                           # build the faster linked checker
@@ -219,6 +231,7 @@ substitution. `make challenge` includes these reductions and reproves the norms.
 `make challenge-shared` adds the substitution search and shared lemmas.
 `make challenge-lifted` then generalizes repeated derivations twice.
 `make challenge-merged` removes new duplicates and prunes the final proof.
+`make challenge-sparse` changes variable placement for that proof.
 
 | Stage | Native FLT proof in `build/` | Claims | Named term declarations |
 |---|---|---:|---:|
@@ -234,6 +247,7 @@ substitution. `make challenge` includes these reductions and reproves the norms.
 | [Shared lemmas](CHALLENGE.md#sharing-derivations) | `fermat-shared.50` | 57,093,297 | 120,602,522 |
 | [Learned lemmas](CHALLENGE.md#learning-lemmas-from-repeated-proofs) | `fermat-lifted.50` | 53,023,789 | 114,612,586 |
 | [Merged](CHALLENGE.md#merging-the-learned-proofs) | `fermat-merged.50` | 52,629,113 | 114,411,176 |
+| [Sparse placement](CHALLENGE.md#variable-placement) | `fermat-sparse.50` | 52,629,113 | 114,641,056 |
 
 See the [first seven reductions](benchmark/REDUCTIONS.md) and
 [proof generation and timings](CHALLENGE.md#measurements).

@@ -1,5 +1,11 @@
 # Measured results
 
+The [proof-shortening results](CHALLENGE.md#the-30-second-run) use
+the released checker on a new, standalone FLT certificate with
+52,629,113 claims. It took **29.99 seconds median** in four single-core
+runs with huge pages. The [original comparison](#combined-checker-without-page-advice)
+uses the 109,639,392-claim control throughout.
+
 ## Linked Fermat replays
 
 The [upstream run](README.md#fermat) exited successfully with the exact
