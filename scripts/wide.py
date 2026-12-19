@@ -106,8 +106,8 @@ def main():
     parser.add_argument("--deep", action="store_true", help="use a 384 KiB work stack")
     parser.add_argument("--framer-task", action="store_true", help="prove and emit the framer task")
     args = parser.parse_args()
-    if args.fused and (not args.checker or args.profile or args.deep or args.framer_task):
-        parser.error("--fused requires --checker without --deep, --profile or --framer-task")
+    if args.fused and (not args.checker or args.deep or args.framer_task):
+        parser.error("--fused requires --checker without --deep or --framer-task")
     if args.deep and (not args.checker or args.profile):
         parser.error("--deep requires --checker without profiling")
     if args.framer_task and not (args.checker and args.compose):
@@ -266,6 +266,8 @@ def main():
                 subprocess.run(["make", "link-near-profile"], cwd=root, check=True)
                 name = target+"-profile"
                 mode = "--checker" if args.checker else "--marker" if args.marker else "--refs" if args.refs else "--near"
+                if args.fused:
+                    mode = "--fused"
                 size = os.environ.get("PROFILE_MIB", "full")
                 if size != "full":
                     size = str(int(size))
@@ -274,7 +276,8 @@ def main():
                 if args.checker:
                     proof = os.environ.get("PROFILE_PROOF",
                         "shortened" if os.environ.get("PROFILE_SHORT") == "1" else "pruned")
-                    if proof not in ("pruned", "shortened", "subsumed", "instances", "closed", "aligned", "separated", "partitioned", "lambda", "poly"):
+                    if proof not in ("pruned", "shortened", "subsumed", "instances", "closed", "aligned", "separated", "partitioned",
+                                     "lambda", "poly", "atoms", "atoms-partitioned", "data"):
                         raise ValueError("unexpected proof variant")
                     if proof != "pruned":
                         name += "-"+proof

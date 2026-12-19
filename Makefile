@@ -2428,7 +2428,9 @@ test-fused-cosim: fused-checker
 	tests/cosim.sh --fused
 bench-fused-full: checker fused-checker build/measure
 	CPU=$${CPU:-17} python3 benchmark/matched.py fused --huge-pages >build/fused-full.json
-.PHONY: profile-checker
+.PHONY: profile-checker profile-fused
+profile-fused:
+	CPU=$${CPU:-14} python3 scripts/wide.py --checker --fused --profile
 profile-checker:
 	CPU=$${CPU:-17} python3 scripts/wide.py --checker --profile
 .PHONY: bench-checker-snapshot bench-checker-base
