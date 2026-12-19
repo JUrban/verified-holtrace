@@ -47,10 +47,11 @@ let HT_OUTER_DEFINED = prove
   let args = [`pc+15185`;sp;`word(pc+54):int64`;layout;`symbols:int64`;`nc:num`;
       `pc:num`;`word_sub stack (word 24):int64`;`classes:int64`;`env:(string#term)list`;
       `tys:type list`;`tms:term list`;`prior:num->type->bool`;`old:num->term->bool`;
-      `word_add u (word 1):int64`;`xs:byte list`] in
+      `word_add u (word 1):int64`;`xs:byte list`;
+      `\tm. ht_opaque_term env tys tms (CONS 99 (MAP val (xs:byte list))) = SOME tm`] in
   MP_TAC(SPECL args HT_OQ_INSERT) THEN
   ANTS_TAC THENL
-   [ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_OQ_SPACE THEN MAP_EVERY EXISTS_TAC
+   [ASM_SIMP_TAC[HT_OQ_HISTORY] THEN MATCH_MP_TAC HT_OQ_SPACE THEN MAP_EVERY EXISTS_TAC
       [`a:int64`;`bs:byte list`;`input:byte list`;`c:byte`;`more:byte list`] THEN ASM_REWRITE_TAC[];
     DISCH_THEN HT_CHAIN_TAC] THENL
    [ASM_REWRITE_TAC[ht_oq_fixed] THEN MATCH_MP_TAC HT_KNOWN_KEEP THEN

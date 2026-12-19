@@ -17,9 +17,19 @@ let HT_OQ_JOIN = prove
  (`!stack s t u. ht_visit_post stack s t /\ ht_visit_post stack t u ==> ht_visit_post stack s u`,
   REWRITE_TAC[ht_visit_post;ht_claim_regs] THEN MESON_TAC[HT_OUTER_PROTECTED_TRANS]);;
 
+let ht_oq_permits = new_definition
+ `ht_oq_permits env tys tms args accept <=>
+    !tm name ty. ht_read_qualified (word 99) tys tms args = SOME tm /\
+       tm = Var (ht_const name) ty /\ ht_guarded_origin env name ty ==> accept tm`;;
+
+let HT_OQ_HISTORY = prove
+ (`!env tys tms args. ht_history env ==>
+    ht_oq_permits env tys tms args (\tm. ht_opaque_term env tys tms (CONS 99 args) = SOME tm)`,
+  REWRITE_TAC[ht_oq_permits] THEN MESON_TAC[HT_READ_DEFINED;HT_GUARDED_ORIGIN]);;
+
 let ht_oq_resolve_spec =
- `!pc stack ra ctx env tys tms args tm z.
-    ht_history env ==>
+ `!pc stack ra ctx env tys tms args tm z accept.
+    ht_oq_permits env tys tms args accept ==>
     ensures x86
      (\s. bytes_loaded s (word pc) ht_opaquegate_mc /\
           read RIP s = word(pc+209) /\ read RSP s = stack /\ read RAX s = z /\
@@ -28,7 +38,7 @@ let ht_oq_resolve_spec =
             ht_read_qualified (word 99) tys tms args = SOME tm /\
             ?ptr nc tb names types nodes.
              ht_od_site pc stack ra ctx ptr nc tb env (CONS tm tms) names types nodes s))
-     (ht_od_accept stack ra (~(z = word 0) /\ ht_opaque_term env tys tms (CONS 99 args) = SOME tm))
+     (ht_od_accept stack ra (~(z = word 0) /\ accept tm))
      (ht_visit_post stack)`;;
 
 let HT_OQ_RESOLVE = prove
@@ -57,7 +67,7 @@ let HT_OQ_RESOLVE = prove
   X_GEN_TAC `v:x86state` THEN REWRITE_TAC[ht_od_accept] THEN STRIP_TAC THEN ht_og_now THEN
   BETA_TAC THEN CONJ_TAC THENL
    [ASM_REWRITE_TAC[];MATCH_MP_TAC HT_OQ_JOIN THEN EXISTS_TAC `u:x86state` THEN ASM_REWRITE_TAC[];
-    ASM_REWRITE_TAC[] THEN DISJ2_TAC THEN MATCH_MP_TAC HT_READ_DEFINED THEN
+    ASM_REWRITE_TAC[] THEN DISJ2_TAC THEN FIRST_ASSUM (MATCH_MP_TAC o GEN_REWRITE_RULE I [ht_oq_permits]) THEN
     MAP_EVERY EXISTS_TAC [`name:string`;`ty:type`] THEN
     RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `tm = Var (ht_const name) ty`]) THEN ASM_REWRITE_TAC[];
     MATCH_MP_TAC HT_OQ_JOIN THEN EXISTS_TAC `u:x86state` THEN ASM_REWRITE_TAC[]]);;

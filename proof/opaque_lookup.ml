@@ -72,7 +72,7 @@ let HT_OD_FAIL = prove
   MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN ASM_REWRITE_TAC[ht_od_accept]);;
 
 let ht_od_reject mid =
-  HT_CHAIN_TAC(SPECL(ht_od_args@[`ht_specializes env name ty`]) HT_OD_FAIL) THENL
+  HT_CHAIN_TAC(SPECL(ht_od_args@[`ht_guarded_origin env name ty`]) HT_OD_FAIL) THENL
    [ASM_REWRITE_TAC[];ht_od_lift mid];;
 
 let ht_od_check_spec =
@@ -83,7 +83,7 @@ let ht_od_check_spec =
      (\s. ht_od_site pc stack ra ctx ptr nc tb env tms names types nodes s /\
           read RIP s = word(pc+283) /\ read RSP s = stack /\
           read R14 s = i /\ read R15 s = b /\ read RAX s = j /\ read RSI s = a)
-     (ht_od_accept stack ra (ht_specializes env name ty)) (ht_visit_post stack)`;;
+     (ht_od_accept stack ra (ht_guarded_origin env name ty)) (ht_visit_post stack)`;;
 
 let HT_OD_CHECK = prove
  (ht_od_check_spec,
@@ -113,7 +113,7 @@ let ht_od_find_spec =
      (\s. ht_od_site pc stack ra ctx ptr nc tb env tms names types nodes s /\
           read RIP s = word(pc+269) /\ read RSP s = stack /\
           read R14 s = i /\ read R15 s = b /\ read RAX s = u)
-     (ht_od_accept stack ra (ht_specializes env name ty)) (ht_visit_post stack)`;;
+     (ht_od_accept stack ra (ht_guarded_origin env name ty)) (ht_visit_post stack)`;;
 
 let HT_OD_FIND = prove
  (ht_od_find_spec,
@@ -152,7 +152,7 @@ let ht_od_use_spec =
     ensures x86
      (\s. ht_od_site pc stack ra ctx ptr nc tb env tms names types nodes s /\
           read RIP s = word(pc+243) /\ read RSP s = stack /\ read RAX s = i /\ read RSI s = b)
-     (ht_od_accept stack ra (ht_specializes env name ty)) (ht_visit_post stack)`;;
+     (ht_od_accept stack ra (ht_guarded_origin env name ty)) (ht_visit_post stack)`;;
 
 let HT_OD_USE = prove
  (ht_od_use_spec,
@@ -177,7 +177,7 @@ let ht_od_resolve_spec =
     ensures x86
      (\s. ht_od_site pc stack ra ctx ptr nc tb env (CONS (Var (ht_const name) ty) more) names types nodes s /\
           read RIP s = word(pc+218) /\ read RSP s = stack)
-     (ht_od_accept stack ra (ht_specializes env name ty)) (ht_visit_post stack)`;;
+     (ht_od_accept stack ra (ht_guarded_origin env name ty)) (ht_visit_post stack)`;;
 
 let HT_OD_RESOLVE = prove
  (ht_od_resolve_spec,

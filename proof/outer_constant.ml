@@ -1,7 +1,8 @@
 (* The c branch can reject immediately, delegate to the pure handler
    or call the qualified wrapper. Both handlers check the actual name,
    so soundness needs no assumption about the dispatcher's choice. *)
-needs "../../proof/outer_user.ml";;
+needs "../../proof/outer_qspace.ml";;
+needs "../outer-proof/opaque_decode.ml";;
 
 let ht_oq_branch = new_definition
  `ht_oq_branch pc ctx a n s <=>

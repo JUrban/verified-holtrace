@@ -43,8 +43,8 @@ let HT_OQ_FIXED = prove
     MP_TAC(SPECL [a;w;`s:x86state`;`t:x86state`] HT_OUTER_WORD)) THEN ASM_REWRITE_TAC[]);;
 
 let ht_oq_checked_spec =
- `!pc stack ra layout symbols nc home body classes env tys tms prior old args z.
-    ht_oq_space pc stack layout symbols nc /\ ht_place layout home body classes /\ ht_history env ==>
+ `!pc stack ra layout symbols nc home body classes env tys tms prior old args z accept.
+    ht_oq_space pc stack layout symbols nc /\ ht_place layout home body classes /\ ht_oq_permits env tys tms args accept ==>
     ensures x86
      (\s. ht_oq_fixed pc stack ra layout symbols nc env tms s /\
           read RBX s = FST layout /\ read RIP s = word(pc+209) /\ read RSP s = stack /\ read RAX s = z /\
@@ -52,7 +52,7 @@ let ht_oq_checked_spec =
                               ht_known prior old layout tys (CONS tm tms) s))
      (\t. read RIP t = ra /\ read RSP t = word_add stack (word 8) /\
           (read RAX t = word 0 \/
-           ?tm. ht_opaque_term env tys tms (CONS 99 args) = SOME tm /\
+           ?tm. accept tm /\
                 ht_known prior old layout tys (CONS tm tms) t))
      (ht_visit_post stack)`;;
 
@@ -64,7 +64,7 @@ let HT_OQ_CHECKED = prove
     let rev = rev(CONJUNCTS h) in MAP_EVERY ASSUME_TAC (tl rev) THEN
     X_CHOOSE_THEN `tm:term` (LABEL_TAC "status") (hd rev)) THEN
   MP_TAC(SPECL [`pc:num`;`stack:int64`;`ra:int64`;ht_t_ctx;`env:(string#term)list`;
-     `tys:type list`;`tms:term list`;`args:num list`;`tm:term`;`z:int64`] HT_OQ_RESOLVE) THEN
+     `tys:type list`;`tms:term list`;`args:num list`;`tm:term`;`z:int64`;`accept:term->bool`] HT_OQ_RESOLVE) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL
    [ASM_REWRITE_TAC[] THEN DISCH_TAC THEN REMOVE_THEN "status" (STRIP_ASSUME_TAC o
       REWRITE_RULE[ASSUME `~(z:int64 = word 0)`]) THEN
@@ -79,8 +79,9 @@ let HT_OQ_CHECKED = prove
   RULE_ASSUM_TAC (REWRITE_RULE[ht_visit_post]) THEN ASM_REWRITE_TAC[]);;
 
 let ht_oq_insert_spec =
- `!pc stack ra layout symbols nc home body classes env tys tms prior old a bs.
-    ht_oq_space pc stack layout symbols nc /\ ht_place layout home body classes /\ ht_history env /\
+ `!pc stack ra layout symbols nc home body classes env tys tms prior old a bs accept.
+    ht_oq_space pc stack layout symbols nc /\ ht_place layout home body classes /\
+    ht_oq_permits env tys tms (MAP val bs) accept /\
     ht_wrapper_space layout ht_wrapq_mc (pc+1328) (word_sub stack (word 8)) a bs classes ==>
     ensures x86
      (\s. ht_oq_fixed pc stack ra layout symbols nc env tms s /\
@@ -92,7 +93,7 @@ let ht_oq_insert_spec =
           ht_input s a bs /\ ht_digits classes s /\ ht_shorts classes s /\ ht_known prior old layout tys tms s)
      (\t. read RIP t = ra /\ read RSP t = word_add stack (word 8) /\
           (read RAX t = word 0 \/
-           ?tm. ht_opaque_term env tys tms (CONS 99 (MAP val bs)) = SOME tm /\
+           ?tm. accept tm /\
                 ht_known prior old layout tys (CONS tm tms) t))
      (\s t. ht_claim_regs s t /\ ht_protected (CONS (ht_visit_area stack,49152) (ht_writable layout (word_sub stack (word 8)))) s t)`;;
 
@@ -110,7 +111,7 @@ let HT_OQ_INSERT = prove
   DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "status") (STRIP_ASSUME_TAC o REWRITE_RULE[ht_wrapper_frame])) THEN
   MP_TAC(SPECL [`pc:num`;`stack:int64`;`ra:int64`;layout;`symbols:int64`;`nc:num`;
       `home:num`;`body:int64`;`classes:int64`;`env:(string#term)list`;`tys:type list`;`tms:term list`;
-      `prior:num->type->bool`;`old:num->term->bool`;`MAP val (bs:byte list)`;`read RAX u:int64`] HT_OQ_CHECKED) THEN
+      `prior:num->type->bool`;`old:num->term->bool`;`MAP val (bs:byte list)`;`read RAX u:int64`;`accept:term->bool`] HT_OQ_CHECKED) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL
    [ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_OQ_FIXED THEN EXISTS_TAC `s:x86state` THEN ASM_REWRITE_TAC[];
     ALL_TAC] THEN

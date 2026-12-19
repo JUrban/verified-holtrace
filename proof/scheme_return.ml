@@ -103,6 +103,16 @@ let HT_SCHEME_SUBROUTINE = prove
   MP_TAC(SPECL [`stack:int64`;`t:x86state`;`u:x86state`] HT_SM_RETURN_KEEP) THEN
   ASM_SIMP_TAC[ht_sm_post]);;
 
+(* Keep the matcher guard in the result. Typed consumers need the
+   exclusion of private type codes when using a C definition. *)
+let ht_guarded_origin = new_definition
+ `ht_guarded_origin env name ty <=>
+    ?rhs. ht_origin env name = SOME rhs /\ ht_guarded_instance (typeof rhs) ty`;;
+
+let HT_GUARDED_ORIGIN = prove
+ (`!env name ty. ht_guarded_origin env name ty ==> ht_specializes env name ty`,
+  REWRITE_TAC[ht_guarded_origin;ht_guarded_instance;HT_SPECIALIZES] THEN MESON_TAC[]);;
+
 let HT_SCHEME_DEFINED = prove
  (`!pc stack tb names types a b env name rhs ty ra.
     ht_origin env name = SOME rhs /\ types (val a) (typeof rhs) /\ types (val b) ty ==>
@@ -111,12 +121,8 @@ let HT_SCHEME_DEFINED = prove
           read RIP s = word pc /\ read RSP s = stack /\ read (memory :> bytes64 stack) s = ra /\
           read RDI s = tb /\ read RSI s = a /\ read RDX s = b)
      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-          (read RAX s = word 0 \/ read RAX s = word 1 /\ ht_specializes env name ty))
+          (read RAX s = word 0 \/ read RAX s = word 1 /\ ht_guarded_origin env name ty))
      (ht_visit_post stack)`,
-  REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[HT_SPECIALIZES;option_INJ;RIGHT_EXISTS_AND_THM;UNWIND_THM2;UNWIND_THM1] THEN
-  ENSURES_POSTCONDITION_TAC
-    `\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-          (read RAX s = word 0 \/ read RAX s = word 1 /\ ht_guarded_instance (typeof rhs) ty)` THEN
-  CONJ_TAC THENL
-   [REWRITE_TAC[ht_guarded_instance] THEN MESON_TAC[];
-    MATCH_MP_TAC HT_SCHEME_SUBROUTINE THEN ASM_REWRITE_TAC[]]);;
+  REPEAT GEN_TAC THEN STRIP_TAC THEN
+  ASM_REWRITE_TAC[ht_guarded_origin;option_INJ;UNWIND_THM2;UNWIND_THM1] THEN
+  MATCH_MP_TAC HT_SCHEME_SUBROUTINE THEN ASM_REWRITE_TAC[]);;

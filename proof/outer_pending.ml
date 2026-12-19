@@ -1,5 +1,6 @@
 (* The c decoder and the C preflight may reject before calling the
    corresponding subroutines. Recover the driver on either path. *)
+needs "../../proof/outer_user.ml";;
 needs "../../proof/outer_checked_slot.ml";;
 
 let ht_outer_return_to = new_definition
