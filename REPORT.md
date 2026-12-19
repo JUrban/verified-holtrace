@@ -74,10 +74,12 @@ implement alpha-equivalence, including capture-avoiding comparisons
 for term and type substitution. Hypotheses are compared in both
 directions. The [compact interner](proof/compact.ml) uses a bit mask
 to exclude impossible bucket hits and checks full keys on collisions.
-The [locality variant](proof/term_hash.ml)
-groups buckets by the larger child ID. It also appends some binder-free
-projections directly. Each claim is validated before publication. At EOF no request may
-remain and all declaration requirements must have been met.
+The [bucket function](proof/term_hash.ml) groups compound terms by
+the larger child ID. Some binder-free projections can be appended
+directly. The [record reader](proof/frame.ml) checks printability
+and locates the terminating line feed in one pass. Each claim is
+validated before publication. At EOF no request may remain and all
+declaration requirements must have been met.
 [The composition](SOUNDNESS.md#composition-of-the-typed-driver)
 discharges every record handler.
 
@@ -110,6 +112,9 @@ own natural numbers. The proof uses the pinned subset
 defining `num` and the recursive arithmetic definitions. The functional
 proof passed a clean replay at `d93b6b0`. [Four clean machine replays](RESULTS.md#semantic-proof-replay)
 passed at `f8785d8`, including the linked compact and locality images.
+The [timed image](RESULTS.md#record-reader-experiment) passed the same
+arithmetic proof at `1c3b054`. Both complete executables were reproduced
+byte for byte.
 
 [HT_PRIME_MACHINE and HT_JORDAN_MACHINE](SOUNDNESS.md#library-instances)
 specialize the same theorem to ONE_OR_PRIME and JORDAN_SCHOENFLIES_S2

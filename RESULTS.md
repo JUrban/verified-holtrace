@@ -1605,6 +1605,14 @@ and tails with `cmp`. The two `typed-scan` executables use the faster
 external name scanner below. Their full images and tails matched
 the clean proof artifacts too.
 
+A second clean `make prove-frame` used
+[the report revision `1c3b054`](https://github.com/JUrban/verified-holtrace/tree/1c3b0542162a2dada41cd32a97fecebb193c3f26).
+This build links both scanners under both page policies as part of
+the proof target. The fresh HOL Light session reported `TYPED_CHECKED`
+through HT_START_ARITH_MACHINE. All four executables, extracted images
+and 25,981-byte checker sections matched the corresponding local builds
+with `cmp`. This includes both timed `typed-scan` executables.
+
 | Artifact | SHA-256 |
 |---|---|
 | `build/typed-frame-base` | `032715680885deb1a09b3dc58d816ea2c039c5c8381dace862d2eb149738b5ac` |
