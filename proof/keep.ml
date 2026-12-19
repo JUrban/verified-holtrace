@@ -51,6 +51,33 @@ let HT_DRIVE_MEMORY = prove
     ASM_REWRITE_TAC[ALLPAIRS;ALL] THEN REPEAT CONJ_TAC THEN NONOVERLAPPING_TAC;
     ASM_MESON_TAC[HT_KEEP_LAYOUT];ASM_MESON_TAC[HT_KEEP_POINTER]]);;
 
+(* Dispatch and queue fallthrough preserve the registers and auxiliary
+   state without running the declaration wrappers. *)
+let ht_aux_drive = new_definition
+ `ht_aux_drive stack aux keep <=>
+    !s t. ht_drive_frame stack s t ==>
+       (keep s ==> keep t) /\
+       (!st:int64#byte list#type list#term list#(term list#term)list#(num list)list#ht_rule option.
+          aux st s ==> aux st t)`;;
+
+let HT_AUX_DRIVE = prove
+ (`!layout stack aux keep. ht_aux_frame layout stack aux keep ==> ht_aux_drive stack aux keep`,
+  SIMP_TAC[ht_aux_frame;ht_aux_drive]);;
+
+let HT_READY_CORE = prove
+ (`!pc stack layout classes aux keep.
+    ht_place layout pc stack classes /\ ht_aux_drive stack aux keep ==>
+    !s t. ht_drive_frame stack s t ==>
+       (keep s ==> keep t) /\
+       (!a bs st. ht_ready pc stack layout classes aux keep a bs st s ==>
+                  ht_ready pc stack layout classes aux keep a bs st t)`,
+  REWRITE_TAC[ht_aux_drive;HT_READY_PARTS] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
+  REPEAT GEN_TAC THEN DISCH_TAC THEN
+  FIRST_X_ASSUM (fun th -> FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP th)) THEN
+  CONJ_TAC THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
+  REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_SIMP_TAC[] THEN
+  REPEAT CONJ_TAC THEN ASM_MESON_TAC[HT_DRIVE_MEMORY]);;
+
 let HT_READY_DRIVE = prove
  (`!pc stack layout classes aux keep.
     ht_place layout pc stack classes /\ ht_aux_frame layout stack aux keep ==>
@@ -58,12 +85,9 @@ let HT_READY_DRIVE = prove
        (keep s ==> keep t) /\
        (!a bs st. ht_ready pc stack layout classes aux keep a bs st s ==>
                   ht_ready pc stack layout classes aux keep a bs st t)`,
-  REWRITE_TAC[ht_aux_frame;HT_READY_PARTS] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
-  REPEAT GEN_TAC THEN DISCH_TAC THEN
-  FIRST_X_ASSUM (fun th -> FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP th)) THEN
-  CONJ_TAC THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
-  REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_SIMP_TAC[] THEN
-  REPEAT CONJ_TAC THEN ASM_MESON_TAC[HT_DRIVE_MEMORY]);;
+  REPEAT GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC HT_READY_CORE THEN
+  ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_AUX_DRIVE THEN
+  EXISTS_TAC(mk_var("layout",type_of ht_layout_tm)) THEN ASM_REWRITE_TAC[]);;
 
 let HT_SAVED = prove
  (`!stack ra b x y writes s t.

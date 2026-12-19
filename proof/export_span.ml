@@ -6,14 +6,14 @@ let ht_ev_restrict = new_definition
  `ht_ev_restrict ctx writes run a bs st s <=>
     ht_room_for ctx writes a bs /\ run a bs st s`;;
 
-let ht_ev_restrict_spec =
- `!pc stack ctx run save goal writes.
-    ht_drive_contract T pc stack ctx run save goal ==>
-    ht_drive_contract T pc stack ctx (ht_ev_restrict ctx writes run) save goal`;;
+let ht_ev_restrict_cases_spec =
+ `!allow pc stack ctx run save goal writes.
+    ht_record_contract ht_drive_route allow T pc stack ctx run save goal ==>
+    ht_record_contract ht_drive_route allow T pc stack ctx (ht_ev_restrict ctx writes run) save goal`;;
 
-let HT_EV_RESTRICT = prove
- (ht_ev_restrict_spec,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ht_drive_contract;ht_ev_restrict] THEN
+let HT_EV_RESTRICT_CASES = prove
+ (ht_ev_restrict_cases_spec,
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_record_contract;ht_ev_restrict] THEN
   DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "ok") (CONJUNCTS_THEN2 (LABEL_TAC "frame")
     (CONJUNCTS_THEN2 (LABEL_TAC "eof") (LABEL_TAC "step")))) THEN
   REPEAT CONJ_TAC THENL
@@ -23,12 +23,21 @@ let HT_EV_RESTRICT = prove
     REMOVE_THEN "eof" (fun th -> MP_TAC(SPEC_ALL th)) THEN ASM_REWRITE_TAC[] THEN
     DISCH_THEN (MATCH_MP_TAC o SPEC `s:x86state` o REWRITE_RULE[hoare]) THEN ASM_REWRITE_TAC[];
     REPEAT GEN_TAC THEN DISCH_THEN(fun h -> USE_THEN "step" (fun th ->
-      LABEL_TAC "packet" (MATCH_MP th h)) THEN STRIP_ASSUME_TAC h) THEN
+      LABEL_TAC "packet" (MATCH_MP th h)) THEN MAP_EVERY ASSUME_TAC (CONJUNCTS h)) THEN
     REWRITE_TAC[hoare] THEN X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
     USE_THEN "packet" HT_CALL_TAC THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
     GEN_TAC THEN DISCH_TAC THEN MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN
     FIRST_ASSUM (fun th -> FIRST_ASSUM (fun h -> ASSUME_TAC
       (MATCH_MP HT_ROOM_FOR_TAIL (CONJ th h)))) THEN ASM_REWRITE_TAC[]]);;
+
+let ht_ev_restrict_spec =
+ `!pc stack ctx run save goal writes.
+    ht_drive_contract T pc stack ctx run save goal ==>
+    ht_drive_contract T pc stack ctx (ht_ev_restrict ctx writes run) save goal`;;
+
+let HT_EV_RESTRICT = prove
+ (ht_ev_restrict_spec,
+  REWRITE_TAC[HT_DRIVE_RECORDS] THEN MATCH_ACCEPT_TAC (SPEC `T` HT_EV_RESTRICT_CASES));;
 
 let HT_EV_SPANS = prove
  (`!ctx writes a bs c xs rest.

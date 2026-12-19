@@ -29,7 +29,7 @@ let HT_QUEUE_FALLTHROUGH = prove
 
 let HT_THROUGH_QUEUE = prove
  (`!pc layout stack classes aux keep.
-    ht_place layout pc stack classes /\ ht_aux_frame layout stack (ht_queue_aux layout pc areas aux) keep ==>
+    ht_place layout pc stack classes /\ ht_aux_drive stack (ht_queue_aux layout pc areas aux) keep ==>
     !a xs k ret p bs st s post.
       k < 256 /\ ~ht_fixed_opcode k /\
       ht_tail_call a xs k pc stack (FST layout) ret s /\
@@ -39,7 +39,7 @@ let HT_THROUGH_QUEUE = prove
            (!q rest. ht_tail_span q rest s ==> ht_tail_span q rest t)
          ==> eventually x86 post t)
       ==> eventually x86 post s`,
-  REPEAT GEN_TAC THEN DISCH_THEN(LABEL_TAC "preserve" o MATCH_MP HT_READY_DRIVE) THEN
+  REPEAT GEN_TAC THEN DISCH_THEN(LABEL_TAC "preserve" o MATCH_MP HT_READY_CORE) THEN
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "bound")
     (CONJUNCTS_THEN2 (LABEL_TAC "op") (CONJUNCTS_THEN2 (LABEL_TAC "call")
       (CONJUNCTS_THEN2 (LABEL_TAC "ready") (LABEL_TAC "continue"))))) THEN
@@ -84,10 +84,10 @@ let HT_POLICY_FIXED = prove
  (`!k. ht_fixed_opcode k ==> ~(k = 116)`,
   REWRITE_TAC[ht_fixed_opcode;EXISTS_BOOL_THM;ht_fixed_tag] THEN ARITH_TAC);;
 
-let HT_QUEUE_CONTROL = prove
+let HT_QUEUE_CORE = prove
  (`!use_sets pc stack layout classes areas aux keep goal.
     ht_queue_place layout pc stack classes /\
-    ht_aux_frame layout stack (ht_queue_aux layout pc areas aux) keep /\
+    ht_aux_drive stack (ht_queue_aux layout pc areas aux) keep /\
     ht_queue_stable (FST layout) stack aux keep /\
     ht_claim_contract use_sets pc stack (FST layout)
       (ht_ready pc stack layout classes (ht_queue_aux layout pc areas aux) keep) keep goal ==>
@@ -126,3 +126,15 @@ let HT_QUEUE_CONTROL = prove
      [`st:type list#term list#(term list#term)list#(num list)list#ht_rule option`;
       `bs:byte list`;`a:int64`;`c:byte`;`xs:byte list`;`rest:byte list`]) THEN
   ASM_REWRITE_TAC[hoare] THEN DISCH_THEN MATCH_MP_TAC THEN ASM_SIMP_TAC[]);;
+
+let HT_QUEUE_CONTROL = prove
+ (`!use_sets pc stack layout classes areas aux keep goal.
+    ht_queue_place layout pc stack classes /\
+    ht_aux_frame layout stack (ht_queue_aux layout pc areas aux) keep /\
+    ht_queue_stable (FST layout) stack aux keep /\
+    ht_claim_contract use_sets pc stack (FST layout)
+      (ht_ready pc stack layout classes (ht_queue_aux layout pc areas aux) keep) keep goal ==>
+    ht_remainder use_sets pc stack (FST layout)
+      (ht_ready pc stack layout classes (ht_queue_aux layout pc areas aux) keep) keep goal`,
+  REPEAT GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC HT_QUEUE_CORE THEN ASM_REWRITE_TAC[] THEN
+  FIRST_ASSUM (MATCH_ACCEPT_TAC o MATCH_MP HT_AUX_DRIVE));;

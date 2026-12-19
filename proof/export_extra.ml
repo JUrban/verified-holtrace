@@ -46,8 +46,8 @@ let HT_EXTRA_QUEUE = prove
   USE_THEN "prior" (fun th -> FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP th)) THEN
   ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[ht_queue_effect;ht_qwrites]);;
 
-let ht_ev_safe_area = new_definition
- `ht_ev_safe_area stack layout cells ends room limit pool base cap more <=>
+let ht_ev_safe_for = new_definition
+ `ht_ev_safe_for allow stack layout cells ends room limit pool base cap more <=>
     let ctx = FST layout in
     let body = word_sub stack (word 24) in
     let sp = word_sub body (word 8) in
@@ -55,9 +55,28 @@ let ht_ev_safe_area = new_definition
     let safe = ht_ev_safe more in
     safe [] /\ safe [(word_sub stack (word 32),32)] /\
     safe [(word_sub body (word 16),16)] /\
-    safe (ht_writable layout sp) /\
+    (allow ==> safe (ht_writable layout sp)) /\
     safe (ht_qwrites body ctx) /\
     safe (ht_sq_writes sp ctx base cap) /\
     safe (ht_t_writes sp ctx cells ends room limit) /\
     safe (ht_pc_writes sp' pool) /\
     safe (ht_iv_writes sp' base cap)`;;
+
+let HT_EV_SAFE_ALL = new_definition
+ `ht_ev_safe_area stack layout cells ends room limit pool base cap more <=>
+    ht_ev_safe_for T stack layout cells ends room limit pool base cap more`;;
+
+let ht_ev_safe_area = REWRITE_RULE[ht_ev_safe_for;LET_DEF;LET_END_DEF] HT_EV_SAFE_ALL;;
+
+let HT_EXTRA_DRIVE = prove
+ (`!pc ctx lb lc lh ids keep ns more stack aux.
+    ht_aux_drive stack aux keep /\
+    ht_ev_clear pc ctx lb lc lh ids [(word_sub stack (word 16),16)] /\
+    ht_ev_safe more [(word_sub stack (word 16),16)] ==>
+    ht_aux_drive stack aux (ht_ev_save pc ctx lb lc lh ids (ht_ev_extra more keep) ns)`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_aux_drive] THEN STRIP_TAC THEN
+  REPEAT GEN_TAC THEN DISCH_TAC THEN CONJ_TAC THENL
+   [DISCH_TAC THEN MATCH_MP_TAC HT_EV_RETAIN THEN
+    MAP_EVERY EXISTS_TAC [`[(word_sub stack (word 16):int64,16)]`;`s:x86state`] THEN
+    ASM_SIMP_TAC[HT_DRIVE_PROTECTED] THEN ASM_MESON_TAC[ht_ev_extra;ht_ev_safe;HT_DRIVE_PROTECTED];
+    ASM_MESON_TAC[]]);;

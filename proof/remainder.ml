@@ -34,7 +34,7 @@ let HT_BRANCH_CALL = prove
 
 let HT_THROUGH_DISPATCH = prove
  (`!pc layout stack classes aux keep.
-    ht_place layout pc stack classes /\ ht_aux_frame layout stack aux keep ==>
+    ht_place layout pc stack classes /\ ht_aux_drive stack aux keep ==>
     !a xs k ret p bs st s post.
       k < 256 /\ ~ht_declaration_opcode k /\
       ht_drive_call a xs k pc stack (FST layout) ret s /\
@@ -44,7 +44,7 @@ let HT_THROUGH_DISPATCH = prove
            (!q rest. ht_tail_span q rest s ==> ht_tail_span q rest t)
          ==> eventually x86 post t)
       ==> eventually x86 post s`,
-  REPEAT GEN_TAC THEN DISCH_THEN(LABEL_TAC "preserve" o MATCH_MP HT_READY_DRIVE) THEN
+  REPEAT GEN_TAC THEN DISCH_THEN(LABEL_TAC "preserve" o MATCH_MP HT_READY_CORE) THEN
   REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "bound")
     (CONJUNCTS_THEN2 (LABEL_TAC "op") (CONJUNCTS_THEN2 (LABEL_TAC "call")
       (CONJUNCTS_THEN2 (LABEL_TAC "ready") (LABEL_TAC "continue"))))) THEN
@@ -93,14 +93,51 @@ let HT_POLICY_DECL = prove
  (`!k. ht_declaration_opcode k ==> ~(k = 116)`,
   REWRITE_TAC[ht_declaration_opcode] THEN ARITH_TAC);;
 
-let HT_CONTROL = prove
- (ht_control_spec,
-  REPEAT GEN_TAC THEN GEN_REWRITE_TAC LAND_CONV [CONJ_ASSOC] THEN REWRITE_TAC[ht_remainder;ht_drive_contract] THEN
+(* When declarations have already been dispatched, the continuation
+   needs to preserve the auxiliary data only across driver frames. *)
+let ht_record_contract = new_definition
+ `ht_record_contract route allow use_sets pc stack ctx state_ok keep goal <=>
+    (!s a bs st. state_ok a bs st s ==> keep s) /\
+    (!s t. ht_drive_frame stack s t ==>
+           (keep s ==> keep t) /\ (!a bs st. state_ok a bs st s ==> state_ok a bs st t)) /\
+    (!st a. ht_policy_live use_sets st /\ ht_drive_region a [] pc stack ==>
+      hoare x86
+       (\s. ht_drive_call a [] 0 pc stack ctx 77 s /\ state_ok a [] st s)
+       (\s. bytes_loaded s (word pc) ht_drive_mc /\ read RIP s = word(pc + 77) /\
+            read RSP s = stack /\ keep s /\
+            ht_drive_verdict goal (ht_finish_state st) (read RAX s))) /\
+    (!st bs a c xs rest.
+      ht_policy_live use_sets st /\ ht_drive_region a bs pc stack /\ ht_take_record bs = SOME(c,xs,rest) /\
+      (allow \/ ~ht_declaration_opcode (val c))
+      ==> hoare x86
+       (\s. route a pc stack ctx (SOME(c,xs,rest)) s /\ state_ok a bs st s)
+       (\s. ht_drive_resume (word_add a (word(2 + LENGTH xs))) rest pc stack ctx (read RAX s) s /\
+            keep s /\ (read RAX s = word 0 \/
+              ?st'. ht_policy_advance use_sets (CONS (val c) (MAP val xs)) st = SOME st' /\
+                   state_ok (word_add a (word(2 + LENGTH xs))) rest st' s)))`;;
+
+let HT_DRIVE_RECORDS = prove
+ (`!mode pc stack ctx run save goal.
+    ht_drive_contract mode pc stack ctx run save goal <=>
+    ht_record_contract ht_drive_route T mode pc stack ctx run save goal`,
+  REWRITE_TAC[ht_drive_contract;ht_record_contract]);;
+
+let ht_control_cases_spec =
+ `!allow use_sets pc stack layout classes aux keep goal.
+    (allow ==> ht_aux_frame layout stack aux keep) /\
+    ht_place layout pc stack classes /\ ht_aux_drive stack aux keep /\
+    ht_remainder use_sets pc stack (FST layout) (ht_ready pc stack layout classes aux keep) keep goal ==>
+    ht_record_contract ht_drive_route allow use_sets pc stack (FST layout) (ht_ready pc stack layout classes aux keep) keep goal`;;
+
+let HT_CONTROL_CASES = prove
+ (ht_control_cases_spec,
+  REPEAT GEN_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "decl") MP_TAC) THEN
+  GEN_REWRITE_TAC LAND_CONV [CONJ_ASSOC] THEN REWRITE_TAC[ht_remainder;ht_record_contract] THEN
   DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "setup") (CONJUNCTS_THEN2 (LABEL_TAC "eof") (LABEL_TAC "step"))) THEN
   USE_THEN "setup" (LABEL_TAC "skip" o MATCH_MP HT_THROUGH_DISPATCH) THEN
   REPEAT CONJ_TAC THENL
    [REWRITE_TAC[HT_READY_PARTS] THEN MESON_TAC[];
-    USE_THEN "setup" (ACCEPT_TAC o MATCH_MP HT_READY_DRIVE);
+    USE_THEN "setup" (ACCEPT_TAC o MATCH_MP HT_READY_CORE);
     REPEAT GEN_TAC THEN DISCH_TAC THEN REWRITE_TAC[hoare] THEN
     X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
     USE_THEN "skip" (fun th -> MATCH_MP_TAC(SPECL [`a:int64`;`[]:byte list`;`0`;`77`;
@@ -110,9 +147,13 @@ let HT_CONTROL = prove
     GEN_TAC THEN STRIP_TAC THEN USE_THEN "eof" (fun th -> FIRST_ASSUM
       (fun h -> MATCH_MP_TAC(REWRITE_RULE[hoare] (MATCH_MP th h)))) THEN ASM_REWRITE_TAC[];
     ALL_TAC] THEN
-  REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_CASES_TAC `ht_declaration_opcode (val(c:byte))` THENL
-   [ASM_SIMP_TAC[HT_POLICY_NONCLAIM;HT_POLICY_DECL] THEN
-    USE_THEN "setup" (MATCH_MP_TAC o MATCH_MP HT_DECL_HANDLER) THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
+  REPEAT GEN_TAC THEN DISCH_THEN(fun h -> MAP_EVERY ASSUME_TAC (CONJUNCTS h)) THEN
+  ASM_CASES_TAC `ht_declaration_opcode (val(c:byte))` THENL
+   [SUBGOAL_THEN `allow:bool` ASSUME_TAC THENL [ASM_MESON_TAC[];ALL_TAC] THEN
+    ASM_SIMP_TAC[HT_POLICY_NONCLAIM;HT_POLICY_DECL] THEN
+    USE_THEN "setup" (fun h -> USE_THEN "decl" (fun d ->
+      MATCH_MP_TAC(MATCH_MP HT_DECL_HANDLER (CONJ (CONJUNCT1 h) (MP d (ASSUME `allow:bool`)))))) THEN
+    ASM_REWRITE_TAC[];ALL_TAC] THEN
   REWRITE_TAC[hoare;ht_drive_route;FST;SND;GSYM ht_tail_span] THEN
   X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
   USE_THEN "skip" (fun th -> MATCH_MP_TAC(SPECL [`word_add a (word 1):int64`;`xs:byte list`;
@@ -125,3 +166,9 @@ let HT_CONTROL = prove
      [`st:type list#term list#(term list#term)list#(num list)list#ht_rule option`;
       `bs:byte list`;`a:int64`;`c:byte`;`xs:byte list`;`rest:byte list`]) THEN
   ASM_REWRITE_TAC[hoare] THEN DISCH_THEN MATCH_MP_TAC THEN ASM_SIMP_TAC[]);;
+
+let HT_CONTROL = prove
+ (ht_control_spec,
+  REPEAT GEN_TAC THEN REWRITE_TAC[HT_DRIVE_RECORDS] THEN STRIP_TAC THEN
+  MATCH_MP_TAC HT_CONTROL_CASES THEN ASM_REWRITE_TAC[] THEN
+  FIRST_ASSUM (MATCH_ACCEPT_TAC o MATCH_MP HT_AUX_DRIVE));;

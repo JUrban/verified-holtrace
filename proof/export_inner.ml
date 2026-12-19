@@ -20,10 +20,10 @@ let ht_ev_place = new_definition
     clear (ht_pc_writes sp' pool) /\
     clear (ht_iv_writes sp' base cap)`;;
 
-let ht_ev_body_spec =
- `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y ns more target.
+let ht_ev_cases_spec =
+ `!allow a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y ns more target.
     ht_ev_place a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids /\
-    ht_ev_safe_area stack layout cells ends room limit pool base cap more ==>
+    ht_ev_safe_for allow stack layout cells ends room limit pool base cap more ==>
     let body = word_sub stack (word 24) in
     let ctx = FST layout in
     let save = ht_ev_save pc ctx lb lc lh ids (ht_ev_extra more (ht_drive_saved stack ra b x y)) ns in
@@ -31,11 +31,11 @@ let ht_ev_body_spec =
         (ht_ic_areas (word_sub body (word 8)) ctx cells ends room limit pool)
         base cap cells ends room limit (APPEND ht_ready_mc ht_ten_tail) save in
     ht_i_final pc body ctx run save target ==>
-    ht_drive_contract T pc body ctx run save target`;;
+    ht_record_contract ht_drive_route allow T pc body ctx run save target`;;
 
-let HT_EV_BODY = prove
- (ht_ev_body_spec,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ht_ev_place;ht_ev_safe_area;ht_suite_layout;LET_DEF;LET_END_DEF] THEN
+let HT_EV_CASES = prove
+ (ht_ev_cases_spec,
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_ev_place;ht_ev_safe_for;ht_suite_layout;LET_DEF;LET_END_DEF] THEN
   STRIP_TAC THEN DISCH_THEN(ASSUME_TAC o REWRITE_RULE[ht_i_state]) THEN
   let layout = mk_var("layout",type_of ht_layout_tm) in
   let ctx = mk_icomb(`FST:A#B->A`,layout) in
@@ -56,12 +56,14 @@ let HT_EV_BODY = prove
     let regs = [`ra:int64`;`b:int64`;`x:int64`;`y:int64`] in
     let frame = SPECL regs (MATCH_MP HT_AUX_FRAME (CONJ place stable)) in
     let fixed = SPECL regs (MATCH_MP HT_QUEUE_SAVED_STABLE (CONJ queue pending)) in
-    MAP_EVERY ASSUME_TAC [queue;place;frame;fixed]) THEN
-  REWRITE_TAC[ht_i_state] THEN MATCH_MP_TAC HT_CONTROL THEN
+    MAP_EVERY ASSUME_TAC [queue;place;frame;MATCH_MP HT_AUX_DRIVE frame;fixed]) THEN
+  REWRITE_TAC[ht_i_state] THEN MATCH_MP_TAC HT_CONTROL_CASES THEN
   ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
-   [MATCH_MP_TAC HT_EV_AUX THEN ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_EXTRA_AUX THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
-  MATCH_MP_TAC HT_QUEUE_CONTROL THEN ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THENL
-   [MATCH_MP_TAC HT_EV_AUX THEN ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_EXTRA_AUX THEN ASM_REWRITE_TAC[];
+   [DISCH_TAC THEN MATCH_MP_TAC HT_EV_AUX THEN ASM_REWRITE_TAC[] THEN
+    MATCH_MP_TAC HT_EXTRA_AUX THEN ASM_SIMP_TAC[];ALL_TAC] THEN
+  CONJ_TAC THENL [MATCH_MP_TAC HT_EXTRA_DRIVE THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
+  MATCH_MP_TAC HT_QUEUE_CORE THEN ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THENL
+   [MATCH_MP_TAC HT_EXTRA_DRIVE THEN ASM_REWRITE_TAC[];
     MATCH_MP_TAC HT_EV_QUEUE THEN ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_EXTRA_QUEUE THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
   MATCH_MP_TAC (REWRITE_RULE[ht_i_state] HT_I_DRIVER) THEN ASM_REWRITE_TAC[] THEN
   REPEAT CONJ_TAC THENL
@@ -75,8 +77,7 @@ let HT_EV_BODY = prove
       (!s t. f s t ==> !a bs st. r a bs st s ==> r a bs st t)`) THEN
     EXISTS_TAC (vsubst [ht_t_ctx,`ctx:int64`]
       `ht_ev_save pc ctx lb lc lh ids (ht_ev_extra more (ht_drive_saved stack ra b x y)) ns`) THEN
-    MATCH_MP_TAC HT_READY_DRIVE THEN ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_EV_AUX THEN
-    ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_EXTRA_AUX THEN ASM_REWRITE_TAC[];
+    MATCH_MP_TAC HT_READY_CORE THEN ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_EXTRA_DRIVE THEN ASM_REWRITE_TAC[];
     ALL_TAC] THEN
   MATCH_MP_TAC (REWRITE_RULE[ht_i_state] (SPEC `ht_ten_tail` HT_IC_CLOSE)) THEN
   ASM_REWRITE_TAC[] THEN CONJ_TAC THENL
@@ -88,6 +89,24 @@ let HT_EV_BODY = prove
   MAP_EVERY EXISTS_TAC [`pc:num`;mk_var("layout",type_of ht_layout_tm);
      `classes:int64`;`APPEND ht_ready_mc ht_ten_tail`] THEN ASM_REWRITE_TAC[]);;
 
+
+let ht_ev_body_spec =
+ `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y ns more target.
+    ht_ev_place a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids /\
+    ht_ev_safe_area stack layout cells ends room limit pool base cap more ==>
+    let body = word_sub stack (word 24) in
+    let ctx = FST layout in
+    let save = ht_ev_save pc ctx lb lc lh ids (ht_ev_extra more (ht_drive_saved stack ra b x y)) ns in
+    let run = ht_i_state pool pc body layout classes
+        (ht_ic_areas (word_sub body (word 8)) ctx cells ends room limit pool)
+        base cap cells ends room limit (APPEND ht_ready_mc ht_ten_tail) save in
+    ht_i_final pc body ctx run save target ==>
+    ht_drive_contract T pc body ctx run save target`;;
+
+let HT_EV_BODY = prove
+ (ht_ev_body_spec,
+  REWRITE_TAC[HT_EV_SAFE_ALL;HT_DRIVE_RECORDS] THEN
+  MATCH_ACCEPT_TAC (SPEC `T` HT_EV_CASES));;
 
 let ht_ev_inner_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y ns.

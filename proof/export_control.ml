@@ -34,18 +34,18 @@ let ht_slash_contract = new_definition
               ?st'. ht_set_advance (CONS 47 (MAP val xs)) st = SOME st' /\
                 state_ok (word_add a (word(2 + LENGTH xs))) rest st' s))`;;
 
-let ht_export_control_spec =
- `!pc stack ctx run save keep goal.
-    (!ns. ht_drive_contract T pc stack ctx (run ns) (save ns) goal) /\
+let ht_export_cases_spec =
+ `!allow pc stack ctx run save keep goal.
+    (!ns. ht_record_contract ht_drive_route allow T pc stack ctx (run ns) (save ns) goal) /\
     (!ns s. save ns s ==> keep s /\ bytes_loaded s (word(pc+14603)) ht_exportgate_mc) /\
     (!s t. ht_drive_frame stack s t ==> keep s ==> keep t) /\
     ht_slash_contract pc stack ctx (ht_with_exports run) keep ==>
-    ht_export_contract T pc stack ctx (ht_with_exports run) keep goal`;;
+    ht_record_contract ht_export_route allow T pc stack ctx (ht_with_exports run) keep goal`;;
 
-let HT_EXPORT_CONTROL = prove
- (ht_export_control_spec,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ht_export_contract] THEN
-  DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "inner" o REWRITE_RULE[ht_drive_contract])
+let HT_EXPORT_CASES = prove
+ (ht_export_cases_spec,
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_record_contract] THEN
+  DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "inner" o REWRITE_RULE[ht_record_contract])
     (CONJUNCTS_THEN2 (LABEL_TAC "save") (CONJUNCTS_THEN2 (LABEL_TAC "keep")
       (LABEL_TAC "slash" o REWRITE_RULE[ht_slash_contract])))) THEN
   REPEAT CONJ_TAC THENL
@@ -67,7 +67,7 @@ let HT_EXPORT_CONTROL = prove
     USE_THEN "eof" HT_CALL_TAC THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
     GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN
     ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[];ALL_TAC] THEN
-  STRIP_TAC THEN REWRITE_TAC[hoare] THEN X_GEN_TAC `s:x86state` THEN
+  DISCH_THEN (fun h -> MAP_EVERY ASSUME_TAC (CONJUNCTS h)) THEN REWRITE_TAC[hoare] THEN X_GEN_TAC `s:x86state` THEN
   DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "call") (LABEL_TAC "state" o REWRITE_RULE[ht_with_exports])) THEN
   MP_TAC(SPECL [`pc:num`;`val(c:byte)`] HT_EXPORT_GATE) THEN
   ANTS_TAC THENL
@@ -109,3 +109,21 @@ let HT_EXPORT_CONTROL = prove
   FIRST_ASSUM (fun th -> FIRST_ASSUM (fun h -> ASSUME_TAC
     (MATCH_MP HT_EXPORT_UNCHANGED (CONJ th (REWRITE_RULE[ht_policy_advance] h))))) THEN
   ASM_REWRITE_TAC[]);;
+
+let HT_EXPORT_RECORDS = prove
+ (`!mode pc stack ctx run save goal.
+    ht_export_contract mode pc stack ctx run save goal <=>
+    ht_record_contract ht_export_route T mode pc stack ctx run save goal`,
+  REWRITE_TAC[ht_export_contract;ht_record_contract]);;
+
+let ht_export_control_spec =
+ `!pc stack ctx run save keep goal.
+    (!ns. ht_drive_contract T pc stack ctx (run ns) (save ns) goal) /\
+    (!ns s. save ns s ==> keep s /\ bytes_loaded s (word(pc+14603)) ht_exportgate_mc) /\
+    (!s t. ht_drive_frame stack s t ==> keep s ==> keep t) /\
+    ht_slash_contract pc stack ctx (ht_with_exports run) keep ==>
+    ht_export_contract T pc stack ctx (ht_with_exports run) keep goal`;;
+
+let HT_EXPORT_CONTROL = prove
+ (ht_export_control_spec,
+  REWRITE_TAC[HT_DRIVE_RECORDS;HT_EXPORT_RECORDS] THEN MATCH_ACCEPT_TAC (SPEC `T` HT_EXPORT_CASES));;
