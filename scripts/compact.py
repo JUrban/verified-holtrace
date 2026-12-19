@@ -102,5 +102,5 @@ let HT_TD_SEED_WORDS ="""),
     script.write_text(src.replace("HT_TYPED_MACHINE;", "HT_TYPED_MACHINE;HT_START_MACHINE;"
                                  "HT_START_MODEL_MACHINE;HT_START_TASK_MACHINE;HT_START_THEN;HT_START_ENTRY;HT_START_RESET;"
                                  "HT_STARTUP;HT_START_FRAME;HT_START_DATA;HT_COMPACT_PROBE;"
-                                 "HT_COMPACT_WALK;HT_COMPACT_FAIL;HT_BIND_SUBROUTINE;"
+                                 "HT_COMPACT_WALK;HT_COMPACT_FAIL;HT_COMPACT_GENERAL;HT_BIND_SUBROUTINE;"
                                  "HT_FILTER_MISS;HT_COMPACT_SEED;"))

@@ -241,9 +241,11 @@ let HT_COMPACT_INC = prove
     ARITH_RULE `n < 2 EXP 31 ==> 2*n < 2 EXP 64`;
     ARITH_RULE `n < 2 EXP 31 ==> 2*n < 2 EXP 32`]);;
 
-let ht_compact_spec =
- `!ks k base cap tbl pc stack ra.
-    LENGTH ks <= cap /\ cap < 2 EXP 31 /\
+(* Only the selected key must map to the physical bucket computed by
+   this call. Other keys may occupy singleton buckets outside the table. *)
+let ht_compact_general =
+ `!hash ks k base cap tbl pc stack ra.
+    ht_hash cap k = hash k /\ LENGTH ks <= cap /\ cap < 2 EXP 31 /\
     nonoverlapping (base,16*cap) (tbl,8*(2 EXP 28)) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_bind_mc);(stack,8)]
                               [(base,16*cap);(tbl,8*(2 EXP 28))]
@@ -252,38 +254,40 @@ let ht_compact_spec =
            read RIP s = word pc /\ read RSP s = stack /\
            read (memory :> bytes64 stack) s = ra /\
            C_ARGUMENTS [base;word(LENGTH ks);word cap;k;tbl] s /\
-           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 28) s)
+           ht_storage hash ks base s /\ ht_heads hash ks tbl (2 EXP 28) s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-           ht_intern_result (ht_hash cap) ks base tbl (2 EXP 28) (ht_intern (ht_hash cap) cap ks k) s)
+           ht_intern_result hash ks base tbl (2 EXP 28) (ht_intern hash cap ks k) s)
       (MAYCHANGE [RIP;RSP;RAX;RDX;R8;R9;R10] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
-       MAYCHANGE [memory :> bytes64 (word_add tbl (word(8*ht_hash cap k)))] ,,
+       MAYCHANGE [memory :> bytes64 (word_add tbl (word(8*hash k)))] ,,
        MAYCHANGE [memory :> bytes(base,16*cap)])`;;
 
-let HT_BIND_SUBROUTINE = prove
- (ht_compact_spec,
+let HT_COMPACT_GENERAL = prove
+ (ht_compact_general,
   REWRITE_TAC[ALLPAIRS;ALL;fst HT_BIND_EXEC;C_ARGUMENTS;SOME_FLAGS] THEN
   REPEAT STRIP_TAC THEN
   SUBGOAL_THEN `LENGTH(ks:int64 list) < 2 EXP 31` ASSUME_TAC THENL
    [ASM_ARITH_TAC;ALL_TAC] THEN
-  ASSUME_TAC(SPECL [`cap:num`;`k:int64`] HT_HASH_BOUND) THEN
+  SUBGOAL_THEN `(hash:int64->num) k < 2 EXP 28` ASSUME_TAC THENL
+   [MP_TAC(SPECL [`cap:num`;`k:int64`] HT_HASH_BOUND) THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
   let split = MATCH_MP
    (REWRITE_RULE[RIGHT_IMP_FORALL_THM] (SPECL
-    [`ht_hash cap:int64->num`;`ks:int64 list`;`tbl:int64`;`2 EXP 28`;`ht_hash cap k`]
-    HT_HEADS_SPLIT)) (ASSUME `ht_hash cap k < 2 EXP 28`) in
+    [`hash:int64->num`;`ks:int64 list`;`tbl:int64`;`2 EXP 28`;`(hash:int64->num) k`]
+    HT_HEADS_SPLIT)) (ASSUME `(hash:int64->num) k < 2 EXP 28`) in
   REWRITE_TAC[HT_STORAGE;split] THEN ENSURES_INIT_TAC "s0" THEN
   X86_STEPS_TAC HT_BIND_EXEC [1;2;3;4] THEN
-  RULE_ASSUM_TAC (REWRITE_RULE[HT_COMPACT_HASH;GSYM ht_hash]) THEN
+  RULE_ASSUM_TAC (REWRITE_RULE[HT_COMPACT_HASH;GSYM ht_hash;
+    ASSUME `ht_hash cap k = (hash:int64->num) k`]) THEN
   X86_SUBROUTINE_SIM_TAC
    (ht_bind_mc,HT_BIND_EXEC,0,ht_bind_mc,REWRITE_RULE[HT_STORAGE] HT_COMPACT_STORED)
-   [`ht_hash cap:int64->num`;`ks:int64 list`;`base:int64`;`k:int64`;`pc:num`;
-    `word_add tbl (word(8*ht_hash cap k)):int64`] 5 THEN
-  ASM_CASES_TAC `ht_id (ht_hash cap) ks k = 0` THEN
+   [`hash:int64->num`;`ks:int64 list`;`base:int64`;`k:int64`;`pc:num`;
+    `word_add tbl (word(8*(hash:int64->num) k)):int64`] 5 THEN
+  ASM_CASES_TAC `ht_id hash ks k = 0` THEN
   FIRST_X_ASSUM (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th]) THEN ASSUME_TAC th) THEN
   ASM_REWRITE_TAC[ht_intern;LET_DEF;LET_END_DEF;ht_intern_result;HT_STORAGE;split] THENL
    [ALL_TAC;
-    SUBGOAL_THEN `ht_id (ht_hash cap) ks k < 2 EXP 31` ASSUME_TAC THENL
-     [MP_TAC(SPECL [`ht_hash cap`;`ks:int64 list`;`k:int64`] HT_ID_BOUND) THEN ASM_ARITH_TAC;ALL_TAC] THEN
+    SUBGOAL_THEN `ht_id hash ks k < 2 EXP 31` ASSUME_TAC THENL
+     [MP_TAC(SPECL [`hash:int64->num`;`ks:int64 list`;`k:int64`] HT_ID_BOUND) THEN ASM_ARITH_TAC;ALL_TAC] THEN
     X86_STEPS_TAC HT_BIND_EXEC [6;7] THEN ENSURES_FINAL_STATE_TAC THEN ASM_SIMP_TAC[HT_COMPACT_RET]] THEN
   X86_STEPS_TAC HT_BIND_EXEC [6;7] THEN
   let cmp = MATCH_MP (SPECL [`LENGTH(ks:int64 list)`;`cap:num`] HT_COMPACT_CMP)
@@ -311,3 +315,28 @@ let HT_BIND_SUBROUTINE = prove
        WORD_ZX_ZX;ARITH_RULE `32 <= 64`;GSYM WORD_ADD_ASSOC;GSYM WORD_ADD];
     REPEAT STRIP_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC;
     REPEAT STRIP_TAC THEN COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC]);;
+
+let ht_compact_spec =
+ `!ks k base cap tbl pc stack ra.
+    LENGTH ks <= cap /\ cap < 2 EXP 31 /\
+    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 28)) /\
+    ALLPAIRS nonoverlapping [(word pc,LENGTH ht_bind_mc);(stack,8)]
+                              [(base,16*cap);(tbl,8*(2 EXP 28))]
+    ==> ensures x86
+      (\s. bytes_loaded s (word pc) ht_bind_mc /\
+           read RIP s = word pc /\ read RSP s = stack /\
+           read (memory :> bytes64 stack) s = ra /\
+           C_ARGUMENTS [base;word(LENGTH ks);word cap;k;tbl] s /\
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 28) s)
+      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
+           ht_intern_result (ht_hash cap) ks base tbl (2 EXP 28) (ht_intern (ht_hash cap) cap ks k) s)
+      (MAYCHANGE [RIP;RSP;RAX;RDX;R8;R9;R10] ,,
+       MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
+       MAYCHANGE [memory :> bytes64 (word_add tbl (word(8*ht_hash cap k)))] ,,
+       MAYCHANGE [memory :> bytes(base,16*cap)])`;;
+
+let HT_BIND_SUBROUTINE = prove
+ (ht_compact_spec,
+  REPEAT GEN_TAC THEN MP_TAC (SPECL [`ht_hash cap`;`ks:int64 list`;`k:int64`;
+    `base:int64`;`cap:num`;`tbl:int64`;`pc:num`;`stack:int64`;`ra:int64`] HT_COMPACT_GENERAL) THEN
+  REWRITE_TAC[]);;
