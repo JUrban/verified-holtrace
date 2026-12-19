@@ -2223,6 +2223,18 @@ link-checker: build/startup.bin build/digits.bin build/short.bin build/typed-goa
 	cmp build/typed-start.image build/verified-holtrace.image
 	tail -c +641 build/verified-holtrace.image >build/verified-holtrace.bin
 	cmp build/typed.bin build/verified-holtrace.bin
+.PHONY: link-framer-task count-proof
+count-proof:
+	python3 scripts/count-proof.py
+.PHONY: export-frame
+export-frame: build/frame-byte.o build/walk.o build/index.o build/scan.o build/header.o build/get.o build/put.o build/line.o build/fetch.o build/pair.o build/record.o
+	scripts/export-frame.sh
+build/framer-goal.h: build/framer.tokens scripts/pins.py
+	python3 scripts/pins.py $< $@ --framer
+link-framer-task: build/framer-goal.h build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_ADAPT -DHT_FRAMER_TASK -DHT_START_CORE='"build/verified-holtrace.bin"' -o build/check-framer src/typed_launch.c src/startcall.S
+	objcopy -O binary -j .ht_start build/check-framer build/check-framer.image
+	cmp build/verified-holtrace.image build/check-framer.image
 test-checker: checker build/octets-4-test
 	build/octets-4-test
 	build/octets-4-test build/prime.50

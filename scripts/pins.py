@@ -48,6 +48,8 @@ if __name__ == "__main__":
             raise ValueError("expected three goals and three axiom vectors")
         output = "".join(array("uint16_t", name, list(map(int, words.split()))) + "\n"
                          for name, words in zip(names, rows))
+    elif sys.argv[3:] == ["--framer"]:
+        output = array("uint16_t", "ht_framer", list(map(int, source.split()))) + "\n"
     elif sys.argv[3:] == ["--anchors"]:
         rows = [list(map(int, row.split())) for row in source.splitlines()]
         if len(rows) != 26:

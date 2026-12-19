@@ -4,12 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../build"
 base=$PWD
 export OCAMLPATH="$base/local" CAML_LD_LIBRARY_PATH="$base/local/zarith"
-if ! test -f replay-hol/INSTALLED-HOLTrace; then
-    mkdir -p replay-hol
-    git -C hol-light archive HEAD | tar xf - -C replay-hol
-    (cd holtrace-20261122 && python3 install-worker install "$base/replay-hol")
-    make -C replay-hol
-fi
+../scripts/prepare-replay.sh
 export HOLLIGHT_DIR=$base/replay-hol
 "$HOLLIGHT_DIR/ocaml-hol" -init "$HOLLIGHT_DIR/hol.ml" -I "$HOLLIGHT_DIR" > replay.log 2>&1 <<'ML'
 let saved = axioms(),definitions(),types(),constants();;
