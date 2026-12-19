@@ -1,6 +1,7 @@
 (* The d path jumps to the qualified decoder with a user-variable
    prefix. The common decoder is also used after a c suffix check. *)
-needs "../../proof/outer_join.ml";;
+needs "../outer-proof/opaque_gate.ml";;
+needs "../outer-proof/scheme.ml";;
 needs "../../proof/outer_view.ml";;
 
 let HT_OQ_LAYOUT =

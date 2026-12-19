@@ -23,6 +23,17 @@ let HT_OUTER_PART = prove
   ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_CURSOR_SUB THEN EXISTS_TAC `LENGTH(bs:byte list)` THEN
   ASM_REWRITE_TAC[LENGTH_APPEND;LE_REFL] THEN ASM_REWRITE_TAC[GSYM LENGTH_APPEND]);;
 
+let HT_OUTER_PAYLOAD = prove
+ (`!a bs u input c xs more areas.
+    ht_outer_suffix a bs u input /\ ht_take_record input = SOME(c,xs,more) /\
+    ALL (nonoverlapping (a,LENGTH bs)) areas ==>
+    ALL (nonoverlapping (word_add u (word 1),LENGTH xs)) areas`,
+  REPEAT GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC HT_CURSOR_SUB THEN EXISTS_TAC `LENGTH(input:byte list)` THEN
+  CONJ_TAC THENL
+   [MATCH_MP_TAC HT_OUTER_PART THEN MAP_EVERY EXISTS_TAC [`a:int64`;`bs:byte list`] THEN ASM_REWRITE_TAC[];
+    RULE_ASSUM_TAC (REWRITE_RULE[HT_TAKE_RECORD;HT_TAKE_LINE]) THEN
+    ASM_REWRITE_TAC[LENGTH_APPEND;LENGTH] THEN ARITH_TAC]);;
+
 let ht_outer_active = new_definition
  `ht_outer_active a bs state_ok u input st s <=>
     ht_outer_suffix a bs u input /\ state_ok u input st s`;;

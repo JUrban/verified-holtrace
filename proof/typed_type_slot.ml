@@ -17,17 +17,7 @@ let ht_td_b_space = new_definition
     ht_td_slot_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors (ht_td_b_writes stack layout)`;;
 
-let HT_TD_ARGS_CLEAR = prove
- (`!a bs u input c xs more writes.
-    ht_outer_suffix a bs u input /\ ht_take_record input = SOME(c,xs,more) /\
-    ALL (nonoverlapping (a,LENGTH bs)) writes ==>
-    ALL (nonoverlapping (word_add u (word 1),LENGTH xs)) writes`,
-  REPEAT GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC HT_CURSOR_SUB THEN EXISTS_TAC `LENGTH(input:byte list)` THEN
-  CONJ_TAC THENL
-   [MATCH_MP_TAC HT_OUTER_PART THEN MAP_EVERY EXISTS_TAC [`a:int64`;`bs:byte list`] THEN ASM_REWRITE_TAC[];
-    FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[HT_TAKE_RECORD;HT_TAKE_LINE] o
-      check (fun h -> is_eq(concl h) && fst(strip_comb(lhs(concl h))) = `ht_take_record`)) THEN
-    ASM_REWRITE_TAC[LENGTH_APPEND;LENGTH] THEN ARITH_TAC]);;
+let HT_TD_ARGS_CLEAR = HT_OUTER_PAYLOAD;;
 
 let HT_TD_ARGS_WORD = prove
  (`!a bs u input c xs more x y.

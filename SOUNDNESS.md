@@ -1067,3 +1067,10 @@ reconstructs the type directory and bijection table, advances the
 manifest by one name, extends the symbol table and records the equation
 as the pending claim. The dependency cursor can advance only when
 the corresponding t passes the monitor.
+
+For [d](proof/typed_user.ml), the checked type index gives the proper
+type of the new user variable in the current theory. The qualified
+decoder interns its name and term. HT_TD_SLOT preserves the earlier
+references, the symbol and type directories and any pending inference
+or definition. The tag and return frame survive the writes even when
+the decoder rejects.

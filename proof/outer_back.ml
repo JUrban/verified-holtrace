@@ -1,6 +1,7 @@
 (* The two qualified declarations and the two definition handlers
    return to the same guard. Even failed handlers have to preserve
    the tail of the input, the driver code and the saved registers. *)
+needs "../../proof/outer_join.ml";;
 needs "../../proof/outer_var.ml";;
 
 let ht_outer_exit_clear = new_definition
