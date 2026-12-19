@@ -3,30 +3,36 @@
 needs "../proof/full_fermat.ml";;
 needs "../proof/plain_theory.ml";;
 
-let rec ht_pflt_type ty =
+let rec ht_reflect_plain_type index ty =
   if is_vartype ty then mk_comb(`HVarT`,mk_string(dest_vartype ty)) else
   match dest_type ty with
   | "bool",[] -> `HBoolT`
-  | "fun",[a;b] -> list_mk_comb(`HFunT`,[ht_pflt_type a;ht_pflt_type b])
-  | "ind",[] -> `HAppT 0 []`
-  | "prod",[a;b] ->
-      mk_comb(`HAppT 1`,mk_list([ht_pflt_type a;ht_pflt_type b],`:ht_plain_type`))
-  | "num",[] -> `HAppT 2 []`
-  | name,_ -> failwith ("unexpected type in FLT specification: "^name);;
+  | "fun",[a;b] ->
+      list_mk_comb(`HFunT`,map (ht_reflect_plain_type index) [a;b])
+  | n,args ->
+      let k = match n with
+        | "ind" -> 0 | "prod" -> 1 | "num" -> 2 | _ -> index n in
+      list_mk_comb(`HAppT`,[mk_small_numeral k;
+        mk_list(map (ht_reflect_plain_type index) args,`:ht_plain_type`)]);;
 
-let rec ht_pflt_term tm =
+let rec ht_reflect_plain_term index tm =
+  let tycode = ht_reflect_plain_type index and encode = ht_reflect_plain_term index in
   if is_var tm then
-    let x,ty = dest_var tm in list_mk_comb(`HVarM`,[mk_string ("v"^x);ht_pflt_type ty])
+    let x,ty = dest_var tm in list_mk_comb(`HVarM`,[mk_string ("v"^x);tycode ty])
   else if is_const tm then
     match dest_const tm with
-    | "=",ty -> mk_comb(`HEqM`,ht_pflt_type (fst(dest_fun_ty ty)))
-    | "@",ty -> mk_comb(`HSelM`,ht_pflt_type (snd(dest_fun_ty ty)))
-    | x,ty -> list_mk_comb(`HVarM`,[mk_string ("c"^x);ht_pflt_type ty])
+    | "=",ty -> mk_comb(`HEqM`,tycode (fst(dest_fun_ty ty)))
+    | "@",ty -> mk_comb(`HSelM`,tycode (snd(dest_fun_ty ty)))
+    | x,ty -> list_mk_comb(`HVarM`,[mk_string ("c"^x);tycode ty])
   else if is_comb tm then
-    let f,a = dest_comb tm in list_mk_comb(`HAppM`,[ht_pflt_term f;ht_pflt_term a])
+    let f,a = dest_comb tm in list_mk_comb(`HAppM`,[encode f;encode a])
   else let v,b = dest_abs tm in
     let x,ty = dest_var v in
-    list_mk_comb(`HAbsM`,[mk_string ("v"^x);ht_pflt_type ty;ht_pflt_term b]);;
+    list_mk_comb(`HAbsM`,[mk_string ("v"^x);tycode ty;encode b]);;
+
+let ht_pflt_unexpected name = failwith ("unexpected type in FLT specification: "^name);;
+let ht_pflt_type = ht_reflect_plain_type ht_pflt_unexpected;;
+let ht_pflt_term = ht_reflect_plain_term ht_pflt_unexpected;;
 
 let ht_pflt_goal = new_definition
  (let tm = `!(n:num) (x:num) (y:num) (z:num).

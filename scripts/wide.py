@@ -102,7 +102,10 @@ def main():
     parser.add_argument("--late", action="store_true", help="use direct dispatch for e and ordinary t")
     mode.add_argument("--thp", action="store_true", help="ask Linux for huge pages in the launcher")
     mode.add_argument("--multi", action="store_true")
+    parser.add_argument("--framer-task", action="store_true", help="prove and emit the framer task")
     args = parser.parse_args()
+    if args.framer_task and not (args.checker and args.compose):
+        parser.error("--framer-task needs --checker --compose")
     if args.checker:
         if args.filter or args.multi or args.thp or args.profile or args.prove:
             parser.error("--checker supports a standalone build or --compose")
@@ -260,7 +263,17 @@ def main():
         subprocess.run(["cp", "-R", "--reflink=auto", build/"s2n-bignum", out], check=True)
         if args.compose:
             subprocess.run(["make", "-j2", "check"], cwd=root, check=True)
+            if args.framer_task:
+                prove = root/"scripts/prove.sh"
+                once(prove, "file=../../proof/startup_model.ml", "file=../../proof/frame_task.ml")
+                once(prove, "HT_START_ARITH_MACHINE;", "HT_START_ARITH_MACHINE;"
+                     "HT_FRAMER_DECODE;HT_FRAMER_TOKENS;HT_FRAMER_FIELDS;HT_FRAMER_SOUND;"
+                     "HT_FRAMER_MACHINE;HT_START_FRAMER_MACHINE;")
+                once(prove, 'print_endline "TYPED_CHECKED"',
+                     '(ht_write_framer "../framer.tokens"; print_endline "TYPED_CHECKED")')
             subprocess.run(["scripts/prove.sh", "typed"], cwd=root, check=True)
+            if args.framer_task:
+                install(out/"framer.tokens", build/"framer.tokens")
         else:
             subprocess.run(["make", "-j2", "prove-outer"], cwd=root, check=True)
 

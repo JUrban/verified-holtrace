@@ -2214,6 +2214,9 @@ checker:
 	python3 scripts/wide.py --checker
 prove-checker:
 	python3 scripts/wide.py --checker --compose
+.PHONY: prove-framer-task
+prove-framer-task:
+	python3 scripts/wide.py --checker --compose --framer-task
 link-checker: build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h build/multi-goal.h
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_ADAPT -DHT_MULTI -DHT_PAGE_OPTION -o build/verified-holtrace src/typed_launch.c src/startcall.S
 	objcopy -O binary -j .ht_start build/verified-holtrace build/verified-holtrace.image
