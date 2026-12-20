@@ -51,6 +51,21 @@ a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f  release
 f07f130415120878937e38c1dde33c5f4f29f7956b6c633ca33ad3d466775b99  larger stack
 ```
 
+## Can one executable check both Fermat and its own proof?
+
+Yes. After `make self-check-deep` and the [Fermat download](README.md#try-it-yourself),
+use the same executable for both tasks. Allow the larger Fermat memory budget.
+
+```sh
+build/self-deep/check-machine machine build/self-deep/machine-pruned.50
+build/self-deep/check-machine --huge-pages fermat build/fermat-sparse.50
+```
+
+It checked [its own proof in 16.44 s and Fermat in 30.65 s](RESULTS.md#one-executable-for-both-proofs).
+The first time is one run with default pages. The second is the median
+of four runs requesting huge pages. The recommended Fermat build took
+30.59 s in the same pairs.
+
 ## Why does the launcher reserve so much memory?
 
 The launcher sizes its tables from the file length. Most slots stay

@@ -1,0 +1,170 @@
+{
+  "cpu": 17,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "self_check": {
+    "program": "deep",
+    "file": "build/self-deep/machine-pruned.50",
+    "sha256": "a92ca7c7cf3dbb0d32342ac573323c9e276e5eb64977ba1f7dbb51d153299773",
+    "page_advice": false,
+    "verdict": "accepted machine statement with 1814 declaration checks",
+    "wall_s": 16.443649645,
+    "minor_faults": 760315,
+    "user_s": 14.715449,
+    "sys_s": 1.720117,
+    "rss_kib": 3036652
+  },
+  "file": "build/fermat-sparse.50",
+  "sha256": "edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac",
+  "claims": 52629113,
+  "page_advice": true,
+  "programs": {
+    "release": {
+      "binary": "build/verified-holtrace",
+      "sha256": "7d3ae287a77e731dd76a44d56dd58df601c03083788fc39b76a0db0c9251c02a",
+      "image": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f",
+      "verdict": "accepted fermat statement with 26 declaration checks",
+      "median_s": 30.592656614,
+      "range_s": [
+        30.167356047,
+        30.697402318
+      ]
+    },
+    "deep": {
+      "binary": "build/self-deep/check-machine",
+      "sha256": "5cf8b4df6d0eafbc903849faf98d09a2b9d3fc30f60a2b60bc34acd933762f35",
+      "image": "f07f130415120878937e38c1dde33c5f4f29f7956b6c633ca33ad3d466775b99",
+      "verdict": "accepted fermat statement with 26 declaration checks",
+      "median_s": 30.647709151,
+      "range_s": [
+        30.190540526,
+        32.240411316
+      ]
+    }
+  },
+  "pairs": [
+    [
+      {
+        "program": "release",
+        "wall_s": 30.690365768,
+        "user_s": 28.507447,
+        "sys_s": 2.111551,
+        "rss_kib": 12171516,
+        "pages": {
+          "elapsed_s": 24.02630039,
+          "anonymous_kib": 8587580,
+          "anon_huge_kib": 8587264
+        },
+        "minor_faults": 37345
+      },
+      {
+        "program": "deep",
+        "wall_s": 30.225711279,
+        "user_s": 28.034567,
+        "sys_s": 2.126905,
+        "rss_kib": 12171528,
+        "pages": {
+          "elapsed_s": 24.024514607,
+          "anonymous_kib": 8612184,
+          "anon_huge_kib": 8611840
+        },
+        "minor_faults": 37351
+      }
+    ],
+    [
+      {
+        "program": "deep",
+        "wall_s": 30.190540526,
+        "user_s": 28.016522,
+        "sys_s": 2.110984,
+        "rss_kib": 12171528,
+        "pages": {
+          "elapsed_s": 24.023687794,
+          "anonymous_kib": 8612184,
+          "anon_huge_kib": 8611840
+        },
+        "minor_faults": 37352
+      },
+      {
+        "program": "release",
+        "wall_s": 30.49494746,
+        "user_s": 28.337839,
+        "sys_s": 2.093953,
+        "rss_kib": 12171516,
+        "pages": {
+          "elapsed_s": 24.024016302,
+          "anonymous_kib": 8587580,
+          "anon_huge_kib": 8587264
+        },
+        "minor_faults": 37346
+      }
+    ],
+    [
+      {
+        "program": "release",
+        "wall_s": 30.167356047,
+        "user_s": 27.976336,
+        "sys_s": 2.129188,
+        "rss_kib": 12171516,
+        "pages": {
+          "elapsed_s": 24.023928484,
+          "anonymous_kib": 8628540,
+          "anon_huge_kib": 8628224
+        },
+        "minor_faults": 37344
+      },
+      {
+        "program": "deep",
+        "wall_s": 31.069707023,
+        "user_s": 28.89382,
+        "sys_s": 2.116327,
+        "rss_kib": 12171524,
+        "pages": {
+          "elapsed_s": 24.024462324,
+          "anonymous_kib": 8548696,
+          "anon_huge_kib": 8548352
+        },
+        "minor_faults": 37351
+      }
+    ],
+    [
+      {
+        "program": "deep",
+        "wall_s": 32.240411316,
+        "user_s": 30.103184,
+        "sys_s": 2.077391,
+        "rss_kib": 12171532,
+        "pages": {
+          "elapsed_s": 24.023654495,
+          "anonymous_kib": 8419676,
+          "anon_huge_kib": 8419328
+        },
+        "minor_faults": 37233
+      },
+      {
+        "program": "release",
+        "wall_s": 30.697402318,
+        "user_s": 28.561825,
+        "sys_s": 2.077332,
+        "rss_kib": 12171516,
+        "pages": {
+          "elapsed_s": 24.02412635,
+          "anonymous_kib": 8573244,
+          "anon_huge_kib": 8572928
+        },
+        "minor_faults": 37346
+      }
+    ]
+  ],
+  "deep_over_release": [
+    0.9848599233872773,
+    0.9900177911636251,
+    1.0299115035004778,
+    1.0502651326003316
+  ],
+  "median_ratio": 1.0099646473320514
+}

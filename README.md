@@ -9,9 +9,11 @@ contains 52.6 million claims, each a result to check. The timed run
 starts with empty proof tables and the file in the operating system’s
 cache, with huge pages enabled.
 
-**A build with a larger stack [checked its own correctness proof](SELF_CHECK.md)
-in [17.78 seconds](benchmark/machine-deep.json).** Run `make self-check`
-to verify the proofs for both builds without installing HOL Light.
+**One executable checked both Fermat and [its own correctness proof](SELF_CHECK.md).**
+In a [separate experiment](RESULTS.md#one-executable-for-both-proofs), the
+build with a larger work list took 30.65 seconds for Fermat (median)
+and 16.44 seconds for its own proof (one run). Run `make self-check`
+to verify both builds’ correctness proofs without installing HOL Light.
 
 [Paper (PDF)](paper/itp/paper.pdf) · [Try it yourself](#try-it-yourself) ·
 [Self-check (PDF)](paper/checker-proof.pdf) ·

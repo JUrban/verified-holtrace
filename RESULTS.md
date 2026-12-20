@@ -10,7 +10,7 @@ the [short instructions](README.md#try-it-yourself).
 Both programs accepted the [downloadable proof](https://github.com/JUrban/verified-holtrace/releases/tag/fermat-sparse-v1)
 from the beginning on every run. `fermat-sparse.50` contains
 [52,629,113 claims in 2,032,863,302 bytes](benchmark/challenge-sparse.json).
-All x86 runs used `build/verified-holtrace` with the fixed `fermat` task.
+Both series against C used `build/verified-holtrace` with the fixed `fermat` task.
 We timed one process at a time on CPU 17 of the [benchmark host](#conditions),
 with the input already cached. Each series ran four pairs, alternating
 which program ran first. Wall time includes startup, allocation, input,
@@ -2569,6 +2569,41 @@ word for word. The [GDB control](benchmark/machine-limit.json)
 records why the 48 KiB image fails on its own proof.
 [Reproduction commands and scope](SELF_CHECK.md) ·
 [Certificate hashes](benchmark/self/SHA256SUMS)
+
+### One executable for both proofs
+
+[One executable](benchmark/deep-fermat.json), `build/self-deep/check-machine`,
+checked its own proof and the [published Fermat certificate](#published-fermat-certificate).
+The launcher contains both tasks. The executable’s hash and the proved
+`.ht_start` section stayed the same throughout. In each fresh process the task
+selected either 1,814 declarations for the machine theorem or 26 for Fermat.
+
+| Task | Work list | Page advice | Wall time | Range | Peak RSS KiB |
+|---|---:|---|---:|---:|---:|
+| Own proof | 384 KiB | None | 16.44 s, one run | — | 3,036,652 |
+| Fermat | 384 KiB | Huge | 30.65 s median | 30.19–32.24 s | 12,171,532 |
+| Fermat, release control | 48 KiB | Huge | 30.59 s median | 30.17–30.70 s | 12,171,516 |
+
+The [driver](benchmark/deep_fermat.py) checks the input and section hashes,
+warms the files and verifies every verdict. After the self-check it ran
+four alternating Fermat pairs on CPU 17. Both launchers used the
+[sparse mapping change](https://github.com/JUrban/verified-holtrace/commit/e9738ab6beac404e90be0a1f1e7bee4fe026b180).
+Huge pages covered over 99.99% of anonymous RSS at 24 seconds in all
+eight Fermat processes. The larger build was faster in two pairs and
+slower in two. The median within-pair time ratio was 1.010. Other cores
+were active, including the [small-memory tests](benchmark/self/small-memory.txt)
+during part of the series. These measurements give no clear speed
+advantage to either build. The 17.78 s self-check above and the
+29.89 s Fermat median against C come from separate experiments.
+
+With `build/fermat-sparse.50` from the [quickstart](README.md#try-it-yourself),
+run the following on an available CPU. On faster machines choose an
+earlier page sample, for example `SAMPLE_AT=8` instead of the default 24.
+
+```sh
+make checker build/measure self-check-deep
+CPU=17 python3 benchmark/deep_fermat.py >build/deep-fermat.json
+```
 
 ### Fusing the application handler
 
