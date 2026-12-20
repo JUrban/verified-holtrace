@@ -52,6 +52,8 @@ $200-per-month subscription, and by Josef Urban's reading of the plan's
 usage meter the session consumed roughly 65% of one week's allowance.
 Prorating the fee by week gives about **$30** (200 × 12/52 × 0.65).
 This rests on that reading alone; the session data cannot confirm it.
+By the same kind of reading, Claude’s separate review and writing used
+roughly 5% of a week on his $200-per-month Claude plan, about $2.30.
 
 The [extractor](benchmark/effort/extract.py) counts each response ID once.
 Cached input is included in input and reasoning tokens are included in output.
