@@ -66,7 +66,9 @@ def audit(gdb):
 
     def vector(addr, data, name):
         p, n = words(addr, 2)
-        assert n == len(data) and list(memoryview(read(p, 2*n)).cast("H")) == data, name
+        assert n == len(data), name
+        actual = memoryview(read(p, 2*n)).cast("H")
+        assert actual == data if isinstance(data, memoryview) else list(actual) == data, name
         region(name, p, 2*n)
 
     pc, stack, ctx, a, length = map(reg, ["rip", "rsp", "rdx", "rdi", "rsi"])
@@ -125,7 +127,23 @@ def audit(gdb):
 
     target = os.environ["HT_TARGET"]
     _, prime, fermat, eta, choice, infinity = tokens("typed")
-    if target == "framer":
+    anchors = tokens("anchors") if target == "fermat" else []
+    if target == "machine":
+        task = memoryview(Path(os.environ["HT_MACHINE_TASK"]).read_bytes())
+        assert task[:8] == b"HTTASK01"
+        count = int.from_bytes(task[8:16], "little")
+        assert 1 <= count <= 8192
+        offset = 16
+        vectors = []
+        for i in range(count+1):
+            n = int.from_bytes(task[offset:offset+8], "little")
+            offset += 8
+            assert 0 < n <= (len(task)-offset)//2
+            vectors.append(task[offset:offset+2*n].cast("H"))
+            offset += 2*n
+        assert offset == len(task)
+        goal, anchors = vectors[0], vectors[1:]
+    elif target == "framer":
         name = "deep-framer" if deep else "framer"
         if os.environ["HT_PRUNED_FRAME"] == "1":
             name = "pruned-framer"
@@ -135,8 +153,9 @@ def audit(gdb):
     for offset, row in ((352, goal), (408, eta), (424, choice), (440, infinity)):
         vector(ctx+offset, row, f"target {offset}")
     vr, required = words(ctx+496, 2)
-    anchors = tokens("anchors") if target == "fermat" else []
-    assert required == len(anchors) == (26 if target == "fermat" else 0)
+    assert required == len(anchors)
+    if target == "fermat":
+        assert required == 26
     if required:
         region("anchors", vr, 16*required)
     for i, row in enumerate(anchors):
@@ -174,7 +193,8 @@ if __name__ == "__main__":
     parser.add_argument("--huge-pages", action="store_true")
     parser.add_argument("--deep", action="store_true")
     parser.add_argument("--pruned-frame", action="store_true")
-    parser.add_argument("--target", choices=("prime", "multi", "fermat", "framer"), default="fermat")
+    parser.add_argument("--target", choices=("prime", "multi", "fermat", "framer", "machine"), default="fermat")
+    parser.add_argument("--machine-task", default="build/self/machine.task")
     parser.add_argument("elf")
     parser.add_argument("trace")
     args = parser.parse_args()
@@ -194,7 +214,7 @@ if __name__ == "__main__":
         cmd[pos:pos] = ["-ex", "break *ht_startup"]
     env = dict(os.environ, HT_TEST_STARTUP=str(int(args.startup)), HT_ELF=elf, HT_TRACE=trace, HT_TARGET=args.target,
                HT_COMPACT=str(int(compact)), HT_DEEP=str(int(args.deep)),
-               HT_PRUNED_FRAME=str(int(args.pruned_frame)), DEBUGINFOD_URLS="")
+               HT_PRUNED_FRAME=str(int(args.pruned_frame)), HT_MACHINE_TASK=args.machine_task, DEBUGINFOD_URLS="")
     r = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, text=True, timeout=180)
     print(r.stdout, end="")
     if args.startup and "STARTUP_POISONED" not in r.stdout.splitlines():

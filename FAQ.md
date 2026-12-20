@@ -79,10 +79,11 @@ an explicit assumption about an infinite domain.
 ## Has it checked its own proof?
 
 One component so far. A [proof about finding record boundaries](RESULTS.md#rechecking-the-scalar-framer-proof)
-passed a larger-stack x86 build, C and Candle. The full machine-code
-proof has yet to be exported. To check the intended meaning of the
-component theorem we would also need to fix the definitions of the
-x86 model it refers to.
+passed a larger-stack x86 build, C and Candle. The
+[full export experiment](SELF_CHECK.md) is in progress. A separate
+HOL Light session records the goal and its definitions, including
+the x86 model. Rechecking can expose disagreements between kernels.
+Self-acceptance alone cannot establish soundness.
 
 ## Can I check my own HOL Light theorem?
 

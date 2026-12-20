@@ -65,11 +65,30 @@ def adapt(text, indexed=False, identity=False):
     return text
 
 
+def machine(text):
+    """Keep the original HOL objects and put the two largest indexes off heap."""
+    text = adapt(text, True, True)
+    keys, thms = Path(__file__).with_name("machine-keys.ml").read_text().split("  let thm_id th =")
+    a = text.index("  (* In the private exporter only.")
+    b = text.index("  let dedup_trace_term_calls =", a)
+    c = text.index("  let thm2id =", b)
+    d = text.index("  let thmid2compress id =", c)
+    text = text[:a] + keys + text[b:c] + "  let thm_id th =" + thms + text[d:]
+    text = text.replace("Hashtbl.add thm2id hc id;",
+                        'if sequent_key hc id <> id then failwith "repeated sequent";')
+    if "thm2id" in text or text.count("sequent_key hc id") != 1:
+        raise ValueError("unexpected theorem index")
+    return text
+
+
 if __name__ == "__main__":
     src, dest = map(Path, sys.argv[1:3])
     shutil.copytree(src, dest)
     out = dest/"holtrace_save.ml"
     options = sys.argv[3:]
-    if options not in ([], ["--indexed"], ["--identity"]):
-        raise SystemExit("use src dest [--indexed|--identity]")
-    out.write_text(adapt(out.read_text(), bool(options), options == ["--identity"]))
+    if options == ["--machine"]:
+        out.write_text(machine(out.read_text()))
+    elif options in ([], ["--indexed"], ["--identity"]):
+        out.write_text(adapt(out.read_text(), bool(options), options == ["--identity"]))
+    else:
+        raise SystemExit("use src dest [--indexed|--identity|--machine]")

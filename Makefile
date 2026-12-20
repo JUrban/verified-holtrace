@@ -2243,6 +2243,24 @@ link-checker: build/startup.bin build/digits.bin build/short.bin build/typed-goa
 	cmp build/typed-start.image build/verified-holtrace.image
 	tail -c +641 build/verified-holtrace.image >build/verified-holtrace.bin
 	cmp build/typed.bin build/verified-holtrace.bin
+.PHONY: machine-signature export-machine link-machine-task
+machine-signature:
+	taskset -c $${CPU:-18} scripts/machine-proof.sh signature
+	python3 scripts/machine_task.py build/self/machine.raw build/self/machine
+export-machine:
+	taskset -c $${CPU:-19} scripts/machine-proof.sh trace
+
+MACHINE_DIR ?= build/self
+MACHINE_TASK ?= build/self/machine.task
+MACHINE_CHECKER ?= build/verified-holtrace
+link-machine-task: build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h
+	mkdir -p $(MACHINE_DIR)
+	python3 scripts/machine_embed.py $(MACHINE_TASK) >$(MACHINE_DIR)/machine-vectors.h
+	$(CC) $(CFLAGS) -I$(MACHINE_DIR) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_ADAPT -DHT_PAGE_OPTION -DHT_MACHINE_TASK -DHT_MACHINE_DATA='"$(MACHINE_TASK)"' -DHT_START_CORE='"$(MACHINE_CHECKER).bin"' -o $(MACHINE_DIR)/check-machine src/typed_launch.c src/startcall.S src/machine-data.S
+	objcopy -O binary -j .ht_start $(MACHINE_DIR)/check-machine $(MACHINE_DIR)/check-machine.image
+	cmp $(MACHINE_CHECKER).image $(MACHINE_DIR)/check-machine.image
+	cp $(MACHINE_CHECKER).bin $(MACHINE_DIR)/check-machine.bin
+
 .PHONY: link-framer-task count-proof
 count-proof:
 	python3 scripts/count-proof.py

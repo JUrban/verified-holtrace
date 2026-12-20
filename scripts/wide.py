@@ -89,6 +89,8 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--prove", action="store_true")
     mode.add_argument("--compose", action="store_true")
+    mode.add_argument("--prepare", action="store_true",
+                      help="prepare a fresh combined proof tree for a separate HOL process")
     mode.add_argument("--profile", action="store_true")
     mode.add_argument("--filter", action="store_true")
     parser.add_argument("--compact", action="store_true")
@@ -106,6 +108,10 @@ def main():
     parser.add_argument("--deep", action="store_true", help="use a 384 KiB work stack")
     parser.add_argument("--framer-task", action="store_true", help="prove and emit the framer task")
     args = parser.parse_args()
+    if args.prepare:
+        if not args.checker:
+            parser.error("--prepare needs --checker")
+        args.compose = True
     if args.fused and (not args.checker or args.deep or args.framer_task):
         parser.error("--fused requires --checker without --deep or --framer-task")
     if args.deep and (not args.checker or args.profile):
@@ -294,6 +300,8 @@ def main():
         subprocess.run(["cp", "-R", "--reflink=auto", build/"s2n-bignum", out], check=True)
         if args.compose:
             subprocess.run(["make", "-j2", "check"], cwd=root, check=True)
+            if args.prepare:
+                return
             if args.framer_task:
                 prove = root/"scripts/prove.sh"
                 task = "frame_task" if args.deep else "pruned_frame_task"

@@ -23,6 +23,9 @@
 
 struct vector { const uint16_t *words; uint64_t count; };
 #include "anchors.h"
+#ifdef HT_MACHINE_TASK
+#include "machine-vectors.h"
+#endif
 struct context {
     struct ht_exports ext;
     struct vector goal;
@@ -166,6 +169,9 @@ int main(int argc, char **argv) {
     struct vector goal;
     if (!strcmp(argv[1],"box")) goal=VECTOR(ht_box);
     else if (!strcmp(argv[1],"prime")) goal=VECTOR(ht_prime);
+#ifdef HT_MACHINE_TASK
+    else if (!strcmp(argv[1],"machine")) goal=ht_machine_goal;
+#endif
 #ifdef HT_FRAMER_TASK
     else if (!strcmp(argv[1],"framer")) goal=VECTOR(ht_framer);
 #endif
@@ -243,6 +249,12 @@ int main(int argc, char **argv) {
         ctx.anchor=ht_required;
         ctx.required=sizeof(ht_required)/sizeof(*ht_required);
     }
+#ifdef HT_MACHINE_TASK
+    if (goal.words==ht_machine_goal.words) {
+        ctx.anchor=ht_machine_pins;
+        ctx.required=sizeof(ht_machine_pins)/sizeof(*ht_machine_pins);
+    }
+#endif
     if (!hints(&ctx,data,data+size)) return 100;
     sampling(1);
     uint64_t accepted=ht_cached(data,size,&ctx);
@@ -275,6 +287,13 @@ int main(int argc, char **argv) {
     }
 #ifdef HT_ARCHIVE_DUMP
     dump_archive(&ctx.ext.checker);
+#endif
+#ifdef HT_MACHINE_TASK
+    if (goal.words==ht_machine_goal.words) {
+        if (printf("accepted machine statement with %zu declaration checks\n",
+                   sizeof(ht_machine_pins)/sizeof(*ht_machine_pins))<0 || fflush(stdout)) return 111;
+        return 0;
+    }
 #endif
     const char *context=ctx.anchor ? "with 26 declaration checks" : "in trace context";
     if (printf("accepted %s statement %s\n",argv[1],context)<0 || fflush(stdout)) return 111;
