@@ -6,14 +6,16 @@ ulimit -s 262144
 export LC_ALL=C
 export CPU=${CPU:-18}
 unset HOLTRACE_SAVE
+checker=build/verified-holtrace
 case "$1" in
-    machine)
+    machine|machine-deep)
         dir=build/self
         prefix=$dir/machine
         elf=$dir/check-machine
         theorem=HT_START_TASK_MACHINE
         proof=$dir/machine-pruned.50
-        flags=()
+        checker=build/checker-deep
+        flags=(--deep)
         ;;
     pinned-frame)
         dir=build/self/test-framer
@@ -28,9 +30,13 @@ esac
 case "$2" in
     check)
         make build/depth build/measure
-        make link-machine-task MACHINE_DIR="$(dirname "$elf")" MACHINE_TASK="$prefix.task"
+        options=()
+        if [[ $1 != pinned-frame ]]; then
+            options=(--deep)
+        fi
+        make link-machine-task MACHINE_DIR="$(dirname "$elf")" MACHINE_TASK="$prefix.task" MACHINE_CHECKER="$checker"
         python3 benchmark/machine_proof.py "${flags[@]}" >"$dir/check.json"
-        taskset -c "$CPU" python3 tests/entry.py --compact --startup --target machine \
+        taskset -c "$CPU" python3 tests/entry.py --compact --startup "${options[@]}" --target machine \
             --machine-task "$prefix.task" "$elf" "$proof" | tee "$dir/entry.log"
         grep -q '^ENTRY_CHECKED ' "$dir/entry.log"
         taskset -c "$CPU" python3 tests/machine_task.py "$dir/check.json" "$prefix" | tee "$dir/control.log"

@@ -1,4 +1,4 @@
-"""Check a pinned machine theorem with C and the released .ht_start."""
+"""Check a pinned machine theorem with C and a proved .ht_start."""
 import argparse
 from collections import Counter
 import hashlib
@@ -40,7 +40,7 @@ def task_info(prefix, framer):
     required = {"c:"+s for s in ("read", "write", "x86", "decode", "eventually")}
     required.update({"c:ht_frame_mc", "c:ensures"} if framer else
                     {"c:hoare", "c:ht_start_entry", "c:ht_start_layout", "c:ht_task_check",
-                     "c:ht_task_result", "c:ht_translate"})
+                     "c:ht_task_result", "c:ht_translate", "c:ht_startup_mc", "c:ht_typed_program"})
     if required - symbols:
         raise ValueError(f"missing pins {required-symbols}")
     with task.open("rb") as f:

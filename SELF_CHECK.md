@@ -51,6 +51,24 @@ The file `machine.goal` uses this same length-prefixed syntax.
 The published [digests](benchmark/self/task.sha256) identify the
 compressed vectors, goal and manifest.
 
+## Which image can check the proof?
+
+The released image needs to describe a byte list longer than its own
+definition checker can traverse. A test on an incomplete export reached
+pin 1,351 (`ht_dispatch_mc`). [The definition check](src/seal.S) visits
+the argument of each application first, saving work for the function.
+At the rejection branch GDB showed `R14 = 3072`, the maximum pending
+task count in this build. The [proved larger-stack build](scripts/deep.py)
+has space for 24,576 and passed this point. It also checked the earlier
+[complete framer export](RESULTS.md#rechecking-the-scalar-framer-proof).
+
+The two full exports in progress use the same theorem name and different
+statement data. The first is about the released 48 KiB build. The
+second is about the 384 KiB checker that will read both proofs. Use
+separate checkouts for the two producer runs. For the larger build,
+prefix the two commands below with `MACHINE_DEEP=1`. Each build has
+its own bytes and memory preconditions.
+
 ## How are the proof and the statement separated?
 
 Start after [setup](README.md#reproduce) in a fresh checkout. The two

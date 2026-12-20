@@ -85,8 +85,8 @@ def check_export(data, target=None):
     # This check only extracts the sequent and the axiom declarations.
     if data.count(b"(Sequent ") != 1 or data.count(b"(NewAxiom") != 3:
         raise ValueError("unexpected number of exported statements")
-    # The pretty-printed framer sequent spans 163,924 bytes.
-    limit = 65536 if target is None else 262144
+    # Pretty-printed machine statements include long sequences of types.
+    limit = 65536 if target is None else max(262144, 32*len(target))
     forms = []
     for m in re.finditer(rb"^\((?:Sequent|NewAxiom)\b", data, re.M):
         start = m.start()

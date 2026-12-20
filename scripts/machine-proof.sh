@@ -25,12 +25,18 @@ if [ "$mode" = frame-signature ]; then
     tree=$(mktemp -d "$dir/frame-XXXXXXXX")
     out=$base
 else
-    python3 scripts/wide.py --checker --prepare >"$dir/$mode.make" 2>&1
+    options=()
+    expected=a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f
+    if [[ ${MACHINE_DEEP:-0} = 1 ]]; then
+        options=(--deep)
+        expected=f07f130415120878937e38c1dde33c5f4f29f7956b6c633ca33ad3d466775b99
+    fi
+    python3 scripts/wide.py --checker "${options[@]}" --prepare >"$dir/$mode.make" 2>&1
     tree=$(sed -n '1s/^Wide build //p' "$dir/$mode.make")
     test -d "$tree/build/s2n-bignum"
     echo "Proof tree $tree"
     out=$tree/build
-    echo "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f *$out/verified-holtrace.image" | sha256sum -c -
+    echo "$expected *$out/verified-holtrace.image" | sha256sum -c -
     cmp "$out/typed-start.image" "$out/verified-holtrace.image"
     for model in modelset semantics; do
         sed -e 's/\belement\b/ht_model_element/g' -e 's/\bch\b/ht_model_ch/g' \

@@ -18,17 +18,17 @@ fixtures = {
 }
 name = sys.argv[1]
 base = Path(__file__).parent
-machine = name in ("pinned-frame", "machine")
+machine = name in ("pinned-frame", "machine", "machine-deep")
 target = None
 if machine:
     evidence = json.loads((base.parent / (name + ".json")).read_text())
-    goal = Path("build/self") / ("machine.goal" if name == "machine" else "test-framer/task.goal")
+    goal = Path("build/self") / ("machine.goal" if name != "pinned-frame" else "test-framer/task.goal")
     target = goal.read_bytes()
     if hashlib.sha256(target).hexdigest() != evidence["task"]["goal_sha256"]:
         raise ValueError("unexpected machine goal")
     counts = [evidence["counts"][k] for k in ("lines","types","terms","claims","subsets")]
     fixtures[name] = (evidence["file"], evidence["source"], counts+[1,3],
-                      131072 if name == "machine" else 4096)
+                      131072 if name != "pinned-frame" else 4096)
 elif name == "framer":
     framer = json.loads((base.parent / "framer.json").read_text())
     target = Path("build/framer.sexp").read_bytes()
