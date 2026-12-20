@@ -127,6 +127,10 @@ and the check you run need no such extra assumption.
 
 ## How the proof fits together
 
+For a guided tour of the proof files, with links to each definition and
+theorem, read the companion guide in Appendix A of the
+[extended paper](paper/itp/extended/paper.pdf).
+
 * **Logic.** The [direct calculus](proof/plain_derivation.ml) defines what
   counts as a derivation. The [translation](proof/type_translation.ml)
   connects the internal encoding of type operators to this calculus.

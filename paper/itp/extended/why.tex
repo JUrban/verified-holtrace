@@ -1,0 +1,85 @@
+% Appendix B: why fast checking matters, and what a certificate costs.
+\section{Why fast checking matters, and what a certificate costs}
+\label{app:why}
+
+A question we are often asked about this work is a fair one: if producing the trace takes hours, why does it matter that checking takes seconds? This appendix answers it at more length than the introduction can. It first collects what each step costs, then gives the reasons we think fast checking matters, and ends with what would make the whole pipeline cheap.
+
+\subsection{What a certificate costs to produce}
+\label{app:cost}
+
+\Cref{tab:cost} puts the two pipelines of this paper side by side: the Fermat proof, produced by the authors of the HOL Light formalization, and the correctness proof of our own checker, produced by us. The Fermat figures for the build and the recording are the Fermat authors' own~\cite{fermathol}, from their report on re-checking the proof with \holtrace{}~\cite{fermattrace}, which does not name the machine. Our figures are single runs on one core of the Xeon server used throughout the paper.
+
+\begin{table}[t]
+\caption{Producing and checking the two certificates of this paper, one core per step. The Fermat build and recording figures are the Fermat authors'~\cite{fermathol,fermattrace}; the others are ours, with sources in the repository. Recording roughly doubles the build in both cases, and checking is two to three orders of magnitude cheaper than producing.}
+\label{tab:cost}
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{57mm}r>{\raggedright\arraybackslash}p{42mm}@{}}
+\toprule
+Step & Time & Notes \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Fermat's Last Theorem}} \\
+Loading the HOL Light proof scripts, no recording & about 4\,h & about 7\,GB \\
+The same load recording \holtrace{} in 20 segments & 8\,h 17\,min & peak 12.9\,GiB, 6.4\,GB of segments \\
+Recording into a single file instead & 11\,h & peak 129\,GiB, 6.27\,GB \\
+Joining the 20 segments into one file & 272\,s & peak 7.1\,GiB, 207.4M claims \\
+Pruning to \href{https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/FLT/fermat_last_theorem.ml\#L62}{\code{FERMAT\_LAST\_THEOREM}} & 546\,s & peak 15.0\,GiB, 109.6M claims \\
+Shortening to 52.6M claims & --- & not timed as a whole; substitution search and sharing: about 15\,min \\
+\addlinespace
+Checking with our verified checker (server) & 29.9\,s & huge pages \\
+Checking with our verified checker (2024 laptop) & 15.0\,s & huge pages \\
+Checking with Bernstein's C checker (server) & 68.7\,s & same memory set-up \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{The checker's own correctness proof}} \\
+Recording statement and definitions, no export & 2,563\,s & peak 1.5\,GiB \\
+Exporting the proof in a second session & 5,677\,s & peak 4.1\,GiB, 30.9M claims \\
+Pruning & 35\,s & 14.1M claims, 482\,MB \\
+\addlinespace
+Checking with the verified larger-stack checker & 18.3\,s & 1,814 required declarations \\
+Checking with Bernstein's C checker & 16.4\,s & inferences only \\
+Checking with HOL Light's kernel & 92.0\,s & sharing-aware reader \\
+Checking with Candle & 427\,s & with temporary abbreviations \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three things stand out. First, recording is not free: it roughly doubles the time of the build, from about four hours to eight for Fermat. For the checker's proof, a HOL Light session without export took 43 minutes and the exporting session 95. Second, recording into segments matters in practice. A single file needed ten times the memory of the segmented recording (129\,GiB against 12.9\,GiB), and we joined the segments afterwards in under five minutes. Third, the post-processing is cheap next to the recording. Joining and pruning together took under 14 minutes, and the shortening steps we timed took about 15 more.
+
+The extra cost of recording Fermat, a little over four hours, is about what one person saves by checking the certificate in half a minute instead of rerunning the four-hour HOL Light build. The two are not the same check: rerunning the build trusts HOL Light's kernel and its OCaml runtime, while checking the certificate trusts our checker's proof and the x86 model. But in time, the recording is repaid at the first recheck.
+
+\subsection{Why checking speed matters}
+\label{app:reasons}
+
+\subparagraph*{Produce once, check many times.} A proof is built once, by one person or system, and then checked by every reader, by every build that depends on it, and by every tool that consumes it. Production cost is paid once. Checking cost is multiplied by the number of uses, and that number keeps growing as formal libraries are reused. Even a large one-off saving in production matters less, in the long run, than a modest saving in every check.
+
+\subparagraph*{A checker in the AI loop.} The checker increasingly sits inside the loop of AI systems that write proofs. In proof search and reinforcement learning it decides what counts as a success and supplies the reward. A learner will exploit any gap it finds, so the checker should be verified, and since it runs on every candidate, it should be fast. The same holds for long-running autoformalization: the recipe that produced 130k lines of formal topology in two weeks is a feedback loop between a language model and a fast proof checker~\cite{urban2026topology}. The faster and more trustworthy the checker, the more candidates such a loop can afford, and the less anyone has to worry about what the model managed to slip past it.
+
+\subparagraph*{Proofs nobody reads.} The Lean proof of FLT was written by an AI system in eleven days and has about 13 million lines~\cite{fermatlean}. Developments of this size will not be read line by line by people. Their only gate is machine checking, which then has to be both cheap enough to repeat and trustworthy enough to replace reading.
+
+\subparagraph*{Searching over proofs.} Shortening, refactoring and repairing proofs all try many variants, and each variant has to be checked in full. In our shortening challenge (\cref{sec:shortening}) every candidate certificate was pruned and rechecked from scratch by both checkers. That kind of experiment is practical only when a complete check of Fermat takes seconds rather than hours.
+
+\subparagraph*{Proofs that travel with code.} Proof-carrying code~\cite{necula1997} asks the producer of a program to ship a proof that the consumer checks before running it. The idea needs proofs that are cheap to check on the consumer's machine. Proofs about machine code are large: building the HOL Light proof of our own checker makes about 460 million calls to the primitive inference rules, and even after sharing and pruning its certificate has 14.1 million claims. Our verified checker checks that certificate in 18 seconds. At that speed a verified routine, such as the cryptographic code that s2n-bignum verifies~\cite{s2nbignum}, could carry its proof to the user, and every build of a verified program could be checked, not just one release.
+
+\subparagraph*{Checking without the toolchain.} The command \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/Makefile\#L2254}{\code{make self-check}} checks both machine proofs without installing HOL Light, OCaml or any of the libraries and tactics that built them. An auditor, a regulator or a downstream user can therefore confirm a proof with a small tool and the certificate alone. The production toolchain can be large, change often and contain bugs; none of that affects the check.
+
+\subparagraph*{Several independent checkers.} The de~Bruijn criterion is strongest when unrelated programs check the same file. For the checker's correctness proof we did exactly that (\cref{tab:cost}): Bernstein's C checker, our verified x86 checker, HOL Light's kernel and Candle all accepted it, in between 16 seconds and 7 minutes each. Diversity of this kind is routine only when each check is cheap.
+
+\subparagraph*{Proofs that outlast their systems.} Proof assistants, their libraries and the languages they are written in all change, and old developments often stop loading after a few years. A certificate in a simple fixed format, together with a small checker whose correctness is itself proved, keeps a proof checkable long after the system that produced it has moved on. Cheap checking means that archives can recheck everything they hold, not just store it.
+
+\subparagraph*{Checking on ordinary hardware.} Anyone can download the 548\,MB Fermat certificate and check it on a laptop in fifteen seconds. Rechecking a landmark theorem then needs neither a server nor familiarity with HOL Light. Journals and referees could ask for a checkable certificate in the way they now ask for data and code.
+
+\subparagraph*{Further afield.} Some settings put a direct price on every check: trusted execution environments and hardware roots of trust have little memory and time, and verification on a blockchain is paid for by the step. Knowledge bases whose entries are backed by certificates would want to recheck them continuously as the base grows. We have not explored any of these, but each needs a checker that is small, verified and fast.
+
+\subsection{What would make the whole pipeline cheap}
+\label{app:pipeline}
+
+Today production dominates: eight hours of recording against half a minute of checking. Checking speed pays off when checks outnumber productions, which they do in every scenario above, but the pipeline as a whole needs cheaper production as well. Four directions look promising.
+
+\subparagraph*{Recording only what changed.} The Fermat recording already comes in segments. If a late file changes, only the segments after it need to be recorded again, provided the session can be restarted from the last unchanged point. Checkpointing tools such as DMTCP, which the repository already uses for incremental HOL Light sessions, could provide this.
+
+\subparagraph*{Checking segments separately.} A verified checker that accepts imports from earlier segments would let each segment be checked once, independently and in parallel, with a final check that the links are consistent. The reference-level induction for this cross-file checking is already proved; its machine implementation is open (\cref{sec:limits}).
+
+\subparagraph*{Shortening as a separate service.} The shortening steps are untrusted, so they can run anywhere, at any time, and be improved independently. A shorter certificate helps every later check, and its improvements accumulate across producers.
+
+\subparagraph*{Towards one second.} The certificate still has more than 50 million claims, so even a tenfold reduction would leave seconds of work. The liveness study mentioned in \cref{sec:limits} suggests that a checker which reclaims memory could have a much smaller working set. Together with continued shortening, these are the routes we see towards sub-second checking of all of FLT, which remains a goal rather than a result.
+
+None of this changes the main point. A trace separates the expensive, untrusted act of finding a proof from the cheap, trusted act of checking it. The first can take hours on a large machine. The second should take seconds on an ordinary one, and with a verified checker it can.

@@ -1,8 +1,12 @@
 # Extended version with a companion guide
 
-The ITP paper with an added appendix, *A companion guide to the
-formalization*, for readers who want to explore the proof files.
-[Read the PDF](paper.pdf) · [Paper source](paper.tex) · [Guide source](guide.tex)
+The ITP paper with two added appendices. Appendix A, *A companion guide
+to the formalization*, is for readers who want to explore the proof files.
+Appendix B, *Why fast checking matters, and what a certificate costs*,
+discusses the motivation at length and compares the cost of producing
+each certificate with the cost of checking it.
+[Read the PDF](paper.pdf) · [Paper source](paper.tex) ·
+[Guide source](guide.tex) · [Appendix B source](why.tex)
 
 The guide explains the statement of `HT_START_TASK_MACHINE` from the
 outside in, the Fermat task, the reference checker, the fast data

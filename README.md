@@ -15,7 +15,9 @@ build with a larger work list took 30.65 seconds for Fermat (median)
 and 16.44 seconds for its own proof (one run). Run `make self-check`
 to verify both builds’ correctness proofs without installing HOL Light.
 
-[Paper (PDF)](paper/itp/paper.pdf) · [Try it yourself](#try-it-yourself) ·
+[Paper (PDF)](paper/itp/paper.pdf) ·
+[Extended paper with a guide to the proofs (PDF)](paper/itp/extended/paper.pdf) ·
+[Try it yourself](#try-it-yourself) ·
 [Self-check (PDF)](paper/checker-proof.pdf) ·
 [Technical report (PDF)](paper/verified-holtrace.pdf) ·
 [LaTeX and scripts](paper/README.md) · [How it works](HOW_IT_WORKS.md) ·
@@ -40,6 +42,8 @@ proof must pass before it counts as a success or earns a training reward.
 Faster checks let a prover try more candidates in the same time. They
 also let readers recheck a large proof on an ordinary computer after
 each change, even when building the proof took hours.
+[Appendix B of the extended paper](paper/itp/extended/paper.pdf) discusses
+these reasons at length, together with what producing a certificate costs.
 On the [published Fermat proof](RESULTS.md#published-fermat-certificate),
 the verified checker took about half the time of Bernstein’s unmodified
 C checker on the same core, with neither program requesting huge pages.
