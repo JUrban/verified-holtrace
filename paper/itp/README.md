@@ -16,7 +16,8 @@ The main evidence comes from [`a636f236`](https://github.com/JUrban/verified-hol
 The later “Who checks the checker?” paragraph uses the [two machine proofs at `b09e4882`](https://github.com/JUrban/verified-holtrace/blob/b09e48823ffe3506508fa6d6ff6716291c85793e/SELF_CHECK.md).
 Run `make self-check-cross` from the repository root to repeat both successes
 and both swapped-proof rejections. See the [addendum](../checker-proof.pdf)
-for the scope of each independent check. The author list and title are drafts.
+for the scope of each independent check. This is the text submitted to ITP,
+without line numbers.
 
 An [extended version](extended/) adds an appendix with a companion guide to
 the formalization, with links to the definitions and theorems in `proof/`.
