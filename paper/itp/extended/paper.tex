@@ -1,0 +1,569 @@
+\documentclass[a4paper,UKenglish,cleveref,autoref,thm-restate]{lipics-v2021}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.misc,patterns,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+
+\definecolor{proved}{RGB}{38,110,74}
+\definecolor{trusted}{RGB}{178,94,30}
+\definecolor{untrusted}{RGB}{110,110,110}
+\definecolor{accent}{RGB}{31,84,140}
+\definecolor{soft}{RGB}{232,240,248}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=accent}
+
+\lstdefinestyle{hol}{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,
+  frame=none,xleftmargin=1em,showstringspaces=false,escapeinside={(*@}{@*)}}
+\lstset{style=hol}
+
+\newcommand{\holtrace}{HOLTrace}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\id}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\repo}{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46}
+\newcommand{\src}[2]{\href{\repo/#1\#L#2}{\nolinkurl{#1}:#2}}
+\newcommand{\file}[1]{\href{\repo/#1}{\nolinkurl{#1}}}
+\newcommand{\hol}[2]{\href{https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/#1\#L#2}{HOL Light's \nolinkurl{#1}:#2}}
+\newcommand{\sbn}[2]{\href{https://github.com/awslabs/s2n-bignum/blob/662afc22c16f59e8c75d58b126958dc07be496a3/#1\#L#2}{s2n-bignum's \nolinkurl{#1}:#2}}
+
+\bibliographystyle{plainurl}
+\setlength{\emergencystretch}{2em}
+
+\title{Fermat's Last Theorem in Thirty Seconds: A Verified x86-64 Checker for HOL Light Proofs}
+\titlerunning{Fermat's Last Theorem in Thirty Seconds}
+
+\author{Josef Urban}{AI4REASON, Czechia \and University of Gothenburg and Chalmers University of Technology, Gothenburg, Sweden}{}{}{}
+\authorrunning{J. Urban}
+
+\Copyright{Josef Urban}
+
+\ccsdesc[500]{Theory of computation~Logic and verification}
+\ccsdesc[300]{Software and its engineering~Formal software verification}
+
+\keywords{proof checking, HOL Light, machine-code verification, x86-64, s2n-bignum, Fermat's Last Theorem, proof compression}
+
+\supplement{Checker, proofs, measurements and the published certificate}
+\supplementdetails[subcategory={Source code and data}]{Software}{https://github.com/JUrban/verified-holtrace}
+
+\funding{This work was supported by the ERC Advanced Grant NextReason (grant agreement 101200949) and by the sponsors of the AI4REASON institute (\url{https://ai4reason.eu/funding}).}
+
+\hideLIPIcs
+\nolinenumbers
+
+\relatedversion{This extended version adds a companion guide to the formalization (\cref{app:guide}).}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+A formal proof of Fermat's Last Theorem now exists in HOL Light and another in Lean. Rechecking either of them with its own system takes hours. We present a proof checker for HOL Light proof traces that is written directly in x86-64 machine code and whose correctness is proved in HOL Light with Harrison's s2n-bignum framework. The theorem covers every possible input file: if the checker returns success, the requested statement is derivable from the three axioms of higher-order logic and the definitions it depends on, which the caller fixes in advance. The checker always returns, and no compiler is trusted. Because nothing in the proof file is trusted, the proof can be rewritten freely. We shortened the HOL Light proof of Fermat's Last Theorem from 109.6 to 52.6 million steps, mostly by reproving an expensive class-number calculation and by learning reusable lemmas. On one core of a 2017 server processor our checker verifies the shortened proof in 29.9 seconds, against 68.7 seconds for Bernstein's unverified C checker on the same file and with the same memory set-up. On a 2024 laptop, an independent rerun took 15.0 seconds, against 35.3 seconds for the C checker. Anyone can download the 548\,MB certificate and repeat the check in a few minutes without installing HOL Light.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+In 2026 Fermat's Last Theorem (FLT) was formalized twice, independently: once in HOL Light~\cite{fermathol} and once in Lean~\cite{fermatlean}. These are among the largest formal proofs ever written. The HOL Light development loads 4.67 million lines of proof scripts and takes about four hours on one core. The Lean development is about 13 million lines, and rechecking its proofs with the Lean kernel took almost fifteen hours on one core.
+
+Why recheck at all? A proof assistant contains a lot of code: parsers, tactics, decision procedures, and, increasingly, AI systems that write the proof scripts. Following the LCF tradition~\cite{gordon1979lcf}, HOL Light funnels every theorem through a small \emph{kernel}, so only the kernel has to be trusted. Barendregt and Wiedijk call this the de~Bruijn criterion: a proof should be checkable by a small, independent program~\cite{barendregt2005}. Pollack asked the same question more directly: how should one believe a machine-checked proof~\cite{pollack1998}? The cleanest answer is to export every primitive step to a file and give that file to a separate checker that knows nothing about how the proof was found.
+
+That moves the trust to the checker. If the checker has a bug, it could accept a false proof. The natural fix is to verify the checker itself, and several projects have done that for higher-order logic~\cite{kumar2016,abrahamsson2020,candle2022}. So far this has usually come at a price in speed. On the same exported FLT trace, the Candle kernel took about an hour, while Bernstein's unverified C checker needed about four minutes, although the two did somewhat different work (\cref{sec:background}).
+
+Why should checking be fast, when producing the trace takes hours? Recording the HOL Light proof of FLT took the Fermat authors about eight hours, twice the ordinary load~\cite{fermathol}. But a proof is produced once and checked many times, and the number of checks keeps growing: readers, every build that depends on the result, and above all machines. In AI proof search and reinforcement learning the checker sits in the inner loop and supplies the reward, and a learner will exploit any gap it finds, so the checker should be both fast and verified. Large AI-written developments, such as the 13-million-line Lean proof of FLT, will not be read line by line, so a cheap check that can be trusted becomes the gate. Proofs about machine code are large as well: building the HOL Light proof of our own checker makes about 460 million calls to the primitive inference rules. If such proofs can be checked in seconds, code can ship with a proof that its user checks before running it, as in proof-carrying code~\cite{necula1997}, and every build can be verified, not just one release. Cheap checks also make it routine to run several independent checkers on the same file, and keep old proofs easy to recheck after the systems that produced them have changed.
+
+This paper shows that the price of verification in speed can be negative. Our contributions are:
+\begin{itemize}
+\item A checker for Bernstein's \holtrace{} format~\cite{holtrace}, written in 26,621 bytes of x86-64 code and data, with a HOL Light proof, built on the s2n-bignum x86 model~\cite{s2nbignum}, that the code is correct for every input (\cref{sec:theorem,sec:proof}). If it returns 1, the requested goal is derivable with no hypotheses. It always returns. The proof is about the bytes that run, so no compiler is trusted.
+\item A way to say exactly which theorem is being checked. A \emph{task}, fixed independently of the proof file, gives the goal, the permitted axioms and the definitions the goal depends on. For FLT this pins down 26 declarations, so a proof cannot quietly give \href{https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/arith.ml\#L48}{\code{+}} or \href{https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/arith.ml\#L218}{\code{EXP}} a different meaning.\footnote{Names in blue link to their sources: HOL Light's library, the Fermat development, or, for the checker's own definitions and theorems, our repository at revision \href{https://github.com/JUrban/verified-holtrace/tree/c51d02a5ff7450970011f755d38aeca809b6ab46}{\code{c51d02a}}. \Cref{app:guide} gives the file and line of each.}
+\item A shortened FLT certificate. Since nothing in the file is trusted, it can be transformed freely. We reduced the HOL Light proof from 109,639,392 to 52,629,113 claims (\cref{sec:shortening}), checked from scratch by both our checker and the C checker.
+\item Measurements (\cref{sec:evaluation}). On one core, with the file in the operating system's cache, our checker takes 29.89\,s on the shortened proof, while the C checker takes 68.65\,s on the same file with the same memory set-up. On a 2024 laptop the same comparison gives 14.98\,s against 35.27\,s. The certificate and a short recipe for rechecking it are public.
+\end{itemize}
+
+\Cref{fig:overview} shows how the pieces fit together. For readers who want to explore the proof files, \cref{app:guide} is a companion guide to the formalization, with links to the definitions and theorems that carry the meaning.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,minimum height=10mm,inner sep=2pt},
+  ut/.style={box,fill=gray!10,draw=untrusted},
+  pr/.style={box,fill=proved!12,draw=proved,thick},
+  tr/.style={box,fill=trusted!10,draw=trusted},
+  arr/.style={-{Stealth[length=2mm]},thick}]
+\node[ut,text width=24mm] (scripts) at (0,0) {HOL Light\\proof scripts\\4.67M lines};
+\node[ut,text width=24mm] (trace) at (3.1,0) {exported kernel trace\\207.5M claims};
+\node[ut,text width=24mm] (short) at (6.2,0) {pruning and\\shortening tools};
+\node[ut,text width=24mm] (cert) at (9.3,0) {certificate\\52.6M claims\\2\,GB};
+\node[pr,text width=28mm] (checker) at (9.3,-2.0) {verified\\x86-64 checker\\26,621 bytes};
+\node[tr,text width=28mm] (task) at (5.4,-2.0) {task:\\FLT statement,\\3 axioms, 26 pins};
+\node[box,text width=9mm] (verdict) at (11.9,-2.0) {0 or 1};
+\node[tr,text width=80mm,minimum height=7mm] (trust) at (7.35,-3.45) {trusted: HOL Light kernel, s2n-bignum x86 model,\\launcher, operating system, processor};
+\draw[arr] (scripts) -- (trace);
+\draw[arr] (trace) -- (short);
+\draw[arr] (short) -- (cert);
+\draw[arr] (cert) -- (checker);
+\draw[arr] (task) -- (checker);
+\draw[arr] (checker) -- (verdict);
+\draw[densely dashed,proved,thick] (checker.south) -- (checker.south|-trust.north);
+\begin{scope}[on background layer]
+\node[draw=untrusted,dashed,rounded corners,fit=(scripts)(trace)(short)(cert),inner sep=5pt,label={[font=\scriptsize,text=untrusted]above:untrusted: anything here may be wrong}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{The setting. Everything in the grey dashed box can be wrong without affecting soundness: the proof scripts, the tactics, the exporter, and every tool that later rewrote the proof. The checker reads the certificate from its first byte, and the task is specified separately. Green marks the component whose machine code is proved correct; orange marks what that proof relies on.}
+\label{fig:overview}
+\end{figure}
+
+\subparagraph*{How this work was done.} Most of the engineering and proof work was carried out by generative AI systems under the author's direction, and this paper was drafted with AI assistance; the disclosure before the references gives the details. The soundness claims do not rest on trusting those systems: they rest on proofs that HOL Light replays from scratch. The author reran the published check independently on his own laptop (\cref{sec:evaluation}), and everything else reported here is backed by artifacts in the public repository~\cite{repo}: proofs that replay in HOL Light, raw timing data, and scripts that regenerate every table.
+
+\section{Background}
+\label{sec:background}
+
+\subsection{Fermat's Last Theorem and its formal proofs}
+
+FLT states that for every integer $n \geq 3$ there are no positive integers $x, y, z$ with $x^n + y^n = z^n$. Wiles proved it in 1995, completing an argument that runs through elliptic curves and modular forms~\cite{wiles1995,taylorwiles1995}. A counterexample with a prime exponent $p \geq 5$ would give a \emph{Frey curve}, an elliptic curve with very unusual properties. That curve would have to be modular, and level lowering would then produce a cusp form of weight 2 on $\Gamma_0(2)$. No such form exists.
+
+A Lean formalization of this argument was started by Buzzard and collaborators in 2024~\cite{buzzardflt}, building on a complete formalization of the regular-prime case~\cite{fltregular}. In 2026 two complete formal proofs appeared. The Lean one~\cite{fermatlean} was written by an AI system in eleven days and has about 13 million lines. The HOL Light one~\cite{fermathol}, which we check here, loads 3,014 files with 4.67 million lines. It follows the same chain of steps but differs in many details. For example, it obtains the exponents 5, 7, 11 and 13 from Kummer's theorem for regular primes, and establishes regularity through class-number-one results for the corresponding cyclotomic fields. The one for $\mathbb{Q}(\zeta_{13})$ will reappear in \cref{sec:shortening} as by far the most expensive single theorem in the trace.
+
+\subsection{LCF kernels and proof traces}
+
+HOL Light is a proof assistant for classical higher-order logic, the simply typed $\lambda$-calculus with a type of truth values~\cite{harrison1996hol}. Its kernel provides ten inference rules (\cref{tab:rules}), two ways to make definitions (constants, and new types carved out of existing ones by a predicate), and three axioms: extensionality, choice and infinity. Everything else is built on top. A theorem is a \emph{sequent} $\Gamma \vdash p$, a conclusion $p$ with a finite set of hypotheses $\Gamma$.
+
+\begin{table}[t]
+\caption{The ten primitive rules of HOL Light, with the one-letter record names used by \holtrace. Hypotheses are omitted. DEDUCT\_ANTISYM also removes $q$ from the hypotheses of $p$ and vice versa.}
+\label{tab:rules}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{\quad}lll@{}}
+\toprule
+\code{R} & REFL & $\vdash t = t$ & \code{U} & ASSUME & $p \vdash p$ \\
+\code{B} & BETA & $\vdash (\lambda x.\,t)\,x = t$ & \code{V} & TRANS & from $s=t$, $t=u$: $s=u$ \\
+\code{E} & MK\_COMB & from $f=g$, $x=y$: $f\,x = g\,y$ & \code{F} & ABS & from $s=t$: $\lambda x.\,s = \lambda x.\,t$ \\
+\code{P} & EQ\_MP & from $p=q$ and $p$: $q$ & \code{Z} & DEDUCT\_ANTISYM & from $p$, $q$: $p=q$ \\
+\code{S} & INST & substitute terms & \code{T} & INST\_TYPE & substitute types \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Exporting HOL Light proofs step by step has a history. OpenTheory defines a portable article format for HOL proofs~\cite{hurd2011}, and Kaliszyk and Krauss recorded whole HOL Light developments, Flyspeck included, as compact traces in which every type, term and theorem is referred to by number; after offline preprocessing, their import into Isabelle/HOL ran faster than HOL Light processes the same developments~\cite{kaliszyk2013}. Bernstein's \holtrace{} tools~\cite{holtrace} record every kernel step of a HOL Light session in a compact text format, and include an unverified C checker, \href{https://holtrace.cr.yp.to/}{\code{holtrace-verify}}, and a pruner that keeps only the steps a chosen theorem depends on. The Fermat project used them to export its whole proof: 20 segments, 6.4\,GB, 207.5 million claims. We joined the segments into a single file, resolving the 122,200 cross-segment imports to the earlier proofs, and pruned it to the 109.6 million claims that FLT needs.
+
+\subsection{How long does checking take today?}
+
+\Cref{tab:landscape} collects the times we know of. They measure different amounts of work, so they cannot be compared directly, but they give a sense of scale. For example, on the 20 segments the C checker accepted each segment's imports as axioms, while Candle checked all 122,200 of them against earlier exports. The Lean figures come from the Lean FLT repository~\cite{fermatlean}. Carneiro reports that Lean4Lean, a Lean kernel written in Lean, runs 20--50\% slower than the reference C++ kernel on Mathlib~\cite{lean4lean}.
+
+\begin{table}[t]
+\caption{Published and measured times for checking or building a complete formal proof of FLT. Rows without a thread count are single-threaded. Our own results are in \cref{sec:evaluation}.}
+\label{tab:landscape}
+\centering\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llr@{}}
+\toprule
+System and task & What is processed & Time \\
+\midrule
+HOL Light, loading the proof scripts & 4.67M lines of scripts & about 4\,h \\
+HOL Light kernel, replaying the trace & 20 segments, 207.5M claims & 17.1\,h CPU \\
+Candle, replaying the trace & same 20 segments & 1.0\,h \\
+Bernstein's C checker & same 20 segments & 238\,s \\
+Bernstein's C checker & joined and pruned, 109.6M claims & 137\,s \\
+\midrule
+Lean, \code{lake build} (96 parallel jobs) & about 13M lines & 5.5\,h \\
+Lean kernel replay via \code{comparator} & same proof & 14.8\,h \\
+nanoda, independent Lean kernel (16 threads) & 1.05M declarations, 37.8\,GB export & about 30\,min \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The trace format by example}
+\label{sec:format}
+
+\Cref{fig:trace} shows a complete \holtrace{} proof of $p = p$. Each line is a record. Records that introduce types, terms and theorems append to three separate tables, and later records refer back to earlier entries by distance: \code{!} means the most recent entry, \code{@} the one before, \code{\#} the one before that. The file is 68 bytes long. To read the record \code{e\#!@}, for example, look up the type three back in the type table (\code{bool}), then the newest and the second newest terms ($(=)\,p$ and $p$), and form the application $(=)\,p\,p$, which is $p = p$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  rec/.style={font=\ttfamily\footnotesize,anchor=west,inner sep=1pt},
+  ent/.style={draw,rounded corners=1.5pt,font=\footnotesize,anchor=west,minimum height=4.2mm,inner sep=2pt,fill=white},
+  ty/.style={ent,draw=accent,fill=soft},
+  tm/.style={ent,draw=proved,fill=proved!8},
+  th/.style={ent,draw=trusted,fill=trusted!10},
+  mk/.style={-{Stealth[length=1.6mm]},gray!70},
+  lbl/.style={font=\scriptsize,text=gray!80!black,above,inner sep=1pt}]
+\def\dy{0.5}
+\node[rec] (h)  at (0,0) {HOLTrace 1};
+\node[rec] (l1) at (0,-1*\dy) {b0bool};
+\node[rec] (l2) at (0,-2*\dy) {b2!!fun};
+\node[rec] (l3) at (0,-3*\dy) {b2@!fun};
+\node[rec] (l4) at (0,-4*\dy) {c!=};
+\node[rec] (l5) at (0,-5*\dy) {d\#p};
+\node[rec] (l6) at (0,-6*\dy) {e@@!};
+\node[rec] (l7) at (0,-7*\dy) {e\#!@};
+\node[rec] (l8) at (0,-8*\dy) {R\#};
+\node[rec] (l9) at (0,-9*\dy) {t!};
+\node[rec] (l10) at (0,-10*\dy) {/!EXAMPLE};
+\node[font=\scriptsize\bfseries,text=accent] at (5.4,0) {types};
+\node[font=\scriptsize\bfseries,text=proved] at (8.5,0) {terms};
+\node[font=\scriptsize\bfseries,text=trusted] at (11.6,0) {theorems};
+\node[ty] (T0) at (4.6,-1*\dy) {T0: \texttt{bool}};
+\node[ty] (T1) at (4.6,-2*\dy) {T1: \texttt{bool->bool}};
+\node[ty] (T2) at (4.6,-3*\dy) {T2: \texttt{bool->bool->bool}};
+\node[tm] (M0) at (7.6,-4*\dy) {M0: \texttt{=} at T2};
+\node[tm] (M1) at (7.6,-5*\dy) {M1: variable $p$};
+\node[tm] (M2) at (7.6,-6*\dy) {M2: $(=)\;p$};
+\node[tm] (M3) at (7.6,-7*\dy) {M3: $p = p$};
+\node[th,draw=trusted,dashed] (P) at (10.5,-8*\dy) {pending: REFL M1};
+\node[th] (H0) at (10.5,-9*\dy) {H0: $\vdash p = p$};
+\node[font=\scriptsize,anchor=west] at (10.5,-10*\dy) {named \texttt{EXAMPLE}};
+\draw[mk] (l1.east) -- node[lbl]{} (T0.west);
+\draw[mk] (l2.east) -- node[lbl,pos=0.45]{fun of T0, T0} (T1.west);
+\draw[mk] (l3.east) -- node[lbl,pos=0.45]{fun of T0, T1} (T2.west);
+\draw[mk] (l4.east) -- node[lbl,pos=0.35]{constant at T2} (M0.west);
+\draw[mk] (l5.east) -- node[lbl,pos=0.35]{variable of type T0} (M1.west);
+\draw[mk] (l6.east) -- node[lbl,pos=0.35]{type T1; apply M0 to M1} (M2.west);
+\draw[mk] (l7.east) -- node[lbl,pos=0.35]{type T0; apply M2 to M1} (M3.west);
+\draw[mk] (l8.east) -- node[lbl,pos=0.3]{rule R on M1} (P.west);
+\draw[mk] (l9.east) -- node[lbl,pos=0.42]{claim M3; must equal the pending result} (H0.west);
+\draw[mk] (l10.east) -- ([xshift=-1pt]10.5,-10*\dy);
+\end{tikzpicture}
+\caption{A complete 68-byte \holtrace{} proof of $p = p$ and the tables it builds. Each record refers back by distance within its own table: \texttt{!} is the newest entry, \texttt{@} the one before, \texttt{\#} the one before that. The claim on \texttt{t!} enters the theorem table only after it has been compared with the result of the pending rule. Our checker rejects this file when asked to check FLT, and would still reject it if the name were \texttt{FERMAT\_LAST\_THEOREM}.}
+\label{fig:trace}
+\end{figure}
+
+The FLT certificate has the same shape, with 52.6 million claims and about 114 million term records. The point of the format is that every step is tiny and local. There is no search: a checker only has to decode references, build terms, apply one rule at a time, and compare.
+
+\section{What exactly is proved}
+\label{sec:theorem}
+
+\subsection{Tasks: saying which theorem you mean}
+
+A checker that only reports ``the last claim is a theorem'' is not enough. The file could define \href{https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/arith.ml\#L218}{\code{EXP}} as a function that always returns 0, prove the resulting trivial statement, and name it \href{https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/FLT/fermat_last_theorem.ml\#L62}{\code{FERMAT\_LAST\_THEOREM}}. To rule this out, the caller supplies a \emph{task}: a closed Boolean goal, the permitted axiom statements, and a list of required declarations. For FLT the goal is
+
+\begin{lstlisting}
+!(n:num) (x:num) (y:num) (z:num).
+  3 <= n /\ ~(x = 0) /\ ~(y = 0) /\ ~(z = 0)
+  ==> ~(x EXP n + y EXP n = z EXP n)
+\end{lstlisting}
+
+\noindent and the task requires 26 declarations: the 22 constant definitions underneath the statement (such as those of \href{https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/arith.ml\#L48}{\code{+}}, \href{https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/arith.ml\#L218}{\code{EXP}} and \href{https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/arith.ml\#L273}{\code{<=}}), the types \href{https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/pair.ml\#L55}{\code{prod}} and \href{https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/nums.ml\#L61}{\code{num}}, and the two predicates \href{https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/nums.ml\#L22}{\code{ONE\_ONE}} and \href{https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/nums.ml\#L25}{\code{ONTO}} that appear in the axiom of infinity. Every other definition and type definition in the file is checked as it is read, using HOL's usual rules, which make definitions conservative. To introduce a new type, for instance, the file must first prove that the defining predicate has a witness.
+
+\subsection{The main theorem}
+
+The main result, \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/startup_machine.ml\#L14}{\code{HT\_START\_TASK\_MACHINE}}\footnote{Stated at \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/startup_machine.ml\#L14}{\nolinkurl{proof/startup_machine.ml}, line 14}; the proof of the generic theorem it builds on, \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/typed_assembly.ml\#L128}{\code{HT\_TASK\_MACHINE}}, is at \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/typed_assembly.ml\#L128}{\nolinkurl{proof/typed_assembly.ml}, line 128}.}, is stated in terms of the s2n-bignum model of x86-64. With memory and register parameters abbreviated, it reads:
+
+\begin{lstlisting}
+!job bs ...
+  ht_start_layout job ... bs ...
+  ==> hoare x86 (ht_start_entry job ... bs ...)
+       (\s. ht_drive_return ... (read RAX s) s /\
+            (read RAX s = word 0 \/
+             read RAX s = word 1 /\
+             ?ds. ht_task_check job (MAP val bs) = SOME ds /\
+                  ht_task_result job (MAP ht_translate ds)))
+\end{lstlisting}
+
+In words: for every task \code{job} and every list of input bytes \code{bs}, if the code, data and task are laid out in memory as agreed (\href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/startup_machine.ml\#L6}{\code{ht\_start\_layout}}), then execution from the entry point \emph{eventually} reaches a state where the checker has returned properly to its caller with 0 or 1 in register \code{RAX}. If it returned 1, a functional reference checker, written as an ordinary HOL function, accepts the same bytes with a history \code{ds}, and that history, translated into a typed formulation of HOL, derives the goal from the permitted axioms with no hypotheses.
+
+Three consequences are worth spelling out. First, the theorem quantifies over \emph{all} inputs, including truncated, corrupted or adversarial files. Second, s2n-bignum's \href{https://github.com/awslabs/s2n-bignum/blob/662afc22c16f59e8c75d58b126958dc07be496a3/common/relational.ml\#L1210}{\code{hoare}} is defined through an inductive \href{https://github.com/awslabs/s2n-bignum/blob/662afc22c16f59e8c75d58b126958dc07be496a3/common/relational.ml\#L1070}{\code{eventually}} predicate: either the postcondition holds, or a next step exists and every possible next state eventually satisfies it. This rules out getting stuck and running forever, so the theorem also gives termination, though no time bound. Third, returning 0 promises nothing. The checker has finite tables and a bound on one internal search, and it accepts only a restricted profile of the format. A valid proof can therefore be rejected. The guarantee is one-sided by design.
+
+\href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/startup_machine.ml\#L29}{\code{HT\_START\_MACHINE}} instantiates the task to FLT. The same machine code also has corollaries for two library theorems, \href{https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/int.ml\#L2623}{\code{ONE\_OR\_PRIME}} and \href{https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/Multivariate/cauchy.ml\#L25947}{\code{JORDAN\_SCHOENFLIES\_S2}}.
+
+\subsection{What remains trusted}
+
+The proof was checked by HOL Light, so we trust its kernel and the OCaml system that runs it. The s2n-bignum model has to describe the processor correctly for the instructions the checker uses. We list the 101 instruction forms that occur and compared the model with the real processor in 158 sampled cases using s2n-bignum's own testing tools. That is evidence, not proof. Finally, a short C launcher maps the input file, allocates memory, sets up the task and reports the result. It is not covered by the theorem, and neither are the operating system and the hardware. Nothing in the certificate is trusted: not its statement, its definitions, any hints, or the tools that produced or rewrote it.
+
+\section{How the proof is organised}
+\label{sec:proof}
+
+\Cref{fig:layers} shows the structure. Each arrow is a HOL Light theorem.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  lay/.style={draw=proved,fill=proved!8,rounded corners=2pt,text width=44mm,align=center,font=\small,minimum height=9mm},
+  arr/.style={-{Stealth[length=2mm]},thick,proved},
+  lab/.style={font=\scriptsize,align=left,text width=52mm,anchor=west}]
+\node[lay] (a) at (0,0) {x86-64 bytes of the checker};
+\node[lay] (b) at (0,-1.35) {machine states in the s2n-bignum model};
+\node[lay] (c) at (0,-2.7) {functional reference checker};
+\node[lay] (d) at (0,-4.05) {derivation in typed HOL};
+\node[lay,draw=accent,fill=soft] (e) at (0,-5.4) {truth in every model; FLT over HOL Light's \code{num}};
+\draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d); \draw[arr,accent] (d) -- (e);
+\node[lab] at (2.7,-0.67) {symbolic execution of each instruction, record handler by record handler};
+\node[lab] at (2.7,-2.02) {an invariant relates memory, registers and tables to the reference state after each record};
+\node[lab] at (2.7,-3.37) {soundness of each rule and definition check; translation of the internal type encoding};
+\node[lab] at (2.7,-4.72) {optional: needs an explicit assumption about a universe of sets (\cref{sec:meaning})};
+\end{tikzpicture}
+\caption{The layers of the correctness proof, from the bytes that run to the logic. The first three arrows give \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/startup_machine.ml\#L14}{\code{HT\_START\_TASK\_MACHINE}}. The last one gives the semantic corollaries.}
+\label{fig:layers}
+\end{figure}
+
+\subparagraph*{A reference checker in logic.} We first wrote the checker as a HOL function from byte lists to an optional history. It reads records in order, keeps tables of types and terms, an archive of proved claims and a pending inference, and checks definitions against the theory built so far. Its soundness theorem says that every accepted history consists of genuine derivations in a direct typed calculus with explicit type applications. Internally the specification encodes type operators in a slightly different way, and a separate translation proof recovers the typing in the direct calculus.
+
+\subparagraph*{Machine code that follows it.} The assembly program also reads one record at a time, dispatching to a handler for each record kind. For each handler, a theorem states that if memory currently \emph{represents} the reference state, then after the handler runs it represents the state after that record, or the program has returned 0. These theorems are proved by s2n-bignum's symbolic execution: HOL Light steps through the actual instructions and keeps track of registers, flags and memory as formulas. A driver theorem then chains the handlers together by induction on the remaining input.
+
+To give a flavour of what the handlers check, take \code{E}, application congruence. Given $\Gamma \vdash f = g$ and $\Delta \vdash x = y$, the file may claim $\Gamma \cup \Delta \vdash f\,x = g\,y$. The machine has to decode the two premise references, check that the types fit, match both applications against the claim, and check both inclusions between the claimed hypotheses and $\Gamma \cup \Delta$. Checking only that every claimed hypothesis is justified would let a file silently drop a hypothesis it needs; checking both directions prevents that. Only after all of this does the claim enter the archive.
+
+\subparagraph*{Start-up and identity.} A separate theorem covers the 125-byte initializer, and the proof compares, byte for byte, the image it talks about with the section in the executable. The proved image has 26,621 bytes: 515 bytes of data, the initializer, and a 25,981-byte checker body. A clean replay of the whole machine-code proof, from an empty HOL Light session, took about 45 minutes on our host. \Cref{app:guide} follows these layers through the proof files.
+
+\section{Making a verified checker fast}
+\label{sec:fast}
+
+Most of the time in a \holtrace{} check goes into terms, not logic. A rule like \code{E} is trivial; the work is in building, sharing and comparing the terms it talks about. Writing the checker directly in assembly let us choose data layouts freely. The proof obligation was the same in every case: each shortcut must be justified by an invariant, and when in doubt the checker may reject.
+
+\subparagraph*{Storing each term once.} Terms are interned in hash tables so that equal terms get the same internal number, and most comparisons become integer comparisons. Each bucket of the table carries a small bitmap summarising which keys might be in its chain (\cref{fig:intern}). A clear bit proves absence, and since most lookups during a check are for new terms, most chain walks are skipped. Correctness never depends on the hash function: on a possible hit the full keys are compared. Compound terms are bucketed by their larger child, which keeps related entries close in memory.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small,
+  cell/.style={draw,minimum height=6mm,anchor=west,inner sep=2pt},
+  arr/.style={-{Stealth[length=2mm]},thick}]
+\node[cell,minimum width=26mm,fill=soft] (head) at (0,0) {chain head};
+\node[cell,minimum width=34mm,fill=proved!10,right=0pt of head] (bits) {\footnotesize summary bits 0010\,0100\,\ldots};
+\node[above=1mm of head.north west,anchor=south west,font=\scriptsize] {one bucket};
+\node[cell,minimum width=22mm] (n1) at (0.6,-1.4) {key $k_1$, next};
+\node[cell,minimum width=22mm,right=8mm of n1] (n2) {key $k_2$, next};
+\node[cell,minimum width=10mm,right=8mm of n2] (n3) {$\bot$};
+\draw[arr] (head.south) -- ++(0,-0.45) -| (n1.north);
+\draw[arr] (n1) -- (n2); \draw[arr] (n2) -- (n3);
+\node[anchor=west,align=left,text width=56mm,font=\footnotesize] at (6.9,-0.45) {lookup of key $k$:\\1.\ test the summary bit chosen by $k$\\2.\ clear: $k$ is absent, insert it\\3.\ set: walk the chain, comparing full keys};
+\end{tikzpicture}
+\caption{A bucket of the term dictionary. The summary bit can only show that a key is \emph{absent}, so a wrong bit could only cost time, never accept a wrong term.}
+\label{fig:intern}
+\end{figure}
+
+\subparagraph*{Names for output, positions for comparison.} HOL terms are equal up to renaming of bound variables: $\lambda x.\,x$ and $\lambda y.\,y$ are the same function. The checker keeps the names from the file, because the final comparison with the goal is exact. Alongside, it builds \emph{locally nameless} comparison forms~\cite{chargueraud2012,debruijn1972}, in which a bound variable is replaced by its distance to its binder and a free variable keeps its identity (\cref{fig:nameless}). A proved lemma states that two terms have the same comparison form exactly when they are alpha-equivalent. With these forms, the checker compares hypothesis sets up to renaming and checks substitutions without having to guess the fresh names the producer chose.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small,level distance=8mm,
+  every node/.style={inner sep=1.5pt},
+  level 1/.style={sibling distance=14mm},level 2/.style={sibling distance=10mm}]
+\node at (-0.2,0.55) {named: $\lambda x.\,f\,x\,y$};
+\node (r1) at (0,0) {$\lambda x$} child {node {$@$} child {node {$@$} child {node {$f$}} child {node[text=accent] {$x$}}} child {node {$y$}}};
+\node at (4.8,0.55) {comparison form};
+\node (r2) at (5,0) {$\lambda$} child {node {$@$} child {node {$@$} child {node {$f$}} child {node[text=accent] {$\mathbf{0}$}}} child {node {$y$}}};
+\draw[-{Stealth},thick,accent] (1.6,-1.2) -- node[above,font=\scriptsize]{project} (3.4,-1.2);
+\node[anchor=west,align=left,text width=50mm,font=\footnotesize] at (7.1,-1.1) {The bound $x$ becomes index 0. Free $f$ and $y$ keep their identity. $\lambda z.\,f\,z\,y$ has the same form, so it is recognised as equal. Each term also carries a 32-bit summary of the free variables that may occur in it.};
+\end{tikzpicture}
+\caption{Named terms and their locally nameless comparison forms.}
+\label{fig:nameless}
+\end{figure}
+
+\subparagraph*{Skipping subterms that cannot matter.} When a binder closes over a large body, the checker needs to know whether the bound variable occurs in it. Every term carries a 32-bit summary of the free variables that might occur inside; each variable maps to one of the 32 bits according to its number. A clear bit settles the question without visiting the body. A set bit may be a false alarm, in which case the checker walks the term. \Cref{sec:shortening} shows how a producer can number variables to make false alarms rarer.
+
+\subparagraph*{Hints are only suggestions.} The launcher runs a quick vectorised scan over the file and proposes where definitions are, so that the checker can match them with the required declarations. The checker validates each proposal. A wrong hint can only cause a rejection.
+
+\subparagraph*{Memory pages.} Checking FLT touches about 12\,GB of memory in a fairly random pattern, so address translation matters. With transparent huge pages (2\,MB instead of 4\,kB) the same checker runs about 20\% faster. This is a property of the operating system, not of the proof: the x86 model treats memory as flat, and the verified bytes are identical with and without huge pages.
+
+\section{Shortening the Fermat certificate}
+\label{sec:shortening}
+
+Since the checker trusts nothing in the certificate, a shorter certificate is as good as the original, provided it passes. We set ourselves a challenge in the style of the Micromath four-colour work~\cite{micromath4ct}: keep the task and the checker binary fixed, and minimise the number of claims in a complete file that both our checker and the unmodified C checker accept from scratch. A new lemma has to pay for its own proof, and every candidate is pruned and rechecked as a whole, so overlapping savings are never counted twice. \Cref{fig:shortening} shows the result.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, width=0.86\textwidth, height=58mm,
+  xmin=0, xmax=125,
+  xlabel={millions of claims},
+  ytick=data, y dir=reverse,
+  yticklabels={original pruned proof,seven rewriting passes,new norm proofs,sharing derivations,learned lemmas,merge and prune},
+  yticklabel style={font=\small},
+  bar width=7pt,
+  nodes near coords, nodes near coords align={horizontal},
+  every node near coord/.append style={font=\scriptsize},
+  point meta=explicit symbolic,
+  axis lines*=left, xmajorgrids, grid style={gray!25},
+  enlarge y limits=0.12]
+\addplot[fill=accent!70,draw=accent] coordinates {
+  (109.639392,0) [109.6M]
+  (80.136980,1) [80.1M]
+  (63.586720,2) [63.6M]
+  (57.093297,3) [57.1M]
+  (53.023789,4) [53.0M]
+  (52.629113,5) [52.6M]};
+\end{axis}
+\end{tikzpicture}
+\caption{Claims in complete FLT certificates, in order of production. Each bar is a whole proof accepted by both checkers. The final step, variable placement, keeps the claim count at 52,629,113.}
+\label{fig:shortening}
+\end{figure}
+
+\subparagraph*{Removing repeated work.} The first seven passes work on the exported proof itself. Many derivations re-prove facts that are already in the archive, sometimes with fewer hypotheses, or prove instances of general theorems proved earlier. Pointing later uses at the earlier proof, or replacing a derivation by a single substitution into a general theorem, and then pruning, removed 29.5 million claims.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, width=0.78\textwidth, height=66mm,
+  xmin=0, xmax=80, bar shift=0pt,
+  nodes near coords align={horizontal},
+  xlabel={share of the 80.1M claims after the first seven passes (\%)},
+  ytick={0,...,8}, y dir=reverse,
+  yticklabels={\texttt{FLT/cyclotomic\_class.ml},\texttt{Elliptic/ecthreefive.ml},\texttt{Library/ringtheory.ml},\texttt{Multivariate/metric.ml},\texttt{Elliptic/rsfamily.ml},\texttt{Multivariate/integration.ml},\texttt{Library/grouptheory.ml},\texttt{Multivariate/topology.ml},{2,991 other files}},
+  yticklabel style={font=\scriptsize},
+  bar width=6pt,
+  nodes near coords, point meta=explicit symbolic,
+  every node near coord/.append style={font=\scriptsize,anchor=west},
+  axis lines*=left, xmajorgrids, grid style={gray!25},
+  enlarge y limits=0.07]
+\addplot[fill=trusted!70,draw=trusted] coordinates {(23.57,0) [23.6\%]};
+\addplot[fill=accent!60,draw=accent] coordinates {(1.43,1) [1.4\%] (1.28,2) [1.3\%] (0.99,3) [1.0\%] (0.97,4) [1.0\%] (0.80,5) [0.8\%] (0.76,6) [0.8\%] (0.75,7) [0.8\%]};
+\addplot[fill=gray!30,draw=gray] coordinates {(69.45,8) [69.4\%]};
+\end{axis}
+\end{tikzpicture}
+\caption{Where the claims come from, by HOL Light source file, after the first seven shortening passes. One file, and within it essentially one theorem, accounts for almost a quarter of the proof. The rest is a long, thin tail.}
+\label{fig:attribution}
+\end{figure}
+
+\subparagraph*{Finding the expensive mathematics.} We then attributed every surviving claim to the source file and HOL Light binding that produced it. One theorem stood out. \href{https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/FLT/cyclotomic_class.ml\#L811}{\code{CYCLOTOMIC\_FIELD\_PID\_13}}, the statement that the ring of integers of $\mathbb{Q}(\zeta_{13})$ is a principal ideal domain, accounted for 18.4 million of the 81.2 million claims at that stage, 22.7\% of the whole proof (\cref{fig:attribution}). Its proof enumerates prime ideals below a bound of 5,950 and exhibits a generator for each by checking 62 norm identities. Each identity multiplies twelve Galois conjugates of a polynomial in $\zeta$, and the original proof expanded these products in full before simplifying.
+
+The fix uses an equation that is already available. The proof works under the hypothesis $1 + x + \dots + x^{12} = 0$, and multiplying by $x - 1$ gives $x^{13} = 1$ without any division. So $x^8 \cdot x^9 = x^{17} = x^4$. We prove each reduction $x^n = x^{n \bmod 13}$ once, cache it, and reduce after every multiplication. Intermediate polynomials then never exceed degree 24 before reduction, or degree 12 after (\cref{fig:degree}). The new proofs keep the original witnesses, bound and Galois argument, and prove exactly the same identities. Claims private to the 62 identities fell from about 17.6 million to under one million, and the whole proof shrank by 16.55 million claims.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.55\textwidth, height=50mm,
+  xlabel={factors multiplied so far}, ylabel={degree in $x$ (upper bound)},
+  xmin=1, xmax=12, ymin=0, ymax=150, xtick={1,...,12},
+  legend style={font=\scriptsize,at={(1.03,0.5)},anchor=west,draw=none,fill=white,cells={anchor=west,align=left}},
+  tick label style={font=\scriptsize}, label style={font=\small},
+  grid=major, grid style={gray!20}]
+\addplot[thick,trusted,mark=*,mark size=1.3pt] coordinates {(1,12)(2,24)(3,36)(4,48)(5,60)(6,72)(7,84)(8,96)(9,108)(10,120)(11,132)(12,144)};
+\addlegendentry{expand fully,\\ reduce at the end}
+\addplot[thick,proved,mark=square*,mark size=1.3pt] coordinates {(1,12)(2,24)(3,24)(4,24)(5,24)(6,24)(7,24)(8,24)(9,24)(10,24)(11,24)(12,24)};
+\addlegendentry{reduce after each step,\\ before reduction}
+\addplot[thick,proved,dashed,mark=none] coordinates {(1,12)(12,12)};
+\addlegendentry{reduce after each step,\\ after reduction}
+\end{axis}
+\end{tikzpicture}
+\caption{Why reducing early helps, for a product of twelve polynomials of degree at most 12 in $x$. Expanding everything first produces polynomials of growing degree, with ever more terms for the ring normaliser to prove equal. Reducing with $x^{13} = 1$ after each multiplication keeps every intermediate polynomial small. The actual identities in the FLT proof follow this pattern; the bounds shown are for illustration.}
+\label{fig:degree}
+\end{figure}
+
+\subparagraph*{Learning lemmas.} Many small derivations have the same shape. Suppose several proofs extract the second conjunct of a hypothesis and then the first conjunct of that. One can prove $p \wedge (q \wedge r) \vdash q$ once, with $p, q, r$ as variables, and obtain each concrete instance with one substitution. Our lemma producer finds such patterns by marking which parts of each term the inference rules actually inspect, replacing the uninspected parts by variables, grouping candidates by the resulting sequent, and keeping a lemma only when the whole-file count goes down. Similar questions about recurring proof structure are studied by Wernhard and Zombori for Metamath~\cite{wernhard2025}. Together with sharing via a discrimination-tree index of earlier conclusions and a final merge of identical sequents, this phase removed another 11.0 million claims.
+
+\subparagraph*{Helping the checker.} The last pass does not change the claims at all. It renumbers variables so that variables that often meet under the same binder get different bits in the 32-bit summaries of \cref{sec:fast}. This cut the checker's visits inside binders from 225.6 to 159.3 million, a reduction of 29.4\%.
+
+In total the certificate went from 109,639,392 to 52,629,113 claims, 52.00\% fewer, and from 3.9 to 2.0\,GB. All producers are untrusted programs. They are free to be heuristic, and they were.
+
+\section{Evaluation}
+\label{sec:evaluation}
+
+All timings are on one core of an Intel Xeon Platinum 8173M (2.0\,GHz, released in 2017) running Ubuntu 24.04. Each measurement is a fresh process, from start-up to exit, with the input file already in the page cache. For each row of \cref{tab:paired} we ran our checker and the C checker alternately on the same file, changing which program went first, and report medians and the median of the per-pair ratios. The C checker is Bernstein's release 20261122. For the huge-page rows we used a variant of it that reserves its growing arrays in advance, because in an earlier measurement Linux gave the unmodified program huge pages for only about 18\% of its memory. With that change both programs had more than 99.3\% coverage.
+
+\begin{table}[t]
+\caption{Paired single-core comparisons. Four pairs per row on the published 52.6M-claim certificate, five on the original 109.6M-claim proof. Memory is peak resident set size. ``Cold'' rows start with the file evicted from the page cache; ``zstd'' includes decompressing a 1.1\,GB compressed copy. The last two rows are four pairs each on the author's laptop, pinned to one performance core; memory was not recorded there.}
+\label{tab:paired}
+\centering\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Certificate & Memory policy & ours (s) & C (s) & ratio & memory (GiB) \\
+\midrule
+52.6M claims & huge pages & \textbf{29.89} & 68.65 & 0.439 & 11.6 / 12.3 \\
+52.6M claims & default & 37.47 & 75.70 & 0.497 & 11.4 / 12.3 \\
+109.6M claims & huge pages & 58.75 & 127.92 & 0.460 & 20.9 / 22.0 \\
+109.6M claims & default & 72.89 & 136.87 & 0.534 & 20.2 / 22.0 \\
+109.6M claims & default, cold & 76.33 & 138.29 & 0.552 & 20.2 / 22.0 \\
+109.6M claims & default, zstd & 82.94 & 145.93 & 0.571 & 20.2 / 22.0 \\
+\midrule
+52.6M, laptop & huge pages & \textbf{14.98} & 35.27 & 0.424 & -- \\
+52.6M, laptop & default & 18.12 & 39.63 & 0.458 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Our checker was faster in every pair. On the published certificate the per-pair ratios ranged from 0.430 to 0.441 with huge pages and from 0.491 to 0.500 without. It also uses slightly less memory. Note that our checker does more work than the C checker: it also checks the 26 required declarations and compares the final claim with the independently specified goal. The C checker accepts, for example, a proof of \href{https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/int.ml\#L2623}{\code{ONE\_OR\_PRIME}} labelled \href{https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/FLT/fermat_last_theorem.ml\#L62}{\code{FERMAT\_LAST\_THEOREM}}. Ours rejects it.
+
+\Cref{fig:times} puts these numbers next to those of \cref{tab:landscape} on a logarithmic scale. The faint bars measure different work and should be read as orders of magnitude only.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, xmode=log, width=0.82\textwidth, height=88mm,
+  xmin=10, xmax=200000, log basis x=10,
+  xlabel={seconds on one core (log scale)},
+  ytick={0,...,11}, y dir=reverse, bar shift=0pt,
+  yticklabels={{ours, 52.6M, laptop},{C, 52.6M, laptop},{ours, 52.6M, huge pages},{ours, 52.6M, default},{C, 52.6M, default},{ours, 109.6M, default},{C, 109.6M, default},{C, 20 segments},{Candle, 20 segments},{HOL Light, loading scripts},{Lean kernel, comparator},{HOL Light kernel replay}},
+  yticklabel style={font=\scriptsize},
+  bar width=5.5pt,
+  nodes near coords, point meta=explicit symbolic,
+  every node near coord/.append style={font=\scriptsize},
+  axis lines*=left, xmajorgrids, grid style={gray!25},
+  enlarge y limits=0.07]
+\addplot[fill=proved!35,draw=proved] coordinates {
+ (14.98,0) [15.0\,s]};
+\addplot[fill=trusted!30,draw=trusted] coordinates {
+ (35.27,1) [35.3\,s]};
+\addplot[fill=proved!70,draw=proved] coordinates {
+ (29.89,2) [29.9\,s] (37.47,3) [37.5\,s] (72.89,5) [72.9\,s]};
+\addplot[fill=trusted!60,draw=trusted] coordinates {
+ (75.70,4) [75.7\,s] (136.87,6) [137\,s] (238.35,7) [238\,s]};
+\addplot[fill=gray!25,draw=gray] coordinates {
+ (3597.1,8) [1.0\,h] (14400,9) [4\,h] (53160,10) [14.8\,h] (61483,11) [17.1\,h]};
+\end{axis}
+\end{tikzpicture}
+\caption{Single-core times. Green: our verified checker. Orange: Bernstein's unverified C checker. The two light bars at the top are the author's 2024 laptop, both with huge pages; the other green and orange bars are the benchmark server. Grey: other systems doing different work, either on the unpruned 20-segment trace, or building the proof, or checking the separate Lean proof.}
+\label{fig:times}
+\end{figure}
+
+\subparagraph*{An independent rerun on a laptop.} The author followed the repository's instructions on his own notebook, a Dell XPS 13 9350 with an Intel Core Ultra 7 258V processor (Lunar Lake, 2024), 32\,GiB of LPDDR5X memory at 8533\,MT/s, Ubuntu 25.04 and Linux 6.14. He built the checker, confirmed that its code hashes to the proved image, downloaded the certificate and checked its hash, then built Bernstein's checker and the reserved-allocation variant from the pinned HOLTrace release. He ran four alternating pairs per memory policy, all pinned to the same performance core (last two rows of \cref{tab:paired}). With huge pages our checker took between 14.93 and 15.00\,s, median 14.98\,s, against a median of 35.27\,s for C; the per-pair ratios ranged from 0.414 to 0.427. Without page advice the medians were 18.12\,s and 39.63\,s, with ratios from 0.444 to 0.468. Six earlier unpinned runs with huge pages had given a median of 14.84\,s. Every run of either checker accepted the file. Both programs ran about twice as fast as on the benchmark server, and the gap between them was, if anything, slightly wider.
+
+\subparagraph*{Try it yourself.} The certificate is a 548\,MB download~\cite{repo}. On any x86-64 Linux machine with 16\,GB of memory, GCC, binutils, Make, Python and zstd, the following builds the checker, confirms that its code is the proved image, downloads the certificate, checks two hashes and runs the check. It needs no HOL Light. (The full hashes are in the repository; we abbreviate them here.)
+
+\begin{lstlisting}
+url=https://github.com/JUrban/verified-holtrace
+git clone $url && cd verified-holtrace && make checker
+objcopy -O binary -j .ht_start build/verified-holtrace checker.image
+sha256sum checker.image                         # a34525426b61...
+curl -fLO $url/releases/download/fermat-sparse-v1/fermat-sparse.50.zst
+zstd -d fermat-sparse.50.zst && sha256sum fermat-sparse.50  # edd76851f0e8...
+time build/verified-holtrace --huge-pages fermat fermat-sparse.50
+# accepted fermat statement with 26 declaration checks
+\end{lstlisting}
+
+On a fresh clone the build takes a few seconds. Replaying the machine-code proof and regenerating the certificate from the HOL Light sources are also scripted, but take hours and much more memory.
+
+\section{What does success mean mathematically?}
+\label{sec:meaning}
+
+\href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/startup_machine.ml\#L29}{\code{HT\_START\_MACHINE}} gives a \emph{derivation}: a syntactic object in a formal calculus. Two further corollaries connect it to meaning. The first says that if a universe of sets is available that provides a small infinite domain, then the checked theory has a model and the goal is true in every model of it. The construction follows the treatment of definitions by Kumar et al.~\cite{kumar2014,kumar2016}: each new constant is interpreted by its defining term and each new type by the subset its predicate cuts out, which is nonempty because the file had to prove a witness. The second corollary, under the same assumption, gives FLT stated with HOL Light's own natural numbers, addition and exponentiation. It uses the pinned definition of \href{https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/nums.ml\#L61}{\code{num}} as the least set closed under a successor-like injection, and the pinned recursion equations of the arithmetic operations.
+
+Can the assumption be removed? Probably not inside HOL Light itself. A universe with an infinite small domain is enough to build models of HOL with the axiom of infinity, and by G\"odel's second incompleteness theorem a consistent HOL cannot be expected to prove that such models exist. We have not formalised that reduction, so we claim no independence result. What we do prove is this. A universe whose small sets are all finite exists outright inside HOL Light, built from codes over \href{https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/nums.ml\#L61}{\code{num}}, so the interface is not vacuous. And a universe with an infinite small set exists given types $D$ and $J$ with $D$ infinite, $|D| < |J|$, and $|\mathcal{P}(S)| < |J|$ for every $S$ with $|S| < |J|$. These are the bounds of a commented-out alternative in Harrison's \href{https://github.com/jrh13/hol-light/tree/18bf208633d206f69a63d7691630ed5ade0626fb/Model}{\code{Model}} development of HOL Light, which accompanies his work on self-verification~\cite{harrison2006self}.
+
+\section{Related work}
+\label{sec:related}
+
+\subparagraph*{Verified kernels and checkers for HOL.} Harrison formalised HOL Light's logic in HOL Light and proved consistency results, distinguishing the finite and infinite cases~\cite{harrison2006self}. Kumar, Arthan, Myreen and Owens gave a semantics of HOL with definitions and verified a kernel implementation down to machine code through the CakeML compiler~\cite{kumar2014,kumar2016}. Candle extends this to a complete HOL Light-compatible prover with a machine-code soundness theorem~\cite{candle2022}. Abrahamsson used the verified kernel to build a checker for OpenTheory articles~\cite{abrahamsson2020,hurd2011}; this is the closest precedent for combining a file reader with a logical guarantee. We differ in three ways: we prove hand-written machine code directly rather than going through a verified compiler, we target an existing compact trace format, and the task fixes the meaning of the symbols in the goal. We used Candle as an independent cross-check during development, through an unverified \holtrace{} adapter.
+
+\subparagraph*{Machine-code verification.} Myreen and Gordon developed Hoare logics for realistically modelled machine code~\cite{myreen2007}. s2n-bignum applies this style of reasoning, in HOL Light, to cryptographic arithmetic used in AWS's cryptographic libraries~\cite{s2nbignum,mazzucato2025}. Here the same machinery verifies a parser and proof checker whose input is an arbitrary file of several gigabytes.
+
+\subparagraph*{Fast proof checking.} \code{cake\_lpr} is a CakeML-verified checker for SAT proofs that is fast enough for competition use~\cite{cakelpr2021}. Metamath Zero designs a logic and a binary format around very fast verified checking~\cite{carneiro2019mm0}. For Lean, several independent kernels exist; Lean4Lean is written in Lean itself and is on its way to being verified~\cite{lean4lean}, and nanoda is an independent kernel in Rust, which was used to recheck the Lean FLT proof~\cite{fermatlean}. Unlike Metamath Zero we keep an existing format, so the very same bytes can be given to an independent unverified checker throughout development.
+
+\subparagraph*{Shortening proofs.} The fixed-challenge methodology, including the rule that a new argument must be priced by writing out the complete proof, comes from the Micromath four-colour work~\cite{micromath4ct,olsak4ct}. Vysko\v{c}il, Stanovsk\'{y} and Urban compressed automatically found proofs by inventing new definitions for repeated term patterns, which they located with substitution trees~\cite{vyskocil2010}. Wernhard and Zombori study recurring proof structure and grammar-based compression for Metamath~\cite{wernhard2025}.
+
+\section{Limitations and future work}
+\label{sec:limits}
+
+\subparagraph*{Completeness.} The checker accepts one inference per claim, which the upstream format does not require. It has fixed table capacities, and the type-instantiation matcher gives up after $2^{26}$ visits, which a heavily shared term could exceed. None of these affects soundness, but they mean some valid traces are rejected.
+
+\subparagraph*{Who checks the checker?} Since the theorem quantifies over all tasks, the checker can be asked to check the proof of its own correctness. We exported the complete HOL Light proof of \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/startup_machine.ml\#L14}{\code{HT\_START\_TASK\_MACHINE}} for two builds, each starting from HOL Light's bootstrap with nothing imported: about 14.1 million claims (482\,MB) per build after pruning. Each task fixes the goal, the three axioms and 1,814 declarations, 997 of them from s2n-bignum: the instruction decoder, the x86 step relation, memory and registers. A proof that defines any of these differently is rejected. The Fermat build rejects its own proof, because checking the definition of part of its own code fills its 3,072-entry work list. A build with room for 24,576 entries accepted both proofs, including the one about its own bytes, in about 18 seconds each, and the same executable checks the Fermat certificate as fast as the release build. The two goals are identical, yet swapping the proofs makes both checks fail at the first of 38 differing definitions. A faulty checker could of course accept a faulty proof of its own soundness, so the useful evidence is that HOL Light, Bernstein's C checker (which checks the inferences only) and Candle also accepted both files. Candle needed extra kernel steps in one section with heavily shared terms.
+
+\subparagraph*{Towards one second.} The certificate still has more than 50 million claims. At the current rate even a tenfold reduction in size would leave a few seconds of work. A study of liveness in the original proof found that at most 3.5\% of named terms and 0.24\% of theorem bodies are live at any time, which suggests a checker that reclaims memory could have a much smaller working set; our first experiments show memory savings but no speed-up yet. A segmented version of the reference checker that composes independently checked pieces is proved at the functional level and would allow parallel checking. On the producer side, the largest savings so far came from changing a single expensive proof, and a systematic search for such proofs is the obvious next step.
+
+\section{Conclusion}
+
+A verified proof checker does not have to be slow. Writing the checker directly in machine code and proving that code correct let us design for speed and for proof at the same time, and the result checks a complete, independently specified proof of Fermat's Last Theorem from the axioms of higher-order logic in under thirty seconds on one core of a server, and in fifteen seconds on a 2024 laptop. A build with a larger work list also checks the complete proof of its own correctness in under twenty seconds. Because the checker trusts nothing in the proof file, the proof itself became something to optimise, and the shortest certificate is about half the size of the original. Fast, trustworthy rechecking matters more as proofs are increasingly produced by machines: when every candidate proof must be checked, and anyone should be able to recheck a landmark theorem on an ordinary computer, the checker has to be both small enough to trust and fast enough to use.
+
+\subparagraph*{Acknowledgements.}
+We thank Daniel J.\ Bernstein for the \holtrace{} format, the C checker and the pruner, and John Harrison and the HOL Light and s2n-bignum contributors for the prover, the x86 model and the \href{https://github.com/jrh13/hol-light/tree/18bf208633d206f69a63d7691630ed5ade0626fb/Model}{\code{Model}} development. We thank the authors of the HOL Light Fermat formalization, and through them the Lean FLT projects whose arguments they ported in part. We also thank the CakeML and Candle teams, and Mirek Ol\v{s}\'ak and the Micromath project. Every number in the paper is taken from the public repository at evidence revision \href{https://github.com/JUrban/verified-holtrace/tree/a636f236b123dbb12b2444fcba726f950b029131}{\code{a636f236}}, except the laptop timings in \cref{sec:evaluation}, which the author measured independently; the raw output and machine details are archived in \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/benchmark/laptop-xps13.txt}{\code{benchmark/laptop-xps13.txt}}. The companion guide in \cref{app:guide} refers to revision \href{https://github.com/JUrban/verified-holtrace/tree/c51d02a5ff7450970011f755d38aeca809b6ab46}{\code{c51d02a}}. The self-check results in \cref{sec:limits} come from later revisions, with the proofs in release \href{https://github.com/JUrban/verified-holtrace/releases/tag/self-check-v1}{\code{self-check-v1}} (revision \href{https://github.com/JUrban/verified-holtrace/tree/b09e48823ffe3506508fa6d6ff6716291c85793e}{\code{b09e4882}}) and the single-executable comparison in \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/benchmark/deep-fermat.json}{\code{benchmark/deep-fermat.json}}; \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/Makefile\#L2263}{\code{make self-check-cross}} repeats the checks.
+
+\subparagraph*{Use of generative AI.}
+This work made substantive use of generative AI. The AI agent Astra (version 6.3) wrote the checker's x86-64 assembly code, the HOL Light proofs of its correctness, the measurement scripts and the proof-shortening programs, ran the experiments, wrote the repository documentation and a first draft of the paragraph on the checker's own proof, working from the author's prompts. Claude Opus 5.5 (Anthropic) reviewed the repository during development and suggested changes, and in December 2026 drafted the text of this paper, including the companion guide in \cref{app:guide}, its figures and its bibliography entries from the repository and the development history. All twelve figures were generated in this way, as TikZ and pgfplots code contained in the \LaTeX{} source; the plotted values come from the repository files and published sources cited in the text, and the bounds in \cref{fig:degree} are illustrative, as its caption states. The correctness results do not depend on these tools: they are HOL Light theorems that replay from an empty session, and the measurements are archived in the repository. The author directed the work, ran the independent laptop measurements, reviewed and edited the text, checked the figures against their data, checked every reference against its source, and takes full responsibility for the content.
+
+\bibliography{paper}
+
+\appendix
+\input{guide}
+
+\end{document}

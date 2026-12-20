@@ -18,6 +18,9 @@ Run `make self-check-cross` from the repository root to repeat both successes
 and both swapped-proof rejections. See the [addendum](../checker-proof.pdf)
 for the scope of each independent check. The author list and title are drafts.
 
+An [extended version](extended/) adds an appendix with a companion guide to
+the formalization, with links to the definitions and theorems in `proof/`.
+
 ## Build
 
 ```sh
