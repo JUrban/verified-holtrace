@@ -9,7 +9,12 @@ contains 52.6 million claims, each a result to check. The timed run
 starts with empty proof tables and the file in the operating system’s
 cache, with huge pages enabled.
 
+**A build with a larger stack [checked its own correctness proof](SELF_CHECK.md)
+in [17.78 seconds](benchmark/machine-deep.json).** Run `make self-check`
+to verify the proofs for both builds without installing HOL Light.
+
 [Paper (PDF)](paper/itp/paper.pdf) · [Try it yourself](#try-it-yourself) ·
+[Self-check (PDF)](paper/checker-proof.pdf) ·
 [Technical report (PDF)](paper/verified-holtrace.pdf) ·
 [LaTeX and scripts](paper/README.md) · [How it works](HOW_IT_WORKS.md) ·
 [FAQ](FAQ.md) · [Timings](#results-at-a-glance) · [Proof status](STATUS.md) ·
@@ -137,14 +142,15 @@ about a universe containing an infinite domain.
 
 ### Can it check the proof about the checker?
 
-Run `make self-check` to [download and check both machine proofs](SELF_CHECK.md).
-The proved build with a larger traversal stack checked its own
-14,081,173-claim certificate in [17.78 seconds](benchmark/machine-deep.json)
-and the proof about the recommended Fermat checker in
-[18.27 seconds](benchmark/machine.json). HOL Light, C and Candle
+The Fermat checker [runs out of stack space](SELF_CHECK.md#which-image-can-check-the-proof)
+on its own proof. The larger-stack build checked all
+[14,081,173 claims](benchmark/machine-deep.json) about its own machine code.
+It also checked the Fermat checker’s proof in [18.27 seconds](benchmark/machine.json).
+HOL Light, C and Candle
 [checked the same files](RESULTS.md#rechecking-the-complete-machine-proofs).
 Candle used extra kernel steps on a shared expression.
-[Read the three-page addendum (PDF)](paper/checker-proof.pdf).
+[Repeat the self-check](SELF_CHECK.md#how-can-i-repeat-it) ·
+[Read the three-page addendum (PDF)](paper/checker-proof.pdf)
 
 ## What has to be trusted
 
