@@ -7,10 +7,10 @@ A question we are often asked about this work is a fair one: if producing the tr
 \subsection{What a certificate costs to produce}
 \label{app:cost}
 
-\Cref{tab:cost} puts the two pipelines of this paper side by side: the Fermat proof, produced by the authors of the HOL Light formalization, and the correctness proof of our own checker, produced by us. The Fermat figures for the build and the recording are the Fermat authors' own~\cite{fermathol}, from their report on re-checking the proof with \holtrace{}~\cite{fermattrace}, which does not name the machine. Our figures are single runs on one core of the Xeon server used throughout the paper.
+\Cref{tab:cost} puts the two pipelines of this paper side by side: the Fermat proof, produced by the authors of the HOL Light formalization, and the correctness proof of our own checker, produced by us. The Fermat figures for the build and the recording are the Fermat authors' own~\cite{fermathol}, from their report on re-checking the proof with \holtrace{}~\cite{fermattrace}, which does not name the machine. Our figures are single runs on one core of the Xeon server used throughout the paper, which is old and was shared with other jobs. Our times are therefore probably slower than the same steps would be on the Fermat authors' machine: their HOL Light replay of the trace took about a quarter of the time ours did (\cref{tab:landscape}). Ratios within one machine, such as the cost of recording relative to building, are the more robust comparison.
 
 \begin{table}[t]
-\caption{Producing and checking the two certificates of this paper, one core per step. The Fermat build and recording figures are the Fermat authors'~\cite{fermathol,fermattrace}; the others are ours, with sources in the repository. Recording roughly doubles the build in both cases, and checking is two to three orders of magnitude cheaper than producing.}
+\caption{Producing and checking the two certificates of this paper, one core per step. The Fermat build and recording figures are the Fermat authors', on their machine~\cite{fermathol,fermattrace}; the others are ours, on the shared 2017 server, with sources in the repository. Recording roughly doubles the build in both cases, and checking is two to three orders of magnitude cheaper than producing.}
 \label{tab:cost}
 \centering\footnotesize
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{57mm}r>{\raggedright\arraybackslash}p{42mm}@{}}

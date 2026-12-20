@@ -103,6 +103,14 @@ medians on one Xeon Platinum 8173M core with warm input, including
 startup, allocation, input and exit. The remaining rows measure
 different work.
 
+Our server is a 2017 machine shared with other jobs, with no control over
+frequency scaling, so its absolute times are pessimistic. Pairs on the same
+file are a fair comparison. Rows from other machines are not: for the same
+HOL Light replay of the 20 segments, the Fermat authors report 4 h 24 min
+of CPU time ([their notes](https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/holtrace/README.md)),
+about a quarter of ours. On a [2024 laptop](benchmark/laptop-xps13.txt)
+the checker took 14.98 s on the published proof.
+
 | Program | One core | What was timed |
 |---|---:|---|
 | [This checker / C](benchmark/paired-sparse-snapshot.json) | **29.89 s** / 68.65 s | Published proof, 52.6M claims. Both requested huge pages. C used [modified allocation](benchmark/reference-thp.py). |
@@ -111,7 +119,7 @@ different work.
 | [This checker / C](benchmark/paired-checker-base.json) | 72.89 s / 136.87 s | Original pruned proof, no page advice, unmodified C. |
 | [C, separate segments](RESULTS.md#linked-fermat-replays) | 238.35 s | Sum for 20 unpruned segments, 207.5M claims. C treated imports as axioms. |
 | [Candle](benchmark/candle/follow-20.json) | 3,597 s | Linked replay of the 20 segments, excluding startup, waiting and final printing. |
-| [HOL Light replay](RESULTS.md#linked-fermat-replays) | 61,483 CPU s | Linked replay of the 20 segments including the goal check. |
+| [HOL Light replay](RESULTS.md#linked-fermat-replays) | 61,483 CPU s | Linked replay of the 20 segments including the goal check, on our server. The Fermat authors report 4 h 24 min on their machine. |
 | [HOL Light source build](https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/README.md#loading-the-proof) | About 4 h | The Fermat authors report about 7 GB to load the proof scripts on their machine. |
 | [Lean 4](https://github.com/anthropics/fermats-last-theorem) | Unmeasured here | [A different formalization](FAQ.md#how-does-this-relate-to-lean) in a different logic. |
 

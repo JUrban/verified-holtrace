@@ -66,7 +66,7 @@ A formal proof of Fermat's Last Theorem now exists in HOL Light and another in L
 \section{Introduction}
 \label{sec:intro}
 
-In 2026 Fermat's Last Theorem (FLT) was formalized twice, independently: once in HOL Light~\cite{fermathol} and once in Lean~\cite{fermatlean}. These are among the largest formal proofs ever written. The HOL Light development loads 4.67 million lines of proof scripts and takes about four hours on one core. The Lean development is about 13 million lines, and rechecking its proofs with the Lean kernel took almost fifteen hours on one core.
+In 2026 Fermat's Last Theorem (FLT) was formalized twice, independently: once in HOL Light~\cite{fermathol} and once in Lean~\cite{fermatlean}. These are among the largest formal proofs ever written. The HOL Light development loads 4.67 million lines of proof scripts and takes about four hours on one core. The Lean development is about 13 million lines, and rechecking its proofs with the Lean kernel took almost fifteen hours on one core. Both figures are their projects' own, measured on their machines.
 
 Why recheck at all? A proof assistant contains a lot of code: parsers, tactics, decision procedures, and, increasingly, AI systems that write the proof scripts. Following the LCF tradition~\cite{gordon1979lcf}, HOL Light funnels every theorem through a small \emph{kernel}, so only the kernel has to be trusted. Barendregt and Wiedijk call this the de~Bruijn criterion: a proof should be checkable by a small, independent program~\cite{barendregt2005}. Pollack asked the same question more directly: how should one believe a machine-checked proof~\cite{pollack1998}? The cleanest answer is to export every primitive step to a file and give that file to a separate checker that knows nothing about how the proof was found.
 
@@ -149,25 +149,26 @@ Exporting HOL Light proofs step by step has a history. OpenTheory defines a port
 
 \subsection{How long does checking take today?}
 
-\Cref{tab:landscape} collects the times we know of. They measure different amounts of work, so they cannot be compared directly, but they give a sense of scale. For example, on the 20 segments the C checker accepted each segment's imports as axioms, while Candle checked all 122,200 of them against earlier exports. The Lean figures come from the Lean FLT repository~\cite{fermatlean}. Carneiro reports that Lean4Lean, a Lean kernel written in Lean, runs 20--50\% slower than the reference C++ kernel on Mathlib~\cite{lean4lean}.
+\Cref{tab:landscape} collects the times we know of. They measure different amounts of work, so they cannot be compared directly, but they give a sense of scale. For example, on the 20 segments the C checker accepted each segment's imports as axioms, while Candle checked all 122,200 of them against earlier exports. They were also measured on different machines. The HOL Light load time is the Fermat authors' figure~\cite{fermathol}, and the Lean figures come from the Lean FLT repository~\cite{fermatlean}. The other rows are ours, run on a 2017 server that was shared with other jobs (\cref{sec:evaluation}). The machine matters: for the HOL Light replay of the same 20 segments, the Fermat authors report 4\,h\,24\,min of CPU time~\cite{fermattrace}, about a quarter of our 17.1\,h. Carneiro reports that Lean4Lean, a Lean kernel written in Lean, runs 20--50\% slower than the reference C++ kernel on Mathlib~\cite{lean4lean}.
 
 \begin{table}[t]
-\caption{Published and measured times for checking or building a complete formal proof of FLT. Rows without a thread count are single-threaded. Our own results are in \cref{sec:evaluation}.}
+\caption{Published and measured times for checking or building a complete formal proof of FLT. Rows without a thread count are single-threaded. Rows marked $^\ast$ are other groups' measurements on their own machines; the others are ours, on the shared 2017 server described in \cref{sec:evaluation}. Our checker's results are in \cref{sec:evaluation}.}
 \label{tab:landscape}
-\centering\small\setlength{\tabcolsep}{3.5pt}
+\centering\small\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llr@{}}
 \toprule
 System and task & What is processed & Time \\
 \midrule
-HOL Light, loading the proof scripts & 4.67M lines of scripts & about 4\,h \\
-HOL Light kernel, replaying the trace & 20 segments, 207.5M claims & 17.1\,h CPU \\
+HOL Light, loading the proof scripts$^\ast$ & 4.67M lines of scripts & about 4\,h \\
+HOL Light kernel, replaying the trace$^\ast$ & 20 segments, 207.5M claims & 4.4\,h CPU \\
+HOL Light kernel, replaying the trace & same 20 segments & 17.1\,h CPU \\
 Candle, replaying the trace & same 20 segments & 1.0\,h \\
 Bernstein's C checker & same 20 segments & 238\,s \\
 Bernstein's C checker & joined and pruned, 109.6M claims & 137\,s \\
 \midrule
-Lean, \code{lake build} (96 parallel jobs) & about 13M lines & 5.5\,h \\
-Lean kernel replay via \code{comparator} & same proof & 14.8\,h \\
-nanoda, independent Lean kernel (16 threads) & 1.05M declarations, 37.8\,GB export & about 30\,min \\
+Lean, \code{lake build} (96 parallel jobs)$^\ast$ & about 13M lines & 5.5\,h \\
+Lean kernel replay via \code{comparator}$^\ast$ & same proof & 14.8\,h \\
+nanoda, a separate Lean kernel (16 threads)$^\ast$ & 1.05M declarations, 37.8\,GB export & about 30\,min \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -449,7 +450,7 @@ In total the certificate went from 109,639,392 to 52,629,113 claims, 52.00\% few
 \section{Evaluation}
 \label{sec:evaluation}
 
-All timings are on one core of an Intel Xeon Platinum 8173M (2.0\,GHz, released in 2017) running Ubuntu 24.04. Each measurement is a fresh process, from start-up to exit, with the input file already in the page cache. For each row of \cref{tab:paired} we ran our checker and the C checker alternately on the same file, changing which program went first, and report medians and the median of the per-pair ratios. The C checker is Bernstein's release 20261122. For the huge-page rows we used a variant of it that reserves its growing arrays in advance, because in an earlier measurement Linux gave the unmodified program huge pages for only about 18\% of its memory. With that change both programs had more than 99.3\% coverage.
+All timings are on one core of an Intel Xeon Platinum 8173M (2.0\,GHz, released in 2017) running Ubuntu 24.04. The machine is old by current standards and was shared with other jobs throughout, with no control over frequency scaling, so its absolute times are pessimistic. Alternating the two programs within each pair controls for this when we compare our checker with the C checker, but not when our numbers are set against measurements made elsewhere; the laptop rerun below gives a second, newer machine for scale. Each measurement is a fresh process, from start-up to exit, with the input file already in the page cache. For each row of \cref{tab:paired} we ran our checker and the C checker alternately on the same file, changing which program went first, and report medians and the median of the per-pair ratios. The C checker is Bernstein's release 20261122. For the huge-page rows we used a variant of it that reserves its growing arrays in advance, because in an earlier measurement Linux gave the unmodified program huge pages for only about 18\% of its memory. With that change both programs had more than 99.3\% coverage.
 
 \begin{table}[t]
 \caption{Paired single-core comparisons. Four pairs per row on the published 52.6M-claim certificate, five on the original 109.6M-claim proof. Memory is peak resident set size. ``Cold'' rows start with the file evicted from the page cache; ``zstd'' includes decompressing a 1.1\,GB compressed copy. The last two rows are four pairs each on the author's laptop, pinned to one performance core; memory was not recorded there.}
@@ -474,17 +475,17 @@ Certificate & Memory policy & ours (s) & C (s) & ratio & memory (GiB) \\
 
 Our checker was faster in every pair. On the published certificate the per-pair ratios ranged from 0.430 to 0.441 with huge pages and from 0.491 to 0.500 without. It also uses slightly less memory. Note that our checker does more work than the C checker: it also checks the 26 required declarations and compares the final claim with the independently specified goal. The C checker accepts, for example, a proof of \href{https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/int.ml\#L2623}{\code{ONE\_OR\_PRIME}} labelled \href{https://github.com/hol-light-family/Fermat/blob/65219203458bc475f762099ebee7ca2dec060843/FLT/fermat_last_theorem.ml\#L62}{\code{FERMAT\_LAST\_THEOREM}}. Ours rejects it.
 
-\Cref{fig:times} puts these numbers next to those of \cref{tab:landscape} on a logarithmic scale. The faint bars measure different work and should be read as orders of magnitude only.
+\Cref{fig:times} puts these numbers next to those of \cref{tab:landscape} on a logarithmic scale. The faint bars measure different work, some of it on other machines, and should be read as orders of magnitude only.
 
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}
 \begin{axis}[
-  xbar, xmode=log, width=0.82\textwidth, height=88mm,
+  xbar, xmode=log, width=0.82\textwidth, height=94mm,
   xmin=10, xmax=200000, log basis x=10,
   xlabel={seconds on one core (log scale)},
-  ytick={0,...,11}, y dir=reverse, bar shift=0pt,
-  yticklabels={{ours, 52.6M, laptop},{C, 52.6M, laptop},{ours, 52.6M, huge pages},{ours, 52.6M, default},{C, 52.6M, default},{ours, 109.6M, default},{C, 109.6M, default},{C, 20 segments},{Candle, 20 segments},{HOL Light, loading scripts},{Lean kernel, comparator},{HOL Light kernel replay}},
+  ytick={0,...,12}, y dir=reverse, bar shift=0pt,
+  yticklabels={{ours, 52.6M, laptop},{C, 52.6M, laptop},{ours, 52.6M, huge pages},{ours, 52.6M, default},{C, 52.6M, default},{ours, 109.6M, default},{C, 109.6M, default},{C, 20 segments},{Candle, 20 segments},{HOL Light, loading scripts$^\ast$},{HOL Light replay$^\ast$},{Lean kernel, comparator$^\ast$},{HOL Light replay, our server}},
   yticklabel style={font=\scriptsize},
   bar width=5.5pt,
   nodes near coords, point meta=explicit symbolic,
@@ -500,10 +501,10 @@ Our checker was faster in every pair. On the published certificate the per-pair 
 \addplot[fill=trusted!60,draw=trusted] coordinates {
  (75.70,4) [75.7\,s] (136.87,6) [137\,s] (238.35,7) [238\,s]};
 \addplot[fill=gray!25,draw=gray] coordinates {
- (3597.1,8) [1.0\,h] (14400,9) [4\,h] (53160,10) [14.8\,h] (61483,11) [17.1\,h]};
+ (3597.1,8) [1.0\,h] (14400,9) [4\,h] (15840,10) [4.4\,h] (53160,11) [14.8\,h] (61483,12) [17.1\,h]};
 \end{axis}
 \end{tikzpicture}
-\caption{Single-core times. Green: our verified checker. Orange: Bernstein's unverified C checker. The two light bars at the top are the author's 2024 laptop, both with huge pages; the other green and orange bars are the benchmark server. Grey: other systems doing different work, either on the unpruned 20-segment trace, or building the proof, or checking the separate Lean proof.}
+\caption{Single-core times. Green: our verified checker. Orange: Bernstein's unverified C checker. The two light bars at the top are the author's 2024 laptop, both with huge pages; the other green and orange bars are the benchmark server. Grey: other systems doing different work, either on the unpruned 20-segment trace, or building the proof, or checking the separate Lean proof. Bars marked $^\ast$ are other groups' figures from their own machines; the rest are ours on the shared server. The two HOL Light replays of the same trace differ by a factor of about four.}
 \label{fig:times}
 \end{figure}
 
