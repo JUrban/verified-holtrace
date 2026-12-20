@@ -1,20 +1,121 @@
-# Rechecking the machine theorem
+# Can the checker check its own proof?
 
-The target is [`HT_START_TASK_MACHINE`](proof/startup_machine.ml), the
-generic call theorem for the [released checker](README.md#what-the-machine-code-theorem-says).
-The [release proof](benchmark/machine-export.json) has been exported.
-[Bernstein's C checker and the proved larger-stack x86 checker](benchmark/machine.json)
-accepted the same pruned file with 14,081,016 claims.
-[HOL Light](benchmark/machine-hol.json) and [Candle](benchmark/candle/machine.json)
-also replayed it. The [Candle audit](benchmark/candle/machine-context.json)
-recovered the same task from the returned kernel equations.
-The [384 KiB checker](benchmark/machine-deep.json) has now accepted
-[its own full proof](benchmark/machine-deep-export.json), which
-[HOL Light](benchmark/machine-deep-hol.json) also replayed.
+**Yes, using the proved build with a larger traversal stack.** Its
+26,621-byte `.ht_start` section checked the complete proof about those
+same bytes. It also checked the proof for the recommended Fermat checker.
+Each proof starts from scratch. No theorem is imported.
+[Bernstein's C checker, HOL Light and Candle](#what-did-the-other-kernels-check)
+also checked each file. Candle used extra kernel steps on one shared expression.
+
+The theorem in both files is [`HT_START_TASK_MACHINE`](proof/startup_machine.ml).
+Given the entry conditions, the specified machine code returns on any
+input. If it returns 1, the requested statement follows from the permitted
+axioms in a checked theory containing the required declarations.
+[The proof](README.md#what-the-machine-code-theorem-says) is generic.
+The input here is a proof about a checker. [Times and memory](RESULTS.md#rechecking-the-complete-machine-proofs)
+cover both source runs and all four checks for each file.
+
+## How can I repeat it?
+
+On x86-64 Linux, use the [quickstart tools](README.md#try-it-yourself)
+with Python 3.11 or later. No HOL Light installation is needed.
+Allow 6 GiB of available RAM, 4 GB of free disk and ample virtual
+address space. In a clone of this repository, run
+
+```sh
+make self-check
+```
+
+This [builds and links](scripts/self-check.sh) the larger-stack checker,
+downloads both files from the [release](https://github.com/JUrban/verified-holtrace/releases/tag/self-check-v1),
+checks [SHA-256](benchmark/self/SHA256SUMS) before and after decompression
+on download and checks the executing section against its proved digest.
+A cached uncompressed file is checked directly.
+Expect `accepted machine statement with 1814 declaration checks` twice.
+For one file use `make self-check-release` or `make self-check-deep`.
+[Source notices](benchmark/self/NOTICES.txt) accompany both certificates.
+
+| File in the release | What the proof is about | What runs it |
+|---|---|---|
+| `machine-pruned.50.zst` | [Recommended 48 KiB checker](benchmark/self/image.txt) | 384 KiB checker |
+| `machine-deep-pruned.50.zst` | [384 KiB checker](benchmark/self/deep/image.txt) | Same 384 KiB checker |
+
+The sizes refer to reserved traversal space. The launcher, task data
+and command-line arguments are outside the proved section. Each link
+checks the entire section. The two SHA-256 values are
+
+```text
+a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f  release
+f07f130415120878937e38c1dde33c5f4f29f7956b6c633ca33ad3d466775b99  larger stack
+```
+
+## What did the other kernels check?
+
+* **C** checked every inference on both the raw and pruned files. Its
+  verdict does not enforce the independent statement or axiom policy.
+* **HOL Light** replayed all claims in each pruned file with the
+  [shared reader](#how-do-the-independent-replays-work) and the original
+  kernel. It matched the exact closed goal and the three library axioms,
+  with new axioms and imports disabled. The two fresh source runs per
+  build are separate from this replay.
+* **The x86 checker** checked all the inferences, exact goal, allowed
+  axioms and 1,814 required declarations. The GDB entry audit and
+  [negative controls](tests/machine_task.py) ran separately. Changing a
+  register in the x86 model, a numeral in the startup code or a register
+  in the goal caused rejection.
+* **Candle** read the same pruned files. It derived the exact closed
+  goal from the same three axioms. The [compact recorder](benchmark/candle/compact.ml)
+  writes the equations returned by the kernel for constants and the
+  second bijection law for each subset type. The [audit](benchmark/candle/check_compact.py)
+  recomputed the task, compared the typed digests and checked every
+  vector word against the HOL Light task. It also checked the order of
+  all subset types. [The build](benchmark/candle/README.md) uses local
+  FFI changes. This is an experiment with that kernel and an unverified reader.
+
+A faulty checker might accept a faulty proof of its own soundness.
+The useful evidence is agreement with the other implementations and
+the separately fixed task. A mistake shared by the formal statement
+and the model, for example, can survive all these tests.
+[What remains trusted](SOUNDNESS.md#fermat-trust-boundary) includes
+the interpretation of x86 instructions and the physical run.
+
+## Why did Candle need extra proof steps?
+
+One section uses highly shared Boolean terms. If every occurrence
+were expanded as a tree, the [largest claim](benchmark/candle/machine.json)
+would have about 9.86 × 10²¹ term nodes. We stopped the direct replay
+in this section.
+The [scan](benchmark/candle/plan.cpp) counts nodes by addition along
+the two edges of every application and abstraction. It also identifies
+682 shared Boolean expressions and checks how they are used.
+No theorem containing an abbreviation serves as the template for an
+instantiation. Only two results leave the section.
+
+The [reader](benchmark/candle/dag.ml) introduces a fresh variable `v`
+for a Boolean expression `b`. Using the hypothesis `b = v`, congruence
+and equality modus ponens, it proves the abbreviated conclusion. Inside
+the section it compares the claims in that syntax, accounting separately
+for the temporary equations. At each exit the reader substitutes `b` for
+`v`, working backwards. The equation becomes `b = b`, proved by
+reflexivity. Deduction antisymmetry and equality modus ponens discharge
+it. Both original exit claims must match with empty hypothesis lists.
+This changes Candle’s derivation in the middle. It changes no input
+bytes and introduces no new axioms or constants. The [release replay](benchmark/candle/machine.json)
+and [larger-stack replay](benchmark/candle/machine-deep.json) each used
+abbreviations in 122,256 claims. The [release audit](benchmark/candle/machine-context.json)
+and [larger-stack audit](benchmark/candle/machine-deep-context.json)
+checked the two tasks separately.
+
+Candle also encountered a separate cost at the end. In two runs of
+the release proof with 24 GiB and 128 GiB heaps, the ordinary
+`Kernel.print_thm` failed after the exact goal and axioms had passed.
+The compact recorder streams results during the replay. It uses
+Candle's theorem accessors. This experiment makes no claim to a
+verified end-to-end export through Candle's standard printer.
 
 ## Can I inspect the task without the certificate?
 
-Yes. The [goal](benchmark/self/machine.goal) and [list of declarations](benchmark/self/machine.json)
+Yes. The [release goal](benchmark/self/machine.goal) and [list of declarations](benchmark/self/machine.json)
 were fixed while the full trace was still being written. The
 [compressed task](benchmark/self/machine.task.zst) is part of the checkout.
 With the [checker build tools](README.md#try-it-yourself), Python 3.11 or
@@ -62,8 +163,9 @@ The released image needs to describe a byte list longer than its own
 definition checker can traverse. The full release proof reaches
 pin 1,351 (`ht_dispatch_mc`). [The definition check](src/seal.S) visits
 the argument of each application first, saving work for the function.
-At the rejection branch [GDB](benchmark/machine-limit.json) showed `R14 = 3072`, the maximum pending
-task count in this build. The [proved larger-stack build](scripts/deep.py)
+At the rejection branch [GDB](benchmark/machine-limit.json) showed
+`R14 = 3072`, the maximum pending task count in this build.
+The [proved larger-stack build](scripts/deep.py)
 has space for 24,576 and passed this point. It also checked the earlier
 [complete framer export](RESULTS.md#rechecking-the-scalar-framer-proof).
 
@@ -74,25 +176,28 @@ in 38 definitions, starting at pin 1,373 (`ht_target_mc`).
 They fix different byte strings and memory preconditions. [Swapping the proofs](benchmark/machine-cross.json)
 makes both checks fail with 442 required pins remaining. Run `make -s audit-machine-deep-task`
 to [compare the second task against its image](benchmark/self/deep/image.txt).
-Both tasks were published before the respective exports finished.
+The [first](https://github.com/JUrban/verified-holtrace/commit/0879ba2e5b535602bb06eee46ee15a650905a4ac)
+and [second](https://github.com/JUrban/verified-holtrace/commit/67375222a683d07b75159c5987999c9b0550ba0f)
+tasks were each published before their respective exports finished.
 
-Use separate checkouts for the two producer runs below. For the 384 KiB
-build, prefix both commands with `MACHINE_DEEP=1`. The 48 KiB build
-is the default.
+Run `make self-check-cross` to repeat both successes and both
+rejections. To reproduce the 48 KiB limit after `make self-check`,
+install GDB and run `make checker && python3 tests/machine_limit.py`.
+[The test](tests/machine_limit.py) breaks at the failure return in
+the first copy of `ht_seal` and reads the pending count and work budget.
 
 ## How are the proof and the statement separated?
 
-Start after [setup](README.md#reproduce) in a fresh checkout. The two
-commands run separate HOL Light processes, each from the beginning of
-the library. Choose available CPUs. No checkpoint is used. Each command
+The two commands below run separate HOL Light processes, each from
+the beginning of the library. Neither uses a checkpoint. Each command
 creates a private [combined build](scripts/wide.py) with the same
 specializations as `make prove-checker`. The entry file contains the
 original source through the generic theorem plus the linked byte audit.
-It omits later corollaries so the last claim is the generic call.
+It omits later corollaries. The generic call is the only named theorem.
 
 ```sh
-CPU=18 make machine-signature
-CPU=19 make export-machine
+make machine-signature
+make export-machine
 ```
 
 * The [declaration recorder](scripts/machine-record.ml) observes successful
@@ -160,39 +265,66 @@ launcher remain part of identifying the intended task. Agreement of
 several kernels gives evidence about their implementations. It does
 not prove consistency or discharge the underlying model assumptions.
 
-## Why did Candle need extra proof steps?
+## How can I replay the downloads in the other kernels?
 
-One section uses highly shared Boolean terms. If every occurrence
-were expanded as a tree, the largest claim would have about
-`9.86 × 10²¹` term nodes. Direct replay slowed to a crawl there.
-The [scan](benchmark/candle/plan.cpp) counts nodes by addition along
-the two edges of every application and abstraction. It also identifies
-682 shared Boolean expressions and checks how they are used.
-No proof containing an abbreviation serves as the template for an
-instantiation. Only two results leave the section.
+For this longer check, first install the [full build prerequisites](README.md#reproduce),
+including the native OCaml compiler, C++17, GNU time and GNU Make 4.3
+or newer. [Candle setup](benchmark/candle/README.md#reproduce) is
+separate. Allow at least 32 GiB of available RAM. Pick an available
+logical CPU in place of 18.
 
-The [reader](benchmark/candle/dag.ml) introduces a fresh variable `v`
-for a Boolean expression `b`. Using the hypothesis `b = v`, congruence
-and equality modus ponens, it proves the abbreviated conclusion. Inside
-the section it compares the claims in that syntax, accounting separately
-for the temporary equations. At each exit the reader substitutes `b` for
-`v`, working backwards. The equation becomes `b = b`, proved by
-reflexivity. Deduction antisymmetry and equality modus ponens discharge
-it. Both original exit claims must match with empty hypothesis lists.
-This changes Candle’s derivation in the middle. It changes no input
-bytes and introduces no new axioms or constants.
+```sh
+make setup &&
+make candle-setup &&
+CPU=18 make self-check-independent
+```
 
-The replay also encountered a separate cost at the end. With a 24 GiB
-heap, Candle reached the exact theorem, then failed while pretty-printing
-the whole context. The compact recorder streams the kernel results
-during the proof and avoids that final allocation.
+This runs the two x86 checks, then C, native HOL Light and Candle on
+each download. The checks include the C verdict and counts,
+[typed statement and axioms](benchmark/candle/machine.statements) and
+the Candle task audit. See [measurements](RESULTS.md#rechecking-the-complete-machine-proofs)
+for process times, memory usage and which work was timed.
 
-The [recorded run](benchmark/candle/machine.json) took 427.05 s including
-startup and recording, with a peak of 25,187,580 KiB. Of 14,081,016
-claims, 122,256 referred to abbreviated terms. The [audit](benchmark/candle/check_compact.py)
-recovered all 1,814 required declarations from 3,292 constant equations
-and 59 subset laws and checked every task vector. The post-run audit and
-plan generation are outside the timing.
+## How can I regenerate the certificates?
+
+Use a fresh clone for each build. The following commands include the
+two independent source runs described above. Use `variant=deep` in
+the second clone. The measured replay also needs GDB with Python
+support. The upstream C benchmark uses `-march=native`. The `check`
+step insists on the measured C image and may stop on a different
+machine. The download checks above have no such requirement.
+
+```bash
+set -euo pipefail
+variant=release
+export CPU=18
+case "$variant" in
+  release) name=machine; data=benchmark/self; flags=(); export MACHINE_DEEP=0 ;;
+  deep) name=machine-deep; data=benchmark/self/deep; flags=(--deep); export MACHINE_DEEP=1 ;;
+esac
+make setup
+make machine-signature
+cmp build/self/machine.goal "$data/machine.goal"
+cmp build/self/machine.json "$data/machine.json"
+zstd -dc "$data/machine.task.zst" | cmp - build/self/machine.task
+make export-machine
+scripts/replay-machine.sh "$name" prune
+sha=$(awk -v file="$name-pruned.50" '$2 == file { print $1 }' benchmark/self/SHA256SUMS)
+echo "$sha  build/self/machine-pruned.50" | sha256sum -c -
+make deep-checker
+scripts/replay-machine.sh "$name" check
+scripts/replay-machine.sh "$name" shared
+python3 benchmark/machine_export.py "${flags[@]}" >build/self/export.json
+make candle-setup
+scripts/replay-machine.sh "$name" candle
+```
+
+The [export report](benchmark/machine_export.py) checks the source
+lists, HOL Light logs, image comparison, C verdict, entry audit and
+three rejection controls. The raw export can name the third most
+recent theorem with `/#`. Two administrative inferences follow the
+generic proof during export. The pruned file ends with
+`/!HT_START_TASK_MACHINE` naming the last theorem.
 
 ## What passed the framer pilot?
 
@@ -234,8 +366,8 @@ pilot, full-process times were 777.39 s (`hol`) and 27.51 s (`shared`).
 Changing the first `t!` claim to `t@` tripped the assertion in the
 shared reader.
 
-The [Candle reader](benchmark/candle/reader.ml) checks inference results
-as they are made. A separate [audit of the printed context](benchmark/candle/check_machine.py)
+In the framer pilot the [Candle reader](benchmark/candle/reader.ml)
+checks inference results as they are made. A separate [audit of the printed context](benchmark/candle/check_machine.py)
 compares the printed sequent and axiom records, checks the witness
 and equation in each one-constant `ConstSpec`, and reconstructs the
 second bijection law from each `TypeDefn` predicate and its conversions.

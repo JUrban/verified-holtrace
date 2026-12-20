@@ -85,8 +85,11 @@ space on its own proof. The two typed goals are identical, but 38
 definitions differ. [Swapping the proofs](benchmark/machine-cross.json)
 causes both checks to fail at the first difference.
 
-A faulty checker might accept a faulty proof of its own soundness.
-Replaying the same file in different kernels can reveal disagreements.
+Run `make self-check` to repeat both successes. A faulty checker might
+accept a faulty proof of its own soundness. To look for disagreements,
+we also replayed both files with [HOL Light, C and Candle](RESULTS.md#rechecking-the-complete-machine-proofs).
+Candle used [temporary hypotheses](SELF_CHECK.md#why-did-candle-need-extra-proof-steps)
+and discharged them with ordinary kernel rules.
 
 ## Can I check my own HOL Light theorem?
 

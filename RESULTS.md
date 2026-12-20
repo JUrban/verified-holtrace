@@ -2354,7 +2354,7 @@ The kernel source is unchanged. The two exports matched for all
 44,838,272 bytes of the core library (1,708,712 claims), digest
 `f90fd844445eb01c41ec813981f01de49c87f913d74b4ec7005786024e0d91f0`.
 The stage took 638.36 and 337.58 CPU seconds respectively in single
-runs under load. The full proof export is a separate experiment.
+runs under load. See the [full machine proof exports](#rechecking-the-complete-machine-proofs) for the later experiment.
 
 `CPU=11 INDEXED=1 make export-frame` also buffers the stream. Its
 [term index](scripts/export-keys.ml) uses ordered child IDs or literal
@@ -2521,6 +2521,54 @@ particular, the framer is a scalar component, and the released driver
 uses the four-byte reader. This experiment provides an independent
 replay of a component proof. It does not check `HT_START_TASK_MACHINE`
 or prove consistency of the system carrying out the experiment.
+
+### Rechecking the complete machine proofs
+
+We used [two separate tasks](SELF_CHECK.md) for `HT_START_TASK_MACHINE`.
+The 48 KiB and 384 KiB columns refer to the traversal space in the checker
+**described by the theorem**. The executing x86 checker in both columns
+is the [384 KiB build](benchmark/self/deep/image.txt). It checked its own
+complete proof as well as the [release proof](benchmark/self/image.txt).
+The two typed goals coincide. [Swapping the proofs](benchmark/machine-cross.json)
+makes both checks fail at `ht_target_mc`, the first of 38 definitions
+that distinguish the builds.
+
+| Operation | Release proof (48 KiB) | Larger-stack proof (384 KiB) |
+|---|---:|---:|
+| Record the statement and definitions in HOL Light | [2,563.29 s, 1.52 GiB](benchmark/machine-export.json) | [2,606.98 s, 1.54 GiB](benchmark/machine-deep-export.json) |
+| Export the proof in a second HOL Light process | [5,677.00 s, 4.09 GiB](benchmark/machine-export.json) | [5,764.00 s, 4.09 GiB](benchmark/machine-deep-export.json) |
+| Raw file | [30,932,702 claims, 1,001,720,335 bytes](benchmark/machine-export.json) | [30,932,892 claims, 1,001,729,774 bytes](benchmark/machine-deep-export.json) |
+| Check the raw file in C | [32.32 s, 5.88 GiB](benchmark/machine-export.json) | [32.17 s, 5.88 GiB](benchmark/machine-deep-export.json) |
+| Prune the proof | [35.39 s, 2.25 GiB](benchmark/machine-export.json) | [35.09 s, 2.25 GiB](benchmark/machine-deep-export.json) |
+| Pruned file | [14,081,016 claims, 482,293,734 bytes](benchmark/machine.json) | [14,081,173 claims, 482,301,213 bytes](benchmark/machine-deep.json) |
+| Check the pruned file in C | [16.42 s, 2.94 GiB](benchmark/machine.json) | [16.44 s, 2.94 GiB](benchmark/machine-deep.json) |
+| Check it with the 384 KiB x86 checker | [18.27 s, 2.90 GiB](benchmark/machine.json) | [17.78 s, 2.90 GiB](benchmark/machine-deep.json) |
+| Replay it in native HOL Light | [92.04 s, 4.05 GiB](benchmark/machine-hol.json) | [91.63 s, 4.05 GiB](benchmark/machine-deep-hol.json) |
+| Replay it in Candle with temporary abbreviations | [427.05 s, 24.02 GiB](benchmark/candle/machine.json) | [410.54 s, 24.02 GiB](benchmark/candle/machine-deep.json) |
+
+These are single observations of wall time and maximum resident memory
+on one Xeon Platinum 8173M core per process, with other jobs running.
+The two producer rows time the fresh HOL Light processes, excluding
+preparation, compilation and the conversion to task vectors.
+The last four rows start with identical pruned input within each column.
+They include process startup. The native HOL Light reader uses a
+[sharing-aware comparison](SELF_CHECK.md#how-do-the-independent-replays-work).
+Candle includes writing out the typed kernel results. The
+[abbreviation plan](benchmark/candle/plan.cpp), post-run task audits,
+GDB entry checks, rejection tests and compression are separate.
+These runs measure different work and are not a paired speed comparison.
+
+C checks the inference file. The x86 checker also enforces the goal,
+three permitted axioms and 1,814 required declarations. The HOL Light
+replay checks the exact closed goal and introduces no new axioms.
+Candle reconstructs the middle of one proof block using temporary
+assumptions that its kernel discharges. From the returned equations
+we reconstructed the [release](benchmark/candle/machine-context.json)
+and [larger-stack](benchmark/candle/machine-deep-context.json) tasks
+word for word. The [GDB control](benchmark/machine-limit.json)
+records why the 48 KiB image fails on its own proof.
+[Reproduction commands and scope](SELF_CHECK.md) ·
+[Certificate hashes](benchmark/self/SHA256SUMS)
 
 ### Fusing the application handler
 

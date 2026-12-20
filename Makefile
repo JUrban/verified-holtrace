@@ -2250,6 +2250,19 @@ machine-signature:
 export-machine:
 	taskset -c $${CPU:-19} scripts/machine-proof.sh trace
 
+.PHONY: self-check self-check-release self-check-deep self-check-cross self-check-independent
+self-check:
+	scripts/self-check.sh release deep
+self-check-release:
+	scripts/self-check.sh release
+self-check-deep:
+	scripts/self-check.sh deep
+self-check-independent: self-check
+	scripts/replay-machine.sh machine independent --published
+	scripts/replay-machine.sh machine-deep independent --published
+self-check-cross: self-check
+	python3 tests/machine_cross.py
+
 .PHONY: self-task audit-machine-task
 self-task:
 	scripts/self-task.sh

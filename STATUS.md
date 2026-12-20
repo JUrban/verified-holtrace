@@ -45,7 +45,7 @@ fixed and ranks complete proofs by claim count.
 | [Shortened FLT](benchmark/REDUCTIONS.md) | Seven passes reached 80,136,980 claims. [Reproving the norms](CHALLENGE.md) reached 63,586,720 and [sharing learned lemmas](CHALLENGE.md#merging-the-learned-proofs) reached 52,629,113. Both checkers accepted the complete files. | The generator is untrusted. [Fused timings](RESULTS.md#fused-application-on-the-atomic-proof) use the preceding 81,168,680-claim proof. |
 | [Exported component](SELF_CHECK.md#what-passed-the-framer-pilot) | HOL Light, C, Candle and the released image checked the same pruned proof of `HT_FRAME_SUBROUTINE`. All 1,219 required declarations matched. | Scalar record reader. |
 | [Complete release proof](SELF_CHECK.md) | C, the proved larger-stack checker, HOL Light and Candle checked the same 14,081,016 claims. The x86 and Candle checks matched 1,814 independent pins. | Candle used temporary abbreviations. The release runs out of stack on its own proof. |
-| [Full self-check](benchmark/machine-deep.json) | The 384 KiB build checked a proof about its exact executing section with 1,814 required declarations. C and [HOL Light](benchmark/machine-deep-hol.json) checked the same file. | [Swapping the proofs](benchmark/machine-cross.json) makes both tasks reject. |
+| [Full self-check](benchmark/machine-deep.json) | The 384 KiB build checked a proof about its exact executing section with 1,814 required declarations. C, [HOL Light](benchmark/machine-deep-hol.json) and [Candle](benchmark/candle/machine-deep.json) checked the same file. Run `make self-check`. | [Swapping the proofs](benchmark/machine-cross.json) makes both tasks reject. |
 
 ## Development builds
 

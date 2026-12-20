@@ -135,6 +135,16 @@ A [separate theorem](SOUNDNESS.md#fermat-in-host-arithmetic) gives Fermat’s
 Last Theorem in HOL Light’s own arithmetic under an explicit assumption
 about a universe containing an infinite domain.
 
+### Can it check the proof about the checker?
+
+Run `make self-check` to [download and check both machine proofs](SELF_CHECK.md).
+The proved build with a larger traversal stack checked its own
+14,081,173-claim certificate in [17.78 seconds](benchmark/machine-deep.json)
+and the proof about the recommended Fermat checker in
+[18.27 seconds](benchmark/machine.json). HOL Light, C and Candle
+[checked the same files](RESULTS.md#rechecking-the-complete-machine-proofs).
+Candle used extra kernel steps on a shared expression.
+
 ## What has to be trusted
 
 * HOL Light’s proof kernel, its foundations and the OCaml environment
