@@ -2257,6 +2257,12 @@ audit-machine-task: self-task checker
 	$(MAKE) link-machine-task
 	python3 scripts/audit-machine.py build/self/machine --image build/self/check-machine.image
 
+.PHONY: audit-machine-deep-task
+audit-machine-deep-task: deep-checker
+	scripts/self-task.sh deep
+	$(MAKE) link-machine-task MACHINE_DIR=build/self-deep MACHINE_TASK=build/self-deep/machine.task MACHINE_CHECKER=build/checker-deep
+	python3 scripts/audit-machine.py build/self-deep/machine --image build/self-deep/check-machine.image
+
 MACHINE_DIR ?= build/self
 MACHINE_TASK ?= build/self/machine.task
 MACHINE_CHECKER ?= build/verified-holtrace

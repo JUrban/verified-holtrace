@@ -2,10 +2,12 @@
 
 The target is [`HT_START_TASK_MACHINE`](proof/startup_machine.ml), the
 generic call theorem for the [released checker](README.md#what-the-machine-code-theorem-says).
-The full export is in progress. A successful export alone would say
-nothing about the correctness of a second checker. The experiment asks
-whether distinct implementations can check the same complete certificate
-against a statement fixed independently of that file.
+The [release proof](benchmark/machine-export.json) has been exported.
+[Bernstein's C checker and the proved larger-stack x86 checker](benchmark/machine.json)
+accepted the same pruned file with 14,081,016 claims.
+[HOL Light](benchmark/machine-hol.json) replayed it from the beginning
+with the shared reader described below. The larger-stack proof is being
+exported separately.
 
 ## Can I inspect the task without the certificate?
 
@@ -54,7 +56,7 @@ compressed vectors, goal and manifest.
 ## Which image can check the proof?
 
 The released image needs to describe a byte list longer than its own
-definition checker can traverse. A test on an incomplete export reached
+definition checker can traverse. The full release proof reaches
 pin 1,351 (`ht_dispatch_mc`). [The definition check](src/seal.S) visits
 the argument of each application first, saving work for the function.
 At the rejection branch GDB showed `R14 = 3072`, the maximum pending
@@ -62,12 +64,19 @@ task count in this build. The [proved larger-stack build](scripts/deep.py)
 has space for 24,576 and passed this point. It also checked the earlier
 [complete framer export](RESULTS.md#rechecking-the-scalar-framer-proof).
 
-The two full exports in progress use the same theorem name and different
-statement data. The first is about the released 48 KiB build. The
-second is about the 384 KiB checker that will read both proofs. Use
-separate checkouts for the two producer runs. For the larger build,
-prefix the two commands below with `MACHINE_DEEP=1`. Each build has
-its own bytes and memory preconditions.
+The two tasks have the **same goal**, down to every binder name.
+Compare the [release](benchmark/self/machine.json) and
+[larger-stack](benchmark/self/deep/machine.json) manifests. They differ
+in 38 definitions, starting at pin 1,373 (`ht_target_mc`).
+They fix different byte strings and memory preconditions. For example,
+the larger-stack checker rejects the release proof when given its own
+task, with 442 required pins remaining. Run `make -s audit-machine-deep-task`
+to [compare the second task against its image](benchmark/self/deep/image.txt).
+Both tasks were published before the respective exports finished.
+
+Use separate checkouts for the two producer runs below. For the 384 KiB
+build, prefix both commands with `MACHINE_DEEP=1`. The 48 KiB build
+is the default.
 
 ## How are the proof and the statement separated?
 
@@ -103,7 +112,7 @@ CPU=19 make export-machine
   [runner](scripts/machine-proof.sh) checks the source locks for
   [HOL Light](https://github.com/jrh13/hol-light/tree/18bf208633d206f69a63d7691630ed5ade0626fb)
   and [s2n-bignum](https://github.com/awslabs/s2n-bignum/tree/662afc22c16f59e8c75d58b126958dc07be496a3),
-  compares `fusion.ml` and requires the released image digest.
+  compares `fusion.ml` and requires the corresponding image digest.
 
 ## What exactly is pinned?
 
