@@ -9,7 +9,8 @@ contains 52.6 million claims, each a result to check. The timed run
 starts with empty proof tables and the file in the operating system’s
 cache, with huge pages enabled.
 
-[Try it yourself](#try-it-yourself) · [Paper (PDF)](paper/verified-holtrace.pdf) ·
+[Paper (PDF)](paper/itp/paper.pdf) · [Try it yourself](#try-it-yourself) ·
+[Technical report (PDF)](paper/verified-holtrace.pdf) ·
 [LaTeX and scripts](paper/README.md) · [How it works](HOW_IT_WORKS.md) ·
 [FAQ](FAQ.md) · [Timings](#results-at-a-glance) · [Proof status](STATUS.md) ·
 [Credits](#credits)
