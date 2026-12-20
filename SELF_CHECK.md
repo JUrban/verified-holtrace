@@ -86,3 +86,75 @@ The recorder, conversion to vectors, choice of source revisions and
 launcher remain part of identifying the intended task. Agreement of
 several kernels gives evidence about their implementations. It does
 not prove consistency or discharge the underlying model assumptions.
+
+## What passed the framer pilot?
+
+The [original framer experiment](RESULTS.md#rechecking-the-scalar-framer-proof)
+left declarations to the trace. To test the full protocol on a smaller
+theorem we took the same export, chose the goal and definitions from a
+second HOL Light process and pruned again. The new file ends in
+`HT_FRAME_SUBROUTINE`. It has **1,729,755 claims in 51,256,916 bytes**.
+The [task](benchmark/pinned-frame.json) fixes 1,181 constant equations
+and 38 subset laws. Of these 1,219 declarations, 212 come from HOL Light,
+1,000 from s2n-bignum and seven from this repository.
+
+| Check on that file | What was compared |
+|---|---|
+| [Bernstein's C checker](benchmark/pinned-frame.json) | Accepted the trace from the beginning. C does not enforce the independent task. |
+| [Released x86 section](benchmark/pinned-frame.json) | Accepted the exact task with all 1,219 declaration checks. The deepest abstraction body has depth 545. The ordinary traversal stack suffices. |
+| [HOL Light](benchmark/pinned-frame-hol.json) | The upstream restore worker checked every claim, matched all three axioms with the library and returned the exact closed goal. |
+| [Candle](benchmark/candle/pinned-frame.json) | Matched every claim up to alpha and hypothesis sets. The [printed statement and axioms](benchmark/candle/framer.sexp) are byte-identical to the previous experiment. The [printed definitions](benchmark/candle/pinned-frame-context.json) match all 1,219 pins in order. |
+
+The [entry audit](tests/entry.py) checked 1,516 manifest rows and 1,253
+disjoint regions. [Three controls](tests/machine_task.py) keep the
+certificate and `.ht_start` fixed and alter one task vector in a private
+copy of the launcher. Substituting `RSP` for `RIP` in `x86` failed with
+ten pins left. Changing a numeral in `ht_frame_mc` failed with one left.
+Changing `RAX` to `RBX` in the goal failed after all pins had matched.
+
+### How do the independent replays work?
+
+The [HOL Light wrapper](scripts/machine_replay.ml) rejects imports, allows
+new definitions, disables new axioms and checks the result against the
+independently recorded typed syntax. `hol` uses the original restore
+worker. [`shared`](benchmark/pinned-frame-compare.json) changes one
+[reader assertion](scripts/machine-replay.sh) to compare the two entire
+sequents with `Stdlib.compare x y = 0`. OCaml can then skip physically
+shared subtrees. HOL Light uses the same method in
+[`equals_thm`](https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/fusion.ml#L671-L679).
+Both programs use the same unmodified kernel. In single runs of this
+pilot, full-process times were 777.39 s (`hol`) and 27.51 s (`shared`).
+Changing the first `t!` claim to `t@` tripped the assertion in the
+shared reader.
+
+The [Candle reader](benchmark/candle/reader.ml) checks inference results
+as they are made. A separate [audit of the printed context](benchmark/candle/check_machine.py)
+compares the printed sequent and axiom records, checks the witness
+and equation in each one-constant `ConstSpec`, and reconstructs the
+second bijection law from each `TypeDefn` predicate and its conversions.
+It compares the resulting typed digests with HOL Light's manifest.
+Candle buffers the context and the REPL separately on the same stream.
+The audit removes one exact REPL trailer, which can occur inside the last
+printed definition. The [experimental Candle build](benchmark/candle/README.md)
+uses local FFI changes. The reader and the comparison scripts are unverified.
+
+### How can I repeat the pilot?
+
+Run from the root after `make setup`. Choose available CPUs. The
+`check` step includes the GDB entry audit and the three rejection tests.
+The two native replays require GNU time, OCaml's native compiler and
+GNU Make 4.3 or later. [Candle setup](benchmark/candle/README.md#reproduce)
+is separate.
+
+```sh
+make checker
+CPU=18 IDENTITY=1 make export-frame
+CPU=23 make frame-signature
+make prune-pinned-frame
+CPU=20 scripts/replay-machine.sh pinned-frame check
+CPU=21 scripts/replay-machine.sh pinned-frame shared
+CPU=21 scripts/replay-machine.sh pinned-frame hol
+make candle-setup
+CPU=22 scripts/replay-machine.sh pinned-frame candle
+cmp build/candle-pinned-frame.sexp benchmark/candle/framer.sexp
+```

@@ -18,8 +18,18 @@ fixtures = {
 }
 name = sys.argv[1]
 base = Path(__file__).parent
-if name == "framer":
-    from check_export import check_export
+machine = name in ("pinned-frame", "machine")
+target = None
+if machine:
+    evidence = json.loads((base.parent / (name + ".json")).read_text())
+    goal = Path("build/self") / ("machine.goal" if name == "machine" else "test-framer/task.goal")
+    target = goal.read_bytes()
+    if hashlib.sha256(target).hexdigest() != evidence["task"]["goal_sha256"]:
+        raise ValueError("unexpected machine goal")
+    counts = [evidence["counts"][k] for k in ("lines","types","terms","claims","subsets")]
+    fixtures[name] = (evidence["file"], evidence["source"], counts+[1,3],
+                      131072 if name == "machine" else 4096)
+elif name == "framer":
     framer = json.loads((base.parent / "framer.json").read_text())
     target = Path("build/framer.sexp").read_bytes()
     if hashlib.sha256(target).hexdigest() != "cb5396c20a0ea816f6e407017f9397875ee5180c68fa8d7272b591df466b13bd":
@@ -33,10 +43,14 @@ suffix = "" if smaller == heap else f"-{smaller}"
 heap = smaller
 cpu = int(os.environ.get("CPU", "18"))
 command = (base / "boot.ml").read_bytes()
-if name == "framer":
+if target is not None:
     command += ("let framer = " + json.dumps(target.decode("ascii")) + ";;\n").encode()
     sizes = " ".join(str(int(x)) for x in totals[1:4])
-    command += (base / "framer.ml").read_bytes().replace(b"FRAMER_SIZES", sizes.encode())
+    probe = (base / "framer.ml").read_bytes().replace(b"FRAMER_SIZES", sizes.encode())
+    if machine:
+        probe = probe.replace(b"../frame-identity.50", os.path.relpath(src, "build/candle").encode())
+        probe = probe.replace(b"HT_FRAME_SUBROUTINE", evidence["theorem"].encode())
+    command += probe
 else:
     command += (base / (name + ".ml")).read_bytes()
 with open(src, "rb") as f:
@@ -78,11 +92,18 @@ if (code or counts != totals or not differences or not begin or not done or
         b"EXCEPTION:" in report or b"ERROR:" in report or b"EXPORT_OK" not in report or
         b"(Sequent " not in report or report.count(b"(NewAxiom") != 3):
     raise SystemExit(f"probe failed, inspect {log}")
-if name == "framer":
+extra = {}
+if target is not None:
+    from check_export import check_export
     selected = check_export(report, target)
-    Path("build/candle-framer.sexp").write_bytes(selected)
+    Path(f"build/candle-{name}.sexp").write_bytes(selected)
+    if machine:
+        with Path("build/candle/candle/build/cake").open("rb") as f:
+            extra = dict(goal_sha256=hashlib.sha256(target).hexdigest(),
+                         exported_sha256=hashlib.sha256(selected).hexdigest(),
+                         cake_sha256=hashlib.file_digest(f, "sha256").hexdigest())
 print(json.dumps(dict(trace=src, sha256=expected, cpu=cpu, heap_mib=heap, stack_mib=128,
     startup_s=round(begin-start,6), replay_s=round(done-begin,6), wall_s=round(wall,6),
     user_s=usage.ru_utime, system_s=usage.ru_stime, peak_kib=usage.ru_maxrss,
     lines=counts[0], theorems=counts[3], order_only=differences[0],
-    other_hyp_changes=differences[1], conclusion_alpha=differences[2])))
+    other_hyp_changes=differences[1], conclusion_alpha=differences[2], **extra)))

@@ -2269,9 +2269,20 @@ check-joined: checker build/measure
 	CPU=$${CPU:-13} python3 benchmark/joined-check.py >build/checker-joined.json
 framer-identity:
 	scripts/prove.sh framer
-export-frame framer-identity: build/frame-byte.o build/walk.o build/index.o build/scan.o build/header.o build/get.o build/put.o build/line.o build/fetch.o build/pair.o build/record.o
+export-frame framer-identity frame-signature: build/frame-byte.o build/walk.o build/index.o build/scan.o build/header.o build/get.o build/put.o build/line.o build/fetch.o build/pair.o build/record.o
 export-frame:
 	scripts/export-frame.sh
+.PHONY: frame-signature prune-pinned-frame prune-machine
+frame-signature:
+	taskset -c $${CPU:-18} scripts/machine-proof.sh frame-signature
+	mkdir -p build/self/test-framer
+	python3 scripts/machine_task.py build/self/framer.raw build/self/test-framer/task
+prune-pinned-frame:
+	ulimit -s 262144 && python3 scripts/machine_prune.py build/frame-identity.50 build/self/test-framer/task.json HT_FRAME_SUBROUTINE build/self/test-framer/pinned.50
+prune-machine:
+	ulimit -s 262144 && python3 scripts/machine_prune.py build/self/machine.50 build/self/machine.json HT_START_TASK_MACHINE build/self/machine-pruned.50
+build/self/replay build/self/replay-compare &: scripts/machine-replay.sh scripts/machine_replay.ml benchmark/candle/identity.ml
+	scripts/machine-replay.sh
 build/framer-goal.h: build/framer.tokens scripts/pins.py
 	python3 scripts/pins.py $< $@ --framer
 link-framer-task: build/framer-goal.h build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h

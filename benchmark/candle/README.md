@@ -1,6 +1,6 @@
 # Candle replay experiment
 
-This is an unverified HOLTrace reader for a timing experiment. It calls the Candle kernel on each inference and validates the claimed sequent. It runs only on three pinned inputs. The x86 checker and its proof build do not depend on Candle.
+This is an unverified HOLTrace reader for a timing experiment. It calls the Candle kernel on each inference and validates the claimed sequent. It runs on pinned inputs, including the [machine proof experiment](../../SELF_CHECK.md). The x86 checker and its proof build do not depend on Candle.
 
 ## Measurements
 

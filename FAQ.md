@@ -78,11 +78,10 @@ an explicit assumption about an infinite domain.
 
 ## Has it checked its own proof?
 
-One component so far. A [proof about finding record boundaries](RESULTS.md#rechecking-the-scalar-framer-proof)
-passed a larger-stack x86 build, C and Candle. The
-[full export experiment](SELF_CHECK.md) is in progress. A separate
-HOL Light session records the goal and its definitions, including
-the x86 model. Rechecking can expose disagreements between kernels.
+The released code has checked a [proof about finding record boundaries](SELF_CHECK.md#what-passed-the-framer-pilot)
+with all 1,219 required declarations, including the x86 model. HOL Light,
+C and Candle checked the same file. The full machine theorem export is
+in progress. Rechecking can expose disagreements between implementations.
 Self-acceptance alone cannot establish soundness.
 
 ## Can I check my own HOL Light theorem?
