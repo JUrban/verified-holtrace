@@ -1,0 +1,136 @@
+% Appendix C: the checker checks its own proof.
+\section{Checking the checker's own proof}
+\label{app:self}
+
+\Cref{sec:limits} summarises this experiment in one paragraph. Here we give the details: what was checked, how the statement was fixed before the proof existed, how the certificates were produced, what each of four checkers did with them, which controls had to fail, and what all of this does and does not establish. The full account, with every command, is in \file{SELF_CHECK.md}, and a three-page addendum, \file{paper/checker-proof.pdf}, gives the measurements.
+
+\subsection{What was checked}
+\label{app:self-what}
+
+The main theorem, \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/startup_machine.ml\#L14}{\id{HT_START_TASK_MACHINE}}, quantifies over all tasks. Nothing stops us from choosing, as the task, the theorem itself: its goal is the statement of \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/startup_machine.ml\#L14}{\id{HT_START_TASK_MACHINE}}, as a closed HOL term, its axioms are HOL Light's three, and its required declarations fix the meaning of every constant the statement depends on. The certificate is then the complete HOL Light proof of the checker's correctness, exported as a \holtrace{} file, and the question is whether the checker accepts it.
+
+We did this for two builds. They run the same 26,621-byte layout and differ only in the space reserved for one internal work list: 48\,KiB in the release build used for Fermat and 384\,KiB in a second, larger-stack build. Each build has its own correctness proof, because the reserved size appears as constants in the code, and each proof is a separate certificate. \Cref{fig:selfcheck} shows the pipeline.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,minimum height=9mm,inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]},thick}]
+\node[box,draw=untrusted] (src) at (0,0) {HOL Light proof\\of the checker};
+\node[box,draw=untrusted] (rec) at (3.3,0.9) {session 1: record\\statement and definitions};
+\node[box,draw=untrusted] (exp) at (3.3,-0.9) {session 2: export\\the proof};
+\node[box,draw=trusted] (task) at (6.75,0.9) {task: goal, 3 axioms,\\1,814 declarations};
+\node[box,draw=untrusted] (cert) at (6.75,-0.9) {pruned certificate\\14.1M claims};
+\node[box,draw=proved,fill=proved!8] (x86) at (10.2,0) {verified x86 checker\\(384\,KiB build)};
+\node[box,draw=gray,text=gray,font=\scriptsize] (oth) at (10.2,-1.6) {also: C, HOL Light, Candle};
+\draw[arr] (src) -- (rec); \draw[arr] (src) -- (exp);
+\draw[arr] (rec) -- (task); \draw[arr] (exp) -- (cert);
+\draw[arr] (task) -- (x86); \draw[arr] (cert) -- (x86);
+\draw[arr,gray] (cert) -- (oth);
+\end{tikzpicture}
+\caption{Producing and checking the certificate of the checker's own proof. The two HOL Light sessions run separately from the start of the library. The task was published before the export finished, and nothing produced by session 2 is trusted.}
+\label{fig:selfcheck}
+\end{figure}
+
+\subsection{Fixing the meaning before the proof exists}
+\label{app:self-task}
+
+As with Fermat, accepting a proof of a statement called \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/startup_machine.ml\#L14}{\id{HT_START_TASK_MACHINE}} would mean little unless the meaning of its constants is fixed independently. The statement mentions the x86 model, the decoder, \href{https://github.com/awslabs/s2n-bignum/blob/662afc22c16f59e8c75d58b126958dc07be496a3/common/relational.ml\#L1210}{\id{hoare}}, \href{https://github.com/awslabs/s2n-bignum/blob/662afc22c16f59e8c75d58b126958dc07be496a3/common/relational.ml\#L1070}{\id{eventually}}, the byte lists of the program and the data, and the whole of the checker's specification. A certificate that defined \href{https://github.com/awslabs/s2n-bignum/blob/662afc22c16f59e8c75d58b126958dc07be496a3/x86/proofs/x86.ml\#L4455}{\id{x86}} differently could prove the statement about a different machine.
+
+The task is therefore computed from the proof development, not from any certificate. A first HOL Light session (\file{scripts/machine-record.ml}) loads the development without exporting anything, records every definition the kernel accepts, and writes the goal and the three axioms in a typed syntax. The task generator (\file{scripts/machine_task.py}) then starts from the goal and the axioms and follows every constant and every type operator back to the primitive signature. The goal and axioms have 37 direct dependencies, which pull in 1,814 of the 3,959 recorded declarations: 1,763 constant definitions and 51 type definitions. Of these, 274 come from HOL Light, 997 from s2n-bignum and 543 from our development. \Cref{tab:pins} lists some landmarks among them.
+
+\begin{table}[t]
+\caption{Some of the 1,814 required declarations of the self-check task, by position in the task.}
+\label{tab:pins}
+\centering\footnotesize
+\begin{tabular}{@{}r>{\raggedright\arraybackslash}p{50mm}>{\raggedright\arraybackslash}p{50mm}@{}}
+\toprule
+Positions & Definitions & Source \\
+\midrule
+225, 226 & \href{https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/Library/components.ml\#L81}{\id{read}}, \href{https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/Library/components.ml\#L85}{\id{write}} & HOL Light's component library \\
+279, 280 & \href{https://github.com/awslabs/s2n-bignum/blob/662afc22c16f59e8c75d58b126958dc07be496a3/common/relational.ml\#L1070}{\id{eventually}}, \href{https://github.com/awslabs/s2n-bignum/blob/662afc22c16f59e8c75d58b126958dc07be496a3/common/relational.ml\#L1210}{\id{hoare}} & s2n-bignum \\
+948, 1225 & \href{https://github.com/awslabs/s2n-bignum/blob/662afc22c16f59e8c75d58b126958dc07be496a3/x86/proofs/decode.ml\#L1832}{\id{decode}}, \href{https://github.com/awslabs/s2n-bignum/blob/662afc22c16f59e8c75d58b126958dc07be496a3/x86/proofs/x86.ml\#L4455}{\id{x86}} & s2n-bignum's x86 decoder and step relation \\
+1477, 1661 & \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/type_guard.ml\#L15}{\id{ht_ten_tail}}, \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/typed_program.ml\#L100}{\id{ht_typed_program}} & the inference rules and the program bytes \\
+1690, 1717, 1718 & \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/plain_context.ml\#L10}{\id{ht_translate}}, \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/typed_requirements.ml\#L51}{\id{ht_task_check}}, \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/typed_requirements.ml\#L69}{\id{ht_task_result}} & the specification of a task \\
+1797, 1798 & \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/startup_data.ml\#L8}{\id{ht_start_data}}, \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/startup_code.ml\#L6}{\id{ht_startup_mc}} & the data tables and the initializer \\
+1813, 1814 & \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/startup_entry.ml\#L51}{\id{ht_start_entry}}, \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/startup_machine.ml\#L6}{\id{ht_start_layout}} & the entry conditions \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both tasks were committed to the repository while their exports were still running. A decoder (\file{scripts/audit-machine.py}) reads the task vectors back into typed terms, checks every recorded digest and dependency, and recovers all 26,621 bytes of the image from the definitions. This is how one checks that the task describes the bytes that actually run.
+
+\subsection{Producing the certificates}
+\label{app:self-produce}
+
+A second HOL Light session, also starting from the beginning of the library with no checkpoint, loads the same development with the \holtrace{} producer switched on (\file{scripts/machine-proof.sh}). Both sessions check that the theorem is closed, that no axioms were added, and that the linked image matches the bytes in the proof. The raw export of the release proof has 30.9 million claims in 1.0\,GB; pruning keeps the 14.1 million that the theorem needs, in 482\,MB, or about 78\,MB compressed. The producer is untrusted, and so are the pruner and the faster tables we added to the exporter (\file{scripts/machine-index.c}).
+
+To test reproducibility, a fresh checkout repeated both sessions for the release build. It produced byte-identical goal, declaration list, task vectors, raw trace and pruned certificate, and recompressing the certificate reproduced the published release asset byte for byte.
+
+\subsection{Four checkers on the same files}
+\label{app:self-check}
+
+\Cref{tab:selftimes} gives what each checker did with each certificate. The times are single runs on our shared server, so they indicate scale rather than a ranking. The four checks are not the same.
+
+\begin{table}[t]
+\caption{Checking the two certificates of the checker's own proof, one core each, single runs on the shared server. ``Release proof'' is the proof about the 48\,KiB build, ``larger-stack proof'' the proof about the 384\,KiB build. The x86 checker in both columns is the 384\,KiB build.}
+\label{tab:selftimes}
+\centering\footnotesize
+\begin{tabular}{@{}lrr>{\raggedright\arraybackslash}p{46mm}@{}}
+\toprule
+Checker & Release proof & Larger-stack proof & What it checks \\
+\midrule
+Bernstein's C checker & 16.4\,s & 16.4\,s & every inference \\
+Our verified x86 checker & 18.3\,s & 17.8\,s & inferences, goal, axioms, 1,814 declarations \\
+HOL Light's kernel & 92.0\,s & 91.6\,s & every claim, exact goal, no new axioms \\
+Candle & 427\,s & 411\,s & every claim, goal, axioms; declarations by audit \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \emph{Bernstein's C checker} checks every inference but knows nothing about the task, so its acceptance says that the trace is a valid derivation, not which theorem it derives.
+\item \emph{Our x86 checker} checks the inferences, the exact goal, the three axioms and all 1,814 declarations.
+\item \emph{HOL Light} replays every claim with its unmodified kernel, matches the exact closed goal and allows no new axioms. Its reader compares whole sequents with OCaml's structural comparison, which can skip physically shared subterms. In a smaller pilot this one change cut the replay from 777\,s to 28\,s.
+\item \emph{Candle} replays every claim from the same three axioms and derives the exact goal; a separate audit compares the definitions it recorded with the 1,814 required ones. It needed help in one place. Part of the proof manipulates Boolean expressions with so much sharing that the largest claim, written out as a tree, would have about $9.86\times10^{21}$ nodes. The Candle reader (\file{benchmark/candle/dag.ml}) therefore introduces a fresh variable for each of 682 shared expressions, proves the abbreviated claims under the hypothesis that each variable equals its expression, and discharges those hypotheses at the two places where results leave that part of the proof. Candle's kernel checks every one of these extra steps, and the final theorem has no hypotheses. The reader and the comparison scripts are unverified, and the build uses local changes to Candle's foreign-function interface.
+\end{itemize}
+
+The point of running all four is that they share little code. The C checker and HOL Light's kernel are unverified but independent of ours, and Candle's kernel is verified in HOL4 and CakeML~\cite{candle2022}, a different tool chain from the one we used.
+
+\subsection{Controls that must fail}
+\label{app:self-controls}
+
+A check that cannot fail tells us nothing, so several mutations were run, each required to be rejected.
+\begin{itemize}
+\item \emph{The release build on its own proof.} The release build rejects its own proof (exit 100). While checking the definition of part of its own code, \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/dispatch.ml\#L75}{\id{ht_dispatch_mc}} at position 1,351 of the task, the work list reaches its limit of 3,072 entries, and the checker gives up rather than overflow (\file{benchmark/machine-limit.json}). The larger-stack build has room for 24,576 entries and passes.
+\item \emph{Swapped proofs.} The two tasks have byte-identical typed goals; they differ in 38 definitions, starting with \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/proof/target.ml\#L38}{\id{ht_target_mc}} at position 1,373. Giving each build's certificate to the other task makes both checks fail with 442 required declarations unmatched (\file{benchmark/machine-cross.json}). This shows that the declarations, not the goal alone, decide which theorem is accepted.
+\item \emph{Edited tasks.} With the certificate and the executing code fixed, changing one register in the x86 model, one numeral in the initializer, or one register in the goal each caused rejection (\file{tests/machine_task.py}).
+\end{itemize}
+
+\subsection{One executable for both proofs}
+\label{app:self-one}
+
+Since the larger-stack build can check its own proof, it is natural to ask whether it can replace the release build for Fermat as well. In alternating pairs on the published Fermat certificate, it took a median of 30.65\,s against 30.59\,s for the release build, a median ratio of 1.010, with the two faster in two pairs each (\file{benchmark/deep-fermat.json}). Its own proof took 16.4\,s in that series. So one executable, whose bytes have a proof that it has itself accepted, checks Fermat's Last Theorem in about thirty seconds. The release build remains the reference for the Fermat measurements in this paper.
+
+\subsection{What this does and does not establish}
+\label{app:self-meaning}
+
+Self-acceptance alone proves little: a checker with a bug could accept a faulty proof of its own soundness. What the experiment adds is different.
+\begin{itemize}
+\item The proof of the checker's correctness no longer rests on HOL Light's kernel alone. The same derivation was accepted by three other implementations, one of them verified.
+\item The statement was fixed before the proof was exported, from the development itself, and the controls show that the checker distinguishes it from close relatives.
+\item The exported proof is reproducible byte for byte, so anyone can confirm that the certificate is the one the sessions produced.
+\end{itemize}
+What remains trusted is unchanged: the meaning of HOL, the faithfulness of the s2n-bignum x86 model to the processor, the launcher's side of the entry contract, and the physical run. A mistake shared by the formal statement and the model would survive every one of these checks.
+
+The theorem says nothing about the consistency of HOL, so the experiment does not run into G\"odel's second incompleteness theorem. What the checker accepts is a derivation of a statement about machine code from the axioms of HOL, the same kind of object it accepts for Fermat.
+
+\subsection{Related self-verification}
+\label{app:self-related}
+
+Harrison verified a model of HOL Light's kernel inside HOL Light~\cite{harrison2006self}. The reflective Milawa theorem prover was shown sound down to the machine code that runs it, using HOL4~\cite{davis2015milawa}. Candle extends the CakeML verified kernel to a complete HOL Light-compatible prover with a machine-code soundness theorem~\cite{candle2022}. Metamath Zero aims at a verifier whose own binary is proved correct in its own language~\cite{carneiro2019mm0}. We do not know of an earlier proof checker whose complete machine-code correctness proof has been exported and then accepted both by the checker itself and by three other kernels.
+
+\subsection{Repeating it}
+\label{app:self-repeat}
+
+On x86-64 Linux, with Python and the usual build tools but no HOL Light, \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/Makefile\#L2254}{\code{make self-check}} builds the larger-stack checker, downloads both certificates, checks their hashes and the hash of the executing code, and checks both proofs. \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/Makefile\#L2263}{\code{make self-check-cross}} adds the two swapped-proof rejections, and \href{https://github.com/JUrban/verified-holtrace/blob/c51d02a5ff7450970011f755d38aeca809b6ab46/Makefile\#L2269}{\code{make audit-machine-task}} decodes the task and recovers the image bytes. It needs about 6\,GiB of memory. An earlier launcher reserved its sparse tables in a way that a small machine without swap refused; the current one does not, and it passed in two virtual machines with 7\,GiB of memory and no swap (\file{benchmark/self/small-memory.txt}). Regenerating the certificates from the HOL Light sources takes the two sessions of \cref{tab:cost}, about 43 and 95 minutes on our server.
