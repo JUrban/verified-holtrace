@@ -22,7 +22,7 @@ to verify both builds’ correctness proofs without installing HOL Light.
 [Technical report (PDF)](paper/verified-holtrace.pdf) ·
 [LaTeX and scripts](paper/README.md) · [How it works](HOW_IT_WORKS.md) ·
 [FAQ](FAQ.md) · [Timings](#results-at-a-glance) · [Proof status](STATUS.md) ·
-[Credits](#credits)
+[Development time and cost](EFFORT.md) · [Credits](#credits)
 
 ## Why a separate checker?
 
@@ -217,6 +217,11 @@ Josef Urban prompted the project. He credits Astra (xhigh 6.3) with the
 checker, machine-code proofs, measurements and tools, proof shortening
 and documentation. Claude (Opus 5.5, xhigh) read the repository during
 development and suggested changes.
+
+[What did it take to build the checker?](EFFORT.md) Codex tasks were
+open for about 50 hours over a 64-hour span. At published Standard
+rates, the model usage would cost **about $1,373**. The report shows
+the estimate by milestone and measures local CPU time separately.
 
 * D. J. Bernstein designed [HOLTrace](https://holtrace.cr.yp.to/format.html)
   and provided the C checker and pruner. John Harrison developed HOL Light,
