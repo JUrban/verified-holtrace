@@ -7,6 +7,50 @@ nothing about the correctness of a second checker. The experiment asks
 whether distinct implementations can check the same complete certificate
 against a statement fixed independently of that file.
 
+## Can I inspect the task without the certificate?
+
+Yes. The [goal](benchmark/self/machine.goal) and [list of declarations](benchmark/self/machine.json)
+were fixed while the full trace was still being written. The
+[compressed task](benchmark/self/machine.task.zst) is part of the checkout.
+With the [checker build tools](README.md#try-it-yourself), Python 3.11 or
+later and `zstd`, run
+
+```sh
+make -s audit-machine-task
+```
+
+The [decoder](scripts/audit-machine.py) reads the actual 16-bit words
+back into typed terms. It checks the goal, the three axiom vectors,
+each recorded term digest, and the dependencies it finds in every
+term and type. It evaluates the byte lists named in the entry
+conditions and compares them with the freshly linked `.ht_start`.
+The [expected output](benchmark/self/image.txt) covers all 26,621 bytes.
+This is a test of the task data. The independent HOL Light run also
+checks the bytes against the proof using `ht_check_start`.
+
+The 37 direct dependencies of the statement and axioms pull in
+**1,814 declarations** out of 3,959 recorded updates. They consist of
+1,763 constant equations and 51 subset laws. The manifest assigns
+274 to HOL Light, 997 to s2n-bignum and 543 to this development.
+It records the source path and direct dependencies of each pin.
+The following entries are useful starting points.
+
+| Pin numbers | Definitions | Source |
+|---|---|---|
+| 225, 226 | `read`, `write` | [HOL Light components](https://github.com/jrh13/hol-light/blob/18bf208633d206f69a63d7691630ed5ade0626fb/Library/components.ml) |
+| 279, 280 | `eventually`, `hoare` | [s2n-bignum relations](https://github.com/awslabs/s2n-bignum/blob/662afc22c16f59e8c75d58b126958dc07be496a3/common/relational.ml) |
+| 948, 1225 | `decode`, `x86` | [Decoder](https://github.com/awslabs/s2n-bignum/blob/662afc22c16f59e8c75d58b126958dc07be496a3/x86/proofs/decode.ml) and [step relation](https://github.com/awslabs/s2n-bignum/blob/662afc22c16f59e8c75d58b126958dc07be496a3/x86/proofs/x86.ml) |
+| 1477, 1661 | `ht_ten_tail`, `ht_typed_program` | [Inference rules](proof/type_guard.ml) and [program](proof/typed_program.ml) |
+| 1690, 1717, 1718 | `ht_translate`, `ht_task_check`, `ht_task_result` | [Translation](proof/plain_context.ml) and [task](proof/typed_requirements.ml) |
+| 1797, 1798 | `ht_start_data`, `ht_startup_mc` | [Tables](proof/startup_data.ml) and [starter](proof/startup_code.ml) |
+| 1813, 1814 | `ht_start_entry`, `ht_start_layout` | [Entry](proof/startup_entry.ml) and [call theorem](proof/startup_machine.ml) |
+
+To see the typed kernel syntax of the step relation, run
+`python3 scripts/audit-machine.py build/self/machine --dump c:x86`.
+The file `machine.goal` uses this same length-prefixed syntax.
+The published [digests](benchmark/self/task.sha256) identify the
+compressed vectors, goal and manifest.
+
 ## How are the proof and the statement separated?
 
 Start after [setup](README.md#reproduce) in a fresh checkout. The two

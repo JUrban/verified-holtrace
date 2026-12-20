@@ -2250,6 +2250,13 @@ machine-signature:
 export-machine:
 	taskset -c $${CPU:-19} scripts/machine-proof.sh trace
 
+.PHONY: self-task audit-machine-task
+self-task:
+	scripts/self-task.sh
+audit-machine-task: self-task checker
+	$(MAKE) link-machine-task
+	python3 scripts/audit-machine.py build/self/machine --image build/self/check-machine.image
+
 MACHINE_DIR ?= build/self
 MACHINE_TASK ?= build/self/machine.task
 MACHINE_CHECKER ?= build/verified-holtrace
