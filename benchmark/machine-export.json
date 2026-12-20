@@ -59,5 +59,25 @@
     "goal vector 0 word 98896, RAX -> RBX, rejected with 0 pins remaining"
   ],
   "hol_light": "18bf208633d206f69a63d7691630ed5ade0626fb",
-  "s2n_bignum": "662afc22c16f59e8c75d58b126958dc07be496a3"
+  "s2n_bignum": "662afc22c16f59e8c75d58b126958dc07be496a3",
+  "repeat": {
+    "wall_s": 5615.0,
+    "user_s": 5604.3,
+    "sys_s": 6.69,
+    "rss_kib": 4295968,
+    "marker": "MACHINE_CHECKED",
+    "ml_files": 1190,
+    "ml_list_sha256": "2788abaf093f3840525ce265a769c67add0695c358f2a939ae4b58c9814a0026",
+    "theorem_source_sha256": "a06cbc6a4f02ba5a69976b5f120980803f37eae1038895c5734aecf0d1cb7b0c",
+    "log_sha256": "dadcadb0874c965d511618d04ed62d41e391b7d81add67dec157ea82e535f87d",
+    "revision": "67ec7645a255b1dc7bb5f22df3d18de9f415b3d4",
+    "files": {
+      "machine.50": "86d00a0f6a834e861dca5f6fcebb7a7dff37ae5aa1dbdaeb18096c17f031ec06",
+      "machine-pruned.50": "99708fa5aa62e0109920fb1a19e24698c1e9e616656f33633205f3713feed9ff",
+      "machine.task": "133573c2fc5ec523938b845be60c7449a54b01251637232232908c3b3ea43146",
+      "machine.goal": "8c29c94d22bc6a58006139b1fe6f4122a46d71afad087900c5b36f9ec62c644d",
+      "machine.json": "0d6d52e9537d16450d34da995c3b8ab2da36e62ffdf8707aeca5af7a65a1e9d9",
+      "machine-pruned.50.zst": "7ac9492187cdd34d18a8fbc3516ab2281d243ec90643031d98c2f649b849f8b6"
+    }
+  }
 }

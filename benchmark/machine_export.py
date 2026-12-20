@@ -94,5 +94,17 @@ if __name__ == "__main__":
         repeated = {file: digest(args.repeat/file)
                     for file in ("machine.50", "machine-pruned.50", "machine.task", "machine.goal", "machine.json")}
         require(all(sha == digest(base/file) for file, sha in repeated.items()), "repeat differs")
-        result["repeat"] = dict(**again, files=repeated)
+        with subprocess.Popen(["zstd", "-q", "-12", "-T1", "-c", args.repeat/"machine-pruned.50"],
+                              stdout=subprocess.PIPE) as zstd:
+            compressed = hashlib.file_digest(zstd.stdout, "sha256").hexdigest()
+            require(zstd.wait() == 0, "compression failed")
+        release = "machine-deep" if args.deep else "machine"
+        sums = {name:sha for sha,name in (s.split() for s in Path("benchmark/self/SHA256SUMS").read_text().splitlines())}
+        require(compressed == sums[release+"-pruned.50.zst"], "repeat differs from published asset")
+        repeated["machine-pruned.50.zst"] = compressed
+        repo = ["git", "-C", str(args.repeat)]
+        revision = subprocess.check_output(repo+["rev-parse","HEAD"], text=True).strip()
+        require(not subprocess.check_output(repo+["status","--porcelain","--untracked-files=no"]),
+                "modified checkout for repeated export")
+        result["repeat"] = dict(**again, revision=revision, files=repeated)
     print(json.dumps(result, indent=2))

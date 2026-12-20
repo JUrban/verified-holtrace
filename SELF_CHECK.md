@@ -328,6 +328,27 @@ recent theorem with `/#`. Two administrative inferences follow the
 generic proof during export. The pruned file ends with
 `/!HT_START_TASK_MACHINE` naming the last theorem.
 
+## Did a new export reproduce the release file?
+
+Yes. In the first release run, editing the shell wrapper during the
+proof interrupted the final rename. The HOL Light processes had exited
+successfully with `MACHINE_CHECKED`. We verified the logs, unchanged
+kernel source and image digest before renaming the outputs. Then a
+[fresh checkout](https://github.com/JUrban/verified-holtrace/tree/67ec7645a255b1dc7bb5f22df3d18de9f415b3d4)
+on the same host ran the statement recorder and exporter again, without
+a checkpoint. The repeat produced identical goal, manifest, task vectors,
+raw and pruned files. Recompressing with `zstd -12 -T1` also reproduced
+the published release asset byte for byte.
+
+The [release export record](benchmark/machine-export.json) uses the
+clean checkout for `signature`, the first run for `export` and the
+second run for `repeat`. It includes a digest of the proof sources in
+all three processes. Pass `--repeat /path/to/second/clone/build/self`
+to the export report command above to check a second clean export.
+The larger-stack certificate was exported separately. The two
+certificates and the crossed rejections also passed in a fresh,
+unauthenticated clone of the [release tag](https://github.com/JUrban/verified-holtrace/tree/self-check-v1).
+
 ## What passed the framer pilot?
 
 The [original framer experiment](RESULTS.md#rechecking-the-scalar-framer-proof)
