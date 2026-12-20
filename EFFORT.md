@@ -47,6 +47,12 @@ uses 200, 10 and 1,000 credits per million tokens respectively, giving
 price the same usage. The session data cannot establish plan allowances,
 discounts or any actual debit. Amounts are rounded after calculation.
 
+What the session cost the author is a third number. Codex ran under a
+$200-per-month subscription, and by Josef Urban's reading of the plan's
+usage meter the session consumed roughly 65% of one week's allowance.
+Prorating the fee by week gives about **$30** (200 × 12/52 × 0.65).
+This rests on that reading alone; the session data cannot confirm it.
+
 The [extractor](benchmark/effort/extract.py) counts each response ID once.
 Cached input is included in input and reasoning tokens are included in output.
 The calculation subtracts cache hits before pricing ordinary input. Every response

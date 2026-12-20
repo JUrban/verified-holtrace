@@ -19,8 +19,10 @@ and both swapped-proof rejections. See the [addendum](../checker-proof.pdf)
 for the scope of each independent check. This is the text submitted to ITP,
 without line numbers.
 
-An [extended version](extended/) adds an appendix with a companion guide to
-the formalization, with links to the definitions and theorems in `proof/`.
+An [extended version](extended/) adds four appendices: a companion guide to
+the formalization, with links to the definitions and theorems in `proof/`;
+why fast checking matters; the checker's check of its own proof; and what it
+took to build the checker.
 
 ## Build
 

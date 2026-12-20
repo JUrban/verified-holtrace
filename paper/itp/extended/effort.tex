@@ -1,0 +1,137 @@
+% Appendix D: what it took to build the checker.
+\section{What it took to build the checker}
+\label{app:effort}
+
+An AI agent wrote the checker, its proof and most of the repository in one working session of less than three days. Anyone who wants to use the same method will ask what that cost. The agent accounted for its own session in \efile{EFFORT.md}, with scripts that recompute every figure. This appendix summarises that account, adds what we know about the other contributions, and says what the numbers leave out. Checking the finished proof costs nothing of this kind: the Fermat check of \cref{sec:evaluation} needs no model, only about 30 seconds of one core.
+
+\subsection{The agent's session}
+\label{app:effort-session}
+
+Astra worked in a single thread of OpenAI's Codex, using GPT-6.3 Astra at its highest (\code{xhigh}) reasoning setting. The account runs from 17 December 2026, 15:57:46 UTC, to 20 December, 07:51:45 UTC, when the agent committed the last update of the ITP draft. That is 63\,h\,54\,min of elapsed time, during which a task was open for 50\,h\,27\,min. Later commits, including the accounting itself, are not counted.
+
+\begin{table}[t]
+\centering
+\caption{Tokens used by the agent's session and their price at OpenAI's published Standard rates, checked by the agent on 20 December 2026. Cached input is included in input, and reasoning tokens in output. The actual amount paid is a different matter; see the text.}
+\label{tab:tokens}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Token class & Tokens & USD per million & Estimated USD \\
+\midrule
+Uncached input & 19,284,056 & 8.00 & 154.27 \\
+Cached input & 2,439,810,516 & 0.40 & 975.92 \\
+Output & 6,071,282 & 40.00 & 242.85 \\
+\midrule
+Total & 2,465,165,854 & & 1,373.05 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The thread used 2.47 billion tokens (\cref{tab:tokens}). At OpenAI's Standard API rates they would cost \$1,373.05, and Codex's own rate card gives 34,326 credits for the same usage. Neither is what was paid. The session ran under the author's \$200-per-month subscription, and by the author's reading of the plan's usage meter it consumed roughly 65\% of one week's allowance. Prorating the fee by week gives a price of about \$30 ($\$200 \times 12/52 \times 0.65$).\footnote{The plan's allowances and discounts are not visible in the session data, so this figure rests on the author's reading of the meter alone. It also charges the session only for its share of the week, not for the whole subscription.} The two figures answer different questions: what the same work would cost through the API, and what this session cost the author.
+
+Why so many tokens? At each step, Codex sends the model a long working context: the files being read, tool results and the conversation so far. The median input was 151,663 tokens and the median output 196. Most of each input repeats the previous one, and 99.22\% of input tokens were served from the provider's cache, which costs one twentieth of the ordinary rate. Charging every input token at the uncached rate would give almost \$20,000. Codex also condensed its context 76 times to continue in the same thread. The requests that produced those summaries account for 19.3 million tokens (\$34.30) that the thread's last ordinary counter does not include; the account adds them.
+
+\subsection{Where the time went}
+\label{app:effort-time}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\textwidth, height=62mm,
+  xmin=0, xmax=66, ymin=0, ymax=1500,
+  xlabel={elapsed hours since 17 December 2026, 15:58 UTC},
+  ylabel={estimated USD, Standard rates},
+  xtick={0,8,...,64}, ytick={0,250,...,1500},
+  yticklabel style={/pgf/number format/1000 sep={{,}}},
+  axis lines*=left, grid=major, grid style={gray!20},
+  tick label style={font=\small}, label style={font=\small}]
+\addplot[accent, thick] coordinates {
+  (0,0) (1,25.5) (2,51.9) (3,79.0) (4,106.2) (5,134.3) (6,163.2) (7,189.7) (8,217.5) (9,243.3) (10,269.3)
+  (11,290.4) (12,314.2) (13,338.6) (14,363.8) (15,391.1) (16,422.1) (17,449.3) (18,476.9) (19,505.7) (20,530.4)
+  (21,564.0) (22,591.0) (23,622.1) (24,652.9) (25,682.7) (26,708.8) (27,735.3) (28,764.9) (29,790.9) (30,823.1)
+  (31,853.2) (32,883.3) (33,913.4) (34,946.8) (35,978.2) (36,1010.7) (37,1040.6) (38,1073.8) (39,1111.1) (40,1142.8)
+  (41,1171.6) (42,1202.0) (43,1232.3) (44,1250.8) (45,1264.6) (46,1278.0) (47,1301.4) (48,1305.5) (49,1305.5) (50,1305.5)
+  (51,1319.5) (52,1321.9) (53,1321.9) (54,1321.9) (55,1321.9) (56,1321.9) (57,1321.9) (58,1340.3) (59,1349.0) (60,1361.8)
+  (61,1367.2) (62,1367.2) (63,1367.2) (63.90,1373.0)};
+\addplot[only marks, mark=*, mark size=1.8pt, proved] coordinates {
+  (15.52,405.6) (30.23,830.0) (40.65,1160.9) (47.12,1304.2) (60.16,1364.3)};
+\node[font=\scriptsize, anchor=south east, align=right] at (axis cs:14.8,420) {ten rules,\\fixed goal};
+\node[font=\scriptsize, anchor=south east, align=right] at (axis cs:29.5,850) {Fermat with\\26 declarations};
+\node[font=\scriptsize, anchor=north west, align=left] at (axis cs:41.3,1140) {release\\checker};
+\node[font=\scriptsize, anchor=south east, align=right] at (axis cs:46.5,1325) {shorter proof};
+\node[font=\scriptsize, anchor=north, align=center] at (axis cs:60.16,1335) {both machine\\proofs published};
+\end{axis}
+\end{tikzpicture}
+\caption{Estimated cumulative cost of the agent's session at Standard token rates, from the hourly totals in \efile{benchmark/effort/session.json}, with five of the milestones of \cref{tab:milestones}. The flat stretches near the end are mostly gaps between tasks. At the subscription price the whole curve corresponds to about \$30.}
+\label{fig:effort}
+\end{figure}
+
+For its first 43 hours the agent spent at a steady rate of about \$29 an hour (\cref{fig:effort}). By the time the checker ran Fermat with the goal and its 26 declarations fixed, 30 hours in, it had used about \$830, or 60\% of the total. The clean proof that the typed checker is sound, the generic task, the startup code and the faster implementations followed, reaching \$1,161 when the release checker was fixed. After that, much of the work went into making the checker's input smaller (\cref{sec:shortening}) and publishing the two machine proofs of \cref{app:self}. \Cref{tab:milestones} gives each interval. Jobs overlapped, so the rows give the cost of reaching successive milestones, not the cost of each feature.
+
+\begin{table}[t]
+\centering
+\caption{The agent's session between milestones. Each row covers the interval since the previous row. Open hours count time with a task running, including waits for proofs and benchmarks.}
+\label{tab:milestones}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Interval ending at & Open hours & Commits & Est.\ USD \\
+\midrule
+\href{https://github.com/JUrban/verified-holtrace/commit/e622a00}{Ten rules through return, fixed goal} & 15.52 & 297 & 405.55 \\
+\href{https://github.com/JUrban/verified-holtrace/commit/1c0e731}{Five full Fermat runs with 26 declarations} & 14.71 & 293 & 424.44 \\
+\href{https://github.com/JUrban/verified-holtrace/commit/204b2b3}{Clean replay of the typed Fermat theorem} & 3.72 & 75 & 116.02 \\
+\href{https://github.com/JUrban/verified-holtrace/commit/be2ba02}{Generic call including startup} & 1.96 & 49 & 60.43 \\
+\href{https://github.com/JUrban/verified-holtrace/commit/5dc214a}{Combined checker promoted} & 4.75 & 117 & 154.47 \\
+\href{https://github.com/JUrban/verified-holtrace/commit/d16acd1}{Reproducible 52.6M-claim certificate} & 5.44 & 87 & 143.29 \\
+\href{https://github.com/JUrban/verified-holtrace/commit/32b5e39}{Download, paired timings, technical report} & 0.75 & 8 & 17.50 \\
+\href{https://github.com/JUrban/verified-holtrace/commit/b09e488}{Both complete machine proofs published} & 2.96 & 12 & 42.62 \\
+\href{https://github.com/JUrban/verified-holtrace/commit/c51d02a}{Follow-up checks and paper update} & 0.65 & 6 & 8.73 \\
+\midrule
+Whole session & 50.45 & 944 & 1,373.05 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Over the whole session the model gave 16,660 responses and the agent made 944 commits. The thread recorded 32,017 completed shell commands and 47 messages from the author. Of the commands, 373 ended with a nonzero status, but that says little about failed proof attempts: some commands are meant to fail, such as checking a proof against the wrong task (\cref{app:self}).
+
+\subsection{Machines and code}
+\label{app:effort-machines}
+
+The agent worked on the shared server of \cref{sec:evaluation}, which has 56 cores, 112 hardware threads and about 251\,GiB of memory. HOL Light sessions with a long proof already loaded were saved as DMTCP checkpoints, so several processes could restore the same state and try the next lemma independently, while clean replays, exports and benchmarks ran alongside. Measured after the session, the agent's finished child processes had used 300.85 CPU hours, and its working directory held 432\,GiB, including 183 checkpoint images (102\,GiB). These figures are approximate: the CPU count includes the start of the accounting and misses jobs that were reaped elsewhere, and the disk figure is what remained, not the peak. The model provider's hardware is not included.
+
+Finding the proof cost far more than replaying it. A clean replay of the checker's proof from a fresh clone takes about 45 minutes, without checkpoints. It makes 461,650,197 calls to the kernel, counting repeats and auxiliary results, while the pruned certificate of the release build's proof has 14,081,016 claims (\cref{app:self}).
+
+\Cref{tab:sources} counts the sources. Of the 944 commits, 20 are merges, and 534 of the others changed files under \code{proof/}.
+
+\begin{table}[t]
+\centering
+\caption{Tracked source files at the end of the session, including comments, blank lines, alternative builds and superseded experiments. The machine theorem covers a 26,621-byte section, a small part of this.}
+\label{tab:sources}
+\small
+\begin{tabular}{lrr}
+\toprule
+Directory & Files & Lines \\
+\midrule
+\code{proof/} & 856 & 96,180 \\
+\code{src/} & 178 & 7,296 \\
+\code{scripts/} & 55 & 4,135 \\
+\code{tests/} & 155 & 9,418 \\
+\code{benchmark/} & 145 & 13,026 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What the account leaves out}
+\label{app:effort-omitted}
+
+\subparagraph*{The author's time.} The author started the project, wrote the 47 messages that steered it, ran the laptop measurements and reviewed the results. This time was not recorded.
+
+\subparagraph*{Claude's review and writing.} Claude Opus 5.5 reviewed the repository during development and drafted this paper, in a separate chat that also prepared seven packaged versions of the submission and five of this extended version. That work ran from 17 December, 21:54 UTC, when it first cloned the repository, to the writing of this appendix on 20 December, overlapping the agent's session. Its token use cannot be reconstructed. The chat interface reports usage only for the part of a conversation since it was last condensed, and this conversation had been condensed at least twice. The one measured slice, the 24 requests just before this appendix was written, used 5.18 million tokens, 96\% of them read from the cache, for the same reason as the agent's: a long context is re-read at every step. Without a total we give no price for this part.
+
+\subparagraph*{Other costs.} The account omits local computing costs, such as the server's share of power and hardware, and any separate tool fees.
+
+\subsection{Auditing the numbers}
+\label{app:effort-audit}
+
+From a clone with full Git history, \code{python3 benchmark/effort/audit.py -{}-check} recomputes the prices, checks the hourly and milestone sums against both of the session's running token counters, counts the commits and source lines at the pinned revision, and checks the tables of \efile{EFFORT.md}; \code{benchmark/effort/chart.py} regenerates its chart byte for byte. We ran both on revision \href{https://github.com/JUrban/verified-holtrace/commit/aa53c4e32be014639aae547dd1aa7fee75be278d}{\code{aa53c4e}}, and both passed. In a shallow clone the audit fails, because it looks up the milestone commits. \Cref{fig:effort} is plotted from the same hourly totals. The session file holds aggregate counters only. The conversation, the command text and the raw logs stay private, so readers can check the arithmetic and the Git history, but not the counters themselves. The subscription estimate rests on the author's reading of the usage meter alone.
