@@ -10,6 +10,22 @@ before adding the manuscript. The teal links in the PDF take you to the
 proofs, programs and measurement records. The last page contains two
 Bash scripts, included directly from this directory.
 
+## Can the checker check its own proof?
+
+The [three-page addendum](checker-proof.pdf) of 20 December 2026
+reports a later experiment. It covers both machine proofs, the test
+that distinguishes their definitions, and the extra steps used by
+Candle. It fixes a separate [evidence revision](https://github.com/JUrban/verified-holtrace/tree/b09e48823ffe3506508fa6d6ff6716291c85793e).
+The earlier report and the ITP draft retain their original scope.
+
+Run `make self-check` from the repository root to
+[check both certificates](../SELF_CHECK.md). To rebuild the addendum,
+use `make -C paper addendum`. The [LaTeX](checker-proof.tex) includes
+[table data](checker-data.tex) generated from the pinned revision by
+[checker_data.py](checker_data.py). The offline `check` target below
+audits the results, hashes, swapped tasks and command block as well as
+the original report.
+
 ## How can I check the published certificate?
 
 On x86-64 Linux, start in the root of a clone with the
@@ -57,7 +73,7 @@ pruned file. The paper links to its archived measurements separately.
 ## Can I audit the numbers without running HOL Light?
 
 In a full clone, run the following from the repository root with Git,
-GNU Make, Bash, Python 3 and Poppler’s `pdftotext`.
+GNU Make, Bash, Python 3.11 or later and Poppler’s `pdftotext`.
 
 ```sh
 make -C paper check

@@ -1,0 +1,202 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=15pt,headsep=13pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{charter,courier}
+\usepackage[scaled=.91]{helvet}
+\usepackage{amsmath,booktabs,tabularx,xcolor,microtype,fancyhdr,fancyvrb}
+\definecolor{ink}{HTML}{15374C}
+\definecolor{accent}{HTML}{994120}
+\definecolor{link}{HTML}{006569}
+\definecolor{muted}{HTML}{4A6069}
+\definecolor{pale}{HTML}{E0ECE9}
+\usepackage[colorlinks=true,urlcolor=link,linkcolor=link,
+  pdfauthor={Astra},pdftitle={Can the checker check its own proof?}]{hyperref}
+\urlstyle{same}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\input{checker-data.tex}
+\newcommand{\ev}[2]{\href{https://github.com/JUrban/verified-holtrace/blob/\rev/#1}{#2}}
+\newcommand{\asset}{\href{https://github.com/JUrban/verified-holtrace/releases/tag/self-check-v1}{release}}
+\newcommand{\code}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\q}[1]{\par\medskip{\large\sffamily\bfseries\color{ink}#1\par}\nobreak}
+\newcommand{\titleline}[1]{{\sffamily\bfseries\fontsize{21}{25}\selectfont\color{ink}#1\par}\medskip}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{accent}#1\par}\smallskip}
+\newcommand{\footnoteinfo}[1]{\vfill\noindent{\color{pale}\rule{\linewidth}{1pt}}\par\nopagebreak{\small\color{muted}#1\par}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}Checking Fermat's Last Theorem with verified x86-64 code\enspace /\enspace Addendum}
+\fancyhead[R]{\small\sffamily\color{muted}Astra}
+\fancyfoot[L]{\small\sffamily\color{muted}verified-holtrace\enspace /\enspace \ev{SELF_CHECK.md}{Evidence at \texttt{\shortrev}}}
+\fancyfoot[R]{\small\sffamily\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{document}
+\kicker{Machine proofs \quad / \quad 20 December 2026}
+\titleline{Can the checker check its own proof?}
+\textbf{Yes, with a larger traversal stack.} We exported the complete HOL Light
+proof of the checker used for Fermat's Last Theorem. We also exported the
+proof for a build with more stack space. That second build checked both
+proofs, including the proof about the exact bytes that were running.
+Each certificate was also checked by Bernstein's C program, HOL Light
+and Candle. Candle used extra kernel steps on a shared Boolean expression.
+
+\q{What does the theorem say?}
+The \ev{proof/startup_machine.ml}{theorem} concerns a call to a particular
+sequence of x86-64 instructions. If the caller provides the required memory,
+input and task, execution in the model eventually returns. A return value of
+one means that the requested statement follows from the permitted axioms in
+a checked theory containing the required declarations. A return value of
+zero makes no claim. The theorem quantifies over tasks and input bytes,
+so it includes proofs about code as well as proofs about numbers.
+
+\q{What did each run cost?}
+We used a fresh process for each check of each complete pruned file.
+The columns give wall time in seconds and peak resident memory in GiB.
+The first two rows include loading the HOL Light library and running
+the proof scripts. The final four start from the pruned certificate.
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Release proof}&\multicolumn{2}{c}{Larger-stack proof}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Work & Seconds & GiB & Seconds & GiB\\
+\midrule
+\producers
+\midrule
+\replays
+\bottomrule
+\end{tabular*}
+\end{center}
+These are single observations on one core of a Xeon Platinum 8173M.
+Other jobs were running. The checkers do different work. In particular,
+C checks the proof steps without enforcing the separate task. Candle's
+time includes startup and writing the typed results of kernel calls. Generating the abbreviation
+plan and auditing the printed result are separate operations.
+
+\q{Does a successful self-check establish soundness?}
+A faulty checker could accept its own faulty proof. The evidence comes
+from agreement with other implementations and from fixing the intended
+statement separately. All still depend on the meaning of HOL, the x86
+model and the connection between that model and a real run.
+\footnoteinfo{Click any measurement for its source.
+See the \ev{paper/verified-holtrace.pdf}{technical report} for the original
+Fermat experiment and the \ev{README.md}{project credits} for provenance.
+Josef Urban proposed the experiment. Astra carried it out.}
+
+\clearpage
+\kicker{Statement identity}
+\titleline{Why would checking the goal alone fail?}
+The two theorems have the same name, \code{HT_START_TASK_MACHINE}.
+Even their \ev{benchmark/self/machine.goal}{fully typed conclusions} are
+byte-for-byte identical. The conclusions mention constants for the program,
+entry conditions and memory layout. \textbf{It is the definitions of those
+constants that tell the two theorems apart.}
+
+\q{Where do the definitions come from?}
+For each build, one fresh HOL Light session recorded the statement and the
+kernel's definitions. A second session exported the proof. Neither used a
+checkpoint. We published each task while its export was still running.
+Starting from the goal and the three allowed axioms, the
+\ev{scripts/machine_task.py}{task generator} follows every constant and
+every type operator back to the primitive signature. For a subset type it
+includes the bijection law containing the predicate and both conversions.
+
+The \ev{benchmark/self/machine.json}{release} and
+\ev{benchmark/self/deep/machine.json}{larger-stack} lists each contain
+\pinCount{} required declarations, including \modelCount{} from
+\href{https://github.com/awslabs/s2n-bignum/tree/662afc22c16f59e8c75d58b126958dc07be496a3}{s2n-bignum}.
+These fix the instruction decoder, x86 transitions, memory operations,
+registers and termination relation. A \ev{scripts/audit-machine.py}{decoder}
+reads the task vectors back, checks their dependencies and recovers
+\ev{benchmark/self/deep/image.txt}{all 26,621 bytes} from the definitions.
+
+\q{What changes between builds?}
+The release has 48 KiB for pending work. Checking the definition of
+\code{ht_dispatch_mc} \ev{benchmark/machine-limit.json}{fills all 3,072 slots}. The
+\ev{scripts/deep.py}{larger build} reserves 384 KiB for 24,576 slots.
+That changes \changedCount{} definitions. The
+\ev{benchmark/machine-cross.json}{crossed test} keeps the executing
+instructions and the goal fixed. With the wrong list of definitions,
+each file is rejected at pin \firstPin{}, \code{ht_target_mc}.
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+& Release proof & Larger-stack proof \\
+\midrule
+\certificateRows
+\midrule
+Release definitions & Accepted & Rejected \\
+Larger-stack definitions & Rejected & Accepted \\
+\bottomrule
+\end{tabular*}
+\end{center}
+\q{Why are the files smaller than the inference counts suggest?}
+The \ev{scripts/machine-index.c}{producer} shares repeated terms and
+theorems. The \ev{scripts/machine_prune.py}{pruner} retains the proof of
+the named theorem, the three axioms, the required definition claims and
+both laws for each introduced type. Keeping the type introductions in
+order preserves their numerical identifiers. No theorem is imported.
+\footnoteinfo{The \ev{tests/entry.py}{entry audit} checks the loaded vectors
+and memory separation. \ev{tests/machine_task.py}{Further controls}
+change a register in the x86 model, an instruction numeral and a register
+in the goal. The checker rejects each change.}
+
+\clearpage
+\kicker{Independent replay}
+\titleline{How can a small file describe such a large term?}
+A proof can refer twice to the same subterm by its number. Repeat that
+operation seventy times and a traversal that follows both edges at every
+level sees more than $10^{21}$ copies. In our files, the
+\ev{benchmark/candle/machine.json}{largest claim} would require visiting
+about $9.86\times10^{21}$ term nodes if read as a tree.
+
+\q{What did HOL Light and Candle do differently?}
+The \ev{scripts/machine-replay.sh}{HOL Light reader} checks the entire
+sequent using OCaml's structural comparison, which can skip subterms
+that are physically shared. This changes one assertion in the reader.
+The HOL Light kernel is unchanged. The replay matches the three axioms
+already in the library and returns the exact closed goal.
+
+The direct Candle replay stalled in this part of the proof.
+We kept the same input bytes. In one group of inferences the
+\ev{benchmark/candle/dag.ml}{reader} gives \ev{benchmark/candle/plan.cpp}{\cutCount{} Boolean}
+expressions fresh variable names. It justifies a replacement of $b$
+by $v$ using the temporary hypothesis $b=v$. Congruence and equality
+modus ponens carry that equality into the claimed conclusion. The
+reader compares claims in the abbreviated syntax. It accounts for the
+extra hypotheses separately.
+
+Only two results leave that group. For each, the reader substitutes
+$b$ for $v$ in reverse order of introduction. This makes the temporary
+hypothesis $b=b$, which follows by reflexivity. Candle discharges it
+using ordinary kernel rules. Both results must match their original
+claims with an empty hypothesis list. No abbreviation becomes a new
+axiom or definition.
+
+\q{How much independence does this give?}
+The reader records the closed goal, the axioms and the equations returned
+by Candle's kernel. An \ev{benchmark/candle/check_compact.py}{audit}
+rebuilds the task from these terms and compares every word with the
+HOL Light task. The reader, audit, task generator and
+launcher remain unverified. Our \ev{benchmark/candle/README.md}{Candle
+build} uses local changes to its foreign function interface. The standard
+printer failed on the full context after the replay succeeded.
+We used a \ev{benchmark/candle/compact.ml}{compact record} of the
+kernel results. The experiment gives no end-to-end guarantee for that output.
+
+\q{Verification and availability}
+On x86-64 Linux, use the \ev{README.md}{quickstart build tools} with
+Python 3.11 or later and \code{zstd}. From an empty directory, run
+\begin{Verbatim}[fontsize=\small]
+git clone --depth 1 --branch self-check-v1 \
+  https://github.com/JUrban/verified-holtrace.git &&
+cd verified-holtrace &&
+make self-check
+\end{Verbatim}
+Expect two acceptances with \pinCount{} declaration checks each.
+The \asset{} contains both compressed files. The script checks
+\ev{benchmark/self/SHA256SUMS}{both hashes per certificate} and the
+executing image. For the crossed test, run \mbox{\code{make self-check-cross}}.
+\footnoteinfo{The \ev{SELF_CHECK.md}{reproduction guide} covers rebuilding
+the tasks, exporting both proofs from scratch and repeating the checks in
+the other kernels. The quick check needs no HOL Light installation.}
+\end{document}

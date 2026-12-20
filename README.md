@@ -144,6 +144,7 @@ and the proof about the recommended Fermat checker in
 [18.27 seconds](benchmark/machine.json). HOL Light, C and Candle
 [checked the same files](RESULTS.md#rechecking-the-complete-machine-proofs).
 Candle used extra kernel steps on a shared expression.
+[Read the three-page addendum (PDF)](paper/checker-proof.pdf).
 
 ## What has to be trusted
 

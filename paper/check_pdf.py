@@ -17,3 +17,12 @@ for script, block in zip(("check-fermat.sh", "reproduce.sh"), blocks):
     if dedent(block).splitlines() != expected:
         raise ValueError(f"extracted text differs from {script}")
 print("Both command blocks in the PDF match the scripts.")
+
+note = subprocess.check_output(
+    ["pdftotext", "-layout", "checker-proof.pdf", "-"], cwd=here, text=True)
+program = (here / "checker-proof.tex").read_text().split(r"\begin{Verbatim}",1)[1]
+program = program.split("\n",1)[1].split(r"\end{Verbatim}",1)[0].strip()
+if note.count(program) != 1 or "??" in note:
+    raise ValueError("the addendum command block or a cross-reference is broken")
+subprocess.run(["bash","-n"], input=program, text=True, check=True)
+print("The command block in the addendum matches its LaTeX source.")

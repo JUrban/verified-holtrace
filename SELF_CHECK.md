@@ -14,6 +14,8 @@ axioms in a checked theory containing the required declarations.
 [The proof](README.md#what-the-machine-code-theorem-says) is generic.
 The input here is a proof about a checker. [Times and memory](RESULTS.md#rechecking-the-complete-machine-proofs)
 cover both source runs and all four checks for each file.
+[Read the addendum (PDF)](paper/checker-proof.pdf) ·
+[LaTeX and audit](paper/README.md#can-the-checker-check-its-own-proof)
 
 ## How can I repeat it?
 
