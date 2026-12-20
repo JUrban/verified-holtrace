@@ -2,6 +2,12 @@
 
 This is an unverified HOLTrace reader for a timing experiment. It calls the Candle kernel on each inference and validates the claimed sequent. It runs on pinned inputs, including the [machine proof experiment](../../SELF_CHECK.md). The x86 checker and its proof build do not depend on Candle.
 
+The [machine proof replay](../../SELF_CHECK.md#why-did-candle-need-extra-proof-steps)
+uses the same reader with two additional operations. It introduces and
+discharges temporary hypotheses on a shared Boolean expression and records
+the actual kernel results with a compact printer. The original measurements
+below use neither operation.
+
 ## Measurements
 
 The [raw results](results.json) are five fresh processes per condition on an Intel Xeon Platinum 8173M. Each input used the same logical CPU for C and Candle, CPU 17 for prime and CPU 18 for both segment variants. The host also ran proof and trace-generation jobs. The C segment runs were collected earlier. Times in seconds are medians, with the full replay range in parentheses.

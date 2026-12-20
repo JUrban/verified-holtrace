@@ -158,7 +158,7 @@ class Entry:
     term: bytes
 
 
-def read(path):
+def read(path, source_name=origin):
     require(sys.byteorder == "little" and array("H").itemsize == 2, "expected x86-64")
     ops = {"ind": 0}
     type_code = encoder(ops)
@@ -175,7 +175,7 @@ def read(path):
             row = Syntax(line[:-1])
             if kind in "CA":
                 require(not axioms, "declaration after axiom list")
-                source = origin(row.string())
+                source = source_name(row.string())
             if kind == "A":
                 op, abstract, represent = [row.string() for _ in range(3)]
                 require(op not in ops, "duplicate type")

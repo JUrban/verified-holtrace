@@ -9,13 +9,15 @@ from run import digest
 
 def read(report, prefix, log, cpu, compare):
     goal = prefix.with_suffix(".goal")
+    # The published variants can be installed alongside each other.
+    source = prefix.parent / Path(report["file"]).name
     data = log.with_suffix(".log").read_text()
     time = log.with_suffix(".time").read_text()
     theorem = report["theorem"]
-    if digest(report["file"]) != report["source"] or digest(goal) != report["task"]["goal_sha256"]:
+    if digest(source) != report["source"] or digest(goal) != report["task"]["goal_sha256"]:
         raise ValueError("unrecognized replay inputs")
     program = "replay-compare" if compare else "replay"
-    replay = f"build/self/{program} {report['file']} {theorem} {goal}"
+    replay = f"build/self/{program} {source} {theorem} {goal}"
     if f'Command being timed: "{replay}"' not in time or "Exit status: 0" not in time:
         raise ValueError("incomplete replay")
     if data.count("HOL_REPLAY_BEGIN") != 1 or data.count("HOL_REPLAY_OK") != 1:
@@ -30,7 +32,7 @@ def read(report, prefix, log, cpu, compare):
         raise ValueError("unexpected context")
     elapsed = re.search(r"Elapsed .*?: ([\d.:]+)\n", time)[1].split(":")
     wall = sum(float(n) * 60**i for i,n in enumerate(elapsed[::-1]))
-    return dict(program=program, theorem=theorem, file=report["file"], sha256=report["source"], cpu=cpu,
+    return dict(program=program, theorem=theorem, file=str(source), sha256=report["source"], cpu=cpu,
                 goal_sha256=report["task"]["goal_sha256"], claims=counts["claims"],
                 ocamlopt=subprocess.check_output(["ocamlopt", "-version"], text=True).strip(),
                 fusion_sha256=digest("build/hol-light/fusion.ml"),

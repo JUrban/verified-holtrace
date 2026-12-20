@@ -5,9 +5,10 @@ generic call theorem for the [released checker](README.md#what-the-machine-code-
 The [release proof](benchmark/machine-export.json) has been exported.
 [Bernstein's C checker and the proved larger-stack x86 checker](benchmark/machine.json)
 accepted the same pruned file with 14,081,016 claims.
-[HOL Light](benchmark/machine-hol.json) replayed it from the beginning
-with the shared reader described below. The larger-stack proof is being
-exported separately.
+[HOL Light](benchmark/machine-hol.json) and [Candle](benchmark/candle/machine.json)
+also replayed it. The [Candle audit](benchmark/candle/machine-context.json)
+recovered the same task from the returned kernel equations.
+The larger-stack proof is being exported separately.
 
 ## Can I inspect the task without the certificate?
 
@@ -59,7 +60,7 @@ The released image needs to describe a byte list longer than its own
 definition checker can traverse. The full release proof reaches
 pin 1,351 (`ht_dispatch_mc`). [The definition check](src/seal.S) visits
 the argument of each application first, saving work for the function.
-At the rejection branch GDB showed `R14 = 3072`, the maximum pending
+At the rejection branch [GDB](benchmark/machine-limit.json) showed `R14 = 3072`, the maximum pending
 task count in this build. The [proved larger-stack build](scripts/deep.py)
 has space for 24,576 and passed this point. It also checked the earlier
 [complete framer export](RESULTS.md#rechecking-the-scalar-framer-proof).
@@ -157,6 +158,40 @@ The recorder, conversion to vectors, choice of source revisions and
 launcher remain part of identifying the intended task. Agreement of
 several kernels gives evidence about their implementations. It does
 not prove consistency or discharge the underlying model assumptions.
+
+## Why did Candle need extra proof steps?
+
+One section uses highly shared Boolean terms. If every occurrence
+were expanded as a tree, the largest claim would have about
+`9.86 × 10²¹` term nodes. Direct replay slowed to a crawl there.
+The [scan](benchmark/candle/plan.cpp) counts nodes by addition along
+the two edges of every application and abstraction. It also identifies
+682 shared Boolean expressions and checks how they are used.
+No proof containing an abbreviation serves as the template for an
+instantiation. Only two results leave the section.
+
+The [reader](benchmark/candle/dag.ml) introduces a fresh variable `v`
+for a Boolean expression `b`. Using the hypothesis `b = v`, congruence
+and equality modus ponens, it proves the abbreviated conclusion. Inside
+the section it compares the claims in that syntax, accounting separately
+for the temporary equations. At each exit the reader substitutes `b` for
+`v`, working backwards. The equation becomes `b = b`, proved by
+reflexivity. Deduction antisymmetry and equality modus ponens discharge
+it. Both original exit claims must match with empty hypothesis lists.
+This changes Candle’s derivation in the middle. It changes no input
+bytes and introduces no new axioms or constants.
+
+The replay also encountered a separate cost at the end. With a 24 GiB
+heap, Candle reached the exact theorem, then failed while pretty-printing
+the whole context. The compact recorder streams the kernel results
+during the proof and avoids that final allocation.
+
+The [recorded run](benchmark/candle/machine.json) took 427.05 s including
+startup and recording, with a peak of 25,187,580 KiB. Of 14,081,016
+claims, 122,256 referred to abbreviated terms. The [audit](benchmark/candle/check_compact.py)
+recovered all 1,814 required declarations from 3,292 constant equations
+and 59 subset laws and checked every task vector. The post-run audit and
+plan generation are outside the timing.
 
 ## What passed the framer pilot?
 

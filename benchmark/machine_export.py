@@ -84,5 +84,15 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--deep", action="store_true")
     cli.add_argument("--signature", type=Path, default=Path("build/self"))
+    cli.add_argument("--repeat", type=Path, help="directory with the second clean export")
     args = cli.parse_args()
-    print(json.dumps(collect(Path("build/self"), args.signature, DEEP if args.deep else RELEASE), indent=2))
+    base = Path("build/self")
+    result = collect(base, args.signature, DEEP if args.deep else RELEASE)
+    if args.repeat:
+        again = session(args.repeat, "trace", result["theorem_image"])
+        require(again["ml_list_sha256"] == result["export"]["ml_list_sha256"], "different proof tree")
+        repeated = {file: digest(args.repeat/file)
+                    for file in ("machine.50", "machine-pruned.50", "machine.task", "machine.goal", "machine.json")}
+        require(all(sha == digest(base/file) for file, sha in repeated.items()), "repeat differs")
+        result["repeat"] = dict(**again, files=repeated)
+    print(json.dumps(result, indent=2))

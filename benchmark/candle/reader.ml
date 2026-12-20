@@ -80,12 +80,13 @@ let hyp_order = ref 0;;
 let hyp_alpha = ref 0;;
 let concl_alpha = ref 0;;
 
-let claim s terms nt th =
+let read_claim s terms nt =
   let rec scan i acc =
     let j,t = at s i terms nt in
     if j = String.length s - 1 then (List.rev acc,t) else scan j (t::acc) in
-  let h,c = scan 1 [] in
-  let hs,p = dest_thm th in
+  scan 1 [];;
+
+let check_claim h c hs p =
   (if c = p then () else
     (require (aconv c p) "claim conclusion"; concl_alpha := !concl_alpha + 1));
   if h = hs then () else
@@ -96,7 +97,13 @@ let claim s terms nt th =
     require (covers h hs && covers hs h) "claim hypotheses";
     hyp_alpha := !hyp_alpha + 1;;
 
-let replay_with export resolve define define_type file type_limit term_limit theorem_limit =
+let ordinary_claim line s terms nt th =
+  let h,c = read_claim s terms nt in
+  let hs,p = dest_thm th in
+  check_claim h c hs p;
+  th;;
+
+let replay_core compact certify export resolve define define_type file type_limit term_limit theorem_limit =
   hyp_order := 0; hyp_alpha := 0; concl_alpha := 0;
   let dummy = mk_const ("=",[]) in
   let dummy_th = REFL dummy in
@@ -134,13 +141,13 @@ let replay_with export resolve define define_type file type_limit term_limit the
           finish k;
           require (type_of result = ty) "wrong term type";
           result in
-      append_entry terms nm t
+      append_entry terms nm (compact (!nm) t)
     else if tag = 't' then
       (match !pending with
        | None -> failwith "no pending rule"
        | Some p ->
-           claim s terms (!nm) p;
-           append_entry proofs np p;
+           let checked = certify (!line) s terms (!nm) p in
+           append_entry proofs np checked;
            pending := None)
     else if tag = '/' then
       let i,j = slot s 1 (!np) in
@@ -198,6 +205,9 @@ let replay_with export resolve define define_type file type_limit term_limit the
   print_endline ("DIFFERENCES " ^ string_of_int (!hyp_order) ^ " " ^
     string_of_int (!hyp_alpha) ^ " " ^ string_of_int (!concl_alpha));
   result,!latest_name;;
+
+let replay_with export resolve define define_type =
+  replay_core (fun i tm -> tm) ordinary_claim export resolve define define_type;;
 
 let replay file type_limit term_limit theorem_limit =
   replay_with (fun name th -> ()) typed_axiom (fun name t -> new_basic_definition t)

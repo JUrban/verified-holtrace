@@ -2294,6 +2294,8 @@ prune-pinned-frame:
 	ulimit -s 262144 && python3 scripts/machine_prune.py build/frame-identity.50 build/self/test-framer/task.json HT_FRAME_SUBROUTINE build/self/test-framer/pinned.50
 prune-machine:
 	ulimit -s 262144 && python3 scripts/machine_prune.py build/self/machine.50 build/self/machine.json HT_START_TASK_MACHINE build/self/machine-pruned.50
+build/machine-plan: benchmark/candle/plan.cpp benchmark/tracefile.hpp benchmark/wire.hpp | build
+	$(CXX) $(CFLAGS) -std=c++17 -o $@ $<
 build/self/replay build/self/replay-compare &: scripts/machine-replay.sh scripts/machine_replay.ml benchmark/candle/identity.ml
 	scripts/machine-replay.sh
 build/framer-goal.h: build/framer.tokens scripts/pins.py
