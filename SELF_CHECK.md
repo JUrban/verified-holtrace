@@ -21,8 +21,8 @@ cover both source runs and all four checks for each file.
 
 On x86-64 Linux, use the [quickstart tools](README.md#try-it-yourself)
 with Python 3.11 or later. No HOL Light installation is needed.
-Allow 6 GiB of available RAM, 4 GB of free disk and ample virtual
-address space. In a clone of this repository, run
+Allow 6 GiB of available RAM, 4 GB of free disk and at least 64 GiB
+of **virtual address space**. In a clone of this repository, run
 
 ```sh
 make self-check
@@ -50,6 +50,26 @@ checks the entire section. The two SHA-256 values are
 a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f  release
 f07f130415120878937e38c1dde33c5f4f29f7956b6c633ca33ad3d466775b99  larger stack
 ```
+
+## Why does the launcher reserve so much memory?
+
+The launcher sizes its tables from the file length. Most slots stay
+empty. Each proof used about [2.9 GiB of resident memory](RESULTS.md#rechecking-the-complete-machine-proofs)
+despite a virtual size of about 59 GiB. On a small machine the original
+launcher could fail with `Error 111` before the checker started.
+
+Use the current branch with the published files. The [launcher](src/typed_launch.c)
+now asks Linux for sparse, zero-filled mappings with `MAP_NORESERVE`.
+[In two 7 GiB Linux guests](benchmark/self/small-memory.txt) with no swap
+and the default overcommit policy, the original launcher exited 111 on
+both proofs. The new one accepted both without a system setting change.
+
+If a mapping fails, stderr gives the requested byte count and OS error.
+Check `ulimit -v`. Linux [ignores the flag under strict overcommit](https://docs.kernel.org/mm/overcommit-accounting.html)
+(mode 2). The pages actually used still need backing memory. [Running
+out of memory](https://man7.org/linux/man-pages/man2/mmap.2.html)
+can terminate the process. Only a successful exit with the expected
+acceptance message counts.
 
 ## What did the other kernels check?
 
@@ -167,7 +187,8 @@ pin 1,351 (`ht_dispatch_mc`). [The definition check](src/seal.S) visits
 the argument of each application first, saving work for the function.
 At the rejection branch [GDB](benchmark/machine-limit.json) showed
 `R14 = 3072`, the maximum pending task count in this build.
-The [proved larger-stack build](scripts/deep.py)
+The checker detects the full work list and returns 0. The launcher
+then exits with status 100. The [proved larger-stack build](scripts/deep.py)
 has space for 24,576 and passed this point. It also checked the earlier
 [complete framer export](RESULTS.md#rechecking-the-scalar-framer-proof).
 

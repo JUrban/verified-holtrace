@@ -142,8 +142,10 @@ about a universe containing an infinite domain.
 
 ### Can it check the proof about the checker?
 
-The Fermat checker [runs out of stack space](SELF_CHECK.md#which-image-can-check-the-proof)
-on its own proof. The larger-stack build checked all
+The Fermat checker [rejects its own proof](SELF_CHECK.md#which-image-can-check-the-proof)
+when its fixed work list fills up at 3,072 entries. It returns 0 and
+the launcher exits with status 100. The 384 KiB build has room for
+24,576 entries and checked all
 [14,081,173 claims](benchmark/machine-deep.json) about its own machine code.
 It also checked the Fermat checker’s proof in [18.27 seconds](benchmark/machine.json).
 HOL Light, C and Candle

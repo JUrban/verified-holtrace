@@ -1451,6 +1451,17 @@ vectors are still caller obligations. `make prove-compact` now also
 checks the bytes of `.ht_start` and the [combined call](proof/startup_machine.ml)
 from `ht_startup` to return. See [replay status](STATUS.md).
 
+### Sparse tables and page advice
+
+The current [typed launcher](src/typed_launch.c) uses private, anonymous
+Linux mappings for tables of at least 128 MiB. `MAP_NORESERVE` requests
+that the kernel skip advance swap reservation. It preserves zero fill,
+table sizes and the entry contract. The caller still owes usable memory
+throughout the call. A failed mapping gives exit 111 before entry.
+See the [small-machine test](SELF_CHECK.md#why-does-the-launcher-reserve-so-much-memory).
+With `strace` installed, `make test-checker-memory` checks the flags,
+page advice and failure diagnostics on a sparse input.
+
 ### Transparent huge pages
 
 `make typed-wide-thp` uses a separate Linux launcher. It requests

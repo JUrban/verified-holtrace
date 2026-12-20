@@ -3806,7 +3806,7 @@ file-size check, read loop, growth arithmetic and zero fill. Use
 `CPU=17 make bench-snapshot` for five alternating pairs with the
 linked starter. The [no-advice comparison](Makefile) uses
 `CPU=17 make bench-base` for unmodified C and `typed-start-base`.
-The latter reuses the entire `.ht_start` image with a `calloc` launcher.
+The measured build reused the entire `.ht_start` image with a `calloc` launcher.
 Use `python3 benchmark/page_report.py` with the respective JSON
 paths to inspect all sampled coverage fractions.
 
@@ -3814,7 +3814,7 @@ paths to inspect all sampled coverage fractions.
 
 [Five alternating pairs](benchmark/paired-base.json) on CPU 17 used
 the upstream `holtrace-20261122/holtrace-verify` and `typed-start-base`.
-The latter uses the same `calloc` launcher path as the ordinary
+The latter used the same `calloc` launcher path as the ordinary
 compact build with the startup routine linked in. `cmp` verified that
 the entire 26,621-byte `.ht_start` image is identical to `typed-start`.
 Its SHA-256 is `c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc`.

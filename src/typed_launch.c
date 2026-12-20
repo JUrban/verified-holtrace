@@ -8,6 +8,7 @@
 #ifdef HT_MULTI
 #include "multi-goal.h"
 #endif
+#include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -71,23 +72,34 @@ extern uint64_t ht_cached(const uint8_t *,uint64_t,struct context *);
 static int request_huge_pages;
 #elif defined HT_THP
 #define request_huge_pages 1
+#else
+#define request_huge_pages 0
 #endif
 
+static void memory_error(const char *operation, size_t bytes) {
+    fprintf(stderr,"holtrace: %s failed for %zu bytes: %s\n",
+            operation,bytes,strerror(errno));
+    exit(111);
+}
+
 static void *allocate(size_t n, size_t width) {
-#if defined HT_THP || defined HT_PAGE_OPTION
-    /* Anonymous mappings have the zero initialization required by the
-       entry contract. This Linux hint is optional for the kernel. */
-    if (!width || n>SIZE_MAX/width) exit(111);
+    if (!width || n>SIZE_MAX/width) {
+        fprintf(stderr,"holtrace: invalid allocation of %zu x %zu bytes\n",n,width);
+        exit(111);
+    }
     size_t bytes=n*width;
-    if (request_huge_pages && bytes >= (1u<<27)) {
+    if (bytes >= (1u<<27)) {
+        /* These tables are sparse. Ask Linux for zero-filled address
+           space without reserving swap for every possible entry. */
         void *pages=mmap(NULL,bytes,PROT_READ|PROT_WRITE,
-                         MAP_PRIVATE|MAP_ANONYMOUS,-1,0);
-        if (pages==MAP_FAILED || madvise(pages,bytes,MADV_HUGEPAGE)) exit(111);
+                         MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE,-1,0);
+        if (pages==MAP_FAILED) memory_error("mmap for checker tables",bytes);
+        if (request_huge_pages && madvise(pages,bytes,MADV_HUGEPAGE))
+            memory_error("madvise(MADV_HUGEPAGE)",bytes);
         return pages;
     }
-#endif
     void *p=calloc(n,width);
-    if (!p) exit(111);
+    if (!p) memory_error("calloc",bytes);
     return p;
 }
 
@@ -187,7 +199,8 @@ int main(int argc, char **argv) {
     if (!st.st_size) return 100;
     size_t size=st.st_size;
     const uint8_t *data=mmap(NULL,size,PROT_READ,MAP_PRIVATE,fd,0);
-    if (close(fd) || data==MAP_FAILED) return 111;
+    if (data==MAP_FAILED) memory_error("mmap for input",size);
+    if (close(fd)) return 111;
     size_t n=size>=(1u<<29)?1u<<29:size+1;
     unsigned width=12;
 #ifdef HT_ADAPT

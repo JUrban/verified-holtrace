@@ -2229,7 +2229,7 @@ bench-quartet-snapshot: typed-quartet reference-snapshot build/measure
 bench-quartet-base: typed-quartet build/measure
 	CPU=$${CPU:-17} python3 benchmark/paired.py --base build/holtrace-20261122/holtrace-verify build/typed-quartet-base build/fermat-pruned.50 >build/paired-quartet-base.json
 
-.PHONY: checker prove-checker link-checker test-checker test-checker-entry
+.PHONY: checker prove-checker link-checker test-checker test-checker-entry test-checker-memory
 checker:
 	python3 scripts/wide.py --checker
 prove-checker:
@@ -2499,6 +2499,8 @@ test-checker: checker build/octets-4-test
 	build/octets-4-test build/prime.50
 	taskset -c $${CPU:-17} build/verified-holtrace prime build/prime.50
 	taskset -c $${CPU:-17} build/verified-holtrace --huge-pages prime build/prime.50
+test-checker-memory: checker
+	python3 tests/typed_memory.py
 test-checker-entry: test-checker
 	taskset -c $${CPU:-17} python3 tests/anchors.py build/verified-holtrace
 	taskset -c $${CPU:-17} python3 tests/entry.py --compact --startup --target prime build/verified-holtrace build/prime.50

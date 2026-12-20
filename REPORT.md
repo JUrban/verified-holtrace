@@ -217,8 +217,10 @@ comparison](RESULTS.md#page-advice-for-both-programs).
 The median paired ratio was 0.45954. Background proof load and allocation
 policy limit comparisons across the two series. Both checker runs use
 the same [26,621-byte image](RESULTS.md#combined-checker) and linked
-executable. The default launcher uses `calloc`. With `--huge-pages` it
-uses `mmap` and requests `MADV_HUGEPAGE` for allocations of at least 128 MiB.
+executable. The launcher in these measurements used `calloc` by default.
+With `--huge-pages` it used `mmap` and requested `MADV_HUGEPAGE` for
+allocations of at least 128 MiB. The [current launcher](SOUNDNESS.md#sparse-tables-and-page-advice)
+uses sparse mappings for large tables in both modes.
 
 ## Reproduction
 

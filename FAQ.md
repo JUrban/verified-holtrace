@@ -43,8 +43,10 @@ accept the same file. That second run helps catch mistakes in the tools.
   and compare the extracted `.ht_start` section. The surrounding executable
   can vary with the toolchain.
 * **Exit 111.** Check the task name, file path, address-space limit and
-  available memory. Try omitting `--huge-pages`. The [launcher](src/typed_launch.c)
-  uses 111 for setup or I/O errors.
+  available memory. The [launcher](src/typed_launch.c) reports the byte
+  count and OS error if a mapping fails. For `make self-check` on a
+  small machine, see [sparse memory reservations](SELF_CHECK.md#why-does-the-launcher-reserve-so-much-memory).
+  If the page advice fails, omit `--huge-pages`.
 * **Exit 100.** The launcher or checker declined the input. Check that you
   passed the decompressed `.50` file. A wrong statement, malformed step,
   unsupported [record sequence](SOUNDNESS.md#one-inference-per-claim)
@@ -80,8 +82,9 @@ an explicit assumption about an infinite domain.
 
 **Yes, with a larger traversal stack.** The [384 KiB checker](SELF_CHECK.md)
 checked all 14,081,173 claims of its own proof and the proof of the
-48 KiB checker used for Fermat. The 48 KiB checker runs out of traversal
-space on its own proof. The two typed goals are identical, but 38
+48 KiB checker used for Fermat. The 48 KiB checker rejects its own proof
+with [exit 100 when its work list fills](SELF_CHECK.md#which-image-can-check-the-proof).
+The two typed goals are identical, but 38
 definitions differ. [Swapping the proofs](benchmark/machine-cross.json)
 causes both checks to fail at the first difference.
 
