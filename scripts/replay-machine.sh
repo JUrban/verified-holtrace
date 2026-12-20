@@ -40,7 +40,7 @@ case "$2" in
     independent)
         [[ $1 != pinned-frame && ${3:-} = --published ]]
         expected=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["reference"]["verdict"])' "$report")
-        actual=$(taskset -c "$CPU" build/holtrace-20261122/holtrace-verify --latency <"$proof")
+        actual=$(taskset -c "$CPU" build/holtrace-20261122/holtrace-verify --latency <"$proof" 2>&1)
         echo "$actual"
         [[ $actual = "$expected" ]]
         "$0" "$1" shared --published
