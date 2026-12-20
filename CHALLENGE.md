@@ -12,6 +12,11 @@ than in the original pruned proof. The [checker comparison](RESULTS.md#published
 times two programs on this file. The [shortening study](#the-30-second-run)
 below times two proofs on the same program.
 
+The rules follow the Micromath four-color work. Mirek Olšák's
+[proof minimization contest](https://git.olsak.net/mirek/Micromath/src/branch/four-color/optimization-challenges)
+runs the same kind of challenge for Micromath proofs of the
+Cantor–Bernstein, Jordan curve and four-color theorems.
+
 ## Fixed task and checkers
 
 * Use the `fermat` task, with the [independent closed statement](proof/plain_fermat.ml),
