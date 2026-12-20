@@ -12,8 +12,11 @@ a 2024 laptop ([raw data](../../benchmark/laptop-xps13.txt)). The
 [technical report](../verified-holtrace.pdf) in the parent directory remains the
 detailed account with links to every artifact.
 
-Repository numbers come from the evidence revision `a636f236`. The author list
-and title are drafts.
+The main evidence comes from [`a636f236`](https://github.com/JUrban/verified-holtrace/tree/a636f236b123dbb12b2444fcba726f950b029131).
+The later “Who checks the checker?” paragraph uses the [two machine proofs at `b09e4882`](https://github.com/JUrban/verified-holtrace/blob/b09e48823ffe3506508fa6d6ff6716291c85793e/SELF_CHECK.md).
+Run `make self-check-cross` from the repository root to repeat both successes
+and both swapped-proof rejections. See the [addendum](../checker-proof.pdf)
+for the scope of each independent check. The author list and title are drafts.
 
 ## Build
 

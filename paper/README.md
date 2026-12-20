@@ -16,7 +16,8 @@ The [three-page addendum](checker-proof.pdf) of 20 December 2026
 reports a later experiment. It covers both machine proofs, the test
 that distinguishes their definitions, and the extra steps used by
 Candle. It fixes a separate [evidence revision](https://github.com/JUrban/verified-holtrace/tree/b09e48823ffe3506508fa6d6ff6716291c85793e).
-The earlier report and the ITP draft retain their original scope.
+The [ITP draft](itp/paper.pdf) summarises the experiment under “Who checks
+the checker?” The original technical report retains its earlier scope.
 
 Run `make self-check` from the repository root to
 [check both certificates](../SELF_CHECK.md). To rebuild the addendum,
