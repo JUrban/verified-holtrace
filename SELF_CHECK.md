@@ -8,7 +8,9 @@ accepted the same pruned file with 14,081,016 claims.
 [HOL Light](benchmark/machine-hol.json) and [Candle](benchmark/candle/machine.json)
 also replayed it. The [Candle audit](benchmark/candle/machine-context.json)
 recovered the same task from the returned kernel equations.
-The larger-stack proof is being exported separately.
+The [384 KiB checker](benchmark/machine-deep.json) has now accepted
+[its own full proof](benchmark/machine-deep-export.json), which
+[HOL Light](benchmark/machine-deep-hol.json) also replayed.
 
 ## Can I inspect the task without the certificate?
 
@@ -69,9 +71,8 @@ The two tasks have the **same goal**, down to every binder name.
 Compare the [release](benchmark/self/machine.json) and
 [larger-stack](benchmark/self/deep/machine.json) manifests. They differ
 in 38 definitions, starting at pin 1,373 (`ht_target_mc`).
-They fix different byte strings and memory preconditions. For example,
-the larger-stack checker rejects the release proof when given its own
-task, with 442 required pins remaining. Run `make -s audit-machine-deep-task`
+They fix different byte strings and memory preconditions. [Swapping the proofs](benchmark/machine-cross.json)
+makes both checks fail with 442 required pins remaining. Run `make -s audit-machine-deep-task`
 to [compare the second task against its image](benchmark/self/deep/image.txt).
 Both tasks were published before the respective exports finished.
 

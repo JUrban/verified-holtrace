@@ -78,11 +78,15 @@ an explicit assumption about an infinite domain.
 
 ## Has it checked its own proof?
 
-The [full proof of the released checker](SELF_CHECK.md) passed HOL Light,
-C, the proved larger-stack x86 checker and Candle. The release runs out
-of traversal space on its own proof. The larger-stack build's own proof
-is being exported separately. Checking a proof with different kernels can
-expose disagreements. Self-acceptance alone cannot establish soundness.
+**Yes, with a larger traversal stack.** The [384 KiB checker](SELF_CHECK.md)
+checked all 14,081,173 claims of its own proof and the proof of the
+48 KiB checker used for Fermat. The 48 KiB checker runs out of traversal
+space on its own proof. The two typed goals are identical, but 38
+definitions differ. [Swapping the proofs](benchmark/machine-cross.json)
+causes both checks to fail at the first difference.
+
+A faulty checker might accept a faulty proof of its own soundness.
+Replaying the same file in different kernels can reveal disagreements.
 
 ## Can I check my own HOL Light theorem?
 
