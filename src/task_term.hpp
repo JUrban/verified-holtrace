@@ -152,6 +152,31 @@ class Formula {
         for (Id a:t.args) { o<<" "; print_type(o,a); }
         if (!t.args.empty()) o<<")";
     }
+    // Display sugar only. Match NUMERAL (BIT0/BIT1 ... _0) by spelling.
+    // Fall back to the full application for nonstandard or large arguments.
+    bool numeral(std::ostream &o, Id i) const {
+        uint64_t value=0;
+        unsigned bit=0;
+        while (nodes[i].tag==514 && bit<64) {
+            const auto &f=nodes[left(i)].name;
+            if (f=="cBIT1") value|=uint64_t(1)<<bit;
+            else if (f!="cBIT0") return false;
+            ++bit;
+            i=right(i);
+        }
+        if (nodes[i].name!="c_0") return false;
+        o<<value;
+        return true;
+    }
+
+    static void identifier(std::ostream &o,const string &s) {
+        string name=s.substr(1);
+        if (name.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+                                   "0123456789_'")==string::npos &&
+            !(name[0]>='0' && name[0]<='9'))
+            o<<name;
+        else o<<s[0]<<std::quoted(name);
+    }
 public:
     Formula(const Words &ws, std::map<string,size_t> &arity)
         :p(ws.data()),limit(p+ws.size()),arities(arity),boolean(add({"bool",{}})) {
@@ -246,6 +271,62 @@ public:
                 o<<")";
             }
             while (!ends.empty() && ends.back()==i+1) { o<<")"; ends.pop_back(); }
+        }
+        o<<"\n";
+    }
+
+    // Fully parenthesize applications. No recursive descent on terms,
+    // even on the large equation pins in the machine-proof tasks.
+    void infix(std::ostream &o) const {
+        static const Symbols binary{
+            "c==>", "c/\\", "c\\/", "c+", "c-", "c*", "cEXP", "cDIV", "cMOD",
+            "c<", "c<=", "c>", "c>=", "cIN", "cSUBSET", "cUNION", "cINTER"};
+        struct Part { Id node; string text; };
+        std::vector<Part> todo{{0,{}}};
+        auto term=[&](Id i) { todo.push_back({i,{}}); };
+        auto text=[&](string s) { todo.push_back({0,std::move(s)}); };
+        while (!todo.empty()) {
+            auto [i,s]=std::move(todo.back());
+            todo.pop_back();
+            if (!s.empty()) { o<<s; continue; }
+            const auto &n=nodes[i];
+            if (n.tag==512) { identifier(o,n.name); continue; }
+            if (n.tag==513 || n.tag==520) { o<<(n.tag==513 ? "(=)" : "(@)"); continue; }
+            Id binder=i;
+            string prefix="\\";
+            if (n.tag==514) {
+                Id f=left(i), x=right(i);
+                const auto &a=nodes[f];
+                if (a.name=="cNUMERAL" && numeral(o,x)) continue;
+                if (a.tag==514) {
+                    const auto &op=nodes[left(f)];
+                    if (op.tag==513 || binary.count(op.name)) {
+                        o<<"(";
+                        text(")"); term(x);
+                        text(op.tag==513 ? " = " : " "+op.name.substr(1)+" ");
+                        term(right(f));
+                        continue;
+                    }
+                }
+                if (nodes[x].tag==515 && (a.tag==520 || a.name=="c!" ||
+                                           a.name=="c?" || a.name=="c?!")) {
+                    prefix=a.tag==520 ? "@" : a.name.substr(1);
+                    binder=x;
+                } else {
+                    o<<"(";
+                    text(")"); term(x);
+                    if (a.name=="c~") o<<"~";
+                    else { text(" "); term(f); }
+                    continue;
+                }
+            }
+            const auto &v=nodes[binder+1];
+            o<<"("<<prefix;
+            identifier(o,v.name);
+            o<<":";
+            print_type(o,v.type);
+            o<<". ";
+            text(")"); term(binder+2);
         }
         o<<"\n";
     }

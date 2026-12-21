@@ -78,17 +78,24 @@ static void save(const char *path,const Rows &rows) {
     if (fclose(f) || !ok) io_error(path);
 }
 
+enum class Display { none, exact, infix };
+
 struct Review {
     Symbols missing, axiom_only;
     std::vector<string> labels;
-    Review(const Rows &rows,bool show) {
+    explicit Review(const Rows &rows,Display mode=Display::none) {
+        bool show=mode!=Display::none;
+        auto display=[&](const Formula &f) {
+            if (mode==Display::infix) f.infix(cout);
+            else f.print(cout);
+        };
         std::map<string,size_t> arity;
         Symbols uses, policy, defined;
         string where="goal";
         try {
             Formula goal(rows.front(),arity);
             uses=goal.statement();
-            if (show) { cout<<"goal "; goal.print(cout); }
+            if (show) { cout<<"goal "; display(goal); }
             for (size_t i=0;i<3;i++) {
                 where=string("axiom ")+axiom_names[i];
                 auto v=ht_standard[i];
@@ -96,7 +103,7 @@ struct Review {
                 Formula ax(words,arity);
                 auto refs=ax.statement();
                 policy.insert(refs.begin(),refs.end());
-                if (show) { cout<<where<<" "; ax.print(cout); }
+                if (show) { cout<<where<<" "; display(ax); }
             }
             for (size_t i=1;i<rows.size();i++) {
                 where="pin "+std::to_string(i);
@@ -106,7 +113,7 @@ struct Review {
                 for (const string &key:entry.defines)
                     require(defined.insert(key).second,"duplicate pin for "+label(key));
                 labels.push_back(label(*entry.defines.begin()));
-                if (show) { cout<<where<<" "<<labels.back()<<" "; pin.print(cout); }
+                if (show) { cout<<where<<" "<<labels.back()<<" "; display(pin); }
             }
         } catch (const std::invalid_argument &e) {
             throw std::invalid_argument(where+": "+e.what());
@@ -186,27 +193,32 @@ static int check(const char *path,const Rows &rows,const Review &review,bool hug
 
 static int run(int argc,char **argv) {
     View action=argc>1 ? argv[1] : "";
-    if (action=="show" && argc==3) {
-        Rows rows=load(argv[2]);
-        Review review(rows,true);
+    bool infix=argc==4 && View(argv[2])=="--infix";
+    if (action=="show" && (argc==3 || infix)) {
+        Rows rows=load(argv[argc-1]);
+        if (infix) cout<<"Reading aid only. Types are omitted and notation follows spelling. "
+                       "Use show without --infix for the exact task.\n";
+        Review review(rows,infix ? Display::infix : Display::exact);
         cout<<review.labels.size()<<" pins, "<<review.missing.size()
             <<" unpinned goal or declaration dependencies, "<<review.axiom_only.size()
             <<" unpinned axiom-only dependencies\n";
         return 0;
     }
-    if (action=="propose" && argc==5 && View(argv[3])=="-o") {
-        Mapping input(argv[2]);
+    bool names=argc==6 && View(argv[2])=="--type-names";
+    if (action=="propose" && (argc==5 || names) && View(argv[argc-2])=="-o") {
+        Mapping input(argv[argc-3]);
         Trace trace(input.bytes);
         try { trace.read(); }
         catch (const std::invalid_argument &e) {
             throw std::invalid_argument("line "+std::to_string(trace.line)+": "+e.what());
         }
         Rows rows=trace.propose();
-        Review review(rows,false);
+        Review review(rows);
         review.strict();
-        save(argv[4],rows);
+        save(argv[argc-1],rows);
         cout<<"proposed "<<rows.size()-1<<" pins from "<<trace.claims
             <<" claims. Review the task with show before checking. No proof checked.\n";
+        if (names) trace.print_type_names(cout);
         return 0;
     }
     if (action=="check") {
@@ -222,12 +234,12 @@ static int run(int argc,char **argv) {
         }
         if (task && input) {
             Rows rows=load(task);
-            Review review(rows,false);
+            Review review(rows);
             return check(input,rows,review,huge,partial);
         }
     }
-    cerr<<"usage: "<<argv[0]<<" propose INPUT.50 -o NEW.task\n"
-        <<"       "<<argv[0]<<" show FILE.task\n"
+    cerr<<"usage: "<<argv[0]<<" propose [--type-names] INPUT.50 -o NEW.task\n"
+        <<"       "<<argv[0]<<" show [--infix] FILE.task\n"
         <<"       "<<argv[0]<<" check --task FILE.task [--huge-pages] [--allow-unpinned] INPUT.50\n";
     return 2;
 }

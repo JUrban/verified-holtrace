@@ -174,6 +174,17 @@ class Trace {
 public:
     size_t line=0, claims=0;
     explicit Trace(View bytes):file(bytes),end(bytes.data()+bytes.size()) {}
+    void print_type_names(std::ostream &o) const {
+        std::map<Id,string> labels;
+        for (const auto &[name,k]:operators) if (k) labels.emplace(k,name);
+        for (const auto &[k,name]:labels) {
+            o<<"untrusted trace name: type#"<<k<<" = ";
+            if (std::all_of(name.begin(),name.end(),[](unsigned char c){ return c>32 && c<127; }))
+                o<<std::quoted(name);
+            else o<<"<invalid name>";
+            o<<"\n";
+        }
+    }
     void read() {
         constexpr View magic="HOLTrace 1\n";
         line=1;
