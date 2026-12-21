@@ -106,7 +106,8 @@ build/holtrace-task check --task X.task X.50
 ```
 
 If you only have the trace, `build/holtrace-task propose X.50 -o X.task`
-can suggest the last claim and its dependencies. Use
+can suggest the last claim and its dependencies. For an earlier theorem,
+[prune to its name first](TASKS.md#how-do-i-select-a-named-theorem). Use
 `build/holtrace-task show X.task` and compare the statement, permitted
 axioms and definitions with what you intended. Keep the approved task
 fixed across proof attempts. The task file cannot authorize more axioms.

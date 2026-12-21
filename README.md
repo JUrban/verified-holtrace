@@ -114,9 +114,12 @@ Once satisfied, check against the saved task.
 build/holtrace-task check --task build/truth.task tests/truth.50
 ```
 
-The [guide](TASKS.md) covers independent task data, the three permitted
-axioms, missing definitions and rejection diagnostics. The released
-`make checker` and `build/verified-holtrace fermat` commands are unchanged.
+To [select a named theorem](TASKS.md#how-do-i-select-a-named-theorem),
+prune the trace first. `show --infix` gives a shorter reading of the
+formulas. Plain `show` gives the exact task. [Bernstein’s `flt.50`](TASKS.md#how-do-i-check-bernsteins-flt50)
+and the published certificate both passed with the same goal and
+26 definitions. The released `make checker` and `build/verified-holtrace
+fermat` commands are unchanged.
 
 ## Results at a glance
 
