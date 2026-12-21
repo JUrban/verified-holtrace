@@ -96,35 +96,32 @@ and discharged them with ordinary kernel rules.
 
 ## Can I check my own HOL Light theorem?
 
-The machine theorem is generic. The [command line](src/typed_launch.c)
-selects tasks built into the launcher. For example, after `make reference`
-and `make checker` you can run
+Yes. Use the [file launcher](TASKS.md) for a standalone HOLTrace 1
+proof with a closed Boolean conclusion. With an already reviewed task,
+run
 
 ```sh
-build/verified-holtrace prime build/prime.50
+make task-checker
+build/holtrace-task check --task X.task X.50
 ```
 
-The `prime` and `multi` [library tasks](SOUNDNESS.md#library-instances)
+If you only have the trace, `build/holtrace-task propose X.50 -o X.task`
+can suggest the last claim and its dependencies. Use
+`build/holtrace-task show X.task` and compare the statement, permitted
+axioms and definitions with what you intended. Keep the approved task
+fixed across proof attempts. The task file cannot authorize more axioms.
+
+The [original launcher](src/typed_launch.c) retains its built-in tasks.
+Its `prime` and `multi` [library tasks](SOUNDNESS.md#library-instances)
 check `ONE_OR_PRIME` and `JORDAN_SCHOENFLIES_S2` in the theories defined
-by those traces. They leave the declaration list empty. If you care
-about the meaning of symbols such as `prime`, require their definitions
-as the Fermat task does.
+by those traces. They leave the declaration list empty. The file launcher
+can require the definitions too. Its default checks reject missing pins
+for the goal and its dependencies.
 
-To add a target today you need to do some development work.
-
-1. Export a standalone [HOLTrace](https://holtrace.cr.yp.to/) file in the
-   [supported profile](SOUNDNESS.md#one-inference-per-claim). Decide
-   independently what statement, axioms and definitions you want checked.
-2. Specify a [task](proof/typed_task.ml) with a closed Boolean goal,
-   three allowed axiom statements and the required declarations. See
-   [library examples](proof/typed_libraries.ml) and [Fermat requirements](proof/typed_pins.ml).
-   Match the type operator numbers used in the proof.
-3. Encode the comparison data, add a launcher selection and rebuild.
-   [Jordan’s generator](scripts/multi-goal.py) and [token file](tests/multi.tokens)
-   show how to check a generated vector against an independently evaluated one.
-4. For a named HOL Light corollary, prove that the vectors encode your
-   intended task and specialize [the generic theorem](proof/startup_machine.ml).
-   A changed launcher must still meet the entry contract.
+For a named HOL Light corollary, prove that the vectors encode the
+intended task and specialize [the generic theorem](proof/startup_machine.ml).
+See the [library examples](proof/typed_libraries.ml) and
+[Fermat requirements](proof/typed_pins.ml).
 
 ## How does this relate to Lean?
 

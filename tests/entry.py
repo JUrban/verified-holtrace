@@ -128,11 +128,13 @@ def audit(gdb):
     target = os.environ["HT_TARGET"]
     _, prime, fermat, eta, choice, infinity = tokens("typed")
     anchors = tokens("anchors") if target == "fermat" else []
-    if target == "machine":
+    if target in ("machine", "file"):
         task = memoryview(Path(os.environ["HT_MACHINE_TASK"]).read_bytes())
         assert task[:8] == b"HTTASK01"
         count = int.from_bytes(task[8:16], "little")
-        assert 1 <= count <= 8192
+        assert count < len(task)//10
+        if target == "machine":
+            assert 1 <= count <= 8192
         offset = 16
         vectors = []
         for i in range(count+1):
@@ -168,6 +170,7 @@ def audit(gdb):
         assert a <= p <= p+n <= a+length and m == k == 0, i
     op, used, marker, bij, size = words(ctx+456, 5)
     assert used == 1 and marker == 2 and 1 <= size < 2**63
+    assert op % 8 == bij % 8 == 0
     ind, n, arity, stamp = words(op, 4)
     assert (n, arity, stamp) == (3, 0, 1) and read(ind, 3) == b"ind"
     region("ind", ind, 3)
@@ -195,17 +198,24 @@ if __name__ == "__main__":
     parser.add_argument("--pruned-frame", action="store_true")
     parser.add_argument("--target", choices=("prime", "multi", "fermat", "framer", "machine"), default="fermat")
     parser.add_argument("--machine-task", default="build/self/machine.task")
+    parser.add_argument("--file-task", help="audit holtrace-task check with this HTTASK01 file")
     parser.add_argument("elf")
     parser.add_argument("trace")
     args = parser.parse_args()
     if args.pruned_frame and (args.deep or args.target != "framer"):
         parser.error("--pruned-frame requires the standard image and --target framer")
     elf, trace, compact = args.elf, args.trace, args.compact
+    if args.file_task:
+        args.target = "file"
+        args.machine_task = args.file_task
+    invocation = ["check", "--task", args.file_task] if args.file_task else [args.target]
+    if args.huge_pages:
+        invocation.insert(1 if args.file_task else 0, "--huge-pages")
     cmd = ["gdb", "-nx", "-q", "-batch", "-iex", "set auto-load off", "-ex", "set python print-stack full",
            "-ex", "set disable-randomization off", "-ex", "break *ht_inference",
            "-ex", "run", "-ex", "delete breakpoints",
            "-ex", "python import runpy; runpy.run_path('tests/entry.py')['audit'](gdb)",
-           "--args", elf, *(["--huge-pages"] if args.huge_pages else []), args.target, trace]
+           "--args", elf, *invocation, trace]
     if args.startup:
         pos = cmd.index("run")+1
         cmd[pos:pos] = ["-ex", "python import runpy; runpy.run_path('tests/entry.py')['poison'](gdb)",

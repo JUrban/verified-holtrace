@@ -22,8 +22,12 @@
 #define sampling(x) ((void)0)
 #endif
 
+#ifdef HT_FILE_TASK
+#include "file_task.h"
+#else
 struct vector { const uint16_t *words; uint64_t count; };
 #include "anchors.h"
+#endif
 #ifdef HT_MACHINE_TASK
 #include "machine-vectors.h"
 #endif
@@ -119,7 +123,11 @@ static struct ht_slots slots(size_t n) {
     return (struct ht_slots){allocate(n,sizeof(uint64_t)),0,n};
 }
 
+#ifdef HT_FILE_TASK
+static size_t max_rows, max_ops;
+#else
 enum { max_rows=8192, max_ops=128 };
+#endif
 static const uint8_t *skip_index(const uint8_t *p, const uint8_t *q) {
     if (p<q && ht_class_data[256+*p]) return p+1;
     if (p<q && *p=='-') ++p;
@@ -169,6 +177,27 @@ static int hints(struct context *ctx, const uint8_t *p, const uint8_t *end) {
 }
 
 #define VECTOR(x) ((struct vector){x,sizeof(x)/sizeof(*x)})
+#ifdef HT_FILE_TASK
+const struct vector ht_standard[3]={VECTOR(ht_eta),VECTOR(ht_select),VECTOR(ht_infinity)};
+
+int ht_file_check(const uint8_t *data, size_t size, int huge,
+                  struct vector goal, const struct vector *pins, size_t count,
+                  const char *const *absent, struct file_result *result) {
+    request_huge_pages=huge;
+    if (!size || data[size-1]!='\n') {
+        fprintf(stderr,"rejected: expected a nonempty trace ending in LF\n");
+        return 100;
+    }
+    /* Each C contributes one name, each A two names and one type.
+       Allow a row even for the empty manifest, and a slot for ind. */
+    max_rows=max_ops=1;
+    const uint8_t *end=data+size;
+    for (const uint8_t *p=data;p<end;) {
+        if (*p=='C') ++max_rows;
+        if (*p=='A') { max_rows+=2; ++max_ops; }
+        p=next_declaration((const uint8_t *)memchr(p,'\n',end-p)+1,end);
+    }
+#else
 int main(int argc, char **argv) {
 #ifdef HT_PAGE_OPTION
     if (argc==4 && !strcmp(argv[1],"--huge-pages")) {
@@ -201,6 +230,7 @@ int main(int argc, char **argv) {
     const uint8_t *data=mmap(NULL,size,PROT_READ,MAP_PRIVATE,fd,0);
     if (data==MAP_FAILED) memory_error("mmap for input",size);
     if (close(fd)) return 111;
+#endif
     size_t n=size>=(1u<<29)?1u<<29:size+1;
     unsigned width=12;
 #ifdef HT_ADAPT
@@ -235,7 +265,13 @@ int main(int argc, char **argv) {
     types->records[1]=(struct ht_record){1,1};
     types->heads[0]=types->used=2;
 #endif
+#ifdef HT_FILE_TASK
+    /* Include the prospective slot in the disjoint operator region. */
+    struct ht_operator *ops=allocate(max_ops+1,sizeof(*ops));
+    ++ops;
+#else
     struct ht_operator *ops=allocate(max_ops,sizeof(*ops));
+#endif
 #ifndef HT_STARTUP
     ops[max_ops-1]=(struct ht_operator){(const uint8_t *)"ind",3,0,1};
 #endif
@@ -253,6 +289,32 @@ int main(int argc, char **argv) {
 #endif
         .pairs=pairs+max_ops,.limit=max_ops
     };
+#ifdef HT_FILE_TASK
+    ctx.eta=ht_standard[0];
+    ctx.choice=ht_standard[1];
+    ctx.infinity=ht_standard[2];
+    ctx.anchor=pins;
+    ctx.required=count;
+    if (!hints(&ctx,data,end)) {
+        fprintf(stderr,"rejected: malformed declaration names (C or A)\n");
+        return 100;
+    }
+    /* Short prefixes may end before a symbol in an unused axiom is
+       defined. Never silently accept a definition for such a symbol. */
+    for (;*absent;++absent) {
+        size_t len=strlen(*absent);
+        for (size_t i=0;i<ctx.remaining;i++) {
+            if (ctx.next[i].size==len && !memcmp(ctx.next[i].name,*absent,len)) {
+                fprintf(stderr,"missing pin for axiom dependency %s\n",*absent);
+                return 2;
+            }
+        }
+    }
+    uint64_t accepted=ht_cached(data,size,&ctx);
+    result->claims=ctx.ext.checker.core.rules.nthms;
+    result->required=ctx.required;
+    return accepted==1 ? 0 : 100;
+#else
     if (goal.words!=ht_box) {
         ctx.eta=VECTOR(ht_eta);
         ctx.choice=VECTOR(ht_select);
@@ -311,4 +373,5 @@ int main(int argc, char **argv) {
     const char *context=ctx.anchor ? "with 26 declaration checks" : "in trace context";
     if (printf("accepted %s statement %s\n",argv[1],context)<0 || fflush(stdout)) return 111;
     return 0;
+#endif
 }

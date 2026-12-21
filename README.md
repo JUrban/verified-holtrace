@@ -17,7 +17,7 @@ to verify both builds’ correctness proofs without installing HOL Light.
 
 [Paper (PDF)](paper/itp/paper.pdf) ·
 [Extended paper with a guide to the proofs (PDF)](paper/itp/extended/paper.pdf) ·
-[Try it yourself](#try-it-yourself) ·
+[Try it yourself](#try-it-yourself) · [Check your own theorem](TASKS.md) ·
 [Self-check (PDF)](paper/checker-proof.pdf) ·
 [Technical report (PDF)](paper/verified-holtrace.pdf) ·
 [LaTeX and scripts](paper/README.md) · [How it works](HOW_IT_WORKS.md) ·
@@ -92,6 +92,31 @@ huge pages. Omit it if your system does not support them. The check is
 the same. [Troubleshooting](FAQ.md#what-if-the-command-fails) ·
 [Upstream notices](benchmark/fermat-sparse-NOTICES.txt) ·
 [Regenerate the proof](CHALLENGE.md#reproduction)
+
+## Check your own theorem
+
+The separate [file launcher](TASKS.md) takes a goal and required
+definitions from an `HTTASK01` file. Build it once with a C++17 compiler
+in addition to the tools above. It uses the same proved checker bytes.
+
+```sh
+make task-checker
+build/holtrace-task propose tests/truth.50 -o build/truth.task
+build/holtrace-task show build/truth.task
+```
+
+**Review the task before checking.** A trace can propose a different
+statement or a different definition of a familiar symbol. Here the goal
+is the Boolean constant `T`, with its definition fixed by one equation.
+Once satisfied, check against the saved task.
+
+```sh
+build/holtrace-task check --task build/truth.task tests/truth.50
+```
+
+The [guide](TASKS.md) covers independent task data, the three permitted
+axioms, missing definitions and rejection diagnostics. The released
+`make checker` and `build/verified-holtrace fermat` commands are unchanged.
 
 ## Results at a glance
 
@@ -177,8 +202,8 @@ Candle used extra kernel steps on a shared expression.
   checker and task, set up memory and the stack, keep the input stable
   and report the return value accurately.
 
-The proof concerns the checker bytes directly. The surrounding C code
-is outside that proof. [Trust boundary and launch tests](SOUNDNESS.md#fermat-trust-boundary)
+The proof concerns the checker bytes directly. The C launcher and optional
+C++ task tools are outside that proof. [Trust boundary and launch tests](SOUNDNESS.md#fermat-trust-boundary)
 · [What a self-check can establish](FAQ.md#has-it-checked-its-own-proof)
 
 ## Reading the results
@@ -203,9 +228,9 @@ prover built on [work by Kumar, Arthan, Myreen and Owens](https://doi.org/10.100
 uses the verified HOL kernel and CakeML compiler. [cake_lpr](https://www.cs.cmu.edu/~mheule/publications/LPR-TACAS.pdf)
 uses CakeML to check propositional unsatisfiability proofs.
 [Metamath Zero](https://arxiv.org/abs/1910.10703) designs a logic and
-binary format for efficient verification. This project takes an existing
-[HOLTrace format](DESIGN.md#file-semantics) and proves hand-written
-machine code directly.
+binary format for efficient verification. Astra wrote this checker for
+[HOLTrace](DESIGN.md#file-semantics) directly in x86-64 assembly.
+HOL Light proves the resulting machine code correct.
 
 [Technical report](REPORT.md) · [All results](RESULTS.md) · [Verification status](STATUS.md) ·
 [Proof-shortening challenge](CHALLENGE.md) · [Earlier builds](HISTORY.md) ·
