@@ -7,7 +7,8 @@ author gets to choose the meaning of `prime`.
 
 **Have a `goals.50` file instead?** Use [`build/check goals.50 allegedproof.50`](GOALS.md).
 It takes zero or more requests from the first file and looks for
-proved claims anywhere in the second. The `HTTASK01` interface below
+proved claims anywhere in the second. Add `--expect N` before the
+filenames to require exactly `N` requests. The `HTTASK01` interface below
 is useful for saving one independently reviewed task across proof attempts.
 
 [Select a named theorem](#how-do-i-select-a-named-theorem) ·

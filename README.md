@@ -97,13 +97,14 @@ the same. [Troubleshooting](FAQ.md#what-if-the-command-fails) ·
 
 If you have a [HOLTrace goals file](GOALS.md), run the two-file checker.
 Each extra axiom in the first file requests a theorem. Its proof can
-appear anywhere in the second file. This example asks for two theorems
-and finds them at claims 8 and 2. Both optional launchers need a C++17
+appear anywhere in the second file. Use `--expect` to guard against a
+missing request. This example finds `TRUTH` and `IDENTITY` at claims
+8 and 2. Both optional launchers need a C++17
 compiler and use the same proved image as `build/verified-holtrace`.
 
 ```sh
 make goals-checker
-build/check tests/goals.50 tests/truth.50
+build/check --expect 2 tests/goals.50 tests/truth.50
 ```
 
 The separate [file launcher](TASKS.md) takes a goal and required

@@ -1520,7 +1520,10 @@ theory. It uses preservation of membership in the theorem database.
 
 The C++ interpretation of the goals file, the association of type names
 with operator numbers, the choice of pins and the mapping of reported
-positions to requests are caller responsibilities. The HOL Light result
+positions to requests are caller responsibilities. The checks of shared
+unpinned definitions, labels and `--expect` also run in the launcher.
+Any type-variable renaming used to prove a requested goal appears as a
+`T` inference that the machine checks. The HOL Light result
 about intermediate claims refers to the actual parsed bytes. The two
 host HOL identities about pairing and abstraction explain the closing
 construction. There is no proof of the C++ transformation.

@@ -9,7 +9,7 @@ and a C++17 compiler. The small example needs no prover installation.
 
 ```sh
 make goals-checker
-build/check tests/goals.50 tests/truth.50
+build/check --expect 2 tests/goals.50 tests/truth.50
 build/check --show-task tests/goals.50 tests/truth.50
 ```
 
@@ -19,11 +19,14 @@ equation between two copies of the Boolean identity function.
 
 ```text
 accepted 2 goals with 1 declaration check
-goal 1 at proof claim 8
-goal 2 at proof claim 2
+goal 1 at proof claim 8 "TRUTH"
+goal 2 at proof claim 2 "IDENTITY"
 ```
 
 The claim numbers count `t` lines from **one** in the original proof.
+`--expect N` requires exactly `N` nonstandard axiom records, counting
+duplicates. For scripts, set this from an independent count of what
+you meant to request. An accidentally empty list then fails early.
 `--show-task` prints the exact combined goal, three allowed axioms and
 pins before checking. The short example also lists axiom-only symbols
 absent from its declarations. `--huge-pages` requests Linux page advice
@@ -40,27 +43,29 @@ options. Zero means success, 2 a launcher error such as a missing goal,
   and export names in this file do not request anything.
 * **Proof.** Each request must occur as a claim with no hypotheses.
   The order is immaterial. One claim can satisfy several requests.
-  Bound names can differ. Free variables must match in name and type.
+  Bound names can differ. Type variables can be renamed bijectively
+  throughout one goal. Free term variables must keep their names and
+  their types under that same renaming.
   An assumption `g |- g` cannot supply `|- g`. The checker reads the
   entire proof, including lines after the last match. An additional
   axiom in the proof is an error, even if it is a request in the first file.
-* **Definitions.** For nonempty requests the launcher takes the required
-  equations from the goals file. It follows dependencies through the
-  goals, the policy symbols present in the proof and the definitions
-  themselves. Both files need the corresponding `C` and `D` claims.
-  [Pruning](TASKS.md#how-do-i-select-a-named-theorem) can drop some of
-  these. Pins compare exactly, including bound names. An unpinned
-  axiom-only symbol must be absent from the proof's declaration manifest.
+* **Theorem labels.** A `/` record can name any earlier claim. A label
+  for the requested sequent anywhere in the goals file appears in the
+  verdict, even if it points to another proof of that sequent. The proof
+  may omit that label. If present it must name the same statement with
+  no hypotheses, even if another claim proves the requested goal.
+  Unrelated theorem labels can differ.
 * **Types.** The launcher matches type operators by name, assigns their
   numbers in proof order and orders the pins by the proof's declaration
   claims. An extra type can shift `box` from 3 to 4. It cannot replace its
   defining predicate, parameters or conversion functions. The
   [tests](tests/goals.py) exercise this case and swapped definitions.
-* **Zero requests.** A file containing just `HOLTrace 1` and a newline
-  asks for a full check under the standard axiom policy, with no external
-  definition pins. Every stored sequent must be derivable in the proof's
-  own checked theory. There is no requested conclusion. A zero-byte file
-  is an error.
+* **Zero requests.** Every stored sequent must be derivable in the
+  proof's checked theory. The definition checks below still apply.
+  With just `HOLTrace 1` and a newline as the specification there are
+  no pins. In that case the proof can choose its own legal definitions
+  even for constants occurring in the three permitted axioms. Use this
+  only to check the inferences. A zero-byte file is an error.
 
 Use standalone [HOLTrace 1 files](DESIGN.md#file-semantics) with LF
 line endings and one inference per claim. The first is a specification.
@@ -72,6 +77,36 @@ terms to a budget of 2^27 words per input. The [machine limits](TASKS.md#why-did
 also apply to the appended proof. Rejection establishes no mathematical
 conclusion.
 
+## Which names have to agree?
+
+**Required definitions** come from the goals file. The launcher follows
+the requested formulas, every symbol of the three allowed axioms that
+the goals file defines, and all their dependencies. The machine checks
+the resulting pins exactly, including binder and type-variable names.
+Both files need the corresponding `C` and `D` claims.
+[Pruning](TASKS.md#how-do-i-select-a-named-theorem) can drop some of
+these. Even with zero requests, defining a policy symbol in the goals
+file requires the proof to supply its definition. With at least one
+request, a policy symbol missing from the specification must also be
+absent from the proof's declarations.
+
+**Other shared definitions** are compared by the launcher. It reads
+the defining operands of `C` and `A` directly, so an unpublished
+definition theorem still counts. It compares named term and type
+structure, including the representation type, predicate, parameters and
+both conversion functions for a new type. The proof of nonemptiness
+can differ. A declaration outside the required set can be absent from
+either file. A conflict names the constant or type and stops the check.
+`--allow-unrelated-differences` turns only these additional conflicts
+into warnings. It leaves all pins and goal-label checks in force.
+
+HOL Light invents type-variable names such as `?1109982` using a session
+counter. For unpinned definitions only, the comparison permits a
+one-to-one renaming of `?` followed by decimal digits, consistently
+across the entire declaration. Explicit type names and term binders
+still compare literally. In a required definition, give ambiguous terms
+explicit types to avoid a session-dependent pin.
+
 ## How can a single-goal checker handle this?
 
 The [launcher](src/check_goals.cpp) leaves both files untouched. It
@@ -82,7 +117,10 @@ the candidate match have no power to authenticate an inference.
 
 1. Write `t` for `((\p:bool. p) = (\p:bool. p))`. Prove it by reflexivity.
    This is the final goal for zero requests.
-2. For each requested formula `g`, prove `g = g` by reflexivity (`R`).
+2. If a candidate uses other type-variable names, instantiate them
+   simultaneously with `T`. Matching keeps distinct type variables
+   distinct and never substitutes a concrete type for a variable.
+   For each requested formula `g`, prove `g = g` by reflexivity (`R`).
    Equality modus ponens (`P`) compares the selected claim with the left
    side modulo alpha and returns the right side with exactly the requested
    names. Explicitly claim `|- g`. For a single closed request this is
@@ -109,8 +147,9 @@ that subsequent records preserve membership in the theorem database.
 The same file proves the Boolean pairing and abstraction identities in
 host HOL. The claim theorem works directly on object-logic sequents.
 
-The C++ code interpreting the specification, building the combined task
-and reporting the match locations is outside those proofs. You rely on
+The C++ code interpreting the specification, checking labels and unpinned
+definitions, building the combined task and reporting the match locations
+is outside those proofs. You rely on
 it to express the requested statements and definitions faithfully, along
 with the [usual caller and system assumptions](SOUNDNESS.md#fermat-trust-boundary).
 Use `--show-task` to inspect what reaches the checker. For a reusable,
@@ -140,6 +179,12 @@ using `ADD_CLAUSES`. The other uses [`CHEAT_TAC`](tests/goals.ml) to
 emit the request as an extra axiom. Only the goals session uses that
 tactic. Passing its output as the proof fails.
 
+**Use `CHEAT_TAC` as the entire tactic for each request.** After earlier
+tactics it requests the current subgoal without its assumptions. The
+launcher warns if no labelled theorem in the goals file matches a
+request. This can catch an unintended subgoal. A warning can also just
+mean that you exported a legitimate request without a label.
+
 ```sh
 make test-goals-checker
 scripts/task-example.sh --goals
@@ -149,7 +194,29 @@ make prove-goals
 ```
 
 `make prove-goals` replays the additional HOL Light results and audits
-their axioms. The [machine replay](README.md#reproduce) is separate.
+their axioms. The [fresh replay log](benchmark/prove-goals.txt) includes
+the three statements and audit marker. The [machine replay](README.md#reproduce)
+is separate.
+
+### Can I request several theorems about a new type?
+
+The [specification](tests/coin-goals.ml) and [proof](tests/coin-proof.ml)
+independently introduce `htcoin` as a copy of the Booleans. One goal asks
+whether its representation function is injective. The other asks whether
+converting the result of a function to a Boolean and back recovers it.
+The proof reverses the order, changes bound names, and uses `B` for the
+function's argument type where the request uses `A`.
+
+```sh
+scripts/task-example.sh --multi &&
+build/check --expect 2 build/task-example/coin-goals.50 build/task-example/coin-proof.50 &&
+python3 tests/goals.py --multi
+```
+
+The two export sessions run in parallel. The check finds `COIN_INJECTIVE`
+at claim 1,708,813 and `COIN_EVAL` at 1,708,770. The suffix contains one
+type instantiation. The [replay log](benchmark/goals-names.json) includes
+the reference verifier's result on the augmented proof.
 
 ## What happened on Fermat?
 
@@ -169,14 +236,21 @@ and every pin with [the original declaration vectors](tests/anchors.tokens).
 | `tests/goals.ml` | `raw.50` | 1,708,717 | 50,421 | 20 |
 | `tests/goals.ml` | `retained.50` | 107,135 | 18,550 | 20 |
 
-The [run log](benchmark/goals.json) records a **71.16 s** Fermat run
-with 13.52 GiB peak RSS on one core of a shared host, with huge pages
-requested. The appended proof took 826 bytes. Each command includes
+The [replay with name checks](benchmark/goals-names.json) took **71.27 s**
+and 13.53 GiB peak RSS on one core of a shared host with huge pages
+requested. The 826-byte suffix matched the [original run](benchmark/goals.json)
+byte for byte. Each command includes
 reading **both** files, finding a match, building and printing the task,
 checking the augmented proof and saving the suffix. This is a different
 measurement from the [published checker timings](RESULTS.md#published-fermat-certificate).
 Bernstein's `holtrace-verify` also accepted each augmented file in a
 separate run outside the timed interval.
+
+The [type-name experiment](benchmark/goals-types.txt) found 59 shared
+constants that would have failed a literal comparison of generated type
+names. For example, the definition of `++` used `?1109982` in one file
+and `?1110025` in the other. The one-to-one renaming check resolved all
+59 differences without the override. All 26 required pins stayed exact.
 
 To reproduce, first generate the two exports above and put the Fermat
 files at `build/flt.50` and `build/fermat-sparse.50` using the linked
@@ -184,5 +258,8 @@ instructions. From the repository root with Python 3.11 or later, run
 
 ```sh
 make goals-checker build/measure
-python3 benchmark/goals.py >build/goals.json
+python3 benchmark/goals.py --multi >build/goals-names.json
 ```
+
+Omit `--multi` to skip the `htcoin` example. The script compares the
+three original suffix hashes to [the recorded values](benchmark/goals.json).

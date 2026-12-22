@@ -79,10 +79,13 @@ with TemporaryDirectory() as tmp:
     run(one, truth+"/1 OTHER\n")
     print("PASS: backward, absent, conflicting and unrelated labels, request count and warning")
 
-    # Alpha-renaming inside the proof of T is fine, but a change to the
-    # pinned definition (even just binder spelling) must be rejected.
+    # T is only shared when requesting the identity equation. When
+    # requesting T itself the pin is mandatory, even with the override.
+    allow = ["--allow-unrelated-differences"]
     renamed = truth.replace("d%p", "d%q")
     run(header, renamed)
+    run(middle, renamed, 2, 'shared definition of constant "T"')
+    run(middle, renamed, 0, "allowed by", allow)
     run(one, renamed, 100, "next pin 1, constant T")
     run(one.replace("C!T", "C7 T"), truth, 2, "C operand")
     # Two individually valid proofs of T = T. The definitions compare
@@ -94,7 +97,6 @@ with TemporaryDirectory() as tmp:
     for spec, other in [(first, second), (second, first)]:
         run(spec+request("!"), spec+"R$\nt!\n")
         run(spec+request("!"), other+"R$\nt!\n", 100, "next pin 1, constant T")
-        allow = ["--allow-unrelated-differences"]
         run(spec+request("!"), other+"R$\nt!\n", 100, "next pin 1, constant T", allow)
         run(spec, other+"R$\nt!\n", 2, 'shared definition of constant "T"')
         run(spec, other+"R$\nt!\n", 0, "allowed by", allow)
