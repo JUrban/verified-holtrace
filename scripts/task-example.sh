@@ -2,6 +2,7 @@
 # Export a small theorem with the standard HOLTrace tools after make setup.
 # Keep the instrumented prover separate from the machine proof builds.
 set -euo pipefail
+case "$*" in ""|--goals) ;; *) echo "usage: $0 [--goals]" >&2; exit 2 ;; esac
 cd "$(dirname "$0")/../build"
 base=$PWD
 out=$base/task-example
@@ -31,5 +32,21 @@ test "$(tail -1 raw.50)" = '/!TASK_ADD_ZERO'
 cd "$base/.."
 python3 scripts/task-prune.py "$work/raw.50" TASK_ADD_ZERO -o "$work/retained.50"
 mv "$work"/{raw,pruned,retained}.50 "$out/"
+if [[ $# == 1 ]]; then
+    # A separate, fresh HOL Light session requests the theorem as an X
+    # record. No CHEAT_TAC result is available to the proof exporter.
+    mkdir "$work/request"
+    (
+        cd "$work/request"
+        env EDITOR=env LINE_EDITOR=env "$base/holtrace-20261122/holtrace-save" \
+            >save.log 2>&1 <"$base/../tests/goals.ml"
+        if grep -aE '(^|# *)(Error|Exception)(:| in)|Parse error|Unbound (value|module)' save.log; then
+            exit 1
+        fi
+        test "$(tail -1 holtrace-*.50)" = '/!REQUEST'
+        mv holtrace-*.50 "$out/goals.50"
+    )
+    (cd "$out" && sha256sum goals.50)
+fi
 cd "$out"
 sha256sum raw.50 pruned.50 retained.50

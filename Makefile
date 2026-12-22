@@ -204,6 +204,9 @@ machine: check
 	scripts/prove.sh machine
 semantic:
 	scripts/prove.sh semantic
+.PHONY: prove-goals
+prove-goals:
+	scripts/prove.sh goals
 audit:
 	python3 scripts/check-audit.py
 	! grep -En '\b(new_axiom|mk_thm|CHEAT_TAC|admit|sorry|Obj\.magic)\b' proof/*.ml
@@ -2244,18 +2247,23 @@ link-checker: build/startup.bin build/digits.bin build/short.bin build/typed-goa
 	tail -c +641 build/verified-holtrace.image >build/verified-holtrace.bin
 	cmp build/typed.bin build/verified-holtrace.bin
 # Optional file-based task launcher. Reuse the published image verbatim.
-.PHONY: task-checker task-checker-deep link-task-checker test-task-checker
+.PHONY: task-checker task-checker-deep link-task-checker test-task-checker goals-checker test-goals-checker
+goals-checker: checker
+	$(MAKE) link-task-checker TASK_BIN=build/check TASK_SOURCE=src/check_goals.cpp
+test-goals-checker: goals-checker
+	python3 tests/goals.py
 task-checker: checker
 	$(MAKE) link-task-checker
 task-checker-deep: deep-checker
 	$(MAKE) link-task-checker TASK_CORE=build/checker-deep TASK_BIN=build/holtrace-task-deep TASK_SHA=f07f130415120878937e38c1dde33c5f4f29f7956b6c633ca33ad3d466775b99
 TASK_CORE = build/verified-holtrace
 TASK_BIN = build/holtrace-task
+TASK_SOURCE = src/file_task.cpp
 TASK_SHA = a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f
 link-task-checker: build/startup.bin build/digits.bin build/short.bin build/typed-goals.h
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_ADAPT -DHT_PAGE_OPTION -DHT_FILE_TASK -c src/typed_launch.c -o $(TASK_BIN)-launch.o
 	$(CC) -DHT_START_CORE='"$(TASK_CORE).bin"' -c src/startcall.S -o $(TASK_BIN)-call.o
-	$(CXX) $(CFLAGS) -std=c++17 src/file_task.cpp $(TASK_BIN)-launch.o $(TASK_BIN)-call.o -o $(TASK_BIN)
+	$(CXX) $(CFLAGS) -std=c++17 $(TASK_SOURCE) $(TASK_BIN)-launch.o $(TASK_BIN)-call.o -o $(TASK_BIN)
 	objcopy -O binary -j .ht_start $(TASK_BIN) $(TASK_BIN).image
 	cmp $(TASK_CORE).image $(TASK_BIN).image
 	echo '$(TASK_SHA)  $(TASK_BIN).image' | sha256sum -c -

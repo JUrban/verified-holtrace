@@ -46,6 +46,8 @@ struct Node {
     Id type, end;                        // exclusive preorder end
 };
 class Formula {
+    friend class Goals;
+    friend class GoalTree;
     const uint16_t *p, *limit;
     std::map<string,size_t> &arities;
     std::map<Type,Id> intern;

@@ -16,6 +16,11 @@ if [[ $1 == machine || $1 == exports || $1 == specified || $1 == outer || $1 == 
     cd s2n-bignum
 fi
 case $1 in
+  goals)
+    file=../proof/goals.ml
+    audit='check_axioms(); if List.exists (fun th -> hyp th <> [] || frees(concl th) <> []) [HT_FULL_EVERY_CLAIM;HT_GOAL_PAIR;HT_GOAL_ABS] then failwith "open goals theorem" else print_endline "GOALS_CHECKED";;'
+    marker=GOALS_CHECKED
+    ;;
   framer)
     file=../../proof/framer_identity.ml
     audit='check_axioms(); if hyp HT_FRAME_SUBROUTINE <> [] || frees(concl HT_FRAME_SUBROUTINE) <> [] || not(aconv (concl HT_FRAME_SUBROUTINE) ht_frame_spec) then failwith "incorrect framer identity" else (ht_framer_identity "../framer.sexp"; print_endline "FRAMER_CHECKED");;'

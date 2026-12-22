@@ -1,9 +1,10 @@
 // Untrusted HOLTrace 1 proposal and rejection diagnostics. Record offsets
-// let us expand only the final claim, its dependencies and X requests.
+// let us expand selected claims, their dependencies and X requests.
 #pragma once
 #include "task_term.hpp"
 #include <cstring>
 #include <string_view>
+#include <unordered_map>
 
 namespace task {
 using Rows = std::vector<Words>;
@@ -56,14 +57,18 @@ struct Cursor {
 };
 
 class Trace {
+    friend class Goals;
     struct Definition {
         Symbols keys;
         Id claim=SIZE_MAX;
         size_t order=0;
+        Id source=SIZE_MAX; // operand of C, or predicate of A
+        std::vector<string> descriptor;
     };
     struct TypeLine { string name; std::vector<Id> args; };
     std::vector<const char *> types, terms;
     std::map<string,size_t> operators{{"ind",0}};
+    const std::map<string,size_t> *renumber=nullptr;
     std::vector<Definition> defs;
     std::vector<Id> subsets;
     std::map<string,Id> owner;
@@ -115,8 +120,9 @@ class Trace {
             put(ws,518);
             for (Id a:args) emit_type(ws,a,depth+1);
         } else {
-            auto it=operators.find(name);
-            require(it!=operators.end(),"unknown type operator");
+            const auto &numbers=renumber ? *renumber : operators;
+            auto it=numbers.find(name);
+            require(it!=numbers.end() && operators.count(name),"unknown type operator "+name);
             put(ws,518); put(ws,519); put(ws,518);
             for (size_t k=0;k<it->second;k++) { put(ws,518); put(ws,516); }
             put(ws,516);
@@ -124,7 +130,8 @@ class Trace {
             put(ws,516);
         }
     }
-    Words expand(Id root) {
+    using Positions=std::vector<std::pair<Id,Id>>; // word offset and annotated type
+    Words expand(Id root,Positions *positions=nullptr) {
         Words ws;
         std::vector<Id> todo{root};
         while (!todo.empty()) {
@@ -133,6 +140,7 @@ class Trace {
             const char *p=terms.at(i);
             Cursor c=payload(p);
             Id type=c.index(std::lower_bound(types.begin(),types.end(),p)-types.begin());
+            if (positions) positions->emplace_back(ws.size(),type);
             if (*p=='e' || *p=='f') {
                 put(ws,*p=='e' ? 514 : 515);
                 Id a=c.index(i);
@@ -153,23 +161,38 @@ class Trace {
         }
         return ws;
     }
-    Id define(Symbols keys) {
+    Id define(Symbols keys,Id source) {
         Id i=defs.size();
         for (const auto &s:keys)
             require(owner.emplace(s,i).second,"duplicate declaration of "+label(s));
-        defs.push_back({std::move(keys)});
+        defs.push_back({std::move(keys),SIZE_MAX,0,source,{}});
         return i;
     }
     void subset(Cursor c) {
         c.index(types.size());
-        c.index(terms.size());
+        Id source=c.index(terms.size());
         c.index(claims);
         require(!c.s.empty() && c.s.front()==']',"expected A descriptor");
         c.s.remove_prefix(1);
         string name=c.field(), abs=c.field(), rep=c.field();
         size_t k=name=="prod" ? 1 : name=="num" ? 2 : 2+operators.size();
         require(operators.emplace(name,k).second,"duplicate type operator");
-        subsets.push_back(define({op(k),"c"+abs,"c"+rep}));
+        subsets.push_back(define({op(k),"c"+abs,"c"+rep},source));
+        defs.back().descriptor={name,abs,rep};
+        while (!c.s.empty()) defs.back().descriptor.push_back(c.field());
+    }
+    // A cheap prefilter for locating theorems anywhere in a file. Ignore
+    // types and variable names here. Never use a hash to decide equality.
+    std::vector<uint32_t> shapes;
+    std::vector<Id> requests,standard;
+    std::unordered_map<uint32_t,std::vector<std::pair<Id,Id>>> candidates;
+    uint32_t shape(char tag,Cursor c) const {
+        c.index(types.size());
+        if (tag=='d') return 1;
+        if (tag=='c') return uint32_t(std::hash<View>{}(c.s));
+        uint32_t a=shapes[c.index(terms.size())], b=shapes[c.index(terms.size())];
+        c.done();
+        return (a*0x85ebca6bu + b*0xc2b2ae35u) ^ uint32_t(tag);
     }
 public:
     size_t line=0, claims=0;
@@ -185,12 +208,13 @@ public:
             o<<"\n";
         }
     }
-    void read() {
+    enum class Mode { proposal, goals, proof };
+    void read(Mode mode=Mode::proposal) {
         constexpr View magic="HOLTrace 1\n";
         line=1;
         require(file.substr(0,magic.size())==magic,"expected HOLTrace 1 header");
         char pending=0;
-        Id def=SIZE_MAX;
+        Id def=SIZE_MAX, axiom=SIZE_MAX;
         Cursor last{};
         size_t last_count=0;
         for (const char *p=file.data()+magic.size();p<end;) {
@@ -202,12 +226,26 @@ public:
             if (pending=='X' && tag!='t')
                 throw std::invalid_argument("X must be followed immediately by t");
             if (tag=='a' || tag=='b') types.push_back(record);
-            else if (tag>='c' && tag<='f') terms.push_back(record);
-            else if (tag=='t') {
+            else if (tag>='c' && tag<='f') {
+                if (mode==Mode::goals || !candidates.empty()) shapes.push_back(shape(tag,c));
+                terms.push_back(record);
+            } else if (tag=='t') {
                 require(pending,"claim without an inference");
                 ++claims;
                 last=c;
                 last_count=terms.size();
+                if (mode==Mode::goals && pending=='X') {
+                    require(c.index(terms.size())==axiom,"X claim must repeat the requested term");
+                    c.done();
+                }
+                if (mode==Mode::proof && !candidates.empty()) {
+                    Cursor claim=c;
+                    Id root=claim.index(terms.size());
+                    if (claim.s.empty()) {
+                        auto it=candidates.find(shapes[root]);
+                        if (it!=candidates.end()) it->second.emplace_back(root,claims-1);
+                    }
+                }
                 if (pending=='C' || pending=='D') {
                     Id root=c.index(terms.size());
                     c.done();
@@ -222,25 +260,29 @@ public:
                 require(!pending || pending=='C',"overlapping inferences (one inference per claim)");
                 pending=tag;
                 if (tag=='C') {
-                    c.index(terms.size());
+                    Id source=c.index(terms.size());
                     require(!c.s.empty(),"missing definition name");
-                    def=define({"c"+string(c.s)});
+                    def=define({"c"+string(c.s)},source);
                 } else if (tag=='A') {
                     subset(c);
                 } else if (tag=='D') {
                     def=subsets[c.index(subsets.size())];
                     c.done();
                 } else if (tag=='X') {
-                    Words ax=expand(c.index(terms.size()));
+                    axiom=c.index(terms.size());
+                    Words ax=expand(axiom);
                     c.done();
                     bool ok=false;
                     for (auto v:ht_standard)
                         if (v.count==ax.size() && std::equal(ax.begin(),ax.end(),v.words)) ok=true;
-                    require(ok,"X is outside the fixed eta, choice and infinity policy");
+                    if (mode==Mode::goals) (ok ? standard : requests).push_back(axiom);
+                    else require(ok,"X is outside the fixed eta, choice and infinity policy");
                 }
             }
         }
-        require(!pending && claims,"expected a final claim");
+        require(!pending,"unfinished inference at EOF");
+        if (mode!=Mode::proposal) return;
+        require(claims,"expected a final claim");
         goal=last.index(last_count);
         require(last.s.empty(),"last claim has hypotheses");
     }
