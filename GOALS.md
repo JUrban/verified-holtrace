@@ -79,16 +79,31 @@ conclusion.
 
 ## Which names have to agree?
 
-**Required definitions** come from the goals file. The launcher follows
-the requested formulas, every symbol of the three allowed axioms that
-the goals file defines, and all their dependencies. The machine checks
-the resulting pins exactly, including binder and type-variable names.
-Both files need the corresponding `C` and `D` claims.
-[Pruning](TASKS.md#how-do-i-select-a-named-theorem) can drop some of
-these. Even with zero requests, defining a policy symbol in the goals
-file requires the proof to supply its definition. With at least one
-request, a policy symbol missing from the specification must also be
-absent from the proof's declarations.
+**Required definitions** come from the goals file. The launcher pins
+every defined symbol in a requested formula and follows all dependencies
+of each pin. Both files need the corresponding `C` or `D` claim.
+[Pruning](TASKS.md#what-if-pruning-loses-a-required-declaration-claim)
+can keep a declaration but drop its claim. That still fails.
+
+**Symbols used only by the allowed axioms** can be absent from a
+pruned proof. For example, a proof of `T` can omit `ONTO` entirely.
+The launcher checks the proof's declaration list for each such omission.
+If both files declare the symbol, its definition and dependencies are
+required, even with zero requests. If only the proof declares it, the
+check fails unless there are zero requests. A header-only goals file
+still lets you check just the inferences.
+
+**Generated type variables** can have different names across HOL Light
+sessions. For each declaration, the launcher compares the defining
+operands with one consistent, one-to-one renaming of names consisting
+of `?` followed by decimal digits. This includes the ordered parameters
+of a new type. Other type variables and all term names, even a term
+variable called `?1`, must agree literally. For a required definition,
+only a full match allows the launcher to rewrite the type variables in
+the **goals file's equation** using the proof's spelling. The machine
+checks the resulting pin exactly. `--show-task` shows that spelling.
+The requested formula retains its own names. This rule is specific to
+the two-file launcher. [Saved file tasks](TASKS.md) keep their exact pins.
 
 **Other shared definitions** are compared by the launcher. It reads
 the defining operands of `C` and `A` directly, so an unpublished
@@ -99,13 +114,6 @@ can differ. A declaration outside the required set can be absent from
 either file. A conflict names the constant or type and stops the check.
 `--allow-unrelated-differences` turns only these additional conflicts
 into warnings. It leaves all pins and goal-label checks in force.
-
-HOL Light invents type-variable names such as `?1109982` using a session
-counter. For unpinned definitions only, the comparison permits a
-one-to-one renaming of `?` followed by decimal digits, consistently
-across the entire declaration. Explicit type names and term binders
-still compare literally. In a required definition, give ambiguous terms
-explicit types to avoid a session-dependent pin.
 
 ## How can a single-goal checker handle this?
 
@@ -216,7 +224,16 @@ python3 tests/goals.py --multi
 The two export sessions run in parallel. The check finds `COIN_INJECTIVE`
 at claim 1,708,813 and `COIN_EVAL` at 1,708,770. The suffix contains one
 type instantiation. The [replay log](benchmark/goals-names.json) includes
-the reference verifier's result on the augmented proof.
+the reference verifier's result on the augmented proof. When combining
+goals, the launcher emits the right abstraction before the left. GCC 13
+and Clang 18 both reproduced the published 1,105-byte suffix. The
+[tests](tests/goals.py) check its SHA-256 with `--multi`. To repeat
+the test with Clang after the default build, run
+
+```sh
+make link-task-checker TASK_BIN=build/check-clang TASK_SOURCE=src/check_goals.cpp CXX=clang++
+python3 tests/goals.py --multi --binary build/check-clang
+```
 
 ## What happened on Fermat?
 
@@ -263,3 +280,33 @@ python3 benchmark/goals.py --multi >build/goals-names.json
 
 Omit `--multi` to skip the `htcoin` example. The script compares the
 three original suffix hashes to [the recorded values](benchmark/goals.json).
+
+## Can a different session supply a required definition?
+
+Yes. The [cross-session replay](benchmark/goal-pins.json) requests
+`PATH_CONNECTED_IMP_CONNECTED` from Multivariate. It says that every
+path-connected set is connected. The definition of `path_connected`,
+one of the 59 differences above, is required here. Its type variable is
+`?1122993` in `flt.50` and `?1123036` in `fermat-sparse.50`.
+
+The [script](benchmark/goal-pins.py) cuts the two files at claims
+5,561,114 and 4,405,551 respectively. It restores the theorem label for
+display and adds `X@` and `t@` to the request side. It leaves all
+definitions and type names intact. Either prefix can supply the proof.
+Both checks passed with 121 pins and no override. In each direction
+the exact goal, three axioms and all pins matched the task proposed
+separately from the proof. Pin 121 used the proof's generated name.
+
+The same script runs Bernstein's `holtrace-prune TRUTH` on `hol_lib.50`.
+The 239-byte proof passed against the full `raw.50` session with an
+added request for `T` (one pin) and against that session unchanged
+(zero requests and zero pins). Bernstein's verifier accepted all four
+proofs with their suffixes.
+
+With `make reference`, `scripts/task-example.sh --goals` and the two
+Fermat files above, reproduce these checks with
+
+```sh
+make goals-checker task-checker
+python3 benchmark/goal-pins.py >build/goal-pins.json
+```

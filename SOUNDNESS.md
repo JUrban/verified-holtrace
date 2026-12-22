@@ -1523,10 +1523,22 @@ with operator numbers, the choice of pins and the mapping of reported
 positions to requests are caller responsibilities. The checks of shared
 unpinned definitions, labels and `--expect` also run in the launcher.
 Any type-variable renaming used to prove a requested goal appears as a
-`T` inference that the machine checks. The HOL Light result
-about intermediate claims refers to the actual parsed bytes. The two
-host HOL identities about pairing and abstraction explain the closing
-construction. There is no proof of the C++ transformation.
+`T` inference that the machine checks.
+
+For each required declaration the [launcher](src/goals.hpp) can match
+generated type names (`?` followed by digits) bijectively and encode
+the goals file's equation in the proof's spelling. This comparison is
+outside the proof. The image still checks each supplied equation exactly.
+For an axiom-only symbol defined in the goals file but omitted by a
+pruned proof, the [caller](src/typed_launch.c) checks absence from the
+declaration list passed to the image. This guard applies even with zero
+requests. A zero-request specification leaves axiom symbols it does
+not define unconstrained unless another required pin depends on them.
+
+The HOL Light result about intermediate claims refers to the actual
+parsed bytes. The two host HOL identities about pairing and abstraction
+explain the closing construction. There is no proof of the C++
+transformation.
 
 ### Library instances
 

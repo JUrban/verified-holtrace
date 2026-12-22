@@ -1,0 +1,77 @@
+{
+  "revision": "fb348c8d92c76ee74fc01c82d1f9ce8d67281417",
+  "ht_start_sha256": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f",
+  "source_sha256": {
+    "build/hol_lib.50": "96c2a80e050b34d34357cb69d5010d521e0c1f8f58067c73ea46082cd733e93e",
+    "build/task-example/raw.50": "4b993e9a60bf9d1e50b62cdf688214edf76f91964860f919e367c2fad3b4bd82",
+    "build/flt.50": "b549cdb760922ff7799ea33c86caf8df9ff33779bc3299859dac999897685f69",
+    "build/fermat-sparse.50": "edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac"
+  },
+  "results": [
+    {
+      "goals": "flt-goals.50",
+      "goals_sha256": "0e6163c4e94d9f802147794e1df200b0a3b1d383303f3280b4448cc957588b81",
+      "proof": "fermat-sparse-proof.50",
+      "proof_sha256": "201345fa1c6a5bb05362fa8881512bb7ce5b5e112c13c42c1697c0139af5cea6",
+      "proof_bytes": 146609524,
+      "proof_claims": 4405551,
+      "verdict": "accepted 1 goal with 121 declaration checks",
+      "display_sha256": "17891315be44a32c9518356f8859ac85547a04e5b33fb10fc489175a80d93faf",
+      "suffix_bytes": 292,
+      "suffix_sha256": "54d5287f5b76b838032a33a46a30b15ff3391015b7223ee009ba343852576dd5",
+      "match": "goal 1 at proof claim 4405551 \"PATH_CONNECTED_IMP_CONNECTED\"",
+      "matches_proposal": true,
+      "task_sha256": "85fde623a88196137cd73e48900126e4fb2d2b4700770c68505253084fa91b12",
+      "pin_121_generated_type": "?1123036",
+      "reading_aid": "goal (!s:(-> (type#16 type#7 (tv \"N\")) bool). ((path_connected s) ==> (connected s)))",
+      "holtrace_verify": "verified 146609816 bytes, 18730551 lines, 83234 types, 9836206 terms, 4405555 infs, 4405554 thms, 23 typedefs"
+    },
+    {
+      "goals": "fermat-sparse-goals.50",
+      "goals_sha256": "9b65eb2d6a19d6b92d9e28cdd6113ab29d53deb9e6089955a4bc8efbafead097",
+      "proof": "flt-proof.50",
+      "proof_sha256": "53831d9d25aced6a102e2bf661e72fd8b3bc7e975b7019c9a5912b43d756e433",
+      "proof_bytes": 160600271,
+      "proof_claims": 5561114,
+      "verdict": "accepted 1 goal with 121 declaration checks",
+      "display_sha256": "a9a4fd205eb42134ecbd787b0f742d5576da6f71cd037c4c935cf2273a2d5d44",
+      "suffix_bytes": 292,
+      "suffix_sha256": "5be22473274c57008c5668d0891756fefa3da09c9e35a4d9f8bf0966b6ff738a",
+      "match": "goal 1 at proof claim 5561114 \"PATH_CONNECTED_IMP_CONNECTED\"",
+      "matches_proposal": true,
+      "task_sha256": "a5acb9eb7600d0a0d124e5ea60d5f4948dc4a8e50d433fcd434eeda250921590",
+      "pin_121_generated_type": "?1122993",
+      "reading_aid": "goal (!s:(-> (type#15 type#12 (tv \"N\")) bool). ((path_connected s) ==> (connected s)))",
+      "holtrace_verify": "verified 160600563 bytes, 22136639 lines, 87989 types, 10920018 terms, 5561118 infs, 5561117 thms, 22 typedefs"
+    },
+    {
+      "goals": "truth-goals.50",
+      "goals_sha256": "13b3b530f29fe5f3826a91667d0ab7cf2885dac4732d8f9eca4cf1fdf526fc38",
+      "proof": "truth.50",
+      "proof_sha256": "866816be4280d939fe0d03da697e30e4bf82809b736fb8a4508348fa93b15f8b",
+      "proof_bytes": 239,
+      "proof_claims": 8,
+      "verdict": "accepted 1 goal with 1 declaration check",
+      "display_sha256": "2cf7c0e0facd60eca8e232aa743581cb8e0d8fe11cf67d2b1d27c4958aff6003",
+      "suffix_bytes": 133,
+      "suffix_sha256": "5654a0420de41ed6b9a94c7d6e2b19cc1792c6d4f2d0543f5c891642dd78a883",
+      "match": "goal 1 at proof claim 8 \"TRUTH\"",
+      "matches_proposal": true,
+      "task_sha256": "74d0e636a98334a235369c9b1b87f21a7522854f262920cd4e163d1b34a39acf",
+      "holtrace_verify": "verified 372 bytes, 68 lines, 12 types, 31 terms, 11 infs, 11 thms, 0 typedefs"
+    },
+    {
+      "goals": "raw.50",
+      "goals_sha256": "4b993e9a60bf9d1e50b62cdf688214edf76f91964860f919e367c2fad3b4bd82",
+      "proof": "truth.50",
+      "proof_sha256": "866816be4280d939fe0d03da697e30e4bf82809b736fb8a4508348fa93b15f8b",
+      "proof_bytes": 239,
+      "proof_claims": 8,
+      "verdict": "accepted 0 goals with 0 declaration checks",
+      "display_sha256": "c9eac6368f6bdd9991b5e8bb1455b615d11fa96e9b0c01d8a96b1dd58ff462ab",
+      "suffix_bytes": 79,
+      "suffix_sha256": "c06b20ae3ac3d61750ee5125f775280b78e1c85ef52511321ebba2088d999aff",
+      "holtrace_verify": "verified 318 bytes, 59 lines, 11 types, 27 terms, 9 infs, 9 thms, 0 typedefs"
+    }
+  ]
+}
