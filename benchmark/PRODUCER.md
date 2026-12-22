@@ -182,7 +182,7 @@ entire proof.
 
 ## Reproduction
 
-After [setup](../README.md#reproduce) with OCaml 4.14.1, choose a
+After [setup](../REPRODUCE.md#build-and-prove-the-checker) with OCaml 4.14.1, choose a
 local CPU. The first two commands need no FLT export.
 
 ```sh
@@ -195,7 +195,7 @@ It always rechecks proofs and rebuilds all reductions. To regenerate
 independently, run `python3 benchmark/production.py --dir build/second-study`
 and compare stdout with `benchmark/producer-prime.json`.
 
-After [generating the twenty cuts and pruned file](../README.md#fermat),
+After [generating the twenty cuts and pruned file](../REPRODUCE.md#fermat),
 let the first command create `build/attribution`. The full command
 reruns the join, the pruner and all seven reductions. Allow about
 60 GB of additional disk space. Only the diagnostic files persist.

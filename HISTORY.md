@@ -50,7 +50,7 @@ See the [current checker](README.md) for the general task theorem, FLT reproduct
 
 ## Earlier tests and examples
 
-After [setup](README.md#reproduce), the following commands reproduce the intermediate stages.
+After [setup](REPRODUCE.md#build-and-prove-the-checker), the following commands reproduce the intermediate stages.
 
 ```sh
 make -j2 prove         # earlier semantics, machine and extension suites
@@ -351,7 +351,7 @@ its proof and open work, see [current status](STATUS.md).
 | Tested in an executable | [Eight-rule harness](tests/claims.c) | Its x86 code handles U, R, B and EOF. It uses C for V, E, F, P and Z. |
 | Tested in an assembly harness | [All ten operand forms](tests/fixed.c) | The 5990-byte prefix adds S and T. A C observer checks operand identities and advances the theorem count. It skips inference validation. |
 | Independent kernel replay | [Full pruned file](RESULTS.md#independent-kernel-replay-of-the-pruned-file) | Fresh HOL Light checked every claim without imports and confirmed the exact closed FLT conclusion and unchanged axioms. |
-| Independent checks | [Claim diagnostic](RESULTS.md#comparing-hypothesis-lists) and [Fermat run](README.md#fermat) | [All 20 cuts](benchmark/segments-20.json) passed C and HOL Light replay. The Python linker resolved the imports and identified the same three axioms. The machine theorem concerns single files. |
+| Independent checks | [Claim diagnostic](RESULTS.md#comparing-hypothesis-lists) and [Fermat run](REPRODUCE.md#fermat) | [All 20 cuts](benchmark/segments-20.json) passed C and HOL Light replay. The Python linker resolved the imports and identified the same three axioms. The machine theorem concerns single files. |
 | Timing experiment | [Single-file Fermat proofs](RESULTS.md#single-file-fermat-proof) | C accepted five runs each. Medians were 235.43 s joined and 137.36 s pruned. No independent axiom or target check in the C timing. |
 | Timing experiment | [Candle kernel replay](benchmark/candle/README.md#measurements) | Replays prime.50 and the first Fermat cut, pruned and unpruned. The [full replay](benchmark/candle/README.md#fermats-last-theorem) linked all 20 cuts and matched the closed FLT statement and three axioms. The reader and its report are unverified. |
 | Proved in HOL Light | [Name freshness](proof/manifest_fresh.ml) and [equation decoding](proof/defhead_equation.ml) | The 114-byte manifest guard rejects repeated or reserved names. The 231-byte equation test identifies the typed body and checks the name. |

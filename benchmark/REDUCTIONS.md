@@ -1,6 +1,6 @@
 # Native Fermat proof reductions
 
-The [reproduction command](../README.md#reproduce-a-shorter-native-proof)
+The [reproduction command](../REPRODUCE.md#reproduce-a-shorter-native-proof)
 builds one certificate per stage. Every retained file is independently
 checkable from the beginning with the same goal, three allowed axioms
 and 26 declaration checks. The untrusted producer can be discarded.

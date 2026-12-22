@@ -52,8 +52,8 @@ the PDF into Bash in any empty directory.
 ## How can I regenerate the proof?
 
 For the much larger experiment, first read the
-[full setup](../README.md#reproduce),
-[export instructions](../README.md#fermat) and
+[full setup](../REPRODUCE.md#build-and-prove-the-checker),
+[export instructions](../REPRODUCE.md#fermat) and
 [space requirements](../CHALLENGE.md#reproduction).
 Adjust CPU numbers to match your host. From the same directory as above,
 run the second script with the same `paper_dir` setting.

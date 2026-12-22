@@ -39,6 +39,18 @@ substitution and binder work per claim.
 3. The [combined checker](RESULTS.md#combined-checker) passed its clean proof and paired runs. The [fused application handler](RESULTS.md#clean-fused-proof) also passed the full proof. The [balanced comparisons](RESULTS.md#matched-runs-on-shorter-native-proofs) separate changes to proof size from changes to checker speed. The [unmodified C comparison](RESULTS.md#fused-application-without-page-advice) used no page advice. The [direct x86 comparison](RESULTS.md#comparing-the-two-x86-images-without-page-advice) found no clear gain for fusion under that policy. Keep both controls. For future changes measure [close visits and projection entries](RESULTS.md#why-term-placement-helps) alongside elapsed time. The partitioned layout saved work on both counts.
 4. Keep the [linked route](RESULTS.md#linked-fermat-replays) for independent replay. Refine the [proved segment induction](EXTENSIONS.md#segmented-reference-checker) to machine code and test it on the twenty files. Keep restored contexts, hashes and generated summaries outside the trusted inputs. The [model construction](EXTENSIONS.md#model-extension) now takes an explicit universe supporting infinity.
 
+## Checking goals of your choice
+
+The [two-file interface](GOALS.md) reuses the proved image. The C++ code
+that reads the goals file, compares names and builds the task is outside
+the proof.
+
+1. Reduce that part. One route is to verify the reading of the goals file
+   and the construction of the task. Another is a second, independent
+   implementation whose tasks and suffixes must agree byte for byte.
+2. Provide a tool that merges traces, as Bernstein suggested, so that
+   proofs from several sessions can be checked as one file.
+
 ## Reclaiming the archive
 
 [Logical retirement](RESULTS.md#logical-retirement-of-theorems)

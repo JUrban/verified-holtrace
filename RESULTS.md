@@ -64,7 +64,7 @@ reference binaries. To audit the archived data, run `make test-pages`.
 
 ## Linked Fermat replays
 
-The [upstream run](README.md#fermat) exited successfully with the exact
+The [upstream run](REPRODUCE.md#fermat) exited successfully with the exact
 closed FERMAT_LAST_THEOREM conclusion and only ETA_AX, SELECT_AX and
 INFINITY_AX. The [20 segments](benchmark/segments-20.json) contain
 6,423,149,474 bytes, 821,039,030 lines and 207,528,152 claims. HOL Light
@@ -84,7 +84,7 @@ work differed. Candle checked 122,200 imports against earlier exports,
 while C accepted imports as axioms in each segment. Each checker used
 one thread. Other jobs overlapped on the host. These times exclude the
 separate four-worker Python linking pass. The x86 checker uses the
-single-file input described below. For reproduction see the [upstream commands](README.md#fermat)
+single-file input described below. For reproduction see the [upstream commands](REPRODUCE.md#fermat)
 and [Candle instructions](benchmark/candle/README.md#fermats-last-theorem).
 
 The linker's [printed goal and dependencies](benchmark/fermat-target.txt)
@@ -94,7 +94,7 @@ also fixes the meaning of ONE_ONE and ONTO for the axiom policy.
 
 ## Single-file Fermat proof
 
-[Conversion](README.md#single-file-conversion) retained 207,386,250 claims
+[Conversion](REPRODUCE.md#single-file-conversion) retained 207,386,250 claims
 in 6,775,192,809 bytes. The SHA-256 of joined.50 is
 `cbcc78988ae79518a2a15759b0d2c2f085ea616a8126a61fa10c1a37830b0a2a`.
 A second conversion on CPU 17 matched the first byte for byte.
@@ -351,7 +351,7 @@ used neither last-use hints nor the diagnostic hook.
 `CPU=18 make replay-single` finished with `SINGLE_REPLAY_OK` on the
 3,915,837,298-byte file above. The [script](scripts/replay-single.sh)
 starts HOL Light afresh, disables theorem imports, compares the claims
-and checks the exact closed conclusion. The [source lock](README.md#source-lock)
+and checks the exact closed conclusion. The [source lock](REPRODUCE.md#source-lock)
 identifies the unmodified HOLTrace restore worker. Its counts were
 
 | Items | Total | Matched existing | Introduced |
@@ -374,7 +374,7 @@ proof file and its own initialized state.
 
 Ubuntu 24.04.3, Linux 7.0.0-44-generic x86-64, glibc 2.39. Intel Xeon Platinum 8173M, nominal 2 GHz, 56 physical cores and 112 logical processors exposed by /proc/cpuinfo. MemTotal 263665776 KiB. No control over frequency or turbo and no exclusive host access. CPU 18 was pinned unless specified otherwise, with concurrent proof work on the host. Hardware cycles were unavailable under perf_event_paranoid=4.
 
-GCC 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.2), GNU binutils 2.42. [Source revisions](README.md#source-lock) and [input hashes](scripts/setup.sh) are pinned. The reference build runs `make -B -j4 DSECCOMP= LIBSECCOMP= holtrace-verify holtrace-prune` in the release tree, with upstream `gcc -O3 -fwrapv -Wall -Wextra -g -march=native -mtune=native`. Debug paths and native CPU tuning can change the reference binary hash. [Makefile](Makefile) records all slice flags. The x86 implementation is assembled directly.
+GCC 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.2), GNU binutils 2.42. [Source revisions](REPRODUCE.md#source-lock) and [input hashes](scripts/setup.sh) are pinned. The reference build runs `make -B -j4 DSECCOMP= LIBSECCOMP= holtrace-verify holtrace-prune` in the release tree, with upstream `gcc -O3 -fwrapv -Wall -Wextra -g -march=native -mtune=native`. Debug paths and native CPU tuning can change the reference binary hash. [Makefile](Makefile) records all slice flags. The x86 implementation is assembled directly.
 
 Each row uses five fresh processes reading identical uncompressed local files through stdin, with the file cache warmed by SHA-256. [The timer](benchmark/run.py) starts before launching [a small wait4 helper](benchmark/measure.c) and stops after exit and output validation. It includes process launch, reading input and result reporting. User and system times are separate medians in seconds. RSS is the largest child peak in KiB. These are warm-file measurements. The [separate input tests](#local-storage-and-compressed-input) include cold page-cache starts.
 
@@ -1067,7 +1067,7 @@ bool and fun from the last two columns. Internal nodes increased the
 dictionary count by 6.90% for pruned FLT and 9.83% for joined FLT.
 These ratios do not estimate the cost of the full checker.
 
-After [single-file conversion](README.md#single-file-conversion) and
+After [single-file conversion](REPRODUCE.md#single-file-conversion) and
 pruning, reproduce in Bash with
 
 ```sh
@@ -3430,7 +3430,7 @@ run. The slowest C and x86 samples spent 19.23 s and 15.80 s in
 the kernel respectively. We retained both runs. Other cores were
 checking proofs, regenerating the input and profiling the control
 layout during parts of the series. Use `CPU=17 make bench-fused-partition`
-after the [placement step](README.md#reproduce-a-shorter-native-proof).
+after the [placement step](REPRODUCE.md#reproduce-a-shorter-native-proof).
 Compare with the [original proof and unmodified C](#fused-application-without-page-advice)
 only within that separate series.
 

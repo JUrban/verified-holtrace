@@ -72,6 +72,9 @@ establish a witness with no assumptions. The checker also validates
 the proposed abstraction and representation laws. A declaration supplied
 by the caller for comparison never becomes a theorem just by being there.
 
+For a statement of your own, a [second file](GOALS.md) lists the goals and
+their definitions, and the caller builds the task from it.
+
 ## The machine theorem, line by line
 
 [HT_START_TASK_MACHINE](proof/startup_machine.ml#L14) is the result for

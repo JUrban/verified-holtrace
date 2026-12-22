@@ -96,28 +96,37 @@ and discharged them with ordinary kernel rules.
 
 ## Can I check my own HOL Light theorem?
 
-Yes. Use the [file launcher](TASKS.md) for a standalone HOLTrace 1
-proof with a closed Boolean conclusion. With an already reviewed task,
-run
+Yes. State it in a goals file, export the proof separately and run
+
+```sh
+make goals-checker
+build/check --expect 1 goals.50 allegedproof.50
+```
+
+[GOALS.md](GOALS.md#how-do-i-check-a-theorem-from-hol-light) goes through
+this step by step. The goals file fixes the statement and what its symbols
+mean. The proof file can come from anyone.
+
+With just a proof file, the [task launcher](TASKS.md) can suggest the last
+claim and the definitions it depends on. Compare the statement, permitted
+axioms and definitions with what you intended, then keep the approved task
+fixed across proof attempts. For an earlier theorem,
+[prune to its name first](TASKS.md#how-do-i-select-a-named-theorem).
 
 ```sh
 make task-checker
+build/holtrace-task propose X.50 -o X.task
+build/holtrace-task show X.task
 build/holtrace-task check --task X.task X.50
 ```
 
-If you only have the trace, `build/holtrace-task propose X.50 -o X.task`
-can suggest the last claim and its dependencies. For an earlier theorem,
-[prune to its name first](TASKS.md#how-do-i-select-a-named-theorem). Use
-`build/holtrace-task show X.task` and compare the statement, permitted
-axioms and definitions with what you intended. Keep the approved task
-fixed across proof attempts. The task file cannot authorize more axioms.
+Neither a goals file nor a task file can authorize more axioms.
 
 The [original launcher](src/typed_launch.c) retains its built-in tasks.
 Its `prime` and `multi` [library tasks](SOUNDNESS.md#library-instances)
 check `ONE_OR_PRIME` and `JORDAN_SCHOENFLIES_S2` in the theories defined
-by those traces. They leave the declaration list empty. The file launcher
-can require the definitions too. Its default checks reject missing pins
-for the goal and its dependencies.
+by those traces. They leave the declaration list empty. The two launchers above require
+the definitions too.
 
 For a named HOL Light corollary, prove that the vectors encode the
 intended task and specialize [the generic theorem](proof/startup_machine.ml).

@@ -306,7 +306,7 @@ not prove consistency or discharge the underlying model assumptions.
 
 ## How can I replay the downloads in the other kernels?
 
-For this longer check, first install the [full build prerequisites](README.md#reproduce),
+For this longer check, first install the [full build prerequisites](REPRODUCE.md#build-and-prove-the-checker),
 including the native OCaml compiler, C++17, GNU time and GNU Make 4.3
 or newer. [Candle setup](benchmark/candle/README.md#reproduce) is
 separate. Allow at least 32 GiB of available RAM. Pick an available

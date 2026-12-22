@@ -34,6 +34,81 @@ for the checker arenas. Check the exit status even when using display
 options. Zero means success, 2 a launcher error such as a missing goal,
 100 a checker rejection and 111 a system or resource error.
 
+## How do I check a theorem from HOL Light?
+
+You write two short scripts, export each from its own HOL Light session
+and compare the results. The export needs a HOL Light with Bernstein’s
+HOLTrace tools ([installation](https://holtrace.cr.yp.to/install.html),
+[`holtrace-save`](https://holtrace.cr.yp.to/save.html)). The check does not.
+
+**1. Say what you want** in `goals.ml`. Write the definitions, then each
+theorem with `CHEAT_TAC` as its whole proof. This is the file to read
+carefully, because it decides what the answer means.
+
+```ocaml
+let double = new_definition `double n = n + n`;;
+let EVEN_DOUBLE = prove (`!n. EVEN (double n)`, CHEAT_TAC);;
+holtrace_nameonethm ("EVEN_DOUBLE",EVEN_DOUBLE);;
+holtrace_stop();;
+```
+
+**2. Prove it** in `proof.ml`, which someone else may have written.
+It has the same definitions and a real proof.
+
+```ocaml
+let double = new_definition `double n = n + n`;;
+let EVEN_DOUBLE = prove
+ (`!n. EVEN (double n)`, REWRITE_TAC[double; EVEN_ADD]);;
+holtrace_nameonethm ("EVEN_DOUBLE",EVEN_DOUBLE);;
+holtrace_stop();;
+```
+
+**3. Export both**, each in a directory of its own, with `holtrace-save`
+from your HOLTrace installation. HOL Light continues after an error, so
+look for `Error` or `Exception` in `save.log`.
+
+```sh
+mkdir goals.d proof.d
+(cd goals.d && env EDITOR=env LINE_EDITOR=env holtrace-save <../goals.ml >save.log 2>&1)
+(cd proof.d && env EDITOR=env LINE_EDITOR=env holtrace-save <../proof.ml >save.log 2>&1)
+```
+
+Each session writes one file called `holtrace-*.50`. It starts with HOL
+Light’s own library, so even a small example is about 45 MB. Checking
+one of that size [took 1.3 seconds](benchmark/goals-names.json).
+
+**4. Check** the two files with `build/check` from this repository. Give
+the number of theorems you asked for.
+
+```sh
+build/check --expect 1 goals.d/holtrace-*.50 proof.d/holtrace-*.50
+```
+
+If it says `accepted 1 goal`, then `!n. EVEN (double n)` follows from HOL
+Light’s three axioms, with `double`, `EVEN`, `+` and everything under them
+defined as in the goals file. Add `--show-task` to see exactly what was
+asked, including these definitions.
+
+The [example script](scripts/task-example.sh) contains the full sequence
+of commands we use, including the installation of the HOLTrace tools at
+pinned versions. [Two more examples](#can-i-try-a-real-hol-light-export)
+come with their expected results.
+
+## What if it fails?
+
+| Message | Likely reason |
+|---|---|
+| `missing goal 1` | The proof file has no such theorem, or only one with hypotheses. A more general theorem does not count. Compare the statements and their types. |
+| `expected 2 requests, found 1` | The goals file does not ask for as many theorems as you said. Look for errors in its `save.log`. |
+| `X is outside the fixed eta, choice and infinity policy` | The proof uses another axiom. A leftover `CHEAT_TAC` does this. |
+| `conflicting shared definition of …` | The two files define this name differently. |
+| `rejected: … next pin 1, constant …` | The same for a definition that your goals depend on. |
+| `missing C or D claim for …` | Pruning dropped the statement of a definition. Try [`task-prune.py`](TASKS.md#what-if-pruning-loses-a-required-declaration-claim) on the original file. |
+| `rejected: … inspect inference/claim …` | A step is wrong, or a [size limit](TASKS.md#why-did-a-check-fail) was reached. |
+| Warning `no matching labelled theorem` | `CHEAT_TAC` came after another tactic and asked for a subgoal, or you exported the theorem without a name. |
+
+A failure never shows that a theorem is false.
+
 ## What do I put in the files?
 
 * **Goals.** Use HOLTrace 1. Each `X` must be followed immediately by
@@ -203,7 +278,7 @@ make prove-goals
 
 `make prove-goals` replays the additional HOL Light results and audits
 their axioms. The [fresh replay log](benchmark/prove-goals.txt) includes
-the three statements and audit marker. The [machine replay](README.md#reproduce)
+the three statements and audit marker. The [machine replay](REPRODUCE.md#build-and-prove-the-checker)
 is separate.
 
 ### Can I request several theorems about a new type?

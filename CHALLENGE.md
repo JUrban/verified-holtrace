@@ -1,7 +1,7 @@
 # Shorten the proof of Fermat’s Last Theorem
 
 The score is the **number of theorem claims** in a complete HOLTrace 1
-file accepted from the beginning by the [released checker](README.md#reproduce).
+file accepted from the beginning by the [released checker](README.md#try-it-yourself).
 Lower is better. The original [project specification](HANDOFF.md)
 remains the reference for checker verification.
 
@@ -52,8 +52,8 @@ To run the checker on the published proof, follow the
 file with `zstd -T4 -6 -c build/fermat-sparse.50` using zstd 1.5.5.
 The score and timings refer to the uncompressed bytes.
 
-To regenerate the proof, start with [setup](README.md#reproduce) and the [single-file FLT
-proof](README.md#single-file-conversion) through `make prune-fermat`.
+To regenerate the proof, start with [setup](REPRODUCE.md#build-and-prove-the-checker) and the [single-file FLT
+proof](REPRODUCE.md#single-file-conversion) through `make prune-fermat`.
 Choose an available CPU in place of 17.
 
 ```sh

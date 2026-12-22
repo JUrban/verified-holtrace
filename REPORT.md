@@ -224,8 +224,8 @@ uses sparse mappings for large tables in both modes.
 
 ## Reproduction
 
-Use the [tested toolchain](README.md#reproduce) and [locked sources](README.md#source-lock).
-Choose available CPUs and allow space for the [trace pipeline](README.md#fermat).
+Use the [tested toolchain](REPRODUCE.md#build-and-prove-the-checker) and [locked sources](REPRODUCE.md#source-lock).
+Choose available CPUs and allow space for the [trace pipeline](REPRODUCE.md#fermat).
 Proof replay runs separately from timed checking.
 
 ```bash

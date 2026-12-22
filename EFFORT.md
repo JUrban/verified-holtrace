@@ -115,7 +115,7 @@ This count says little about how many proof attempts failed.
 
 ## How did the work fit into three days?
 
-The development loop used [DMTCP checkpoints](README.md#incremental-hol-light-sessions)
+The development loop used [DMTCP checkpoints](REPRODUCE.md#incremental-hol-light-sessions)
 to keep a working HOL Light prefix available while trying the next lemma.
 Several HOL Light processes could restore the same prefix independently. Clean
 proof replays, trace exports and benchmarks could run while work on

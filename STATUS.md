@@ -4,7 +4,7 @@ This page separates the theorems proved in HOL Light from tests of
 particular executions and open work. For a first check of Fermat’s Last
 Theorem (FLT), [start with the published proof](README.md#try-it-yourself).
 
-**Use `build/verified-holtrace`**, built by `make checker` and proved with `make prove-checker`. The optional `--huge-pages` flag uses the [same 26,621 bytes](RESULTS.md#combined-checker) from initializer to return. [Reproduction instructions](README.md#reproduce) include the proof and executable checks.
+**Use `build/verified-holtrace`**, built by `make checker` and proved with `make prove-checker`. The optional `--huge-pages` flag uses the [same 26,621 bytes](RESULTS.md#combined-checker) from initializer to return. [Reproduction instructions](REPRODUCE.md#build-and-prove-the-checker) include the proof and executable checks.
 
 ## Mission status
 
@@ -46,6 +46,7 @@ fixed and ranks complete proofs by claim count.
 | [Exported component](SELF_CHECK.md#what-passed-the-framer-pilot) | HOL Light, C, Candle and the released image checked the same pruned proof of `HT_FRAME_SUBROUTINE`. All 1,219 required declarations matched. | Scalar record reader. |
 | [Complete release proof](SELF_CHECK.md) | C, the proved larger-stack checker, HOL Light and Candle checked the same 14,081,016 claims. The x86 and Candle checks matched 1,814 independent pins. | Candle used temporary abbreviations. The release runs out of stack on its own proof. |
 | [Full self-check](benchmark/machine-deep.json) | The 384 KiB build checked a proof about its exact executing section with 1,814 required declarations. C, [HOL Light](benchmark/machine-deep-hol.json) and [Candle](benchmark/candle/machine-deep.json) checked the same file. Run `make self-check`. | [Swapping the proofs](benchmark/machine-cross.json) makes both tasks reject. |
+| [Goals of your choice](GOALS.md) | `build/check` compares a proof with a separate file of zero or more goals, using the same image. [`HT_FULL_EVERY_CLAIM`](proof/goals.ml) covers every claim in an accepted file. The [recorded runs](benchmark/goals-names.json) include Fermat, with 26 pins. | The C++ program that reads the goals and builds the task is unverified. |
 
 ## Development builds
 
