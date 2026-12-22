@@ -95,9 +95,20 @@ the same. [Troubleshooting](FAQ.md#what-if-the-command-fails) ·
 
 ## Check your own theorem
 
+If you have a [HOLTrace goals file](GOALS.md), run the two-file checker.
+Each extra axiom in the first file requests a theorem. Its proof can
+appear anywhere in the second file. This example asks for two theorems
+and finds them at claims 8 and 2. Both optional launchers need a C++17
+compiler and use the same proved image as `build/verified-holtrace`.
+
+```sh
+make goals-checker
+build/check tests/goals.50 tests/truth.50
+```
+
 The separate [file launcher](TASKS.md) takes a goal and required
-definitions from an `HTTASK01` file. Build it once with a C++17 compiler
-in addition to the tools above. It uses the same proved checker bytes.
+definitions from an `HTTASK01` file. You can also use it to inspect
+the final claim of a proof and save a proposed task for review.
 
 ```sh
 make task-checker

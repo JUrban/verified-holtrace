@@ -1506,6 +1506,25 @@ task variable of intermediate lemmas before checking closure. It checks
 the exported general and Fermat call theorems directly for free variables
 and undischarged hypotheses. Both theorems concern the same instructions.
 
+### What about claims before the last one?
+
+The [two-file launcher](GOALS.md) passes a proof with a generated suffix
+and one closed task to the same image. Each request appears in the
+suffix as an explicit claim with empty hypotheses, including requests
+with free variables. For zero requests the suffix proves a reflexive
+equation. [HT_TASK_ACCEPT](proof/typed_requirements.ml) gives
+`ht_full_check` on these bytes. [HT_FULL_EVERY_CLAIM](proof/goals.ml)
+then gives `ht_xproof` and `ht_pderives` for every claim parsed by
+`ht_has_claim`, with that claim's own hypotheses, in the final checked
+theory. It uses preservation of membership in the theorem database.
+
+The C++ interpretation of the goals file, the association of type names
+with operator numbers, the choice of pins and the mapping of reported
+positions to requests are caller responsibilities. The HOL Light result
+about intermediate claims refers to the actual parsed bytes. The two
+host HOL identities about pairing and abstraction explain the closing
+construction. There is no proof of the C++ transformation.
+
 ### Library instances
 
 [HT_PRIME_MACHINE and HT_JORDAN_MACHINE](proof/typed_assembly.ml)
