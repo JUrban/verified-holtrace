@@ -119,7 +119,8 @@ with TemporaryDirectory() as tmp:
     assert "0 goals with 0 declaration checks" in run(policy, header)
     assert "0 goals with 1 declaration check" in run(policy, policy)
     run(policy, policy.replace("d%p", "d%q"), 100, "constant ONTO", allow)
-    run(policy, policy.split("t!\n")[0]+"R&\nt%\n", 2, "missing C or D claim", allow)
+    run(policy, policy.split("t!\n")[0]+"R&\nt%\n", 2,
+        "missing C or D claim for constant ONTO. If pruning dropped it, try scripts/task-prune.py", allow)
     run(middle, truth+block("ONTO"), 2, "missing pin for axiom dependency")
     run(middle+block("ONTO"), truth, 0)
     run(middle+block("ONTO"), truth+block("ONTO").replace("d%p", "d%q"), 100, "constant ONTO")

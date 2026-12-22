@@ -10,6 +10,12 @@ namespace task {
 using Rows = std::vector<Words>;
 using View = std::string_view;
 
+inline void require_claim(bool present,const string &key) {
+    if (!present)
+        throw std::invalid_argument("missing C or D claim for "+label(key)+
+            ". If pruning dropped it, try scripts/task-prune.py on the original trace.");
+}
+
 struct Cursor {
     View s;
     size_t number() {
@@ -344,7 +350,7 @@ public:
             if (found==owner.end()) continue; // reported by the task reviewer
             const auto &d=defs[found->second];
             if (selected.count(d.order)) continue;
-            require(d.claim!=SIZE_MAX,"missing C or D claim for "+label(key));
+            require_claim(d.claim!=SIZE_MAX,key);
             Words ws=expand(d.claim);
             Entry e=Formula(ws,arity).declaration();
             require(e.defines==d.keys,"declaration claim differs for "+label(key));

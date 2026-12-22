@@ -80,6 +80,8 @@ with TemporaryDirectory() as tmp:
     assert "--allow-unpinned" in check(other, truth, "--allow-unpinned", error="unpinned dependency")
     assert "unpinned dependency: constant T" in run("show", other)
     run("propose", box, "-o", root/"open.task", status=2, error="free variable r")
+    trace.write_bytes(truth.read_bytes().replace(b"t!\nR&", b"R&", 1))
+    run("propose", trace, "-o", root/"missing.task", status=2, error="scripts/task-prune.py")
 
     # Give the box trace a closed final theorem, pack = pack.
     trace.write_bytes(box.read_bytes() + b"R5\nb2 6 0fun\nb2 6!fun\nc!=\ne@!5\ne0!5\nt!\n")

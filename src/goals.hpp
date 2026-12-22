@@ -254,8 +254,7 @@ class Goals {
             auto actual=proof.owner.find(key);
             require(actual!=proof.owner.end(),"proof lacks "+label(key));
             const auto &target=proof.defs[actual->second];
-            require(target.claim!=SIZE_MAX && d.claim!=SIZE_MAX,
-                    "missing C or D claim for "+label(key));
+            require_claim(target.claim!=SIZE_MAX && d.claim!=SIZE_MAX,key);
             if (selected.count(target.order)) continue;
             Words row;
             Trace::Positions pos;
