@@ -1,0 +1,228 @@
+% Appendix E: checking a proof file against a separate file of goals.
+\section{Checking a proof against a file of goals}
+\label{app:goals}
+
+The theorem in \cref{sec:theorem} covers every task, but the program we first released offers only a few: Fermat's Last Theorem, two library theorems and a small test are built into its launcher. Daniel J.\ Bernstein pointed this out in the discussion on the HOL Light Zulip~\cite{zulipthread}, asked for something more general, and then proposed a concrete interface: one \holtrace{} file states the goals, and a second one claims to prove them. This appendix describes how we built that interface around the proved machine code without changing a byte of it, what has to agree between the two files, what is proved, and what is now trusted. The instructions for users are in \gfile{GOALS.md}. The work was done on 21 and 22 December 2026, after the period covered by \cref{app:effort}. Links in this appendix go to revision \href{https://github.com/JUrban/verified-holtrace/tree/3abf4c279b61bb786f486df0bb0cd1484cbdcb81}{\code{3abf4c2}}.
+
+\subsection{Two files}
+\label{app:goals-files}
+
+The program is called with the names of the two files:
+
+\begin{lstlisting}
+build/check goals.50 allegedproof.50
+\end{lstlisting}
+
+\noindent The first file is the specification, and it is supplied by the person who wants the theorems. It is an ordinary \holtrace{} file. Its definitions fix what the symbols mean, and each wanted theorem appears in it as an extra axiom (an \code{X} record). The second file comes from whoever, or whatever, produced the proof, and nothing in it is trusted. The program succeeds only if
+\begin{itemize}
+\item every inference and definition in the second file is correct, to its last line;
+\item the second file uses no axioms except HOL Light's three;
+\item every goal occurs somewhere in the second file as a theorem without hypotheses;
+\item the two files agree on what the symbols mean, in the sense of \cref{app:goals-names}.
+\end{itemize}
+An axiom in the first file is therefore only a request. The proved code never reads that file, and a second file that assumes the same extra axiom is rejected.
+
+HOL Light can write the specification itself. Its tactic \hlink{tactics.ml}{749}{CHEAT_TAC} closes any goal by adding it as an axiom, so a short script that states theorems without proving them is enough (\gfile{tests/goals.ml}):
+
+\begin{lstlisting}
+let REQUEST = prove (`!task_n:num. task_n + 0 = task_n`, CHEAT_TAC);;
+\end{lstlisting}
+
+\noindent This script is exported in one session, and the real proof in another. Lean's \code{comparator}~\cite{comparator} divides the work in the same way, between a challenge with placeholder proofs and a solution, and Bernstein referred to it when he proposed the interface. The question behind both tools, whether the right statement was proved from the right definitions, is also central to what Adams calls proof auditing~\cite{adams2016}.
+
+There can be many goals, in any order, and their proofs can be anywhere in the second file. There can also be none, and then the program simply validates the whole second file. An accidentally empty specification would look like success in that case, so \code{-{}-expect N} makes the program insist on the number of goals. On the small example in the repository it prints
+
+\begin{lstlisting}
+accepted 2 goals with 1 declaration check
+goal 1 at proof claim 8 "TRUTH"
+goal 2 at proof claim 2 "IDENTITY"
+\end{lstlisting}
+
+\subparagraph*{An earlier step.} Our first answer, on 21 December, was a launcher that reads a complete task (goal, axioms and required definitions) from a file (\gfile{TASKS.md}). It can also propose a task from the last claim of a trace, for a person to review. Applied to Bernstein's own single-file export of the Fermat proof, with 100,535,578 claims, and to our shortened proof, it produced the same task, byte for byte: the same goal and the same 26 definitions (\gfile{benchmark/task-files.json}). It is still useful for keeping one reviewed task fixed over many proof attempts. The two-file form avoids the extra step of preparing the task.
+
+\subsection{From many goals to one}
+\label{app:goals-tree}
+
+The proved code accepts a file if its last claim is the single goal of the task. Teaching it about lists of goals would have meant new machine code and a new proof, but there is no need for that. The launcher reads both files, finds a matching claim in the proof for each goal, and appends to the proof, in memory, a few ordinary inferences that end in one closed statement combining all the goals. That statement becomes the goal of the task, and the proved code checks the longer file from its first byte. \Cref{fig:goalspipe} shows the arrangement.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,minimum height=9mm,inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]},thick}]
+\node[box,draw=trusted,fill=trusted!10,text width=25mm] (goals) at (0,1.0) {\code{goals.50}\\definitions, goals};
+\node[box,draw=untrusted,fill=gray!10,text width=25mm] (proof) at (0,-1.0) {\code{allegedproof.50}};
+\node[box,draw=trusted,fill=trusted!10,text width=17mm,minimum height=29mm] (launch) at (3.1,0) {launcher\\[2pt]\scriptsize matches goals and names, builds the task};
+\node[box,draw=trusted,fill=trusted!10,text width=29mm] (task) at (6.45,1.0) {task: combined goal,\\3 axioms, pins};
+\node[box,draw=untrusted,fill=gray!10,text width=29mm] (ext) at (6.45,-1.0) {\code{allegedproof.50}\\+ appended inferences};
+\node[box,draw=proved,fill=proved!12,thick,text width=21mm] (image) at (9.85,0) {verified\\x86-64 code\\26,621 bytes};
+\node[box] (verdict) at (11.95,0) {0 or 1};
+\draw[arr] (goals.east) -- (launch.west|-goals.east);
+\draw[arr] (proof.east) -- (launch.west|-proof.east);
+\draw[arr] (launch.east|-task.west) -- (task.west);
+\draw[arr] (launch.east|-ext.west) -- (ext.west);
+\draw[arr] (task.east) -- (image.north west);
+\draw[arr] (ext.east) -- (image.south west);
+\draw[arr] (image) -- (verdict);
+\end{tikzpicture}
+\caption{The two-file check. Orange marks what the reader relies on, grey what may be wrong without affecting soundness, and green the code covered by the correctness proof. The appended inferences are grey because they are checked like the rest of the proof.}
+\label{fig:goalspipe}
+\end{figure}
+
+Write $t$ for the Boolean statement $(\lambda p.\,p)=(\lambda p.\,p)$. The appended inferences are the following, with the letter of the \holtrace{} rule in parentheses.
+\begin{enumerate}
+\item Prove $t$ by reflexivity (\code{R}). If there are no goals, this is the final claim.
+\item For each goal $g$, prove $g=g$ (\code{R}) and apply equality modus ponens (\code{P}) to it and the matching claim, which gives $\vdash g$. This rule ignores the names of bound variables in its premises, so its conclusion is the goal exactly as the specification writes it. If the proof uses different type variables, a type instantiation (\code{T}) comes first.
+\item If $g$ has free variables, turn $\vdash g$ into $\vdash g=t$ (\code{Z}) and abstract both sides over each of them (\code{F}). For one variable the result is $\vdash(\lambda x.\,g)=(\lambda x.\,t)$.
+\item Combine two results $p$ and $q$ into $\vdash(\lambda f.\,f\,p\,q)=(\lambda f.\,f\,t\,t)$. Repeat in a balanced tree until one statement is left.
+\end{enumerate}
+
+These shapes are the definitions that HOL Light itself uses. It defines truth as $t$ (\hlink{bool.ml}{76}{T_DEF}), and conjunction and universal quantification by the equations in steps 4 and 3 with truth in place of $t$ (\hlink{bool.ml}{97}{AND_DEF}, \hlink{bool.ml}{243}{FORALL_DEF}). We write them out in full because a proof file need not define these symbols at all, and one that does should have no influence on what the combined goal says. The cost is small. For $n\geq 1$ closed goals the appended part has $8n-5$ claims, plus one for each type instantiation. \Cref{fig:goaltree} shows an example with three goals.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  leaf/.style={draw=accent,fill=soft,rounded corners=2pt,align=center,font=\footnotesize,minimum height=7mm,inner sep=3pt},
+  src/.style={draw=untrusted,fill=gray!10,rounded corners=2pt,align=center,font=\footnotesize,minimum height=7mm,inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]},thick},
+  lab/.style={font=\scriptsize,midway}]
+\node[src] (s1) at (0,0) {claim $c_1$};
+\node[src] (s2) at (4.2,0) {claim $c_2$};
+\node[src] (s3) at (8.9,0) {claim $c_3$};
+\node[leaf] (g1) at (0,-1.35) {$\vdash g_1$};
+\node[leaf] (g2) at (4.2,-1.35) {$\vdash g_2$};
+\node[leaf] (g3) at (8.9,-1.35) {$\vdash(\lambda x.\,g_3)=(\lambda x.\,t)$};
+\node[leaf] (p) at (2.1,-2.85) {$\vdash(\lambda f.\,f\,g_1\,g_2)=(\lambda f.\,f\,t\,t)$};
+\node[leaf,draw=proved,thick] (r) at (5.5,-4.2) {$\vdash(\lambda f.\,f\,[g_1,g_2]\,[g_3])=(\lambda f.\,f\,t\,t)$};
+\draw[arr] (s1) -- (g1) node[lab,right] {\code{R}, \code{P}};
+\draw[arr] (s2) -- (g2) node[lab,right] {\code{T}, \code{R}, \code{P}};
+\draw[arr] (s3) -- (g3) node[lab,right] {\code{R}, \code{P}, \code{Z}, \code{F}};
+\draw[arr] (g1) -- (p); \draw[arr] (g2) -- (p);
+\draw[arr] (p) -- (r); \draw[arr] (g3) -- (r);
+\node[font=\scriptsize] at (1.35,-4.2) {each pair: \code{Z}, \code{Z}, \code{R}, \code{E}, \code{E}, \code{F}};
+\end{tikzpicture}
+\caption{Combining three goals. The second needs a renaming of type variables, and the third has a free variable $x$. The grey claims $c_i$ are where the proof file establishes the goals. In the last line $[g_1,g_2]$ and $[g_3]$ stand for the two statements above it.}
+\label{fig:goaltree}
+\end{figure}
+
+Nothing in the appended part is trusted, and neither is the way the launcher finds the matching claims, which uses a hash of each statement. A wrong match would lead to an inference that the proved code rejects. What does matter is the task, and most of the design went into that.
+
+\subsection{When do two files talk about the same thing?}
+\label{app:goals-names}
+
+The two files come from different sessions, so nothing in them lines up by position. \holtrace{} numbers types, terms and theorems in the order in which they appear: the type \id{real} is number 7 in one of our traces and number 12 in another. Only names connect the files, and a proof is free to use the name \code{+} for something other than addition. We settled on the principle that \emph{no name may mean two different things}. \Cref{tab:goalnames} lists the rules that follow from it.
+
+\begin{table}[t]
+\caption{What has to agree between the specification and the proof. ``Code'' means that the proved machine code enforces the rule, ``launcher'' that the launcher does.}
+\label{tab:goalnames}
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{37mm}>{\raggedright\arraybackslash}p{74mm}>{\raggedright\arraybackslash}p{17mm}@{}}
+\toprule
+Item & Rule & Enforced by \\
+\midrule
+A goal & Proved without hypotheses. Bound variables may have other names, and type variables may be renamed one-to-one. Free variables keep their names. & code \\
+\addlinespace[2pt]
+Definitions the goal depends on, directly or not & The same defining equation, or the same type definition. & code \\
+\addlinespace[2pt]
+Symbols that occur only in the three axioms & The same definition if both files have one. The proof may leave them out. It may not be the only file that defines them, unless there are no goals. & code \\
+\addlinespace[2pt]
+Other constants and types defined in both files & The same definition. Otherwise an error, or a warning if the user asks for that. & launcher \\
+\addlinespace[2pt]
+Type variables that HOL Light generated & May differ between two copies of a definition by a one-to-one renaming. & launcher, then code \\
+\addlinespace[2pt]
+Labels of theorems & A label that the specification gives to a goal must not name a different statement in the proof. It may be missing. & launcher \\
+\addlinespace[2pt]
+Extra axioms in the proof & Rejected. & both \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The second row is what makes the check meaningful. As for Fermat, the launcher starts from the goals, follows every symbol to its definition in the specification, and puts these definitions into the task, so the proved code compares them. The other shared definitions cannot change what the goals say. The launcher compares them anyway, because a proof in which a familiar name has another meaning is more likely to be a mistake or a trick than something the reader wanted. The option \code{-{}-allow-unrelated-differences} turns these particular errors into warnings and leaves everything else in force.
+
+\subsection{What real files changed}
+\label{app:goals-lessons}
+
+Two of these rules are second attempts, because the first versions rejected good proofs. A third lesson concerns the specification.
+
+\subparagraph*{Generated type names.} When a definition leaves a type open, HOL Light invents a type variable, written as a question mark and a number that depends on the history of the session. The definition of \id{path_connected} uses \id{?1122993} in Bernstein's Fermat file and \id{?1123036} in ours. Compared literally, 59 constants shared by the two files would count as redefined (\gfile{benchmark/goals-types.txt}), although each pair is the same definition. The launcher now accepts a one-to-one renaming of generated names, and only of those, after comparing the two definitions in full. If the definition is one that the goals depend on, the launcher writes the \emph{specification's} equation with the proof's spelling into the task, and the proved code checks it exactly.
+
+\subparagraph*{Pruned proofs.} Bernstein's pruner reduces the proof of \id{TRUTH} to eight claims, which mention none of the symbols in the axiom of infinity. An earlier version insisted on the definitions of those symbols whenever the specification had them, and so rejected a perfectly good proof. Now the proof may leave them out, and the launcher checks that it really does not declare them. The pruner can also keep a definition and drop the claim that states it, which the proved code needs. The launcher then names the constant and points to a script that prunes without this loss (\gfile{scripts/task-prune.py}).
+
+\subparagraph*{Cheating too late.} \id{CHEAT_TAC} has to be the entire proof of a requested theorem. After other tactics it turns the current subgoal, without its assumptions, into the axiom, and the specification then asks for something else. The launcher warns if no labelled theorem in the specification matches a goal.
+
+\subsection{What is proved, and what is now trusted}
+\label{app:goals-trust}
+
+The proved code is unchanged. The build links the same 26,621 bytes into \code{build/check} and compares them with the released ones. The main theorem holds for every task and every input, and so for the combined goal and the longer file. It only speaks about the final goal, however, and we want to know that each \emph{individual} goal is a theorem. We therefore proved in HOL Light that acceptance says something about every claim in the file (\glink{proof/goals.ml}{65}{HT_FULL_EVERY_CLAIM}):
+
+\begin{lstlisting}
+!policy bs ds h p lines k q.
+  ht_full_check policy bs = SOME (ds,h,p) /\
+  ht_read_lines bs = SOME lines /\
+  ht_has_claim policy lines ht_full_initial (k,q)
+  ==> ht_xproof policy ds k q /\ ...
+\end{lstlisting}
+
+\noindent In words: suppose the reference checker accepts the bytes \code{bs} with definitions \code{ds}, and some line of the file, read in the state that the preceding lines produce, claims $q$ under the hypotheses $k$. Then $q$ is derivable from $k$ in the theory of the whole file, using only the axioms allowed by \code{policy}. The omitted part says the same in the plain typed formulation of HOL used by the main theorem, and \glink{proof/typed_requirements.ml}{62}{HT_TASK_ACCEPT} supplies the first premise whenever the machine code accepts. The appended inferences contain a claim $\vdash g$ for every goal, so every goal is derivable. So is every other claim in the proof file, which is what makes a check with no goals worth running. Two small theorems confirm that the combined statement means what it should: \glink{proof/goals.ml}{80}{HT_GOAL_PAIR} says that the equation in step 4 is equivalent to $p\wedge q$, and \glink{proof/goals.ml}{91}{HT_GOAL_ABS} that the one in step 3 is equivalent to $\forall x.\,g$. A fresh replay of these proofs took 150 seconds (\gfile{benchmark/prove-goals.txt}).
+
+What grows is the unverified launcher. The original has fewer than 400 lines of C, and this one adds about 1,500 lines of C++. An error in it cannot make the proved code accept a wrong inference. It could make the program answer the wrong question, by misreading a goal, omitting a required definition or overlooking a conflict among the others. Three things help to detect that.
+\begin{itemize}
+\item \code{-{}-show-task} prints exactly what the proved code receives: the combined goal, the three axioms and the required definitions.
+\item \code{-{}-save-suffix} writes the appended inferences to a file, so that another checker can check the extended proof. Bernstein's \code{holtrace-verify} accepted all the extended proofs in \cref{tab:goalruns}.
+\item For Fermat, the printed task is identical to the one that had been compared with the statement and the 26 definitions taken directly from HOL Light.
+\end{itemize}
+Verifying this part as well is future work.
+
+\subsection{Experiments and controls}
+\label{app:goals-runs}
+
+\Cref{tab:goalruns} lists the recorded checks. In the first row the specification is Bernstein's export of the Fermat proof, used only for its definitions, with a request for the final theorem added. The proof is our shortened certificate, which was exported and rewritten independently. The next two rows cut both files after the Multivariate theorem that every path-connected set is connected, and use each part in turn as the specification for the other. In the fourth row two separate sessions define the same new type and prove two facts about it, in the opposite order and with other names for the bound and type variables.
+
+\begin{table}[t]
+\caption{Two-file checks recorded in the repository (\gfile{benchmark/goals-names.json}, \gfile{benchmark/goal-pins.json}). Claims are those of the proof file, pins are the definitions that the proved code compared, and bytes is the size of the appended part. Times are single runs on the shared server, including reading and searching both files. A dash means that the run was not timed.}
+\label{tab:goalruns}
+\centering\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Requested & Proof & Claims & Goals & Pins & Bytes & Time \\
+\midrule
+Fermat's Last Theorem & shortened proof & 52,629,113 & 1 & 26 & 826 & 71.3\,s \\
+path-connected $\Rightarrow$ connected & Bernstein's file, cut & 5,561,114 & 1 & 121 & 292 & -- \\
+path-connected $\Rightarrow$ connected & our file, cut & 4,405,551 & 1 & 121 & 292 & -- \\
+two facts about a new type & full session & 1,708,815 & 2 & 10 & 1,105 & 1.5\,s \\
+$\forall n.\ n+0=n$ & full session & 1,708,717 & 1 & 20 & 309 & 1.3\,s \\
+$\forall n.\ n+0=n$ & pruned proof & 107,135 & 1 & 20 & 307 & 0.4\,s \\
+\id{T} & pruned \id{TRUTH} & 8 & 1 & 1 & 133 & -- \\
+none & pruned \id{TRUTH} & 8 & 0 & 0 & 79 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 71 seconds for Fermat should not be compared with the 30 seconds of \cref{sec:evaluation}. Here the launcher first reads and searches two files with 5.7\,GB between them, and the measurement is a single run. Its peak memory use was 13.5\,GiB.
+
+The tests in \gfile{tests/goals.py} spend most of their effort on inputs that must fail. Among them are the following.
+\begin{itemize}
+\item \emph{The specification as its own proof.} Its requests are axioms that are not allowed.
+\item \emph{A changed definition.} Two small files both prove \id{T} from a definition of \id{T}, but the definitions differ: one compares two copies of $\lambda p.\,p$, the other two copies of $\lambda p.\,p=p$. Each file is a correct proof on its own, and each is rejected against the other, even with the option that relaxes unrelated conflicts.
+\item \emph{An error after the last goal.} A wrong inference at the end of the file causes rejection even if all the goals have been found by then.
+\item \emph{A theorem with a hypothesis.} The trivial claim $g\vdash g$ does not count as a proof of $g$.
+\item \emph{Near misses.} A missing goal, a wrong number of goals, a label attached to another statement, a type definition with its two conversion functions swapped, and a renaming that identifies two type variables are all rejected.
+\end{itemize}
+
+\subsection{Limits}
+\label{app:goals-limits}
+
+A match is up to the names of bound variables and type variables, and no further. A more general theorem in the proof does not count as a proof of a special case, and symbols must have the same names in both files. The limits of the checker in \cref{sec:limits}, such as one inference per claim, apply to the extended proof, and the launcher adds bounds of its own on the size of expanded terms. The proof must be a single file that starts from the three axioms. Bernstein also suggested a tool for merging traces, which we have not built.
+
+\subsection{Repeating it}
+\label{app:goals-repeat}
+
+The small example needs a C++ compiler but no HOL Light:
+
+\begin{lstlisting}
+make goals-checker
+build/check --expect 2 tests/goals.50 tests/truth.50
+\end{lstlisting}
+
+\noindent \code{make test-goals-checker} runs the controls. After \code{make setup}, which builds HOL Light, \gfile{scripts/task-example.sh} exports the examples from separate sessions, \gfile{benchmark/goals.py} and \gfile{benchmark/goal-pins.py} repeat the larger runs, and \code{make prove-goals} replays the additional theorems.
