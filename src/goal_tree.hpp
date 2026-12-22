@@ -94,7 +94,11 @@ class GoalTree {
         h=step("E"+number(h.claim)+" "+number(x.claim),eq(l,r));
         l=app(l,b.term); r=app(r,truth.term);
         h=step("E"+number(h.claim)+" "+number(y.claim),eq(l,r));
-        return abstract(f,h,abs(f,l),abs(f,r));
+        // abs appends records. Preserve the published (right first)
+        // order independently of argument evaluation by the compiler.
+        Id right=abs(f,r);
+        Id left=abs(f,l);
+        return abstract(f,h,left,right);
     }
     void put(Words &ws,unsigned w) const {
         require(ws.size()<(1u<<27),"combined goal exceeds 2^27 words");

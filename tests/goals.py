@@ -1,5 +1,6 @@
 """Black-box tests of build/check, no HOL Light or external data needed."""
 import argparse
+import hashlib
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -28,7 +29,7 @@ def run(goals, proof, status=0, message="", flags=()):
         path.write_text(data)
     result = subprocess.run([args.binary, *flags, g, p], text=True, capture_output=True, timeout=30)
     assert result.returncode == status and message in result.stderr, result
-    assert result.stdout.startswith("accepted ") == (status == 0), result
+    assert any(line.startswith("accepted ") for line in result.stdout.splitlines()) == (status == 0), result
     return result.stdout
 
 
@@ -111,13 +112,17 @@ with TemporaryDirectory() as tmp:
 
     run(header+block("u")+request("!")+block("v")+request("!"),
         header+block("v")+block("u"))
-    # A policy symbol is mandatory even without requests. A bare header
-    # leaves the same declaration unconstrained.
+    # A policy name may be omitted, but its pin is mandatory if present.
+    # A bare header leaves the same declaration unconstrained.
     policy = header+block("ONTO")
     run(header, policy)
-    run(policy, header, 2, "proof lacks constant ONTO")
+    assert "0 goals with 0 declaration checks" in run(policy, header)
     assert "0 goals with 1 declaration check" in run(policy, policy)
     run(policy, policy.replace("d%p", "d%q"), 100, "constant ONTO", allow)
+    run(policy, policy.split("t!\n")[0]+"R&\nt%\n", 2, "missing C or D claim", allow)
+    run(middle, truth+block("ONTO"), 2, "missing pin for axiom dependency")
+    run(middle+block("ONTO"), truth, 0)
+    run(middle+block("ONTO"), truth+block("ONTO").replace("d%p", "d%q"), 100, "constant ONTO")
     print("PASS: exact C pins from goals, proof order, source consistency")
 
     # Both files prove the identity equation with different binders.
@@ -144,6 +149,28 @@ with TemporaryDirectory() as tmp:
     run(poly("A", "B")+request("!"), poly_proof)
     print("PASS: simultaneous type renaming, repeated variables and no specialization")
 
+    def constant(a, b):
+        # K = \?1:a y:b. ?1, and a claim about a fixed Boolean instance.
+        # The term variable happens to be spelled like a generated type.
+        return (header+f"b0bool\na{a}\na{b}\nb2 2 1fun\nb2 1 3fun\nb2 4 0fun\nb2 4 5fun\n"
+                "c6=\nd4 K\nd1?1\nd2y\nf3 3 2\nf4 2 4\ne5 0 1\ne0 6 5\nC7 K\n"
+                "c4 K\ne5 0 8\ne0 9 5\ntA\n"
+                "b2 0 0fun\nb2 0 7fun\nb2 8 0fun\nb2 8 9fun\ncA=\nc8 K\ne9 B C\ne0 D C\n")
+
+    kgoal = constant("?1", "?2")+request("!")
+    kproof = constant("?2", "?1")+"RC\nt!\n"
+    shown = run(kgoal, kproof, flags=["--show-task"])
+    assert '(v "?1" (tv "?2"))' in shown and 'pin 1 constant K ' in shown
+    run(kgoal, constant("?34567", "?456")+"RC\nt!\n")
+    # Neither a non-injective map nor a split or explicit type-variable
+    # substitution is allowed, even when the requested instance agrees.
+    for left, right in [(("?1", "?2"), ("?1", "?1")), (("?1", "?1"), ("?1", "?2")),
+                        (("?1", "?2"), ("A", "?2")), (("A", "B"), ("A", "C")),
+                        (("?a", "?2"), ("?b", "?2"))]:
+        run(constant(*left)+request("!"), constant(*right)+"RC\nt!\n", 100, "constant K", allow)
+    run(kgoal, kproof.replace("d2y", "d2z"), 100, "constant K", allow)
+    print("PASS: exact pins after a generated type bijection, no term renaming or collisions")
+
     # Put another type before box, shifting its number from 3 to 4.
     # Convert the absolute references in the second block to distances.
     extra = box.replace("box", "bag").replace("pack", "fold").replace("BOX_REP", "BAG_REP")
@@ -166,6 +193,13 @@ with TemporaryDirectory() as tmp:
     run(parameter("A"), parameter("B"), 2, "shared definition")
     run(box+request("!"), box.replace("aA", "a?9").replace("]A]", "]?9]"),
         100, "next pin 1", allow)
+    def typed_box(name):
+        return box.replace("aA", "a"+name).replace("]A]", "]"+name+"]")
+
+    shown = run(typed_box("?71")+request("!"), typed_box("?920"), flags=["--show-task"])
+    assert '(tv "?71")' in shown.splitlines()[0]
+    pin = next(line for line in shown.splitlines() if line.startswith("pin 1 "))
+    assert '(tv "?920")' in pin and '(tv "?71")' not in pin
     print("PASS: D pins, extra type, type names and conversion order")
 
     suffix = Path(tmp)/"suffix"
@@ -176,6 +210,9 @@ with TemporaryDirectory() as tmp:
     assert 'goal 1 at proof claim 8 "TRUTH"' in shown and 'goal 2 at proof claim 2 "IDENTITY"' in shown
     data = suffix.read_text()
     assert data.startswith("b0bool\n") and "\nP" in data
+    # Combining two goals emits the right abstraction before the left.
+    assert hashlib.sha256(suffix.read_bytes()).hexdigest() == (
+        "2afb93c518e9de641ffb26c8b9c458b48bfc82a9b9ea52c91d94d825da9a0eee")
     run(header, truth+data)
     assert subprocess.run(command, capture_output=True).returncode == 111
     assert suffix.read_text() == data
@@ -211,4 +248,7 @@ if args.multi:
                                        base/"coin-goals.50", base/"coin-proof.50"], text=True)
         assert "accepted 2 goals" in out and '"COIN_INJECTIVE"' in out and '"COIN_EVAL"' in out
         assert any(line.startswith("T") for line in suffix.read_text().splitlines())
+        # Match the suffix published in benchmark/goals-names.json.
+        assert hashlib.sha256(suffix.read_bytes()).hexdigest() == (
+            "87836a62cafc957cad5d5d124320ea38bde296762541be23ba179b452c125190")
         print(out, end="")

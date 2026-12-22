@@ -34,18 +34,16 @@ int main(int argc,char **argv) {
             return 2;
         }
         Mapping alleged(argv[argc-1]);
-        string suffix;
-        std::vector<GoalHit> hits;
         // Drop the search indexes before allocating checker arenas.
-        Rows rows=Goals(Mapping(argv[argc-2]).bytes,alleged.bytes)
-                      .build(suffix,hits,expected,allow_unrelated);
+        auto [rows,hits,suffix,unconstrained]=
+            Goals(Mapping(argv[argc-2]).bytes,alleged.bytes).build(expected,allow_unrelated);
         Review review(rows,show ? Display::exact : Display::none);
         review.strict();
         string file;
         file.reserve(alleged.bytes.size()+suffix.size());
         file.append(alleged.bytes);
         file.append(suffix);
-        int status=check(file,rows,review,huge,hits.empty(),false);
+        int status=check(file,rows,review,huge,false,false,unconstrained);
         if (status) return status;
         if (output) {
             FILE *f=fopen(output,"wbx");

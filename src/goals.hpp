@@ -1,5 +1,6 @@
 // Read requests exclusively from the specification. Use the proof only
-// to locate candidates, number type operators and order the required pins.
+// to locate candidates, number type operators, order the required pins
+// and propose bijections of generated type-variable names.
 #pragma once
 #include "goal_tree.hpp"
 #include <optional>
@@ -9,6 +10,13 @@ namespace task {
 struct GoalHit {
     Id claim;
     Symbols labels;
+};
+
+struct GoalTask {
+    Rows rows;
+    std::vector<GoalHit> hits;
+    string suffix;
+    Symbols unconstrained;
 };
 
 inline string display_label(const string &name) {
@@ -169,10 +177,11 @@ class Goals {
     // the accompanying theorem. Follow only reachable node pairs, compare
     // types by spelling (independent of slot numbers), and ignore A's
     // witness proof index. It can be a different proof of nonemptiness.
-    bool same_definition(const Trace::Definition &a,const Trace::Definition &b) const {
+    bool same_definition(const Trace::Definition &a,const Trace::Definition &b,
+                         Trace::Renaming *rename=nullptr) const {
         // Generated type names are session counters. Require one consistent
-        // bijection per unpinned declaration, including A's parameter order.
-        std::map<View,View> forward,backward;
+        // bijection per declaration, including A's parameter order.
+        Trace::Renaming forward,backward;
         auto invented=[](View x) {
             return x.size()>1 && x[0]=='?' && x.find_first_not_of("0123456789",1)==View::npos;
         };
@@ -219,15 +228,21 @@ class Goals {
                 for (Id k=0;k<l.args.size();k++) types.emplace_back(l.args[k],r.args[k]);
             }
         }
+        if (rename) for (auto [x,y]:forward) if (x!=y) rename->emplace(x,y);
         return true;
     }
 
-    void pins(Rows &rows,Symbols needed,bool allow_unrelated) {
-        // Even a zero-request specification fixes the policy symbols it
-        // defines. A bare header has no declaration requirements.
+    void pins(GoalTask &job,Symbols needed,bool allow_unrelated) {
+        // Omitted policy symbols stay in Review::axiom_only for the
+        // manifest absence check. A zero-request file leaves only the
+        // symbols it did not specify unconstrained. Goal and definition
+        // dependencies are always mandatory, even if also in the policy.
         for (auto v:ht_standard) {
             auto refs=Formula(Words(v.words,v.words+v.count),arity).statement();
-            for (const auto &k:refs) if (owner.count(k)) needed.insert(k);
+            for (const auto &k:refs) {
+                if (!owner.count(k) && spec.requests.empty()) job.unconstrained.insert(k);
+                if (owner.count(k) && proof.owner.count(k)) needed.insert(k);
+            }
         }
         std::map<Id,Words> selected;
         while (!needed.empty()) {
@@ -250,6 +265,12 @@ class Goals {
             for (const auto &k:entry.defines)
                 require(owner.count(k) && owner.at(k)==found->second,"inconsistent pin for "+label(k));
             check_source(d,f,row,pos);
+            // Only a full match authorizes a spelling change. Re-encode
+            // the specification itself, never the proof's proposed claim.
+            // On mismatch the original exact pin stays in force.
+            Trace::Renaming rename;
+            if (same_definition(d,target,&rename) && !rename.empty())
+                row=spec.expand(d.claim,nullptr,&rename);
             needed.insert(entry.uses.begin(),entry.uses.end());
             selected.emplace(target.order,std::move(row));
         }
@@ -266,13 +287,14 @@ class Goals {
             require(allow_unrelated,issue);
             std::cerr<<"warning: "<<issue<<" allowed by --allow-unrelated-differences\n";
         }
-        for (auto &item:selected) rows.push_back(std::move(item.second));
+        for (auto &item:selected) job.rows.push_back(std::move(item.second));
     }
 
 public:
     Goals(View goals,View alleged):spec(goals),proof(alleged) {}
-    Rows build(string &suffix,std::vector<GoalHit> &hits,std::optional<Id> expected,
-               bool allow_unrelated) {
+    GoalTask build(std::optional<Id> expected,bool allow_unrelated) {
+        GoalTask job;
+        auto &hits=job.hits;
         read(spec,Trace::Mode::goals,"goals");
         if (expected && *expected!=spec.requests.size())
             throw std::invalid_argument("expected "+std::to_string(*expected)+
@@ -344,9 +366,9 @@ public:
                 claim=tree.instantiate(claim,Formula(proof.expand(match.root),arity),match.vars,r.vars);
             tree.leaf(Formula(r.words,arity),r.free,claim);
         }
-        Rows rows{tree.finish(suffix)};
-        pins(rows,std::move(needed),allow_unrelated);
-        return rows;
+        job.rows.push_back(tree.finish(job.suffix));
+        pins(job,std::move(needed),allow_unrelated);
+        return job;
     }
 };
 } // namespace task

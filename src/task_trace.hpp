@@ -105,11 +105,17 @@ class Trace {
         for (size_t j=0;j<n;j++) args.push_back(c.index(i));
         return {string(c.s),std::move(args)};
     }
-    void emit_type(Words &ws,Id i,unsigned depth=0) {
+    using Renaming=std::map<View,View>;
+    void emit_type(Words &ws,Id i,unsigned depth=0,const Renaming *rename=nullptr) {
         require(depth<=256,"type nesting exceeds 256");
         if (*types[i]=='a') {
             put(ws,517);
-            put_name(ws,payload(types[i]).s);
+            View name=payload(types[i]).s;
+            if (rename) {
+                auto it=rename->find(name);
+                if (it!=rename->end()) name=it->second;
+            }
+            put_name(ws,name);
             return;
         }
         auto [name,args]=compound(i);
@@ -119,7 +125,7 @@ class Trace {
         } else if (name=="fun") {
             require(args.size()==2,"fun arity");
             put(ws,518);
-            for (Id a:args) emit_type(ws,a,depth+1);
+            for (Id a:args) emit_type(ws,a,depth+1,rename);
         } else {
             const auto &numbers=renumber ? *renumber : operators;
             auto it=numbers.find(name);
@@ -127,12 +133,12 @@ class Trace {
             put(ws,518); put(ws,519); put(ws,518);
             for (size_t k=0;k<it->second;k++) { put(ws,518); put(ws,516); }
             put(ws,516);
-            for (Id a:args) { put(ws,518); emit_type(ws,a,depth+1); }
+            for (Id a:args) { put(ws,518); emit_type(ws,a,depth+1,rename); }
             put(ws,516);
         }
     }
     using Positions=std::vector<std::pair<Id,Id>>; // word offset and annotated type
-    Words expand(Id root,Positions *positions=nullptr) {
+    Words expand(Id root,Positions *positions=nullptr,const Renaming *rename=nullptr) {
         Words ws;
         std::vector<Id> todo{root};
         while (!todo.empty()) {
@@ -152,12 +158,12 @@ class Trace {
                 auto f=compound(type);
                 require(f.name=="fun" && f.args.size()==2,"bad equality or choice type");
                 put(ws,c.s=="=" ? 513 : 520);
-                emit_type(ws,f.args[c.s=="=" ? 0 : 1]);
+                emit_type(ws,f.args[c.s=="=" ? 0 : 1],0,rename);
             } else {
                 put(ws,512);
                 put(ws,*p=='c' ? 'c' : 'v');
                 put_name(ws,c.s);
-                emit_type(ws,type);
+                emit_type(ws,type,0,rename);
             }
         }
         return ws;

@@ -121,12 +121,13 @@ static void diagnose(View data,const Rows &rows,const Review &review,file_result
 }
 
 static int check(View trace,const Rows &rows,const Review &review,bool huge,bool partial,
-                 bool announce=true) {
+                 bool announce=true,const Symbols &unconstrained={}) {
     std::vector<const char *> absent;
     if (!partial) {
         review.strict();
         for (auto &s:review.axiom_only) {
             require(s[0]=='c',"missing type pin in axiom");
+            if (unconstrained.count(s)) continue;
             absent.push_back(s.c_str()+1);
         }
     }
