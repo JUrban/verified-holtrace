@@ -2,7 +2,7 @@
 \section{Checking a proof against a file of goals}
 \label{app:goals}
 
-The theorem in \cref{sec:theorem} covers every task, but the program we first released offers only a few: Fermat's Last Theorem, two library theorems and a small test are built into its launcher. Daniel J.\ Bernstein pointed this out in the discussion on the HOL Light Zulip~\cite{zulipthread}, asked for something more general, and then proposed a concrete interface: one \holtrace{} file states the goals, and a second one claims to prove them. This appendix describes how we built that interface around the proved machine code without changing a byte of it, what has to agree between the two files, what is proved, and what is now trusted. The instructions for users are in \gfile{GOALS.md}. The work was done on 21 and 22 December 2026, after the period covered by \cref{app:effort}. Links in this appendix go to revision \href{https://github.com/JUrban/verified-holtrace/tree/3abf4c279b61bb786f486df0bb0cd1484cbdcb81}{\code{3abf4c2}}.
+The theorem in \cref{sec:theorem} covers every task, but the program we first released offers only a few: Fermat's Last Theorem, two library theorems and a small test are built into its launcher. Daniel J.\ Bernstein pointed this out in the discussion on the HOL Light Zulip~\cite{zulipthread}, asked for something more general, and then proposed a concrete interface: one \holtrace{} file states the goals, and a second one claims to prove them. This appendix describes how we built that interface around the proved machine code without changing a byte of it, what has to agree between the two files, what is proved, and what is now trusted. The instructions for users, with a step-by-step example, are in \gfile{GOALS.md}. The work was done on 21 and 22 December 2026, after the period covered by \cref{app:effort}. Links in this appendix go to revision \href{https://github.com/JUrban/verified-holtrace/tree/9c0e7bbf3fa548d8397988b877d1c7dc9bb1d3cb}{\code{9c0e7bb}}.
 
 \subsection{Two files}
 \label{app:goals-files}
@@ -38,7 +38,7 @@ goal 1 at proof claim 8 "TRUTH"
 goal 2 at proof claim 2 "IDENTITY"
 \end{lstlisting}
 
-\subparagraph*{An earlier step.} Our first answer, on 21 December, was a launcher that reads a complete task (goal, axioms and required definitions) from a file (\gfile{TASKS.md}). It can also propose a task from the last claim of a trace, for a person to review. Applied to Bernstein's own single-file export of the Fermat proof, with 100,535,578 claims, and to our shortened proof, it produced the same task, byte for byte: the same goal and the same 26 definitions (\gfile{benchmark/task-files.json}). It is still useful for keeping one reviewed task fixed over many proof attempts. The two-file form avoids the extra step of preparing the task.
+\subparagraph*{An earlier step.} Our first answer, on 21 December, was a launcher that reads a complete task (goal, axioms and required definitions) from a file (\gfile{TASKS.md}). It can also propose a task from the last claim of a trace, for a person to review. Applied to Bernstein's own single-file trace of the Fermat proof, with 100,535,578 claims, and to our shortened proof, it produced the same task, byte for byte: the same goal and the same 26 definitions (\gfile{benchmark/task-files.json}). It is still useful for keeping one reviewed task fixed over many proof attempts. The two-file form avoids the extra step of preparing the task.
 
 \subsection{From many goals to one}
 \label{app:goals-tree}
@@ -176,7 +176,7 @@ Verifying this part as well is future work.
 \subsection{Experiments and controls}
 \label{app:goals-runs}
 
-\Cref{tab:goalruns} lists the recorded checks. In the first row the specification is Bernstein's export of the Fermat proof, used only for its definitions, with a request for the final theorem added. The proof is our shortened certificate, which was exported and rewritten independently. The next two rows cut both files after the Multivariate theorem that every path-connected set is connected, and use each part in turn as the specification for the other. In the fourth row two separate sessions define the same new type and prove two facts about it, in the opposite order and with other names for the bound and type variables.
+\Cref{tab:goalruns} lists the recorded checks. In the first row the specification is Bernstein's trace of the Fermat proof, used only for its definitions, with a request for the final theorem added. The proof is our shortened certificate, which was exported and rewritten independently. The next two rows cut both files after the Multivariate theorem that every path-connected set is connected, and use each part in turn as the specification for the other. In the fourth row two separate sessions define the same new type and prove two facts about it, in the opposite order and with other names for the bound and type variables.
 
 \begin{table}[t]
 \caption{Two-file checks recorded in the repository (\gfile{benchmark/goals-names.json}, \gfile{benchmark/goal-pins.json}). Claims are those of the proof file, pins are the definitions that the proved code compared, and bytes is the size of the appended part. Times are single runs on the shared server, including reading and searching both files. A dash means that the run was not timed.}
