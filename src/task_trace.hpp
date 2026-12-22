@@ -64,6 +64,7 @@ class Trace {
         size_t order=0;
         Id source=SIZE_MAX; // operand of C, or predicate of A
         std::vector<string> descriptor;
+        Id representation=SIZE_MAX;
     };
     struct TypeLine { string name; std::vector<Id> args; };
     std::vector<const char *> types, terms;
@@ -169,7 +170,7 @@ class Trace {
         return i;
     }
     void subset(Cursor c) {
-        c.index(types.size());
+        Id rep_type=c.index(types.size());
         Id source=c.index(terms.size());
         c.index(claims);
         require(!c.s.empty() && c.s.front()==']',"expected A descriptor");
@@ -178,6 +179,7 @@ class Trace {
         size_t k=name=="prod" ? 1 : name=="num" ? 2 : 2+operators.size();
         require(operators.emplace(name,k).second,"duplicate type operator");
         subsets.push_back(define({op(k),"c"+abs,"c"+rep},source));
+        defs.back().representation=rep_type;
         defs.back().descriptor={name,abs,rep};
         while (!c.s.empty()) defs.back().descriptor.push_back(c.field());
     }
@@ -185,6 +187,30 @@ class Trace {
     // types and variable names here. Never use a hash to decide equality.
     std::vector<uint32_t> shapes;
     std::vector<Id> requests,standard;
+    // A label can refer to any earlier theorem. Only keep labelled slots,
+    // without an extra table proportional to the number of claims.
+    std::map<string,Id> exports;
+    std::map<Id,Id> named;
+    static Id conclusion(Cursor c,Id count) {
+        Id root=c.index(count);
+        return c.s.empty() ? root : SIZE_MAX;
+    }
+    void resolve_names(std::set<Id> &older) {
+        if (older.empty()) return;
+        Id count=0,slot=0;
+        for (const char *p=file.data();p<end && !older.empty();) {
+            Cursor c=payload(p);
+            if (*p>='c' && *p<='f') count++;
+            if (*p=='t') {
+                if (*older.begin()==slot) {
+                    named[slot]=conclusion(c,count);
+                    older.erase(older.begin());
+                }
+                slot++;
+            }
+            p=c.s.data()+c.s.size()+1;
+        }
+    }
     std::unordered_map<uint32_t,std::vector<std::pair<Id,Id>>> candidates;
     uint32_t shape(char tag,Cursor c) const {
         c.index(types.size());
@@ -217,6 +243,7 @@ public:
         Id def=SIZE_MAX, axiom=SIZE_MAX;
         Cursor last{};
         size_t last_count=0;
+        std::set<Id> older;
         for (const char *p=file.data()+magic.size();p<end;) {
             ++line;
             const char *record=p;
@@ -255,7 +282,14 @@ public:
                     }
                 }
                 pending=0;
-            } else if (tag!='/') {
+            } else if (tag=='/') {
+                if (mode==Mode::proposal) continue;
+                Id slot=c.index(claims);
+                require(!c.s.empty() && exports.emplace(string(c.s),slot).second,
+                        "empty or duplicate theorem label");
+                if (slot==claims-1) named[slot]=conclusion(last,last_count);
+                else if (!named.count(slot)) older.insert(slot);
+            } else {
                 require(View("RUBVEFPZSTCADX").find(tag)!=View::npos,"unsupported record");
                 require(!pending || pending=='C',"overlapping inferences (one inference per claim)");
                 pending=tag;
@@ -281,7 +315,7 @@ public:
             }
         }
         require(!pending,"unfinished inference at EOF");
-        if (mode!=Mode::proposal) return;
+        if (mode!=Mode::proposal) { resolve_names(older); return; }
         require(claims,"expected a final claim");
         goal=last.index(last_count);
         require(last.s.empty(),"last claim has hypotheses");

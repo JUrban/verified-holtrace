@@ -2,7 +2,7 @@
 # Export a small theorem with the standard HOLTrace tools after make setup.
 # Keep the instrumented prover separate from the machine proof builds.
 set -euo pipefail
-case "$*" in ""|--goals) ;; *) echo "usage: $0 [--goals]" >&2; exit 2 ;; esac
+case "$*" in ""|--goals|--multi) ;; *) echo "usage: $0 [--goals|--multi]" >&2; exit 2 ;; esac
 cd "$(dirname "$0")/../build"
 base=$PWD
 out=$base/task-example
@@ -15,6 +15,32 @@ git -C hol-light archive 18bf208633d206f69a63d7691630ed5ade0626fb | tar xf - -C 
 (cd holtrace-20261122 && python3 install-worker install+hashtt "$work/hol")
 make -C "$work/hol" >"$work/make.log" 2>&1
 export PATH="$work/hol:$PATH"
+if [[ ${1:-} == --multi ]]; then
+    export_coin() (
+        kind=$1
+        mkdir "$work/$kind"
+        cd "$work/$kind"
+        env EDITOR=env LINE_EDITOR=env "$base/holtrace-20261122/holtrace-save" \
+            >save.log 2>&1 <"$base/../tests/coin-$kind.ml"
+        if grep -aE '(^|# *)(Error|Exception)(:| in)|Parse error|Unbound (value|module)' save.log; then
+            exit 1
+        fi
+        test "$(grep -ac '^/.*COIN_' holtrace-*.50)" = 2
+        mv holtrace-*.50 "$work/coin-$kind.50"
+    )
+    export_coin proof &
+    proof_pid=$!
+    export_coin goals &
+    goals_pid=$!
+    status=0
+    wait "$proof_pid" || status=1
+    wait "$goals_pid" || status=1
+    if ((status)); then exit 1; fi
+    mv "$work"/coin-{proof,goals}.50 "$out/"
+    cd "$out"
+    sha256sum coin-{proof,goals}.50
+    exit 0
+fi
 cd "$work"
 env EDITOR=env LINE_EDITOR=env "$base/holtrace-20261122/holtrace-save" >save.log 2>&1 <<'ML'
 let TASK_ADD_ZERO = prove

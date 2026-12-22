@@ -1,5 +1,5 @@
 // Produce an ordinary HOLTrace suffix and the corresponding closed task.
-// Only the P operands depend on where matching theorems were found.
+// The source claim indices and optional type renamings are proof hints.
 // Type/term references stay local to the suffix (negative distances).
 #pragma once
 #include "task_trace.hpp"
@@ -131,9 +131,12 @@ public:
         truth=refl(id);
     }
 
-    void leaf(const Formula &g,const std::vector<Id> &free,Id claim) {
+private:
+    std::vector<Id> import_term(const Formula &g,const std::map<string,string> &rename) {
         std::vector<Id> ts,ids(g.nodes.size());
         for (Type t:g.types) {
+            auto it=rename.find(t.name);
+            if (it!=rename.end()) t.name=it->second;
             for (Id &a:t.args) a=ts.at(a);
             ts.push_back(add(std::move(t)));
         }
@@ -143,6 +146,31 @@ public:
                 ids[i]=node(ts[n.type],n.tag,{},ids[i+1],ids[g.nodes[i+1].end]);
             else ids[i]=node(ts[n.type],n.tag,n.name);
         }
+        return ids;
+    }
+
+public:
+    // Instantiate all changed type variables simultaneously. Retain the
+    // proof's term binders for C's exact check of the T result. The next
+    // EQ_MP step independently checks the formula from the goals file.
+    Id instantiate(Id claim,const Formula &source,const std::vector<string> &from,
+                   const std::vector<string> &to) {
+        require(from.size()==to.size(),"inconsistent type renaming");
+        std::map<string,string> rename;
+        std::vector<std::pair<Id,Id>> pairs;
+        for (Id i=0;i<from.size();i++) if (from[i]!=to[i]) {
+            rename.emplace(from[i],to[i]);
+            Id a=add({from[i],{}}), b=add({to[i],{}});
+            pairs.emplace_back(a,b);
+        }
+        Id result=import_term(source,rename).front();
+        string line="T"+number(claim);
+        for (auto [a,b]:pairs) line+=ty(a)+ty(b);
+        return step(line,result).claim;
+    }
+
+    void leaf(const Formula &g,const std::vector<Id> &free,Id claim) {
+        auto ids=import_term(g,{});
         // EQ_MP on (g = g) checks its left side modulo alpha and gives
         // exactly g on the right, even for C's exact conclusion check.
         Proof rfl=refl(ids[0]);
