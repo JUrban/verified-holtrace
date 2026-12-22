@@ -103,10 +103,20 @@ with TemporaryDirectory() as tmp:
     run(box.replace("]pack]unpack]", "]unpack]pack]")+request("!"), box, 2, "A descriptor")
     print("PASS: D pins, extra type, type names and conversion order")
 
-    shown = subprocess.check_output(
-        [args.binary, "--show-task", "tests/goals.50", "tests/truth.50"], text=True)
+    suffix = Path(tmp)/"suffix"
+    command = [args.binary, "--show-task", "--save-suffix", suffix, "tests/goals.50", "tests/truth.50"]
+    shown = subprocess.check_output(command, text=True)
     assert shown.startswith("goal ") and "pin 1 constant T " in shown
     assert "accepted 2 goals with 1 declaration check\n" in shown
+    data = suffix.read_text()
+    assert data.startswith("b0bool\n") and "\nP" in data
+    run(header, truth+data)
+    assert subprocess.run(command, capture_output=True).returncode == 111
+    assert suffix.read_text() == data
+    suffix.unlink()
+    assert subprocess.run(command[:-1]+["tests/box.50"], capture_output=True).returncode
+    assert not suffix.exists()
+    print("PASS: inspect task and save suffix only on success, without overwriting")
 
 if args.example:
     base = Path("build/task-example")

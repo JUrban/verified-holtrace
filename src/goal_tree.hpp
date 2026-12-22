@@ -1,5 +1,5 @@
 // Produce an ordinary HOLTrace suffix and the corresponding closed task.
-// Only the S operands depend on where matching theorems were found.
+// Only the P operands depend on where matching theorems were found.
 // Type/term references stay local to the suffix (negative distances).
 #pragma once
 #include "task_trace.hpp"
@@ -143,9 +143,10 @@ public:
                 ids[i]=node(ts[n.type],n.tag,{},ids[i+1],ids[g.nodes[i+1].end]);
             else ids[i]=node(ts[n.type],n.tag,n.name);
         }
-        // Empty substitution. The machine checks the exact requested
-        // sequent here, allowing bound names to differ in the source.
-        Proof h=step("S"+number(claim),ids[0]);
+        // EQ_MP on (g = g) checks its left side modulo alpha and gives
+        // exactly g on the right, even for C's exact conclusion check.
+        Proof rfl=refl(ids[0]);
+        Proof h=step("P"+number(rfl.claim)+" "+number(claim),ids[0]);
         if (!free.empty()) {
             Id l=h.term,r=truth.term;
             h=deduct(h);

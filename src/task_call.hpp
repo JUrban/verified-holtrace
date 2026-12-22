@@ -121,7 +121,7 @@ static void diagnose(View data,const Rows &rows,const Review &review,file_result
 }
 
 static int check(View trace,const Rows &rows,const Review &review,bool huge,bool partial,
-                 const std::vector<Id> *hits=nullptr) {
+                 bool announce=true) {
     std::vector<const char *> absent;
     if (!partial) {
         review.strict();
@@ -137,12 +137,7 @@ static int check(View trace,const Rows &rows,const Review &review,bool huge,bool
     int status=ht_file_check(reinterpret_cast<const uint8_t *>(trace.data()),
                              trace.size(),huge,descriptor(rows[0]),pins.data(),
                              pins.size(),absent.data(),&result);
-    if (!status && hits) {
-        cout<<"accepted "<<hits->size()<<(hits->size()==1 ? " goal" : " goals")
-            <<" with "<<pins.size()<<(pins.size()==1 ? " declaration check\n" : " declaration checks\n");
-        for (size_t i=0;i<hits->size();i++)
-            cout<<"goal "<<i+1<<" at proof claim "<<(*hits)[i]+1<<"\n";
-    } else if (!status) {
+    if (!status && announce) {
         cout<<"accepted task with "<<pins.size()<<" declaration checks"
             <<(partial ? " (--allow-unpinned)" : "")<<"\n"
             <<"permitted axioms: eta, choice, infinity\ngoal ";
