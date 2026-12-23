@@ -190,3 +190,20 @@ with TemporaryDirectory() as d:
     bs.write_bytes(base)
     gs.write_bytes(bad)
     run('neighbouring goals claim', '--stream', gs, bs, status=100)
+
+    # A linked proof reads the first, interior and last exports. No other
+    # claim in this file can satisfy the import with the indicated name.
+    later = Path(d)/'later.50'
+    requests = Path(d)/'requests.50'
+    def ask(i):
+        return (root/'tests/request-first.50').read_bytes().replace(
+            b'aA\n', f'aA{i}\n'.encode()).replace(
+            b'd0x\n', f'd0x{i}\n'.encode()).replace(b'R1\n', b'X3\n')
+
+    for count in (1, 2, 3, 7, 31, 63, 64, 65, 126, 127, 128, 129):
+        bs.write_bytes(('\n'.join(records[:2 + 9*count])+'\n').encode())
+        for i in sorted({0, count//2, count-1, count}):
+            later.write_bytes(ask(i))
+            requests.write_bytes(ask(i))
+            run(f'export {i} of {count}', '--general', requests, bs, later,
+                status=100 if i == count else 0, count=1)

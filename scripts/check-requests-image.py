@@ -63,11 +63,11 @@ table = instructions(program)
 entry = check("rq_check", ".text", code)
 if goals:
     general = instructions("general.inc")
-    if len(general) != 8*9051:
+    if len(general) != 8*9326:
         raise SystemExit("unexpected length of the general program")
     check("general_program", ".rodata", general.ljust(8*9467, b"\0"))
 if scale:
-    if len(table) != 8*(8885 if goals else 8872 if echo else 8538):
+    if len(table) != 8*(9080 if goals else 8872 if echo else 8538):
         raise SystemExit("unexpected length of the comparison program")
     table.extend(bytes(8*9467-len(table)))
 check("program", ".rodata", table)

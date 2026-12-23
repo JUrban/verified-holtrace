@@ -1,56 +1,65 @@
-(* A persistent newest-first archive. Keep the current block and a
-   list of older blocks. The interpretation truncates an arbitrary
-   block count to its width, so even malformed states need no premise.
-   Execution starts empty and seals a block every 64 pushes. *)
+(* Total archive interpretation. Even arbitrary ill-shaped forests
+   satisfy the list laws used by the reader. Executions start empty. *)
 needs "../../proof/request_theorems.ml";;
+needs "../../proof/reader_tree.ml";;
+
+let ht_branch_at = new_recursive_definition ht_branch_RECURSION
+ `(ht_branch_at (HSingle (x:A)) i = x) /\
+  (ht_branch_at (HJoin x w l r) i =
+     if i = 0 then x else if i <= w then ht_branch_at l (i-1)
+     else ht_branch_at r (i-1-w))`;;
 
 let ht_blocks = new_recursive_definition list_RECURSION
- `(ht_blocks [] i = EL i ([]:A list)) /\
+ `(ht_blocks [] i = HD ([]:A list)) /\
   (ht_blocks (CONS b bs) i =
-     if i < 64 then EL i b else ht_blocks bs (i - 64))`;;
+     if i < FST b then ht_branch_at (SND b) i else ht_blocks bs (i - FST b))`;;
 
 let ht_block_at = new_definition
- `ht_block_at ((n:num),k,(b:A list),bs) i =
-    if i < k /\ i < 64 then EL i b
-    else ht_blocks bs (i - (if k < 64 then k else 64))`;;
+ `ht_block_at ((n:num),bs) i = (ht_blocks bs i:A)`;;
 
 let ht_push_slot = new_definition
- `ht_push_slot (x:A) (n,k,b,bs) =
-    if k < 64 then n+1,k+1,CONS x b,bs
-    else n+1,1,[x],CONS b bs`;;
+ `ht_push_slot (x:A) (n,bs) =
+    (n+1,if ~(bs = []) /\ ~(TL bs = []) /\ FST(HD bs) = FST(HD(TL bs))
+         then CONS (1 + FST(HD bs) + FST(HD bs),
+                    HJoin x (FST(HD bs)) (SND(HD bs)) (SND(HD(TL bs)))) (TL(TL bs))
+         else CONS (1,HSingle x) bs)`;;
 
 let ht_unblock = new_definition
- `ht_unblock (a:num#num#(A list)#(A list)list) = list_of_seq (ht_block_at a) (FST a)`;;
+ `ht_unblock (a:num#(num#A ht_branch)list) = list_of_seq (ht_block_at a) (FST a)`;;
 
 let HT_UNBLOCK_LENGTH = prove
- (`!a:num#num#(A list)#(A list)list. LENGTH (ht_unblock a) = FST a`,
+ (`!a:num#(num#A ht_branch)list. LENGTH (ht_unblock a) = FST a`,
   REWRITE_TAC[ht_unblock;LENGTH_LIST_OF_SEQ]);;
 
 let HT_UNBLOCK_EL = prove
- (`!a:num#num#(A list)#(A list)list i. EL i (ht_unblock a) =
+ (`!a:num#(num#A ht_branch)list i. EL i (ht_unblock a) =
       if i < FST a then ht_block_at a i else EL (i - FST a) []`,
   REPEAT GEN_TAC THEN COND_CASES_TAC THENL
    [ASM_SIMP_TAC[ht_unblock;EL_LIST_OF_SEQ];
-    MP_TAC (ISPECL [`i:num`;`ht_unblock (a:num#num#(A list)#(A list)list)`;`[]:A list`]
+    MP_TAC (ISPECL [`i:num`;`ht_unblock (a:num#(num#A ht_branch)list)`;`[]:A list`]
       EL_APPEND) THEN ASM_REWRITE_TAC[APPEND_NIL;HT_UNBLOCK_LENGTH]]);;
 
 let HT_UNBLOCK_EMPTY = prove
- (`ht_unblock (0,0,([]:A list),[]) = []`,
+ (`ht_unblock (0,[]: (num#A ht_branch)list) = []`,
   REWRITE_TAC[ht_unblock;FST;list_of_seq]);;
 
 let HT_BLOCK_PUSH = prove
  (`!x:A a i. ht_block_at (ht_push_slot x a) i =
              if i = 0 then x else ht_block_at a (i - 1)`,
-  REWRITE_TAC[FORALL_PAIR_THM;ht_push_slot] THEN REPEAT GEN_TAC THEN COND_CASES_TAC THEN
-  REWRITE_TAC[ht_block_at;ht_blocks;EL_CONS] THEN
-  REPEAT(COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN TRY ASM_ARITH_TAC) THEN
+  REWRITE_TAC[FORALL_PAIR_THM;ht_push_slot;ht_block_at] THEN
+  GEN_TAC THEN LIST_INDUCT_TAC THEN
+  REWRITE_TAC[NOT_CONS_NIL;HD;TL;ht_blocks;FST;SND;ht_branch_at] THENL
+   [REPEAT GEN_TAC THEN REWRITE_TAC[ARITH_RULE `i < 1 <=> i = 0`];ALL_TAC] THEN
+  SPEC_TAC (`t:(num#A ht_branch)list`,`t:(num#A ht_branch)list`) THEN
+  LIST_INDUCT_TAC THEN REWRITE_TAC[NOT_CONS_NIL;HD;TL;ht_blocks;FST;SND;ht_branch_at] THEN
+  REPEAT GEN_TAC THEN REPEAT(COND_CASES_TAC THEN
+    ASM_REWRITE_TAC[ht_blocks;FST;SND;ht_branch_at] THEN TRY ASM_ARITH_TAC) THEN
   AP_TERM_TAC THEN ASM_ARITH_TAC);;
 
 let HT_UNBLOCK_PUSH = prove
  (`!x:A a. ht_unblock (ht_push_slot x a) = CONS x (ht_unblock a)`,
   SUBGOAL_THEN `!x:A a. FST (ht_push_slot x a) = FST a + 1` ASSUME_TAC THENL
-   [REWRITE_TAC[FORALL_PAIR_THM;ht_push_slot] THEN REPEAT GEN_TAC THEN
-    COND_CASES_TAC THEN REWRITE_TAC[FST];ALL_TAC] THEN
+   [REWRITE_TAC[FORALL_PAIR_THM;ht_push_slot;FST];ALL_TAC] THEN
   REPEAT GEN_TAC THEN GEN_REWRITE_TAC I [LIST_EQ] THEN
   ASM_REWRITE_TAC[HT_UNBLOCK_LENGTH;LENGTH;ADD1;EL_CONS;HT_UNBLOCK_EL;HT_BLOCK_PUSH] THEN
   REPEAT STRIP_TAC THEN REPEAT(COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN TRY ASM_ARITH_TAC));;
@@ -134,10 +143,10 @@ let HT_BLOCK_STEP = prove
 let HT_BLOCK_READER = prove
  (`!gs. ht_read_spec gs =
     ht_bind (ht_read_lines gs)
-      (\ls. ht_block_fold ls ([],(0,0,[],[]),(0,0,[],[]),(0,0,[],[]),[],HIdle))`,
+      (\ls. ht_block_fold ls ([],(0,[]),(0,[]),(0,[]),[],HIdle))`,
   REWRITE_TAC[ht_read_spec;ht_block_fold;ht_full_initial;ht_flat_state;HT_UNBLOCK_EMPTY]);;
 
 let ht_block_rules =
   flat (map (CONJUNCTS o SPEC_ALL)
     [HT_BLOCK_READER;HT_BLOCK_STEP;HT_BLOCK_END;ht_block_record;
-     HT_UNBLOCK_LENGTH;HT_UNBLOCK_EL;ht_block_at;ht_blocks;ht_push_slot]);;
+     HT_UNBLOCK_LENGTH;HT_UNBLOCK_EL;ht_block_at;ht_blocks;ht_branch_at;ht_push_slot]);;

@@ -26,7 +26,7 @@ let HT_ECHO_BLOCKS = prove
   REWRITE_TAC[ht_echo_blocks;HT_UNBLOCK_PUSH;ht_echo_rows;LENGTH_EQ_NIL;EL]);;
 
 let HT_ECHO_BLOCK_START = prove
- (`!ls src. ht_echo_rows ls src [] [] F = ht_echo_blocks ls src (0,0,[],[]) (0,0,[],[]) F`,
+ (`!ls src. ht_echo_rows ls src [] [] F = ht_echo_blocks ls src (0,[]) (0,[]) F`,
   REWRITE_TAC[ht_echo_blocks;HT_UNBLOCK_EMPTY]);;
 
 let ht_index_rules =

@@ -3,6 +3,7 @@
    The compiler will have to prove a procedure theorem for each body,
    including the specializations of recursive higher-order operations. *)
 needs "../../proof/rq_equations.ml";;
+needs "../../proof/reader_tree.ml";;
 
 let rec rq_encode ty =
   match dest_type ty with
@@ -16,6 +17,7 @@ let rec rq_encode ty =
   | "ht_entry",_ -> `rq_entry`
   | "ht_rule",_ -> `rq_rule`
   | "ht_request",_ -> `rq_request`
+  | "ht_branch",[a] -> list_mk_icomb "rq_branch" [rq_encode a]
   | "list",[a] -> list_mk_icomb "rq_list" [rq_encode a]
   | "option",[a] -> list_mk_icomb "rq_option" [rq_encode a]
   | "prod",[a;b] -> list_mk_icomb "rq_prod" [rq_encode a;rq_encode b]
@@ -35,6 +37,7 @@ let rec rq_injective_ty ty =
   | "ht_entry",_ -> RQ_ENTRY_EQ
   | "ht_rule",_ -> RQ_RULE_EQ
   | "ht_request",_ -> RQ_REQUEST_EQ
+  | "ht_branch",[a] -> rq_inj_mp RQ_BRANCH_EQ (rq_injective_ty a)
   | "list",[a] -> rq_inj_mp RQ_LIST_EQ (rq_injective_ty a)
   | "option",[a] -> rq_inj_mp RQ_OPTION_EQ (rq_injective_ty a)
   | "prod",[a;b] -> rq_inj_mp (rq_inj_mp RQ_PROD_EQ (rq_injective_ty a)) (rq_injective_ty b)
@@ -44,7 +47,7 @@ let rq_constructor_names =
  ["T";"F";"NIL";"CONS";"NONE";"SOME";",";"ASCII";"Tyvar";"Bool";"Ind";"Fun";
   "Var";"Equal";"Select";"Comb";"Abs";"HBound";"HFree";"HLeaf";"HEq";"HSel";"HApp";"HLam";
   "HDefine";"HSubset";"HRefl";"HAssume";"HBeta";"HTrans";"HComb";"HAbs";"HEqmp";
-  "HDeduct";"HInst";"HType";"HIdle";"HOrdinary";"HIntroduce";"HPostulate"];;
+  "HDeduct";"HInst";"HType";"HIdle";"HOrdinary";"HIntroduce";"HPostulate";"HSingle";"HJoin"];;
 
 let rq_name tm = fst(dest_const(fst(strip_comb tm)));;
 

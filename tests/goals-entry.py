@@ -76,7 +76,7 @@ def audit(gdb):
         for field in fields:
             data.extend(int(field).to_bytes(2, "little"))
         data.extend(b"\0\0")
-    assert len(data) == 8*(8885 if stream else 9051)
+    assert len(data) == 8*(9080 if stream else 9326)
     assert read(table, 8*9467) == data.ljust(8*9467, b"\0")
     views = [(word(files+16*i), word(files+16*i+8)) for i in range(count+1)]
     for p, n in views:

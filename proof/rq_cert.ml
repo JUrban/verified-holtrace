@@ -43,7 +43,7 @@ let rq_change_top eq th =
 let rq_ctors =
   let arr = flat (map (CONJUNCTS o SPEC_ALL)
     [rq_type;rq_term;rq_ref;rq_local;rq_entry;rq_rule;rq_request;
-     rq_option;rq_list;rq_prod]) in
+     rq_option;rq_list;rq_prod;rq_branch]) in
   map (fun th -> rq_name(rand(lhs(concl th))),th) arr;;
 
 let rq_ctor_eq tm =
