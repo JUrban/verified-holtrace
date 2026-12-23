@@ -48,14 +48,17 @@ still handles cases outside the streaming profile at scale.
 
 1. Compare definitions when introduced so pruning can omit the
    corresponding theorem claims. [Different type introduction orders](proof/operator_transfer.ml)
-   now work. The next cost to tackle is the list-based goals pass. The
-   [ordinary-pruned real requests](MANY.md#what-about-real-numbers) retain
-   11,806 claims. The [goals pass alone](benchmark/holtrace-goals-order.txt)
-   took 11.5 billion VM instructions. [Length and lookup](benchmark/goals-vm.txt)
-   on the term and theorem lists account for 73.29% of them. Try carrying
-   the lengths in the reader state first, then a different representation
-   for indexed access. Compare with the same two specifications on the
-   same proof. The smaller example spends only 3.60% on those operations.
+   and [renamed binders](proof/binder_entry.ml) now work. On the stock
+   real requests, [64-entry blocks and direct declaration tests](benchmark/goals-index.txt)
+   cut the goals pass from 11.50 to 1.35 billion VM instructions.
+   Term and theorem lookup fell from [73.29%](benchmark/goals-vm.txt)
+   to 5.43%. The next candidates are repeated type computations, type
+   validity and symbol matching. Check scaling on longer histories.
+   Looking up an old reference still traverses a list of blocks.
+   Using the streaming engine for goals would need a separate policy
+   for collecting arbitrary `X` requests and support for pruned
+   declaration claims. The existing engine checks exactly three allowed
+   axioms and a supplied final target.
 2. Scale the [ordered import check](proof/request_files.ml) to the
    twenty Fermat segments. A separate tool could still emit a single
    merged trace for other checkers.

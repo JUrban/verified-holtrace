@@ -134,21 +134,26 @@ of each request without hypotheses, using the three standard axioms and
 checked definitions that agree on shared names. The launcher can supply
 untrusted hints. Both modes check their inputs in proved code.
 
-**The two files can introduce types in different orders.** For example,
+**The files can come from different HOL Light sessions.** For example,
 [four requests about the reals](MANY.md#what-about-real-numbers) from a
 fresh HOL Light session use type number 7 for `real`. The library uses
-13. The checker verifies the names and definitions and [transports
-the proof](proof/operator_transfer.ml) back to the original numbering.
+13. An export from a later HOL Light version also changes bound names
+in 24 definitions. The checker verifies the names and definitions and
+transports the proof back to the goals file's [numbering](proof/operator_transfer.ml)
+and [binder names](proof/binder_entry.ml).
 To try it with the ordinary output of `holtrace-prune`, run
 
 ```sh
 make reference
 build/holtrace-goals --expect 4 tests/real-requests.50 build/hol_lib.50
+build/holtrace-goals --expect 4 tests/real-current.50 build/hol_lib.50
 ```
 
-The [clean HOL Light replay](benchmark/prove-holtrace-goals-order.txt)
-passed for both modes. The [loader audits](MANY.md#what-does-the-launcher-still-do)
-include this real-number example and the published Fermat certificate.
+The first command after `make reference` took
+[8.56 s on one core](MANY.md#what-about-real-numbers), including the
+search and both file checks. The [loader audits](MANY.md#what-does-the-launcher-still-do) cover
+both exports and the published Fermat certificate. See the [proof
+replay instructions](MANY.md#how-do-i-reproduce-the-proof) for both modes.
 
 * **One large proof.** Answers can occur anywhere. In the [Fermat
   example](MANY.md#can-i-ask-for-several-arithmetic-theorems-too), one

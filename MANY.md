@@ -107,9 +107,30 @@ It prints `accepted 4 requests`. The [test](tests/goals-reals.py)
 finds the four answers at claims 231,065, 231,153, 231,213 and 270,240
 (counting from one). Only the test looks at the theorem labels. Stock
 pruning keeps the proofs needed to introduce the types, leaving 11,806
-claims in the goals file. The [direct run](benchmark/holtrace-goals-order.txt)
-took 66.12 s on one core with a peak RSS of 2.07 GiB. Allow a minute
-or two for this example.
+claims in the goals file. A [second export](tests/real-current.50)
+of the same source with a newer HOL Light keeps 13,510 claims.
+The [same four answers](benchmark/holtrace-goals-index.txt) work for
+both exports, even though 24 constant equations in the newer one use
+different binder names.
+
+On one core the complete `real-requests.50` command above took
+**8.56 s** with the indexed reader, down from 71.15 s on the previous
+build. Peak RSS fell from 2.07 GiB to 0.78 GiB. Those are median times
+and maximum RSS across [four alternating pairs](benchmark/goals-index.json),
+including fresh search and checking both files. The median of the four
+within-pair speedups was 8.44×. Four more runs of the indexed checker
+on `real-current.50` took a median 9.55 s. Both programs read warm
+files on one Xeon Platinum 8173M core with other jobs on the machine.
+To repeat the
+[measurement](benchmark/goals-index.py) from a checkout with the
+earlier revision available, use an available CPU in place of 18.
+
+```sh
+prior=$(mktemp -d)
+git archive 955329af2e87681e2e2690aeff033c94c38a2f2c | tar -x -C "$prior"
+make -C "$prior" holtrace-goals
+taskset -c 18 python3 benchmark/goals-index.py "$prior/build/holtrace-goals"
+```
 
 The proof introduces six extra types before `nadd`. These are the
 internal numbers used by the checker, in decimal.
@@ -122,10 +143,16 @@ internal numbers used by the checker, in decimal.
 | `hreal` | 6 | 12 |
 | `real` | 7 | 13 |
 
-You can use the same file with `build/prime.50`, where the numbers
+You can use either file with `build/prime.50`, where the numbers
 already agree, and `build/multi.50`, where they differ.
-Run `python3 tests/goals-reals.py --stock` to check
-the four positions in `hol_lib.50` and try a deliberately wrong answer.
+To try the later export and check the four positions in `hol_lib.50`,
+run the following. Both tests also try a deliberately wrong answer.
+
+```sh
+build/holtrace-goals --expect 4 tests/real-current.50 build/hol_lib.50
+python3 tests/goals-reals.py --stock
+python3 tests/goals-reals.py --current
+```
 
 To re-export the goals, install the [build dependencies](REPRODUCE.md)
 and run
@@ -134,13 +161,15 @@ and run
 make setup
 scripts/real-requests.sh
 cmp build/real-requests.50 tests/real-requests.50
+scripts/real-requests.sh --current
+cmp build/real-current.50 tests/real-current.50
 ```
 
 The [script](scripts/real-requests.sh) uses a separate HOL Light
 [3.1.0 checkout](https://github.com/jrh13/hol-light/tree/37af947830f04a0dbd68b141b8148b63ae7c313c)
-to match the library's definitions. It leaves the prover used for the
-machine proof alone. A later HOL Light revision can change even the
-binder names in definitions, which still matter here. Use fresh binder
+by default. `--current` selects the [pinned revision used for the
+machine proof](https://github.com/jrh13/hol-light/tree/18bf208633d206f69a63d7691630ed5ade0626fb).
+Both exports build in temporary directories. Use fresh binder
 names for the requests themselves. With identical names the exporter's
 theorem sharing can reuse a library proof and leave no new `X`. Always
 use `--expect` when you know how many statements you meant to ask for.
@@ -179,23 +208,40 @@ of commutativity of multiplication and requires rejection. The
 [run log](benchmark/holtrace-goals-order.txt) records every answer.
 
 The number of requests is a poor guide to the cost of the goals pass.
-The [entry audit](tests/goals-entry.py) measured these two passes
+The [entry audit](tests/goals-entry.py) measured these three passes
 against the same `hol_lib.50`. Each includes checking the specification,
 comparison words and appendix. The measurements exclude searching and
 running the proof engine.
 
 | Goals file | Requests | VM instructions | Pair storage | Time in GDB |
 |---|---:|---:|---:|---:|
-| Stock-pruned `real-requests.50`, type witnesses proved in the file | 4 | 11,499,706,689 | 1,850,036,352 bytes | 64.835 s |
-| Extracted `real-prime-goals.50`, type witnesses requested | 9 | 148,138,643 | 141,630,688 bytes | 0.779 s |
+| Stock-pruned `real-requests.50`, type witnesses proved in the file | 4 | 1,347,468,428 | 472,805,232 bytes | 7.039 s |
+| Stock-pruned `real-current.50`, later HOL Light | 4 | 1,542,779,345 | 552,138,352 bytes | 8.877 s |
+| Extracted `real-prime-goals.50`, type witnesses requested | 9 | 36,094,442 | 22,750,128 bytes | 0.191 s |
 
-The stock-pruned file exceeds both defaults for small specifications
-(1 GiB and 10 billion instructions). A [separate profile](benchmark/goals-vm.txt)
-finds that computing the lengths of term and theorem lists and looking
-up their elements takes 73.29% of the VM instructions on that file.
-On the shorter history the same operations take 3.60%. These figures
-measure instruction counts in the goals pass. The proof engine uses
-indexed tables for the library itself.
+All three fit the small-file limits of 1 GiB and 10 billion instructions.
+The [previous pass](benchmark/holtrace-goals-order.txt) over
+`real-requests.50` took 11.50 billion VM instructions, 1.85 GB of pair
+storage and 64.835 s. The [new measurements](benchmark/goals-index.txt)
+show length and lookup for terms and theorem bodies falling from
+[73.29%](benchmark/goals-vm.txt) to 5.43% of instructions. Pair storage
+excludes the stack and the proof engine. Each time here is one GDB run.
+
+### Why use a separate reader for the goals?
+
+A goals file can introduce any number of extra `X` records. The reader
+must remember their statements and count every occurrence. The fast
+proof engine only admits the three standard axioms and checks a final
+target. The ordinary pruner can also drop declaration claims that the
+streaming engine needs for its pins. The reader handles both cases.
+
+The [reader now stores](proof/reader_table.ml) the lengths of the type,
+term and theorem archives. It skips 64 entries at a time when following
+an old reference. The worst case still grows with the number of blocks.
+It also [looks up constants and type operators](proof/reader_scope.ml)
+directly in the declaration history. Both routes use these changes.
+The streaming route still sends the large proof through the published
+engine.
 
 ## Can I ask for several arithmetic theorems too?
 
@@ -264,7 +310,7 @@ taskset -c 18 python3 benchmark/holtrace-goals.py >build/timings.json
 
 | Mode | Automatic choice | Scope |
 |---|---|---|
-| `--general` | Several proofs, or one of at most 128 KiB | [General reader](REQUESTS.md) for small traces, ordered imports, arbitrary type names and pruned declarations. List operations become expensive on large files. |
+| `--general` | Several proofs, or one of at most 128 KiB | Small traces, [ordered imports](REQUESTS.md), arbitrary type names and pruned declarations. The proofs use the same indexed reader as the goals. |
 | `--stream` | One larger proof, or a request to read or save hints | Short goals file, one proof, distinct goals anywhere. The proof uses the indexed tables of the published checker. |
 
 The size threshold is a launcher heuristic. Choose the mode explicitly
@@ -279,7 +325,7 @@ usage errors. A rejection says nothing about whether a theorem is true.
 The streaming restrictions matter in practice.
 
 * Keep the specification small. [Prune it to the intended statements](REQUESTS.md#can-i-export-the-goals-and-proof-independently).
-  The list evaluator reads the goals and the proposed comparisons and
+  The VM reads the goals and the proposed comparisons and
   appendix. `--mib` and `--ticks` limit that evaluator. Defaults are
   1,024 MiB and 10 billion instructions. For a streaming call with
   **goals** larger than 128 KiB they rise to 4,096 MiB and 50 billion
@@ -292,12 +338,13 @@ The streaming restrictions matter in practice.
 * Shared type operators need the same name and definition. Their order
   of introduction can differ. `prod` and `num` have reserved numbers 1
   and 2. For any other new operator the number is three plus the count
-  of earlier type introductions in that file. Shared declarations must
-  match exactly after renumbering, including binder names and type
-  variables. For a basis symbol absent
-  from the specification, the proof can supply a different spelling of
-  bound variables. This matters for `ONE_ONE` and `ONTO` in the standard
-  `prime.50` export.
+  of earlier type introductions in that file. Shared declarations may
+  rename bound term variables in constant bodies and subset predicates.
+  Free variables, type variables and other declaration fields must still
+  match after renumbering in streaming mode. General mode also handles
+  [generated type parameters](proof/request_names.ml) when comparing
+  the specification with the proof history. Its merge of declarations
+  between proof files is unchanged.
 * Allow address space for a 60 GiB sparse mapping, the goals evaluator,
   input and a contiguous copy of the proof with its appendix. Only pages
   actually touched need physical backing. `--huge-pages` requests
@@ -324,10 +371,13 @@ renaming of type variables. The fast engine reads the original proof and
 those exact appendix bytes in one pass. It checks every step, the
 declarations, the axiom policy and the fixed final reflexivity.
 
-In the combined build, copied equations can also [suggest the spelling
-of a basis definition](proof/goals_basis.ml). The [guard](proof/echo_probe.ml)
-still checks its meaning against the independent basis modulo bound
-names. The engine requires an exact match to the selected declaration.
+In the combined build, copied equations can [suggest alternate binder
+names](proof/goals_basis.ml) for any shared declaration. The reader
+checks that every occurrence still refers to the same binder and that
+types and free names have stayed the same. The [guard](proof/echo_probe.ml)
+also checks the independent basis. The engine requires an exact match
+to the selected declaration. Regenerate saved hints when a change to
+either file calls for another equation copy.
 [Tests](tests/goal-route.py) distinguish a renamed binder from two
 quantified variables collapsed into one. [Other cases](tests/requests-many.py)
 include a forged proof step, an open theorem, a nonempty substitution
@@ -381,11 +431,18 @@ valid on its own and fails against the specification.
    transport derivations and theory extensions under operator renaming.
    [`HT_MOVE_LANGUAGE`, `HT_MOVE_THEORY` and `HT_MOVE_PROOF`](proof/operator_transfer.ml)
    undo the swaps, so the final statement refers to the goals as written.
-5. [`HT_ECHO_FRONT`](proof/echo_program.ml) and [`RQ_PROGRAM`](proof/rq_program.ml)
+5. [`HT_REBIND_PROOF` and `HT_REBIND_THEORY`](proof/binder_entry.ml)
+   justify [using the goals file's binder names](proof/binder_stream.ml)
+   in the final theory, including in the proofs that subsets are nonempty.
+   [`HT_BINDER_HISTORY`](proof/binder_general.ml) does the corresponding
+   work for ordered proof files.
+6. [`HT_BLOCK_READER`](proof/reader_table.ml) implements `ht_read_spec`
+   with indexed archives. [`HT_ECHO_FRONT`](proof/echo_program.ml)
+   and [`RQ_PROGRAM`](proof/rq_program.ml)
    check both instruction tables. [The build script](scripts/wide.py)
-   selects [the combined test](proof/goals_test.ml) and `src/goals.inc` only in
-   the private tree for `--goals`.
-6. [`HT_MAPPED_ENTRY`](proof/arena_layout.ml) derives the internal
+   selects [the combined test](proof/goals_test.ml), `src/goals.inc` and
+   `src/general.inc` in the private tree for `--goals`.
+7. [`HT_MAPPED_ENTRY`](proof/arena_layout.ml) derives the internal
    layout from the external buffers and mapping. The [memory proof](proof/reserve_entry.ml)
    shows what survives the first stage. The [arena proof](proof/reserve_machine.ml)
    connects the [assembly builder](src/reserve.S) to the published starter
@@ -421,7 +478,7 @@ Linux mapping success, the ABI adapter or the printed message. Search
 quality can affect acceptance. No successful theorem or declaration
 comparison is assumed at entry.
 
-We tested these assumptions [on the running binary](benchmark/holtrace-goals-order.txt).
+We tested these assumptions [on the running binary](benchmark/holtrace-goals-index.txt).
 At `rq_check` the [GDB test](tests/goals-entry.py) compared all
 2,032,863,302 proof bytes with the original Fermat file, checked the
 817-byte appendix separately, matched 30 shared vectors and read back
@@ -435,6 +492,7 @@ make test-holtrace-goals-entry
 python3 tests/goals-entry.py --coin
 # With hol_lib.50 from make reference
 python3 tests/goals-entry.py --reals
+python3 tests/goals-entry.py --current
 python3 tests/goals-entry.py --fermat
 ```
 
@@ -446,13 +504,21 @@ python3 scripts/check-requests-image.py --goals
 make prove-holtrace-goals
 ```
 
-The [clean replay](benchmark/prove-holtrace-goals-order.txt) of the
+The incremental replay of [`23b4d67`](https://github.com/JUrban/verified-holtrace/tree/23b4d67)
+passed the closing audit, including `HT_GOALS_CHECKER`. The two
+[current tables](benchmark/holtrace-goals-index.txt) use 8,885
+rows for streaming and 9,051 for general mode out of 9,467 each.
+[Sharing repeated axiom data](proof/binder_rules.ml) by proved rewrites
+made room for both the new checks and the indexes. The interpreter,
+builder, relay and 26,621-byte engine are unchanged.
+
+The [earlier clean replay](benchmark/prove-holtrace-goals-order.txt) of the
 [operator-order revision](https://github.com/JUrban/verified-holtrace/tree/955329a)
 passed in 54 minutes 57 seconds without checkpoints. All 65 audited
 theorem statements and 52 definitions matched the incremental replay.
 The statements of `HT_GOALS_CHECKER` and `ht_requests_proved` also
-matched the previous clean replay. The combined streaming program uses
-9,459 rows of the existing 9,467-row table. Both tables, the shared
+matched the previous clean replay. Its streaming program used
+9,459 rows. Both tables, the shared
 runtime, the builder, the relay and the published engine matched a
 [separate native build](benchmark/holtrace-goals-order.txt). A clean
 control replay of `requests-arena` passed in 51 minutes 43 seconds.

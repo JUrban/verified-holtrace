@@ -1567,7 +1567,7 @@ replay can grant an axiom or change a rejection into acceptance.
 
 Yes. [`HT_GOALS_CHECKER`](proof/goals_machine.ml) quantifies over the
 choice of mode as well as the original file bytes. Both branches start
-at `rq_check`. The [general table](src/requests.inc) implements the
+at `rq_check`. The [general table](src/general.inc) implements the
 ordered file checker. The [streaming table](src/goals.inc) checks a short
 specification and witness appendix before returning to the assembly
 builder. The launcher can pick either valid entry layout for a single
@@ -1580,10 +1580,12 @@ without hypotheses in the original file for each request. The [boundary
 proof](proof/echo_prefix.ml) excludes a partial last line. The [copy
 proof](proof/echo_copy.ml) follows empty substitutions back into the
 original archive. Even the fixed reflexivity used to finish the check
-cannot serve as a witness. In the combined build [basis proposals](proof/goals_basis.ml)
-can use the spelling of a copied equation. The guard checks the standard
-meaning modulo alpha and exact coverage of the specification. The engine
-checks each selected declaration exactly.
+cannot serve as a witness. A [copied equation](proof/goals_basis.ml)
+can suggest a different spelling of a constant body or subset predicate.
+`HT_SPELL` requires the same declaration fields and the same locally
+nameless body. The guard checks the standard meanings modulo alpha and
+coverage of every selected declaration. The engine checks the exact
+equations in the proof's spelling.
 
 For a subset type the pinned second bijection equation omits the
 operator name. The engine recovers `prod` and `num` from their reserved
@@ -1606,8 +1608,31 @@ to the goals declarations and request terms before checking retention
 and witnesses. It requires the permutation to fix 0 (`ind`) and checks
 language membership on both sides. A swap sequence always has an inverse,
 even if numbers repeat. Name checks and exact equation comparisons still
-apply to every moved declaration. No matching of names by the launcher
+apply to every selected spelling. No matching of names by the launcher
 is assumed.
+
+Why does this give the original agreement theorem? In
+[`ht_binder_match`](proof/binder_entry.ml) the only replaceable field
+is the body. Projecting it at the empty environment retains the types,
+free names and which binder binds each occurrence. `ht_rebinding` also
+requires every replacement binder to be a user variable. This matters
+because constants and user variables use distinct prefixes in the same
+term datatype. `HT_BINDER_DECLARE` preserves well-formedness, schemes
+and operators. `HT_REBIND_PROOF` preserves a derivation with its original
+hypotheses and conclusion. For a subset introduction, `HT_REBIND_WITNESS`
+reuses the witness term and proves the renamed nonemptiness fact by an
+empty instantiation and alpha comparison. `HT_REBIND_THEORY` then
+transports the entire history.
+
+In [general mode](proof/binder_general.ml) `HT_BINDER_HISTORY` applies
+this to the final history of the series before the original exact
+comparison, including the policy on generated type variables. In
+[streaming mode](proof/binder_stream.ml) `HT_BINDER_INVERSE` uses
+uniqueness of declaration owners to invert the spelling choice on
+shared entries. `HT_BINDER_TRANSPORT` recovers a checked history
+containing the moved specification literally. This history supplies
+the answer proofs. The original history still accounts for every
+claim in the proof file.
 
 [`HT_OP_DERIVES` and `HT_OP_THEORY`](proof/operator_plain.ml) show that
 renumbering in the direct calculus preserves derivations and theory
@@ -1620,6 +1645,28 @@ checked theory and each answer. Thus `ht_echo_result` retains witnesses
 in the original proof's numbering, while `ht_requests_proved`
 uses the original goals and a theory in their numbering. No specification
 bytes are rewritten before the call.
+
+### Does the faster reader change the meaning of the file?
+
+Both tables use [blocks of 64 entries](proof/reader_table.ml) for the
+type, term and theorem archives. `ht_unblock` interprets a table as a
+newest-first list. `HT_UNBLOCK_PUSH` proves that insertion becomes
+`CONS`, including at a block boundary. `HT_UNBLOCK_LENGTH` and
+`HT_UNBLOCK_EL` recover the list operations. The
+[compiler](proof/rq_source.ml) passes the table to a specialized
+procedure whose conclusion still refers to that list. The code need
+never construct the list for an indexed read.
+
+`HT_BLOCK_READER` gives an equality for `ht_read_spec` on **all**
+inputs. [`HT_BLOCK_INITIAL`](proof/reader_series.ml) covers each proof
+in a series. [`HT_ECHO_BLOCK_START`](proof/reader_echo.ml) covers the
+local syntax in the appendix. The [direct symbol and operator
+tests](proof/reader_scope.ml) and [sharing of closed axiom data](proof/binder_rules.ml)
+also use proved equations. The assembler discharges the procedure
+proofs against the generated rows of each table. There is no assumption
+that a C++ index or a suggested declaration is correct.
+
+### How are the two machines connected?
 
 The [streaming entry conditions](proof/arena_layout.ml) concern only
 the initial state. `HT_ARENA_VM` translates the VM's byte preservation

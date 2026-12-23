@@ -241,14 +241,15 @@ For the [combined checker](MANY.md), build and audit both modes with
 run `make prove-holtrace-goals`. It creates a private wide tree, selects
 the [combined test](proof/goals_test.ml) and [soundness proof](proof/goals_sound.ml) with `goals_basis` in
 [wide.py](scripts/wide.py) and checks the inferred instruction tables
-against `src/goals.inc` and `src/requests.inc`. The final marker is
-`HOLTRACE_GOALS_CHECKED`. The [clean replay at `955329a`](benchmark/prove-holtrace-goals-order.txt)
+against `src/goals.inc` and `src/general.inc`. The standalone
+`build/requests` keeps its original `src/requests.inc`. The final marker is
+`HOLTRACE_GOALS_CHECKED`. The [earlier replay at `955329a`](benchmark/prove-holtrace-goals-order.txt)
 includes the mapping proof, type-name checks and transport of derivations
 and theory updates across different operator numberings. A separate
 `make prove-requests-arena` replay checked the earlier streaming program
-with its original instruction table. The [native checks](benchmark/holtrace-goals-order.txt)
+with its original instruction table. The [native checks](benchmark/holtrace-goals-index.txt)
 include the image comparison, library requests and entry audits with
-different type introduction orders.
+different type introduction orders and binder spellings.
 
 To try independently generated goals with the library exports, run
 `make reference holtrace-goals` and `python3 tests/goals-reals.py --stock`.
@@ -256,13 +257,17 @@ For the [ordinary prune and fresh export](MANY.md#what-about-real-numbers),
 `scripts/real-requests.sh` uses a separate HOL Light 3.1.0 tree with
 the HOLTrace and OCaml dependencies from `make setup`. Run
 `cmp build/real-requests.50 tests/real-requests.50` to check the bytes.
+Repeat with `scripts/real-requests.sh --current` and
+`cmp build/real-current.50 tests/real-current.50` for the separate
+export from `18bf208`. Run `python3 tests/goals-reals.py --current` to
+check the four answers in `hol_lib.50` and reject a misdirected answer.
 
 For incremental work in that tree, suitable
 checkpoint boundaries are `proof/scale_bridge.ml`, `proof/echo_machine.ml`,
 `proof/reserve_machine.ml` and `proof/goals_machine.ml`. Keep the two
 tables with the source files that generated them. The checkpoint tool
-tracks `src/goals.inc` when the combined test has been loaded and
-`src/echo.inc` for the older streaming programs.
+tracks `src/general.inc` and `src/goals.inc` for the combined build
+and the original tables for the standalone programs.
 
 For a separate [test of the launcher](tests/goals-entry.py) on Linux,
 install GDB with Python support and run `make test-holtrace-goals-entry`.
