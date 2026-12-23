@@ -58,6 +58,34 @@ done
 build/holtrace-goals --expect 1 tests/mono-goals.50 build/prime.50
 ```
 
+## How much does searching cost?
+
+On the published `fermat-sparse.50`, saving and reusing a 16,893-byte
+hint file cut about 15 seconds from each subsequent two-request check.
+With hints the two-request command took 11–14% longer than the fixed
+Fermat task. All three commands checked the whole proof on every run.
+
+| What the command checked | No page advice | Huge pages requested |
+|---|---:|---:|
+| `verified-holtrace fermat`, built-in Fermat task | 46.05 s | 44.95 s |
+| `holtrace-goals --hints`, Fermat and `T` | 52.53 s | 49.75 s |
+| `holtrace-goals`, same requests with search | 67.07 s | 64.72 s |
+
+These are [medians of three runs](benchmark/holtrace-goals.json)
+per cell. We rotated the three commands on one core of a Xeon Platinum
+8173M with a warm input. Other jobs shared the host. Compare within a
+column. We did not measure actual huge-page coverage here. Peak RSS
+across the six runs per command was 11.61, 13.66 and 13.67 GiB
+respectively. Both two-request runs include copying the proof, checking
+the goals file and checking the 817-byte appendix. The built-in task
+reads the proof directly. To repeat the [experiment](benchmark/holtrace-goals.py)
+use Python 3.11 or later and choose an available CPU in place of 18.
+
+```sh
+make holtrace-goals
+taskset -c 18 python3 benchmark/holtrace-goals.py >build/timings.json
+```
+
 ## Which files fit?
 
 | Mode | Automatic choice | Scope |
@@ -182,7 +210,8 @@ runtime, the 920-byte builder, the 23-byte relay and the published
 image are checked. The incremental audit passed. The clean replay of
 `61cc8c8` is in progress.
 
-The earlier `build/requests-many` and `build/requests-arena` remain
+The earlier [`build/requests-many`](benchmark/prove-requests-many.txt)
+and `build/requests-arena` remain
 available with `make test-requests-many` and `make test-requests-arena`.
 The former gets its internal table addresses from C. The latter uses
 the proved builder. Both use the original comparison table without the
