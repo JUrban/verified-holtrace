@@ -72,7 +72,9 @@ make holtrace-goals
 build/holtrace-goals --stream --expect 2 tests/requests-coin-goals.50 tests/stream-coin.50
 ```
 
-The [proof](tests/stream-coin.50) retains the equation for the representation
+The [native checks](benchmark/holtrace-goals-types.txt) include an
+acceptance with saved hints, two corruptions of the type check and
+a mismatch in the proof itself. The [proof](tests/stream-coin.50) retains the equation for the representation
 function and the nine basis equations. To rebuild both inputs with
 the [export tools](REQUESTS.md#can-i-export-the-goals-and-proof-independently),
 run the following from the root of the repository.
@@ -116,7 +118,8 @@ statements and definitions in the goals file. The theorem starts
 with those bytes. The [test](tests/goals-reals.py) rebuilds the two
 files and compares the answer positions against the original labels
 and type definitions. It also redirects the last answer to the proof
-of commutativity of multiplication and requires rejection.
+of commutativity of multiplication and requires rejection. The
+[run log](benchmark/holtrace-goals-types.txt) records every answer.
 
 ## Can I ask for several arithmetic theorems too?
 
@@ -321,7 +324,7 @@ Linux mapping success, the ABI adapter or the printed message. Search
 quality can affect acceptance. No successful theorem or declaration
 comparison is assumed at entry.
 
-We tested these assumptions [on the running binary](benchmark/holtrace-goals-entry.txt).
+We tested these assumptions [on the running binary](benchmark/holtrace-goals-types.txt).
 At `rq_check` the [GDB test](tests/goals-entry.py) compared all
 2,032,863,302 proof bytes with the original Fermat file, checked the
 817-byte appendix separately, matched 30 shared vectors and read back
@@ -332,6 +335,7 @@ Linux with GDB and the published proof, run
 
 ```sh
 make test-holtrace-goals-entry
+python3 tests/goals-entry.py --coin
 python3 tests/goals-entry.py --fermat
 ```
 
@@ -343,7 +347,9 @@ python3 scripts/check-requests-image.py --goals
 make prove-holtrace-goals
 ```
 
-The [clean replay at `61cc8c8`](benchmark/prove-holtrace-goals.txt)
+The [type and mapping revision](https://github.com/JUrban/verified-holtrace/tree/fc0afb4)
+passed the incremental replay and closure audit. The
+[previous clean replay at `61cc8c8`](benchmark/prove-holtrace-goals.txt)
 passed in 54 minutes 25 seconds on this host. A fresh HOL Light process
 started from the base logic without checkpoints. All 47 audited theorem
 statements and 30 definitions matched the incremental replay. Both
