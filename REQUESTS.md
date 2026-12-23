@@ -41,6 +41,7 @@ uses an import. Reversing the two proofs makes it fail.
 |---|---|---|
 | `build/requests` | The x86 call on all the original file bytes, including the interpretation of the goals and the count. | Small traces and ordered proof files. |
 | [`build/requests-stream` and `build/requests-large`](STREAM.md) | The x86 call from both byte lists through the goals stage and the unchanged Fermat engine, including the count. | A short specification and a large proof whose final claim answers every request. |
+| [`build/requests-many`](MANY.md) | Both original files, the count and an earlier proof claim for every request. | A short specification and distinct goals anywhere in a large proof, with the streaming declaration restrictions. |
 | [`scripts/check-requests.sh`](scripts/check-requests.sh) | HOL Light proves an evaluation of the same specification on literal byte lists and applies the soundness theorem. | Inspecting individual instances in HOL Light. |
 | [`build/check`](GOALS.md) | The published x86 call on a task and an augmented proof. C++ interprets the goals and prepares that call. | Fast checking of large proofs against one goals file. |
 

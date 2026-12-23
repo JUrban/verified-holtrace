@@ -2658,3 +2658,8 @@ requests-many: requests-stream
 link-requests-many:
 	$(CC) $(CFLAGS) -c src/echo_launch.c -o build/echo-launch.o
 	$(CXX) $(CFLAGS) -std=c++17 src/echo_propose.cpp build/echo-launch.o $(filter-out build/scale-launch.o,$(SCALE_OBJS)) -o build/requests-many
+
+.PHONY: test-requests-many test-requests-many-fermat
+test-requests-many test-requests-many-fermat: requests-many
+	python3 scripts/check-requests-image.py --many
+	python3 tests/$(patsubst test-%,%,$@).py

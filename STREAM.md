@@ -134,9 +134,10 @@ of disk space if the filesystem cannot share unchanged data between copies.
   the published engine's finite tables, work list and visit budgets.
   Neither stage promises completeness.
 
-For zero requests, several distinct goals, a proof in the middle of
-a trace, or imports from earlier files, use [`build/requests`](REQUESTS.md)
-on small inputs. [`build/check`](GOALS.md) handles multiple goals on
+For zero requests or several distinct goals anywhere in one large proof,
+use [`build/requests-many`](MANY.md) with the same declaration restrictions.
+For imports from earlier files, use [`build/requests`](REQUESTS.md) on
+small inputs. [`build/check`](GOALS.md) also handles multiple goals on
 large traces with C++ interpreting the goals outside its machine theorem.
 
 ## Why did it reject?

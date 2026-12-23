@@ -138,7 +138,12 @@ For your own files, `make requests-large` builds a version that
 proposes hints automatically. Run `build/requests-large goals.50 allegedproof.50`.
 Read [which files work](STREAM.md#which-files-work-here) first.
 
-**For distinct goals or several small proof files**, try the
+**For different goals anywhere in one large proof**, try
+[`make test-requests-many`](MANY.md). The new call theorem covers both
+files and requires a witness in the original proof for each request.
+The [Fermat example](MANY.md#how-can-i-try-it) also asks for an early theorem.
+
+**For several small proof files or more general declarations**, try the
 [`build/requests` checker](REQUESTS.md). No HOL Light installation is
 needed. This example checks a proof of `MONO_EXISTS`.
 
