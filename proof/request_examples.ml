@@ -1,8 +1,7 @@
 (* The asserted counts and rejections must reduce to closed HOL
    theorems. The verifier takes original traces without the C++ suffix. *)
 needs "../proof/request_compute.ml";;
-needs "../proof/request_image.ml";;
-needs "../proof/request_history.ml";;
+needs "../proof/request_theorems.ml";;
 
 let ht_request_tests =
   let read name = ht_fixture ("../tests/"^name^".50") in

@@ -204,11 +204,13 @@ machine: check
 	scripts/prove.sh machine
 semantic:
 	scripts/prove.sh semantic
-.PHONY: prove-goals prove-requests
+.PHONY: prove-goals prove-requests prove-request-theorems
 prove-goals:
 	scripts/prove.sh goals
 prove-requests: audit
 	scripts/prove.sh requests
+prove-request-theorems: audit
+	scripts/prove.sh request-theorems
 audit:
 	python3 scripts/check-audit.py
 	! grep -En '\b(new_axiom|mk_thm|CHEAT_TAC|admit|sorry|Obj\.magic)\b' proof/*.ml
