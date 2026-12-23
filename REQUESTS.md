@@ -92,6 +92,12 @@ the checker. In a goals script, use `CHEAT_TAC` as the entire tactic
 for each requested theorem. Using it after other tactics may ask for
 a subgoal instead.
 
+The [export log](benchmark/requests-exports.txt) records both fresh
+sessions, their file hashes and the check with the 64 MiB limit. It
+also gives the commands for the arithmetic example `!n:num. n + 0 = n`.
+Its stock-pruned proof has 8,460 claims. It took 39.49 seconds and
+776,912 KiB peak RSS with the default limits.
+
 ## What has run on real traces?
 
 These are [single runs on one core](benchmark/requests.json) at
@@ -175,6 +181,16 @@ Require successful exit and `REQUEST_MACHINE_CHECKED` in
 `build/requests-machine.log`. The proof checks the native object and
 the program table. The [binary comparison](scripts/check-requests-image.py)
 in `make test-requests` checks both pieces again in the linked executable.
+
+The [replay record](benchmark/prove-requests-machine.txt) includes the
+statements printed by HOL Light, image hashes and test outcomes. It
+identifies the exact revision by its full commit hash. The two pieces
+to compare on your own build are
+
+```text
+rq_check    940 bytes  a786f3353a825b40d08643c1fe120c92282298411198ca0caf58875d25729cb4
+program   75736 bytes  7f9132bfbbcfb8e1104ee890fefe8d25bee276fef79de27f877743cc908c8e2c
+```
 
 ## How do I prove a particular example in HOL Light?
 

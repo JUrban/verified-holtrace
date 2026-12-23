@@ -1,0 +1,312 @@
+Verification of the raw-file x86 checker on 2026-12-23 UTC
+==========================================================
+
+Machine replay from git archive fa67bb3dd24116cb6f0c3e98c5e52737c98a8bda
+HOL Light 18bf208633d206f69a63d7691630ed5ade0626fb
+s2n-bignum 662afc22c16f59e8c75d58b126958dc07be496a3
+Zarith 667d742948914aa1f80d5ad5abb98bc412335e51
+
+The archive started with no checker objects or proof results. It used the
+existing pinned proof dependencies from scripts/setup.sh proof. Each replay
+started a fresh HOL Light process. Other jobs shared the host. DMTCP was
+used in development only. The six machine and program statements below
+also matched the development replay, after removing terminal colors.
+
+taskset -c 23 make test-requests
+taskset -c 23 /usr/bin/time -v make prove-requests-machine
+User time (seconds): 742.50
+System time (seconds): 1.32
+Elapsed (wall clock) time (h:mm:ss or m:ss): 12:43.65
+Maximum resident set size (kbytes): 656632
+Exit status: 0
+Local log SHA-256 378c8610fff00947c258d4e49684f15c448492de0a866dd148286f18a724fc06  build/requests-machine.log
+REQUEST_MACHINE_CHECKED
+The source audit, check_axioms() and closure checks passed.
+
+The first regression run had 40 cases. Three tests were added in
+6402a2666258c71f4e434724751a3b99f3a4b9b4.
+The following run uses a fresh archive of that revision. The source of
+the checker and its proof was unchanged. The entire linked executable
+compared identical on this host. The proof covers rq_check and the program
+table under the call precondition. Their hashes are printed below.
+
+taskset -c 18 make test-requests
+gcc -c src/requests.S -o build/requests.o
+gcc -O3 -Wall -Wextra -Werror src/request_launch.c build/requests.o -o build/requests
+python3 scripts/check-requests-image.py
+rq_check  940 bytes  sha256 a786f3353a825b40d08643c1fe120c92282298411198ca0caf58875d25729cb4
+program  75736 bytes  sha256 7f9132bfbbcfb8e1104ee890fefe8d25bee276fef79de27f877743cc908c8e2c
+python3 tests/requests.py
+header 0
+two 2
+missing rejected
+postulate-as-proof rejected
+unterminated-X rejected
+open-type-renaming 1
+free-name rejected
+assumption rejected
+alpha 1
+S-capture 1
+T-capture 1
+S-hypotheses 0
+T-hypotheses 0
+linked-duplicates 2
+forward-import rejected
+self-import rejected
+missing-import rejected
+extra-inference rejected
+omitted-C 1
+basis-alpha 0
+basis-wrong-name rejected
+conflicting-shared rejected
+axiom-shadow rejected
+pruned-subset 1
+earlier-type 1
+counter-renaming 1
+conflicting-type rejected
+assumed-witness rejected
+bad-witness rejected
+empty rejected
+no-fuel rejected
+limited-fuel rejected
+arena-exhaustion rejected
+mono-exists 1
+mono-changed-free-predicate rejected
+mono-cannot-use-request rejected
+mono-last-inference-missing rejected
+coin-two 2
+coin-missing-one rejected
+coin-cannot-use-requests rejected
+coin-import-witness 2
+coin-missing-witness rejected
+coin-forward-witness rejected
+43 tests passed (17 acceptances and 26 rejections).
+The separate image comparison also rejected one-bit changes to each of
+the following offsets in temporary executable copies. These copies were
+never executed.
+Image comparison rejected rq_check change at offset 0.
+Image comparison rejected rq_check change at offset 470.
+Image comparison rejected rq_check change at offset 939.
+Image comparison rejected program change at offset 0.
+Image comparison rejected program change at offset 37868.
+Image comparison rejected program change at offset 75735.
+
+Independent functional evaluation
+---------------------------------
+The proof files used by this run match the machine replay. The 29 named
+cases agreed with the native regressions (14 acceptances and 15 rejections).
+
+PROOF_LOG_SUFFIX=-alpha taskset -c 21 /usr/bin/time -v make prove-requests
+User time (seconds): 532.39
+System time (seconds): 0.55
+Elapsed (wall clock) time (h:mm:ss or m:ss): 8:54.51
+Maximum resident set size (kbytes): 158048
+Exit status: 0
+Local log SHA-256 d59c71eb5e843fecdfce60b0debbd7efb4aadf4c470d890f2bcb537b85432105  build/requests-alpha.log
+REQUESTS_CHECKED
+
+Released image compatibility in the machine replay archive
+---------------------------------------------------------
+taskset -c 11,12,13 make -j3 test-goals-checker
+The tests passed. For both launchers the section was extracted with
+objcopy -O binary -j .ht_start. Both images matched the release hash.
+program verified-holtrace
+26621 build/verified-holtrace.image
+a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f  build/verified-holtrace.image
+program check
+26621 build/check.image
+a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f  build/check.image
+The box and two-goal smoke checks passed.
+
+Selected statements from the machine replay
+-------------------------------------------
+Terminal colors and trailing whitespace removed. See proof/rq_machine.ml
+for the exact HOL source and REQUESTS.md for the call contract.
+
+HT_GOALS_MACHINE
+  |- forall pc r l d t f n gs bs.
+         ensures x86 (ht_request_call pc r l d t f n gs [bs])
+         (\s.
+              read RAX s = word 0 \/
+              ht_requests_proved (MAP val gs) (val (read RAX s) - 1))
+         (rq_restored r l d)
+
+HT_REQUESTS_MACHINE_HISTORY
+  |- forall pc r l d t f n gs files.
+         ensures x86 (ht_request_call pc r l d t f n gs files)
+         (\s.
+              read RAX s = word 0 \/
+              ht_requests_witnessed (MAP val gs) (MAP (MAP val) files)
+              (val (read RAX s) - 1))
+         (rq_restored r l d)
+
+HT_REQUESTS_MACHINE
+  |- forall pc r l d t f n gs files.
+         ensures x86 (ht_request_call pc r l d t f n gs files)
+         (\s.
+              read RAX s = word 0 \/
+              (exists a.
+                   val (read RAX s) = a + 1 /\
+                   ht_check_requests (MAP val gs) (MAP (MAP val) files) =
+                   SOME a))
+         (rq_restored r l d)
+
+HT_REQUESTS_SOUND
+  |- forall pc r l d t f n gs files.
+         ensures x86 (ht_request_call pc r l d t f n gs files)
+         (\s.
+              read RAX s = word 0 \/
+              ht_requests_proved (MAP val gs) (val (read RAX s) - 1))
+         (rq_restored r l d)
+
+ht_requests_proved
+  |- forall count gs.
+         ht_requests_proved gs count <=>
+         ht_request_positions gs HAS_SIZE count /\
+         (exists src ds.
+              ht_same_language gs count src ds /\
+              ht_ptheory (IMAGE ht_decode_tm ht_flt_policy)
+              (MAP ht_translate ds) /\
+              (forall p.
+                   ht_nonstandard gs p
+                   ==> ht_in_language (ht_shared src ds) p /\
+                       ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                       (MAP ht_translate ds)
+                       {}
+                       (ht_to_view p)))
+
+ht_requests_witnessed
+  |- forall count gs files.
+         ht_requests_witnessed gs files count <=>
+         ht_request_positions gs HAS_SIZE count /\
+         (exists src ds.
+              ht_same_language gs count src ds /\
+              ht_ptheory (IMAGE ht_decode_tm ht_flt_policy)
+              (MAP ht_translate ds) /\
+              (forall h p.
+                   ht_series_claim src files [] [] (h,p)
+                   ==> ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                       (MAP ht_translate ds)
+                       (IMAGE ht_to_view (set_of_list h))
+                       (ht_to_view p)) /\
+              (forall p.
+                   ht_nonstandard gs p
+                   ==> (exists q.
+                            ht_series_claim src files [] [] ([],q) /\
+                            ht_discharge p q) /\
+                       ht_in_language (ht_shared src ds) p /\
+                       ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                       (MAP ht_translate ds)
+                       {}
+                       (ht_to_view p)))
+
+ht_same_language
+  |- forall gs n src ds.
+         ht_same_language gs n src ds <=>
+         (exists qs. ht_read_spec gs = SOME (src,qs) /\ LENGTH qs = n) /\
+         ht_signature src /\
+         ht_standard_meanings src /\
+         ht_standard_meanings ds /\
+         ht_definitions_agree src ds
+
+ht_definitions_agree
+  |- forall src ds.
+         ht_definitions_agree src ds <=>
+         ht_signature (ht_shared src ds) /\
+         ht_retains src (ht_shared src ds) /\
+         (forall d e.
+              MEM d src /\ MEM e ds /\ ht_overlap d e
+              ==> (exists g.
+                       (forall x y. g x = g y ==> x = y) /\
+                       (forall x. ~ht_counter x ==> g x = x) /\
+                       ht_retype_entry g d = e))
+
+HT_STANDARD_MEANINGS
+  |- forall ds d n ty.
+         ht_standard_meanings ds /\
+         MEM d ds /\
+         MEM (n,ty) (ht_schemes d) /\
+         MEM n ht_axiom_names
+         ==> (exists t u.
+                  d = HDefine n t /\
+                  MEM (HDefine n u) ht_axiom_basis /\
+                  ACONV t u)
+
+HT_REQUEST_COUNT
+  |- forall gs files n.
+         ht_check_requests gs files = SOME n
+         ==> ht_request_positions gs HAS_SIZE n
+
+ht_request_call
+  |- forall pc r l d f n gs files t s.
+         ht_request_call pc r l d t f n gs files s <=>
+         rq_native_entry pc r l d t f n gs files s /\
+         rq_image (rq_decode_row (word t) (read memory s))
+
+rq_native_entry
+  |- forall n pc r l d t f s gs files.
+         rq_native_entry pc r l d t f n gs files s <=>
+         bytes_loaded s (word pc) rq_runtime_mc /\
+         read RIP s = word pc /\
+         read RSP s = word (r + 16) /\
+         read RDI s = word f /\
+         read RSI s = word (LENGTH files) /\
+         read RDX s = word l /\
+         read RCX s = word d /\
+         read R8 s = word t /\
+         read R9 s = word n /\
+         n < 2 EXP 64 /\
+         rq_layout pc r l d t f (read memory s) gs files
+
+rq_layout
+  |- forall pc t l d s m f gs files.
+         rq_layout pc s l d t f m gs files <=>
+         EVEN l /\
+         l <= d /\
+         d <= 2 EXP 63 /\
+         s + 24 < 2 EXP 64 /\
+         rq_outside l d s 24 /\
+         rq_static l d s pc 940 /\
+         rq_static l d s t (8 * 9467) /\
+         rq_static l d s f (16 * (LENGTH files + 1)) /\
+         (forall i.
+              i <= LENGTH files
+              ==> (let bs = EL i (CONS gs files) in
+                   let a = rq_get m (f + 16 * i) in
+                   val (rq_get m ((f + 16 * i) + 8)) = LENGTH bs /\
+                   rq_static l d s (val a) (LENGTH bs) /\
+                   rq_buffer m a bs))
+
+rq_restored
+  |- forall l d r s u.
+         rq_restored r l d s u <=>
+         read RIP u = rq_get (read memory s) (r + 16) /\
+         read RSP u = word (r + 24) /\
+         read RBX u = read RBX s /\
+         read RBP u = read RBP s /\
+         rq_saved_regs u = rq_saved_regs s /\
+         rq_writes l d (rq_save (read memory s) r (read RBX s) (read RBP s))
+         (read memory u)
+
+RQ_RUNTIME
+  |- forall pc r l d t f n gs files c.
+         ensures x86
+         (\s.
+              rq_native_entry pc r l d t f n gs files s /\
+              rq_table c (word t) (read memory s))
+         (\s.
+              read RAX s = word 0 \/
+              (exists a b.
+                   read RAX s = word (a + 1) /\
+                   2 * a < 2 EXP 64 /\
+                   rq_runs c n 6 (rq_initial gs files) (RQPair (RQAtom a) b)))
+         (rq_restored r l d)
+
+RQ_PROGRAM
+  |- forall c n gs files z.
+         rq_image c /\
+         rq_runs c n 6
+         [RQAtom 0; rq_list RQAtom gs; rq_list (rq_list RQAtom) files;
+          RQAtom 0]
+         z
+         ==> z = rq_option RQAtom (ht_check_requests gs files)
