@@ -506,8 +506,12 @@ python3 scripts/check-requests-image.py --goals
 make prove-holtrace-goals
 ```
 
-The incremental replay of [`23b4d67`](https://github.com/JUrban/verified-holtrace/tree/23b4d67)
-passed the closing audit, including `HT_GOALS_CHECKER`. The two
+The [clean replay](benchmark/prove-holtrace-goals-index.txt) at
+[`23b4d67`](https://github.com/JUrban/verified-holtrace/tree/23b4d67)
+passed in 58 minutes 38 seconds without checkpoints. All 79 audited
+theorem statements and 74 definitions matched the incremental replay.
+`HT_GOALS_CHECKER`, `ht_requests_proved`, `ht_same_language` and
+`ht_definitions_agree` also matched the previous clean replay. The two
 [current tables](benchmark/holtrace-goals-index.txt) use 8,885
 rows for streaming and 9,051 for general mode out of 9,467 each.
 [Sharing repeated axiom data](proof/binder_rules.ml) by proved rewrites

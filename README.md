@@ -152,8 +152,9 @@ build/holtrace-goals --expect 4 tests/real-current.50 build/hol_lib.50
 The first command after `make reference` took
 [8.56 s on one core](MANY.md#what-about-real-numbers), including the
 search and both file checks. The [loader audits](MANY.md#what-does-the-launcher-still-do) cover
-both exports and the published Fermat certificate. See the [proof
-replay instructions](MANY.md#how-do-i-reproduce-the-proof) for both modes.
+both exports and the published Fermat certificate. The [clean HOL Light
+replay](benchmark/prove-holtrace-goals-index.txt) passed for both modes.
+See the [reproduction instructions](MANY.md#how-do-i-reproduce-the-proof).
 
 * **One large proof.** Answers can occur anywhere. In the [Fermat
   example](MANY.md#can-i-ask-for-several-arithmetic-theorems-too), one

@@ -243,7 +243,9 @@ the [combined test](proof/goals_test.ml) and [soundness proof](proof/goals_sound
 [wide.py](scripts/wide.py) and checks the inferred instruction tables
 against `src/goals.inc` and `src/general.inc`. The standalone
 `build/requests` keeps its original `src/requests.inc`. The final marker is
-`HOLTRACE_GOALS_CHECKED`. The [earlier replay at `955329a`](benchmark/prove-holtrace-goals-order.txt)
+`HOLTRACE_GOALS_CHECKED`. The [clean replay at `23b4d67`](benchmark/prove-holtrace-goals-index.txt)
+checks both indexed programs and transport across renamed binders.
+The [earlier replay at `955329a`](benchmark/prove-holtrace-goals-order.txt)
 includes the mapping proof, type-name checks and transport of derivations
 and theory updates across different operator numberings. A separate
 `make prove-requests-arena` replay checked the earlier streaming program
