@@ -200,7 +200,11 @@ ASCII notation. `gs` and `bs` are the two lists of byte values.
   There is no Fermat goal here. A different spelling of an axiom can
   count as a request. Each file must use the standard equations for
   `T`, `!`, `/\`, `==>`, `?`, `F`, `~`, `ONE_ONE` and `ONTO` whenever
-  it defines them. `HT_AXIOM_BASIS` checks that this list of definitions
+  it defines them. [`HT_STANDARD_MEANINGS`](proof/request_names.ml)
+  proves that each such definition has the right constant name and
+  an alpha-equivalent right side. For example, `prime.50` binds `_2064`
+  where the host definition of `ONE_ONE` binds `f`. This check against
+  the built-in basis permits that difference. `HT_AXIOM_BASIS` checks that this list of definitions
   forms a signature covering all three axioms. The rule applies even
   with a header-only goals file.
 * **What do the names mean?** `src` records the definitions in the
@@ -346,7 +350,8 @@ with numbers, pairs, calls, branches and a finite execution budget.
    connects the two results, then applies the functional count and
    derivability theorems.
 
-The instruction table is part of the program. Each eight-byte row stores
+The instruction table is part of the program. It contains 9,466 instructions
+for 411 specialized procedures. Each eight-byte row stores
 three little-endian 16-bit fields followed by two unused bytes. The proof
 constrains the three fields. The executable comparison checks the zero
 padding as well. This is a separate image from the 26,621-byte

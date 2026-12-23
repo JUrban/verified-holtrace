@@ -19,7 +19,7 @@ static const struct insn program[] = {
 #include "requests.inc"
 #undef RQ
 };
-_Static_assert(sizeof(program) == 9431 * 8, "program length");
+_Static_assert(sizeof(program) == 9466 * 8, "program length");
 
 extern uint64_t rq_check(const struct input *, uint64_t, unsigned char *,
                          unsigned char *, const struct insn *, uint64_t);

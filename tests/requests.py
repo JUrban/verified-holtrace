@@ -73,6 +73,8 @@ test('self-import', None, goals, later)
 test('missing-import', None, goals, first)
 test('extra-inference', None, header, first+b'R1\n')
 test('omitted-C', 1, omit+b'X!\nt!\n', omit)
+test('basis-alpha', 0, header, change(omit, b'd%p', b'd%z'))
+test('basis-wrong-name', None, header, rebrand(omit, b'F'))
 test('conflicting-shared', None, rebrand(omit, b'foo'),
      change(rebrand(omit, b'foo'), b'd%p', b'd%q'))
 test('axiom-shadow', None, header, rebrand(omit, b'ONTO'))

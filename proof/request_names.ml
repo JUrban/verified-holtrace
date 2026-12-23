@@ -42,17 +42,45 @@ let HT_AXIOM_BASIS =
   EQT_ELIM(compute `LENGTH ht_axiom_basis = 9 /\ ht_signature ht_axiom_basis /\
                     ALL (ht_in_language ht_axiom_basis) ht_flt_axioms`);;
 
+(* The HOLTrace exporter sometimes replaces the lambda variable f in
+   ONE_ONE and ONTO with a temporary such as _2064. Keep the constant
+   name, types and all free names fixed. Subsets have no such key. *)
+let ht_axiom_key = new_recursive_definition ht_entry_RECURSION
+ `(ht_axiom_key (HDefine n t) = SOME(n,ht_localize t [])) /\
+  (ht_axiom_key (HSubset name k a r vs p) = NONE)`;;
+
 let ht_standard_meanings = new_definition
  `ht_standard_meanings ds <=>
     ALL (\d. if EX (\s. MEM (FST s) ht_axiom_names) (ht_schemes d)
-             then MEM d ht_axiom_basis else T) ds`;;
+             then ~(ht_axiom_key d = NONE) /\
+                  EX (\e. ht_axiom_key d = ht_axiom_key e) ht_axiom_basis
+             else T) ds`;;
+
+let HT_AXIOM_KEY = prove
+ (`!d e n ty. MEM (n,ty) (ht_schemes d) /\ ~(ht_axiom_key d = NONE) /\
+              ht_axiom_key d = ht_axiom_key e
+              ==> ?t u. d = HDefine n t /\ e = HDefine n u /\ ACONV t u`,
+  MATCH_MP_TAC ht_entry_INDUCT THEN REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN
+  STRUCT_CASES_TAC (ISPEC `e:ht_entry` (cases "ht_entry")) THEN
+  REWRITE_TAC[ht_axiom_key;option_DISTINCT;option_INJ;ht_schemes;MEM;PAIR_EQ;
+              HT_LOCAL_ACONV] THEN MESON_TAC[]);;
 
 let HT_STANDARD_MEANINGS = prove
  (`!ds d n ty. ht_standard_meanings ds /\ MEM d ds /\
-     MEM (n,ty) (ht_schemes d) /\ MEM n ht_axiom_names ==> MEM d ht_axiom_basis`,
+     MEM (n,ty) (ht_schemes d) /\ MEM n ht_axiom_names ==>
+     ?t u. d = HDefine n t /\ MEM (HDefine n u) ht_axiom_basis /\ ACONV t u`,
   REWRITE_TAC[ht_standard_meanings;GSYM ALL_MEM;GSYM EX_MEM] THEN
-  REPEAT GEN_TAC THEN STRIP_TAC THEN FIRST_X_ASSUM (MP_TAC o SPEC `d:ht_entry`) THEN
-  ASM_REWRITE_TAC[] THEN COND_CASES_TAC THEN ASM_MESON_TAC[FST]);;
+  REPEAT GEN_TAC THEN STRIP_TAC THEN
+  FIRST_X_ASSUM (MP_TAC o SPEC `d:ht_entry`) THEN
+  ASM_REWRITE_TAC[] THEN COND_CASES_TAC THENL
+   [DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC
+      (X_CHOOSE_THEN `e:ht_entry` STRIP_ASSUME_TAC)) THEN
+    MP_TAC (SPECL [`d:ht_entry`;`e:ht_entry`;`n:string`;`ty:type`] HT_AXIOM_KEY) THEN
+    ASM_REWRITE_TAC[] THEN
+    DISCH_THEN(X_CHOOSE_THEN `t:term` (X_CHOOSE_THEN `u:term` STRIP_ASSUME_TAC)) THEN
+    MAP_EVERY EXISTS_TAC [`t:term`;`u:term`] THEN ASM_REWRITE_TAC[] THEN
+    UNDISCH_TAC `MEM (e:ht_entry) ht_axiom_basis` THEN ASM_REWRITE_TAC[];
+    ASM_MESON_TAC[FST]]);;
 
 (* Pair variables in traversal order. The order only proposes a permutation.
    Compare the whole entry or the whole sequent after applying it. *)

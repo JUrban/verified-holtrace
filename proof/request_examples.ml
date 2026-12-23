@@ -51,6 +51,8 @@ let ht_request_tests =
     "missing-import",reject,goals,[first];
     "extra-inference",reject,header,[first^"R1\n"];
     "omitted-C",ok 1,omit^"X!\nt!\n",[omit];
+    "basis-alpha",ok 0,header,[change omit "d%p" "d%z"];
+    "basis-wrong-name",reject,header,[rebrand omit "F"];
     "conflicting-shared",reject,rebrand omit "foo",[change (rebrand omit "foo") "d%p" "d%q"];
     "axiom-shadow",reject,header,[rebrand omit "ONTO"];
     "pruned-subset",ok 1,read "pack-goals",[pruned];

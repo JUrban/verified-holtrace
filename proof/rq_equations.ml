@@ -37,7 +37,7 @@ let rq_source_rules =
     rq_eight @ ht_request_substitutions @ fixed @
     [ht_check_goals;ht_check_requests;ht_confirm;ht_read_spec;ht_spec_fold;ht_spec_end;
      ht_spec_step;ht_ask;ht_file_record;ht_before_record;ht_unpublish;
-     ht_flt_policy;ht_flt_axioms;basis;ht_axiom_names;ht_standard_meanings;
+     ht_flt_policy;ht_flt_axioms;basis;ht_axiom_names;ht_axiom_key;ht_standard_meanings;
      ht_file_series;ht_file_add;ht_file_pass;ht_file_end;ht_exports;
      ht_cut_record;ht_cut_key;ht_cut_merge;ht_cut_insert;ht_cut_grants;
      ht_file_key;ht_after_keys;ht_find_key;ht_compare_names;ht_overlap;ht_shared;

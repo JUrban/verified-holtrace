@@ -10,7 +10,7 @@ let rq_row = new_definition
    read (bytes16 (word_add t (word(8*i+4)))) m = word j`;;
 
 let rq_table = new_definition
- `rq_table c t m <=> !i. i < 9431 ==> rq_row t m i (c i)`;;
+ `rq_table c t m <=> !i. i < 9466 ==> rq_row t m i (c i)`;;
 
 let rq_permit = new_definition
  `rq_permit pc z stk l d t c m results post <=>
@@ -38,7 +38,7 @@ let RQ_WIDEN = prove
 
 let RQ_LOOKUP = prove
  (`!pc z stk d t m n h p i k a b x y op arg j post.
-     i < 9431 /\ rq_row t m i (op,arg,j) /\
+     i < 9466 /\ rq_row t m i (op,arg,j) /\
      rq_at pc (word(pc+rq_target op)) z stk m (word d) t n (word h) (word p)
         (word j) (word arg) (rq_get m p) (rq_get m (p+8)) (word op) y post
      ==> rq_at pc (word(pc+218)) z stk m (word d) t n (word h) (word p)
@@ -126,7 +126,7 @@ let RQ_AT_LEAST_TWO = prove
 
 let RQ_EXEC = prove
  (`!pc z stk l d t c m n h p i vs post k a b x y.
-    rq_can n /\ n < 2 EXP 64 /\ i < 9431 /\
+    rq_can n /\ n < 2 EXP 64 /\ i < 9466 /\
     rq_state l d m h p vs /\ h+16 <= p /\ p+16 <= d /\
     rq_permit pc z stk l d t c m (rq_runs c (SUC n) i vs) post
     ==> rq_at pc (word(pc+218)) z stk m (word d) t (word n)
@@ -140,7 +140,7 @@ let RQ_EXEC = prove
    [FIRST_ASSUM (MP_TAC o CONJUNCT2 o REWRITE_RULE[rq_permit] o
       check (fun th -> fst(dest_const(fst(strip_comb(concl th))))="rq_permit")) THEN
     DISCH_THEN(MP_TAC o SPEC `m:int64->byte`) THEN
-    REWRITE_TAC[RQ_FRAME_REFL;rq_table] THEN MESON_TAC[ASSUME `i < 9431`];ALL_TAC] THEN
+    REWRITE_TAC[RQ_FRAME_REFL;rq_table] THEN MESON_TAC[ASSUME `i < 9466`];ALL_TAC] THEN
   SUBGOAL_THEN `?op arg j. (c:num->num#num#num) i = (op,arg,j)`
     (X_CHOOSE_THEN `op:num` (X_CHOOSE_THEN `arg:num` (X_CHOOSE_THEN `j:num` ASSUME_TAC))) THENL
    [REWRITE_TAC[EXISTS_PAIR_THM] THEN MESON_TAC[PAIR];ALL_TAC] THEN

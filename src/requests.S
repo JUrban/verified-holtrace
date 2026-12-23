@@ -68,7 +68,7 @@ rq_fetch:
     test r9, r9
     jz rq_bad
     dec r9
-    cmp r11, 9431
+    cmp r11, 9466
     jae rq_bad
     lea rbp, [rdi+16]
     cmp rbp, rsi

@@ -13,7 +13,7 @@ let rq_text code =
 let RQ_ENTRY,RQ_HALT =
   let src = rq_discover `ht_check_requests gs files` in
   let code,procs = rq_assemble src in
-  if Array.length code <> 9431 || fst procs.(0) <> 6 ||
+  if Array.length code <> 9466 || fst procs.(0) <> 6 ||
      rq_text code <> string_of_file "../../src/requests.inc"
   then failwith "rq_program: instruction table mismatch";
   let _,_,a,b = rq_all_proofs src code procs in a,b;;
