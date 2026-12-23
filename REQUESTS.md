@@ -365,6 +365,27 @@ Repeated declarations between proof files must agree exactly after
 type numbering. The more flexible generated-name comparison applies
 between the goals and the merged proof.
 
+**Can an imported theorem justify a new type?** Yes. In the
+[`htcoin` proof](tests/requests-coin-proof.50), the claim immediately
+before the `A` record proves that the subset is inhabited. Split off a
+first file ending with this claim. In a second file, replace the last
+inference of that claim with an import of the same term and prune again.
+The following commands use the exact line and term index of this fixture.
+
+```sh
+set -eu
+file=tests/requests-coin-proof.50
+sed '/^A/,$d' "$file" >build/witness.50
+sed '2088s/^P!%$/X#/' "$file" |
+  build/holtrace-20261122/holtrace-prune COIN_EVAL COIN_INJECTIVE >build/import.50
+build/requests --mib 64 tests/requests-coin-goals.50 build/witness.50 build/import.50
+```
+
+The second proof has 339 claims after pruning and uses the imported
+witness for `htcoin`. Both requests pass. Omitting `build/witness.50`
+or putting it last gives exit 100. The [native tests](tests/requests.py)
+also exercise these three cases without the second pruning pass.
+
 This is a way to check a sequence of files. It does not emit a merged
 trace. The example exercises the rule on small files. No claim is
 made here about running the new checker on the twenty Fermat segments.

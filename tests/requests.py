@@ -103,3 +103,13 @@ coin, answers = read('requests-coin-goals'), read('requests-coin-proof')
 test('coin-two', 2, coin, answers, opts=('--mib', '64'))
 test('coin-missing-one', None, coin, answers.split(b'/!COIN_EVAL\n')[0])
 test('coin-cannot-use-requests', None, coin, coin)
+
+# The A record consumes the immediately preceding hypothesis-free witness.
+# Prove it in the first file. In the second, import that exact claim with X
+# in place of its last inference, leaving the theorem indices undisturbed.
+before, after = answers.split(b'P!%\nt#\nA0-P!]htcoin]')
+witness = before + b'P!%\nt#\n'
+importing = before + b'X#\nt#\nA0-P!]htcoin]' + after
+test('coin-import-witness', 2, coin, witness, importing, opts=('--mib', '64'))
+test('coin-missing-witness', None, coin, importing)
+test('coin-forward-witness', None, coin, importing, witness)
