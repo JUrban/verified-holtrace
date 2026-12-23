@@ -107,6 +107,12 @@ build/check --expect 1 goals.50 allegedproof.50
 this step by step. The goals file fixes the statement and what its symbols
 mean. The proof file can come from anyone.
 
+When a single closed theorem at the end of a large proof answers
+the requests, try `make requests-large` and
+`build/requests-large goals.50 allegedproof.50`. Its [machine theorem](STREAM.md#what-is-the-theorem)
+covers both files. The [Fermat example](STREAM.md) shows how to
+reuse hints and skip the automatic proposal.
+
 For small traces, `make requests` builds a [separate x86 checker](REQUESTS.md)
 whose proof covers **both** original files, including how the requests
 are read and counted. Run `build/requests goals.50 allegedproof.50`.

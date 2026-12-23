@@ -1529,6 +1529,40 @@ makes no logical claim. These theorems use their own [native runtime](src/reques
 and [instruction table](src/requests.inc). The [C loader](src/request_launch.c)
 is outside the theorem and does no parsing of HOLTrace data.
 
+### How does the streaming call use both original files?
+
+[`HT_STREAM_GOALS_MACHINE`](proof/scale_machine.ml) has the same
+[`ht_requests_proved`](proof/request_answer.ml) conclusion. Its
+`ht_scale_call` precondition takes two byte lists. It quantifies
+existentially over memory layout and candidate words. No equation in the
+precondition identifies a word vector with an intended theorem, axiom
+or definition. The caller must expose two views of the same memory,
+as byte arrays for the [request program](proof/scale_program.ml) and
+word arrays for the published engine. [`HT_SCALE_VIEWS`](proof/scale_views.ml)
+relates these views.
+
+[`ht_scale_gate`](proof/scale_gate.ml) reads the goals and checks the
+candidate words. The [memory contract](proof/scale_layout.ml) requires
+the proof bytes, startup image and initial tables to remain available
+under writes confined to the front end's arena and two saved words.
+[`HT_SCALE_BRIDGE`](proof/scale_bridge.ml) proves that a failure returns
+zero and success transfers control to the published starter with the
+checked data. [`HT_SCALE_LAYOUT` and `HT_SCALE_START`](proof/scale_layout.ml)
+establish the hypotheses of [`HT_START_TASK_MACHINE`](proof/startup_machine.ml).
+
+On success `RAX` is one and `R12` holds the request count plus one.
+The [stronger postcondition](proof/scale_sound.ml) includes derivability
+of all claims in the proof and a hypothesis-free claim in the file
+that answers every request. The [input restrictions](STREAM.md#which-files-work-here)
+matter for acceptance. The theorem covers return and soundness on
+arbitrary bytes under the call contract.
+
+The [adapter](src/scale_call.S), [loader](src/scale_launch.c) and
+reporting remain outside the proof. A bad proposal can cost time or
+cause rejection. The program still has to check every comparison word.
+Neither the optional [proposer](src/scale_propose.cpp) nor a diagnostic
+replay can grant an axiom or change a rejection into acceptance.
+
 ### How does the fast goals launcher use the published image?
 
 The [two-file launcher](GOALS.md) passes a proof with a generated suffix

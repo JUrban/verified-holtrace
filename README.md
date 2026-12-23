@@ -16,7 +16,7 @@ has 52.6 million claims, each a result to check. You can repeat this
 | You want to | Start with | You need |
 |---|---|---|
 | Check Fermat’s Last Theorem yourself | [Try it yourself](#try-it-yourself) | x86-64 Linux, GCC, 16 GiB of RAM, a 548 MB download |
-| Check a HOL Light theorem of your own | [Check your own theorem](#check-your-own-theorem) | x86-64 Linux, GCC, a [HOLTrace](https://holtrace.cr.yp.to/) export, and C++ for the fast launcher |
+| Check a HOL Light theorem of your own | [Check your own theorem](#check-your-own-theorem) | x86-64 Linux, GCC, a [HOLTrace](https://holtrace.cr.yp.to/) export, and C++ for automatic proposals |
 | See how it works | [A walkthrough](HOW_IT_WORKS.md) starting from a proof you can read in full, and the [FAQ](FAQ.md) | |
 | Read about it | The [paper](paper/itp/paper.pdf), or its [extended version](paper/itp/extended/paper.pdf) with a guide to the proofs | |
 | Know what to trust | [The theorem](#what-the-machine-code-theorem-says) and [what it assumes](#what-has-to-be-trusted) | |
@@ -116,7 +116,27 @@ requests a theorem. HOL Light can write this file from a script that
 uses `CHEAT_TAC` as the entire proof of each request. Get a separate
 `allegedproof.50` from anyone who claims to have proved them.
 
-**For a machine-code proof starting with both files**, try the small
+**For a large proof whose last claim answers the requests**, the
+[streaming checker](STREAM.md) has a machine-code theorem starting
+with **both original files**. Try it on the proof downloaded above.
+
+```sh
+make requests-stream build/fermat.hints
+build/requests-stream --hints build/fermat.hints tests/fermat-goals.50 build/fermat-sparse.50
+```
+
+The [goals file](tests/fermat-goals.50) came from a separate HOL Light
+session that never loaded the Fermat proof. The checker validates the
+hints against the goals and the proof. [`HT_STREAM_GOALS_MACHINE`](proof/scale_machine.ml)
+gives the exact request count and derivability of every request on
+success. The [same request and hints](STREAM.md#without-page-advice)
+also passed on the original pruned proof and Bernstein’s `flt.50`.
+
+For your own files, `make requests-large` builds a version that
+proposes hints automatically. Run `build/requests-large goals.50 allegedproof.50`.
+Read [which files work](STREAM.md#which-files-work-here) first.
+
+**For distinct goals or several small proof files**, try the
 [`build/requests` checker](REQUESTS.md). No HOL Light installation is
 needed. This example checks a proof of `MONO_EXISTS`.
 
@@ -136,7 +156,7 @@ includes its startup library. [Prune both files to the intended
 theorems](REQUESTS.md#can-i-export-the-goals-and-proof-independently)
 before running it.
 
-**For large proofs**, `build/check goals.50 allegedproof.50` runs the
+**For goals anywhere in a large proof**, `build/check goals.50 allegedproof.50` runs the
 published Fermat checker. Its C++ front end interprets the goals and
 builds the task outside the machine-code proof. Try the included
 example with a C++17 compiler.

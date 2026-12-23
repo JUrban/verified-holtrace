@@ -228,6 +228,14 @@ older checkpoints containing the program proof without a table digest.
 After a table change, restart from `rqcompiler` if its own inputs still
 match. Use `make prove-requests-machine` for the independent replay.
 
+For the [streaming path](STREAM.md#how-do-i-replay-it), run
+`make prove-requests-large`. It creates a private copy with the published
+engine's table width and other build options. The goals program depends
+on `src/scale.inc` and the continuation on `build/scale_relay.o`. Keep
+checkpoints for this variant in its own build directory. A useful split
+is after `proof/startup_machine.ml`, then `proof/scale_bridge.ml`,
+then `proof/scale_machine.ml`. The clean proof target uses no checkpoints.
+
 <details>
 <summary>The full chain from the foundation to an interactive session</summary>
 

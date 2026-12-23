@@ -16,9 +16,9 @@ established in an earlier file. The same proof of the machine code
 covers zero requests, repeated requests and imports.
 
 For a **large single proof**, see the [streaming version](STREAM.md).
-It takes the same raw inputs and can check the published Fermat proof
-against an independently exported request. It has a narrower input
-profile. The composed machine theorem is in replay.
+It checks the published Fermat proof against an independently exported
+request. Its [machine theorem](proof/scale_machine.ml) has the same
+logical success condition and a narrower range of accepted files.
 
 ## How can I try it?
 
@@ -40,7 +40,7 @@ uses an import. Reversing the two proofs makes it fail.
 | Which program? | What the proof covers | Intended use |
 |---|---|---|
 | `build/requests` | The x86 call on all the original file bytes, including the interpretation of the goals and the count. | Small traces and ordered proof files. |
-| [`build/requests-stream` and `build/requests-large`](STREAM.md) | The goals stage and the unchanged Fermat engine use the same comparison data. Full composition in replay. | A short specification and a large proof whose final claim answers every request. |
+| [`build/requests-stream` and `build/requests-large`](STREAM.md) | The x86 call from both byte lists through the goals stage and the unchanged Fermat engine, including the count. | A short specification and a large proof whose final claim answers every request. |
 | [`scripts/check-requests.sh`](scripts/check-requests.sh) | HOL Light proves an evaluation of the same specification on literal byte lists and applies the soundness theorem. | Inspecting individual instances in HOL Light. |
 | [`build/check`](GOALS.md) | The published x86 call on a task and an augmented proof. C++ interprets the goals and prepares that call. | Fast checking of large proofs against one goals file. |
 

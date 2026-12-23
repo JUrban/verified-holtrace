@@ -41,15 +41,17 @@ substitution and binder work per claim.
 
 ## Checking goals of your choice
 
-The [raw-file x86 theorem](REQUESTS.md) now covers the goals, the
-ordered proof files, return, the count and the claims that discharge
-the requests. The [fast launcher](GOALS.md) still prepares a task in C++.
+The [general x86 checker](REQUESTS.md) covers ordered proof files.
+The [streaming checker](STREAM.md) has checked three Fermat proofs
+against the same independent request. The [C++ launcher](GOALS.md)
+can still handle cases outside the streaming profile at scale.
 
-1. Measure the cost of list indexing, allocation and repeated term
-   traversals on progressively larger stock-pruned proofs. Keep
-   `HT_REQUESTS_MACHINE_HISTORY` as the contract for faster versions.
-   The [structural pass](proof/proof_index.ml) can reuse an existing
-   single-file check on matching profiles.
+1. Extend the streaming path to answers in the middle of the proof
+   and to distinct requests. Keep exact counting, coverage of every
+   request and a witness in the actual file. Compare definitions when
+   introduced so pruning can omit the corresponding theorem claims.
+   The goals pass still uses lists. Measure its costs separately on
+   large specifications.
 2. Scale the [ordered import check](proof/request_files.ml) to the
    twenty Fermat segments. A separate tool could still emit a single
    merged trace for other checkers.

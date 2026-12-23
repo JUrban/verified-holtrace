@@ -9,7 +9,8 @@ stands, without appending steps or trusting the proof's choice of theorem.
 This path is for **a short specification and a large, single proof**.
 The [general checker](REQUESTS.md) accepts more kinds of requests.
 Both have the same [logical success condition](proof/request_answer.ml).
-The new [machine proof](proof/scale_machine.ml) is in clean replay.
+The [machine proof](proof/scale_machine.ml) passed the incremental
+HOL Light replay. The fresh replay is running.
 
 ## How do I run it?
 
@@ -89,6 +90,23 @@ cmp build/fermat-goals.50 tests/fermat-goals.50
 Review the pruned goals file. A successful check refers to its bytes.
 The relationship between a source script and those bytes is outside
 the x86 theorem.
+
+### What if I change a file?
+
+With the published proof in place, run `make test-requests-fermat`.
+The [test](tests/requests-fermat.py) uses the C loader and the same
+hints in all four calls. The [full-size controls](benchmark/requests-large-cases.txt)
+ran from a fresh source archive.
+
+| Input change | Result |
+|---|---|
+| None | Accepted one request |
+| Request Fermat twice | Accepted two requests |
+| Also request `F` | Rejected before the first proof claim |
+| Add a hypothesis to the last claim | Rejected after 52,629,112 claims |
+
+Only the temporary copy of the proof changes. Allow another 2.03 GB
+of disk space if the filesystem cannot share unchanged data between copies.
 
 ## Which files work here?
 
