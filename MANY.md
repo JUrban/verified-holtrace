@@ -197,6 +197,20 @@ Linux mapping success, the ABI adapter or the printed message. Search
 quality can affect acceptance. No successful theorem or declaration
 comparison is assumed at entry.
 
+We tested these assumptions [on the running binary](benchmark/holtrace-goals-entry.txt).
+At `rq_check` the [GDB test](tests/goals-entry.py) compared all
+2,032,863,302 proof bytes with the original Fermat file, checked the
+817-byte appendix separately, matched 30 shared vectors and read back
+the initial zeros. The engine entry test found 3,603 name rows and 61
+disjoint regions after startup. Both the return registers and the
+launcher reported two requests. To repeat the small and full tests on
+Linux with GDB and the published proof, run
+
+```sh
+make test-holtrace-goals-entry
+python3 tests/goals-entry.py --fermat
+```
+
 ## How do I reproduce the proof?
 
 ```sh
