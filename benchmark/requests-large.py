@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Compare the two byte-list paths with the published task on one core."""
+import argparse
 import hashlib
 import json
 import os
@@ -12,6 +13,11 @@ import time
 
 root = Path(__file__).resolve().parents[1]
 os.chdir(root)
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--no-advice', action='store_true', help='omit --huge-pages on every call')
+parser.add_argument('--bernstein', action='store_true', help='also time the public build/flt.50 file')
+args = parser.parse_args()
+flags = [] if args.no_advice else ['--huge-pages']
 cpu, = os.sched_getaffinity(0)  # use taskset -c N
 goals = 'tests/fermat-goals.50'
 sparse = 'build/fermat-sparse.50'
@@ -46,9 +52,9 @@ def series(path, orders, hints):
     # The digest also reads the entire input once before timing.
     meta = describe(path)
     commands = [
-        [executables[0], '--huge-pages', 'fermat', path],
-        [executables[1], '--huge-pages', '--hints', hints, goals, path],
-        [executables[2], '--huge-pages', goals, path],
+        [executables[0], *flags, 'fermat', path],
+        [executables[1], *flags, '--hints', hints, goals, path],
+        [executables[2], *flags, goals, path],
     ]
     rows = []
     for order in orders:
@@ -68,10 +74,15 @@ with tempfile.TemporaryDirectory(dir='build') as d:
                   system=next(s.split(':', 1)[1].strip()
                               for s in Path('/proc/cpuinfo').read_text().splitlines()
                               if s.startswith('model name')),
-                  policy='MADV_HUGEPAGE requested throughout. Coverage not assumed. Other jobs may share the host.',
+                  policy=('No huge page advice.' if args.no_advice else 'MADV_HUGEPAGE requested throughout.') +
+                         ' Coverage not assumed. Other jobs may share the host.',
                   files={f: describe(f) for f in [goals, 'build/verified-holtrace.image', *executables]},
                   proposal=subprocess.check_output(propose, text=True).strip(),
                   proposal_command=propose, hints=describe(hint))
+    if Path(hint).read_bytes() != Path('build/fermat.hints').read_bytes():
+        raise RuntimeError('proof proposal differs from the published comparison data')
     result[sparse] = series(sparse, [(0, 1, 2), (1, 2, 0), (2, 0, 1)], hint)
     result[pruned] = series(pruned, [(0, 1), (1, 0)], hint)
+    if args.bernstein:
+        result['build/flt.50'] = series('build/flt.50', [(0, 1), (1, 0)], hint)
     print(json.dumps(result, indent=2).replace(hint, 'build/sparse.task'))
