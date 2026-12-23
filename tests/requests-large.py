@@ -77,6 +77,27 @@ run('trailing hints', stream, None, hints=hints+b'\0')
 run('empty spec', stream, None, spec=b'', hints=hints)
 run('missing request', stream, None, spec=header, hints=hints)
 run('bad header', stream, None, spec=goals[1:], hints=hints)
+run('empty proof', stream, None, trace=b'', hints=hints, message=b'empty goals or proof')
+run('preflight', stream, None, trace=proof[:-1], hints=hints, opts=['--diagnose'],
+    message=b'expected a nonempty trace ending in LF')
+# The request is independent of the proof. Only the proof stage should
+# reject this pair. No large proof download is needed for this test.
+run('Fermat with unrelated proof', stream, None,
+    spec=(root/'tests/fermat-goals.50').read_bytes(), hints=(bin/'fermat.hints').read_bytes(),
+    message=b'proof engine rejected after 10 claims')
+# Even unused axioms must be checked. Alter the read-only caller data in
+# a temporary copy. The tiny proof itself uses none of the three axioms.
+with tempfile.TemporaryDirectory(dir=bin) as tmp:
+    original = (bin/stream).read_bytes()
+    bad = Path(tmp)/'altered'
+    for i, line in enumerate((root/'tests/typed.tokens').read_text().splitlines()[-3:]):
+        words = [int(w) for w in line.split()]
+        row = struct.pack(f'<{len(words)}H', *words)
+        assert original.count(row) == 1
+        bad.write_bytes(original.replace(row, change(row)))
+        bad.chmod(0o700)
+        run(f'false axiom vector {i}', bad, None, hints=hints, opts=['--diagnose'],
+            message=b'before either VM limit')
 run('small checker reference', 'requests', 1)
 run('small zero requests', 'requests', 0, spec=header)
 for exe, data in [(stream, hints), ('requests', None)]:

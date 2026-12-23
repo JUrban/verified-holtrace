@@ -50,6 +50,27 @@ call prints the count and exits with status 0. Exit 100 means rejection,
 including resource exhaustion. Exit 111 reports setup or usage errors.
 Keep the files unchanged until the call returns.
 
+### Why did it reject?
+
+Add `--diagnose` to investigate exit 100. For instance, run
+
+```sh
+build/requests --diagnose --ticks 0 tests/mono-goals.50 tests/mono-proof.50
+build/requests --diagnose --mib 1 tests/mono-goals.50 tests/mono-proof.50
+```
+
+The first run exhausts its instruction budget. The second runs out
+of arena space. Increase `--ticks` or `--mib` respectively. If the
+replay rejects before either limit, check the inputs and the supported
+trace format. A rejection alone never establishes that the statement
+is false.
+
+The [diagnostic copy](src/requests.S) runs only after a rejection,
+reuses the arena and can take as long as another check. Its message
+is outside the proof and cannot turn rejection into success. The
+operating system can still terminate a process that runs out of
+physical memory before it has a chance to print anything.
+
 ## Can I export the goals and proof independently?
 
 Yes. The [goals script](tests/coin-goals.ml) and [proof script](tests/coin-proof.ml)
@@ -165,6 +186,32 @@ the match between that model and the executing hardware. It starts at
 providing accessible memory and reporting the result remain outside
 the theorem. An OS failure such as running out of physical memory can
 interrupt a run. C makes no logical decisions about either file.
+
+### In what order should I read the definitions?
+
+1. Start with [`HT_GOALS_MACHINE` and `ht_request_call`](proof/rq_machine.ml).
+   Follow [`rq_native_entry` and `rq_restored`](proof/rq_abi.ml) and
+   [`rq_layout`](proof/rq_layout.ml) for the code, bytes, memory and
+   return convention. [`rq_image`](proof/rq_program.ml) fixes the program.
+2. Read [`ht_requests_proved`](proof/request_answer.ml) for the complete
+   logical promise on success. Its count and its logical guarantees are
+   separate conjuncts.
+3. Check what counts. [`ht_request_positions`](proof/request_count.ml)
+   counts occurrences. [`ht_nonstandard`](proof/two_files.ml) identifies
+   their statements by resolving `X` at the relevant prefix of the file.
+   Compare [`ht_read_spec`](proof/request_reader.ml) and the
+   [three allowed axioms](proof/fermat_goal.ml).
+4. Follow [`ht_same_language`](proof/two_files.ml) into
+   [`ht_standard_meanings`, `ht_definitions_agree` and `ht_shared`](proof/request_names.ml).
+   [`ht_in_language`](proof/type_context.ml) ensures that the statement
+   uses only symbols available in the shared definitions.
+5. Read [`ht_ptheory`](proof/plain_theory.ml) for the allowed extensions
+   and [`ht_pderives`](proof/plain_context.ml) for derivability. The `{}`
+   in the conclusion means that no hypotheses remain.
+6. To trace the proof back to the second file, read
+   [`HT_REQUESTS_MACHINE_HISTORY`](proof/rq_machine.ml),
+   [`ht_series_claim`](proof/request_history.ml) and
+   [`ht_discharge`](proof/request_match.ml).
 
 ## How do I replay the machine proof?
 

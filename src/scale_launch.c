@@ -26,9 +26,11 @@ extern const struct vector *ht_suggest(const uint8_t *, size_t, size_t *)
 /* One call per process, through the published memory allocator. */
 static struct call front;
 static struct verdict answer;
+static int called;
 
 struct context;
 uint64_t ht_cached(const uint8_t *bs, uint64_t len, struct context *ctx) {
+    called = 1;
     answer = ht_scale_call(bs, len, ctx, &front);
     return answer.accepted;
 }
@@ -88,7 +90,10 @@ int main(int argc, char **argv) {
         return 111;
     }
     struct input gs = load(argv[i]), bs = load(argv[i+1]);
-    if (!bs.len || !gs.len) return 100;
+    if (!bs.len || !gs.len) {
+        fprintf(stderr, "empty goals or proof file\n");
+        return 100;
+    }
     size_t count = 0;
     const struct vector *rows = path ? hints_file(load(path), &count)
                                      : ht_suggest(bs.ptr, bs.len, &count);
@@ -110,6 +115,7 @@ int main(int argc, char **argv) {
     const char *absent[] = {NULL};
     struct file_result result = {0, 0};
     int status = ht_file_check(bs.ptr, bs.len, huge, rows[0], rows+1, count-1, absent, &result);
+    if (!called) return status ? status : 100; /* loader already reported the error */
     if (status || answer.accepted != 1 || !answer.code) {
         if (result.claims)
             fprintf(stderr, "proof engine rejected after %" PRIu64 " claims (fixed limits possible)\n",

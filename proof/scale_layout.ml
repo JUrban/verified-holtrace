@@ -128,10 +128,9 @@ let HT_SCALE_START = prove
   DISCH_THEN(CONJUNCTS_THEN2 STRIP_ASSUME_TAC
     (CONJUNCTS_THEN2 STRIP_ASSUME_TAC MP_TAC)) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[LET_DEF;LET_END_DEF] o MATCH_MP HT_SCALE_DATA) THEN
-  SUBGOAL_THEN `LENGTH(MAP ht_anchor_words (REVERSE plan)) = LENGTH vectors` ASSUME_TAC THENL
-   [FIRST_ASSUM (MP_TAC o AP_TERM `LENGTH:(num list)list->num` o
-       check (fun th -> is_eq(concl th) && fst(strip_comb(lhs(concl th))) = `ht_td_words`)) THEN
-    REWRITE_TAC[HT_TD_WORDS_LENGTH] THEN MESON_TAC[];ALL_TAC] THEN
+  FIRST_ASSUM (ASSUME_TAC o SYM o REWRITE_RULE[HT_TD_WORDS_LENGTH] o
+    AP_TERM `LENGTH:(num list)list->num` o
+    check (fun th -> is_eq(concl th) && fst(strip_comb(lhs(concl th))) = `ht_td_words`)) THEN
   ASM_REWRITE_TAC[ht_scale_store;ht_start_entry;ht_scale_buffers;ht_start_args;
      ht_scale_catalog;ht_start_catalog;ht_task_vectors;ht_start_pointers] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[]);;

@@ -2614,25 +2614,30 @@ challenge-sparse: test-repack build/measure
 	ulimit -s 262144 && CPU=$${CPU:-17} python3 benchmark/shared_proof.py --sparse $(if $(filter 1,$(FRESH)),--fresh)
 
 # Large raw-file checks preserve the published image verbatim.
-.PHONY: requests-large link-requests-large test-requests-large prove-requests-large
-requests-large: checker
-	$(MAKE) link-requests-large
+.PHONY: requests-large requests-stream link-requests-stream test-requests-large prove-requests-large
+requests-stream: checker
+	$(MAKE) link-requests-stream
+requests-large: requests-stream
+	$(CXX) $(CFLAGS) -std=c++17 src/scale_propose.cpp $(SCALE_OBJS) -o build/requests-large
 prove-requests-large: audit
 	python3 scripts/wide.py --checker --compose --requests
+
+build/fermat.hints: scripts/fermat-hints.py tests/typed.tokens tests/anchors.tokens | build
+	python3 $< $@
 
 build/scale_relay.o: src/scale_relay.S | build
 	$(CC) -c $< -o $@
 build/scale_relay.bin: build/scale_relay.o
 	objcopy -O binary -j .text $< $@
 
-link-requests-large: build/requests.o build/requests-diagnostic.o build/scale_relay.bin build/typed-goals.h
+SCALE_OBJS = build/scale-memory.o build/scale-launch.o build/scale-call.o build/requests.o build/requests-diagnostic.o
+link-requests-stream: build/requests.o build/requests-diagnostic.o build/scale_relay.bin build/typed-goals.h
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_ADAPT -DHT_PAGE_OPTION -DHT_FILE_TASK -c src/typed_launch.c -o build/scale-memory.o
 	$(CC) $(CFLAGS) -c src/scale_launch.c -o build/scale-launch.o
 	$(CC) -c src/scale_call.S -o build/scale-call.o
-	$(CC) build/scale-memory.o build/scale-launch.o build/scale-call.o build/requests.o build/requests-diagnostic.o -o build/requests-stream
-	$(CXX) $(CFLAGS) -std=c++17 src/scale_propose.cpp build/scale-memory.o build/scale-launch.o build/scale-call.o build/requests.o build/requests-diagnostic.o -o build/requests-large
+	$(CC) $(SCALE_OBJS) -o build/requests-stream
 
-test-requests-large: requests-large requests
+test-requests-large: requests-large requests build/fermat.hints
 	$(MAKE) link-task-checker
 	python3 scripts/check-requests-image.py --scale
 	python3 scripts/check-requests-image.py --scale build/requests-stream
