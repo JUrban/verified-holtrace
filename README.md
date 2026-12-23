@@ -116,79 +116,63 @@ requests a theorem. HOL Light can write this file from a script that
 uses `CHEAT_TAC` as the entire proof of each request. Get a separate
 `allegedproof.50` from anyone who claims to have proved them.
 
-**For a large proof whose last claim answers the requests**, the
-[streaming checker](STREAM.md) has a machine-code theorem starting
-with **both original files**. Try it on the proof downloaded above.
+**Start with [`holtrace-goals`](MANY.md).** On x86-64 Linux, use the
+same build tools as above and a C++17 compiler. No HOL Light installation
+is needed. Try two goals in reverse proof order, then your own files.
+
+```sh
+make holtrace-goals
+build/holtrace-goals --expect 2 tests/goals.50 tests/truth.50
+build/holtrace-goals goals.50 allegedproof.50
+```
+
+The [machine-code theorem](proof/goals_machine.ml) starts with the
+original file bytes. Under the [call contract](MANY.md#what-does-the-launcher-still-do)
+the call returns. Success gives the exact request count and a proof
+of each request without hypotheses, using the three standard axioms and
+checked definitions that agree on shared names. The launcher can supply
+untrusted hints. Both modes check their inputs in proved code.
+
+* **One large proof.** Answers can occur anywhere. In the [Fermat
+  example](MANY.md#how-can-i-try-it), one file proves two requests at
+  claims 52,629,112 and 20. The streaming mode needs a short specification
+  and [matching declarations](MANY.md#which-files-fit).
+* **Small proofs and ordered imports.** The [general mode](REQUESTS.md)
+  handles more kinds of definitions. A later file can use theorems
+  established in earlier files. Append the files in order on the command
+  line. The checker uses this mode for several proofs or one of at most
+  128 KiB. Use `--stream` or `--general` to choose explicitly.
+
+Use `--expect N` to catch an accidental empty or incomplete list.
+[Prune the goals file to the intended statements](REQUESTS.md#can-i-export-the-goals-and-proof-independently).
+A large HOL Light startup export may exceed the goals reader's limits.
+
+**For a single final goal**, the [original streaming checker](STREAM.md)
+can read the proof directly from its file mapping. Its
+[clean replay](benchmark/prove-requests-large.txt) covers the transfer
+to the unchanged Fermat engine. With the published proof downloaded above,
 
 ```sh
 make requests-stream build/fermat.hints
 build/requests-stream --hints build/fermat.hints tests/fermat-goals.50 build/fermat-sparse.50
 ```
 
-The [goals file](tests/fermat-goals.50) came from a separate HOL Light
-session that never loaded the Fermat proof. The checker validates the
-hints against the goals and the proof. [`HT_STREAM_GOALS_MACHINE`](proof/scale_machine.ml)
-gives the exact request count and derivability of every request on
-success. The [clean replay](benchmark/prove-requests-large.txt)
-covers the transfer to the unchanged Fermat engine.
-The [same request and hints](STREAM.md#without-page-advice)
-also passed on the original pruned proof and Bernstein’s `flt.50`.
+The [request](tests/fermat-goals.50) came from a separate HOL Light
+session that never loaded the Fermat proof. The [same request and
+hints](STREAM.md#without-page-advice) also passed on the original
+pruned proof and Bernstein’s `flt.50`.
 
-For your own files, `make requests-large` builds a version that
-proposes hints automatically. Run `build/requests-large goals.50 allegedproof.50`.
-Read [which files work](STREAM.md#which-files-work-here) first.
-
-**For different goals anywhere in one large proof**, try
-[`make test-requests-many`](MANY.md). The new call theorem covers both
-files and requires a witness in the original proof for each request.
-The [Fermat example](MANY.md#how-can-i-try-it) also asks for an early theorem.
-
-**For several small proof files or more general declarations**, try the
-[`build/requests` checker](REQUESTS.md). No HOL Light installation is
-needed. This example checks a proof of `MONO_EXISTS`.
-
-```sh
-make requests
-build/requests tests/mono-goals.50 tests/mono-proof.50
-```
-
-Run `build/requests goals.50 allegedproof.50` on your own files.
-[`HT_GOALS_MACHINE`](proof/rq_machine.ml) proves that the call returns
-under its memory contract. Success gives an exact request count and a
-proof of every request without hypotheses, using the three standard
-axioms and checked definitions that agree on shared names. You can
-also supply several proof files in order. This implementation uses
-lists and is practical for small examples. A normal HOL Light export
-includes its startup library. [Prune both files to the intended
-theorems](REQUESTS.md#can-i-export-the-goals-and-proof-independently)
-before running it.
-
-**For goals anywhere in a large proof**, `build/check goals.50 allegedproof.50` runs the
-published Fermat checker. Its C++ front end interprets the goals and
-builds the task outside the machine-code proof. Try the included
-example with a C++17 compiler.
+**For a location report or optional label checks**,
+[`build/check`](GOALS.md) still works. Its C++ front end interprets
+goals outside the machine theorem.
 
 ```sh
 make goals-checker
 build/check --expect 2 tests/goals.50 tests/truth.50
 ```
 
-It reports where each goal was proved:
-
-```text
-accepted 2 goals with 1 declaration check
-goal 1 at proof claim 8 "TRUTH"
-goal 2 at proof claim 2 "IDENTITY"
-```
-
-A line starting with `unpinned (axiom only)` also appears. It names symbols
-that the allowed axioms mention and these small files never define.
-`--expect 2` makes the command fail if the goals file requests a different
-number of theorems, for example none by accident.
-
-[**Step by step for a HOL Light theorem**](GOALS.md#how-do-i-check-a-theorem-from-hol-light) ·
-[What has to agree between the files](GOALS.md#which-names-have-to-agree) ·
-[What the result means](GOALS.md#how-can-a-single-goal-checker-handle-this)
+[Step by step for a HOL Light theorem](GOALS.md#how-do-i-check-a-theorem-from-hol-light) ·
+[How the two-file theorem works](MANY.md#what-should-i-read-in-the-proof)
 
 If you check many attempts at the same theorem, or have only a proof file
 and want to see what it proves, use the [task launcher](TASKS.md) instead.

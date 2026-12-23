@@ -41,17 +41,15 @@ substitution and binder work per claim.
 
 ## Checking goals of your choice
 
-The [general x86 checker](REQUESTS.md) covers ordered proof files.
-The [streaming checker](STREAM.md) has checked three Fermat proofs
-against the same independent request. The [C++ launcher](GOALS.md)
-can still handle cases outside the streaming profile at scale.
+[`build/holtrace-goals`](MANY.md) handles distinct requests anywhere
+in one large proof and ordered imports in small proofs. Its x86 code
+sets up the streaming store from one sparse mapping. The [C++ launcher](GOALS.md)
+still handles cases outside the streaming profile at scale.
 
-1. Extend the streaming path to answers in the middle of the proof
-   and to distinct requests. Keep exact counting, coverage of every
-   request and a witness in the actual file. Compare definitions when
-   introduced so pruning can omit the corresponding theorem claims.
-   The goals pass still uses lists. Measure its costs separately on
-   large specifications.
+1. Compare definitions when introduced so pruning can omit the
+   corresponding theorem claims. Extend type naming beyond `prod` and
+   `num`. The goals pass still uses lists. Measure its costs separately
+   on large specifications.
 2. Scale the [ordered import check](proof/request_files.ml) to the
    twenty Fermat segments. A separate tool could still emit a single
    merged trace for other checkers.

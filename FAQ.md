@@ -99,25 +99,20 @@ and discharged them with ordinary kernel rules.
 Yes. State it in a goals file, export the proof separately and run
 
 ```sh
-make goals-checker
-build/check --expect 1 goals.50 allegedproof.50
+make holtrace-goals
+build/holtrace-goals --expect 1 goals.50 allegedproof.50
 ```
 
-[GOALS.md](GOALS.md#how-do-i-check-a-theorem-from-hol-light) goes through
-this step by step. The goals file fixes the statement and what its symbols
-mean. The proof file can come from anyone.
+The [two-file theorem](MANY.md) covers the interpretation of both files.
+One large proof can answer distinct requests anywhere in the file.
+For small traces the same program also handles several files in order.
+See the [input restrictions](MANY.md#which-files-fit) and
+[how to export a theorem](REQUESTS.md#can-i-export-the-goals-and-proof-independently).
 
-When a single closed theorem at the end of a large proof answers
-the requests, try `make requests-large` and
-`build/requests-large goals.50 allegedproof.50`. Its [machine theorem](STREAM.md#what-is-the-theorem)
-covers both files. The [Fermat example](STREAM.md) shows how to
-reuse hints and skip the automatic proposal.
-
-For small traces, `make requests` builds a [separate x86 checker](REQUESTS.md)
-whose proof covers **both** original files, including how the requests
-are read and counted. Run `build/requests goals.50 allegedproof.50`.
-You can append more proof files that use results from earlier ones.
-The fast `build/check` command above interprets goals in C++.
+The earlier [`build/check` launcher](GOALS.md) can report the claim
+number for each goal. It interprets goals in C++ outside the machine
+proof. For a single final goal the [direct streaming version](STREAM.md)
+can avoid a copy of the proof.
 
 With just a proof file, the [task launcher](TASKS.md) can suggest the last
 claim and the definitions it depends on. Compare the statement, permitted

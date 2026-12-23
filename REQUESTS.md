@@ -15,10 +15,10 @@ sequence of proof files. A proof may import a theorem already
 established in an earlier file. The same proof of the machine code
 covers zero requests, repeated requests and imports.
 
-For a **large single proof**, see the [streaming version](STREAM.md).
-It checks the published Fermat proof against an independently exported
-request. Its [machine theorem](proof/scale_machine.ml) has the same
-logical success condition and a narrower range of accepted files.
+The [combined checker](MANY.md) includes this program as its general
+mode. It also checks **large single proofs** with a separate streaming
+program. Both modes have the same logical success condition. The
+streaming mode has tighter declaration requirements.
 
 ## How can I try it?
 
@@ -39,6 +39,7 @@ uses an import. Reversing the two proofs makes it fail.
 
 | Which program? | What the proof covers | Intended use |
 |---|---|---|
+| [`build/holtrace-goals`](MANY.md) | Both modes at a shared x86 entry, including arena setup in the streaming mode. | The usual starting point. |
 | `build/requests` | The x86 call on all the original file bytes, including the interpretation of the goals and the count. | Small traces and ordered proof files. |
 | [`build/requests-stream` and `build/requests-large`](STREAM.md) | The x86 call from both byte lists through the goals stage and the unchanged Fermat engine, including the count. | A short specification and a large proof whose final claim answers every request. |
 | [`build/requests-many`](MANY.md) | Both original files, the count and an earlier proof claim for every request. | A short specification and distinct goals anywhere in a large proof, with the streaming declaration restrictions. |

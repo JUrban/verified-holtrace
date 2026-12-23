@@ -1,41 +1,102 @@
-# Can the streaming checker find several different theorems?
+# Can I check several goals anywhere in a large proof?
 
-Yes, in a single large proof. `build/requests-many` reads the raw goals
-and checks the entire proof even when the last answer occurs early.
-The requests may be repeated or out of order. An answer must have no
-hypotheses. The final proof claim can be unrelated and can have hypotheses.
+Yes. Give `build/holtrace-goals` the statements you want and a separate
+proof. For each nonstandard axiom (`X`) in the first file it needs a
+theorem without hypotheses in the second. It checks the entire proof,
+even after finding the last answer. Requests can be repeated or out of
+order. A later bad inference still causes rejection.
+
+The same command handles several small proof files in order. Both
+modes enter at the same x86 address. [One theorem](proof/goals_machine.ml)
+covers either choice, starting with the original file bytes.
 
 ## How can I try it?
 
-Use the [usual build tools](README.md#try-it-yourself), including a C++17
-compiler. The first example asks for two equalities in reverse proof order.
+Use the [usual build tools](README.md#try-it-yourself) and a C++17
+compiler on x86-64 Linux. No prover installation is needed.
 
 ```sh
-make test-requests-many
-python3 scripts/check-requests-image.py --many
+make test-holtrace-goals
+build/holtrace-goals --expect 2 tests/goals.50 tests/truth.50
+build/holtrace-goals --expect 2 tests/request-goals.50 tests/request-first.50 tests/request-next.50
 ```
 
-With the [released proof](README.md#try-it-yourself) in place, try Fermat
-and the earlier theorem `T`. Use a new directory for the optional hints.
+Both commands should print `accepted 2 requests`. In the first example
+the answers occur in reverse order. In the second the later file imports
+an earlier theorem. Try swapping the proof files. The check fails.
+
+For the large example, [download the published proof](README.md#try-it-yourself)
+and add a second request to the independent Fermat specification.
+This one asks for `T`, proved near the beginning of the file.
 
 ```sh
-mkdir -p build
 work=$(mktemp -d build/many.XXXXXX)
 cat tests/fermat-goals.50 >"$work/two.50"
 printf 'b0bool\nc!T\nX!\nt!\n' >>"$work/two.50"
-build/requests-many --expect 2 --save-hints "$work/answers" \
+build/holtrace-goals --expect 2 --save-hints "$work/answers" \
   "$work/two.50" build/fermat-sparse.50
-build/requests-many --expect 2 --hints "$work/answers" \
+build/holtrace-goals --expect 2 --hints "$work/answers" \
   "$work/two.50" build/fermat-sparse.50
 ```
 
-Both runs should print `accepted 2 requests`. The first searches for
-candidate answers. The second skips the search and rechecks both files
-from scratch. Anyone may supply hints. Never treat the creation of a
-hints file as a verdict. The tool can save it before the check.
-`--expect` compares the returned count with the requested number.
-`--diagnose`, `--mib`, `--ticks` and `--huge-pages` work as in
-[the original streaming checker](STREAM.md#why-did-it-reject).
+The first command finds witnesses at claims **52,629,112 and 20**
+(counting from one). The last claim is 52,629,113. The second skips the
+search and rechecks both files from scratch. An [automated version](tests/requests-many-fermat.py)
+also changes `T` to `F` and checks for rejection with the same hints.
+Run it with `make test-holtrace-goals-fermat`. Keep all files unchanged
+during each call. A hint file can be written before the verdict.
+
+The [native log](benchmark/holtrace-goals-cases.txt) records both
+Fermat checks, the changed request and the same two short requests on
+`prime.50`, `hol_lib.50` and `multi.50`. To repeat the library examples
+with the reference exports from `make reference`, run
+
+```sh
+for f in prime hol_lib multi; do
+  build/holtrace-goals --expect 2 tests/goals.50 "build/$f.50" || exit 1
+done
+build/holtrace-goals --expect 1 tests/mono-goals.50 build/prime.50
+```
+
+## Which files fit?
+
+| Mode | Automatic choice | Scope |
+|---|---|---|
+| `--general` | Several proofs, or one of at most 128 KiB | [General reader](REQUESTS.md) for small traces, ordered imports, arbitrary type names and pruned declarations. List operations become expensive on large files. |
+| `--stream` | One larger proof, or a request to read or save hints | Short goals file, one proof, distinct goals anywhere. The proof uses the indexed tables of the published checker. |
+
+The size threshold is a launcher heuristic. Choose the mode explicitly
+to override it. The launcher never retries a rejection in the other mode.
+Use `--expect N` to check the count, including zero. With just a header the
+proof still has to pass. Use `--diagnose` to print the mode and get
+[an explanation of VM limits](STREAM.md#why-did-it-reject). Exit 100
+can mean an incorrect proof, exhausted resources, a missing proposal,
+an unsupported input or a count mismatch. Exit 111 reports setup or
+usage errors. A rejection says nothing about whether a theorem is true.
+
+The streaming restrictions matter in practice.
+
+* Keep the specification small. [Prune it to the intended statements](REQUESTS.md#can-i-export-the-goals-and-proof-independently).
+  The list evaluator reads the goals and the proposed comparisons and
+  appendix. `--mib` and `--ticks` limit that evaluator. The proof stage
+  retains the finite work list and visit budgets of the released engine.
+* Keep all declarations from the specification and the nine standard
+  basis definitions in the proof, with their `C` or `D` equation claims.
+  See [task-prune.py](scripts/task-prune.py). Even zero requests can
+  fail if a basis declaration is missing.
+* The specification can introduce `prod` and `num` at the supported
+  type numbers. The proof may contain other types. Shared declarations
+  must match exactly. For a basis symbol absent from the specification,
+  the proof can supply a different spelling of bound variables. This
+  matters for `ONE_ONE` and `ONTO` in the standard `prime.50` export.
+* Allow address space for a 60 GiB sparse mapping, the goals evaluator,
+  input and a contiguous copy of the proof with its appendix. Only pages
+  actually touched need physical backing. `--huge-pages` requests
+  transparent huge pages for the streaming store.
+
+Use [`build/check`](GOALS.md) if you need its label checks, location
+report or more general treatment of shared definitions on large traces.
+Its C++ interpretation of the goals lies outside its machine theorem.
 
 ## Why is a hint safe?
 
@@ -54,53 +115,76 @@ renaming of type variables. The fast engine reads the original proof and
 those exact appendix bytes in one pass. It checks every step, the
 declarations, the axiom policy and the fixed final reflexivity.
 
-The [tests](tests/requests-many.py) include a proposal that tries to
-prove a new reflexivity where it must repeat an earlier theorem. They
-also try a changed definition, an extra request, invalid indices, an
-open theorem, a nonempty substitution and a bad claim after the answers.
+In the combined build, copied equations can also [suggest the spelling
+of a basis definition](proof/goals_basis.ml). The [guard](proof/scale_gate.ml)
+still checks its meaning against the independent basis modulo bound
+names. The engine requires an exact match to the selected declaration.
+[Tests](tests/goal-route.py) distinguish a renamed binder from two
+quantified variables collapsed into one. [Other cases](tests/requests-many.py)
+include a forged proof step, an open theorem, a nonempty substitution
+and a bad inference after the answers.
 
 ## What should I read in the proof?
 
-1. [`HT_MANY_GOALS_MACHINE` and `HT_ECHO_MACHINE`](proof/echo_machine.ml)
-   give termination and the two postconditions. A return of one gives
-   the same [logical guarantee](proof/request_answer.ml) as the other
-   raw goals checkers. R12 carries the number of request positions plus
-   one. Zero in RAX promises nothing.
-2. [`ht_echo_result`](proof/echo_sound.ml) also gives an actual witness
-   in the original proof for each nonstandard `X`. The [prefix proof](proof/echo_prefix.ml)
-   splits at the checked line boundary, establishes the original proof's
-   final theory and accounts for every original claim.
+1. [`HT_GOALS_CHECKER`](proof/goals_machine.ml) says the call returns.
+   A nonzero verdict gives the count and [`ht_requests_proved`](proof/request_answer.ml).
+   This includes agreement on shared definitions and derivability of
+   every request without hypotheses. Zero promises nothing.
+2. [`HT_REQUESTS_MACHINE_HISTORY`](proof/rq_machine.ml) gives witnesses
+   in a series of small proofs. In the streaming mode,
+   [`HT_ARENA_ENTRY_MACHINE`](proof/reserve_entry.ml) gives
+   [`ht_echo_result`](proof/echo_sound.ml), including witnesses in
+   the **original** proof. Both results cover every proof claim.
 3. [`HT_ECHO_ROWS`](proof/echo_copy.ml) follows even a chain of copied
-   theorems back to the original archive. No new declaration or axiom
-   can be installed by the appendix. The [local reference lemmas](proof/echo_local.ml)
-   show why decoding its syntax in isolation works.
-4. [`HT_ECHO_FRONT`](proof/echo_program.ml) checks the compiled table
-   against the functional program. The [bridge](proof/echo_bridge.ml)
-   connects the VM and the unchanged engine. The caller must supply
-   the original files unchanged, the same appendix and word buffers to
-   both readers, the code, memory and register layout required by
-   `ht_echo_call`. As in [STREAM.md](STREAM.md), this is a call theorem.
-   The OS, launcher and output handling remain outside it.
+   theorems back to the original archive. The [prefix proof](proof/echo_prefix.ml)
+   splits at the checked line boundary. The appendix cannot install
+   a declaration or an axiom.
+4. [`HT_ECHO_FRONT`](proof/echo_program.ml) and [`RQ_PROGRAM`](proof/rq_program.ml)
+   check both instruction tables. [The build script](scripts/wide.py)
+   selects the extra basis suggestions and `src/goals.inc` only in
+   the private tree for `--goals`.
+5. The [arena proof](proof/reserve_machine.ml) connects the
+   [assembly builder](src/reserve.S) to the published starter and
+   the streaming machine theorem. The [memory proof](proof/reserve_entry.ml)
+   reduces preservation to conditions on the initial state.
 
-Run `make prove-requests-many` with the [proof dependencies](REPRODUCE.md)
-to check the machine theorem. The incremental development replay passed.
-A clean replay from `f54915b` is in progress.
+## What does the launcher still do?
 
-## Which files fit?
+The streaming call takes one sparse mapping and six external
+descriptors for the final comparison, declaration names, three axiom
+vectors and declaration comparisons. [`HT_RESERVE_SETUP`](proof/reserve_code.ml)
+sets all 64 words of the 512-byte context, including table pointers,
+capacities and counters. It assumes no initial values in those words.
+[`HT_ARENA_BOUNDS`](proof/reserve_bounds.ml) proves the internal ranges
+fit without overlap for every width selected by the code. The published
+starter then establishes the type seeds and uses its checked character
+tables.
 
-Use a short goals file. The VM's memory and time limits apply to that
-file and the appendix. The [streaming declaration restrictions](STREAM.md#which-files-work-here)
-remain. All specification definitions and the nine standard basis
-definitions must have matching proof pins. Newly defined types in the
-specification are limited to `prod` and `num`. Required proof declaration
-claims must survive pruning. See [task-prune.py](scripts/task-prune.py).
-For a header alone, zero requests still checks the entire proof and the
-standard meanings. A missing basis definition can still cause rejection.
+The [C loader](src/echo_launch.c) and [mapping code](src/reserve_launch.h)
+still have to present the original bytes, provide the code, tables, stack,
+zero-filled regions and external buffers at suitable addresses, set the
+entry registers and report the return values. The proof assumes the
+[external layout conditions](proof/scale_layout.ml). It does not prove
+Linux mapping success, the ABI adapter or the printed message. Search
+quality can affect acceptance. No successful theorem or declaration
+comparison is assumed at entry.
 
-Use [`build/requests`](REQUESTS.md) for several small proof files,
-other type names or the more permissive declaration policy. The faster
-[`build/check`](GOALS.md) also handles other type names and optional
-label checks, with the C++ interpretation outside its machine theorem.
-Keep the [original streaming path](STREAM.md) for an already packaged
-single final goal. Its launcher can check the proof directly from its
-mapping. This version makes a contiguous copy for the appendix.
+## How do I reproduce the proof?
+
+```sh
+python3 scripts/check-requests-image.py --goals
+# With the proof dependencies installed
+make prove-holtrace-goals
+```
+
+See the [reproduction guide](REPRODUCE.md). Both tables, the shared
+runtime, the 920-byte builder, the 23-byte relay and the published
+image are checked. The incremental audit passed. The clean replay of
+`61cc8c8` is in progress.
+
+The earlier `build/requests-many` and `build/requests-arena` remain
+available with `make test-requests-many` and `make test-requests-arena`.
+The former gets its internal table addresses from C. The latter uses
+the proved builder. Both use the original comparison table without the
+additional basis suggestions. The [single-final-goal path](STREAM.md)
+can read the proof directly from its file mapping.

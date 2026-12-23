@@ -135,10 +135,10 @@ of disk space if the filesystem cannot share unchanged data between copies.
   Neither stage promises completeness.
 
 For zero requests or several distinct goals anywhere in one large proof,
-use [`build/requests-many`](MANY.md) with the same declaration restrictions.
-For imports from earlier files, use [`build/requests`](REQUESTS.md) on
-small inputs. [`build/check`](GOALS.md) also handles multiple goals on
-large traces with C++ interpreting the goals outside its machine theorem.
+use [`build/holtrace-goals`](MANY.md). It can also handle alternative
+binder names in the axiom basis and use the [general reader](REQUESTS.md)
+for imports from earlier small files. [`build/check`](GOALS.md) offers
+label checks with C++ interpreting the goals outside its machine theorem.
 
 ## Why did it reject?
 

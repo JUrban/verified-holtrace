@@ -6,7 +6,7 @@ are long jobs. **To check a proof you need none of this.** Use the
 [quickstart](README.md#try-it-yourself), which takes a few minutes.
 
 [Build and prove the checker](#build-and-prove-the-checker) ·
-[Prove the separate checker for raw goals and proof files](REQUESTS.md#how-do-i-replay-the-machine-proof) ·
+[Check your own goals and replay the proof](MANY.md#how-do-i-reproduce-the-proof) ·
 [Export the Fermat proof](#fermat) ·
 [Make a single file](#single-file-conversion) ·
 [Shorten it](#reproduce-a-shorter-native-proof) ·
@@ -235,6 +235,21 @@ on `src/scale.inc` and the continuation on `build/scale_relay.o`. Keep
 checkpoints for this variant in its own build directory. A useful split
 is after `proof/startup_machine.ml`, then `proof/scale_bridge.ml`,
 then `proof/scale_machine.ml`. The clean proof target uses no checkpoints.
+
+For the [combined checker](MANY.md), build and audit both modes with
+`make test-holtrace-goals`. After installing the proof dependencies,
+run `make prove-holtrace-goals`. It creates a private wide tree, selects
+the [basis proposals](proof/goals_basis.ml) with `goals_basis` in
+[wide.py](scripts/wide.py) and checks the inferred instruction tables
+against `src/goals.inc` and `src/requests.inc`. The final marker is
+`HOLTRACE_GOALS_CHECKED`. For incremental work in that tree, suitable
+checkpoint boundaries are `proof/scale_bridge.ml`, `proof/echo_machine.ml`,
+`proof/reserve_machine.ml` and `proof/goals_machine.ml`. Keep the two
+tables with the source files that generated them.
+
+`make prove-requests-many` and `make prove-requests-arena` replay the
+earlier streaming variants with `src/echo.inc`. Only the latter includes
+the assembly builder. Both use the same published engine.
 
 <details>
 <summary>The full chain from the foundation to an interactive session</summary>

@@ -1563,6 +1563,44 @@ cause rejection. The program still has to check every comparison word.
 Neither the optional [proposer](src/scale_propose.cpp) nor a diagnostic
 replay can grant an axiom or change a rejection into acceptance.
 
+### Can one call cover either checker?
+
+Yes. [`HT_GOALS_CHECKER`](proof/goals_machine.ml) quantifies over the
+choice of mode as well as the original file bytes. Both branches start
+at `rq_check`. The [general table](src/requests.inc) implements the
+ordered file checker. The [streaming table](src/goals.inc) checks a short
+specification and witness appendix before returning to the assembly
+builder. The launcher can pick either valid entry layout for a single
+proof. That choice affects completeness. A nonzero answer in either
+mode gives [`ht_requests_proved`](proof/request_answer.ml). The count
+plus one is in `RAX` for general calls and `R12` for streaming calls.
+
+The [streaming postcondition](proof/echo_sound.ml) requires a claim
+without hypotheses in the original file for each request. The [boundary
+proof](proof/echo_prefix.ml) excludes a partial last line. The [copy
+proof](proof/echo_copy.ml) follows empty substitutions back into the
+original archive. Even the fixed reflexivity used to finish the check
+cannot serve as a witness. In the combined build [basis proposals](proof/goals_basis.ml)
+can use the spelling of a copied equation. The guard checks the standard
+meaning modulo alpha and exact coverage of the specification. The engine
+checks each selected declaration exactly.
+
+The [streaming entry conditions](proof/reserve_entry.ml) concern only
+the initial state. `HT_ARENA_VM` translates the VM's byte preservation
+into the same memory frame used for the assembly builder. `HT_ARENA_FILES`
+shows that preservation of the 16-bit words preserves the file views
+read as bytes. [`HT_RESERVE_SETUP`](proof/reserve_code.ml) fills the
+512-byte context from the mapping address, byte length and 96 bytes of
+external descriptors. [`HT_RESERVE_STORE`](proof/reserve_store.ml)
+establishes the required initial store. [`HT_ARENA_BOUNDS`](proof/reserve_bounds.ml)
+proves that the listed internal ranges are disjoint and contained
+in the mapping. The [external layout requirements](proof/scale_layout.ml)
+still apply. In particular the caller must supply initially zero table
+heads, unchanged input bytes, a suitable stack and disjoint buffers.
+The [launcher](src/echo_launch.c) remains responsible for allocation,
+copying the proof and attaching the appendix at the actual boundary,
+providing the same buffers to both stages, and reporting the result.
+
 ### How does the fast goals launcher use the published image?
 
 The [two-file launcher](GOALS.md) passes a proof with a generated suffix

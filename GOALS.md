@@ -4,13 +4,12 @@ Yes. D. J. Bernstein suggested using two HOLTrace files. You supply
 `goals.50` independently of the proof author. Each nonstandard axiom
 in it requests a theorem. The second file has to prove them all.
 
-This page describes the fast `build/check` launcher. For a machine-code
-theorem starting with **both original files**, see the separate
-[`build/requests` checker](REQUESTS.md). It can check several proof
-files in sequence and handles pruned type introductions with missing
-equation claims. Its list implementation is for small traces. A
-[streaming version](STREAM.md) checks Fermat-sized proofs when the
-last claim answers all the requests.
+This page describes `build/check`, which interprets goals in C++ and
+reports the location of each answer. For a machine-code theorem covering
+**both original files**, start with [`build/holtrace-goals`](MANY.md).
+It handles distinct requests anywhere in one large proof. Its general
+mode handles several small proof files and pruned type introductions
+with missing equation claims.
 
 On x86-64 Linux, use the [usual build tools](README.md#try-it-yourself)
 and a C++17 compiler. The small example needs no prover installation.
