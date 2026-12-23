@@ -248,6 +248,8 @@ core-fermat:
 replay: core
 	scripts/replay.sh
 clean:
+	rm -f build/{requests,requests.o,requests-diagnostic.o,requests-stream,requests-large,fermat.hints}
+	rm -f build/{scale-launch.o,scale-memory.o,scale-call.o,scale_relay.o,scale_relay.bin}
 	rm -f build/{checker-deep{,.image,.bin},check-framer-deep{,.image,.bin},check-framer.bin,deep-framer.tokens,framer.sexp,depth,deep-include/framer-goal.h}
 	rm -f build/{archive,archive.image,shorten,sequents,redirect,blocks,shortening-fermat.json}
 	rm -f build/{framer.tokens,framer-goal.h,check-framer,check-framer.image,proof-counts.json}
@@ -2642,3 +2644,8 @@ test-requests-large: requests-large requests build/fermat.hints
 	python3 scripts/check-requests-image.py --scale
 	python3 scripts/check-requests-image.py --scale build/requests-stream
 	python3 tests/requests-large.py
+
+.PHONY: test-requests-fermat
+test-requests-fermat: requests-stream build/fermat.hints
+	python3 scripts/check-requests-image.py --scale build/requests-stream
+	python3 tests/requests-fermat.py
