@@ -62,9 +62,12 @@ program = "goals.inc" if goals else "echo.inc" if echo else "scale.inc" if scale
 table = instructions(program)
 entry = check("rq_check", ".text", code)
 if goals:
-    check("general_program", ".rodata", instructions("requests.inc"))
+    general = instructions("general.inc")
+    if len(general) != 8*8638:
+        raise SystemExit("unexpected length of the general program")
+    check("general_program", ".rodata", general.ljust(8*9467, b"\0"))
 if scale:
-    if len(table) != 8*(9459 if goals else 8872 if echo else 8538):
+    if len(table) != 8*(8511 if goals else 8872 if echo else 8538):
         raise SystemExit("unexpected length of the comparison program")
     table.extend(bytes(8*9467-len(table)))
 check("program", ".rodata", table)

@@ -46,8 +46,19 @@ def goals_basis(root):
     once(root/"proof/echo_rules.ml", "@ ht_scale_rules;;",
          "@ ht_goals_rules @ ht_scale_rules;;")
     program = root/"proof/echo_program.ml"
-    once(program, "Array.length code <> 8872", "Array.length code <> 9459")
+    once(program, "Array.length code <> 8872", "Array.length code <> 8511")
     once(program, "../../src/echo.inc", "../../src/goals.inc")
+    # Keep the standalone requests build and its historical table intact.
+    general = root/"proof/rq_program.ml"
+    once(general, "proof/rq_link.ml", "proof/binder_rules.ml")
+    once(general, "rq_discover `", "rq_discover_with ht_reader_rules `")
+    once(general, "Array.length code <> 9467", "Array.length code <> 8638")
+    once(general, "../../src/requests.inc", "../../src/general.inc")
+    for path in [general, root/"proof/rq_machine.ml"]:
+        text = path.read_text().replace("ht_check_requests", "ht_binder_requests")
+        text = text.replace("HT_REQUEST_COUNT", "HT_BINDER_COUNT")
+        text = text.replace("HT_CHECK_REQUEST_HISTORY", "HT_BINDER_HISTORY")
+        path.write_text(text.replace("HT_CHECK_REQUESTS", "HT_BINDER_REQUESTS"))
 
 
 def specialize(root):

@@ -24,6 +24,7 @@ END = "HT_DEVELOPMENT_END"
 ERROR = re.compile(r"(^|# *)(Error|Exception)(:| in)|Parse error|Unbound (value|module)", re.M)
 UNSAFE_IMAGE = b"Inconsistent JAlloc"
 REQUEST_TABLE = "src/requests.inc"
+GENERAL_TABLE = "src/general.inc"
 SCALE_TABLE = "src/scale.inc"
 ECHO_TABLE = "src/echo.inc"
 GOALS_TABLE = "src/goals.inc"
@@ -72,7 +73,7 @@ def with_program_table(files):
     # checkpoint made before this dependency was tracked cannot bypass it.
     files = set(files)
     if "proof/rq_program.ml" in files:
-        files.add(REQUEST_TABLE)
+        files.add(GENERAL_TABLE if "proof/binder_general.ml" in files else REQUEST_TABLE)
     if "proof/scale_program.ml" in files:
         files.add(SCALE_TABLE)
     if "proof/echo_program.ml" in files:

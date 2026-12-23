@@ -3,7 +3,8 @@
 Needs make reference and make holtrace-goals. The archive numbers and labels
 are cross-checks of the examples. The checker only needs the original files.
 With --stock, use the larger goals file exported from tests/real-requests.ml
-in a separate session. Otherwise rebuild the two extracted specifications.
+in a separate session. --current changes the HOL Light revision, including
+the binding names. Otherwise rebuild the two extracted specifications.
 """
 from hashlib import file_digest
 import os
@@ -51,7 +52,7 @@ def identify(goals, proof, count, hints):
     assert data[:8] == b"HTECHO01" and 0 < size < len(data)
     appendix = data[-size:]
     copies = [line for line in appendix.splitlines() if line.startswith(b"S")]
-    # The proposer may also copy basis equations after the requested answers.
+    # The proposer may also copy declarations after the requested answers.
     assert len(copies) >= count
     for name, copy in zip(labels, copies):
         number = 1+int(copy[1:], 32)
@@ -60,8 +61,8 @@ def identify(goals, proof, count, hints):
     return data, appendix, copies
 
 
-def independent():
-    spec = Path("tests/real-requests.50")
+def independent(current):
+    spec = Path("tests/real-current.50" if current else "tests/real-requests.50")
     proof = Path("build/hol_lib.50")
     with spec.open("rb") as f:
         print(file_digest(f, "sha256").hexdigest(), spec)
@@ -69,6 +70,9 @@ def independent():
         hints = Path(directory, "stock.hints")
         check(spec, proof, "--save-hints", hints, count=4)
         data, appendix, copies = identify(spec, proof, 4, hints)
+        if current:
+            assert len(copies) == 4 + 24
+            print("Additional declaration copies", len(copies)-4, flush=True)
         swaps = [row for row in appendix.splitlines() if row.startswith(b'a%')]
         assert sorted(swaps) == [b'a%5-B', b'a%6-C', b'a%7-D']
         print("Operator swaps", *[row.decode() for row in swaps], flush=True)
@@ -84,11 +88,11 @@ def independent():
         check(spec, proof, "--hints", hints, count=4, reason=b"proof or appendix rejected")
 
 
-if sys.argv[1:] == ["--stock"]:
-    independent()
+if sys.argv[1:] in (["--stock"], ["--current"]):
+    independent(sys.argv[1] == "--current")
     sys.exit(0)
 if sys.argv[1:]:
-    raise SystemExit("usage: python3 tests/goals-reals.py [--stock]")
+    raise SystemExit("usage: python3 tests/goals-reals.py [--stock|--current]")
 
 for spec, source in [(short, "prime"), (full, "hol_lib")]:
     assert spec.read_bytes() == subprocess.check_output(

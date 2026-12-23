@@ -44,6 +44,24 @@ with TemporaryDirectory() as d:
     run('changed basis meaning', '--stream', gs, bs, status=100,
         diagnostic=b'before either VM limit')
     bs.write_bytes(base)
+    # foo p q = p. Renaming p is harmless. Naming the inner binder p
+    # as well gives the second projection. No axiom or request uses foo.
+    foo = (b'b0bool\nb2!!fun\nb2@!fun\nb2!#fun\nb2@!fun\nc!=\nd#foo\ne@@!\n'
+           b'd%p\nd%q\nf$!@\nf##!\ne%%!\nC!foo\nc#foo\ne@(!\ne%!$\nt!\n')
+    renamed = foo.replace(b'd%p', b'd%z')
+    capture = foo.replace(b'd%q', b'd%p')
+    bs.write_bytes(base + foo)
+    gs.write_bytes(b'HOLTrace 1\n' + renamed)
+    run('renamed shared foo', '--general', gs, bs)
+    run('renamed shared foo', '--save-hints', hints, gs, bs)
+    gs.write_bytes(b'HOLTrace 1\n' + capture)
+    run('inner binder captures p', '--general', gs, bs, status=100)
+    run('capture with good hints', '--hints', hints, gs, bs, status=100)
+    bs.write_bytes(base + capture)
+    run('second projection by itself', '--stream', gs, bs)
+    gs.write_bytes(b'HOLTrace 1\n')
+    hints.unlink()
+    bs.write_bytes(base)
     run('hints select stream', '--save-hints', hints, gs, bs, diagnostic=b'streaming checker')
     hints.write_bytes(hints.read_bytes()[:-1])
     run('no fallback on malformed hints', '--hints', hints, gs, bs, status=100)
@@ -87,6 +105,12 @@ with TemporaryDirectory() as d:
     bs.write_bytes(base + part)
     gs.write_bytes(box + b'X!\nt!\n')
     run('parameterised box', '--stream', '--expect', '1', gs, bs, count=1)
+    assert box.count(b'd$x\n') == 1
+    gs.write_bytes(box.replace(b'd$x\n', b'd$z\n') + b'X!\nt!\n')
+    run('renamed subset predicate general', '--general', gs, bs, count=1)
+    hints.unlink()
+    run('renamed subset predicate', '--save-hints', hints, gs, bs, count=1)
+    run('renamed subset from hints', '--hints', hints, gs, bs, count=1)
     gs.write_bytes(box)
     hints.unlink()
     run('zero requests still pin box', '--save-hints', hints, gs, bs)

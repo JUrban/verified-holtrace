@@ -104,10 +104,8 @@ public:
 
         Symbols needed={"cT","c!","c/\\","c==>","c?","cF","c~","cONE_ONE","cONTO"};
 #ifdef HT_GOALS
-        // A session can give the binders in ONE_ONE and ONTO temporary
-        // names. Copy any unfamiliar basis equation as a further witness.
-        // The bytecode checks the standard meaning, and the engine checks
-        // the copy and the exact equation at its original declaration.
+        // A copy suggests a spelling only. The reader checks binding and
+        // the engine checks the exact original declaration and the copy.
         const Symbols basis=needed;
 #endif
         for (const auto &[name,id]:spec.owner) if (name[0]=='c') needed.insert(name);
@@ -119,12 +117,17 @@ public:
             require(d.claim!=SIZE_MAX,"missing C or D claim for "+name.substr(1)+
                     " (see scripts/task-prune.py)");
 #ifdef HT_GOALS
-            if (basis.count(name)) {
+            if (!pins.count(d.order)) {
+                auto other=spec.owner.find(name);
+                bool copy=other!=spec.owner.end() &&
+                          spec.expand(spec.defs.at(other->second).source)!=proof.expand(d.source);
                 Words eq=proof.expand(d.claim);
-                bool known=false;
-                for (auto v:ht_required)
-                    if (v.count==eq.size() && std::equal(eq.begin(),eq.end(),v.words)) known=true;
-                if (!known) {
+                if (!copy && basis.count(name)) {
+                    copy=true;
+                    for (auto v:ht_required)
+                        if (v.count==eq.size() && std::equal(eq.begin(),eq.end(),v.words)) copy=false;
+                }
+                if (copy) {
                     appendix.import_term(Formula(eq,arity),{});
                     appendix.bytes+="S"+GoalTree::number(d.order-1)+"\nt!\n";
                 }

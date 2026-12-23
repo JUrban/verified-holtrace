@@ -69,14 +69,14 @@ def audit(gdb):
     static(sp, 16 if stream else 8)
     literal = Path("proof/rq_x86.ml").read_text().split("let RQ_RUNTIME_EXEC")[0]
     assert read(pc, 940) == bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]{2}", literal))
-    program = Path("src", "goals.inc" if stream else "requests.inc")
+    program = Path("src", "goals.inc" if stream else "general.inc")
     data = bytearray()
     for line in program.read_text().splitlines():
         fields = re.fullmatch(r"RQ\((\d+),(\d+),(\d+)\)", line).groups()
         for field in fields:
             data.extend(int(field).to_bytes(2, "little"))
         data.extend(b"\0\0")
-    assert len(data) == 8*(9459 if stream else 9467)
+    assert len(data) == 8*(8511 if stream else 8638)
     assert read(table, 8*9467) == data.ljust(8*9467, b"\0")
     views = [(word(files+16*i), word(files+16*i+8)) for i in range(count+1)]
     for p, n in views:

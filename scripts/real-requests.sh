@@ -14,6 +14,15 @@ mkdir "$work/hol"
 # Light checkout used for the machine proof untouched.
 cache="$base/goals-hol-3.1"
 pin=37af947830f04a0dbd68b141b8148b63ae7c313c
+if [[ $# == 1 && $1 == --current ]]; then
+    # The revision used in the checker proof has different binders.
+    cache="$base/hol-light"
+    pin=18bf208633d206f69a63d7691630ed5ade0626fb
+    out=real-current.50
+elif [[ $# != 0 ]]; then
+    echo "usage: scripts/real-requests.sh [--current]" >&2
+    exit 1
+fi
 if [[ ! -d $cache/.git ]]; then git init -q "$cache"; fi
 if ! git -C "$cache" cat-file -e "$pin^{commit}" 2>/dev/null; then
     git -C "$cache" fetch --depth=1 https://github.com/jrh13/hol-light.git "$pin"

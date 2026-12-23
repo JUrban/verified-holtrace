@@ -1,24 +1,23 @@
-(* The fast engine numbers operators in proof order. The direct theory
-   below is transported back to specification order. The original
-   archive and every witness remain visible in proof order as well. *)
-needs "../../proof/echo_discharge.ml";;
-needs "../../proof/operator_transfer.ml";;
+(* Transport derivations to the specification's spelling and numbering.
+   Keep the original proof history as well for the per-claim result. *)
+needs "../../proof/binder_stream.ml";;
 
 let ht_echo_result = new_definition
  `ht_echo_result gs bs n <=>
     ht_request_positions gs HAS_SIZE n /\
-    ?src ds lines vs.
+    ?src ds lines vs f.
+      ht_rebinding ds f /\
       ht_swaps vs 0 = 0 /\
       ht_echo_well_formed bs ds lines /\
-      ht_same_language gs n src (MAP (ht_move_entry (REVERSE vs)) ds) /\
+      ht_same_language gs n src (MAP (ht_move_entry (REVERSE vs)) (MAP f ds)) /\
       ht_ptheory (IMAGE ht_decode_tm ht_flt_policy)
-                 (MAP ht_translate (MAP (ht_move_entry (REVERSE vs)) ds)) /\
+                 (MAP ht_translate (MAP (ht_move_entry (REVERSE vs)) (MAP f ds))) /\
       (!p. ht_nonstandard gs p ==>
            (?q t. ht_has_claim ht_flt_policy lines ht_full_initial ([],q) /\
                   ACONV q t /\ ht_discharge (ht_move_term vs p) t) /\
-           ht_in_language (ht_shared src (MAP (ht_move_entry (REVERSE vs)) ds)) p /\
+           ht_in_language (ht_shared src (MAP (ht_move_entry (REVERSE vs)) (MAP f ds))) p /\
            ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
-                 (MAP ht_translate (MAP (ht_move_entry (REVERSE vs)) ds)) {} (ht_to_view p)) /\
+                 (MAP ht_translate (MAP (ht_move_entry (REVERSE vs)) (MAP f ds))) {} (ht_to_view p)) /\
       (!h p. ht_has_claim ht_flt_policy lines ht_full_initial (h,p) ==>
          ht_pderives (IMAGE ht_decode_tm ht_flt_policy) (MAP ht_translate ds)
            (IMAGE ht_to_view (set_of_list h)) (ht_to_view p))`;;
@@ -27,19 +26,20 @@ let HT_ECHO_RESULT = prove
  (`!gs bs n. ht_echo_result gs bs n ==> ht_requests_proved gs n`,
   REWRITE_TAC[ht_echo_result;ht_requests_proved] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[] THEN MAP_EVERY EXISTS_TAC
-    [`src:ht_entry list`;`MAP (ht_move_entry (REVERSE vs)) ds`] THEN
+    [`src:ht_entry list`;`MAP (ht_move_entry (REVERSE vs)) (MAP (f:ht_entry->ht_entry) ds)`] THEN
   ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;
 
 let ht_echo_guard = new_definition
  `ht_echo_guard gs bs extra qs src plan <=>
     ht_read_spec gs = SOME(src,qs) /\
     ~(ht_echo_edge bs extra = []) /\ HD(ht_echo_edge bs extra) = 10 /\
-    ?ys ps vs. ht_lines (TL(ht_echo_edge bs extra)) = SOME ys /\
+    ?ys ps vs g. (!d. ht_binder_match d (g d)) /\
+            ht_lines (TL(ht_echo_edge bs extra)) = SOME ys /\
             ht_swaps vs 0 = 0 /\ ht_standard_meanings src /\
-            ht_probe_guard ys (MAP (ht_move_entry vs) src) ht_echo_goal plan /\
+            ht_probe_guard ys (MAP g (MAP (ht_move_entry vs) src)) ht_echo_goal plan /\
             ht_echo_rows ys (MAP (ht_move_entry vs) src) [] [] F = SOME ps /\
             ALL (\p. ht_in_language src p /\
-                     ht_in_language (MAP (ht_move_entry vs) src) (ht_move_term vs p) /\
+                     ht_in_language (MAP g (MAP (ht_move_entry vs) src)) (ht_move_term vs p) /\
                      EX (ht_discharge (ht_move_term vs p)) ps) qs`;;
 
 let HT_ECHO_GATE = prove
@@ -60,7 +60,10 @@ let HT_ECHO_GATE = prove
   REWRITE_TAC[ht_echo_guard] THEN REPEAT CONJ_TAC THEN
   TRY (FIRST_ASSUM ACCEPT_TAC) THEN TRY (CONV_TAC SYM_CONV THEN FIRST_ASSUM ACCEPT_TAC) THEN
   TRY (MAP_EVERY EXISTS_TAC [`ys:(num list)list`;`ps:term list`;`ht_goals_swaps ys`] THEN
-       REPEAT CONJ_TAC THEN FIRST_ASSUM ACCEPT_TAC) THEN
+       FIRST_ASSUM (fun th -> match strip_comb(concl th) with
+         | h,[_;src;_;_] when h = `ht_probe_guard` -> EXISTS_TAC (rand(rator src))
+         | _ -> failwith "guard") THEN
+       REPEAT CONJ_TAC THEN TRY (FIRST_ASSUM ACCEPT_TAC) THEN REWRITE_TAC[HT_SPELL]) THEN
   UNDISCH_TAC `~(ht_echo_edge bs extra = [] \/ ~(HD(ht_echo_edge bs extra) = 10))` THEN
   CONV_TAC TAUT);;
 
@@ -81,30 +84,34 @@ let HT_ECHO_SOUND = prove
    [MATCH_MP_TAC HT_ECHO_FRAME THEN EXISTS_TAC `extra:num list` THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
   SUBST_ALL_TAC(ASSUME `x = APPEND (lines:(num list)list) ys`) THEN
   ABBREV_TAC `moved = MAP (ht_move_entry vs) src` THEN
-  SUBGOAL_THEN `ht_retains ds plan /\ ht_retains ds moved` STRIP_ASSUME_TAC THENL
+  SUBGOAL_THEN `ht_echo_rows ys (MAP (g:ht_entry->ht_entry) moved) [] [] F = SOME ps` ASSUME_TAC THENL
+   [ASM_SIMP_TAC[HT_SPELL_ROWS]; ALL_TAC] THEN
+  SUBGOAL_THEN `ht_retains ds plan /\ ht_retains ds (MAP (g:ht_entry->ht_entry) moved)` STRIP_ASSUME_TAC THENL
    [MATCH_MP_TAC HT_PROBE_INCLUSION THEN
     MAP_EVERY EXISTS_TAC [`ys:(num list)list`;`ht_echo_goal`;`lines:(num list)list`;
       `ht_flt_policy`;`ht_full_initial`;`[]:term list,ht_echo_goal`] THEN
     ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[HT_ECHO_TAGS];ALL_TAC] THEN
-  MP_TAC(SPECL [`lines:(num list)list`;`moved:ht_entry list`;`ds:ht_entry list`;
+  MP_TAC(SPECL [`lines:(num list)list`;`MAP (g:ht_entry->ht_entry) moved:ht_entry list`;`ds:ht_entry list`;
                 `ys:(num list)list`;`ps:term list`;`[]:term list,ht_echo_goal`;`bs:num list`] HT_ECHO_HITS) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
   SUBGOAL_THEN `ht_standard_meanings ds` ASSUME_TAC THENL
    [MATCH_MP_TAC HT_SCALE_BASIS THEN EXISTS_TAC `plan:ht_entry list` THEN
     RULE_ASSUM_TAC (REWRITE_RULE[ht_probe_guard]) THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
   MP_TAC(SPECL [`gs:num list`;`src:ht_entry list`;`qs:term list`;`ds:ht_entry list`;
-                `vs:(num#num)list`] HT_MOVE_LANGUAGE) THEN
-  ASM_REWRITE_TAC[] THEN STRIP_TAC THEN REWRITE_TAC[ht_echo_result] THEN
+                `vs:(num#num)list`;`g:ht_entry->ht_entry`] HT_BINDER_TRANSPORT) THEN
+  ASM_REWRITE_TAC[] THEN
+  DISCH_THEN(X_CHOOSE_THEN `f:ht_entry->ht_entry` STRIP_ASSUME_TAC) THEN REWRITE_TAC[ht_echo_result] THEN
   CONJ_TAC THENL [ASM_MESON_TAC[HT_SCALE_OCCURRENCES];ALL_TAC] THEN
   MAP_EVERY EXISTS_TAC [`src:ht_entry list`;`ds:ht_entry list`;`lines:(num list)list`;
-                       `vs:(num#num)list`] THEN
+                       `vs:(num#num)list`;`f:ht_entry->ht_entry`] THEN
   ASM_SIMP_TAC[HT_MOVE_THEORY] THEN CONJ_TAC THENL
    [X_GEN_TAC `p:term` THEN DISCH_TAC THEN
-    SUBGOAL_THEN `ht_in_language src p /\ ht_in_language moved (ht_move_term vs p) /\
+    SUBGOAL_THEN `ht_in_language src p /\ ht_in_language (MAP (g:ht_entry->ht_entry) moved) (ht_move_term vs p) /\
                   EX (ht_discharge (ht_move_term vs p)) ps` STRIP_ASSUME_TAC THENL
      [ASM_MESON_TAC[ALL_MEM;HT_NONSTANDARD];ALL_TAC] THEN
     FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [GSYM EX_MEM]) THEN
     ASM_REWRITE_TAC[] THEN CONJ_TAC THENL [ASM_MESON_TAC[];ALL_TAC] THEN
     MATCH_MP_TAC HT_MOVE_PROOF THEN EXISTS_TAC `src:ht_entry list` THEN ASM_REWRITE_TAC[] THEN
-    MATCH_MP_TAC HT_ECHO_DISCHARGE THEN ASM_MESON_TAC[HT_RETAIN_LANGUAGE];
+    MATCH_MP_TAC HT_ECHO_DISCHARGE THEN ASM_REWRITE_TAC[] THEN
+    ASM_MESON_TAC[HT_RETAIN_LANGUAGE;HT_REBIND_PROOF];
     ASM_MESON_TAC[HT_XPROOF_PLAIN]]);;

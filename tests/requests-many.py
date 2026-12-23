@@ -75,7 +75,13 @@ run('wrong count of hint rows', hints=hints[:8]+struct.pack('<Q',11)+hints[16:])
 run('bad comparison vector', hints=hints[:32]+bytes([hints[32]^1])+hints[33:])
 run('bad pin', hints=hints[:-size-1]+bytes([hints[-size-1]^1])+tail)
 run('extra unanswered X', spec=goals+b'b0bool\nc!F\nX!\nt!\n', hints=hints)
+# The same p is reused in conjunction, where q would capture it.
 run('conflicting definition', spec=goals.replace(b'd%p\n', b'd%q\n', 1), hints=hints)
+renamed = goals.replace(b'd%p\n', b'd%z\n', 1)
+run('binder with original hints', spec=renamed, hints=hints)
+if exe.name == 'holtrace-goals':
+    alternate = run('binder with new hints', 2, spec=renamed)
+    run('binder with saved hints', 2, spec=renamed, hints=alternate)
 run('truncated proof', trace=proof[:-1], hints=hints)
 run('unfinished inference', trace=proof+b'R!\n', hints=hints)
 run('incorrect later inference', trace=proof.replace(b'U!\nt!!',b'R!\nt!!'), hints=hints)

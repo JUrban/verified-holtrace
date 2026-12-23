@@ -1,6 +1,6 @@
 (* The combined checker reads the same appendix in both stages.
    Use the original lines to check type names, and copied equations
-   as candidates for alternate spellings of the axiom basis. *)
+   as candidates for alternate spellings of shared declarations. *)
 needs "../../proof/goals_basis.ml";;
 needs "../../proof/echo_probe.ml";;
 needs "../../proof/operator_move.ml";;
@@ -24,14 +24,17 @@ let ht_goals_swaps = new_recursive_definition list_RECURSION
 
 let ht_echo_test = new_definition
  `ht_echo_test orig src qs ps words ls vs =
-    let candidates = ht_goals_candidates src ps in
-    let plan = REVERSE (MAP (ht_scale_choose candidates) (TL(TL(TL(TL words))))) in
-    if ht_probe_guard ls src ht_echo_goal plan /\
+    let ws = TL(TL(TL(TL words))) in
+    let picked = MAP (ht_spell ws ps) src in
+    let candidates = MAP (\d. (ht_anchor_words d,d))
+                         (APPEND picked (MAP (ht_spell ws ps) ht_axiom_basis)) in
+    let plan = REVERSE (MAP (ht_spell_choose candidates) ws) in
+    if ht_probe_guard ls picked ht_echo_goal plan /\
        words = ht_scale_vectors ht_echo_goal plan /\
        ht_swaps vs 0 = 0 /\ ht_standard_meanings orig /\
        ALL (\p. ht_in_language orig p /\
                 let t = ht_move_term vs p in
-                ht_in_language src t /\ EX (ht_discharge t) ps) qs
+                ht_in_language picked t /\ EX (ht_discharge t) ps) qs
     then SOME(LENGTH qs) else NONE`;;
 
 let ht_echo_gate = new_definition
@@ -45,18 +48,11 @@ let ht_echo_gate = new_definition
       ht_echo_test (FST r) src (SND r) ps
         (MAP (\bs. ht_scale_unpack bs 256) (TL files)) ls vs)))`;;
 
-(* Factor repeated closed values out of the two literal lists. This
-   keeps the generated program within the original VM's 9,467 rows. *)
-let ht_bool_arrow = new_definition `ht_bool_arrow = Fun Bool Bool`;;
-let ht_bool_equality = new_definition `ht_bool_equality = Equal Bool`;;
-
 let ht_goals_rules =
-  let basis = ht_language_compute [ht_axiom_basis;ht_axiom_names;ht_flt_plan] `ht_axiom_basis` in
-  [ht_bool_arrow;ht_bool_equality] @
-  map (PURE_REWRITE_RULE[GSYM ht_bool_arrow;GSYM ht_bool_equality]) [basis;ht_flt_axioms] @
+  ht_binder_rules @
   flat (map (CONJUNCTS o SPEC_ALL)
-    [ht_goals_swaps;ht_swap_cons;ht_move_type;ht_move_term;ht_move_entry]) @
-  [SPEC_ALL ht_goals_candidates; SPEC_ALL ht_basis_suggestion;
-     SPEC_ALL ht_probe_guard; SPEC_ALL ht_probe_head; SPEC_ALL HT_PROBE_EVAL]
-  @ CONJUNCTS (SPEC_ALL ht_basis_entry) @ CONJUNCTS (SPEC_ALL ht_probe_entry)
+    [ht_goals_swaps;ht_swap_cons;ht_move_type;ht_move_term;ht_move_entry;
+     ht_spell;ht_spell_list;ht_pick_body;ht_suggest_body;ht_spell_choose]) @
+  [SPEC_ALL ht_probe_guard; SPEC_ALL ht_probe_head; SPEC_ALL HT_PROBE_EVAL]
+  @ CONJUNCTS (SPEC_ALL ht_probe_entry)
   @ [CONJUNCT1 ht_probe;REWRITE_RULE[APPEND] (CONJUNCT2 ht_probe)];;
