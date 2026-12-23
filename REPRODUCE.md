@@ -6,6 +6,7 @@ are long jobs. **To check a proof you need none of this.** Use the
 [quickstart](README.md#try-it-yourself), which takes a few minutes.
 
 [Build and prove the checker](#build-and-prove-the-checker) ·
+[Prove the separate checker for raw goals and proof files](REQUESTS.md#how-do-i-replay-the-machine-proof) ·
 [Export the Fermat proof](#fermat) ·
 [Make a single file](#single-file-conversion) ·
 [Shorten it](#reproduce-a-shorter-native-proof) ·

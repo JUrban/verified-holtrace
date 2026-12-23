@@ -50,6 +50,74 @@ call prints the count and exits with status 0. Exit 100 means rejection,
 including resource exhaustion. Exit 111 reports setup or usage errors.
 Keep the files unchanged until the call returns.
 
+## Can I export the goals and proof independently?
+
+Yes. The [goals script](tests/coin-goals.ml) and [proof script](tests/coin-proof.ml)
+each introduce the type `htcoin`. Only the goals script uses `CHEAT_TAC`.
+The proof gives the two theorems in the opposite order, uses different
+bound names and changes a type variable from `A` to `B`. Both files
+retain the type definition and neither has a `D` claim. Check the
+included pair with
+
+```sh
+make requests
+build/requests --mib 64 tests/requests-coin-goals.50 tests/requests-coin-proof.50
+```
+
+Expect `accepted 2 requests`. The [tests](tests/requests.py) also stop
+the proof after its first answer and try passing the goals as the proof.
+Both checks must fail.
+
+To make the files again, run two independent HOL Light sessions, then
+use Bernstein's stock pruner on each export. This removes most of the
+startup library. The setup downloads library traces as well.
+
+```sh
+set -eu
+scripts/setup.sh proof
+make reference requests
+scripts/task-example.sh --multi
+for side in goals proof; do
+  build/holtrace-20261122/holtrace-prune COIN_INJECTIVE COIN_EVAL \
+    <"build/task-example/coin-$side.50" >"build/coin-$side.50"
+  cmp "build/coin-$side.50" "tests/requests-coin-$side.50"
+done
+build/requests --mib 64 build/coin-goals.50 build/coin-proof.50
+```
+
+For your own theorem use the labels in each export. Check the request
+count you expect and review the **pruned goals file**. Pruning can
+remove requests. The theorem covers exactly the two files you pass to
+the checker. In a goals script, use `CHEAT_TAC` as the entire tactic
+for each requested theorem. Using it after other tactics may ask for
+a subgoal instead.
+
+## What has run on real traces?
+
+These are [single runs on one core](benchmark/requests.json) at
+[`fa67bb3`](https://github.com/JUrban/verified-holtrace/commit/fa67bb3dd24116cb6f0c3e98c5e52737c98a8bda).
+Each row uses the default limits and includes process startup. Other
+proof jobs shared the host. The timings give an idea of scale.
+
+| Stock prune of `prime.50` | Proof bytes | Proof claims | Accepted requests | Elapsed | Peak RSS (KiB) |
+|---|---:|---:|---:|---:|---:|
+| `INFINITY_AX` | 945 | 1 | 0 | 0.01 s | 1,836 |
+| `MONO_EXISTS` | 6,612 | 302 | 1 | 0.08 s | 5,420 |
+| `EXCLUDED_MIDDLE` | 18,024 | 847 | 1 | 0.76 s | 19,756 |
+| `PAIR_EXISTS_THM` | 26,783 | 1,239 | 1 | 1.30 s | 30,508 |
+| `NOT_SUC` | 120,451 | 5,198 | 1 | 15.38 s | 345,004 |
+
+The [script](benchmark/requests.py) constructs these particular requests
+from the final claims for compatibility testing. For `INFINITY_AX` it
+passes the same file twice. Infinity is standard, so it contributes zero
+requests. `NOT_SUC` uses all three axioms and a type definition. To repeat
+the measurements with GNU time, choose an available core in place of 18.
+
+```sh
+make reference requests
+taskset -c 18 python3 benchmark/requests.py >build/requests.json
+```
+
 ## What exactly is proved about the x86 code?
 
 Here is [`HT_GOALS_MACHINE`](proof/rq_machine.ml). The byte lists `gs`
@@ -204,7 +272,8 @@ ASCII notation. `gs` and `bs` are the two lists of byte values.
   proves that each such definition has the right constant name and
   an alpha-equivalent right side. For example, `prime.50` binds `_2064`
   where the host definition of `ONE_ONE` binds `f`. This check against
-  the built-in basis permits that difference. `HT_AXIOM_BASIS` checks that this list of definitions
+  the built-in basis permits that difference. `HT_AXIOM_BASIS` checks
+  that this list of definitions
   forms a signature covering all three axioms. The rule applies even
   with a header-only goals file.
 * **What do the names mean?** `src` records the definitions in the
@@ -331,6 +400,12 @@ with numbers, pairs, calls, branches and a finite execution budget.
    `ht_check_requests gs files`. The kernel checks the result for this
    program. No general correctness assumption about the compiler enters
    the proof. `make prove-request-program` replays this part alone.
+   The [equations](proof/rq_equations.ml) matter for performance. For
+   example, the specification of `ht_brackets` uses both the head and
+   tail of a recursive call when splitting a type declaration. Evaluating
+   that call twice for each name byte exhausted 4 GiB on the small
+   `htcoin` pair. `RQ_BRACKETS` proves an equivalent equation that
+   computes each suffix once. The pair now passes with a 64 MiB arena.
 2. **From x86 to instructions.** HOL Light checks the [940 bytes of
    native code](proof/rq_x86.ml) against the assembled object. The
    [block proofs](proof/rq_blocks.ml) use s2n-bignum's instruction

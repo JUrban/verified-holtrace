@@ -131,7 +131,10 @@ under its memory contract. Success gives an exact request count and a
 proof of every request without hypotheses, using the three standard
 axioms and checked definitions that agree on shared names. You can
 also supply several proof files in order. This implementation uses
-lists and is practical for small examples.
+lists and is practical for small examples. A normal HOL Light export
+includes its startup library. [Prune both files to the intended
+theorems](REQUESTS.md#can-i-export-the-goals-and-proof-independently)
+before running it.
 
 **For large proofs**, `build/check goals.50 allegedproof.50` runs the
 published Fermat checker. Its C++ front end interprets the goals and
