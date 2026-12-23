@@ -48,6 +48,11 @@ let ht_echo_goal = new_definition
  `ht_echo_goal =
    let t = Abs (ht_user "p") Bool (Var (ht_user "p") Bool) in t === t`;;
 
+(* requests-many and requests-arena use the candidates below. For
+   holtrace-goals, goals_basis in scripts/wide.py loads goals_basis.ml
+   and substitutes ht_goals_candidates src ps in the private proof
+   tree. This also considers alternative binder names from copied
+   basis equations. The generated table is checked against goals.inc. *)
 let ht_echo_test = new_definition
  `ht_echo_test src qs ps words =
     let candidates = APPEND src ht_axiom_basis in
