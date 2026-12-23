@@ -53,6 +53,14 @@ checks theorem closure and runs `check_axioms()`. To replay just the
 `make prove-request-theorems`. Both targets must finish successfully
 and print `REQUESTS_CHECKED`.
 
+The [clean replay log](benchmark/prove-requests.txt) records both runs
+at [`2aa8ea3`](https://github.com/JUrban/verified-holtrace/commit/2aa8ea32b78261cc599a733c16970da0c26c8656).
+Replaying the general theorems took 290.80 seconds. The full replay
+including 13 acceptances and 14 rejections took 582.02 seconds.
+The ten theorem statements reproduced in the log agreed across both
+runs. The log also records the standalone commands, a count mismatch
+and the unchanged `.ht_start` hashes.
+
 To inspect several examples without paying the startup cost each time,
 start HOL Light once from the repository root.
 
