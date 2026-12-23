@@ -21,8 +21,8 @@ ARENA_GOALS_CHECKED
 
 The closing audit ran ht_check_start() and check_axioms() and checked
 for hypotheses and free variables in all 17 request theorems plus the
-18 theorems below. Their printed statements and the 21 listed definitions
-matched an incremental development replay after removing terminal colors.
+18 theorems below. All 35 printed theorem statements and the 21 listed
+definitions matched the incremental replay after removing terminal colors.
 The comparison is a regression check. The kernel checked the fresh run.
 
 HT_START_TASK_MACHINE
