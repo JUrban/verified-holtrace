@@ -58,6 +58,66 @@ done
 build/holtrace-goals --expect 1 tests/mono-goals.50 build/prime.50
 ```
 
+## Can I ask about a type I defined?
+
+Yes. The [goals session](tests/coin-goals.ml) and [proof session](tests/coin-proof.ml)
+each introduce `htcoin` as a copy of the Booleans. One request asks
+whether `dest_htcoin` is injective. The other asks whether applying
+`dest_htcoin` and then `mk_htcoin` to a function's result recovers that
+result. The proof gives the answers in reverse order, with different
+binders and a different type variable. Force streaming on this small file.
+
+```sh
+make holtrace-goals
+build/holtrace-goals --stream --expect 2 tests/requests-coin-goals.50 tests/stream-coin.50
+```
+
+The [proof](tests/stream-coin.50) retains the equation for the representation
+function and the nine basis equations. To rebuild both inputs with
+the [export tools](REQUESTS.md#can-i-export-the-goals-and-proof-independently),
+run the following from the root of the repository.
+
+```sh
+scripts/task-example.sh --multi
+build/holtrace-20261122/holtrace-prune COIN_INJECTIVE COIN_EVAL \
+  <build/task-example/coin-goals.50 | cmp - tests/requests-coin-goals.50
+work=$(mktemp -d build/coin.XXXXXX)
+python3 scripts/coin-prune.py build/task-example/coin-proof.50 "$work/proof.50"
+cmp "$work/proof.50" tests/stream-coin.50
+```
+
+## What about real numbers?
+
+The [real-number specification](tests/real-goals.50) asks for
+commutativity of addition and multiplication, `0 + x = x` and
+`0 ≤ abs x`. It also asks for the eleven nonemptiness witnesses used
+to introduce types through `real`, giving **15 requests**. The second
+file has to prove them all. The same specification works on two
+different library exports.
+
+```sh
+make reference holtrace-goals
+build/holtrace-goals --stream --expect 15 tests/real-goals.50 build/hol_lib.50
+build/holtrace-goals --stream --expect 15 tests/real-goals.50 build/multi.50
+build/holtrace-goals --stream --expect 9 tests/real-prime-goals.50 build/prime.50
+python3 tests/goals-reals.py
+```
+
+The [extraction script](scripts/real-goals.py) takes the four statements
+from `hol_lib.50`, replaces their proofs and the witness proofs with `X`
+requests and runs the stock pruner. Keeping the type introductions in
+order preserves their numbers. The [smaller specification](tests/real-prime-goals.50)
+comes from `prime.50`, where only five types have been introduced by
+the time `real` appears. Using this smaller file with `hol_lib.50`
+fails because the numbers differ.
+
+These are requests **extracted from the library**. Review the
+statements and definitions in the goals file. The theorem starts
+with those bytes. The [test](tests/goals-reals.py) rebuilds the two
+files and compares the answer positions against the original labels
+and type definitions. It also redirects the last answer to the proof
+of commutativity of multiplication and requires rejection.
+
 ## Can I ask for several arithmetic theorems too?
 
 Yes. The [eight-request file](tests/fermat-arithmetic.50) comes from
@@ -102,8 +162,9 @@ Fermat task. All three commands checked the whole proof on every run.
 | `holtrace-goals --hints`, Fermat and `T` | 52.53 s | 49.75 s |
 | `holtrace-goals`, same requests with search | 67.07 s | 64.72 s |
 
-These are [medians of three runs](benchmark/holtrace-goals.json)
-per cell. We rotated the three commands on one core of a Xeon Platinum
+These are [medians of three runs per cell](benchmark/holtrace-goals.json)
+at [`b2fc71e`](https://github.com/JUrban/verified-holtrace/tree/b2fc71e),
+before the type-name change. We rotated the three commands on one core of a Xeon Platinum
 8173M with a warm input. Other jobs shared the host. Compare within a
 column. We did not measure actual huge-page coverage here. Peak RSS
 across the six runs per command was 11.61, 13.66 and 13.67 GiB
@@ -143,9 +204,12 @@ The streaming restrictions matter in practice.
   basis definitions in the proof, with their `C` or `D` equation claims.
   See [task-prune.py](scripts/task-prune.py). Even zero requests can
   fail if a basis declaration is missing.
-* The specification can introduce `prod` and `num` at the supported
-  type numbers. The proof may contain other types. Shared declarations
-  must match exactly. For a basis symbol absent from the specification,
+* Shared type operators need the same name and number. `prod` and `num`
+  have reserved numbers 1 and 2. For any other new operator the number
+  is three plus the count of earlier type introductions in that file.
+  An extra type before a shared one can therefore cause rejection. The
+  [general mode](REQUESTS.md) can handle different numberings on short inputs.
+  Shared declarations must match exactly. For a basis symbol absent from the specification,
   the proof can supply a different spelling of bound variables. This
   matters for `ONE_ONE` and `ONTO` in the standard `prime.50` export.
 * Allow address space for a 60 GiB sparse mapping, the goals evaluator,
@@ -175,13 +239,33 @@ those exact appendix bytes in one pass. It checks every step, the
 declarations, the axiom policy and the fixed final reflexivity.
 
 In the combined build, copied equations can also [suggest the spelling
-of a basis definition](proof/goals_basis.ml). The [guard](proof/scale_gate.ml)
+of a basis definition](proof/goals_basis.ml). The [guard](proof/echo_probe.ml)
 still checks its meaning against the independent basis modulo bound
 names. The engine requires an exact match to the selected declaration.
 [Tests](tests/goal-route.py) distinguish a renamed binder from two
 quantified variables collapsed into one. [Other cases](tests/requests-many.py)
 include a forged proof step, an open theorem, a nonempty substitution
 and a bad inference after the answers.
+
+For types beyond `prod` and `num` the engine's equation comparison
+identifies an operator by number. Its name is missing from those words.
+The [combined test](proof/goals_test.ml) also requires a short sequence
+of ordinary syntax records for that operator. In the coin example the
+preceding type is `bool`.
+
+```text
+b0htcoin
+b2-1-2 fun
+c-1 dest_htcoin
+```
+
+These lines build `htcoin`, then `htcoin -> bool`, then cite `dest_htcoin`
+at that type. The engine checks the citation in the proof's own table.
+The representation function must have the pinned operator as its domain.
+The [proof of identification](proof/echo_identify.ml) uses this to tie
+the spelling to the number, even with no requests. The [box test](tests/goal-route.py)
+gives one type the right number and another the right name. The proof is
+valid on its own and fails against the specification.
 
 ## What should I read in the proof?
 
@@ -200,7 +284,7 @@ and a bad inference after the answers.
    a declaration or an axiom.
 4. [`HT_ECHO_FRONT`](proof/echo_program.ml) and [`RQ_PROGRAM`](proof/rq_program.ml)
    check both instruction tables. [The build script](scripts/wide.py)
-   selects the extra basis suggestions and `src/goals.inc` only in
+   selects [the combined test](proof/goals_test.ml) and `src/goals.inc` only in
    the private tree for `--goals`.
 5. The [arena proof](proof/reserve_machine.ml) connects the
    [assembly builder](src/reserve.S) to the published starter and

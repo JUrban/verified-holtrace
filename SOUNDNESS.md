@@ -1585,6 +1585,20 @@ can use the spelling of a copied equation. The guard checks the standard
 meaning modulo alpha and exact coverage of the specification. The engine
 checks each selected declaration exactly.
 
+For a subset type the pinned second bijection equation omits the
+operator name. The engine recovers `prod` and `num` from their reserved
+indices. For every other subset the [guard](proof/echo_probe.ml)
+requires three consecutive syntax records in the appendix. They apply
+the operator by name, construct a function type with that domain and
+cite the representation constant at that type. [`HT_PROBE_SCAN`](proof/echo_identify.ml)
+connects those bytes to the operator and constant lookups performed by
+the proof checker. Type substitution preserves the head operator of the
+representation function's domain. Uniqueness of symbol and operator
+owners therefore forces the name and index to identify the same entry.
+`HT_PROBE_IDENTIFIES` and `HT_PROBE_INCLUSION` recover exact retention
+of the declarations before the copy argument uses them. No assumption
+about the proposer's name lookup enters the theorem.
+
 The [streaming entry conditions](proof/arena_layout.ml) concern only
 the initial state. `HT_ARENA_VM` translates the VM's byte preservation
 into the same memory frame used for the assembly builder. `HT_ARENA_FILES`

@@ -1,0 +1,2250 @@
+HOLTrace 1
+b0bool
+b2!!fun
+b2@!fun
+c!=
+d#T
+e@@!
+b2@#fun
+b2#!fun
+c!=
+d%p
+f$!!
+e@#!
+e%!@
+e%^!
+C!T
+c%T
+b2#%fun
+b2$!fun
+c!=
+d&t
+e^0!
+e&!$
+d%/\
+e@%!
+d&q
+b2@&fun
+b2#!fun
+c!=
+d&f
+e*!4
+e(!$
+f$#!
+e@%!
+e*%9
+e(!9
+f$&!
+e($!
+f*G!
+f&4!
+e(F!
+C!/\
+c&/\
+e*!4
+e(!G
+e*0!
+d&==>
+e$A!
+e(#4
+f*G!
+f&4!
+e($!
+C!==>
+c&==>
+e*!4
+e*@G
+d(r
+e(@!
+e($@
+e*^@
+aA
+b2!)fun
+b2!0fun
+b2!0fun
+b2@!fun
+c!=
+d#!
+e@@!
+d$P
+b2$#fun
+c!=
+e$!@
+d^x
+f%!9
+e0#!
+f$^!
+e0*!
+C!!
+c$!
+b2^%fun
+c!=
+e^!&
+e0-B*
+d%?
+e$-G!
+c3!
+e1-P$
+e0!G
+f^-E!
+e0)!
+e1-T!
+e0!G
+f1 G!
+e0*!
+f%-N!
+e0-B!
+C!?
+c%?
+d0x
+d2\/
+e5 A!
+e1 18 1D
+e0 1E 1B
+e0@!
+f1 1B!
+e0-J!
+f1 G!
+f2 4!
+e0*!
+C!\/
+c2\/
+d0 F
+e1 0!
+e0-Q 5
+e0@!
+C!F
+c0 F
+d1~
+e3 3!
+e0 19#
+f1 4!
+e0#!
+C!~
+c1~
+aB
+b2!0fun
+b2@!fun
+c!=
+b2@0fun
+d$y
+d9t1
+d0b
+e1 18 D
+e0 C-C
+e1 18!
+d9a
+e)1R!
+e0!1L
+e1 U!
+b2 9#fun
+b2!0fun
+d@x
+c#?
+b2 A 9fun
+c!@
+c3@
+c3?
+d9b
+b2 9 9fun
+b2 9!fun
+b2 0!fun
+b2!0fun
+b2@!fun
+c!=
+d#COND
+e@@!
+d9t2
+e0 1S-J
+e0-I!
+e1 U!
+e0 1S$
+e0-J!
+e0#!
+fA 1L!
+e9-F!
+f%(!
+f$-S!
+f#B!
+e0-D!
+C!COND
+b2 0 2fun
+c!COND
+b2 H Gfun
+c!@
+b2)(fun
+c!=
+eA 1R-K
+f1 36 36
+e0-O!
+e0@!
+X!
+t!
+/!WITNESS_1
+A0#!]1]one_ABS]one_REP]
+b0 1
+b2!0fun
+b2@!fun
+c!=
+b2 0#fun
+c!one_ABS
+c#one_REP
+d$a
+e0@!
+e$$!
+e#^!
+e0!$
+t!
+/!TYPE_1
+d9v
+b2 G Kfun
+b2 9!fun
+b2!0fun
+b2@!fun
+c!=
+d#mk_pair
+e@@!
+dGb
+eH 33!
+e0!34
+e0 3D!
+fH$!
+fK 3A!
+f$34!
+f#1L!
+e0(!
+C!mk_pair
+c#mk_pair
+e$!1L
+eK!34
+eL-T 3E
+e$$3A
+eK!-E
+e0#!
+fH-G!
+e0 3F!
+fA 3A!
+e0 2B!
+fL 3E!
+b2 L Kfun
+c!@
+eK!@
+e0#!
+X!
+t!
+/!WITNESS_prod
+AK$!]prod]ABS_prod]REP_prod]A]B]
+b2 9 Gprod
+b2!0fun
+b2@!fun
+c!=
+b2 K#fun
+c!ABS_prod
+b2$Kfun
+c!REP_prod
+d%a
+eK@!
+e%$!
+e$^!
+e0!$
+t!
+/!TYPE_prod
+e%&-L
+dGa
+b2 G%fun
+b2 9!fun
+b2!0fun
+b2@!fun
+c!=
+d#,
+e@@!
+f$34%
+f#1L!
+e0#!
+C!,
+c#,
+e$!1L
+e(!34
+b2(9fun
+b2!0fun
+b2@!fun
+c!=
+d#FST
+e@@!
+d-Cp
+e-B-N!
+e0!^
+fH 34!
+e0 3F!
+fA 1L!
+e9 3G!
+f#&!
+e0(!
+C!FST
+b2-C Gfun
+b2!0fun
+b2@!fun
+c!=
+d#SND
+e@@!
+fA 1L)
+e0 2B!
+fH 34!
+eG 45!
+f#-G!
+e0^!
+C!SND
+e)-O 3A
+d9a0
+b0ind
+b2!!fun
+b2!0fun
+d@f
+b2#0fun
+b2!0fun
+c!!
+d%x1
+d%x2
+b2%@fun
+c!=
+e^%#
+e#@!
+e^&$
+e0@!
+e#%&
+e0!&
+c@?
+d^x
+e^-D!
+d^z
+e1 0&
+e0!^
+f#-E!
+e0-H!
+f#-H!
+e0-J!
+e1 U!
+e#-I(
+e0!(
+e0 32!
+f#-D!
+e0-P!
+e0^!
+f#-E!
+e0-I!
+b2#@fun
+c!=
+b2#0fun
+b2&^fun
+c!=
+f&6P#
+d*IND_SUC
+e&#!
+b2&*fun
+c!@
+e(!$
+e0#!
+C!IND_SUC
+c(IND_SUC
+e)!6R
+e&6T!
+e)#6S
+e0@!
+e1 0!
+e0!73
+f&6S!
+e0 6Q!
+f&6R!
+e0 6Q!
+e1 U!
+e)-C 75
+e&6T!
+e0!77
+e0 32!
+f&75!
+e0 6Q!
+e0&!
+f&77!
+d)IND_0
+e&6T!
+b2&)fun
+c!@
+e-B!$
+e0#!
+C!IND_0
+c-B IND_0
+d-Ba
+e*6T!
+e0!#
+d*NUM_REP
+e&7N!
+d-Bi
+e-B 7V!
+e0^!
+e1 U!
+e1 2N&
+c$!
+d*NUM_REP'
+e0!&
+e0%!
+f*(!
+e0 74!
+e0&!
+e1 18!
+e0&-I
+e0@!
+f*-K!
+e0 6Q!
+e1 18!
+e0!%
+f&-D!
+e0-F!
+f*-Q!
+e0-N!
+d9i
+C@NUM_REP
+c*NUM_REP
+e0!-V
+X!
+t!
+/!WITNESS_num
+A-B@!]num]mk_num]dest_num]
+b0num
+b2!0fun
+b2@!fun
+c!=
+b2-E#fun
+c!mk_num
+b2$-Ffun
+c!dest_num
+d%a
+e-G@!
+e%$!
+e$^!
+e0!$
+t!
+/!TYPE_num
+d%_0
+e$(!
+e%(8O
+e0@!
+C!_0
+c%_0
+b2#0fun
+b2$!fun
+c!=
+b2^0fun
+b2&!fun
+c!=
+b2((fun
+b2!0fun
+b2@!fun
+c!=
+d#SUC
+e@@!
+d-C_2104
+e-N-H!
+e-N 7V!
+e-C-K!
+f#$!
+e0^!
+C!SUC
+c#SUC
+d-Cx
+c%!
+d-Cn
+e-C$!
+e-B-T@
+c%?
+d-Cy
+d-Cm
+e-C(!
+e-B 9O@
+b2-C Afun
+b2!0fun
+b2@!fun
+c!=
+b2-F 9fun
+b2#0fun
+c!!
+b2$!fun
+c!=
+b2@0fun
+c!!
+b2$0fun
+b2!0fun
+c!!
+d^f
+e9!-E
+d-C NUMERAL
+e-B-S!
+d-L_2128
+f-C!!
+e0#!
+C!NUMERAL
+c-C NUMERAL
+e-L!A4
+e0-F!
+e0-G-M
+d-C BIT0
+e-B A7!
+b2-B-Cfun
+c!@
+d-Dfn
+e-M!&
+e-L 9O!
+e0!(
+e1 U!
+e-M%-V
+e-L 9O!
+e-M&AJ
+e-M AG!
+e-M AG!
+e0$!
+f-L AJ!
+e0 AI!
+e0(!
+f-C-E!
+e-D-G!
+e0-I!
+C!BIT0
+c-D BIT0
+b2-C 0fun
+b2-D!fun
+c!=
+b2-O-Ffun
+b2!0fun
+c$?
+d-H BIT1
+e-G A7!
+d-Q_2143
+e-Q^!
+e-Q AG!
+f-H#!
+e0%!
+C!BIT1
+c-H BIT1
+d-H PRE
+b2-Q-Qprod
+b2-R!prod
+b2!0fun
+b2!0fun
+c!!
+d#_2151
+b2#-Lfun
+b2!0fun
+d@PRE
+e-N!@
+e-M A7%
+e22@B8
+e-V 9O!
+e0!B8
+e1 U!
+e22^AK
+e-V 9O!
+e0!AJ
+f-V AJ!
+e0 AI!
+e0^!
+f$-E!
+e0-G!
+f!-F!
+b2!@fun
+c!@
+e#!@
+b2&^fun
+b2 22!fun
+c!,
+e22-N A4
+e22 BV!
+e22-P!
+e22 BV!
+e22 BV!
+e22 BV!
+e22 BV!
+e22 B7!
+e@(!
+b2 22(fun
+b2 22!fun
+c!,
+e22 C9^
+e22 BV!
+e22 B7!
+e@$!
+e22 BV-D
+e22 BV!
+e22 C9!
+e22 BV!
+e22 C9!
+e22 B7!
+e-B&!
+e)-D!
+e-S-O!
+e0 CF!
+C!PRE
+c-S PRE
+d-D+
+b2-D-Cfun
+c!=
+d22_2155
+b2 22-Efun
+b2!0fun
+d@+
+e-G!@
+e-F$%
+e-V@B8
+e22!AJ
+e23 9O!
+e0!AJ
+f23 AJ!
+e0 AI!
+e1 U!
+e-V(AP
+e22!AJ
+e23 9O!
+e-V-C AO
+e22!AJ
+e22 AG!
+e0$!
+f23 AJ!
+e0 AI!
+f23 AO!
+e0 AI!
+e0-C!
+f23-N!
+e0 AI!
+f!-O!
+b2!@fun
+c!@
+e#!@
+e22 C9 D3
+e22 C9!
+e22 B7!
+e-H$!
+e0-T!
+C!+
+c-H+
+e2B!AO
+e22!AJ
+e22 B7 D0
+e22 AG B8
+e22 B7 D1
+d-H*
+f2B AJ B8
+d22_2186
+d#*
+e-H!@
+e-G DQ%
+e2B@B8
+e22!AJ
+e23 9O!
+e0!B8
+f23 AJ!
+e0 AI!
+e1 U!
+e2B(AP
+e22!AJ
+e23 9O!
+e2B-C AO
+e22!AJ
+e2B-O!
+e22!AJ
+e0%!
+f23 AJ!
+e0 AI!
+f23 AO!
+e0 AI!
+e0-D!
+f23-O!
+e0 AI!
+f@-P!
+e#EL!
+e22 BV EN
+e22 B7!
+e-H#!
+e0-S!
+C!*
+c-H*
+e2B!AO
+e2B@AJ
+e2B#F1
+d-H EXP
+e-G DQ!
+d-E_2224
+b2-E-Hfun
+b2!0fun
+d@EXP
+e-J!@
+e2B!AO
+e22!B8
+e23 9O!
+e0!EV
+f23 AO!
+e0 AI!
+e1 U!
+e22&AK
+e23 9O!
+e22(AJ
+e22-I!
+e0#!
+f23 AJ!
+e0 AI!
+f23 AO!
+e0 AI!
+e0)!
+f-F-K!
+e0 CB!
+f!-L!
+b2!@fun
+c!@
+e#!@
+e-B CV DJ
+e22 C9 D2
+e22 BV!
+e22 BV!
+e22 BV!
+e22 B7!
+e(D9!
+e-I!D7
+e-H*!
+e-K)!
+e0 G9!
+C!EXP
+c-K EXP
+b2 0-Kfun
+c!COND
+d24<=
+e27 A5!
+e1 2N BA
+b2-J 0fun
+b2!0fun
+c!!
+d-L_2241
+b2-L 24fun
+b2!0fun
+d@<=
+e24!@
+e23!AO
+e0!B8
+e1 0!
+e0!B9
+f23 AO!
+e0 AI!
+e1 U!
+e0&AK
+e1 0!
+e0(AJ
+e0-F!
+e0#!
+f23 AJ!
+e0 AI!
+f23 AO!
+e0 AI!
+e0)!
+f$-K!
+e0-M!
+f!-L!
+b2!@fun
+c!@
+e#!@
+e22 C9 D0
+e22 C9!
+e22 C9!
+e22 BV!
+e22 BV!
+e22 B7!
+e-F D9!
+e22 C9$
+e22 B7!
+e-O#!
+e24-B!
+e0 HH!
+C!<=
+c24<=
+e2B HE F1
+b2 22-Nprod
+b2-O!fun
+b2 22!fun
+c!,
+e22 C9 DE
+e22 C9!
+e22 C9!
+e22 BV!
+e22 B7!
+e22 C9#
+e22 B7!
+e-K CV!
+e22 BV DH
+e22 B7!
+d-T-
+e-S DQ!
+d22_2766
+d-F-
+e-T!@
+e2B!AO
+e22!B8
+e23 9O!
+e0!AO
+f23 AO!
+e0 AI!
+e1 U!
+e22&AK
+e23 9O!
+e22(AJ
+e22 DO!
+e0#!
+f23 AJ!
+e0 AI!
+f23 AO!
+e0 AI!
+e0)!
+f23-K!
+e0 AI!
+f-E-L!
+e-F EL!
+e22 C9 H5
+e22 B7!
+e-T#!
+e0-S!
+C!-
+c-T-
+e22 C9 DG
+e22 BV!
+e22 B7!
+e22 BV DF
+e22 C9!
+e22 C9!
+e22 B7!
+e22 BV G0
+e22 B7!
+e22 BV IS
+e22 BV!
+e22 C9!
+e22 B7!
+e22 BV IT
+e22 C9!
+e22 B7!
+d22c
+b2 2H 2Hfun
+b2 2E 2Efun
+d2Ez
+d0a0
+d0a1
+d-V NUMPAIR
+e-U DQ!
+d22_17487
+d22_17488
+e22 IQ@
+e2B G4!
+e22 G7#
+e2B ES!
+e22!EV
+e22$!
+f2B&!
+f-V(!
+e0-B!
+C!NUMPAIR
+c-V NUMPAIR
+e2B!AH
+e22!AN
+d2BY
+e22!@
+e23 9O!
+e0!AN
+b2 22%prod
+b2 22!prod
+b2!0fun
+b2!0fun
+c!!
+d#_17503
+b2#2Bfun
+b2!0fun
+d@X
+e2B!@
+e22!(
+e23 9O!
+e0!AH
+e1 U!
+e0!(
+f23 AN!
+e0 AI!
+f23 AH!
+e0 AI!
+f2C-H!
+e0 C1!
+f$-E!
+e0-G!
+f!-F!
+b2!@fun
+c!@
+e#!@
+d2B NUMFST
+e2C A7!
+b2&^fun
+b2 22!fun
+c!,
+e@!J0
+b2-E(fun
+b2 22!fun
+c!,
+e22 C9 G0
+e22 B7!
+e@#!
+e-F IR KK
+e33 CV K7
+e22 C9 DA
+e22 B7!
+e-V D9!
+e2S!KD
+e2T%!
+e-G&!
+e-B(!
+e)-E!
+e2B-J!
+e0-I!
+C!NUMFST
+c2B NUMFST
+e22!L8
+e23 9O!
+e0!AH
+e1 U!
+d)_17504
+d&Y
+e2B!@
+e22!L8
+e23 9O!
+e0!AN
+e0&!
+f23 AN!
+e0 AI!
+f23 AH!
+e0 AI!
+f(-B!
+e0 LD!
+f^-C!
+e&LV!
+d2B NUMSND
+e2C A7!
+e33 CV-V
+e-V D9 J0
+e2S!J5
+e2T#!
+e-G M9!
+e-B M8!
+e)M4!
+e2B)!
+e0(!
+C!NUMSND
+c2B NUMSND
+b2 0 2Bfun
+b2!0fun
+b2@!fun
+c!=
+d#NUMSUM
+e@@!
+d0_17505
+d22_17506
+e2Q HF@
+e22 G7@
+e22 AG!
+e2B#!
+e22!#
+f2B^!
+f#*!
+e0)!
+C!NUMSUM
+c#NUMSUM
+e2B!2C
+e22!AN
+e22 L9!
+e23 9O!
+e0!AN
+b2 22-Dprod
+b2!0fun
+b2!0fun
+c!!
+d#_17535
+b2#23fun
+b2!0fun
+d@X
+e23!@
+e0!*
+e1 0!
+e0!2C
+e1 U!
+e0!(
+f23 AN!
+e0 AI!
+f1 2C!
+e0 20!
+f2C L9!
+e0 C1!
+f$-E!
+e0-G!
+f!-F!
+b2!@fun
+c!@
+e#!@
+d23 NUMLEFT
+e29 A6!
+b2-J^fun
+b2 22!fun
+c!,
+e@!J0
+e-F M3 M7
+e-D M5 KK
+e22 BV KI
+e22 B7!
+e-Q IR!
+e35 D9 K7
+e2S!KD
+e2T H3!
+e-R$!
+e-M*!
+e-L)!
+e*-C!
+e23-H!
+e0-G!
+C!NUMLEFT
+c23 NUMLEFT
+e0!O4
+e1 0!
+e0!2C
+e1 U!
+b2 22*prod
+b2!0fun
+b2!0fun
+c!!
+d#_17536
+b2#2Bfun
+b2!0fun
+d@Y
+e2B!@
+e22!O4
+e23 9O!
+e0!AN
+e0*!
+f23 AN!
+e0 AI!
+f1 2C!
+e0 20!
+f$-B!
+e0-D!
+f!-C!
+b2!@fun
+c!@
+e#!@
+d2B NUMRIGHT
+e2C A7!
+b2-E^fun
+b2 22!fun
+c!,
+e@!J0
+e)OU M7
+e-N M3 KK
+e-L M5 DC
+e3L IR KH
+e22 C9 K5
+e22 B7!
+e33 CV!
+e22 BV KF
+e22 B7!
+e35 D9!
+e2S!KD
+e2T%!
+e3K(!
+e-U-B!
+e-T-D!
+e-G-F!
+e*-H!
+e2B-M!
+e0-L!
+C!NUMRIGHT
+c2B NUMRIGHT
+b2 22 2Efun
+b2!0fun
+b2@!fun
+c!=
+d#INJN
+e@@!
+d22_17537
+e0 AL!
+fA 3A!
+f2E AJ!
+f#$!
+e0^!
+C!INJN
+c#INJN
+b2 9 2Efun
+b2!0fun
+b2@!fun
+c!=
+d#INJA
+e@@!
+d9_17542
+e0 47!
+fA 3J!
+f2E AJ!
+f#$!
+e0^!
+C!INJA
+c#INJA
+b2^2Efun
+b2!0fun
+b2@!fun
+c!=
+d#INJF
+e@@!
+d(_17549
+e22 ML AJ
+e2E@!
+e22 NK AJ
+eA@!
+f2E AJ!
+f#^!
+e0*!
+C!INJF
+c#INJF
+b2*0fun
+b2 2E 3Ofun
+b2!0fun
+b2@!fun
+c!=
+d#INJP
+e@@!
+d2E_17554
+d2E_17555
+e0 PE AJ
+e2 44!
+e22 QR AJ
+eA%!
+e0!3A
+e1$!
+eA&$
+e0!3A
+e0#!
+fA 3A!
+f2E AJ!
+f3O-C!
+f#-E!
+e0-G!
+C!INJP
+c#INJP
+b2 9&fun
+b2 22!fun
+b2!0fun
+b2@!fun
+c!=
+d#ZCONSTR
+e@@!
+d22_17566
+d9_17567
+d-H_17568
+e22 AG#
+e2E R5!
+e3O(!
+e2E RF%
+e3O-B!
+e2E RR^
+e2E@!
+e2E%!
+f-B(!
+f$-B!
+f#-D!
+e0-F!
+C!ZCONSTR
+c#ZCONSTR
+d-Hr
+e$@KL
+e-B!9L
+e2E!#
+d2EZBOT
+e2F AR!
+e2E R5 B8
+e3O-R!
+b2 2F 2Efun
+c!@
+f2F KM 9
+e2E@!
+e2E$!
+e0&!
+C!ZBOT
+c2EZBOT
+d2Ea
+e2F AR!
+e0!#
+d2FZRECSPACE
+e2I AT!
+e0$-G
+e1 U!
+e2E-L AJ
+c(?
+e1 2N&
+d2FZRECSPACE'
+e0!$
+f23 AJ!
+e0 AI!
+e0*!
+f-H-T!
+e0*!
+fA 9L!
+e0 2B!
+f23 KL!
+e0 AM!
+e0-C!
+e1 18!
+e0-D-N
+e0@!
+f2F-P!
+e0 AS!
+e1 18!
+e0!%
+f2I-J!
+e0 AU!
+f2F-V!
+e0-S!
+C!ZRECSPACE
+c2FZRECSPACE
+e0!TG
+X!
+t!
+/!WITNESS_recspace
+A2E@!]recspace]_mk_rec]_dest_rec]A]
+b1 9recspace
+b2!0fun
+b2@!fun
+c!=
+b2 2E#fun
+c!_mk_rec
+b2$2Efun
+c!_dest_rec
+d%a
+e2E@!
+e%$!
+e$^!
+e0!$
+t!
+/!TYPE_recspace
+d%BOTTOM
+e$(!
+e%(TG
+e0@!
+C!BOTTOM
+c%BOTTOM
+b2$0fun
+b2 22^fun
+b2!&fun
+b2 9!fun
+b2 22!fun
+b2!0fun
+b2@!fun
+c!=
+d#CONSTR
+e@@!
+d22_17591
+d9_17592
+d^_17593
+e-H T2#
+e-O!#
+e-C#AJ
+e2E-K!
+f-U AJ!
+e2E$!
+e-C-O!
+f%*!
+f$)!
+f#-C!
+e0-E!
+C!CONSTR
+c#CONSTR
+c&!
+b2&0fun
+c!!
+d-Da1
+b2 9 3Nfun
+b2!0fun
+b2@!fun
+c!=
+d#FCONS
+e@@!
+b2 3P 0fun
+b2!0fun
+c!!
+d3P_17623
+b2 3P%fun
+b2!0fun
+d@FCONS
+e&!@
+e3N!3A
+e2H!B0
+e9!B8
+eA 1R!
+e0!3A
+f2L B0!
+e0 AV!
+fA 3A!
+e0 1Q!
+e1 U!
+e9(AK
+eA 1R!
+e0!B1
+f23 AJ!
+e0 AI!
+f2L B0!
+e0 AV!
+fA 3A!
+e0 1Q!
+e0)!
+f$-N!
+e0-P!
+f!-O!
+b2!@fun
+c!@
+e#!@
+e42 M5 K7
+e3L IR KB
+e2S NC MC
+e2T J3!
+e3K#!
+e3P%!
+e*&!
+e0 VO!
+C!FCONS
+b1 18recspace
+b2 9!fun
+b2 22@fun
+b2!#fun
+b2 18!fun
+b2 22!fun
+c!CONSTR
+e@!B8
+dGv
+fH!9
+eG 45!
+e18 6N!
+e#%!
+c^BOTTOM
+f$AJ!
+e^#!
+f%3A!
+b2 G^fun
+e#-B F0
+fA 4J 9
+e9 3G!
+e1D 5V!
+e18!5O
+e$%!
+e&!(
+f!5O!
+b2&0fun
+b2*!fun
+c!=
+d(a
+e@@!
+b2@0fun
+c!!
+b2!0fun
+c!!
+d$sum'
+e0!%
+e-B-G 3A
+e0^!
+fA 3A!
+e0 2B!
+e1 2N!
+e-B-D 5O
+e0-B!
+fH 5O!
+e0 3F!
+e0%!
+e1 18!
+e0!-C
+f$-I!
+e0-H!
+e1 18!
+e0!-G
+f@-I!
+e0-K!
+f$-O!
+e0!-J
+X!
+t!
+/!WITNESS_sum
+A-B@!]sum]_mk_sum]_dest_sum]A]B]
+b2 9 Gsum
+b2!0fun
+b2@!fun
+c!=
+b2-E#fun
+c!_mk_sum
+b2$-Ffun
+c!_dest_sum
+d%a
+e-G@!
+e%$!
+e$^!
+e0!$
+t!
+/!TYPE_sum
+e-T VI B8
+e-U!-1A
+f-V AJ V0
+e59@!
+b2 9 59fun
+e-U VI F0
+e-V!3A
+e59!$
+f!3A!
+e5A UK UN
+d5Aoption'
+e0!UN
+e0#*
+e1 2N!
+e59^3A
+e0^!
+fA 3A!
+e0 2B!
+e0%!
+e1 18!
+e0!(
+f5A UN!
+e0 VJ!
+e1 18!
+e0!-D
+f5E-F!
+e0 VK!
+f5A UN!
+e0!-O
+X!
+t!
+/!WITNESS_option
+A59@!]option]_mk_option]_dest_option]A]
+b1 9option
+b2!0fun
+b2@!fun
+c!=
+b2 59#fun
+c!_mk_option
+b2$59fun
+c!_dest_option
+d%a
+e59@!
+e%$!
+e$^!
+e0!$
+t!
+/!TYPE_option
+b2 59 59fun
+b2 9!fun
+e5G-10 6O
+b2 5F 5Ffun
+b2 59!fun
+c!FCONS
+e@!VL
+e5F!-15
+e59$!
+f$VL!
+f#6O!
+c5E?
+d5Alist'
+e0!VL
+e0@UN
+e$%6O
+e59!VL
+e0-19!
+e1 U!
+e0!^
+f5A VL!
+e0)!
+fA 6O!
+e0 2B!
+e0-1C!
+e1 18!
+e0!-C
+f5A UN!
+e0 VJ!
+e1 18!
+e0!-G
+f5E-J!
+e0 VK!
+f5A UN!
+e0!-1V
+X!
+t!
+/!WITNESS_list
+A59@!]list]_mk_list]_dest_list]A]
+b1 9list
+b2!0fun
+b2@!fun
+c!=
+b2 59#fun
+c!_mk_list
+b2$59fun
+c!_dest_list
+d%a
+e59@!
+e%$!
+e$^!
+e0!$
+t!
+/!TYPE_list
+d0u
+b2 0 0prod
+b2 0!prod
+b2 0!prod
+b2 0!prod
+b2 0!prod
+b2 0!prod
+b2 0!prod
+b1!recspace
+b2 0!fun
+b2 0!fun
+b2 0!fun
+b2 0!fun
+b2 0!fun
+b2 0!fun
+b2 0!fun
+b2 0!fun
+d0a2
+d0a3
+d0a4
+d0a5
+d0a6
+d0a7
+b2 22(fun
+b2!)fun
+b2-C!fun
+b2 22!fun
+c!CONSTR
+e@!B8
+b2-F-Efun
+b2 0!fun
+c!,
+e@!KN
+b2-I-Hfun
+b2 0!fun
+c!,
+e@!KO
+b2-L-Kfun
+b2 0!fun
+c!,
+e@!-D
+b2-O-Nfun
+b2 0!fun
+c!,
+e@!-E
+b2-R-Qfun
+b2 0!fun
+c!,
+e@!-F
+b2-U-Tfun
+b2 0!fun
+c!,
+e@!-G
+b2 0 6Tfun
+b2 0!fun
+c!,
+e@!-H
+e6T!-H
+e6U$!
+e6V&!
+e-V)!
+e-U-D!
+e-T-G!
+e-S-J!
+e-H-M!
+c-R BOTTOM
+f-I AJ!
+e-R#!
+f-Q-S!
+f-P-U!
+f-O-10!
+f-N-12!
+f-M-14!
+f-L-16!
+f-K KO!
+f-J KN!
+b2-R 0fun
+b2-S!fun
+c!=
+d-Ta
+e@@!
+b2@0fun
+c!!
+b2!0fun
+c!!
+d$char'
+e0!%
+e-O*KN
+e-P!KO
+e-Q!-1I
+e-R!-1I
+e-S!-1I
+e-T!-1I
+e-U!-1I
+e-V!-1I
+e0-D!
+f1-1K!
+e0 3I!
+f1-1N!
+e0 3I!
+f1-1Q!
+e0 3I!
+f1-1T!
+e0 3I!
+f1-20!
+e0 3I!
+f1-23!
+e0 3I!
+f1 KO!
+e0 3I!
+f1 KN!
+e0 3I!
+e1 18!
+e0!-R
+f$-11!
+e0-10!
+e1 18!
+e0!-V
+f@-11!
+e0-13!
+f$-17!
+e0!-R
+X!
+t!
+/!WITNESS_char
+A-V@!]char]_mk_char]_dest_char]
+b0char
+b2!0fun
+b2@!fun
+c!=
+b2 74#fun
+c!_mk_char
+b2$74fun
+c!_dest_char
+d%a
+e74@!
+e%$!
+e$^!
+e0!$
+t!
+/!TYPE_char
+b2 2S 22fun
+b2!0fun
+b2@!fun
+c!=
+d#dist
+e@@!
+d2S_23033
+c#FST
+e22!@
+e2B K4!
+c#SND
+e22!%
+e22#!
+e2B ES!
+e2B K4#
+e22!&
+e22#!
+f#-B!
+e0-D!
+C!dist
+c#dist
+d22 B
+e2B G4!
+e22!EU
+d2Cis_nadd
+e2O C0!
+d2B_23343
+e22!AJ
+e22 G5!
+e35 D9!
+e22$AO
+e22 G6!
+e2S#!
+e22-D!
+e23 IP!
+e0!-C
+f23 AJ!
+e0 AI!
+f23 AO!
+e0 AI!
+f23-J!
+e0 AM!
+f2C-G!
+e0-I!
+C!is_nadd
+c2Cis_nadd
+e0!F3
+X!
+t!
+/!WITNESS_nadd
+/!is_nadd_0
+A2B@!]nadd]mk_nadd]dest_nadd]
+b0nadd
+b2!0fun
+b2@!fun
+c!=
+b2 2B#fun
+c!mk_nadd
+b2$2Bfun
+c!dest_nadd
+d%a
+e2B@!
+e%$!
+e$^!
+e0!$
+t!
+/!TYPE_nadd
+/!nadd_abs
+b2$0fun
+d^x
+b2%!fun
+c!=
+d&y
+b2%0fun
+b2^!fun
+c!=
+d&nadd_eq
+e@@!
+d(_23362
+d(_23363
+e2B-E@
+e22!AJ
+e35 D9!
+e2B-H$
+e22!AJ
+e2S#!
+e22-1G!
+e23 IP!
+e0!-1H
+f23 AJ!
+e0 AI!
+f23-1K!
+e0 AM!
+f*-E!
+f&-G!
+e0-I!
+C!nadd_eq
+c&nadd_eq
+e*!-P
+b2 22(fun
+b2!0fun
+b2@!fun
+c!=
+d#nadd_of_num
+e@@!
+d22_23374
+e2B G4!
+e22!AJ
+f2B AJ!
+e-C-18!
+f#%!
+e0&!
+C!nadd_of_num
+c#nadd_of_num
+e-C!AO
+e-B-E!
+d)nadd_le
+e%-15!
+d-C_23381
+d-C_23382
+e2B-1H@
+e22!AJ
+e23 IP!
+e2B-1K$
+e22!AJ
+e2B ES!
+e22!-2I
+e0%!
+f23 AJ!
+e0 AI!
+f23-2M!
+e0 AM!
+f-B-D!
+f)-F!
+e0-H!
+C!nadd_le
+c)nadd_le
+e-B!-1R
+e0!-1Q
+e1 0!
+c&?
+b2-C-Cfun
+b2-D!fun
+b2!0fun
+b2@!fun
+c!=
+d#nadd_add
+e@@!
+d-G_23397
+d-G_23398
+e2B-2A@
+e22!AJ
+e2B ES!
+e2B-2D$
+e22!AJ
+e22#!
+f2B AJ!
+e-G-2I!
+f$(!
+f#-B!
+e0-D!
+C!nadd_add
+c#nadd_add
+e$!-2G
+e-G!-2F
+e-F-1Q!
+d#nadd_mul
+e@-L!
+d-G_23411
+d-G_23412
+e2B-2T@
+e2B-2U@
+e22!AJ
+e22#!
+f2B AJ!
+e-G-33!
+f$&!
+f#(!
+e0-B!
+C!nadd_mul
+c#nadd_mul
+e$!-31
+e-G!-30
+e-F-2B!
+d-Fs
+e-B-34!
+e0!-2D
+f-F-37!
+e0-1A!
+f-B%!
+e0!-2H
+X!
+t!
+/!WITNESS_hreal
+A-F@!]hreal]mk_hreal]dest_hreal]
+b0hreal
+b2!0fun
+b2@!fun
+c!=
+b2-I#fun
+c!mk_hreal
+b2$-Jfun
+c!dest_hreal
+d%a
+e-K@!
+e%$!
+e$^!
+e0!$
+t!
+/!TYPE_hreal
+b2 22%fun
+b2!0fun
+b2@!fun
+c!=
+d#hreal_of_num
+e@@!
+d-Ou
+e0-2H!
+f-N@!
+e*-D!
+f#AO!
+e0^!
+C!hreal_of_num
+c#hreal_of_num
+b2^0fun
+b2&!fun
+c!=
+b2))fun
+b2-B!fun
+b2!0fun
+b2@!fun
+c!=
+d#hreal_add
+e@@!
+d-Ex
+d-Ey
+e0-1H-D
+e1 U!
+e-T-O$
+e0!-46
+e1 U!
+e-T-R^
+e0!-47
+e0#!
+e0&!
+f-T-4A!
+e0-2F!
+f-T-4E!
+e0-2H!
+f-T-Q!
+e-E-15!
+f$-G!
+f#-I!
+e0-K!
+C!hreal_add
+c#hreal_add
+d#hreal_mul
+e@-P!
+e0-1L-12
+e1 U!
+e0!-G
+f-T-4P!
+e0-2U!
+f-T-4T!
+e0-30!
+f-T-19!
+e-E-1K!
+f$-V!
+f#-11!
+e0-C!
+C!hreal_mul
+c#hreal_mul
+d-Chreal_le
+e^-19!
+e0-3A-9L
+e1 U!
+e0!-V
+f-T-58!
+e0-3D!
+f-T-5C!
+e0-3F!
+f1-9S!
+e0 3H!
+f-D-1E!
+f-C-1G!
+e0-C!
+C!hreal_le
+c-Chreal_le
+e-E-1O B8
+b2-E-Eprod
+b2 22!fun
+b2!0fun
+b2@!fun
+c!=
+d#treal_of_num
+e@@!
+d22_23807
+b2-I$fun
+b2-J!fun
+c!,
+e-K-1U@
+e@@!
+e^!*
+f%%!
+e0&!
+C!treal_of_num
+c%treal_of_num
+b2^0fun
+b2&!fun
+b2@0fun
+b2#!fun
+c!=
+b2#0fun
+b2$!fun
+c!=
+b2-C-Cfun
+b2!0fun
+b2@!fun
+c!=
+d#treal_neg
+e@@!
+d-F_23812
+b2-F-Tfun
+c!SND
+e-U!@
+e-C-F!
+c!FST
+e-U!%
+e-G#!
+f$&!
+e0(!
+C!treal_neg
+c$treal_neg
+d-Gx
+b2-G$fun
+b2!0fun
+b2@!fun
+c!=
+d#treal_add
+e@@!
+d-J_23821
+d-J_23822
+e8R-C@
+e-N-21!
+e8R-E#
+e8R@!
+e-F-10!
+e8R-K&
+e-N-26!
+e8R-M*
+e8R@!
+e-J%!
+f&-B!
+f#-D!
+e0-F!
+C!treal_add
+c#treal_add
+d#treal_mul
+e@-K!
+d-J_23843
+d-J_23844
+e8R-U@
+e-N-24!
+e8R-10#
+e8R@!
+e-N-2M!
+e8R-16&
+e-N-29!
+e8R-18*
+e8R@!
+e8R%!
+e-F-1O!
+e8R)$
+e-N-2U!
+e8R&-B
+e8R@!
+e-J%!
+f&-H!
+f#-J!
+e0-L!
+C!treal_mul
+c#treal_mul
+d-Ctreal_le
+e(-1R!
+d-J_23865
+d-J_23866
+e8R-1M@
+e-N-3B!
+e8R-1R#
+e8R@!
+e8S-2G!
+e8R-1R^
+e-N-3G!
+e8R-20(
+e8R@!
+e0%!
+f-D-B!
+f-C-D!
+e0-F!
+C!treal_le
+c-Ctreal_le
+d-Ctreal_eq
+e(-2D!
+d-J_23896
+d-J_23897
+e8R-28@
+e-N-3T!
+e8R-2D#
+e8R@!
+e8S-5A!
+e8R-2D^
+e-N-42!
+e8R-2I(
+e8R@!
+e0%!
+f-D-B!
+f-C-D!
+e0-F!
+C!treal_eq
+c-Ctreal_eq
+e-D!-2G
+e-J-31 AO
+e-D#!
+d-Jx1
+e-J-2L!
+e-D^!
+e&-23#
+c-B?
+d-Jy1
+e-J#!
+e-D-B!
+e&-1G*
+e-J!$
+e-D-E!
+e-D-11-B
+e0!&
+e1 0!
+d-Ds
+e-B-3H!
+e0!-J
+f-D-34!
+e0-E!
+f-B%!
+e0!-N
+X!
+t!
+/!WITNESS_real
+A-D@!]real]mk_real]dest_real]
+b0real
+b2!0fun
+b2@!fun
+c!=
+b2-G#fun
+c!mk_real
+b2$-Hfun
+c!dest_real
+d%a
+e-I@!
+e%$!
+e$^!
+e0!$
+t!
+/!TYPE_real
+b2 22%fun
+b2!0fun
+b2@!fun
+c!=
+d#real_of_num
+e@@!
+d-Ru
+e0-12!
+f-L@!
+e*-D!
+f#AO!
+e0^!
+C!real_of_num
+c#real_of_num
+b2&0fun
+b2&0fun
+b2*!fun
+c!=
+b2-B-Bfun
+b2!0fun
+b2@!fun
+c!=
+d#real_neg
+e@@!
+d-Ex1
+e0-1A-C
+e1 U!
+e-R-N#
+e0!-1F
+e0#!
+f-R-1H!
+e0-1E!
+f-R-J!
+e-E-U!
+f#)!
+e0-C!
+C!real_neg
+c#real_neg
+b2-E#fun
+b2!0fun
+b2@!fun
+c!=
+d#real_add
+e@@!
+d-Hy1
+e0-1L-S
+e1 U!
+e1 U-F
+e-U-18$
+e0!-1R
+e0#!
+e0%!
+f-U-1U!
+e0-20!
+f-U-25!
+e0-22!
+f-U-17!
+e-H-1I!
+f^-E!
+f#-V!
+e0-H!
+C!real_add
+c#real_add
+d#real_mul
+e@-M!
+e0-25-1F
+e1 U!
+e0!-G
+f-U-2D!
+e0-2F!
+f-U-2K!
+e0-2H!
+f-U-1M!
+e-H-21!
+f^-T!
+f#-1E!
+e0-C!
+C!real_mul
+c#real_mul
+d-Freal_le
+e*-1M!
+e0-2H-GE
+e1 U!
+e0!-V
+f-U-2S!
+e0-2U!
+f-U-33!
+e0-30!
+f1-GL!
+e0 3H!
+f-G-1C!
+f-F-1T!
+e0-C!
+C!real_le
+c-Freal_le
+d-Hx
+c(!
+d-Hy
+e^-12!
+e^-13$
+e-H!#
+e-G-2S!
+e-H$&
+e0@!
+f-G&!
+e0(!
+f-G-B!
+e0-B!
+X!
+t!
+/!REAL_ADD_SYM
+e-H-2I B8
+e^-1D!
+e-H!-F
+e-G-36!
+e0!-H
+f-G-I!
+e0-I!
+X!
+t!
+/!REAL_ADD_LID
+e^-14-I
+e^-15-L
+e-H!-K
+e-G-3D!
+e-H$-O
+e0@!
+f-G-O!
+e0-Q!
+f-G-S!
+e0-S!
+X!
+t!
+/!REAL_MUL_SYM
+e-G-V-H
+d^real_abs
+e%-33!
+d-H_24160
+b2 0#fun
+c!COND
+e0%@
+e$@!
+e&!$
+e-I-2Q%
+e-I@!
+f&&!
+e0(!
+C!real_abs
+c&real_abs
+e-I!-1B
+e0-E!
+f-H-1D!
+e0-1D!
+X!
+t!
+/!REAL_ABS_POS

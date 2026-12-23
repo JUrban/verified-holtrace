@@ -123,6 +123,7 @@ is needed. Try two goals in reverse proof order, then your own files.
 ```sh
 make holtrace-goals
 build/holtrace-goals --expect 2 tests/goals.50 tests/truth.50
+build/holtrace-goals --stream --expect 2 tests/requests-coin-goals.50 tests/stream-coin.50
 build/holtrace-goals goals.50 allegedproof.50
 ```
 
@@ -140,8 +141,10 @@ Fermat certificate.
 * **One large proof.** Answers can occur anywhere. In the [Fermat
   example](MANY.md#can-i-ask-for-several-arithmetic-theorems-too), one
   proof answers eight requests, including associativity, distributivity
-  and Fermat's Last Theorem. The streaming mode needs a short specification
-  and [matching declarations](MANY.md#which-files-fit).
+  and Fermat's Last Theorem. Other examples cover
+  [real numbers](MANY.md#what-about-real-numbers) and
+  [a user-defined type](MANY.md#can-i-ask-about-a-type-i-defined). The streaming mode
+  needs a short specification and [matching declarations](MANY.md#which-files-fit).
 * **Small proofs and ordered imports.** The [general mode](REQUESTS.md)
   handles more kinds of definitions. A later file can use theorems
   established in earlier files. Append the files in order on the command

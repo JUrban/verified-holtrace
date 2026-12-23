@@ -239,7 +239,7 @@ then `proof/scale_machine.ml`. The clean proof target uses no checkpoints.
 For the [combined checker](MANY.md), build and audit both modes with
 `make test-holtrace-goals`. After installing the proof dependencies,
 run `make prove-holtrace-goals`. It creates a private wide tree, selects
-the [basis proposals](proof/goals_basis.ml) with `goals_basis` in
+the [combined test](proof/goals_test.ml) with `goals_basis` in
 [wide.py](scripts/wide.py) and checks the inferred instruction tables
 against `src/goals.inc` and `src/requests.inc`. The final marker is
 `HOLTRACE_GOALS_CHECKED`. The [clean replay record](benchmark/prove-holtrace-goals.txt)
@@ -247,11 +247,15 @@ includes the revision, dependencies, hashes and printed theorem.
 For incremental work in that tree, suitable
 checkpoint boundaries are `proof/scale_bridge.ml`, `proof/echo_machine.ml`,
 `proof/reserve_machine.ml` and `proof/goals_machine.ml`. Keep the two
-tables with the source files that generated them.
+tables with the source files that generated them. The checkpoint tool
+tracks `src/goals.inc` when the combined test has been loaded and
+`src/echo.inc` for the older streaming programs.
 
 For a separate [test of the launcher](tests/goals-entry.py) on Linux,
 install GDB with Python support and run `make test-holtrace-goals-entry`.
-It uses the small fixtures in `tests/`. To repeat the streaming part
+It uses the small fixtures in `tests/`. Run `python3 tests/goals-entry.py --coin`
+to check the [user-defined type](MANY.md#can-i-ask-about-a-type-i-defined).
+To repeat the streaming part
 on the [published proof](README.md#try-it-yourself), also run
 `python3 tests/goals-entry.py --fermat`. Both commands need permission
 to trace a child process and read its memory through `/proc`.

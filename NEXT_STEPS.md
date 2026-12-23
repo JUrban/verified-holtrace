@@ -47,8 +47,9 @@ sets up the streaming store from one sparse mapping. The [C++ launcher](GOALS.md
 still handles cases outside the streaming profile at scale.
 
 1. Compare definitions when introduced so pruning can omit the
-   corresponding theorem claims. Extend type naming beyond `prod` and
-   `num`. The goals pass still uses lists. Measure its costs separately
+   corresponding theorem claims. The [type-name check](proof/echo_identify.ml)
+   now handles user-defined operators with matching numbers. Allow
+   different introduction orders. The goals pass still uses lists. Measure its costs separately
    on large specifications.
 2. Scale the [ordered import check](proof/request_files.ml) to the
    twenty Fermat segments. A separate tool could still emit a single

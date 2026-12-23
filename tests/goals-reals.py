@@ -1,0 +1,87 @@
+"""Reproduce the two specifications and check four real-arithmetic results.
+
+Needs make reference and make holtrace-goals. The archive numbers and labels
+are cross-checks of the examples. The checker only needs the original files.
+"""
+from hashlib import file_digest
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+os.chdir(Path(__file__).resolve().parents[1])
+exe = "build/holtrace-goals"
+short = Path("tests/real-prime-goals.50")
+full = Path("tests/real-goals.50")
+
+
+def check(goals, proof, *options, count, reason=b""):
+    result = subprocess.run([exe, "--stream", "--diagnose", "--expect", str(count),
+                             *options, goals, proof], capture_output=True, timeout=300)
+    code, output = (100, b"") if reason else (0, f"accepted {count} requests\n".encode())
+    if (result.returncode, result.stdout) != (code, output) or reason not in result.stderr:
+        raise AssertionError(result)
+    print(proof.name, goals.name, (reason or output).decode().strip(), flush=True)
+
+
+def identify(goals, proof, count, hints):
+    labels = [x[2:] for x in goals.read_bytes().splitlines()
+              if x.startswith((b"/!WITNESS_", b"/!REAL_"))]
+    assert len(labels) == count
+    with proof.open("rb") as f:
+        print(file_digest(f, "sha256").hexdigest(), proof)
+        f.seek(0)
+        positions = {}
+        claims = 0
+        for line in f:
+            if line.startswith(b"t"):
+                claims += 1
+            elif line.startswith(b"A"):
+                assert b"!]" in line
+                positions[b"WITNESS_"+line.split(b"]")[1]] = claims
+            elif line.startswith(b"/!REAL_"):
+                positions[line[2:-1]] = claims
+                if line[2:-1] == labels[-1]:
+                    break
+    data = hints.read_bytes()
+    size = int.from_bytes(data[16:24], "little")
+    assert data[:8] == b"HTECHO01" and 0 < size < len(data)
+    appendix = data[-size:]
+    copies = [line for line in appendix.splitlines() if line.startswith(b"S")]
+    # The proposer may also copy basis equations after the requested answers.
+    assert len(copies) >= count
+    for name, copy in zip(labels, copies):
+        number = 1+int(copy[1:], 32)
+        assert positions[name] == number, (name, positions[name], number)
+        print(name.decode(), number)
+    return data, appendix, copies
+
+
+for spec, source in [(short, "prime"), (full, "hol_lib")]:
+    assert spec.read_bytes() == subprocess.check_output(
+        [sys.executable, "scripts/real-goals.py", source])
+    with spec.open("rb") as f:
+        print(file_digest(f, "sha256").hexdigest(), spec)
+
+with tempfile.TemporaryDirectory(dir="build") as directory:
+    for name in ["prime", "hol_lib", "multi"]:
+        spec, count = (short, 9) if name == "prime" else (full, 15)
+        proof = Path("build", name+".50")
+        hints = Path(directory, name+".hints")
+        check(spec, proof, "--save-hints", hints, count=count)
+        data, appendix, copies = identify(spec, proof, count, hints)
+        if name == "prime":
+            # Point the last copy at a different theorem. Keep the index
+            # width, request names and proposed terms intact.
+            check(spec, proof, "--hints", hints, count=count)
+            old, new = copies[count-1]+b"\n", copies[count-2]+b"\n"
+            assert len(old) == len(new) and appendix.count(old) == 1
+            hints.write_bytes(data[:-len(appendix)] + appendix.replace(old, new))
+            print("Point REAL_ABS_POS at REAL_MUL_SYM", flush=True)
+            check(spec, proof, "--hints", hints, count=count, reason=b"proof or appendix rejected")
+        if name == "hol_lib":
+            # Both contain real, but hol_lib introduces six additional
+            # types before nadd. The short pin numbers cannot match.
+            print("Use the prime numbering with hol_lib", flush=True)
+            check(short, proof, count=9, reason=b"before either VM limit")

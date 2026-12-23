@@ -91,6 +91,13 @@ def audit(gdb):
         assert relay+64 == symbol("ht_class_data")
         static(ip, 920+64+26621)
         static(cfg, 96)
+        # ht_mapped_entry: the engine starts with RSP = sp+8. Its
+        # stack can reuse the two saved words of the previous stage.
+        # The whole mapping must be separate, including unused gaps.
+        low, high = sp+8-49688, sp+16
+        assert low > 0 and (high <= ctx or end <= low)
+        writes.append((low, high))
+        static(relay+64, 26621)
         static(a, length)
         mapped(ctx, end-ctx, "rw-p")
         mapped(a, length, "r--p")
@@ -113,6 +120,7 @@ def audit(gdb):
         rows = [cfg+i for i in (0, 32, 48, 64)] + [vr+16*i for i in range(required)]
         for (p, n), row in zip(views[2:], rows):
             assert p == word(row) and n == 2*word(row+8)
+            static(p, n)
         # Reuse the published entry test's vector decoder to compare against
         # the saved hint rows, as well as against the three public axioms.
         task = b"HTTASK01"+required.to_bytes(8, "little")+hints[24:-size]
@@ -123,6 +131,7 @@ def audit(gdb):
             p = root+48*j
             assert a <= word(p) <= word(p)+word(p+8) <= a+raw
             assert word(p+24) == word(p+40) == 0
+        print(f"MAPPING_CHECKED {end-ctx} bytes, {high-low} stack bytes, input, code and vectors")
         # Inspect the original bytes and the initial zeros before the very
         # first instruction. Avoid copying the entire sparse reservation.
         chunk = 4 << 20
@@ -174,7 +183,7 @@ def check(mode, gs, proofs, directory):
     result = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, text=True, timeout=600)
     markers = ["VM_CHECKED ", "RETURN_CHECKED ", "accepted 2 requests"]
     if mode == "stream":
-        markers += ["ARENA_CHECKED ", "BRIDGE_CHECKED ", "ENTRY_CHECKED "]
+        markers += ["MAPPING_CHECKED ", "ARENA_CHECKED ", "BRIDGE_CHECKED ", "ENTRY_CHECKED "]
     for marker in markers:
         if result.returncode or not any(s.startswith(marker) for s in result.stdout.splitlines()):
             print(result.stdout)
@@ -193,6 +202,9 @@ if __name__ == "__main__":
         if sys.argv[1:] == ["--fermat"]:
             gs.write_bytes(Path("tests/fermat-goals.50").read_bytes()+b"b0bool\nc!T\nX!\nt!\n")
             bs = Path("build/fermat-sparse.50")
+        elif sys.argv[1:] == ["--coin"]:
+            gs = Path("tests/requests-coin-goals.50")
+            bs = Path("tests/stream-coin.50")
         elif not sys.argv[1:]:
             base = Path("tests/stream-proof.50").read_bytes()
             claim = b"b0bool\nc!T\nR!\nb2!!fun\nb2@!fun\nc!=\ne@!@\ne#!#\nt!\n"
@@ -202,5 +214,5 @@ if __name__ == "__main__":
             bs = d/"both.50"
             bs.write_bytes(base+claim.replace(b"c!T", b"c!F"))
         else:
-            raise SystemExit("usage: python3 tests/goals-entry.py [--fermat]")
+            raise SystemExit("usage: python3 tests/goals-entry.py [--coin|--fermat]")
         check("stream", gs, [bs], d)
