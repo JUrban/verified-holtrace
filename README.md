@@ -129,7 +129,9 @@ The [goals file](tests/fermat-goals.50) came from a separate HOL Light
 session that never loaded the Fermat proof. The checker validates the
 hints against the goals and the proof. [`HT_STREAM_GOALS_MACHINE`](proof/scale_machine.ml)
 gives the exact request count and derivability of every request on
-success. The [same request and hints](STREAM.md#without-page-advice)
+success. The [clean replay](benchmark/prove-requests-large.txt)
+covers the transfer to the unchanged Fermat engine.
+The [same request and hints](STREAM.md#without-page-advice)
 also passed on the original pruned proof and Bernstein’s `flt.50`.
 
 For your own files, `make requests-large` builds a version that

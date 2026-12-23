@@ -9,8 +9,9 @@ stands, without appending steps or trusting the proof's choice of theorem.
 This path is for **a short specification and a large, single proof**.
 The [general checker](REQUESTS.md) accepts more kinds of requests.
 Both have the same [logical success condition](proof/request_answer.ml).
-The [machine proof](proof/scale_machine.ml) passed the incremental
-HOL Light replay. The fresh replay is running.
+The [machine proof](proof/scale_machine.ml) passed a
+[clean HOL Light replay](benchmark/prove-requests-large.txt) without
+checkpoints.
 
 ## How do I run it?
 
@@ -192,7 +193,7 @@ used CPU 18 on a shared Xeon Platinum 8173M. All three proofs used
 Times are medians, memory is the largest observed peak and the ratio
 is the median of the **within-group ratios**. The baseline uses the
 published engine on this host during the same experiment. See the
-[earlier measurements](README.md) for the faster runs on a quieter host.
+[earlier measurements](README.md) for the separate 30-second experiment.
 On the original pruned file the two pairs took 102.86 vs 106.17 s
 and 82.78 vs 87.33 s, published first in each comparison.
 
@@ -333,3 +334,12 @@ placement in both linked programs. For the proof require a successful
 exit and `STREAM_GOALS_CHECKED` in the `build/requests-large.log` of the
 private directory printed as `Wide build`. This run checks the startup
 image, theorem closure and the HOL Light axioms.
+
+The [replay record](benchmark/prove-requests-large.txt) includes the
+theorems printed by HOL Light and the image hashes. Starting from a
+fresh source archive at
+[`b752987`](https://github.com/JUrban/verified-holtrace/tree/b752987b717df31729aa0aefc2aa408c2d8779b3),
+the command took 55 minutes 50 seconds. Its 13 audited streaming and
+supporting theorem statements and seven definitions matched both
+development runs. Rebuilding the timing revisions reproduced all six
+executable hashes across the two series.
