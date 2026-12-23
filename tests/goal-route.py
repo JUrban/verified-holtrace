@@ -51,3 +51,52 @@ with TemporaryDirectory() as d:
     run('automatic stream', '--expect', '0', gs, bs, diagnostic=b'streaming checker')
     bs.write_bytes(bs.read_bytes() + b'X!\nt!\n')
     run('bad later axiom', gs, bs, status=100, diagnostic=b'streaming checker')
+
+    # A real HOL Light export with two requests in reverse order.
+    coin = (root/'tests/requests-coin-goals.50').read_bytes()
+    answers = (root/'tests/stream-coin.50').read_bytes()
+    gs.write_bytes(coin)
+    bs.write_bytes(answers)
+    hints.unlink()
+    run('htcoin', '--stream', '--expect', '2', '--save-hints', hints, gs, bs, count=2)
+    run('htcoin from saved hints', '--hints', hints, gs, bs, count=2)
+    data = hints.read_bytes()
+    three = b'b0htcoin\nb2-1-2 fun\nc-1 dest_htcoin\n'
+    assert data.count(three) == 1
+    # Keep the declaration vectors and the copies intact. Only the probe
+    # is missing, or names the wrong constant.
+    size = int.from_bytes(data[16:24], 'little')
+    hints.write_bytes(data[:16] + (size-len(three)).to_bytes(8, 'little') +
+                      data[24:].replace(three, b''))
+    run('missing type probe', '--hints', hints, gs, bs, status=100,
+        diagnostic=b'before either VM limit')
+    hints.write_bytes(data.replace(three, three.replace(b'dest', b'fake')))
+    run('wrong representation symbol', '--hints', hints, gs, bs, status=100,
+        diagnostic=b'before either VM limit')
+    # Reuse the same number and the same two constant names.
+    hints.write_bytes(data)
+    bs.write_bytes(answers.replace(b']htcoin]', b']htfake]').replace(b'b0htcoin', b'b0htfake'))
+    run('wrong operator in proof', '--hints', hints, gs, bs, status=100,
+        diagnostic=b'proof or appendix rejected')
+
+    # A parameterised type. Make the four absolute references in box.50
+    # relative so it can also follow the basis or another declaration.
+    box = (root/'tests/box.50').read_bytes()
+    part = box.split(b'\n', 1)[1].replace(b'e)3!', b'e)-B!').replace(b'e&2!', b'e&-F!')
+    part = part.replace(b'b2 0!', b'b2-B!').replace(b'e0!', b'e-C!').split(b'/!BOX_REP')[0]
+    bs.write_bytes(base + part)
+    gs.write_bytes(box + b'X!\nt!\n')
+    run('parameterised box', '--stream', '--expect', '1', gs, bs, count=1)
+    gs.write_bytes(box)
+    hints.unlink()
+    run('zero requests still pin box', '--save-hints', hints, gs, bs)
+    # The first entry matches every word of the original pin but its
+    # name. The second has the right name but another representation.
+    # There is no requested theorem whose copy might catch the swap.
+    swapped = part.replace(b'box', b'bag') + part.replace(b'pack', b'wrap')
+    bs.write_bytes(base + swapped)
+    gs.write_bytes(b'HOLTrace 1\n')
+    run('both operators are legitimate', '--stream', gs, bs)
+    gs.write_bytes(box)
+    run('wrong owner of box', '--hints', hints, gs, bs, status=100,
+        diagnostic=b'proof or appendix rejected after 16 claims')

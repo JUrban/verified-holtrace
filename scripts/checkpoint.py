@@ -26,6 +26,7 @@ UNSAFE_IMAGE = b"Inconsistent JAlloc"
 REQUEST_TABLE = "src/requests.inc"
 SCALE_TABLE = "src/scale.inc"
 ECHO_TABLE = "src/echo.inc"
+GOALS_TABLE = "src/goals.inc"
 
 
 def save_image(proc, work, env):
@@ -75,7 +76,7 @@ def with_program_table(files):
     if "proof/scale_program.ml" in files:
         files.add(SCALE_TABLE)
     if "proof/echo_program.ml" in files:
-        files.add(ECHO_TABLE)
+        files.add(GOALS_TABLE if "proof/goals_test.ml" in files else ECHO_TABLE)
     return files
 
 
@@ -172,7 +173,7 @@ def main():
     initial = {str(f.relative_to(ROOT)): digest(f)
                for directory, pattern in [*((p, "*.ml") for p in proof_directories()),
                                           (BUILD,"*.o"), (ROOT,REQUEST_TABLE), (ROOT,SCALE_TABLE),
-                                          (ROOT,ECHO_TABLE)]
+                                          (ROOT,ECHO_TABLE), (ROOT,GOALS_TABLE)]
                for f in directory.glob(pattern)}
     print("Development log", work/"log", flush=True)
     start = time.monotonic()

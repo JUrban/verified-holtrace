@@ -48,24 +48,9 @@ let ht_echo_goal = new_definition
  `ht_echo_goal =
    let t = Abs (ht_user "p") Bool (Var (ht_user "p") Bool) in t === t`;;
 
-(* requests-many and requests-arena use the candidates below. For
-   holtrace-goals, goals_basis in scripts/wide.py loads goals_basis.ml
-   and substitutes ht_goals_candidates src ps in the private proof
-   tree. This also considers alternative binder names from copied
-   basis equations. The generated table is checked against goals.inc. *)
-let ht_echo_test = new_definition
- `ht_echo_test src qs ps words =
-    let candidates = APPEND src ht_axiom_basis in
-    let plan = REVERSE (MAP (ht_scale_choose candidates) (TL(TL(TL(TL words))))) in
-    if ht_scale_guard src [] ht_echo_goal plan /\
-       words = ht_scale_vectors ht_echo_goal plan /\
-       ALL (\p. ht_in_language src p /\ EX (ht_discharge p) ps) qs
-    then SOME(LENGTH qs) else NONE`;;
-
-let ht_echo_gate = new_definition
- `ht_echo_gate gs files =
-    ht_bind (ht_read_spec gs) (\r.
-    if files = [] \/ HD files = [] \/ ~(HD(HD files) = 10) then NONE else
-    ht_bind (ht_lines (TL(HD files))) (\ls.
-    ht_bind (ht_echo_rows ls (FST r) [] [] F) (\ps.
-      ht_echo_test (FST r) (SND r) ps (MAP (\bs. ht_scale_unpack bs 256) (TL files)))))`;;
+(* requests-many and requests-arena use the original test below.
+   For holtrace-goals, goals_basis in scripts/wide.py substitutes
+   goals_test.ml for echo_test.ml in the private proof tree. It adds
+   candidate basis spellings and checks names of subset operators.
+   The compiled instruction table must match src/goals.inc. *)
+needs "../../proof/echo_test.ml";;

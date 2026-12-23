@@ -9,6 +9,39 @@
 
 namespace task {
 class Echo {
+#ifdef HT_GOALS
+    // Each probe starts with its own local type rows. Rebuild the
+    // representation type last so b2-1-2 fun can refer to it by -2.
+    // The verified reader and the streaming engine both check the rows.
+    static string probe(const Trace &spec,const Trace::Definition &d) {
+        string out;
+        const auto &fields=d.descriptor;
+        Id arity=fields.size()-3;
+        for (Id i=0;i<arity;++i) out+="a"+fields[i+3]+"\n";
+        std::map<Id,Id> seen;
+        auto emit=[&](auto &visit,Id i,unsigned depth)->Id {
+            require(depth<=256,"probe type nesting exceeds 256");
+            auto it=seen.find(i);
+            if (it!=seen.end()) return it->second;
+            const char *row=spec.types.at(i);
+            if (*row=='a') out+="a"+string(spec.payload(row).s)+"\n";
+            else {
+                auto [name,args]=spec.compound(i);
+                for (Id &j:args) j=visit(visit,j,depth+1);
+                out+="b"+GoalTree::number(args.size());
+                for (Id j:args) out+="-"+GoalTree::number(seen.size()-j);
+                out+=GoalTree::after_number(name)+"\n";
+            }
+            Id slot=seen.size();
+            seen.emplace(i,slot);
+            return slot;
+        };
+        emit(emit,d.representation,0);
+        out+="b"+GoalTree::number(arity);
+        for (Id i=0;i<arity;++i) out+="-"+GoalTree::number(seen.size()+arity-i);
+        return out+GoalTree::after_number(fields[0])+"\nb2-1-2 fun\nc-1 "+fields[2]+"\n";
+    }
+#endif
 public:
     Rows rows;
     string suffix;
@@ -76,6 +109,13 @@ public:
 #endif
             pins.emplace(d.order,d.claim);
         }
+#ifdef HT_GOALS
+        for (Id i:spec.subsets) {
+            const auto &d=spec.defs.at(i);
+            const string &name=d.descriptor.at(0);
+            if (name!="prod" && name!="num") appendix.bytes+=probe(spec,d);
+        }
+#endif
         // A separate closed reflexivity comes last, including for zero
         // requests. The goals program never counts it as a witness.
         GoalTree end(0,proof.operators);

@@ -16,7 +16,7 @@ let HT_ECHO_LAYOUT = prove
        ptr ws op bijbase size root pins axs symbols nc vr vectors tybase tbl`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_echo_ready;ht_echo_guard] THEN
   DISCH_THEN(CONJUNCTS_THEN2 STRIP_ASSUME_TAC MP_TAC) THEN
-  FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[LET_DEF;LET_END_DEF] o MATCH_MP HT_SCALE_DATA) THEN
+  FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[LET_DEF;LET_END_DEF] o MATCH_MP HT_PROBE_DATA) THEN
   ASM_REWRITE_TAC[ht_scale_layout;ht_start_layout;ht_task_layout;ht_scale_spaces;
      ht_td_config;ht_scale_config;ht_scale_a_space;ht_td_a_space;ht_task_vectors]);;
 
@@ -33,7 +33,7 @@ let HT_ECHO_START = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_echo_ready;ht_echo_guard;ht_scale_next] THEN
   DISCH_THEN(CONJUNCTS_THEN2 STRIP_ASSUME_TAC
     (CONJUNCTS_THEN2 STRIP_ASSUME_TAC MP_TAC)) THEN
-  FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[LET_DEF;LET_END_DEF] o MATCH_MP HT_SCALE_DATA) THEN
+  FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[LET_DEF;LET_END_DEF] o MATCH_MP HT_PROBE_DATA) THEN
   FIRST_ASSUM (ASSUME_TAC o SYM o REWRITE_RULE[HT_TD_WORDS_LENGTH] o
     AP_TERM `LENGTH:(num list)list->num` o
     check (fun th -> is_eq(concl th) && fst(strip_comb(lhs(concl th))) = `ht_td_words`)) THEN

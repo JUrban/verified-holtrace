@@ -34,20 +34,17 @@ def install(source, target):
 
 
 def goals_basis(root):
-    """Only holtrace-goals also suggests basis spellings from copied claims.
+    """Select the combined test, including type names and basis suggestions.
 
-    The guard, logical statement and all proof scripts stay shared. The
+    The logical statement and soundness proof stay shared. The
     assembly proof checks each instruction of the separate goals table.
     """
     gate = root/"proof/echo_gate.ml"
-    once(gate, 'needs "../../proof/scale_gate.ml"', 'needs "../../proof/goals_basis.ml"')
-    once(gate, "let candidates = APPEND src ht_axiom_basis in",
-         "let candidates = ht_goals_candidates src ps in")
+    once(gate, 'needs "../../proof/echo_test.ml"', 'needs "../../proof/goals_test.ml"')
     once(root/"proof/echo_rules.ml", "@ ht_scale_rules;;",
-         "@ [SPEC_ALL ht_goals_candidates; SPEC_ALL ht_basis_suggestion]\n"
-         "  @ CONJUNCTS (SPEC_ALL ht_basis_entry) @ ht_scale_rules;;")
+         "@ ht_goals_rules @ ht_scale_rules;;")
     program = root/"proof/echo_program.ml"
-    once(program, "Array.length code <> 8872", "Array.length code <> 8949")
+    once(program, "Array.length code <> 8872", "Array.length code <> 9176")
     once(program, "../../src/echo.inc", "../../src/goals.inc")
 
 
