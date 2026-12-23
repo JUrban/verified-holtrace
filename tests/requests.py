@@ -86,3 +86,10 @@ test('empty', None, b'', b'')
 test('no-fuel', None, header, header, opts=('--ticks', '0'))
 test('limited-fuel', None, header, header, opts=('--ticks', '100'))
 test('arena-exhaustion', None, header, header + b'\n' * 65536, opts=('--mib', '1'))
+
+# The stock pruner reduces MONO_EXISTS to 302 claims covering all ten rules.
+mono, proof = read('mono-goals'), read('mono-proof')
+test('mono-exists', 1, mono, proof)
+test('mono-changed-free-predicate', None, change(mono, b'd$P', b'd$R'), proof)
+test('mono-cannot-use-request', None, mono, mono)
+test('mono-last-inference-missing', None, mono, proof.replace(b'P!@\nt@\n/!MONO_EXISTS', b't@\n/!MONO_EXISTS'))
