@@ -16,6 +16,11 @@ if [[ $1 == machine || $1 == exports || $1 == specified || $1 == outer || $1 == 
     cd s2n-bignum
 fi
 case $1 in
+  requests)
+    file=../proof/request_examples.ml
+    audit='check_axioms(); if List.exists (fun th -> hyp th <> [] || frees(concl th) <> []) (ht_request_tests @ [HT_CHECK_GOALS;HT_CHECK_REQUESTS;HT_CHECK_REQUEST_HISTORY;HT_READ_GOALS_X;HT_SPEC_MEM;HT_COMPARE_NAMES;HT_SWAPS_INJ;HT_SWAPS_FIXED;HT_STANDARD_MEANINGS;HT_AXIOM_BASIS;HT_FILE_SERIES;HT_FILE_PASS;HT_DISCHARGE;HT_PROOF_INDEX;HT_IMAGE_LINK]) then failwith "open two-file theorem" else print_endline "REQUESTS_CHECKED";;'
+    marker=REQUESTS_CHECKED
+    ;;
   goals)
     file=../proof/goals.ml
     audit='check_axioms(); if List.exists (fun th -> hyp th <> [] || frees(concl th) <> []) [HT_FULL_EVERY_CLAIM;HT_GOAL_PAIR;HT_GOAL_ABS] then failwith "open goals theorem" else print_endline "GOALS_CHECKED";;'
