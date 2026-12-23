@@ -16,6 +16,12 @@ if [[ $1 == machine || $1 == exports || $1 == specified || $1 == outer || $1 == 
     cd s2n-bignum
 fi
 case $1 in
+  request-program)
+    cd s2n-bignum
+    file=../../proof/rq_program.ml
+    audit='check_axioms(); if List.exists (fun th -> hyp th <> [] || frees(concl th) <> []) [RQ_ENTRY;RQ_HALT;RQ_PROGRAM] then failwith "open request program theorem" else print_endline "REQUEST_PROGRAM_CHECKED";;'
+    marker=REQUEST_PROGRAM_CHECKED
+    ;;
   requests|request-theorems)
     if [[ $1 == requests ]]; then
         file=../proof/request_examples.ml

@@ -88,11 +88,11 @@ let rq_step_thm fact s =
   | 3 | 4 | 8 ->
       let th = unary (if op = 3 then RQ_LEFT else if op = 4 then RQ_RIGHT else RQ_NODE) in
       let conv = if op = 8 then RAND_CONV (RAND_CONV rq_expose) else RAND_CONV rq_expose in
-      let eq = (conv THENC REWRITE_CONV[rq_node;rq_left;rq_right]) (rq_top th) in
+      let eq = (conv THENC PURE_REWRITE_CONV[rq_node;rq_left;rq_right]) (rq_top th) in
       rq_change_top eq th
   | 5 -> binary RQ_PAIR
   | 7 -> let th = apply RQ_IF [rand(top s),`b:bool`;rand s,`s:rq_data list`] in
-         CONV_RULE (RATOR_CONV (RAND_CONV (REWRITE_CONV[COND_CLAUSES]))) th
+         CONV_RULE (RATOR_CONV (RAND_CONV (PURE_REWRITE_CONV[COND_CLAUSES]))) th
   | 9 -> arithmetic RQ_PLUS
   | 10 -> arithmetic RQ_MINUS
   | 11 -> arithmetic RQ_LT
@@ -108,5 +108,5 @@ let rq_return_thm fact args st =
                   RQ_EL_RETURN in
   let cv = REWRITE_CONV [LENGTH;APPEND] THENC NUM_REDUCE_CONV in
   let rule = CONV_RULE (LAND_CONV cv THENC RAND_CONV
-    (RATOR_CONV(RATOR_CONV(RAND_CONV(RAND_CONV(RAND_CONV(REWRITE_CONV[APPEND]))))))) th in
+    (RATOR_CONV(RATOR_CONV(RAND_CONV(RAND_CONV(RAND_CONV(PURE_REWRITE_CONV[APPEND]))))))) th in
   MP rule fact;;

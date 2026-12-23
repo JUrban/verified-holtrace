@@ -204,7 +204,9 @@ machine: check
 	scripts/prove.sh machine
 semantic:
 	scripts/prove.sh semantic
-.PHONY: prove-goals prove-requests prove-request-theorems
+.PHONY: prove-goals prove-requests prove-request-theorems prove-request-program
+prove-request-program: audit
+	scripts/prove.sh request-program
 prove-goals:
 	scripts/prove.sh goals
 prove-requests: audit

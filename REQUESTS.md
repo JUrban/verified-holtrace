@@ -226,3 +226,29 @@ for calls under the standard policy. They do not give the second.
 The link assumes the existing numbering and single-file profile.
 It is separate from the standalone checker above, which needs neither
 premise.
+
+## How far does the new machine proof go?
+
+`make prove-request-program` replays [RQ_PROGRAM](proof/rq_program.ml).
+Its initial arguments are the raw bytes of the goals file and the raw byte
+lists of the proof files. They use a uniform encoding of lists as pairs.
+A successful execution of [the instruction table](src/requests.inc) in
+[the abstract machine](proof/rq_vm.ml) must produce the encoding of
+`ht_check_requests gs files`. This covers the complete functional checker
+above, including imports. The fuel bounds each execution. Rejection, for
+example because of exhausted space, makes no mathematical claim.
+
+The table contains 9,431 instructions. [Specialization](proof/rq_source.ml)
+turns higher-order functions into first-order procedures by fixing the
+functional arguments and passing their free variables. [Code
+generation](proof/rq_emit.ml) reconstructs proofs of the individual
+branches from equations in HOL. A missing equation, such as a projection on
+an empty list, goes to rejection. [One induction](proof/rq_link.ml) on the
+execution budget discharges all 409 procedure contracts, including recursive
+calls. The proof checks the table against the committed file. Compiler
+correctness is needed only for this output and the HOL kernel checks it.
+
+This is an intermediate theorem. The remaining layer must show that the
+native code builds those input values, executes that table and returns a
+count or rejection. The released single-task checker has a different
+implementation and proof.
