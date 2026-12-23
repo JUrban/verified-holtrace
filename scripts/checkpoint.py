@@ -23,6 +23,7 @@ SUCCESS = "HT_DEVELOPMENT_READY"
 END = "HT_DEVELOPMENT_END"
 ERROR = re.compile(r"(^|# *)(Error|Exception)(:| in)|Parse error|Unbound (value|module)", re.M)
 UNSAFE_IMAGE = b"Inconsistent JAlloc"
+REQUEST_TABLE = "src/requests.inc"
 
 
 def save_image(proc, work, env):
@@ -62,7 +63,18 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def with_program_table(files):
+    # rq_program.ml reads the table with string_of_file. HOL's loaded_files
+    # only lists ML sources. Include the table on restore as well so that a
+    # checkpoint made before this dependency was tracked cannot bypass it.
+    files = set(files)
+    if "proof/rq_program.ml" in files:
+        files.add(REQUEST_TABLE)
+    return files
+
+
 def stamp(files):
+    files = with_program_table(files)
     pins = {}
     for repo in [HOL, S2N, BUILD / "Zarith", BUILD / "dmtcp"]:
         sp.run(["git", "diff", "--exit-code", "--quiet", "HEAD"], cwd=repo, check=True)
@@ -89,7 +101,7 @@ def dependencies(loaded):
                 files.add("build/" + obj)
     if "proof/combined.ml" in files:
         files.update(["build/modelset.ml", "build/semantics.ml"])
-    return files
+    return with_program_table(files)
 
 
 def checkpoint_name(value):
@@ -152,7 +164,8 @@ def main():
     phrases.append(f'check_axioms(); print_endline "{SUCCESS}";;')
     phrases.append(f'print_endline "{END}";;')
     initial = {str(f.relative_to(ROOT)): digest(f)
-               for directory, pattern in [*((p, "*.ml") for p in proof_directories()), (BUILD,"*.o")]
+               for directory, pattern in [*((p, "*.ml") for p in proof_directories()),
+                                          (BUILD,"*.o"), (ROOT,REQUEST_TABLE)]
                for f in directory.glob(pattern)}
     print("Development log", work/"log", flush=True)
     start = time.monotonic()

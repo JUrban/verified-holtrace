@@ -210,6 +210,24 @@ scripts/checkpoint.py --from native --save comb proof/comb.ml
 
 Each step loads a few more files on top of the previous checkpoint.
 
+For the [raw goals and proof files](REQUESTS.md), branch from the same
+foundation. The first checkpoint below can be reused after regenerating
+the program. The second includes both the program proof and the native
+call theorem.
+
+```sh
+make requests
+scripts/checkpoint.py --from foundation --save rqcompiler proof/rq_link.ml
+scripts/checkpoint.py --from rqcompiler --save rqchecked proof/rq_machine.ml
+scripts/checkpoint.py --from rqchecked --repl
+```
+
+The checkpoint helper records `src/requests.inc` once `rq_program.ml`
+is loaded and `build/requests.o` once `rq_x86.ml` is loaded. It refuses
+older checkpoints containing the program proof without a table digest.
+After a table change, restart from `rqcompiler` if its own inputs still
+match. Use `make prove-requests-machine` for the independent replay.
+
 <details>
 <summary>The full chain from the foundation to an interactive session</summary>
 
