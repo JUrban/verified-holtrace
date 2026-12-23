@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Build a separate typed driver with a 28-bit maximum table width.
 
-Only dictionary array sizes, the low-bit mask and its encoding change
-in HOL. Keep the 24-bit build and all instruction lengths intact.
+The width change affects dictionary array sizes, the low-bit mask and its
+encoding. The optional builds below select other proved modules in a
+private directory. Keep the original sources intact.
 """
 from pathlib import Path
 import argparse
@@ -30,6 +31,24 @@ def install(source, target):
         staged = Path(tmp)/target.name
         shutil.copy(source, staged)
         os.replace(staged, target)
+
+
+def goals_basis(root):
+    """Only holtrace-goals also suggests basis spellings from copied claims.
+
+    The guard, logical statement and all proof scripts stay shared. The
+    assembly proof checks each instruction of the separate goals table.
+    """
+    gate = root/"proof/echo_gate.ml"
+    once(gate, 'needs "../../proof/scale_gate.ml"', 'needs "../../proof/goals_basis.ml"')
+    once(gate, "let candidates = APPEND src ht_axiom_basis in",
+         "let candidates = ht_goals_candidates src ps in")
+    once(root/"proof/echo_rules.ml", "@ ht_scale_rules;;",
+         "@ [SPEC_ALL ht_goals_candidates; SPEC_ALL ht_basis_suggestion]\n"
+         "  @ CONJUNCTS (SPEC_ALL ht_basis_entry) @ ht_scale_rules;;")
+    program = root/"proof/echo_program.ml"
+    once(program, "Array.length code <> 8872", "Array.length code <> 8949")
+    once(program, "../../src/echo.inc", "../../src/goals.inc")
 
 
 def specialize(root):
@@ -163,6 +182,8 @@ def main():
     for name in ("src", "tests", "proof", "scripts", "benchmark"):
         shutil.copytree(base/name, root/name)
     specialize(root)
+    if args.goals:
+        goals_basis(root)
     if args.compact:
         import compact
         compact.specialize(root)

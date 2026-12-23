@@ -34,6 +34,16 @@ with TemporaryDirectory() as d:
     bs.write_bytes(base)
     run('same inputs, general', '--general', gs, bs, diagnostic=b'general checker')
     run('same inputs, stream', '--stream', gs, bs, diagnostic=b'streaming checker')
+    # Keep the header-only specification fixed. A change of binder is
+    # harmless. Collapsing the two quantified variables changes ONE_ONE.
+    assert base.count(b'd!f\n') == base.count(b'd9x2\n') == 1
+    renamed = base.replace(b'd!f\n', b'd!_2064\n')
+    bs.write_bytes(renamed)
+    run('renamed basis binders', '--stream', gs, bs)
+    bs.write_bytes(renamed.replace(b'd9x2\n', b'd9x1\n'))
+    run('changed basis meaning', '--stream', gs, bs, status=100,
+        diagnostic=b'before either VM limit')
+    bs.write_bytes(base)
     run('hints select stream', '--save-hints', hints, gs, bs, diagnostic=b'streaming checker')
     hints.write_bytes(hints.read_bytes()[:-1])
     run('no fallback on malformed hints', '--hints', hints, gs, bs, status=100)
