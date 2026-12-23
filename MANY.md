@@ -74,8 +74,9 @@ build/holtrace-goals --stream --expect 2 tests/requests-coin-goals.50 tests/stre
 
 The [native checks](benchmark/holtrace-goals-types.txt) include an
 acceptance with saved hints, two corruptions of the type check and
-a mismatch in the proof itself. The [proof](tests/stream-coin.50) retains the equation for the representation
-function and the nine basis equations. To rebuild both inputs with
+a mismatch in the proof itself. The [proof](tests/stream-coin.50)
+retains the equation for the representation function and the nine
+basis equations. To rebuild both inputs with
 the [export tools](REQUESTS.md#can-i-export-the-goals-and-proof-independently),
 run the following from the root of the repository.
 
@@ -215,9 +216,10 @@ The streaming restrictions matter in practice.
   is three plus the count of earlier type introductions in that file.
   An extra type before a shared one can therefore cause rejection. The
   [general mode](REQUESTS.md) can handle different numberings on short inputs.
-  Shared declarations must match exactly. For a basis symbol absent from the specification,
-  the proof can supply a different spelling of bound variables. This
-  matters for `ONE_ONE` and `ONTO` in the standard `prime.50` export.
+  Shared declarations must match exactly. For a basis symbol absent
+  from the specification, the proof can supply a different spelling of
+  bound variables. This matters for `ONE_ONE` and `ONTO` in the standard
+  `prime.50` export.
 * Allow address space for a 60 GiB sparse mapping, the goals evaluator,
   input and a contiguous copy of the proof with its appendix. Only pages
   actually touched need physical backing. `--huge-pages` requests
@@ -292,10 +294,11 @@ valid on its own and fails against the specification.
    check both instruction tables. [The build script](scripts/wide.py)
    selects [the combined test](proof/goals_test.ml) and `src/goals.inc` only in
    the private tree for `--goals`.
-5. The [arena proof](proof/reserve_machine.ml) connects the
-   [assembly builder](src/reserve.S) to the published starter and
-   the streaming machine theorem. The [memory proof](proof/reserve_entry.ml)
-   reduces preservation to conditions on the initial state.
+5. [`HT_MAPPED_ENTRY`](proof/arena_layout.ml) derives the internal
+   layout from the external buffers and mapping. The [memory proof](proof/reserve_entry.ml)
+   shows what survives the first stage. The [arena proof](proof/reserve_machine.ml)
+   connects the [assembly builder](src/reserve.S) to the published starter
+   and the streaming machine theorem.
 
 ## What does the launcher still do?
 
@@ -350,15 +353,20 @@ python3 scripts/check-requests-image.py --goals
 make prove-holtrace-goals
 ```
 
-The [type and mapping revision](https://github.com/JUrban/verified-holtrace/tree/fc0afb4)
-passed the incremental replay and closure audit. The
-[previous clean replay at `61cc8c8`](benchmark/prove-holtrace-goals.txt)
-passed in 54 minutes 25 seconds on this host. A fresh HOL Light process
-started from the base logic without checkpoints. All 47 audited theorem
-statements and 30 definitions matched the incremental replay. Both
-tables, the shared runtime, the 920-byte builder, the 23-byte relay and
-the published image matched a separate native build. Its executable
-hash also matches the [timed binary](benchmark/holtrace-goals.json).
+The [clean replay](benchmark/prove-holtrace-goals-types.txt) of the
+[type and mapping revision](https://github.com/JUrban/verified-holtrace/tree/fc0afb4)
+passed in 52 minutes 8 seconds on this host. HOL Light started from the
+base logic without checkpoints. All 54 audited theorem statements and
+40 definitions matched the incremental replay. Both instruction tables,
+the shared runtime, the 920-byte builder, the 23-byte relay and the
+published image matched a separate native build. Its executable hash
+matches the [timed binary](benchmark/holtrace-goals-types.json).
+
+The same log records a second clean replay of `requests-arena` with the
+shared proof changes. Its original instruction table and all 35 audited
+theorem statements matched the earlier run. The [previous combined
+replay at `61cc8c8`](benchmark/prove-holtrace-goals.txt) corresponds to
+the [earlier timing series](benchmark/holtrace-goals.json).
 See the [reproduction guide](REPRODUCE.md).
 
 Three earlier variants use the original comparison table without the

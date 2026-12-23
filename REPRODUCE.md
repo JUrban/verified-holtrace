@@ -242,10 +242,12 @@ run `make prove-holtrace-goals`. It creates a private wide tree, selects
 the [combined test](proof/goals_test.ml) with `goals_basis` in
 [wide.py](scripts/wide.py) and checks the inferred instruction tables
 against `src/goals.inc` and `src/requests.inc`. The final marker is
-`HOLTRACE_GOALS_CHECKED`. The [previous clean replay](benchmark/prove-holtrace-goals.txt)
-predates the mapping and user-defined type checks. The
-[current native checks](benchmark/holtrace-goals-types.txt) include the
-image comparison, library requests and entry audits.
+`HOLTRACE_GOALS_CHECKED`. The [clean replay at `fc0afb4`](benchmark/prove-holtrace-goals-types.txt)
+includes the mapping proof and user-defined type checks. A separate
+`make prove-requests-arena` replay checked the earlier streaming program
+with its original instruction table. The [native checks](benchmark/holtrace-goals-types.txt)
+include the image comparison, library requests and entry audits.
+
 For incremental work in that tree, suitable
 checkpoint boundaries are `proof/scale_bridge.ml`, `proof/echo_machine.ml`,
 `proof/reserve_machine.ml` and `proof/goals_machine.ml`. Keep the two

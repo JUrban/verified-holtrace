@@ -133,9 +133,9 @@ the call returns. Success gives the exact request count and a proof
 of each request without hypotheses, using the three standard axioms and
 checked definitions that agree on shared names. The launcher can supply
 untrusted hints. Both modes check their inputs in proved code.
-The [previous clean replay](benchmark/prove-holtrace-goals.txt) covers
-both modes and the x86 memory setup. The current type and mapping proofs
-passed an incremental HOL Light replay. We also
+The [clean HOL Light replay](benchmark/prove-holtrace-goals-types.txt)
+covers both modes, the x86 memory setup and the check that user-defined
+types have the same names in both files. We also
 [tested the loader](benchmark/holtrace-goals-types.txt) on the published
 Fermat certificate and the user-defined type example.
 
