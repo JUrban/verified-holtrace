@@ -10,6 +10,26 @@
 namespace task {
 class Echo {
 #ifdef HT_GOALS
+    // HOLTrace numbers subset operators by introduction order. Suggest
+    // a permutation as a prefix of unused type-variable rows. Each
+    // swap acts on the result of all previous swaps, including when
+    // the two traces introduce the same operators in a different order.
+    static string swaps(const Trace &spec,const Trace &proof) {
+        std::vector<std::pair<Id,Id>> moves;
+        string out;
+        for (const auto &[name,id]:spec.operators) {
+            auto it=proof.operators.find(name);
+            require(it!=proof.operators.end(),"missing type operator "+name);
+            Id from=id, to=it->second;
+            for (auto [x,y]:moves)
+                from=from==x ? y : from==y ? x : from;
+            if (from==to) continue;
+            moves.emplace_back(from,to);
+            out+="a%"+GoalTree::number(from)+"-"+GoalTree::number(to)+"\n";
+        }
+        return out;
+    }
+
     // Each probe starts with its own local type rows. Rebuild the
     // representation type last so b2-1-2 fun can refer to it by -2.
     // The verified reader and the streaming engine both check the rows.
@@ -62,6 +82,9 @@ public:
             found.emplace(keys.back(),std::make_pair(SIZE_MAX,SIZE_MAX));
         }
         GoalTree appendix(proof.operators);
+#ifdef HT_GOALS
+        appendix.bytes.insert(0,swaps(spec,proof));
+#endif
         std::unordered_map<uint32_t,Id> cursor;
         for (size_t j=0;j<keys.size();++j) {
             auto shape=spec.shapes.at(spec.requests[j]);

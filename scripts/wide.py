@@ -34,17 +34,19 @@ def install(source, target):
 
 
 def goals_basis(root):
-    """Select the combined test, including type names and basis suggestions.
+    """Select the combined test, including operator renumbering.
 
-    The logical statement and soundness proof stay shared. The
-    assembly proof checks each instruction of the separate goals table.
+    Its proof transports derivations back to the original numbering
+    before the shared machine theorem uses them.
     """
     gate = root/"proof/echo_gate.ml"
     once(gate, 'needs "../../proof/echo_test.ml"', 'needs "../../proof/goals_test.ml"')
+    once(root/"proof/echo_bridge.ml", 'needs "../../proof/echo_sound.ml"',
+         'needs "../../proof/goals_sound.ml"')
     once(root/"proof/echo_rules.ml", "@ ht_scale_rules;;",
          "@ ht_goals_rules @ ht_scale_rules;;")
     program = root/"proof/echo_program.ml"
-    once(program, "Array.length code <> 8872", "Array.length code <> 9176")
+    once(program, "Array.length code <> 8872", "Array.length code <> 9459")
     once(program, "../../src/echo.inc", "../../src/goals.inc")
 
 

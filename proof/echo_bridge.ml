@@ -1,5 +1,6 @@
 (* The first auxiliary descriptor spans the actual boundary. All other
    descriptors share the word buffers used in the fast engine. *)
+(* scripts/wide.py selects goals_sound.ml here for holtrace-goals. *)
 needs "../../proof/echo_sound.ml";;
 needs "../../proof/echo_program.ml";;
 needs "../../proof/scale_bridge.ml";;

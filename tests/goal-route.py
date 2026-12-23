@@ -100,3 +100,42 @@ with TemporaryDirectory() as d:
     gs.write_bytes(box)
     run('wrong owner of box', '--hints', hints, gs, bs, status=100,
         diagnostic=b'proof or appendix rejected after 16 claims')
+
+    # A pruned request can omit a type introduced earlier in the proof.
+    # Keep both the representation and the operator name fixed.
+    bag = part.replace(b'box', b'bag').replace(b'pack', b'wrap')
+    jar = part.replace(b'box', b'jar').replace(b'pack', b'fill')
+    bs.write_bytes(base + bag + part)
+    gs.write_bytes(box + b'X!\nt!\n')
+    hints.unlink()
+    run('box shifted past bag', '--save-hints', hints, gs, bs, count=1)
+    data = hints.read_bytes()
+    size = int.from_bytes(data[16:24], 'little')
+    assert data[-size:].startswith(b'a%3-4\n')
+    run('shifted box from hints', '--hints', hints, gs, bs, count=1)
+    for label, swap in [('identity', b'a%3-3'), ('wrong target', b'a%3-5')]:
+        hints.write_bytes(data[:-size] + data[-size:].replace(b'a%3-4', swap, 1))
+        run(label, '--hints', hints, gs, bs, status=100, diagnostic=b'before either VM limit')
+    # Keep the correct box mapping and move just the distinguished ind.
+    extra = b'a%0-7\n'
+    hints.write_bytes(data[:16] + (size+len(extra)).to_bytes(8, 'little')
+                      + data[24:-size] + extra + data[-size:])
+    run('move ind', '--hints', hints, gs, bs, status=100, diagnostic=b'before either VM limit')
+    # The right number is insufficient even when a transposition is
+    # needed. Keep the requested representation name on a different type.
+    hints.write_bytes(data)
+    bs.write_bytes(base + part.replace(b'pack', b'wrap') + part.replace(b'box', b'bag'))
+    run('wrong owner after shift', '--hints', hints, gs, bs, status=100)
+
+    # A 3-cycle needs two interdependent swaps. One independent
+    # substitution for each original number would conflate the types.
+    gs.write_bytes(b'HOLTrace 1\n' + part + bag + jar + b'X!\nt!\n')
+    bs.write_bytes(base + jar + part + bag)
+    hints.unlink()
+    run('three operators rotated', '--save-hints', hints, gs, bs, count=1)
+    data = hints.read_bytes()
+    size = int.from_bytes(data[16:24], 'little')
+    a,b,rest = data[-size:].split(b'\n', 2)
+    assert a.startswith(b'a%') and b.startswith(b'a%')
+    hints.write_bytes(data[:-size] + b'\n'.join((b,a,rest)))
+    run('wrong swap order', '--hints', hints, gs, bs, status=100)

@@ -81,7 +81,12 @@ with tempfile.TemporaryDirectory(dir="build") as directory:
             print("Point REAL_ABS_POS at REAL_MUL_SYM", flush=True)
             check(spec, proof, "--hints", hints, count=count, reason=b"proof or appendix rejected")
         if name == "hol_lib":
-            # Both contain real, but hol_lib introduces six additional
-            # types before nadd. The short pin numbers cannot match.
+            # hol_lib introduces six additional types before nadd.
             print("Use the prime numbering with hol_lib", flush=True)
-            check(short, proof, count=9, reason=b"before either VM limit")
+            hints.unlink()
+            check(short, proof, "--save-hints", hints, count=9)
+            data, appendix, _ = identify(short, proof, 9, hints)
+            assert b'a%7-D\n' in appendix
+            hints.write_bytes(data[:-len(appendix)] + appendix.replace(b'a%7-D', b'a%7-C', 1))
+            print("Point real at hreal", flush=True)
+            check(short, proof, "--hints", hints, count=9, reason=b"before either VM limit")

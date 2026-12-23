@@ -98,7 +98,7 @@ static int report(uint64_t code, int expect, uint64_t expected) {
 int main(int argc, char **argv) {
     uint64_t mib=1024, ticks=UINT64_C(10000000000), expected=0;
     const char *in=NULL, *out=NULL;
-    int i=1, huge=0, explain=0, expect=0;
+    int i=1, huge=0, explain=0, expect=0, mib_set=0, ticks_set=0, large_spec=0;
 #ifdef HT_GOALS
     int stream=0, general=0;
 #endif
@@ -111,8 +111,8 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i],"--diagnose")) explain=1;
         else if (!strcmp(argv[i],"--hints") && i+1<argc && !in) in=argv[++i];
         else if (!strcmp(argv[i],"--save-hints") && i+1<argc && !out) out=argv[++i];
-        else if (!strcmp(argv[i],"--mib") && i+1<argc) mib=limit(argv[++i]);
-        else if (!strcmp(argv[i],"--ticks") && i+1<argc) ticks=limit(argv[++i]);
+        else if (!strcmp(argv[i],"--mib") && i+1<argc) { mib=limit(argv[++i]); mib_set=1; }
+        else if (!strcmp(argv[i],"--ticks") && i+1<argc) { ticks=limit(argv[++i]); ticks_set=1; }
         else if (!strcmp(argv[i],"--expect") && i+1<argc && !expect) {
             expected=limit(argv[++i]);
             expect=1;
@@ -145,7 +145,11 @@ int main(int argc, char **argv) {
         return general_check(gs,bs,argc-i-1,argv+i+1,mib,ticks,explain,expect,expected);
     }
     if (explain) fprintf(stderr,"using the streaming checker\n");
+    /* Stock pruning can retain thousands of witness steps in goals.50. */
+    large_spec=gs.len>128*1024;
 #endif
+    if (large_spec && !mib_set) mib=4096;
+    if (large_spec && !ticks_set) ticks=UINT64_C(50000000000);
     if (!bs.len || !gs.len) {
         fprintf(stderr,"empty goals or proof file\n");
         return 100;

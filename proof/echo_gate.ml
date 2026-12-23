@@ -51,6 +51,8 @@ let ht_echo_goal = new_definition
 (* requests-many and requests-arena use the original test below.
    For holtrace-goals, goals_basis in scripts/wide.py substitutes
    goals_test.ml for echo_test.ml in the private proof tree. It adds
-   candidate basis spellings and checks names of subset operators.
+   candidate basis spellings and checks a permutation of subset
+   operator numbers against their names. The same script selects
+   goals_sound.ml in echo_bridge.ml for this variant.
    The compiled instruction table must match src/goals.inc. *)
 needs "../../proof/echo_test.ml";;
