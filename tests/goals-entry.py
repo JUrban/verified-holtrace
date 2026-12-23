@@ -214,12 +214,14 @@ if __name__ == "__main__":
         if sys.argv[1:] == ["--fermat"]:
             gs.write_bytes(Path("tests/fermat-goals.50").read_bytes()+b"b0bool\nc!T\nX!\nt!\n")
             bs = Path("build/fermat-sparse.50")
-        elif sys.argv[1:] == ["--reals"]:
-            gs = Path("tests/real-requests.50")
+        elif sys.argv[1:] in (["--reals"], ["--current"]):
+            current = sys.argv[1] == "--current"
+            gs = Path("tests/real-current.50" if current else "tests/real-requests.50")
             bs = Path("build/hol_lib.50")
             count = 4
-            check("stream", "tests/real-prime-goals.50", [bs], d, 9)
-            (d/"answers").unlink()
+            if not current:
+                check("stream", "tests/real-prime-goals.50", [bs], d, 9)
+                (d/"answers").unlink()
         elif sys.argv[1:] == ["--coin"]:
             gs = Path("tests/requests-coin-goals.50")
             bs = Path("tests/stream-coin.50")
@@ -232,5 +234,5 @@ if __name__ == "__main__":
             bs = d/"both.50"
             bs.write_bytes(base+claim.replace(b"c!T", b"c!F"))
         else:
-            raise SystemExit("usage: python3 tests/goals-entry.py [--coin|--reals|--fermat]")
+            raise SystemExit("usage: python3 tests/goals-entry.py [--coin|--reals|--current|--fermat]")
         check("stream", gs, [bs], d, count)

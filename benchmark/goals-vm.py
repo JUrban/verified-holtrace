@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Attribute VM instruction fetches on two fixed goals files.
+"""Attribute VM instruction fetches on three fixed goals files.
 
 Run make reference holtrace-goals first. Builds an unverified, temporary
 instrumented copy. No verdict from this copy is used as proof evidence.
@@ -12,15 +12,17 @@ import os
 
 os.chdir(Path(__file__).resolve().parents[1])
 # The positions below are specific to this generated table. See
-# goals-vm.txt for how to recover them from HOL Light's assembler.
-digest = "7fc816446165b52c27e2843768fe1d03a147770c0b82c121e2f61dc60a4faea9"
+# goals-index.txt for how to recover them from HOL Light's assembler.
+digest = "1f4a7436e8b35562c57696637a4cc8f00c413bd3e81369021066d33c44f3671f"
 if sha256(Path("src/goals.inc").read_bytes()).hexdigest() != digest:
     raise SystemExit("different VM program, regenerate the procedure map first")
-lists = {1994: "LENGTH terms", 4510: "EL terms", 1536: "LENGTH claims", 6137: "EL claims"}
-names = {**lists, 4617: "typeof", 8083: "APPEND numbers", 8131: "ht_expected_type",
-         139: "ht_goals_swaps", 522: "ht_swap_cons", 516: "ht_move_entry",
-         1288: "ht_move_term", 1962: "ht_move_type", 1314: "ht_swaps numbers",
-         3932: "ht_swaps types"}
+lists = {1535: "LENGTH terms", 2492: "EL terms", 4155: "ht_block_at terms",
+         5796: "ht_blocks terms", 4167: "EL term list",
+         1323: "LENGTH claims", 4779: "EL claims", 6203: "ht_block_at claims",
+         7172: "ht_blocks claims", 6213: "EL claim list"}
+names = {**lists, 2997: "typeof", 2000: "ht_wt", 1872: "ht_type_ok",
+         2897: "ht_reader_mark", 3120: "ht_symbol_instance", 2097: "ht_in_language",
+         5879: "ht_operators", 6529: "ht_symbols", 5953: "ht_bindings", 6480: "RACONV"}
 vm = Path("src/requests.S").read_text()
 
 # R9 counts down. At a call or return, debit the old procedure and credit
@@ -86,16 +88,18 @@ with TemporaryDirectory(dir="build") as directory:
     sp.run(["g++", "-O3", "-std=c++17", "-Ibuild", "-DHT_GOALS", "src/echo_propose.cpp",
             "build/goals-launch.o", "build/goals-call.o", tmp/"vm.o", tmp/"report.o",
             "build/requests-diagnostic.o", "-o", tmp/"profile"], check=True)
-    for spec, count, ticks in [("real-prime-goals", 9, 148138643), ("real-requests", 4, 11499706689)]:
+    for spec, count, ticks in [("real-prime-goals", 9, 36094442), ("real-requests", 4, 1347468428),
+                               ("real-current", 4, 1542779345)]:
         result = sp.run([tmp/"profile", "--expect", str(count), "tests/"+spec+".50",
                          "build/hol_lib.50"], capture_output=True, text=True)
         if result.returncode:
             raise SystemExit(result.stderr)
         counts = {int(pc): int(cost) for pc, cost in map(str.split, result.stderr.splitlines())}
         if sum(counts.values()) != ticks:
-            raise SystemExit(f"{spec} differs from the GDB tick count in holtrace-goals-order.txt")
+            raise SystemExit(f"{spec} differs from the GDB tick count in goals-index.txt")
         print(f"{spec}.50  {ticks:,} VM instructions", flush=True)
-        for pc in sorted(names, key=lambda n: -counts[n]):
+        for pc in sorted(names, key=lambda n: -counts.get(n, 0)):
+            counts.setdefault(pc, 0)
             print(f"{pc:4}  {names[pc]:20}  {counts[pc]:14,}  {counts[pc]/ticks:9.4%}")
         subtotal = sum(counts[pc] for pc in lists)
-        print(f"LENGTH and EL, terms and claims together {subtotal:,} ({subtotal/ticks:.2%})\n")
+        print(f"Length and lookup, terms and claims together {subtotal:,} ({subtotal/ticks:.2%})\n")

@@ -163,3 +163,30 @@ with TemporaryDirectory() as d:
     assert a.startswith(b'a%') and b.startswith(b'a%')
     hints.write_bytes(data[:-size] + b'\n'.join((b,a,rest)))
     run('wrong swap order', '--hints', hints, gs, bs, status=100)
+
+    # A different type, variable and reflexivity at each position. The
+    # table front is newest-first, but these addresses count from zero.
+    def num(i):
+        return (num(i//32) if i >= 32 else '') + '0123456789ABCDEFGHIJKLMNOPQRSTUV'[i % 32]
+
+    records = ['HOLTrace 1', 'b0bool']
+    for i in range(129):
+        u, v, w = map(num, range(1+3*i, 4+3*i))
+        eq, x, lhs, rhs = map(num, range(4*i, 4*i+4))
+        records += [f'aA{i}', f'b2 {u} 0fun', f'b2 {u} {v}fun', f'c{w}=', f'd{u}x{i}',
+                    f'e{v} {eq} {x}', f'e0 {lhs} {x}', f'R{x}', f't{rhs}']
+    for i in [0, 1, 62, 63, 64, 65, 126, 127, 128]:
+        records += [f'S{num(i)}', f't{num(4*i+3)}']
+    table = ('\n'.join(records)+'\n').encode()
+    gs.write_bytes(table)
+    bs.write_bytes(base)
+    run('block boundaries in goals', '--stream', gs, bs)
+    gs.write_bytes(b'HOLTrace 1\n')
+    bs.write_bytes(table)
+    run('block boundaries in proof', '--general', gs, bs)
+    bad = table + f'S{num(64)}\nt{num(4*63+3)}\n'.encode()
+    bs.write_bytes(bad)
+    run('neighbouring proof claim', '--general', gs, bs, status=100)
+    bs.write_bytes(base)
+    gs.write_bytes(bad)
+    run('neighbouring goals claim', '--stream', gs, bs, status=100)
