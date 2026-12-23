@@ -58,6 +58,37 @@ done
 build/holtrace-goals --expect 1 tests/mono-goals.50 build/prime.50
 ```
 
+## Can I ask for several arithmetic theorems too?
+
+Yes. The [eight-request file](tests/fermat-arithmetic.50) comes from
+a fresh HOL Light session that never loaded the Fermat development.
+It asks for [seven facts about natural numbers](tests/arithmetic-requests.ml)
+and [Fermat's Last Theorem](tests/fermat-request.ml). With the
+[published proof](README.md#try-it-yourself), run
+
+```sh
+build/holtrace-goals --expect 8 tests/fermat-arithmetic.50 build/fermat-sparse.50
+```
+
+The [witnesses](benchmark/holtrace-goals-arithmetic.txt) occur out of
+order. For example, the first request asks for `x^(y+z) = x^y * x^z`
+at claim 824,604. The next two ask for associativity of multiplication
+and right distributivity at claims 16,283 and 16,185. The
+[regression test](tests/goals-arithmetic.py) points the second request
+at the third answer. The engine rejects the second copy after checking
+all 52,629,113 original claims and the first copy.
+
+```sh
+python3 tests/goals-arithmetic.py
+# Optional re-export with the HOL Light and HOLTrace tools from STREAM.md
+scripts/fermat-request.sh --with-arithmetic
+cmp build/fermat-arithmetic.50 tests/fermat-arithmetic.50
+```
+
+The [export procedure](STREAM.md#what-does-the-goals-file-contain) uses
+`CHEAT_TAC` to record requests in the goals file. As with the single
+request, review the exported bytes. The machine theorem begins there.
+
 ## How much does searching cost?
 
 On the published `fermat-sparse.50`, saving and reusing a 16,893-byte

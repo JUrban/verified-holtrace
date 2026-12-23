@@ -134,8 +134,9 @@ checked definitions that agree on shared names. The launcher can supply
 untrusted hints. Both modes check their inputs in proved code.
 
 * **One large proof.** Answers can occur anywhere. In the [Fermat
-  example](MANY.md#how-can-i-try-it), one file proves two requests at
-  claims 52,629,112 and 20. The streaming mode needs a short specification
+  example](MANY.md#can-i-ask-for-several-arithmetic-theorems-too), one
+  proof answers eight requests, including associativity, distributivity
+  and Fermat's Last Theorem. The streaming mode needs a short specification
   and [matching declarations](MANY.md#which-files-fit).
 * **Small proofs and ordered imports.** The [general mode](REQUESTS.md)
   handles more kinds of definitions. A later file can use theorems
