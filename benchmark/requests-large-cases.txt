@@ -1,0 +1,50 @@
+Streaming checker controls, 2026-12-23 UTC
+=========================================
+
+A separate working tree at the revision below ran make test-requests-large.
+It used existing arithmetic exports from the scripts below. Other jobs
+shared the machine. These single runs include process startup. The
+ten-claim proof isolates most of the cost of the Fermat goals pass.
+The diagnostic runs include a second pass after the first rejection.
+
+To regenerate the files
+
+    scripts/setup.sh proof
+    make reference test-requests-large
+    scripts/task-example.sh --goals
+    scripts/fermat-request.sh
+    cmp tests/fermat-goals.50 build/fermat-goals.50
+    build/holtrace-20261122/holtrace-prune REQUEST <build/task-example/goals.50 >build/plus-goals.50
+
+Each timed command below ran under
+
+    taskset -c 26 /usr/bin/time -qf 'elapsed=%e user=%U system=%S RSS_KiB=%M exit=%x'
+
+The first command must succeed and the other four must exit with 100.
+Times are in seconds. All runs used the default page policy.
+
+c51103e5a13d1a3edbe5580ae91972cdfd7b5467
+e38725b566ee96e6e515b4b3953ac22f9c92d4d845241262e247244a59a61a2b  build/plus-goals.50
+0bd63196a5665c3c14013db8a9f94b583f0f3687bfca7b0018344c460c32b781  build/task-example/retained.50
+362882d475ed3b842127ae7e9bca2e71b4a2dfcd2d7c0408e66bcf55cff9047b  tests/fermat-goals.50
+be95c210e4431846b617f18d02a487e57e118dd7c2138e8f9ad21519fe2c95e6  build/fermat.hints
+076baea38c1e625508175cf34aa0dab0d3d1e72e5e1929c62ce028db1ae40344  tests/stream-proof.50
+build/plus-goals.50 28059 bytes 1194 claims 1 X
+build/task-example/retained.50 2819100 bytes 107135 claims 3 X
+tests/fermat-goals.50 51020 bytes 2168 claims 3 X
+tests/stream-proof.50 1010 bytes 10 claims 0 X
+build/requests-large build/plus-goals.50 build/task-example/retained.50
+accepted 1 requests
+elapsed=1.32 user=1.22 system=0.07 RSS_KiB=104460 exit=0
+build/requests-stream --hints build/fermat.hints tests/fermat-goals.50 tests/stream-proof.50
+proof engine rejected after 10 claims (fixed limits possible)
+elapsed=2.96 user=2.87 system=0.09 RSS_KiB=159532 exit=100
+build/requests-stream --hints build/fermat.hints --mib 32 --diagnose tests/fermat-goals.50 tests/stream-proof.50
+diagnostic replay exhausted the arena (--mib)
+elapsed=1.80 user=1.78 system=0.02 RSS_KiB=34092 exit=100
+build/requests-stream --hints build/fermat.hints --ticks 100 --diagnose tests/fermat-goals.50 tests/stream-proof.50
+diagnostic replay exhausted the instruction budget (--ticks)
+elapsed=0.00 user=0.00 system=0.00 RSS_KiB=1836 exit=100
+build/requests-stream --hints build/fermat.hints --diagnose build/plus-goals.50 build/task-example/retained.50
+diagnostic replay rejected before either VM limit
+elapsed=2.48 user=2.44 system=0.04 RSS_KiB=84312 exit=100

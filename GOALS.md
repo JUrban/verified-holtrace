@@ -8,7 +8,9 @@ This page describes the fast `build/check` launcher. For a machine-code
 theorem starting with **both original files**, see the separate
 [`build/requests` checker](REQUESTS.md). It can check several proof
 files in sequence and handles pruned type introductions with missing
-equation claims. Its current implementation is for small traces.
+equation claims. Its list implementation is for small traces. A
+[streaming version](STREAM.md) checks Fermat-sized proofs when the
+last claim answers all the requests.
 
 On x86-64 Linux, use the [usual build tools](README.md#try-it-yourself)
 and a C++17 compiler. The small example needs no prover installation.
