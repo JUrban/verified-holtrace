@@ -5,8 +5,8 @@ needs "../../proof/rq_layout.ml";;
 let rq_saved_regs = new_definition
  `rq_saved_regs s = read R12 s,read R13 s,read R14 s,read R15 s`;;
 
-let rq_entry = new_definition
- `rq_entry pc r l d t f n gs files s <=>
+let rq_native_entry = new_definition
+ `rq_native_entry pc r l d t f n gs files s <=>
     bytes_loaded s (word pc) rq_runtime_mc /\ read RIP s = word pc /\
     read RSP s = word (r+16) /\
     read RDI s = word f /\ read RSI s = word (LENGTH files) /\
@@ -62,12 +62,12 @@ let RQ_PERMIT = prove
 
 let RQ_NATIVE_CALL = prove
  (`!pc r l d t f n gs files c s Q.
-    rq_entry pc r l d t f n gs files s /\ rq_table c (word t) (read memory s) /\
+    rq_native_entry pc r l d t f n gs files s /\ rq_table c (word t) (read memory s) /\
     Q (word 0) /\
     (!a b. rq_runs c n 6 (rq_initial gs files) (RQPair (RQAtom a) b) /\ 2*a < 2 EXP 64
            ==> Q(word(a+1)))
     ==> eventually x86 (\u. Q(read RAX u) /\ rq_restored r l d s u) s`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[rq_entry] THEN STRIP_TAC THEN
+  REPEAT GEN_TAC THEN REWRITE_TAC[rq_native_entry] THEN STRIP_TAC THEN
   SUBGOAL_THEN
    `rq_at pc (word(pc+0)) (rq_saved_regs s) (word(r+16)) (read memory s)
        (word l) (read R10 s) (word n) (word f) (word(LENGTH(files:(byte list)list)))
@@ -100,7 +100,7 @@ let RQ_NATIVE_CALL = prove
 let RQ_RUNTIME = prove
  (`!pc r l d t f n gs files c.
     ensures x86
-      (\s. rq_entry pc r l d t f n gs files s /\ rq_table c (word t) (read memory s))
+      (\s. rq_native_entry pc r l d t f n gs files s /\ rq_table c (word t) (read memory s))
       (\s. read RAX s = word 0 \/
            ?a b. read RAX s = word(a+1) /\ 2*a < 2 EXP 64 /\
                  rq_runs c n 6 (rq_initial gs files) (RQPair (RQAtom a) b))

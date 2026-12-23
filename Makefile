@@ -211,9 +211,12 @@ build/requests.o: src/requests.S | build
 build/requests: src/request_launch.c src/requests.inc build/requests.o | build
 	$(CC) $(CFLAGS) $< build/requests.o -o $@
 test-requests: requests
+	python3 scripts/check-requests-image.py
 	python3 tests/requests.py
 
-.PHONY: prove-goals prove-requests prove-request-theorems prove-request-program
+.PHONY: prove-goals prove-requests prove-request-theorems prove-request-program prove-requests-machine
+prove-requests-machine: audit build/requests.o
+	scripts/prove.sh requests-machine
 prove-request-program: audit
 	scripts/prove.sh request-program
 prove-goals:

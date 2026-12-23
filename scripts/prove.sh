@@ -16,6 +16,12 @@ if [[ $1 == machine || $1 == exports || $1 == specified || $1 == outer || $1 == 
     cd s2n-bignum
 fi
 case $1 in
+  requests-machine)
+    cd s2n-bignum
+    file=../../proof/rq_machine.ml
+    audit='check_axioms(); if List.exists (fun th -> hyp th <> [] || frees(concl th) <> []) (ht_request_theorems @ [RQ_PROGRAM;RQ_RUNTIME;HT_REQUESTS_MACHINE;HT_REQUESTS_SOUND;HT_GOALS_MACHINE;HT_REQUESTS_MACHINE_HISTORY]) then failwith "open request machine theorem" else print_endline "REQUEST_MACHINE_CHECKED";;'
+    marker=REQUEST_MACHINE_CHECKED
+    ;;
   request-program)
     cd s2n-bignum
     file=../../proof/rq_program.ml
