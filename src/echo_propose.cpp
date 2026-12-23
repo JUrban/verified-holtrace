@@ -71,7 +71,11 @@ public:
         Trace spec(gs), proof(bs);
         spec.read(Trace::Mode::goals,true);
         for (Id i:spec.requests) proof.candidates.try_emplace(spec.shapes.at(i));
+#ifdef HT_INTRO
+        proof.read(Trace::Mode::proof,true);
+#else
         proof.read(Trace::Mode::proof);
+#endif
         spec.renumber=&proof.operators;
 
         std::map<string,size_t> arity;
@@ -109,6 +113,76 @@ public:
         const Symbols basis=needed;
 #endif
         for (const auto &[name,id]:spec.owner) if (name[0]=='c') needed.insert(name);
+#ifdef HT_INTRO
+        std::map<Id,Words> constants;
+        std::set<Id> subsets;
+        auto spelling=[&](const Words &eq) {
+            // A marker proposes a spelling. It is not a request witness.
+            GoalTree local(proof.operators);
+            local.import_term(Formula(eq,arity),{});
+            appendix.bytes+=local.bytes+"a#\n";
+        };
+        for (const auto &name:needed) {
+            auto it=proof.owner.find(name);
+            if (it==proof.owner.end() && basis.count(name) && !spec.owner.count(name)) continue;
+            require(it!=proof.owner.end(),"missing declaration for "+name.substr(1));
+            const auto &d=proof.defs.at(it->second);
+            if (!d.descriptor.empty()) {
+                subsets.insert(it->second);
+                continue;
+            }
+            auto eq=proof.expand(d.source);
+            auto other=spec.owner.find(name);
+            bool copy=other!=spec.owner.end() &&
+                      spec.expand(spec.defs.at(other->second).source)!=eq;
+            if (!copy && basis.count(name)) {
+                // The released vectors have a constant on the left.
+                // The original C operand has the corresponding variable.
+                auto claim=eq;
+                auto v=std::find(claim.begin(),claim.end(),512);
+                require(v!=claim.end() && v+1!=claim.end() && v[1]=='v',"bad C operand");
+                v[1]='c';
+                copy=true;
+                for (auto vec:ht_required)
+                    if (vec.count==claim.size() && std::equal(claim.begin(),claim.end(),vec.words))
+                        copy=false;
+            }
+            if (copy) spelling(eq);
+            constants.emplace(it->second,std::move(eq));
+        }
+        // Repeat the representation law after all answers. The engine
+        // checks it against the directory installed by the original A.
+        // The D index counts subset declarations only, starting at zero.
+        string laws;
+        Rows companions;
+        for (Id i=0;i<proof.subsets.size();++i) if (subsets.count(proof.subsets[i])) {
+            const auto &d=proof.defs.at(proof.subsets[i]);
+            const auto &desc=d.descriptor;
+            GoalTree local(proof.operators);
+            auto predicate=proof.expand(d.source);
+            Id pred=local.import_term(Formula(predicate,arity,false),{}).front();
+            auto ty=local.types.at(local.nodes.at(pred).type);
+            require(ty.name=="->" && ty.args.at(1)==local.boolean,"bad A predicate type");
+            Id rep=ty.args.at(0);
+            Type result{op(proof.operators.at(desc.at(0))),{}};
+            for (Id j=3;j<desc.size();++j)
+                result.args.push_back(local.add({"'"+desc[j],{}}));
+            Id t=local.add(std::move(result));
+            Id a=local.node(local.arrow(rep,t),512,"c"+desc[1]);
+            Id r=local.node(local.arrow(t,rep),512,"c"+desc[2]);
+            Id y=local.node(rep,512,"vr");
+            Id lhs=local.app(pred,y);
+            Id rhs=local.eq(local.app(r,local.app(a,y)),y);
+            Id law=local.eq(lhs,rhs);
+            local.leaves.push_back({0,law});
+            string terms;
+            auto eq=local.finish(terms);
+            auto other=spec.owner.at("c"+desc[1]);
+            if (spec.expand(spec.defs.at(other).source)!=predicate) spelling(eq);
+            laws+="D"+GoalTree::number(i)+"\n"+terms+"t!\n";
+            companions.push_back(std::move(eq));
+        }
+#else
         std::map<size_t,Id> pins;
         for (const auto &name:needed) {
             auto it=proof.owner.find(name);
@@ -135,6 +209,7 @@ public:
 #endif
             pins.emplace(d.order,d.claim);
         }
+#endif
 #ifdef HT_GOALS
         for (Id i:spec.subsets) {
             const auto &d=spec.defs.at(i);
@@ -149,9 +224,17 @@ public:
         rows.push_back(end.finish(tail));
         require(tail.size()>=4 && tail.substr(tail.size()-4)=="t-1\n","unexpected EOF claim");
         suffix=std::move(appendix.bytes);
+#ifdef HT_INTRO
+        suffix+=laws;
+#endif
         suffix.append(tail,0,tail.size()-4);
         suffix+="t!\n";
+#ifdef HT_INTRO
+        for (auto &entry:constants) rows.push_back(std::move(entry.second));
+        for (auto &law:companions) rows.push_back(std::move(law));
+#else
         for (auto [order,i]:pins) rows.push_back(proof.expand(i));
+#endif
         for (auto &row:rows) vectors.push_back({row.data(),row.size()});
     }
 };

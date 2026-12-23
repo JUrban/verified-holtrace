@@ -193,7 +193,7 @@ int main(int argc, char **argv) {
     if (status || answer.accepted!=1 || !answer.code) {
         if (result.claims)
             fprintf(stderr,"proof or appendix rejected after %" PRIu64 " claims\n",result.claims);
-        else if (explain) diagnose(files,count+4,arena,arena+bytes,program,ticks);
+        else if (explain) diagnose(front.files,front.count,arena,arena+bytes,program,ticks);
         else fprintf(stderr,"rejected before the first proof claim (try --diagnose)\n");
         return status ? status : 100;
     }

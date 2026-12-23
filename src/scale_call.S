@@ -62,6 +62,10 @@ ht_scale_relay:
 .global ht_class_data
 .type ht_class_data,@object
 ht_class_data:
+#ifdef HT_INTRO
+    .incbin "build/intro.image"
+#else
     .incbin "build/verified-holtrace.image"
+#endif
 .size ht_class_data,.-ht_class_data
 .section .note.GNU-stack,"",@progbits

@@ -18,9 +18,17 @@ ht_typedgate:
     jae .Lprevious
     cmp $47,%rdx
     je .Lprevious
+#ifdef HT_INTRO
+    /* A pruner can omit any unused declaration theorem. Keep the
+       layout of the shared gate and jump straight to dispatch. */
+    jmp .Ldispatch
+    .fill 8,1,0x90
+.Ldispatch:
+#else
     /* Replacing a pending C is allowed. A and D require their t. */
     cmpq $1,HT_FRESH(%rbx)
     ja .Lbad
+#endif
     cmp $65,%rdx
     je .Lintro
     cmp $68,%rdx

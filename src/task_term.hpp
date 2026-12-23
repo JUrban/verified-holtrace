@@ -48,6 +48,7 @@ struct Node {
 class Formula {
     friend class Goals;
     friend class GoalTree;
+    friend class Echo;
     const uint16_t *p, *limit;
     std::map<string,size_t> &arities;
     std::map<Type,Id> intern;
@@ -181,6 +182,11 @@ class Formula {
     }
 public:
     Formula(const Words &ws, std::map<string,size_t> &arity)
+        :Formula(ws,arity,true) {}
+private:
+    // The A operand is a predicate. Echo checks its arrow type before
+    // applying it to the variable in the representation law.
+    Formula(const Words &ws, std::map<string,size_t> &arity,bool statement)
         :p(ws.data()),limit(p+ws.size()),arities(arity),boolean(add({"bool",{}})) {
         // Iterative even for very deep application spines. In reverse
         // preorder both children's types and subtree ends are already known.
@@ -217,8 +223,9 @@ public:
             }
         }
         require(nodes[0].end==nodes.size(),"trailing term tokens");
-        require(nodes[0].type==boolean,"expected a Boolean formula");
+        if (statement) require(nodes[0].type==boolean,"expected a Boolean formula");
     }
+public:
     Symbols statement() const { closed(); return refs; }
 
     Entry declaration() const {

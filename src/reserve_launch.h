@@ -75,6 +75,23 @@ static int arena_check(const uint8_t *file, size_t length, int huge,
         fprintf(stderr,"rejected: malformed declaration names or incomplete final record\n");
         return 100;
     }
+#ifdef HT_INTRO
+    // Both stages see the same name slices. The length of a zero-filled
+    // descriptor tells the reader how many precede the task vectors.
+    const size_t max_inputs=SIZE_MAX/sizeof(struct input);
+    if (front.count>max_inputs-2 || d.count>max_inputs-2-front.count) return 111;
+    struct input *inputs=calloc(front.count+2+d.count,sizeof(*inputs));
+    uint8_t *padding=calloc(d.count+1,1);
+    if (!inputs || !padding) error("name descriptors");
+    inputs[0]=front.files[0];
+    inputs[1]=front.files[1];
+    inputs[2]=(struct input){padding,d.count};
+    for (size_t j=0;j<d.count;j++)
+        inputs[3+j]=(struct input){d.names[j].name,d.names[j].size};
+    memcpy(inputs+3+d.count,front.files+2,(front.count-1)*sizeof(*inputs));
+    front.files=inputs;
+    front.count+=1+d.count;
+#endif
     size_t bytes=UINT64_C(60)<<30;
     unsigned char *base=mmap(NULL,bytes,PROT_READ|PROT_WRITE,
                              MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE,-1,0);
