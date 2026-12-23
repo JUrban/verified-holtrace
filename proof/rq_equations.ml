@@ -2,6 +2,21 @@
    are used here. In particular S and T never select a fresh name. *)
 needs "../../proof/rq_data.ml";;
 
+(* Evaluate the suffix once. In particular, expanding both HD and TL
+   of ht_brackets cs separately doubles the work at each name byte.
+   The compiled LET calls its specialized body with the computed value. *)
+let RQ_BRACKETS = prove
+ (`ht_brackets (CONS c cs) =
+     let rest = ht_brackets cs in
+     if c = 93 then CONS [] rest else CONS (CONS c (HD rest)) (TL rest)`,
+  REWRITE_TAC[ht_brackets;LET_DEF;LET_END_DEF]);;
+
+let RQ_AFTER_KEYS = prove
+ (`ht_after_keys (CONS h t) =
+     let bound = ht_after_keys t in
+     let k = FST(SND h) in if k < bound then bound else SUC k`,
+  REWRITE_TAC[ht_after_keys;LET_DEF;LET_END_DEF]);;
+
 let RQ_DISCHARGE = prove
  (`!p q. ht_discharge p q <=>
    let f = ht_swaps (ht_make_swaps (ht_tmvars q) (ht_tmvars p)) in
@@ -34,7 +49,7 @@ let rq_source_rules =
     else [EQT_INTRO th] in
   let fixed = filter (fun t -> t != ht_set_step) ht_full_clauses in
   let rules =
-    rq_eight @ ht_request_substitutions @ fixed @
+    [RQ_BRACKETS;RQ_AFTER_KEYS] @ rq_eight @ ht_request_substitutions @ fixed @
     [ht_check_goals;ht_check_requests;ht_confirm;ht_read_spec;ht_spec_fold;ht_spec_end;
      ht_spec_step;ht_ask;ht_file_record;ht_before_record;ht_unpublish;
      ht_flt_policy;ht_flt_axioms;basis;ht_axiom_names;ht_axiom_key;ht_standard_meanings;

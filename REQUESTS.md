@@ -350,8 +350,8 @@ with numbers, pairs, calls, branches and a finite execution budget.
    connects the two results, then applies the functional count and
    derivability theorems.
 
-The instruction table is part of the program. It contains 9,466 instructions
-for 411 specialized procedures. Each eight-byte row stores
+The instruction table is part of the program. It contains 9,467 instructions
+for 413 specialized procedures. Each eight-byte row stores
 three little-endian 16-bit fields followed by two unused bytes. The proof
 constrains the three fields. The executable comparison checks the zero
 padding as well. This is a separate image from the 26,621-byte

@@ -95,3 +95,11 @@ test('mono-exists', 1, mono, proof)
 test('mono-changed-free-predicate', None, change(mono, b'd$P', b'd$R'), proof)
 test('mono-cannot-use-request', None, mono, mono)
 test('mono-last-inference-missing', None, mono, proof.replace(b'P!@\nt@\n/!MONO_EXISTS', b't@\n/!MONO_EXISTS'))
+
+# Stock-pruned exports of two separate HOL sessions. No D claim survived.
+# The two goals are proved in reverse order with different bound names and
+# different type parameters. The prefix through COIN_EVAL proves only one.
+coin, answers = read('requests-coin-goals'), read('requests-coin-proof')
+test('coin-two', 2, coin, answers, opts=('--mib', '64'))
+test('coin-missing-one', None, coin, answers.split(b'/!COIN_EVAL\n')[0])
+test('coin-cannot-use-requests', None, coin, coin)

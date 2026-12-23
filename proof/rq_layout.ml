@@ -15,7 +15,7 @@ let rq_layout = new_definition
  `rq_layout pc s l d t f m gs files <=>
     EVEN l /\ l <= d /\ d <= 2 EXP 63 /\
     s+24 < 2 EXP 64 /\ rq_outside l d s 24 /\
-    rq_static l d s pc 940 /\ rq_static l d s t (8*9466) /\
+    rq_static l d s pc 940 /\ rq_static l d s t (8*9467) /\
     rq_static l d s f (16*(LENGTH files+1)) /\
     (!i. i <= LENGTH files ==>
        let bs = EL i (CONS gs files) in
@@ -93,26 +93,26 @@ let RQ_INPUTS = prove
     ASM_REWRITE_TAC[]]);;
 
 let RQ_TABLE = prove
- (`!l d s t m x y c u. rq_static l d s t (8*9466) /\ s+24 < 2 EXP 64 /\
+ (`!l d s t m x y c u. rq_static l d s t (8*9467) /\ s+24 < 2 EXP 64 /\
          rq_table c (word t) m /\ rq_writes l d (rq_save m s x y) u
        ==> rq_table c (word t) u`,
   REWRITE_TAC[rq_table] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   X_GEN_TAC `i:num` THEN DISCH_TAC THEN FIRST_X_ASSUM(MP_TAC o SPEC `i:num`) THEN
-  SUBGOAL_THEN `!a. t <= a /\ a+2 <= t+8*9466 ==>
+  SUBGOAL_THEN `!a. t <= a /\ a+2 <= t+8*9467 ==>
      read (bytes16 (word a)) (u:int64->byte) = read (bytes16 (word a)) (m:int64->byte)`
     ASSUME_TAC THENL
    [REPEAT STRIP_TAC THEN REWRITE_TAC[bytes16;READ_COMPONENT_COMPOSE] THEN
     AP_TERM_TAC THEN MATCH_MP_TAC RQ_STATIC_READ THEN MAP_EVERY EXISTS_TAC
       [`l:num`;`d:num`;`s:num`;`x:int64`;`y:int64`] THEN
     ASM_REWRITE_TAC[] THEN MATCH_MP_TAC RQ_STATIC_PART THEN
-    MAP_EVERY EXISTS_TAC [`t:num`;`8*9466`] THEN ASM_REWRITE_TAC[];
+    MAP_EVERY EXISTS_TAC [`t:num`;`8*9467`] THEN ASM_REWRITE_TAC[];
     ALL_TAC] THEN
   SUBGOAL_THEN `?op k j. (c:num->num#num#num) i = (op,k,j)`
     (X_CHOOSE_THEN `op:num` (X_CHOOSE_THEN `k:num` (X_CHOOSE_THEN `j:num` SUBST1_TAC))) THENL
    [MESON_TAC[PAIR];ALL_TAC] THEN
-  SUBGOAL_THEN `t <= t+8*i /\ (t+8*i)+2 <= t+8*9466 /\
-    t <= t+8*i+2 /\ (t+8*i+2)+2 <= t+8*9466 /\
-    t <= t+8*i+4 /\ (t+8*i+4)+2 <= t+8*9466` STRIP_ASSUME_TAC THENL
+  SUBGOAL_THEN `t <= t+8*i /\ (t+8*i)+2 <= t+8*9467 /\
+    t <= t+8*i+2 /\ (t+8*i+2)+2 <= t+8*9467 /\
+    t <= t+8*i+4 /\ (t+8*i+4)+2 <= t+8*9467` STRIP_ASSUME_TAC THENL
    [ASM_ARITH_TAC;ASM_SIMP_TAC[rq_row;GSYM WORD_ADD]]);;
 
 let RQ_SAVED = prove
