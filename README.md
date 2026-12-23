@@ -132,6 +132,10 @@ the call returns. Success gives the exact request count and a proof
 of each request without hypotheses, using the three standard axioms and
 checked definitions that agree on shared names. The launcher can supply
 untrusted hints. Both modes check their inputs in proved code.
+The [clean replay of `HT_GOALS_CHECKER`](benchmark/prove-holtrace-goals.txt)
+covers both modes and the x86 memory setup for large proofs. We also
+[tested the loader](benchmark/holtrace-goals-entry.txt) on the published
+Fermat certificate.
 
 * **One large proof.** Answers can occur anywhere. In the [Fermat
   example](MANY.md#can-i-ask-for-several-arithmetic-theorems-too), one

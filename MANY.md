@@ -250,18 +250,23 @@ python3 scripts/check-requests-image.py --goals
 make prove-holtrace-goals
 ```
 
-See the [reproduction guide](REPRODUCE.md). Both tables, the shared
-runtime, the 920-byte builder, the 23-byte relay and the published
-image are checked. The incremental audit passed. The clean replay of
-`61cc8c8` is in progress.
+The [clean replay at `61cc8c8`](benchmark/prove-holtrace-goals.txt)
+passed in 54 minutes 25 seconds on this host. A fresh HOL Light process
+started from the base logic without checkpoints. All 47 audited theorem
+statements and 30 definitions matched the incremental replay. Both
+tables, the shared runtime, the 920-byte builder, the 23-byte relay and
+the published image matched a separate native build. Its executable
+hash also matches the [timed binary](benchmark/holtrace-goals.json).
+See the [reproduction guide](REPRODUCE.md).
 
-Two earlier variants use the original comparison table without the
-additional basis suggestions. Both passed clean replays.
+Three earlier variants use the original comparison table without the
+additional basis suggestions. All three passed clean replays.
 
 | Native test | Streaming store | HOL Light replay |
 |---|---|---|
 | `make test-requests-many` | C supplies table addresses | [58 min 33 s](benchmark/prove-requests-many.txt) |
 | `make test-requests-arena` | Proved x86 builder | [55 min 40 s](benchmark/prove-requests-arena.txt) |
+| `make test-holtrace-goals` at `288bd43` | Proved x86 builder, first combined build | [55 min 35 s](benchmark/prove-holtrace-goals-initial.txt) |
 
 The [single-final-goal path](STREAM.md) can read the proof directly
 from its file mapping.

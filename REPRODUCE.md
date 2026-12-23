@@ -242,7 +242,9 @@ run `make prove-holtrace-goals`. It creates a private wide tree, selects
 the [basis proposals](proof/goals_basis.ml) with `goals_basis` in
 [wide.py](scripts/wide.py) and checks the inferred instruction tables
 against `src/goals.inc` and `src/requests.inc`. The final marker is
-`HOLTRACE_GOALS_CHECKED`. For incremental work in that tree, suitable
+`HOLTRACE_GOALS_CHECKED`. The [clean replay record](benchmark/prove-holtrace-goals.txt)
+includes the revision, dependencies, hashes and printed theorem.
+For incremental work in that tree, suitable
 checkpoint boundaries are `proof/scale_bridge.ml`, `proof/echo_machine.ml`,
 `proof/reserve_machine.ml` and `proof/goals_machine.ml`. Keep the two
 tables with the source files that generated them.
