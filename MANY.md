@@ -255,10 +255,13 @@ runtime, the 920-byte builder, the 23-byte relay and the published
 image are checked. The incremental audit passed. The clean replay of
 `61cc8c8` is in progress.
 
-The earlier [`build/requests-many`](benchmark/prove-requests-many.txt)
-and `build/requests-arena` remain
-available with `make test-requests-many` and `make test-requests-arena`.
-The former gets its internal table addresses from C. The latter uses
-the proved builder. Both use the original comparison table without the
-additional basis suggestions. The [single-final-goal path](STREAM.md)
-can read the proof directly from its file mapping.
+Two earlier variants use the original comparison table without the
+additional basis suggestions. Both passed clean replays.
+
+| Native test | Streaming store | HOL Light replay |
+|---|---|---|
+| `make test-requests-many` | C supplies table addresses | [58 min 33 s](benchmark/prove-requests-many.txt) |
+| `make test-requests-arena` | Proved x86 builder | [55 min 40 s](benchmark/prove-requests-arena.txt) |
+
+The [single-final-goal path](STREAM.md) can read the proof directly
+from its file mapping.
