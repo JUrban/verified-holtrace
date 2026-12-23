@@ -2,7 +2,7 @@
 \section{Checking a proof against a file of goals}
 \label{app:goals}
 
-The theorem in \cref{sec:theorem} covers every task, but the program we first released offers only a few: Fermat's Last Theorem, two library theorems and a small test are built into its launcher. Daniel J.\ Bernstein pointed this out in the discussion on the HOL Light Zulip~\cite{zulipthread}, asked for something more general, and then proposed a concrete interface: one \holtrace{} file states the goals, and a second one claims to prove them. This appendix describes how we built that interface around the proved machine code without changing a byte of it, what has to agree between the two files, what is proved, and what is now trusted. The instructions for users, with a step-by-step example, are in \gfile{GOALS.md}. The work was done on 21 and 22 December 2026, after the period covered by \cref{app:effort}. Links in this appendix go to revision \href{https://github.com/JUrban/verified-holtrace/tree/9c0e7bbf3fa548d8397988b877d1c7dc9bb1d3cb}{\code{9c0e7bb}}.
+The theorem in \cref{sec:theorem} covers every task, but the program we first released offers only a few: Fermat's Last Theorem, two library theorems and a small test are built into its launcher. Daniel J.\ Bernstein pointed this out in the discussion on the HOL Light Zulip~\cite{zulipthread}, asked for something more general, and then proposed a concrete interface: one \holtrace{} file states the goals, and a second one claims to prove them. This appendix describes how we built that interface around the proved machine code without changing a byte of it, what has to agree between the two files, what is proved, and what is still trusted. In the first version, described up to \cref{app:goals-runs}, an unverified launcher reads the goals. \Cref{app:goals-machine} describes a later one with a machine-code theorem about both files. The instructions for users are in \gfile{GOALS.md}, \gfile{REQUESTS.md} and \gfile{STREAM.md}. The work was done from 21 to 23 December 2026, after the period covered by \cref{app:effort}. Links in this appendix go to revision \href{https://github.com/JUrban/verified-holtrace/tree/800c8858e3e769764af72ae0fb7afd50357a8169}{\code{800c885}}.
 
 \subsection{Two files}
 \label{app:goals-files}
@@ -20,7 +20,7 @@ build/check goals.50 allegedproof.50
 \item every goal occurs somewhere in the second file as a theorem without hypotheses;
 \item the two files agree on what the symbols mean, in the sense of \cref{app:goals-names}.
 \end{itemize}
-An axiom in the first file is therefore only a request. The proved code never reads that file, and a second file that assumes the same extra axiom is rejected.
+An axiom in the first file is therefore only a request. In this version the proved code never reads that file, and a second file that assumes the same extra axiom is rejected.
 
 HOL Light can write the specification itself. Its tactic \hlink{tactics.ml}{749}{CHEAT_TAC} closes any goal by adding it as an axiom, so a short script that states theorems without proving them is enough (\gfile{tests/goals.ml}):
 
@@ -150,7 +150,7 @@ Two of these rules are second attempts, because the first versions rejected good
 
 \subparagraph*{Cheating too late.} \id{CHEAT_TAC} has to be the entire proof of a requested theorem. After other tactics it turns the current subgoal, without its assumptions, into the axiom, and the specification then asks for something else. The launcher warns if no labelled theorem in the specification matches a goal.
 
-\subsection{What is proved, and what is now trusted}
+\subsection{What the first version proves, and what it trusts}
 \label{app:goals-trust}
 
 The proved code is unchanged. The build links the same 26,621 bytes into \code{build/check} and compares them with the released ones. The main theorem holds for every task and every input, and so for the combined goal and the longer file. It only speaks about the final goal, however, and we want to know that each \emph{individual} goal is a theorem. We therefore proved in HOL Light that acceptance says something about every claim in the file (\glink{proof/goals.ml}{65}{HT_FULL_EVERY_CLAIM}):
@@ -171,7 +171,7 @@ What grows is the unverified launcher. The original has fewer than 400 lines of 
 \item \code{-{}-save-suffix} writes the appended inferences to a file, so that another checker can check the extended proof. Bernstein's \code{holtrace-verify} accepted all the extended proofs in \cref{tab:goalruns}.
 \item For Fermat, the printed task is identical to the one that had been compared with the statement and the 26 definitions taken directly from HOL Light.
 \end{itemize}
-Verifying this part as well is future work.
+The version in \cref{app:goals-machine} replaces this part by proved code.
 
 \subsection{Experiments and controls}
 \label{app:goals-runs}
@@ -210,10 +210,96 @@ The tests in \gfile{tests/goals.py} spend most of their effort on inputs that mu
 \item \emph{Near misses.} A missing goal, a wrong number of goals, a label attached to another statement, a type definition with its two conversion functions swapped, and a renaming that identifies two type variables are all rejected.
 \end{itemize}
 
+\subsection{A theorem that starts from both files}
+\label{app:goals-machine}
+
+Bernstein then asked for an end-to-end theorem: a statement about the machine code whose only inputs are the bytes of the two files~\cite{zulipthread}. The proof was finished on 23 December. The theorem is \glink{proof/scale_machine.ml}{95}{HT_STREAM_GOALS_MACHINE}, where \code{gs} and \code{bs} are the contents of the goals file and of the proof file:
+
+\begin{lstlisting}
+!pc ip r ra gs bs.
+  hoare x86 (ht_scale_call pc ip r ra gs bs)
+    (\u. read RIP u = ra /\ read RSP u = word_add (word(r+24)) (word 8) /\
+         (read RAX u = word 0 \/ read RAX u = word 1 /\
+          ?n. val(read R12 u) = n+1 /\ ht_requests_proved (MAP val gs) n))
+\end{lstlisting}
+
+\noindent The precondition \code{ht\_scale\_call} describes the memory and registers at the start of the call. It names no goal, axiom or definition. Whatever the two files contain, the call returns. An answer of 0 claims nothing. After an answer of 1, register \code{R12} holds $n+1$, and \glink{proof/request_answer.ml}{5}{ht_requests_proved} says the following.
+\begin{itemize}
+\item The goals file contains exactly $n$ requests, counted by their positions in the file.
+\item There is a theory, built by valid definitions over the three standard axioms, that agrees with the goals file on every definition the two share, up to the names of generated type variables. The symbols in the axioms have their standard definitions.
+\item Every request uses only shared symbols and is derivable in that theory without hypotheses.
+\end{itemize}
+The stronger \glink{proof/scale_machine.ml}{67}{HT_SCALE_MACHINE} also points to a claim in \code{bs} that answers the requests, and covers every other claim in the proof.
+
+\subparagraph*{Two stages.} \Cref{fig:goalsmachine} shows how the program works. The first stage reads the goals file. It is a HOL function, \glink{proof/scale_gate.ml}{42}{ht_scale_gate}, compiled into a table of 8,538 instructions for a small list-processing machine, and 940 bytes of x86-64 code that run the table. HOL Light proves that this table computes this function, so the compiler is not trusted. The second stage is the published checker, still the same 26,621 bytes. It needs the goal, the axioms and the definitions as arrays of 16-bit words, and anyone may supply these. The first stage works out from the goals file what every word has to be and compares them all. Wrong data can therefore cause a rejection, but cannot change the question. If the comparison succeeds, 23 bytes of code save the count and jump into the published checker, which reads the same arrays.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,minimum height=9mm,inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]},thick},
+  lab/.style={font=\scriptsize,midway}]
+\node[box,draw=trusted,fill=trusted!10,text width=25mm] (goals) at (0,1.5) {\code{goals.50}\\definitions, goals};
+\node[box,draw=untrusted,fill=gray!10,text width=25mm] (hints) at (0,0) {word arrays\\(from anyone)};
+\node[box,draw=untrusted,fill=gray!10,text width=25mm] (proof) at (0,-1.5) {\code{allegedproof.50}};
+\node[box,draw=proved,fill=proved!12,thick,text width=30mm] (one) at (4.5,1.5) {stage 1: the goals\\\scriptsize compares every word\\\scriptsize 940 bytes and a table};
+\node[box,draw=proved,fill=proved!12,thick,text width=30mm] (two) at (8.6,-1.5) {stage 2: the proof\\\scriptsize published checker,\\\scriptsize the same 26,621 bytes};
+\node[box,text width=13mm] (yes) at (11.7,-1.5) {1, count\\or 0};
+\node[box,text width=13mm] (no) at (11.7,1.5) {0};
+\draw[arr] (goals) -- (one);
+\draw[arr] (hints.east) -- ++(1.0,0) |- ([yshift=-3mm]one.west);
+\draw[arr] (hints.east) -| ([xshift=-7mm]two.north);
+\draw[arr] (proof) -- (two);
+\draw[arr] (one.east) -| node[lab,right,pos=0.72] {if equal} ([xshift=7mm]two.north);
+\draw[arr] (one.east) -- (no) node[lab,above,pos=0.72] {otherwise};
+\draw[arr] (two) -- (yes);
+\end{tikzpicture}
+\caption{The two stages covered by one machine-code theorem. Colours are as in \cref{fig:goalspipe}. Nothing is appended to the proof, and no unverified program interprets the goals.}
+\label{fig:goalsmachine}
+\end{figure}
+
+\subparagraph*{Fermat again.} This time the goals file comes from a HOL Light session that never loads the Fermat proof. Its script (\gfile{tests/fermat-request.ml}) states the theorem and closes it with \id{CHEAT_TAC}. After pruning, the file has 51,020 bytes. The same file was used for three different proofs, with the results in \cref{tab:goalsmachine}. The first stage depends only on the goals file and the word arrays, so its cost does not grow with the proof: with an unrelated proof of ten claims, the whole run takes three seconds.
+
+\begin{table}[t]
+\caption{The proved two-file check against the published checker with its built-in statement (\gfile{benchmark/requests-large-base.json}). Median times on one core of the shared server, without huge pages, and the largest peak memory of the two-file check. The word arrays were prepared beforehand, and the last column is the number of runs of each program.}
+\label{tab:goalsmachine}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Proof & Claims & Published & Two files & Memory & Runs \\
+\midrule
+our shortened proof & 52,629,113 & 46.8\,s & 50.7\,s & 11.3\,GiB & 3 \\
+the original proof, pruned & 109,639,392 & 92.8\,s & 96.8\,s & 18.8\,GiB & 2 \\
+Bernstein's single file & 100,535,578 & 96.4\,s & 100.3\,s & 18.7\,GiB & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the shortened proof, asking for the theorem twice gives a count of two. Adding a request for falsity fails in the first stage. Adding a hypothesis to the last claim fails after the 52,629,112 claims before it (\gfile{benchmark/requests-large-cases.txt}).
+
+\subparagraph*{Three programs.} The price of the short first stage is that one theorem, the last claim of the proof, has to answer every request. A second program, \code{build/requests}, has no such restriction. It runs the whole two-file check on the list-processing machine, with its own table of 9,467 instructions, and its theorem \glink{proof/rq_machine.ml}{66}{HT_GOALS_MACHINE} has the same conclusion. It keeps everything in lists, however, so it suits only small proofs: one with 8,460 claims took 39 seconds. \Cref{tab:goalsprograms} compares the three.
+
+\begin{table}[t]
+\caption{Three ways to check a proof against a file of goals.}
+\label{tab:goalsprograms}
+\centering\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Program & Goals answered & Proofs & Goals read by \\
+\midrule
+\code{build/check} & anywhere in the proof & up to Fermat & unverified C++ \\
+\code{build/requests} & anywhere, in one or more files & small & proved code \\
+\code{build/requests-stream} & all by the last claim & up to Fermat & proved code \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subparagraph*{What is still trusted.} A C program maps the two files, allocates and clears the memory, passes the addresses and prints the answer. It decides nothing about the goals, but the theorem assumes that it sets up the memory as described. A debugger test confirmed the main parts of that setup during one run on the Fermat proof, which is evidence and not a proof. As before, the reader also relies on HOL Light, the x86 model, the operating system and the processor. A replay of the whole proof from a fresh copy of the sources took 56 minutes (\gfile{benchmark/prove-requests-large.txt}).
+
 \subsection{Limits}
 \label{app:goals-limits}
 
-A match is up to the names of bound variables and type variables, and no further. A more general theorem in the proof does not count as a proof of a special case, and symbols must have the same names in both files. The limits of the checker in \cref{sec:limits}, such as one inference per claim, apply to the extended proof, and the launcher adds bounds of its own on the size of expanded terms. The proof must be a single file that starts from the three axioms. Bernstein also suggested a tool for merging traces, which we have not built.
+A match is up to the names of bound variables and type variables, and no further. A more general theorem in the proof does not count as a proof of a special case, and symbols must have the same names in both files. The limits of the checker in \cref{sec:limits}, such as one inference per claim, apply here too, and each program adds bounds of its own. A proof of Fermat's size must be a single file that starts from the three axioms, since only \code{build/requests} accepts several files. Bernstein also suggested a tool for merging traces, which we have not built. The next step we would like to take is one fast program that accepts different goals, proved anywhere in a large file, with the same theorem.
 
 \subsection{Repeating it}
 \label{app:goals-repeat}
@@ -225,4 +311,12 @@ make goals-checker
 build/check --expect 2 tests/goals.50 tests/truth.50
 \end{lstlisting}
 
-\noindent \code{make test-goals-checker} runs the controls. After \code{make setup}, which builds HOL Light, \gfile{scripts/task-example.sh} exports the examples from separate sessions, \gfile{benchmark/goals.py} and \gfile{benchmark/goal-pins.py} repeat the larger runs, and \code{make prove-goals} replays the additional theorems.
+\noindent \code{make test-goals-checker} runs the controls. With the Fermat proof downloaded as in \gfile{README.md}, the check of \cref{app:goals-machine} is
+
+\begin{lstlisting}
+make requests-stream build/fermat.hints
+build/requests-stream --hints build/fermat.hints \
+  tests/fermat-goals.50 build/fermat-sparse.50
+\end{lstlisting}
+
+\noindent For other files, \code{make requests-large} builds a version that prepares the word arrays itself. After \code{make setup}, which builds HOL Light, \gfile{scripts/task-example.sh} exports the examples from separate sessions, \gfile{benchmark/goals.py} and \gfile{benchmark/goal-pins.py} repeat the larger runs, \code{make prove-goals} replays the additional theorems of the first version, and \code{make prove-requests-large} the theorem about both files.
