@@ -146,8 +146,9 @@ make reference
 build/holtrace-goals --expect 4 tests/real-requests.50 build/hol_lib.50
 ```
 
-See the [HOL Light replays](MANY.md#how-do-i-reproduce-the-proof)
-and [loader audits](MANY.md#what-does-the-launcher-still-do).
+The [clean HOL Light replay](benchmark/prove-holtrace-goals-order.txt)
+passed for both modes. The [loader audits](MANY.md#what-does-the-launcher-still-do)
+include this real-number example and the published Fermat certificate.
 
 * **One large proof.** Answers can occur anywhere. In the [Fermat
   example](MANY.md#can-i-ask-for-several-arithmetic-theorems-too), one

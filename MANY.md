@@ -446,23 +446,21 @@ python3 scripts/check-requests-image.py --goals
 make prove-holtrace-goals
 ```
 
-The [operator-order revision](https://github.com/JUrban/verified-holtrace/tree/955329a)
-passed the incremental HOL Light replay and closing audit. It uses
-9,459 rows of the existing 9,467-row table. The [image check](benchmark/holtrace-goals-order.txt)
-compares the new table and the unchanged x86 routines with the native build.
+The [clean replay](benchmark/prove-holtrace-goals-order.txt) of the
+[operator-order revision](https://github.com/JUrban/verified-holtrace/tree/955329a)
+passed in 54 minutes 57 seconds without checkpoints. All 65 audited
+theorem statements and 52 definitions matched the incremental replay.
+The statements of `HT_GOALS_CHECKER` and `ht_requests_proved` also
+matched the previous clean replay. The combined streaming program uses
+9,459 rows of the existing 9,467-row table. Both tables, the shared
+runtime, the builder, the relay and the published engine matched a
+[separate native build](benchmark/holtrace-goals-order.txt). A clean
+control replay of `requests-arena` passed in 51 minutes 43 seconds.
 
 The [earlier clean replay](benchmark/prove-holtrace-goals-types.txt) of the
 [type and mapping revision](https://github.com/JUrban/verified-holtrace/tree/fc0afb4)
-passed in 52 minutes 8 seconds on this host. HOL Light started from the
-base logic without checkpoints. All 54 audited theorem statements and
-40 definitions matched the incremental replay. Both instruction tables,
-the shared runtime, the 920-byte builder, the 23-byte relay and the
-published image matched a separate native build. Its executable hash
-matches the [timed binary](benchmark/holtrace-goals-types.json).
-
-The same log records a second clean replay of `requests-arena` with the
-shared proof changes. Its original instruction table and all 35 audited
-theorem statements matched the earlier run. The [previous combined
+passed in 52 minutes 8 seconds. Its executable hash matches the
+[timed binary](benchmark/holtrace-goals-types.json). The [combined
 replay at `61cc8c8`](benchmark/prove-holtrace-goals.txt) corresponds to
 the [earlier timing series](benchmark/holtrace-goals.json).
 See the [reproduction guide](REPRODUCE.md).
