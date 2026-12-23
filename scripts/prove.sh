@@ -19,7 +19,7 @@ case $1 in
   requests-large)
     python3 ../../scripts/export-modules.py --typed
     file=../../proof/scale_machine.ml
-    audit='ht_check_start(); check_axioms(); if List.exists (fun th -> hyp th <> [] || frees(concl th) <> []) (ht_request_theorems @ [HT_START_TASK_MACHINE;HT_SCALE_PROGRAM;RQ_RUNTIME;HT_SCALE_FRONT;HT_SCALE_VIEWS;HT_SCALE_AFTER;HT_SCALE_BRIDGE;HT_SCALE_LAYOUT;HT_SCALE_START;HT_SCALE_SOUND;HT_SCALE_MACHINE;HT_STREAM_GOALS_MACHINE]) then failwith "open streaming theorem" else print_endline "STREAM_GOALS_CHECKED";;'
+    audit='ht_check_start(); check_axioms(); if List.exists (fun th -> hyp th <> [] || frees(concl th) <> []) (ht_request_theorems @ [HT_START_TASK_MACHINE;HT_SCALE_PROGRAM;RQ_RUNTIME;HT_SCALE_FRONT;HT_SCALE_VIEWS;HT_SCALE_AFTER;HT_SCALE_BRIDGE;HT_SCALE_LAYOUT;HT_SCALE_START;HT_FULL_WITNESS;HT_SCALE_SOUND;HT_SCALE_MACHINE;HT_STREAM_GOALS_MACHINE]) then failwith "open streaming theorem" else print_endline "STREAM_GOALS_CHECKED";;'
     marker=STREAM_GOALS_CHECKED
     ;;
   requests-machine)

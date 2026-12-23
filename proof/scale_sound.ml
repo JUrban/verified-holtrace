@@ -83,11 +83,51 @@ let HT_SCALE_GATE = prove
               FST;SND;LET_DEF;LET_END_DEF;HT_OPTION_GUARD;option_INJ] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_MESON_TAC[]);;
 
+(* The final result must come from a t in the supplied proof. The
+   only other possible origin is the incoming archive, empty here. *)
+let HT_FULL_ARCHIVE_SOURCE = prove
+ (`!policy line st st' hp.
+     ht_full_record policy line st = SOME st' /\ MEM hp (ht_full_archive st')
+     ==> MEM hp (ht_full_archive st) \/
+         ht_kind line = 3 /\ ht_read_claim (FST(SND(SND st))) line = SOME hp`,
+  REWRITE_TAC[FORALL_PAIR_THM;ht_full_record;ht_full_archive;FST;SND] THEN
+  REPEAT GEN_TAC THEN REPEAT(COND_CASES_TAC THEN ASM_REWRITE_TAC[]) THEN
+  REWRITE_TAC[HT_BIND;ht_full_install;HT_OPTION_GUARD;EXISTS_PAIR_THM;
+              option_INJ;option_DISTINCT;PAIR_EQ] THEN
+  REPEAT STRIP_TAC THEN ASM_MESON_TAC[MEM;PAIR_EQ;option_INJ]);;
+
+let HT_FOLD_WITNESS = prove
+ (`!policy lines st ds hp.
+    ht_full_fold policy lines st = SOME(ds,hp)
+    ==> MEM hp (ht_full_archive st) \/ ht_has_claim policy lines st hp`,
+  GEN_TAC THEN LIST_INDUCT_TAC THENL
+   [REWRITE_TAC[FORALL_PAIR_THM;ht_full_fold;ht_full_finish;ht_full_archive;
+                ht_has_claim;HT_OPTION_GUARD;HT_BIND;ht_lookup;
+                option_INJ;PAIR_EQ;EXISTS_PAIR_THM] THEN MESON_TAC[MEM_EL;PAIR_EQ];
+    REWRITE_TAC[ht_has_claim;ht_full_fold;HT_BIND] THEN
+    REPEAT GEN_TAC THEN DISCH_THEN(X_CHOOSE_THEN
+     `u:ht_entry list#type list#term list#(term list#term)list#(num list)list#ht_request`
+     (CONJUNCTS_THEN2 ASSUME_TAC MP_TAC)) THEN
+    FIRST_X_ASSUM (fun ih -> DISCH_THEN(DISJ_CASES_TAC o MATCH_MP ih)) THENL
+     [FIRST_ASSUM (fun h -> FIRST_ASSUM (fun k ->
+        MP_TAC (MATCH_MP HT_FULL_ARCHIVE_SOURCE (CONJ h k)))) THEN MESON_TAC[];
+      ASM_MESON_TAC[]]]);;
+
+let HT_FULL_WITNESS = prove
+ (`!policy bs ds hp. ht_full_check policy bs = SOME(ds,hp)
+    ==> ?lines. ht_read_lines bs = SOME lines /\ ht_has_claim policy lines ht_full_initial hp`,
+  REWRITE_TAC[ht_full_check;HT_BIND] THEN REPEAT GEN_TAC THEN
+  DISCH_THEN(X_CHOOSE_THEN `lines:(num list)list`
+    (CONJUNCTS_THEN2 ASSUME_TAC (MP_TAC o MATCH_MP HT_FOLD_WITNESS))) THEN
+  ASM_REWRITE_TAC[ht_full_initial;ht_full_archive;MEM] THEN MESON_TAC[]);;
+
 let ht_scale_result = new_definition
  `ht_scale_result gs bs n <=>
     ht_request_positions gs HAS_SIZE n /\
     ?src ds g. ht_same_language gs n src ds /\
        ht_full_check ht_flt_policy bs = SOME(ds,[],g) /\
+       (?lines. ht_read_lines bs = SOME lines /\
+                ht_has_claim ht_flt_policy lines ht_full_initial ([],g)) /\
        ht_ptheory (IMAGE ht_decode_tm ht_flt_policy) (MAP ht_translate ds) /\
        (!p. ht_nonstandard gs p ==>
             ht_discharge p g /\ ht_in_language (ht_shared src ds) p /\
@@ -132,6 +172,7 @@ let HT_SCALE_SOUND = prove
      [RULE_ASSUM_TAC (REWRITE_RULE[ht_standard_meanings;GSYM ALL_MEM]) THEN
       REWRITE_TAC[ht_standard_meanings;GSYM ALL_MEM] THEN ASM_MESON_TAC[];
       MATCH_MP_TAC HT_SCALE_BASIS THEN EXISTS_TAC `plan:ht_entry list` THEN ASM_REWRITE_TAC[]];
+    ASM_MESON_TAC[HT_FULL_WITNESS];
     X_GEN_TAC `p:term` THEN DISCH_TAC THEN
     SUBGOAL_THEN `ht_in_language src p /\ ht_discharge p g` STRIP_ASSUME_TAC THENL
      [ASM_MESON_TAC[ALL_MEM;HT_NONSTANDARD];ALL_TAC] THEN
