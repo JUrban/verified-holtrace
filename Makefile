@@ -204,6 +204,15 @@ machine: check
 	scripts/prove.sh machine
 semantic:
 	scripts/prove.sh semantic
+.PHONY: requests test-requests
+requests: build/requests
+build/requests.o: src/requests.S | build
+	$(CC) -c $< -o $@
+build/requests: src/request_launch.c src/requests.inc build/requests.o | build
+	$(CC) $(CFLAGS) $< build/requests.o -o $@
+test-requests: requests
+	python3 tests/requests.py
+
 .PHONY: prove-goals prove-requests prove-request-theorems prove-request-program
 prove-request-program: audit
 	scripts/prove.sh request-program

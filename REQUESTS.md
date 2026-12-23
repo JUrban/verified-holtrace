@@ -252,3 +252,28 @@ This is an intermediate theorem. The remaining layer must show that the
 native code builds those input values, executes that table and returns a
 count or rejection. The released single-task checker has a different
 implementation and proof.
+
+### Experimental native runner
+
+Run the new code separately with
+
+```sh
+make test-requests
+build/requests tests/request-goals.50 tests/request-first.50 tests/request-next.50
+```
+
+The expected output is `accepted 2 requests`. The two identical requests
+are counted separately. Swapping the proofs gives exit 100. The native
+regressions cover all 27 functional examples and four additional boundary
+cases. The [loader](src/request_launch.c) maps regular files and supplies
+their lengths, a work area, the program and a budget. Keep the files
+unchanged throughout the call. The default limits are 1 GiB and ten
+billion instructions (`--mib N` and `--ticks N`). File conversion allocates
+16 bytes per input byte before checking. There is no reclamation. This
+implementation is intended for small examples while working on the
+machine proof. Exit 100 includes exhausted resources. The launcher reports
+setup failures separately with exit 111.
+
+[The x86 model](proof/rq_x86.ml) decodes the complete runtime. Its
+refinement to `RQ_PROGRAM` is still in progress. This target does not
+replace `build/check` or change `build/verified-holtrace`.
