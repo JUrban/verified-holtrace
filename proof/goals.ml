@@ -1,7 +1,7 @@
 (* Claims in the middle of a file, including a file with no requested
    goals. Characterise occurrences by the actual parser and the state
    reached before the line. The final theory may have grown since then. *)
-needs "Model/make.ml";;
+needs "Model/syntax.ml";;
 needs "../proof/full_stream.ml";;
 needs "../proof/plain_context.ml";;
 

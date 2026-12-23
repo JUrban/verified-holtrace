@@ -1,7 +1,7 @@
 (* The goals file is a specification. A postulate in this pass can
    never authorize a step in the separate proof file. Collect the X
    operands themselves, irrespective of theorem labels or duplication. *)
-needs "Model/make.ml";;
+needs "Model/syntax.ml";;
 needs "../proof/declaration_stream.ml";;
 needs "../proof/plain_theory.ml";;
 
