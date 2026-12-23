@@ -51,8 +51,11 @@ still handles cases outside the streaming profile at scale.
    now work. The next cost to tackle is the list-based goals pass. The
    [ordinary-pruned real requests](MANY.md#what-about-real-numbers) retain
    11,806 claims. The [goals pass alone](benchmark/holtrace-goals-order.txt)
-   took 11.5 billion VM instructions. Profile table lookups and term
-   traversals on this fixed input before changing the implementation.
+   took 11.5 billion VM instructions. [Length and lookup](benchmark/goals-vm.txt)
+   on the term and theorem lists account for 73.29% of them. Try carrying
+   the lengths in the reader state first, then a different representation
+   for indexed access. Compare with the same two specifications on the
+   same proof. The smaller example spends only 3.60% on those operations.
 2. Scale the [ordered import check](proof/request_files.ml) to the
    twenty Fermat segments. A separate tool could still emit a single
    merged trace for other checkers.

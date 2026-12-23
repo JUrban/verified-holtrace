@@ -189,10 +189,13 @@ running the proof engine.
 | Stock-pruned `real-requests.50`, type witnesses proved in the file | 4 | 11,499,706,689 | 1,850,036,352 bytes | 64.835 s |
 | Extracted `real-prime-goals.50`, type witnesses requested | 9 | 148,138,643 | 141,630,688 bytes | 0.779 s |
 
-These are different specifications. The second explicitly asks for
-five additional theorems. Its much shorter proof history saves work
-in the list-based reader. The first exceeds both the 1 GiB and the
-10 billion instruction defaults used for small specifications.
+The stock-pruned file exceeds both defaults for small specifications
+(1 GiB and 10 billion instructions). A [separate profile](benchmark/goals-vm.txt)
+finds that computing the lengths of term and theorem lists and looking
+up their elements takes 73.29% of the VM instructions on that file.
+On the shorter history the same operations take 3.60%. These figures
+measure instruction counts in the goals pass. The proof engine uses
+indexed tables for the library itself.
 
 ## Can I ask for several arithmetic theorems too?
 
