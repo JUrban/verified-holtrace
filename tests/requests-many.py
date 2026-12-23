@@ -7,7 +7,8 @@ import sys
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-exe = root / 'build' / ('requests-arena' if sys.argv[1:] == ['--arena'] else 'requests-many')
+target = {'--arena': 'requests-arena', '--goals': 'holtrace-goals'}
+exe = root / 'build' / (target[sys.argv[1]] if sys.argv[1:] else 'requests-many')
 header = b'HOLTrace 1\n'
 truth = b'b0bool\nc!T\nR!\nb2!!fun\nb2@!fun\nc!=\ne@!@\ne#!#\nt!\n'
 false = truth.replace(b'c!T', b'c!F')

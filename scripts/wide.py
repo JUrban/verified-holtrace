@@ -110,6 +110,7 @@ def main():
     parser.add_argument("--requests", action="store_true", help="prove the raw-file streaming checker")
     parser.add_argument("--many", action="store_true", help="prove the streaming checker for distinct requests")
     parser.add_argument("--arena", action="store_true", help="include the assembly arena builder")
+    parser.add_argument("--goals", action="store_true", help="prove both modes at the shared x86 entry")
     args = parser.parse_args()
     if args.prepare:
         if not args.checker:
@@ -121,6 +122,8 @@ def main():
         parser.error("--deep requires --checker without profiling")
     if args.framer_task and not (args.checker and args.compose):
         parser.error("--framer-task needs --checker --compose")
+    if args.goals:
+        args.arena = True
     if args.arena:
         args.many = True
     if args.many:
@@ -315,7 +318,7 @@ def main():
                 target = "requests-many" if args.many else "requests-large"
                 if args.arena:
                     objects.append("build/reserve.o")
-                    target = "requests-arena"
+                    target = "holtrace-goals" if args.goals else "requests-arena"
                 subprocess.run(["make", "audit", *objects], cwd=root, check=True)
                 subprocess.run(["scripts/prove.sh", target], cwd=root, check=True)
                 return

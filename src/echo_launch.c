@@ -78,12 +78,32 @@ static void save(const char *path, const struct vector *v, size_t n, const char 
     if (fwrite(suffix,1,size,f)!=size || fclose(f)) error(path);
 }
 
+static int report(uint64_t code, int expect, uint64_t expected) {
+    if (expect && code-1!=expected) {
+        fprintf(stderr,"expected %" PRIu64 " requests, checked %" PRIu64 "\n",expected,code-1);
+        return 100;
+    }
+    printf("accepted %" PRIu64 " requests\n",code-1);
+    return 0;
+}
+
+#ifdef HT_GOALS
+#include "goal_route.h"
+#endif
+
 int main(int argc, char **argv) {
     uint64_t mib=1024, ticks=UINT64_C(10000000000), expected=0;
     const char *in=NULL, *out=NULL;
     int i=1, huge=0, explain=0, expect=0;
+#ifdef HT_GOALS
+    int stream=0, general=0;
+#endif
     for (; i<argc; ++i) {
         if (!strcmp(argv[i],"--huge-pages")) huge=1;
+#ifdef HT_GOALS
+        else if (!strcmp(argv[i],"--stream")) stream=1;
+        else if (!strcmp(argv[i],"--general")) general=1;
+#endif
         else if (!strcmp(argv[i],"--diagnose")) explain=1;
         else if (!strcmp(argv[i],"--hints") && i+1<argc && !in) in=argv[++i];
         else if (!strcmp(argv[i],"--save-hints") && i+1<argc && !out) out=argv[++i];
@@ -94,12 +114,34 @@ int main(int argc, char **argv) {
             expect=1;
         } else break;
     }
-    if (argc-i!=2 || !mib || mib>=(UINT64_C(1)<<43) || (in && out)) {
-        fprintf(stderr,"usage: %s [--hints FILE | --save-hints NEW_FILE] [--expect N] "
-                "[--huge-pages] [--diagnose] [--mib N] [--ticks N] goals.50 proof.50\n",argv[0]);
+#ifdef HT_GOALS
+    if (in || out) stream=1;
+    int bad=argc-i<2 || (stream && (general || argc-i!=2));
+#else
+    int bad=argc-i!=2;
+#endif
+    if (bad || !mib || mib>=(UINT64_C(1)<<43) || (in && out)) {
+        fprintf(stderr,"usage: %s "
+#ifdef HT_GOALS
+                "[--general | --stream] "
+#endif
+                "[--hints FILE | --save-hints NEW_FILE] [--expect N] "
+                "[--huge-pages] [--diagnose] [--mib N] [--ticks N] goals.50 proof.50"
+#ifdef HT_GOALS
+                " [proof.50 ...]"
+#endif
+                "\n",argv[0]);
         return 111;
     }
     struct input gs=load(argv[i]), bs=load(argv[i+1]);
+#ifdef HT_GOALS
+    /* A routing heuristic only. No fallback on rejection. */
+    if (!stream && (general || argc-i>2 || bs.len<=128*1024)) {
+        if (explain) fprintf(stderr,"using the general checker\n");
+        return general_check(gs,bs,argc-i-1,argv+i+1,mib,ticks,explain,expect,expected);
+    }
+    if (explain) fprintf(stderr,"using the streaming checker\n");
+#endif
     if (!bs.len || !gs.len) {
         fprintf(stderr,"empty goals or proof file\n");
         return 100;
@@ -147,10 +189,5 @@ int main(int argc, char **argv) {
         else fprintf(stderr,"rejected before the first proof claim (try --diagnose)\n");
         return status ? status : 100;
     }
-    if (expect && answer.code-1!=expected) {
-        fprintf(stderr,"expected %" PRIu64 " requests, checked %" PRIu64 "\n",expected,answer.code-1);
-        return 100;
-    }
-    printf("accepted %" PRIu64 " requests\n",answer.code-1);
-    return 0;
+    return report(answer.code,expect,expected);
 }

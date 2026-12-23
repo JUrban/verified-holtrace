@@ -17,7 +17,8 @@ with proof.open("rb") as f:
 with tempfile.TemporaryDirectory(dir="build") as directory:
     goals, hints = [Path(directory)/x for x in ["two.50","answers"]]
     goals.write_bytes(Path("tests/fermat-goals.50").read_bytes() + b"b0bool\nc!T\nX!\nt!\n")
-    exe = "build/requests-arena" if sys.argv[1:] == ["--arena"] else "build/requests-many"
+    target = {"--arena": "build/requests-arena", "--goals": "build/holtrace-goals"}
+    exe = target[sys.argv[1]] if sys.argv[1:] else "build/requests-many"
     args = [exe,"--expect","2","--huge-pages"]
 
     def run(option, result):

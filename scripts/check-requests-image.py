@@ -9,11 +9,13 @@ import subprocess
 import sys
 
 root = Path(__file__).resolve().parents[1]
-arena = sys.argv[1:2] == ["--arena"]
+goals = sys.argv[1:2] == ["--goals"]
+arena = goals or sys.argv[1:2] == ["--arena"]
 echo = arena or sys.argv[1:2] == ["--many"]
 scale = echo or sys.argv[1:2] == ["--scale"]
 args = sys.argv[2:] if scale else sys.argv[1:]
-default = "requests-arena" if arena else "requests-many" if echo else "requests-large" if scale else "requests"
+default = ("holtrace-goals" if goals else "requests-arena" if arena else
+           "requests-many" if echo else "requests-large" if scale else "requests")
 exe = Path(args[0]) if args else root / "build" / default
 
 
@@ -44,14 +46,23 @@ code = section(root / "build" / "requests.o", ".text")[1]
 literal = (root / "proof" / "rq_x86.ml").read_text().split("let RQ_RUNTIME_EXEC")[0]
 if code != bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]{2}", literal)):
     raise SystemExit("requests.o differs from the HOL byte literal")
-table = bytearray()
+
+
+def instructions(program):
+    table = bytearray()
+    for line in (root / "src" / program).read_text().splitlines():
+        match = re.fullmatch(r"RQ\((\d+),(\d+),(\d+)\)", line)
+        if not match:
+            raise SystemExit(f"bad program row {line!r}")
+        table += struct.pack("<HHHH", *map(int, match.groups()), 0)
+    return table
+
+
 program = "echo.inc" if echo else "scale.inc" if scale else "requests.inc"
-for line in (root / "src" / program).read_text().splitlines():
-    match = re.fullmatch(r"RQ\((\d+),(\d+),(\d+)\)", line)
-    if not match:
-        raise SystemExit(f"bad program row {line!r}")
-    table += struct.pack("<HHHH", *map(int, match.groups()), 0)
+table = instructions(program)
 entry = check("rq_check", ".text", code)
+if goals:
+    check("general_program", ".rodata", instructions("requests.inc"))
 if scale:
     if len(table) != 8*(8872 if echo else 8538):
         raise SystemExit("unexpected length of the comparison program")

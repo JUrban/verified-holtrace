@@ -2,10 +2,11 @@
 """Exercise the raw-file runtime on the cases from proof/request_examples.ml."""
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-exe = root / 'build' / 'requests'
+exe = root / 'build' / ('holtrace-goals' if sys.argv[1:] == ['--goals'] else 'requests')
 header = b'HOLTrace 1\n'
 
 

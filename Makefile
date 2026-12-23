@@ -251,6 +251,7 @@ clean:
 	rm -f build/{requests,requests.o,requests-diagnostic.o,requests-stream,requests-large,requests-many,echo-launch.o,fermat.hints}
 	rm -f build/{scale-launch.o,scale-memory.o,scale-call.o,scale_relay.o,scale_relay.bin}
 	rm -f build/{requests-arena,reserve-launch.o,reserve-call.o,reserve.o,reserve.bin}
+	rm -f build/{holtrace-goals,goals-launch.o,goals-call.o}
 	rm -f build/{checker-deep{,.image,.bin},check-framer-deep{,.image,.bin},check-framer.bin,deep-framer.tokens,framer.sexp,depth,deep-include/framer-goal.h}
 	rm -f build/{archive,archive.image,shorten,sequents,redirect,blocks,shortening-fermat.json}
 	rm -f build/{framer.tokens,framer-goal.h,check-framer,check-framer.image,proof-counts.json}
@@ -2681,3 +2682,21 @@ link-requests-arena: build/requests.o build/requests-diagnostic.o build/scale_re
 test-requests-arena test-requests-arena-fermat: requests-arena
 	python3 scripts/check-requests-image.py --arena
 	python3 tests/$(subst test-requests-arena,requests-many,$@).py --arena
+
+.PHONY: holtrace-goals link-holtrace-goals test-holtrace-goals test-holtrace-goals-fermat prove-holtrace-goals
+holtrace-goals: checker
+	$(MAKE) link-holtrace-goals
+link-holtrace-goals: build/requests.o build/requests-diagnostic.o build/scale_relay.bin build/reserve.bin build/typed-goals.h
+	$(CC) -DHT_RESERVE -c src/scale_call.S -o build/goals-call.o
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_RESERVE -DHT_GOALS -c src/echo_launch.c -o build/goals-launch.o
+	$(CXX) $(CFLAGS) -std=c++17 src/echo_propose.cpp build/goals-launch.o build/goals-call.o build/requests.o build/requests-diagnostic.o -o build/holtrace-goals
+test-holtrace-goals: holtrace-goals
+	python3 scripts/check-requests-image.py --goals
+	python3 tests/requests.py --goals
+	python3 tests/requests-many.py --goals
+	python3 tests/goal-route.py
+test-holtrace-goals-fermat: holtrace-goals
+	python3 scripts/check-requests-image.py --goals
+	python3 tests/requests-many-fermat.py --goals
+prove-holtrace-goals: audit
+	python3 scripts/wide.py --checker --compose --goals
