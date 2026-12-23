@@ -16,7 +16,7 @@ has 52.6 million claims, each a result to check. You can repeat this
 | You want to | Start with | You need |
 |---|---|---|
 | Check Fermat’s Last Theorem yourself | [Try it yourself](#try-it-yourself) | x86-64 Linux, GCC, 16 GiB of RAM, a 548 MB download |
-| Check a HOL Light theorem of your own | [Check your own theorem](#check-your-own-theorem) | x86-64 Linux, GCC with C++, and a [HOLTrace](https://holtrace.cr.yp.to/) export of your proof |
+| Check a HOL Light theorem of your own | [Check your own theorem](#check-your-own-theorem) | x86-64 Linux, GCC, a [HOLTrace](https://holtrace.cr.yp.to/) export, and C++ for the fast launcher |
 | See how it works | [A walkthrough](HOW_IT_WORKS.md) starting from a proof you can read in full, and the [FAQ](FAQ.md) | |
 | Read about it | The [paper](paper/itp/paper.pdf), or its [extended version](paper/itp/extended/paper.pdf) with a guide to the proofs | |
 | Know what to trust | [The theorem](#what-the-machine-code-theorem-says) and [what it assumes](#what-has-to-be-trusted) | |
@@ -111,22 +111,32 @@ than it uses, so a low `ulimit -v` can prevent startup.
 
 ## Check your own theorem
 
-Write down what you want proved in one file, get the proof in another,
-and run
+Put the statements you want proved in `goals.50`. Each extra axiom there
+requests a theorem. HOL Light can write this file from a script that
+uses `CHEAT_TAC` as the entire proof of each request. Get a separate
+`allegedproof.50` from anyone who claims to have proved them.
+
+**For a machine-code proof starting with both files**, try the small
+[`build/requests` checker](REQUESTS.md). No HOL Light installation is
+needed. This example checks a proof of `MONO_EXISTS`.
 
 ```sh
-build/check goals.50 allegedproof.50
+make requests
+build/requests tests/mono-goals.50 tests/mono-proof.50
 ```
 
-`goals.50` is yours. It contains the definitions you mean, and each theorem
-you want is stated there as an extra axiom. HOL Light writes such a file
-from a script that ends its proofs with `CHEAT_TAC`. `allegedproof.50` can
-come from anyone or anything. The command succeeds only if every step in
-it is correct, it uses no axioms beyond HOL Light’s three, it proves
-**all** your goals and it means the same by the symbols in them.
+Run `build/requests goals.50 allegedproof.50` on your own files.
+[`HT_GOALS_MACHINE`](proof/rq_machine.ml) proves that the call returns
+under its memory contract. Success gives an exact request count and a
+proof of every request without hypotheses, using the three standard
+axioms and checked definitions that agree on shared names. You can
+also supply several proof files in order. This implementation uses
+lists and is practical for small examples.
 
-An example is included. It needs a C++17 compiler, which `build-essential`
-provides, and no HOL Light.
+**For large proofs**, `build/check goals.50 allegedproof.50` runs the
+published Fermat checker. Its C++ front end interprets the goals and
+builds the task outside the machine-code proof. Try the included
+example with a C++17 compiler.
 
 ```sh
 make goals-checker
@@ -153,13 +163,8 @@ number of theorems, for example none by accident.
 If you check many attempts at the same theorem, or have only a proof file
 and want to see what it proves, use the [task launcher](TASKS.md) instead.
 It saves the goal and its definitions in a file for you to review once.
-Both programs run the same proved bytes as `build/verified-holtrace`.
-
-For small examples, a separate [HOL Light checker](REQUESTS.md) proves
-the result directly from the bytes of both files. It also checks a
-sequence of proof files with imports from earlier ones. This proof
-covers the interpretation of the goals. The C++ front end of `build/check`
-remains outside the machine-code proof.
+The task launcher and `build/check` run the same proved bytes as
+`build/verified-holtrace`.
 
 ## Words used here
 

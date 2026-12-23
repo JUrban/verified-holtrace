@@ -107,6 +107,12 @@ build/check --expect 1 goals.50 allegedproof.50
 this step by step. The goals file fixes the statement and what its symbols
 mean. The proof file can come from anyone.
 
+For small traces, `make requests` builds a [separate x86 checker](REQUESTS.md)
+whose proof covers **both** original files, including how the requests
+are read and counted. Run `build/requests goals.50 allegedproof.50`.
+You can append more proof files that use results from earlier ones.
+The fast `build/check` command above interprets goals in C++.
+
 With just a proof file, the [task launcher](TASKS.md) can suggest the last
 claim and the definitions it depends on. Compare the statement, permitted
 axioms and definitions with what you intended, then keep the approved task

@@ -41,21 +41,18 @@ substitution and binder work per claim.
 
 ## Checking goals of your choice
 
-The [functional theorem](REQUESTS.md) now starts at the bytes of both
-files. The [fast launcher](GOALS.md) still prepares a task in C++.
+The [raw-file x86 theorem](REQUESTS.md) now covers the goals, the
+ordered proof files, return, the count and the claims that discharge
+the requests. The [fast launcher](GOALS.md) still prepares a task in C++.
 
-1. Build a separate x86 program for the two inputs. Prove return on
-   every input under the memory contract, and on success prove the
-   result and count of [`ht_check_goals`](proof/two_files.ml). Keep
-   the published image available. The [structural pass](proof/proof_index.ml)
-   can reuse an existing single-file check on matching profiles.
-2. Share names and type keys while resetting local indices and the
-   theorem archive between files. Check declarations at introduction,
-   including witnesses. If an index proposes matches, verify them and
-   account for every request, including duplicates.
-3. Use [the file induction](proof/request_files.ml) for earlier imports.
-   Test the twenty Fermat segments. A separate tool could still emit
-   a single merged trace for other checkers.
+1. Measure the cost of list indexing, allocation and repeated term
+   traversals on progressively larger stock-pruned proofs. Keep
+   `HT_REQUESTS_MACHINE_HISTORY` as the contract for faster versions.
+   The [structural pass](proof/proof_index.ml) can reuse an existing
+   single-file check on matching profiles.
+2. Scale the [ordered import check](proof/request_files.ml) to the
+   twenty Fermat segments. A separate tool could still emit a single
+   merged trace for other checkers.
 
 ## Reclaiming the archive
 

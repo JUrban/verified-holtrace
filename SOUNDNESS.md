@@ -1508,8 +1508,8 @@ and undischarged hypotheses. Both theorems concern the same instructions.
 
 ### What about claims before the last one?
 
-There are now two routes. The [reference checker](REQUESTS.md)
-starts with the original files. [`HT_CHECK_GOALS`](proof/two_files.ml)
+The separate [`build/requests` checker](REQUESTS.md) starts with
+the original files. [`HT_CHECK_GOALS`](proof/two_files.ml)
 proves that every nonstandard `X` in the goals file is derivable with
 empty hypotheses in a checked theory agreeing on shared definitions.
 `HT_CHECK_REQUESTS` permits imports from earlier checked proof files.
@@ -1519,10 +1519,20 @@ are all part of this HOL function. No C++ verdict is a premise.
 The [history theorem](proof/request_history.ml) covers every proof
 claim even with zero requests. The [count theorem](proof/request_count.ml)
 counts qualifying record positions, so duplicates count separately.
-The following paragraphs describe the separate x86 route.
+
+[`HT_GOALS_MACHINE`](proof/rq_machine.ml) lifts this result to a returning
+x86 call. `HT_REQUESTS_MACHINE_HISTORY` covers the whole series, including
+the count and the existence of matching proof claims. The caller supplies
+the [program and original file mappings](proof/rq_layout.ml), the stack,
+arena and budget. A positive result in `RAX` is one plus the count. Zero
+makes no logical claim. These theorems use their own [native runtime](src/requests.S)
+and [instruction table](src/requests.inc). The [C loader](src/request_launch.c)
+is outside the theorem and does no parsing of HOLTrace data.
+
+### How does the fast goals launcher use the published image?
 
 The [two-file launcher](GOALS.md) passes a proof with a generated suffix
-and one closed task to the same image. Each request appears in the
+and one closed task to the published Fermat image. Each request appears in the
 suffix as an explicit claim with empty hypotheses, including requests
 with free variables. For zero requests the suffix proves a reflexive
 equation. [HT_TASK_ACCEPT](proof/typed_requirements.ml) gives

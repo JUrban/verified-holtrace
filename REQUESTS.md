@@ -1,41 +1,124 @@
 # Can we prove the result starting with both files?
 
-Yes, in HOL Light. [`HT_CHECK_GOALS`](proof/two_files.ml) starts with
-the bytes of `goals.50` and `allegedproof.50`. If the checker returns
-`SOME n`, the proof supplies a checked theory over eta, choice and
-infinity. **Every nonstandard `X` in the goals file is a theorem of
-that theory with no hypotheses.** The two files agree on every
-constant and type they both define. Every request is expressed in
-their shared language. The count includes repeated requests.
+**Yes, down to x86-64.** Give `build/requests` two ordinary HOLTrace
+files. In `goals.50` each extra axiom (`X`) asks for a theorem. The
+second file has to prove them all. [`HT_GOALS_MACHINE`](proof/rq_machine.ml)
+says the call returns on every input under its memory contract. On
+success it counts those requests and proves that **every one follows
+without hypotheses from the three standard HOL axioms in a checked
+theory**. That theory agrees with the goals file on shared definitions
+and contains every symbol needed by the requests.
 
 D. J. Bernstein proposed this interface and asked for a theorem
-connecting both files to the result. There are two ways to run a check.
-
-| Program | What the proof covers | Intended use |
-|---|---|---|
-| [`scripts/check-requests.sh`](scripts/check-requests.sh) | HOL Light proves an evaluation on the actual byte lists and applies the soundness theorem. No task, pins, generated suffix or C++ interpretation enters the theorem. | Small examples and auditing the specification. Multiple proof files are supported. |
-| [`build/check`](GOALS.md) | The x86 theorem covers the checker call on a task and an augmented proof. C++ reads the goals and prepares that call. | Fast checking of large proofs against one goals file. |
-
-**The two-file machine-code theorem is open.** The first checker is
-a total HOL function. The theorem does not prove that the shell,
-OCaml or the HOL Light evaluator will return on every input. The
-second uses the released 26,621-byte image with its existing call
-contract. The two interfaces have different acceptance conditions.
+connecting both files to the answer. The program can also take a
+sequence of proof files. A proof may import a theorem already
+established in an earlier file. The same proof of the machine code
+covers zero requests, repeated requests and imports.
 
 ## How can I try it?
 
+On x86-64 Linux, use GCC and Make. The tests also need Python 3 and
+GNU binutils. Running the program needs no HOL Light installation.
+
+```sh
+make test-requests
+build/requests tests/mono-goals.50 tests/mono-proof.50
+build/requests tests/pack-goals.50 tests/pack-pruned.50
+build/requests tests/request-goals.50 tests/request-first.50 tests/request-next.50
+```
+
+The commands after the tests accept 1, 1 and 2 requests respectively.
+The first checks 302 claims from HOL Light's `MONO_EXISTS` using all
+ten inference rules. The second uses a pruned type definition. The last
+uses an import. Reversing the two proofs makes it fail.
+
+| Which program? | What the proof covers | Intended use |
+|---|---|---|
+| `build/requests` | The x86 call on all the original file bytes, including the interpretation of the goals and the count. | Small traces and ordered proof files. |
+| [`scripts/check-requests.sh`](scripts/check-requests.sh) | HOL Light proves an evaluation of the same specification on literal byte lists and applies the soundness theorem. | Inspecting individual instances in HOL Light. |
+| [`build/check`](GOALS.md) | The published x86 call on a task and an augmented proof. C++ interprets the goals and prepares that call. | Fast checking of large proofs against one goals file. |
+
+The programs can reject different inputs. In particular, `build/requests`
+uses a simple list representation with no reclamation. Constructing the
+lists alone takes 16 bytes per input byte. Index lookups walk lists and
+the checker allocates intermediate results throughout the call. It is
+intended for much smaller traces than the published Fermat checker.
+
+The defaults are a 1 GiB arena (`--mib 1024`) and ten billion instruction
+fetches from the program table (`--ticks 10000000000`). A successful
+call prints the count and exits with status 0. Exit 100 means rejection,
+including resource exhaustion. Exit 111 reports setup or usage errors.
+Keep the files unchanged until the call returns.
+
+## What exactly is proved about the x86 code?
+
+Here is [`HT_GOALS_MACHINE`](proof/rq_machine.ml). The byte lists `gs`
+and `bs` are the contents of the goals and proof files.
+
+```text
+!pc r l d t f n gs bs.
+  ensures x86
+    (ht_request_call pc r l d t f n gs [bs])
+    (\s. read RAX s = word 0 \/
+         ht_requests_proved (MAP val gs) (val(read RAX s) - 1))
+    (rq_restored r l d)
+```
+
+* **Entry.** The [caller](src/request_launch.c) supplies the fixed
+  code and program table, an array of addresses and lengths starting
+  with the goals file, a proof count, arena bounds and a budget. The
+  [layout](proof/rq_layout.ml) specifies address bounds and separation.
+  It places no syntax or validity condition on the files. There is no
+  precomputed task, declaration list, proof suffix or parser verdict.
+* **Return.** `ensures` uses `eventually`. Even on malformed bytes or
+  zero budget the modeled call reaches its return address. The
+  [frame](proof/rq_abi.ml) specifies the returned stack pointer, preserves
+  the saved registers and confines writes to the arena and two saved
+  words below the return address.
+* **Answer.** A zero in `RAX` makes no assertion. A positive value is
+  one plus the exact number of nonstandard `X` positions. Thus 1 means
+  successful checking with **zero** requests. `ht_requests_proved` gives
+  the [logical conclusion below](#what-exactly-is-the-guarantee).
+* **Evidence in the proof files.** `HT_REQUESTS_MACHINE_HISTORY` also
+  gives a matching hypothesis-free claim in the supplied proof series
+  for each request and derivability of every recorded proof claim.
+  `HT_REQUESTS_MACHINE` relates the returned count directly to the result
+  of evaluating `ht_check_requests` on those bytes.
+
+The proof relies on HOL Light and OCaml, the s2n-bignum x86 model and
+the match between that model and the executing hardware. It starts at
+`rq_check`. Loading the correct program and files, satisfying the ABI,
+providing accessible memory and reporting the result remain outside
+the theorem. An OS failure such as running out of physical memory can
+interrupt a run. C makes no logical decisions about either file.
+
+## How do I replay the machine proof?
+
 Use the [proof build dependencies](REPRODUCE.md#build-and-prove-the-checker).
-Skip setup if HOL Light is already built. The `proof` setup omits
-the large library traces.
+The `proof` setup omits large library traces.
 
 ```sh
 scripts/setup.sh proof
+make prove-requests-machine
+make test-requests
+```
+
+Require successful exit and `REQUEST_MACHINE_CHECKED` in
+`build/requests-machine.log`. The proof checks the native object and
+the program table. The [binary comparison](scripts/check-requests-image.py)
+in `make test-requests` checks both pieces again in the linked executable.
+
+## How do I prove a particular example in HOL Light?
+
+Use the same setup, then run
+
+```sh
 scripts/check-requests.sh --expect 2 tests/goals.50 tests/truth.50
 scripts/check-requests.sh --expect 1 tests/pack-goals.50 tests/pack-pruned.50
 make prove-requests
 ```
 
-The first command after setup should print `proved 2 requests in HOL Light`.
+The first command should print `proved 2 requests in HOL Light`.
 Each invocation starts a fresh HOL Light session and can take minutes.
 The script prints the location of its log. At the end of a successful
 run, look for the equality with `SOME n` on the literal input bytes
@@ -53,7 +136,7 @@ checks theorem closure and runs `check_axioms()`. To replay just the
 `make prove-request-theorems`. Both targets must finish successfully
 and print `REQUESTS_CHECKED`.
 
-The [clean replay log](benchmark/prove-requests.txt) records both runs
+The [earlier clean replay log](benchmark/prove-requests.txt) records both runs
 at [`2aa8ea3`](https://github.com/JUrban/verified-holtrace/commit/2aa8ea32b78261cc599a733c16970da0c26c8656).
 Replaying the general theorems took 290.80 seconds. The full replay
 including 13 acceptances and 14 rejections took 582.02 seconds.
@@ -177,16 +260,16 @@ sed '/^X!$/,+1d' tests/pack-goals.50 |
   cmp - tests/pack-pruned.50
 ```
 
-This addresses missing declaration claims in the reference program.
+Both `build/requests` and the HOL evaluator handle these files.
 The [fast launcher's pruning instructions](GOALS.md) still apply to
 `build/check`. Neither program promises to accept every HOLTrace file.
 
 ## What changes with several proof files?
 
 ```sh
-scripts/check-requests.sh --expect 2 tests/request-goals.50 \
+build/requests tests/request-goals.50 \
   tests/request-first.50 tests/request-next.50
-scripts/check-requests.sh --expect 2 tests/request-goals.50 \
+build/requests tests/request-goals.50 \
   tests/request-next.50 tests/request-first.50
 ```
 
@@ -211,7 +294,7 @@ between the goals and the merged proof.
 
 This is a way to check a sequence of files. It does not emit a merged
 trace. The example exercises the rule on small files. No claim is
-made here about running this evaluator on the twenty Fermat segments.
+made here about running the new checker on the twenty Fermat segments.
 
 ## What can the published image contribute?
 
@@ -227,53 +310,44 @@ The link assumes the existing numbering and single-file profile.
 It is separate from the standalone checker above, which needs neither
 premise.
 
-## How far does the new machine proof go?
+## How does the machine proof work?
 
-`make prove-request-program` replays [RQ_PROGRAM](proof/rq_program.ml).
-Its initial arguments are the raw bytes of the goals file and the raw byte
-lists of the proof files. They use a uniform encoding of lists as pairs.
-A successful execution of [the instruction table](src/requests.inc) in
-[the abstract machine](proof/rq_vm.ml) must produce the encoding of
-`ht_check_requests gs files`. This covers the complete functional checker
-above, including imports. The fuel bounds each execution. Rejection, for
-example because of exhausted space, makes no mathematical claim.
+The proof meets in the middle at a [small instruction set](proof/rq_vm.ml)
+with numbers, pairs, calls, branches and a finite execution budget.
 
-The table contains 9,431 instructions. [Specialization](proof/rq_source.ml)
-turns higher-order functions into first-order procedures by fixing the
-functional arguments and passing their free variables. [Code
-generation](proof/rq_emit.ml) reconstructs proofs of the individual
-branches from equations in HOL. A missing equation, such as a projection on
-an empty list, goes to rejection. [One induction](proof/rq_link.ml) on the
-execution budget discharges all 409 procedure contracts, including recursive
-calls. The proof checks the table against the committed file. Compiler
-correctness is needed only for this output and the HOL kernel checks it.
+1. **From HOL to instructions.** [Specialization](proof/rq_source.ml)
+   fixes higher-order arguments and passes their free data explicitly.
+   The [emitter](proof/rq_emit.ml) constructs instruction sequences and
+   [proofs of their branches](proof/rq_cert.ml) from HOL equations.
+   A missing equation, such as a projection on an empty list, goes to
+   rejection. [Simultaneous induction](proof/rq_link.ml) on the budget
+   discharges the procedure contracts, including recursive calls.
+   [`RQ_PROGRAM`](proof/rq_program.ml) proves that a successful run of
+   [this exact table](src/requests.inc) returns the encoding of
+   `ht_check_requests gs files`. The kernel checks the result for this
+   program. No general correctness assumption about the compiler enters
+   the proof. `make prove-request-program` replays this part alone.
+2. **From x86 to instructions.** HOL Light checks the [940 bytes of
+   native code](proof/rq_x86.ml) against the assembled object. The
+   [block proofs](proof/rq_blocks.ml) use s2n-bignum's instruction
+   semantics. The [memory relation](proof/rq_memory.ml) represents
+   numbers by even words and immutable pairs by odd tagged addresses.
+   The heap grows up and the operand stack grows down. The proof of
+   [structural equality](proof/rq_compare.ml) accounts for its scratch
+   stack. [Dispatch](proof/rq_dispatch.ml) and the [loop](proof/rq_loop.ml)
+   establish the instruction semantics or return zero. Every fetch spends
+   one tick. Separate inductions handle work within an instruction.
+3. **From file bytes to return.** The [input loop](proof/rq_files.ml)
+   reads the descriptors and [builds lists](proof/rq_bytes.ml) backwards,
+   preserving file and byte order. [Initialization](proof/rq_start.ml)
+   supplies the arguments at the entry point. [`RQ_RUNTIME`](proof/rq_abi.ml)
+   covers the call, including an early return if space runs out. The
+   [composition](proof/rq_machine.ml) reads each instruction from memory,
+   connects the two results, then applies the functional count and
+   derivability theorems.
 
-This is an intermediate theorem. The remaining layer must show that the
-native code builds those input values, executes that table and returns a
-count or rejection. The released single-task checker has a different
-implementation and proof.
-
-### Experimental native runner
-
-Run the new code separately with
-
-```sh
-make test-requests
-build/requests tests/request-goals.50 tests/request-first.50 tests/request-next.50
-```
-
-The expected output is `accepted 2 requests`. The two identical requests
-are counted separately. Swapping the proofs gives exit 100. The native
-regressions cover all 27 functional examples and four additional boundary
-cases. The [loader](src/request_launch.c) maps regular files and supplies
-their lengths, a work area, the program and a budget. Keep the files
-unchanged throughout the call. The default limits are 1 GiB and ten
-billion instructions (`--mib N` and `--ticks N`). File conversion allocates
-16 bytes per input byte before checking. There is no reclamation. This
-implementation is intended for small examples while working on the
-machine proof. Exit 100 includes exhausted resources. The launcher reports
-setup failures separately with exit 111.
-
-[The x86 model](proof/rq_x86.ml) decodes the complete runtime. Its
-refinement to `RQ_PROGRAM` is still in progress. This target does not
-replace `build/check` or change `build/verified-holtrace`.
+The instruction table is part of the program. Each eight-byte row stores
+three little-endian 16-bit fields followed by two unused bytes. The proof
+constrains the three fields. The executable comparison checks the zero
+padding as well. This is a separate image from the 26,621-byte
+`.ht_start` used by `build/verified-holtrace` and `build/check`.

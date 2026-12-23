@@ -4,10 +4,11 @@ Yes. D. J. Bernstein suggested using two HOLTrace files. You supply
 `goals.50` independently of the proof author. Each nonstandard axiom
 in it requests a theorem. The second file has to prove them all.
 
-This page describes the fast `build/check` launcher. To obtain a HOL
-Light theorem from **both original files**, or to use several proof
-files in sequence, see the [proof-producing reference checker](REQUESTS.md).
-It also handles pruned type introductions with missing equation claims.
+This page describes the fast `build/check` launcher. For a machine-code
+theorem starting with **both original files**, see the separate
+[`build/requests` checker](REQUESTS.md). It can check several proof
+files in sequence and handles pruned type introductions with missing
+equation claims. Its current implementation is for small traces.
 
 On x86-64 Linux, use the [usual build tools](README.md#try-it-yourself)
 and a C++17 compiler. The small example needs no prover installation.
