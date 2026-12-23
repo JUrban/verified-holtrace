@@ -133,11 +133,21 @@ the call returns. Success gives the exact request count and a proof
 of each request without hypotheses, using the three standard axioms and
 checked definitions that agree on shared names. The launcher can supply
 untrusted hints. Both modes check their inputs in proved code.
-The [clean HOL Light replay](benchmark/prove-holtrace-goals-types.txt)
-covers both modes, the x86 memory setup and the check that user-defined
-types have the same names in both files. We also
-[tested the loader](benchmark/holtrace-goals-types.txt) on the published
-Fermat certificate and the user-defined type example.
+
+**The two files can introduce types in different orders.** For example,
+[four requests about the reals](MANY.md#what-about-real-numbers) from a
+fresh HOL Light session use type number 7 for `real`. The library uses
+13. The checker verifies the names and definitions and [transports
+the proof](proof/operator_transfer.ml) back to the original numbering.
+To try it with the ordinary output of `holtrace-prune`, run
+
+```sh
+make reference
+build/holtrace-goals --expect 4 tests/real-requests.50 build/hol_lib.50
+```
+
+See the [HOL Light replays](MANY.md#how-do-i-reproduce-the-proof)
+and [loader audits](MANY.md#what-does-the-launcher-still-do).
 
 * **One large proof.** Answers can occur anywhere. In the [Fermat
   example](MANY.md#can-i-ask-for-several-arithmetic-theorems-too), one

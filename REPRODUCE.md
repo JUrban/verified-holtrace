@@ -239,14 +239,22 @@ then `proof/scale_machine.ml`. The clean proof target uses no checkpoints.
 For the [combined checker](MANY.md), build and audit both modes with
 `make test-holtrace-goals`. After installing the proof dependencies,
 run `make prove-holtrace-goals`. It creates a private wide tree, selects
-the [combined test](proof/goals_test.ml) with `goals_basis` in
+the [combined test](proof/goals_test.ml) and [soundness proof](proof/goals_sound.ml) with `goals_basis` in
 [wide.py](scripts/wide.py) and checks the inferred instruction tables
 against `src/goals.inc` and `src/requests.inc`. The final marker is
 `HOLTRACE_GOALS_CHECKED`. The [clean replay at `fc0afb4`](benchmark/prove-holtrace-goals-types.txt)
 includes the mapping proof and user-defined type checks. A separate
 `make prove-requests-arena` replay checked the earlier streaming program
-with its original instruction table. The [native checks](benchmark/holtrace-goals-types.txt)
-include the image comparison, library requests and entry audits.
+with its original instruction table. The [native checks](benchmark/holtrace-goals-order.txt)
+include the image comparison, library requests and entry audits with
+different type introduction orders.
+
+To try independently generated goals with the library exports, run
+`make reference holtrace-goals` and `python3 tests/goals-reals.py --stock`.
+For the [ordinary prune and fresh export](MANY.md#what-about-real-numbers),
+`scripts/real-requests.sh` uses a separate HOL Light 3.1.0 tree with
+the HOLTrace and OCaml dependencies from `make setup`. Run
+`cmp build/real-requests.50 tests/real-requests.50` to check the bytes.
 
 For incremental work in that tree, suitable
 checkpoint boundaries are `proof/scale_bridge.ml`, `proof/echo_machine.ml`,

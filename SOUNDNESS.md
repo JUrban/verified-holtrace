@@ -1575,7 +1575,7 @@ proof. That choice affects completeness. A nonzero answer in either
 mode gives [`ht_requests_proved`](proof/request_answer.ml). The count
 plus one is in `RAX` for general calls and `R12` for streaming calls.
 
-The [streaming postcondition](proof/echo_sound.ml) requires a claim
+The [combined streaming postcondition](proof/goals_sound.ml) requires a claim
 without hypotheses in the original file for each request. The [boundary
 proof](proof/echo_prefix.ml) excludes a partial last line. The [copy
 proof](proof/echo_copy.ml) follows empty substitutions back into the
@@ -1598,6 +1598,28 @@ owners therefore forces the name and index to identify the same entry.
 `HT_PROBE_IDENTIFIES` and `HT_PROBE_INCLUSION` recover exact retention
 of the declarations before the copy argument uses them. No assumption
 about the proposer's name lookup enters the theorem.
+
+The two files can number subset operators differently. The proposer
+writes suggested swaps as ordinary type-variable rows in the appendix.
+The [goals program](proof/goals_test.ml) applies the resulting permutation
+to the goals declarations and request terms before checking retention
+and witnesses. It requires the permutation to fix 0 (`ind`) and checks
+language membership on both sides. A swap sequence always has an inverse,
+even if numbers repeat. Name checks and exact equation comparisons still
+apply to every moved declaration. No matching of names by the launcher
+is assumed.
+
+[`HT_OP_DERIVES` and `HT_OP_THEORY`](proof/operator_plain.ml) show that
+renumbering in the direct calculus preserves derivations and theory
+extensions, including the nonemptiness proofs at type definitions, when
+the permutation preserves the axiom policy. [`HT_MOVE_TYPE`](proof/operator_transfer.ml)
+relates the operation on encoded types to the direct one. `HT_MOVE_POLICY`
+checks the three standard axioms. `HT_MOVE_LANGUAGE`, `HT_MOVE_THEORY`
+and `HT_MOVE_PROOF` apply the swaps in reverse order to the **whole**
+checked theory and each answer. Thus `ht_echo_result` retains witnesses
+in the original proof's numbering, while `ht_requests_proved`
+uses the original goals and a theory in their numbering. No specification
+bytes are rewritten before the call.
 
 The [streaming entry conditions](proof/arena_layout.ml) concern only
 the initial state. `HT_ARENA_VM` translates the VM's byte preservation

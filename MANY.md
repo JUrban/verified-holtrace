@@ -91,7 +91,63 @@ cmp "$work/proof.50" tests/stream-coin.50
 
 ## What about real numbers?
 
-The [real-number specification](tests/real-goals.50) asks for
+Here are [four requests written in HOL Light](tests/real-requests.ml).
+They ask for commutativity of addition and multiplication, `0 + x = x`
+and `0 ≤ abs x`. Each proof in that session is just `CHEAT_TAC`. We
+exported the session and ran `holtrace-prune` on the four names.
+Try the [resulting file](tests/real-requests.50) unchanged against
+Bernstein's independently exported library.
+
+```sh
+make reference holtrace-goals
+build/holtrace-goals --expect 4 tests/real-requests.50 build/hol_lib.50
+```
+
+It prints `accepted 4 requests`. The [test](tests/goals-reals.py)
+finds the four answers at claims 231,065, 231,153, 231,213 and 270,240
+(counting from one). Only the test looks at the theorem labels. Stock
+pruning keeps the proofs needed to introduce the types, leaving 11,806
+claims in the goals file. The [direct run](benchmark/holtrace-goals-order.txt)
+took 66.12 s on one core with a peak RSS of 2.07 GiB. Allow a minute
+or two for this example.
+
+The proof introduces six extra types before `nadd`. These are the
+internal numbers used by the checker, in decimal.
+
+| Operator | Pruned goals | `hol_lib.50` |
+|---|---:|---:|
+| `prod` | 1 | 1 |
+| `num` | 2 | 2 |
+| `nadd` | 5 | 11 |
+| `hreal` | 6 | 12 |
+| `real` | 7 | 13 |
+
+You can use the same file with `build/prime.50`, where the numbers
+already agree, and `build/multi.50`, where they differ.
+Run `python3 tests/goals-reals.py --stock` to check
+the four positions in `hol_lib.50` and try a deliberately wrong answer.
+
+To re-export the goals, install the [build dependencies](REPRODUCE.md)
+and run
+
+```sh
+make setup
+scripts/real-requests.sh
+cmp build/real-requests.50 tests/real-requests.50
+```
+
+The [script](scripts/real-requests.sh) uses a separate HOL Light
+[3.1.0 checkout](https://github.com/jrh13/hol-light/tree/37af947830f04a0dbd68b141b8148b63ae7c313c)
+to match the library's definitions. It leaves the prover used for the
+machine proof alone. A later HOL Light revision can change even the
+binder names in definitions, which still matter here. Use fresh binder
+names for the requests themselves. With identical names the exporter's
+theorem sharing can reuse a library proof and leave no new `X`. Always
+use `--expect` when you know how many statements you meant to ask for.
+
+### Can I use smaller goals files?
+
+Yes. The [extracted specification](tests/real-goals.50) asks for
 commutativity of addition and multiplication, `0 + x = x` and
 `0 ≤ abs x`. It also asks for the eleven nonemptiness witnesses used
 to introduce types through `real`, giving **15 requests**. The second
@@ -103,16 +159,16 @@ make reference holtrace-goals
 build/holtrace-goals --stream --expect 15 tests/real-goals.50 build/hol_lib.50
 build/holtrace-goals --stream --expect 15 tests/real-goals.50 build/multi.50
 build/holtrace-goals --stream --expect 9 tests/real-prime-goals.50 build/prime.50
+build/holtrace-goals --expect 9 tests/real-prime-goals.50 build/hol_lib.50
 python3 tests/goals-reals.py
 ```
 
 The [extraction script](scripts/real-goals.py) takes the four statements
 from `hol_lib.50`, replaces their proofs and the witness proofs with `X`
-requests and runs the stock pruner. Keeping the type introductions in
-order preserves their numbers. The [smaller specification](tests/real-prime-goals.50)
+requests and runs the stock pruner. The [smaller specification](tests/real-prime-goals.50)
 comes from `prime.50`, where only five types have been introduced by
-the time `real` appears. Using this smaller file with `hol_lib.50`
-fails because the numbers differ.
+the time `real` appears. All nine requests also pass on `hol_lib.50`.
+Changing the proposed number of `real` to that of `hreal` fails.
 
 These are requests **extracted from the library**. Review the
 statements and definitions in the goals file. The theorem starts
@@ -120,7 +176,23 @@ with those bytes. The [test](tests/goals-reals.py) rebuilds the two
 files and compares the answer positions against the original labels
 and type definitions. It also redirects the last answer to the proof
 of commutativity of multiplication and requires rejection. The
-[run log](benchmark/holtrace-goals-types.txt) records every answer.
+[run log](benchmark/holtrace-goals-order.txt) records every answer.
+
+The number of requests is a poor guide to the cost of the goals pass.
+The [entry audit](tests/goals-entry.py) measured these two passes
+against the same `hol_lib.50`. Each includes checking the specification,
+comparison words and appendix. The measurements exclude searching and
+running the proof engine.
+
+| Goals file | Requests | VM instructions | Pair storage | Time in GDB |
+|---|---:|---:|---:|---:|
+| Stock-pruned `real-requests.50`, type witnesses proved in the file | 4 | 11,499,706,689 | 1,850,036,352 bytes | 64.835 s |
+| Extracted `real-prime-goals.50`, type witnesses requested | 9 | 148,138,643 | 141,630,688 bytes | 0.779 s |
+
+These are different specifications. The second explicitly asks for
+five additional theorems. Its much shorter proof history saves work
+in the list-based reader. The first exceeds both the 1 GiB and the
+10 billion instruction defaults used for small specifications.
 
 ## Can I ask for several arithmetic theorems too?
 
@@ -205,18 +277,21 @@ The streaming restrictions matter in practice.
 
 * Keep the specification small. [Prune it to the intended statements](REQUESTS.md#can-i-export-the-goals-and-proof-independently).
   The list evaluator reads the goals and the proposed comparisons and
-  appendix. `--mib` and `--ticks` limit that evaluator. The proof stage
+  appendix. `--mib` and `--ticks` limit that evaluator. Defaults are
+  1,024 MiB and 10 billion instructions. For a streaming call with
+  **goals** larger than 128 KiB they rise to 4,096 MiB and 50 billion
+  instructions. Explicit limits take precedence. The proof stage
   retains the finite work list and visit budgets of the released engine.
 * Keep all declarations from the specification and the nine standard
   basis definitions in the proof, with their `C` or `D` equation claims.
   See [task-prune.py](scripts/task-prune.py). Even zero requests can
   fail if a basis declaration is missing.
-* Shared type operators need the same name and number. `prod` and `num`
-  have reserved numbers 1 and 2. For any other new operator the number
-  is three plus the count of earlier type introductions in that file.
-  An extra type before a shared one can therefore cause rejection. The
-  [general mode](REQUESTS.md) can handle different numberings on short inputs.
-  Shared declarations must match exactly. For a basis symbol absent
+* Shared type operators need the same name and definition. Their order
+  of introduction can differ. `prod` and `num` have reserved numbers 1
+  and 2. For any other new operator the number is three plus the count
+  of earlier type introductions in that file. Shared declarations must
+  match exactly after renumbering, including binder names and type
+  variables. For a basis symbol absent
   from the specification, the proof can supply a different spelling of
   bound variables. This matters for `ONE_ONE` and `ONTO` in the standard
   `prime.50` export.
@@ -255,6 +330,15 @@ quantified variables collapsed into one. [Other cases](tests/requests-many.py)
 include a forged proof step, an open theorem, a nonempty substitution
 and a bad inference after the answers.
 
+If the files number types differently, the proposer adds a list of
+swaps at the start of the appendix. For instance `a%7-D` suggests
+swapping 7 with 13 (base 32). These are ordinary unused type-variable
+records in the proof. The [goals pass](proof/goals_test.ml) reads the
+suggestions, checks that their composition fixes `ind` and applies it to
+the requested statements and declarations. A sequence of swaps cannot
+merge two operators. It can still give the wrong correspondence, so
+the checker verifies both names and definitions in the proof.
+
 For types beyond `prod` and `num` the engine's equation comparison
 identifies an operator by number. Its name is missing from those words.
 The [combined test](proof/goals_test.ml) also requires a short sequence
@@ -284,17 +368,21 @@ valid on its own and fails against the specification.
 2. [`HT_REQUESTS_MACHINE_HISTORY`](proof/rq_machine.ml) gives witnesses
    in a series of small proofs. In the streaming mode,
    [`HT_ARENA_ENTRY_MACHINE`](proof/reserve_entry.ml) gives
-   [`ht_echo_result`](proof/echo_sound.ml), including witnesses in
+   [`ht_echo_result`](proof/goals_sound.ml), including witnesses in
    the **original** proof. Both results cover every proof claim.
 3. [`HT_ECHO_ROWS`](proof/echo_copy.ml) follows even a chain of copied
    theorems back to the original archive. The [prefix proof](proof/echo_prefix.ml)
    splits at the checked line boundary. The appendix cannot install
    a declaration or an axiom.
-4. [`HT_ECHO_FRONT`](proof/echo_program.ml) and [`RQ_PROGRAM`](proof/rq_program.ml)
+4. [`HT_OP_DERIVES` and `HT_OP_THEORY`](proof/operator_plain.ml)
+   transport derivations and theory extensions under operator renaming.
+   [`HT_MOVE_LANGUAGE`, `HT_MOVE_THEORY` and `HT_MOVE_PROOF`](proof/operator_transfer.ml)
+   undo the swaps, so the final statement refers to the goals as written.
+5. [`HT_ECHO_FRONT`](proof/echo_program.ml) and [`RQ_PROGRAM`](proof/rq_program.ml)
    check both instruction tables. [The build script](scripts/wide.py)
    selects [the combined test](proof/goals_test.ml) and `src/goals.inc` only in
    the private tree for `--goals`.
-5. [`HT_MAPPED_ENTRY`](proof/arena_layout.ml) derives the internal
+6. [`HT_MAPPED_ENTRY`](proof/arena_layout.ml) derives the internal
    layout from the external buffers and mapping. The [memory proof](proof/reserve_entry.ml)
    shows what survives the first stage. The [arena proof](proof/reserve_machine.ml)
    connects the [assembly builder](src/reserve.S) to the published starter
@@ -330,7 +418,7 @@ Linux mapping success, the ABI adapter or the printed message. Search
 quality can affect acceptance. No successful theorem or declaration
 comparison is assumed at entry.
 
-We tested these assumptions [on the running binary](benchmark/holtrace-goals-types.txt).
+We tested these assumptions [on the running binary](benchmark/holtrace-goals-order.txt).
 At `rq_check` the [GDB test](tests/goals-entry.py) compared all
 2,032,863,302 proof bytes with the original Fermat file, checked the
 817-byte appendix separately, matched 30 shared vectors and read back
@@ -342,6 +430,8 @@ Linux with GDB and the published proof, run
 ```sh
 make test-holtrace-goals-entry
 python3 tests/goals-entry.py --coin
+# With hol_lib.50 from make reference
+python3 tests/goals-entry.py --reals
 python3 tests/goals-entry.py --fermat
 ```
 
@@ -353,7 +443,12 @@ python3 scripts/check-requests-image.py --goals
 make prove-holtrace-goals
 ```
 
-The [clean replay](benchmark/prove-holtrace-goals-types.txt) of the
+The [operator-order revision](https://github.com/JUrban/verified-holtrace/tree/955329a)
+passed the incremental HOL Light replay and closing audit. It uses
+9,459 rows of the existing 9,467-row table. The [image check](benchmark/holtrace-goals-order.txt)
+compares the new table and the unchanged x86 routines with the native build.
+
+The [earlier clean replay](benchmark/prove-holtrace-goals-types.txt) of the
 [type and mapping revision](https://github.com/JUrban/verified-holtrace/tree/fc0afb4)
 passed in 52 minutes 8 seconds on this host. HOL Light started from the
 base logic without checkpoints. All 54 audited theorem statements and

@@ -47,10 +47,12 @@ sets up the streaming store from one sparse mapping. The [C++ launcher](GOALS.md
 still handles cases outside the streaming profile at scale.
 
 1. Compare definitions when introduced so pruning can omit the
-   corresponding theorem claims. The [type-name check](proof/echo_identify.ml)
-   now handles user-defined operators with matching numbers. Allow
-   different introduction orders. The goals pass still uses lists. Measure its costs separately
-   on large specifications.
+   corresponding theorem claims. [Different type introduction orders](proof/operator_transfer.ml)
+   now work. The next cost to tackle is the list-based goals pass. The
+   [ordinary-pruned real requests](MANY.md#what-about-real-numbers) retain
+   11,806 claims. The [goals pass alone](benchmark/holtrace-goals-order.txt)
+   took 11.5 billion VM instructions. Profile table lookups and term
+   traversals on this fixed input before changing the implementation.
 2. Scale the [ordered import check](proof/request_files.ml) to the
    twenty Fermat segments. A separate tool could still emit a single
    merged trace for other checkers.
