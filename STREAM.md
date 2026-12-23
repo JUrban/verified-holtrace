@@ -298,6 +298,25 @@ to the proof engine and the return to the adapter. As elsewhere the
 trust boundary includes HOL Light, OCaml, the s2n-bignum x86 model,
 the OS and hardware.
 
+### Can I inspect the actual call?
+
+On Linux with GDB, Python support in GDB and permission to debug a
+child process, run `make test-requests-entry` with the published
+`build/fermat-sparse.50` in place.
+
+The [test](tests/requests-entry.py) stops at `rq_check`, compares the
+goals bytes with the file and checks that all 30 vector descriptors
+use the same addresses in the two stages. It checks lengths in bytes
+against lengths in words, inspects the stack at the transfer and calls
+the [existing entry test](tests/entry.py) just after startup. That test
+reads the entire proof mapping, checks the initialized tables and looks
+for overlapping regions. The last breakpoint checks the returned verdict,
+request count and stack pointer before the adapter reports the result.
+The [recorded run](benchmark/requests-large-cases.txt) checked
+2,032,863,302 proof bytes, 3,603 manifest rows and 61 disjoint regions.
+This tests one execution of the C loader. It gives no general proof
+about the caller.
+
 ## How do I replay it?
 
 ```sh

@@ -94,3 +94,25 @@ changed last claim 100 proof engine rejected after 52629112 claims (fixed limits
 	Signals delivered: 0
 	Page size (bytes): 4096
 	Exit status: 0
+
+Live call on the same proof
+---------------------------
+
+Fresh git archive 9a2bbdc25c7889ddfba2dd49812f3c8527efe0eb
+The GDB check ran separately from the benchmark. The relevant output was
+
+taskset -c 18 /usr/bin/time -v make test-requests-entry
+GOALS_ENTRY_CHECKED 51020 goal bytes, 30 shared vectors
+ENTRY_CHECKED 2032863302 bytes, 3603 manifest rows, 61 disjoint regions
+GOALS_RETURN_CHECKED verdict=1 count+1=2
+accepted 1 requests
+
+Regression of the published checker using the same audit code.
+The inputs in order are prime.50, multi.50 and twice fermat-pruned.50,
+first without and then with huge page advice.
+
+CPU=18 taskset -c 18 make test-checker-entry
+ENTRY_CHECKED 2398513 bytes, 94 manifest rows, 33 disjoint regions
+ENTRY_CHECKED 878049841 bytes, 889 manifest rows, 33 disjoint regions
+ENTRY_CHECKED 3915837298 bytes, 3608 manifest rows, 60 disjoint regions
+ENTRY_CHECKED 3915837298 bytes, 3608 manifest rows, 60 disjoint regions
