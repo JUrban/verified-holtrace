@@ -155,25 +155,28 @@ request, review the exported bytes. The machine theorem begins there.
 ## How much does searching cost?
 
 On the published `fermat-sparse.50`, saving and reusing a 16,893-byte
-hint file cut about 15 seconds from each subsequent two-request check.
-With hints the two-request command took 11–14% longer than the fixed
+hint file cut about 13–15 seconds from each subsequent two-request check.
+With hints the two-request command took 13–14% longer than the fixed
 Fermat task. All three commands checked the whole proof on every run.
 
 | What the command checked | No page advice | Huge pages requested |
 |---|---:|---:|
-| `verified-holtrace fermat`, built-in Fermat task | 46.05 s | 44.95 s |
-| `holtrace-goals --hints`, Fermat and `T` | 52.53 s | 49.75 s |
-| `holtrace-goals`, same requests with search | 67.07 s | 64.72 s |
+| `verified-holtrace fermat`, built-in Fermat task | 39.88 s | 40.29 s |
+| `holtrace-goals --hints`, Fermat and `T` | 45.06 s | 46.05 s |
+| `holtrace-goals`, same requests with search | 59.75 s | 58.61 s |
 
-These are [medians of three runs per cell](benchmark/holtrace-goals.json)
-at [`b2fc71e`](https://github.com/JUrban/verified-holtrace/tree/b2fc71e),
-before the type-name change. We rotated the three commands on one core of a Xeon Platinum
+These are [medians of three runs per cell](benchmark/holtrace-goals-types.json)
+at [`fc0afb4`](https://github.com/JUrban/verified-holtrace/tree/fc0afb4).
+We rotated the three commands on one core of a Xeon Platinum
 8173M with a warm input. Other jobs shared the host. Compare within a
 column. We did not measure actual huge-page coverage here. Peak RSS
 across the six runs per command was 11.61, 13.66 and 13.67 GiB
 respectively. Both two-request runs include copying the proof, checking
 the goals file and checking the 817-byte appendix. The built-in task
-reads the proof directly. To repeat the [experiment](benchmark/holtrace-goals.py)
+reads the proof directly. The fixed task also ran faster here than in
+the [earlier series](benchmark/holtrace-goals.json), so a difference
+between series cannot isolate the effect of the new type check.
+To repeat the [experiment](benchmark/holtrace-goals.py)
 use Python 3.11 or later and choose an available CPU in place of 18.
 
 ```sh
