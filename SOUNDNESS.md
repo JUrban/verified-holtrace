@@ -1508,6 +1508,19 @@ and undischarged hypotheses. Both theorems concern the same instructions.
 
 ### What about claims before the last one?
 
+There are now two routes. The [reference checker](REQUESTS.md)
+starts with the original files. [`HT_CHECK_GOALS`](proof/two_files.ml)
+proves that every nonstandard `X` in the goals file is derivable with
+empty hypotheses in a checked theory agreeing on shared definitions.
+`HT_CHECK_REQUESTS` permits imports from earlier checked proof files.
+The [comparison of declarations](proof/request_names.ml), the
+[request reader](proof/request_reader.ml) and the [matching rule](proof/request_match.ml)
+are all part of this HOL function. No C++ verdict is a premise.
+The [history theorem](proof/request_history.ml) covers every proof
+claim even with zero requests. The [count theorem](proof/request_count.ml)
+counts qualifying record positions, so duplicates count separately.
+The following paragraphs describe the separate x86 route.
+
 The [two-file launcher](GOALS.md) passes a proof with a generated suffix
 and one closed task to the same image. Each request appears in the
 suffix as an explicit claim with empty hypotheses, including requests

@@ -41,15 +41,21 @@ substitution and binder work per claim.
 
 ## Checking goals of your choice
 
-The [two-file interface](GOALS.md) reuses the proved image. The C++ code
-that reads the goals file, compares names and builds the task is outside
-the proof.
+The [functional theorem](REQUESTS.md) now starts at the bytes of both
+files. The [fast launcher](GOALS.md) still prepares a task in C++.
 
-1. Reduce that part. One route is to verify the reading of the goals file
-   and the construction of the task. Another is a second, independent
-   implementation whose tasks and suffixes must agree byte for byte.
-2. Provide a tool that merges traces, as Bernstein suggested, so that
-   proofs from several sessions can be checked as one file.
+1. Build a separate x86 program for the two inputs. Prove return on
+   every input under the memory contract, and on success prove the
+   result and count of [`ht_check_goals`](proof/two_files.ml). Keep
+   the published image available. The [structural pass](proof/proof_index.ml)
+   can reuse an existing single-file check on matching profiles.
+2. Share names and type keys while resetting local indices and the
+   theorem archive between files. Check declarations at introduction,
+   including witnesses. If an index proposes matches, verify them and
+   account for every request, including duplicates.
+3. Use [the file induction](proof/request_files.ml) for earlier imports.
+   Test the twenty Fermat segments. A separate tool could still emit
+   a single merged trace for other checkers.
 
 ## Reclaiming the archive
 

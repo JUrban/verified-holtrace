@@ -155,6 +155,12 @@ and want to see what it proves, use the [task launcher](TASKS.md) instead.
 It saves the goal and its definitions in a file for you to review once.
 Both programs run the same proved bytes as `build/verified-holtrace`.
 
+For small examples, a separate [HOL Light checker](REQUESTS.md) proves
+the result directly from the bytes of both files. It also checks a
+sequence of proof files with imports from earlier ones. This proof
+covers the interpretation of the goals. The C++ front end of `build/check`
+remains outside the machine-code proof.
+
 ## Words used here
 
 The [walkthrough](HOW_IT_WORKS.md) illustrates these terms with a one-step proof.
