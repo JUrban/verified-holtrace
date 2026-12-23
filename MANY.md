@@ -235,9 +235,42 @@ proof engine only admits the three standard axioms and checks a final
 target. The ordinary pruner can also drop declaration claims that the
 streaming engine needs for its pins. The reader handles both cases.
 
-The [reader now stores](proof/reader_table.ml) the lengths of the type,
-term and theorem archives. It skips 64 entries at a time when following
-an old reference. The worst case still grows with the number of blocks.
+### Does looking up an old theorem get slower as the file grows?
+
+The [reader](proof/reader_table.ml) uses skew binary random access lists
+for types, terms and theorems. Each tree holds 1, 3, 7, 15, … entries.
+Adding a record takes constant time. If the first two trees have equal
+size, make them the children of a new root. Otherwise add a leaf.
+Only the first two trees can have the same size, so even the oldest
+reference takes logarithmically many steps. At a proof boundary the
+[export pass](proof/reader_series.ml) visits each node once, preserving
+the order in which the next file sees the theorems.
+
+Here is a stress test with 80,000 claims. After one reflexivity every
+step repeats either the latest theorem or the first. In the goals
+column we supply an empty proof. In the proof column we supply an
+empty specification, so the reader also has to export the results.
+
+| Reference | As goals, old → new | As proof, old → new |
+|---|---:|---:|
+| Latest | 1.80 → 1.76 s | 5.47 → 1.82 s |
+| First | 9.37 → 2.37 s | 13.46 → 2.44 s |
+
+These are means of [two runs per cell](benchmark/goals-archive.json)
+in opposite orders on one shared-host core. The maximum RSS across
+all cases went from 209,780 to 211,564 KiB. At 40,000 claims the new
+first-reference proof took 1.20 s. The test isolates archive access.
+Other work, including matching terms and searching declarations, can
+still depend on the input. [Reproduce](benchmark/goals-archive.py)
+with the old executable from `make holtrace-goals` at
+[`1fea51b`](https://github.com/JUrban/verified-holtrace/tree/1fea51b)
+and the new one at [`6c202cb`](https://github.com/JUrban/verified-holtrace/tree/6c202cb).
+
+```sh
+taskset -c 28 python3 benchmark/goals-archive.py /path/to/old/build/holtrace-goals
+```
+
+The reader still stores the lengths of all three archives.
 It also [looks up constants and type operators](proof/reader_scope.ml)
 directly in the declaration history. Both routes use these changes.
 The streaming route still sends the large proof through the published
@@ -512,7 +545,7 @@ passed in 58 minutes 38 seconds without checkpoints. All 79 audited
 theorem statements and 74 definitions matched the incremental replay.
 `HT_GOALS_CHECKER`, `ht_requests_proved`, `ht_same_language` and
 `ht_definitions_agree` also matched the previous clean replay. The two
-[current tables](benchmark/holtrace-goals-index.txt) use 8,885
+[tables at that revision](benchmark/holtrace-goals-index.txt) used 8,885
 rows for streaming and 9,051 for general mode out of 9,467 each.
 [Sharing repeated axiom data](proof/binder_rules.ml) by proved rewrites
 made room for both the new checks and the indexes. The interpreter,

@@ -54,7 +54,8 @@ still handles cases outside the streaming profile at scale.
    Term and theorem lookup fell from [73.29%](benchmark/goals-vm.txt)
    to 5.43%. The next candidates are repeated type computations, type
    validity and symbol matching. Check scaling on longer histories.
-   Looking up an old reference still traverses a list of blocks.
+   [Skew binary archives](MANY.md#does-looking-up-an-old-theorem-get-slower-as-the-file-grows)
+   now give logarithmic lookup and a single traversal at file boundaries.
    Using the streaming engine for goals would need a separate policy
    for collecting arbitrary `X` requests and support for pruned
    declaration claims. The existing engine checks exactly three allowed

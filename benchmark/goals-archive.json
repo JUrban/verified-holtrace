@@ -1,0 +1,396 @@
+{
+  "cpu": [
+    28
+  ],
+  "programs": {
+    "before": "d76dfb0961e65d8c69afb308613acb8e70d763eab13da2d1202598eab0cb50f0",
+    "after": "23e324448fb2c219be02a19f23fde649bb5189661d8c15ecf32e037434413478"
+  },
+  "seed_sha256": "2077e54ff44a2c3ce45fdbc8cda6b44ed55b77461701a37c0c2dee805c0696ee",
+  "results": [
+    {
+      "version": "before",
+      "role": "goals",
+      "claims": 20000,
+      "reference": "latest",
+      "seconds": 0.4677,
+      "rss_kib": 53820
+    },
+    {
+      "version": "after",
+      "role": "goals",
+      "claims": 20000,
+      "reference": "latest",
+      "seconds": 0.4848,
+      "rss_kib": 54812
+    },
+    {
+      "version": "after",
+      "role": "goals",
+      "claims": 20000,
+      "reference": "latest",
+      "seconds": 0.4974,
+      "rss_kib": 54812
+    },
+    {
+      "version": "before",
+      "role": "goals",
+      "claims": 20000,
+      "reference": "latest",
+      "seconds": 0.5121,
+      "rss_kib": 53824
+    },
+    {
+      "version": "before",
+      "role": "proof",
+      "claims": 20000,
+      "reference": "latest",
+      "seconds": 0.6955,
+      "rss_kib": 53820
+    },
+    {
+      "version": "after",
+      "role": "proof",
+      "claims": 20000,
+      "reference": "latest",
+      "seconds": 0.5383,
+      "rss_kib": 54740
+    },
+    {
+      "version": "after",
+      "role": "proof",
+      "claims": 20000,
+      "reference": "latest",
+      "seconds": 0.4463,
+      "rss_kib": 54752
+    },
+    {
+      "version": "before",
+      "role": "proof",
+      "claims": 20000,
+      "reference": "latest",
+      "seconds": 0.786,
+      "rss_kib": 53856
+    },
+    {
+      "version": "before",
+      "role": "goals",
+      "claims": 20000,
+      "reference": "first",
+      "seconds": 1.061,
+      "rss_kib": 54748
+    },
+    {
+      "version": "after",
+      "role": "goals",
+      "claims": 20000,
+      "reference": "first",
+      "seconds": 0.5716,
+      "rss_kib": 55652
+    },
+    {
+      "version": "after",
+      "role": "goals",
+      "claims": 20000,
+      "reference": "first",
+      "seconds": 0.5755,
+      "rss_kib": 55648
+    },
+    {
+      "version": "before",
+      "role": "goals",
+      "claims": 20000,
+      "reference": "first",
+      "seconds": 1.0679,
+      "rss_kib": 54760
+    },
+    {
+      "version": "before",
+      "role": "proof",
+      "claims": 20000,
+      "reference": "first",
+      "seconds": 1.3659,
+      "rss_kib": 54800
+    },
+    {
+      "version": "after",
+      "role": "proof",
+      "claims": 20000,
+      "reference": "first",
+      "seconds": 0.5489,
+      "rss_kib": 55704
+    },
+    {
+      "version": "after",
+      "role": "proof",
+      "claims": 20000,
+      "reference": "first",
+      "seconds": 0.5871,
+      "rss_kib": 55636
+    },
+    {
+      "version": "before",
+      "role": "proof",
+      "claims": 20000,
+      "reference": "first",
+      "seconds": 1.3414,
+      "rss_kib": 54808
+    },
+    {
+      "version": "before",
+      "role": "goals",
+      "claims": 40000,
+      "reference": "latest",
+      "seconds": 0.9166,
+      "rss_kib": 104932
+    },
+    {
+      "version": "after",
+      "role": "goals",
+      "claims": 40000,
+      "reference": "latest",
+      "seconds": 0.9255,
+      "rss_kib": 105820
+    },
+    {
+      "version": "after",
+      "role": "goals",
+      "claims": 40000,
+      "reference": "latest",
+      "seconds": 0.9338,
+      "rss_kib": 105824
+    },
+    {
+      "version": "before",
+      "role": "goals",
+      "claims": 40000,
+      "reference": "latest",
+      "seconds": 0.89,
+      "rss_kib": 104928
+    },
+    {
+      "version": "before",
+      "role": "proof",
+      "claims": 40000,
+      "reference": "latest",
+      "seconds": 1.868,
+      "rss_kib": 104972
+    },
+    {
+      "version": "after",
+      "role": "proof",
+      "claims": 40000,
+      "reference": "latest",
+      "seconds": 0.921,
+      "rss_kib": 104996
+    },
+    {
+      "version": "after",
+      "role": "proof",
+      "claims": 40000,
+      "reference": "latest",
+      "seconds": 0.973,
+      "rss_kib": 104916
+    },
+    {
+      "version": "before",
+      "role": "proof",
+      "claims": 40000,
+      "reference": "latest",
+      "seconds": 2.1181,
+      "rss_kib": 104928
+    },
+    {
+      "version": "before",
+      "role": "goals",
+      "claims": 40000,
+      "reference": "first",
+      "seconds": 3.0661,
+      "rss_kib": 106684
+    },
+    {
+      "version": "after",
+      "role": "goals",
+      "claims": 40000,
+      "reference": "first",
+      "seconds": 1.317,
+      "rss_kib": 107628
+    },
+    {
+      "version": "after",
+      "role": "goals",
+      "claims": 40000,
+      "reference": "first",
+      "seconds": 1.1994,
+      "rss_kib": 107680
+    },
+    {
+      "version": "before",
+      "role": "goals",
+      "claims": 40000,
+      "reference": "first",
+      "seconds": 2.9367,
+      "rss_kib": 106716
+    },
+    {
+      "version": "before",
+      "role": "proof",
+      "claims": 40000,
+      "reference": "first",
+      "seconds": 4.1653,
+      "rss_kib": 106720
+    },
+    {
+      "version": "after",
+      "role": "proof",
+      "claims": 40000,
+      "reference": "first",
+      "seconds": 1.2285,
+      "rss_kib": 107608
+    },
+    {
+      "version": "after",
+      "role": "proof",
+      "claims": 40000,
+      "reference": "first",
+      "seconds": 1.1725,
+      "rss_kib": 107644
+    },
+    {
+      "version": "before",
+      "role": "proof",
+      "claims": 40000,
+      "reference": "first",
+      "seconds": 3.9628,
+      "rss_kib": 106776
+    },
+    {
+      "version": "before",
+      "role": "goals",
+      "claims": 80000,
+      "reference": "latest",
+      "seconds": 1.7997,
+      "rss_kib": 206236
+    },
+    {
+      "version": "after",
+      "role": "goals",
+      "claims": 80000,
+      "reference": "latest",
+      "seconds": 1.7777,
+      "rss_kib": 207996
+    },
+    {
+      "version": "after",
+      "role": "goals",
+      "claims": 80000,
+      "reference": "latest",
+      "seconds": 1.7461,
+      "rss_kib": 207932
+    },
+    {
+      "version": "before",
+      "role": "goals",
+      "claims": 80000,
+      "reference": "latest",
+      "seconds": 1.7979,
+      "rss_kib": 206140
+    },
+    {
+      "version": "before",
+      "role": "proof",
+      "claims": 80000,
+      "reference": "latest",
+      "seconds": 5.2338,
+      "rss_kib": 206176
+    },
+    {
+      "version": "after",
+      "role": "proof",
+      "claims": 80000,
+      "reference": "latest",
+      "seconds": 1.7704,
+      "rss_kib": 207072
+    },
+    {
+      "version": "after",
+      "role": "proof",
+      "claims": 80000,
+      "reference": "latest",
+      "seconds": 1.8623,
+      "rss_kib": 207036
+    },
+    {
+      "version": "before",
+      "role": "proof",
+      "claims": 80000,
+      "reference": "latest",
+      "seconds": 5.7101,
+      "rss_kib": 206176
+    },
+    {
+      "version": "before",
+      "role": "goals",
+      "claims": 80000,
+      "reference": "first",
+      "seconds": 9.4375,
+      "rss_kib": 209760
+    },
+    {
+      "version": "after",
+      "role": "goals",
+      "claims": 80000,
+      "reference": "first",
+      "seconds": 2.3515,
+      "rss_kib": 211556
+    },
+    {
+      "version": "after",
+      "role": "goals",
+      "claims": 80000,
+      "reference": "first",
+      "seconds": 2.3825,
+      "rss_kib": 211564
+    },
+    {
+      "version": "before",
+      "role": "goals",
+      "claims": 80000,
+      "reference": "first",
+      "seconds": 9.3075,
+      "rss_kib": 209780
+    },
+    {
+      "version": "before",
+      "role": "proof",
+      "claims": 80000,
+      "reference": "first",
+      "seconds": 13.8692,
+      "rss_kib": 209764
+    },
+    {
+      "version": "after",
+      "role": "proof",
+      "claims": 80000,
+      "reference": "first",
+      "seconds": 2.4461,
+      "rss_kib": 210656
+    },
+    {
+      "version": "after",
+      "role": "proof",
+      "claims": 80000,
+      "reference": "first",
+      "seconds": 2.4236,
+      "rss_kib": 210656
+    },
+    {
+      "version": "before",
+      "role": "proof",
+      "claims": 80000,
+      "reference": "first",
+      "seconds": 13.0568,
+      "rss_kib": 209724
+    }
+  ]
+}
