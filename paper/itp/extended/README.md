@@ -14,8 +14,8 @@ account leaves out. Appendix E, *Checking a proof against a file of goals*,
 describes the later [two-file interface](../../../GOALS.md): how many goals
 become one without changing the proved code, what the two files have to
 agree on, what is proved and what is newly trusted. It ends with the
-[later program](../../../STREAM.md) whose machine-code theorem covers both
-files.
+[later program](../../../MANY.md) whose machine-code theorem starts from the
+bytes of both files.
 
 [Read the PDF](paper.pdf) · [Paper source](paper.tex) ·
 [Guide source](guide.tex) · [Appendix B source](why.tex) ·
@@ -29,7 +29,7 @@ checker, and follows one record through every layer. Every `file:line`
 reference in it links to revision
 [`c51d02a`](https://github.com/JUrban/verified-holtrace/tree/c51d02a5ff7450970011f755d38aeca809b6ab46).
 Appendix D links to [`aa53c4e`](https://github.com/JUrban/verified-holtrace/tree/aa53c4e32be014639aae547dd1aa7fee75be278d)
-and Appendix E to [`800c885`](https://github.com/JUrban/verified-holtrace/tree/800c8858e3e769764af72ae0fb7afd50357a8169).
+and Appendix E to [`1c8eb42`](https://github.com/JUrban/verified-holtrace/tree/1c8eb422374a07b3b8e44a5fb219de59d587fc54).
 
 ## Build
 
