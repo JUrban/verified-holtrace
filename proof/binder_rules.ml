@@ -3,6 +3,8 @@
    theorem. Only the resulting equations reach the assembler. *)
 needs "../../proof/binder_general.ml";;
 needs "../../proof/rq_link.ml";;
+needs "../../proof/reader_scope.ml";;
+needs "../../proof/reader_series.ml";;
 
 let ht_closed_literals =
   [ht_language_compute [ht_axiom_basis;ht_axiom_names;ht_flt_plan] `ht_axiom_basis`;
@@ -37,4 +39,5 @@ let ht_binder_rules =
   flat (map (CONJUNCTS o SPEC_ALL)
     [ht_binder_requests;ht_familiar;ht_binder_match;ht_body;ht_set_body]);;
 
-let ht_reader_rules = ht_binder_rules @ rq_source_rules;;
+let ht_reader_rules =
+  ht_reader_scope (ht_series_rules @ ht_binder_rules @ rq_source_rules);;

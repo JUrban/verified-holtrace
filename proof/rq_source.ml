@@ -77,13 +77,20 @@ let rq_normalize =
 let rq_specialize tm =
   let f,args = strip_comb tm in
   let fixed a = can dest_fun_ty (type_of a) in
+  (* For a call f (ht_unblock a), specialize f to that view of the
+     archive and pass a itself. Its procedure theorem must still return
+     the result of f on the ordinary list. *)
+  let blocked a = is_comb a && is_const (rator a) &&
+                  fst(dest_const(rator a)) = "ht_unblock" in
   let captured = freesl (filter fixed args) in
-  let actual = captured @ filter (not o fixed) args in
+  let actual = captured @ map (fun a -> if blocked a then rand a else a)
+                              (filter (not o fixed) args) in
   let params = List.mapi (fun n x -> mk_var("rqv"^string_of_int n,type_of x)) actual in
   let cp,rest = chop_list (length captured) params in
   let rec apply vs = function
     | [] -> []
     | a::t when fixed a -> vsubst (zip cp captured) a :: apply vs t
+    | a::t when blocked a -> mk_comb(rator a,hd vs) :: apply (tl vs) t
     | _::t -> hd vs :: apply (tl vs) t in
   (list_mk_comb(f,apply rest args),params),actual;;
 

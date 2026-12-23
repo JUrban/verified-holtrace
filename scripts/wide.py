@@ -43,16 +43,19 @@ def goals_basis(root):
     once(gate, 'needs "../../proof/echo_test.ml"', 'needs "../../proof/goals_test.ml"')
     once(root/"proof/echo_bridge.ml", 'needs "../../proof/echo_sound.ml"',
          'needs "../../proof/goals_sound.ml"')
-    once(root/"proof/echo_rules.ml", "@ ht_scale_rules;;",
-         "@ ht_goals_rules @ ht_scale_rules;;")
+    rules = root/"proof/echo_rules.ml"
+    once(rules, 'needs "../../proof/echo_gate.ml"', 'needs "../../proof/reader_echo.ml"')
+    once(rules, "@ ht_scale_rules;;",
+         "@ ht_goals_rules @ ht_scale_rules;;\n\n"
+         "let ht_echo_rules = ht_reader_scope (ht_index_rules @ ht_echo_rules);;")
     program = root/"proof/echo_program.ml"
-    once(program, "Array.length code <> 8872", "Array.length code <> 8511")
+    once(program, "Array.length code <> 8872", "Array.length code <> 8885")
     once(program, "../../src/echo.inc", "../../src/goals.inc")
     # Keep the standalone requests build and its historical table intact.
     general = root/"proof/rq_program.ml"
     once(general, "proof/rq_link.ml", "proof/binder_rules.ml")
     once(general, "rq_discover `", "rq_discover_with ht_reader_rules `")
-    once(general, "Array.length code <> 9467", "Array.length code <> 8638")
+    once(general, "Array.length code <> 9467", "Array.length code <> 9051")
     once(general, "../../src/requests.inc", "../../src/general.inc")
     for path in [general, root/"proof/rq_machine.ml"]:
         text = path.read_text().replace("ht_check_requests", "ht_binder_requests")
