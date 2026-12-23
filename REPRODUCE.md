@@ -247,6 +247,13 @@ checkpoint boundaries are `proof/scale_bridge.ml`, `proof/echo_machine.ml`,
 `proof/reserve_machine.ml` and `proof/goals_machine.ml`. Keep the two
 tables with the source files that generated them.
 
+For a separate [test of the launcher](tests/goals-entry.py) on Linux,
+install GDB with Python support and run `make test-holtrace-goals-entry`.
+It uses the small fixtures in `tests/`. To repeat the streaming part
+on the [published proof](README.md#try-it-yourself), also run
+`python3 tests/goals-entry.py --fermat`. Both commands need permission
+to trace a child process and read its memory through `/proc`.
+
 `make prove-requests-many` and `make prove-requests-arena` replay the
 earlier streaming variants with `src/echo.inc`. Only the latter includes
 the assembly builder. Both use the same published engine.

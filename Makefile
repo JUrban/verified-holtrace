@@ -2701,5 +2701,9 @@ test-holtrace-goals: holtrace-goals build/reserve-test
 test-holtrace-goals-fermat: holtrace-goals
 	python3 scripts/check-requests-image.py --goals
 	python3 tests/requests-many-fermat.py --goals
+.PHONY: test-holtrace-goals-entry
+test-holtrace-goals-entry: holtrace-goals
+	python3 scripts/check-requests-image.py --goals
+	python3 tests/goals-entry.py
 prove-holtrace-goals: audit
 	python3 scripts/wide.py --checker --compose --goals

@@ -1601,6 +1601,16 @@ The [launcher](src/echo_launch.c) remains responsible for allocation,
 copying the proof and attaching the appendix at the actual boundary,
 providing the same buffers to both stages, and reporting the result.
 
+The [live entry test](tests/goals-entry.py) stops inside the linked
+binary at `rq_check`. It reads back both kinds of input descriptors,
+the original bytes, the comparison program and the return stack. On
+the streaming path it also checks the proof boundary, shared pointers,
+permissions on the proof copy, all five initial head arrays and the
+other required zeros. After startup it repeats the [engine layout
+audit](tests/entry.py), then checks the return registers and the
+printed count. This tests individual launches. Correct file loading
+and operating system behaviour remain assumptions of the result.
+
 ### How does the fast goals launcher use the published image?
 
 The [two-file launcher](GOALS.md) passes a proof with a generated suffix

@@ -28,7 +28,7 @@ def poison(gdb):
     print("STARTUP_POISONED")
 
 
-def audit(gdb, extra_regions=()):
+def audit(gdb, extra_regions=(), suffix=b""):
     if not __debug__:
         raise RuntimeError("Python assertions must be enabled")
 
@@ -84,10 +84,13 @@ def audit(gdb, extra_regions=()):
     region("context", ctx, 512)
     region("input", a, length)
     with open(os.environ["HT_TRACE"], "rb") as f:
-        assert 0 < length == os.fstat(f.fileno()).st_size < 2**64-1
-        for i in range(0, length, chunk):
-            n = min(chunk, length-i)
+        size = os.fstat(f.fileno()).st_size
+        assert 0 < length == size+len(suffix) < 2**64-1
+        for i in range(0, size, chunk):
+            n = min(chunk, size-i)
             assert read(a+i, n) == f.read(n), i
+        if suffix:
+            assert read(a+size, len(suffix)) == suffix
 
     fields = words(ctx, 64)
 
