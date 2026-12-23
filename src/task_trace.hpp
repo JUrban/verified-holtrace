@@ -64,6 +64,7 @@ struct Cursor {
 
 class Trace {
     friend class Goals;
+    friend class Echo;
     struct Definition {
         Symbols keys;
         Id claim=SIZE_MAX;
@@ -247,7 +248,7 @@ public:
         }
     }
     enum class Mode { proposal, goals, proof };
-    void read(Mode mode=Mode::proposal) {
+    void read(Mode mode=Mode::proposal,bool unpublish=false) {
         constexpr View magic="HOLTrace 1\n";
         line=1;
         require(file.substr(0,magic.size())==magic,"expected HOLTrace 1 header");
@@ -303,7 +304,8 @@ public:
                 else if (!named.count(slot)) older.insert(slot);
             } else {
                 require(View("RUBVEFPZSTCADX").find(tag)!=View::npos,"unsupported record");
-                require(!pending || pending=='C',"overlapping inferences (one inference per claim)");
+                require(!pending || pending=='C' || (unpublish && (pending=='A' || pending=='D')),
+                        "overlapping inferences (one inference per claim)");
                 pending=tag;
                 if (tag=='C') {
                     Id source=c.index(terms.size());
@@ -326,7 +328,8 @@ public:
                 }
             }
         }
-        require(!pending,"unfinished inference at EOF");
+        require(!pending || (unpublish && (pending=='C' || pending=='A' || pending=='D')),
+                "unfinished inference at EOF");
         if (mode!=Mode::proposal) { resolve_names(older); return; }
         require(claims,"expected a final claim");
         goal=last.index(last_count);

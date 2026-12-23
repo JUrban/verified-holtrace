@@ -6,6 +6,7 @@
 
 namespace task {
 class GoalTree {
+    friend class Echo;
     struct Term {
         Id type;
         unsigned tag;
@@ -125,12 +126,15 @@ class GoalTree {
             put(ws,516);
         }
     }
-public:
-    GoalTree(Id claims,const std::map<string,Id> &operators):count(claims) {
+    explicit GoalTree(const std::map<string,Id> &operators):count(0),truth{} {
         labels={{"bool","bool"},{"->","fun"}};
         for (const auto &[name,k]:operators)
             require(labels.emplace(op(k),name).second,"duplicate type number");
         boolean=add({"bool",{}});
+    }
+public:
+    GoalTree(Id claims,const std::map<string,Id> &operators):GoalTree(operators) {
+        count=claims;
         Id p=node(boolean,512,"vp"), id=abs(p,p);
         truth=refl(id);
     }

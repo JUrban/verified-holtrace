@@ -31,6 +31,7 @@ inline string display_label(const string &name) {
 }
 
 class Goals {
+    friend class Echo;
     Trace spec,proof;
     std::map<string,size_t> arity;
     std::map<string,Id> owner;

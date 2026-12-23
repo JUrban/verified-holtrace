@@ -25,6 +25,7 @@ ERROR = re.compile(r"(^|# *)(Error|Exception)(:| in)|Parse error|Unbound (value|
 UNSAFE_IMAGE = b"Inconsistent JAlloc"
 REQUEST_TABLE = "src/requests.inc"
 SCALE_TABLE = "src/scale.inc"
+ECHO_TABLE = "src/echo.inc"
 
 
 def save_image(proc, work, env):
@@ -73,6 +74,8 @@ def with_program_table(files):
         files.add(REQUEST_TABLE)
     if "proof/scale_program.ml" in files:
         files.add(SCALE_TABLE)
+    if "proof/echo_program.ml" in files:
+        files.add(ECHO_TABLE)
     return files
 
 
@@ -168,7 +171,8 @@ def main():
     phrases.append(f'print_endline "{END}";;')
     initial = {str(f.relative_to(ROOT)): digest(f)
                for directory, pattern in [*((p, "*.ml") for p in proof_directories()),
-                                          (BUILD,"*.o"), (ROOT,REQUEST_TABLE), (ROOT,SCALE_TABLE)]
+                                          (BUILD,"*.o"), (ROOT,REQUEST_TABLE), (ROOT,SCALE_TABLE),
+                                          (ROOT,ECHO_TABLE)]
                for f in directory.glob(pattern)}
     print("Development log", work/"log", flush=True)
     start = time.monotonic()

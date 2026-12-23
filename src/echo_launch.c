@@ -1,0 +1,148 @@
+/* The front end sees the last proof byte, the complete appendix, and
+   the same word vectors used in the subsequent streaming call. */
+#include "file_task.h"
+#include "request_io.h"
+
+static const struct insn program[9467] = {
+#define RQ(op,k,j) {op,k,j,0},
+#include "echo.inc"
+#undef RQ
+};
+
+struct call {
+    const struct input *files;
+    uint64_t count;
+    unsigned char *arena, *end;
+    const struct insn *table;
+    uint64_t ticks;
+};
+struct verdict { uint64_t accepted, code; };
+_Static_assert(sizeof(struct call) == 48 && sizeof(struct verdict) == 16, "stream ABI");
+extern struct verdict ht_scale_call(const uint8_t *, uint64_t, void *, const struct call *);
+extern const struct vector *ht_echo_propose(const uint8_t *, size_t, const uint8_t *,
+                                          size_t, size_t *, const char **, size_t *);
+
+static struct call front;
+static struct verdict answer;
+static int called;
+struct context;
+uint64_t ht_cached(const uint8_t *bs, uint64_t len, struct context *ctx) {
+    called = 1;
+    answer = ht_scale_call(bs, len, ctx, &front);
+    return answer.accepted;
+}
+
+static struct input octets(struct vector v) {
+    if (v.count > SIZE_MAX/2) exit(111);
+    return (struct input){(const unsigned char *)v.words, 2*v.count};
+}
+
+static int take(struct input *s, uint64_t *n) {
+    if (s->len < 8) return 0;
+    memcpy(n, s->ptr, 8);
+    s->ptr += 8;
+    s->len -= 8;
+    return 1;
+}
+
+static const struct vector *unpack(struct input s, size_t *count, const char **suffix, size_t *size) {
+    if (s.len < 24 || memcmp(s.ptr, "HTECHO01", 8)) return NULL;
+    s.ptr += 8;
+    s.len -= 8;
+    if (!take(&s,count) || !take(&s,size) || !*count || *size > s.len ||
+        *count > (s.len-*size)/10) return NULL;
+    struct vector *v = calloc(*count,sizeof(*v));
+    if (!v) error("vectors");
+    for (size_t j=0; j<*count; ++j) {
+        size_t k;
+        if (!take(&s,&k) || !k || k > s.len/2) return NULL;
+        v[j] = (struct vector){(const uint16_t *)s.ptr, k};
+        s.ptr += 2*k;
+        s.len -= 2*k;
+    }
+    *suffix = (const char *)s.ptr;
+    return *size == s.len ? v : NULL;
+}
+
+static void save(const char *path, const struct vector *v, size_t n, const char *suffix, size_t size) {
+    FILE *f = fopen(path,"wbx");
+    if (!f || fwrite("HTECHO01",8,1,f)!=1 || fwrite(&n,8,1,f)!=1 ||
+        fwrite(&size,8,1,f)!=1) error(path);
+    for (size_t i=0; i<n; ++i)
+        if (fwrite(&v[i].count,8,1,f)!=1 || fwrite(v[i].words,2,v[i].count,f)!=v[i].count)
+            error(path);
+    if (fwrite(suffix,1,size,f)!=size || fclose(f)) error(path);
+}
+
+int main(int argc, char **argv) {
+    uint64_t mib=1024, ticks=UINT64_C(10000000000), expected=0;
+    const char *in=NULL, *out=NULL;
+    int i=1, huge=0, explain=0, expect=0;
+    for (; i<argc; ++i) {
+        if (!strcmp(argv[i],"--huge-pages")) huge=1;
+        else if (!strcmp(argv[i],"--diagnose")) explain=1;
+        else if (!strcmp(argv[i],"--hints") && i+1<argc && !in) in=argv[++i];
+        else if (!strcmp(argv[i],"--save-hints") && i+1<argc && !out) out=argv[++i];
+        else if (!strcmp(argv[i],"--mib") && i+1<argc) mib=limit(argv[++i]);
+        else if (!strcmp(argv[i],"--ticks") && i+1<argc) ticks=limit(argv[++i]);
+        else if (!strcmp(argv[i],"--expect") && i+1<argc && !expect) {
+            expected=limit(argv[++i]);
+            expect=1;
+        } else break;
+    }
+    if (argc-i!=2 || !mib || mib>=(UINT64_C(1)<<43) || (in && out)) {
+        fprintf(stderr,"usage: %s [--hints FILE | --save-hints NEW_FILE] [--expect N] "
+                "[--huge-pages] [--diagnose] [--mib N] [--ticks N] goals.50 proof.50\n",argv[0]);
+        return 111;
+    }
+    struct input gs=load(argv[i]), bs=load(argv[i+1]);
+    if (!bs.len || !gs.len) {
+        fprintf(stderr,"empty goals or proof file\n");
+        return 100;
+    }
+    size_t count=0, size=0;
+    const char *suffix=NULL;
+    const struct vector *rows=in ? unpack(load(in),&count,&suffix,&size) :
+        ht_echo_propose(gs.ptr,gs.len,bs.ptr,bs.len,&count,&suffix,&size);
+    if (!rows || !count || count > SIZE_MAX/sizeof(struct input)-5 ||
+        !size || size>SIZE_MAX-bs.len) {
+        fprintf(stderr,"no usable comparison hints\n");
+        return 100;
+    }
+    if (out) save(out,rows,count,suffix,size);
+    unsigned char *file=mmap(NULL,bs.len+size,PROT_READ|PROT_WRITE,
+                             MAP_PRIVATE|MAP_ANONYMOUS,-1,0);
+    if (file==MAP_FAILED) error("proof and appendix");
+    memcpy(file,bs.ptr,bs.len);
+    memcpy(file+bs.len,suffix,size);
+    if (mprotect(file,bs.len+size,PROT_READ)) error("read-only proof and appendix");
+    struct input *files=calloc(count+5,sizeof(*files));
+    if (!files) error("descriptors");
+    files[0]=gs;
+    files[1]=(struct input){file+bs.len-1,size+1};
+    files[2]=octets(rows[0]);
+    for (size_t j=0; j<3; ++j) files[3+j]=octets(ht_standard[j]);
+    for (size_t j=1; j<count; ++j) files[5+j]=octets(rows[j]);
+    size_t bytes=mib<<20;
+    unsigned char *arena=mmap(NULL,bytes,PROT_READ|PROT_WRITE,
+                              MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE,-1,0);
+    if (arena==MAP_FAILED) error("goals arena");
+    front=(struct call){files,count+4,arena,arena+bytes,program,ticks};
+    const char *absent[]={NULL};
+    struct file_result result={0,0};
+    int status=ht_file_check(file,bs.len+size,huge,rows[0],rows+1,count-1,absent,&result);
+    if (!called) return status ? status : 100;
+    if (status || answer.accepted!=1 || !answer.code) {
+        if (result.claims)
+            fprintf(stderr,"proof or appendix rejected after %" PRIu64 " claims\n",result.claims);
+        else if (explain) diagnose(files,count+4,arena,arena+bytes,program,ticks);
+        else fprintf(stderr,"rejected before the first proof claim (try --diagnose)\n");
+        return status ? status : 100;
+    }
+    if (expect && answer.code-1!=expected) {
+        fprintf(stderr,"expected %" PRIu64 " requests, checked %" PRIu64 "\n",expected,answer.code-1);
+        return 100;
+    }
+    printf("accepted %" PRIu64 " requests\n",answer.code-1);
+    return 0;
+}

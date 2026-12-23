@@ -9,9 +9,11 @@ import subprocess
 import sys
 
 root = Path(__file__).resolve().parents[1]
-scale = sys.argv[1:2] == ["--scale"]
+echo = sys.argv[1:2] == ["--many"]
+scale = echo or sys.argv[1:2] == ["--scale"]
 args = sys.argv[2:] if scale else sys.argv[1:]
-exe = Path(args[0]) if args else root / "build" / ("requests-large" if scale else "requests")
+default = "requests-many" if echo else "requests-large" if scale else "requests"
+exe = Path(args[0]) if args else root / "build" / default
 
 
 def output(*args):
@@ -42,14 +44,15 @@ literal = (root / "proof" / "rq_x86.ml").read_text().split("let RQ_RUNTIME_EXEC"
 if code != bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]{2}", literal)):
     raise SystemExit("requests.o differs from the HOL byte literal")
 table = bytearray()
-for line in (root / "src" / ("scale.inc" if scale else "requests.inc")).read_text().splitlines():
+program = "echo.inc" if echo else "scale.inc" if scale else "requests.inc"
+for line in (root / "src" / program).read_text().splitlines():
     match = re.fullmatch(r"RQ\((\d+),(\d+),(\d+)\)", line)
     if not match:
         raise SystemExit(f"bad program row {line!r}")
     table += struct.pack("<HHHH", *map(int, match.groups()), 0)
 entry = check("rq_check", ".text", code)
 if scale:
-    if len(table) != 8*8538:
+    if len(table) != 8*(8872 if echo else 8538):
         raise SystemExit("unexpected length of the comparison program")
     table.extend(bytes(8*9467-len(table)))
 check("program", ".rodata", table)

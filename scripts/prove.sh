@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../build"
 base=$PWD
 export OCAMLPATH="$base/local" CAML_LD_LIBRARY_PATH="$base/local/zarith" LINE_EDITOR=env
-if [[ $1 == machine || $1 == exports || $1 == specified || $1 == outer || $1 == typed || $1 == framer || $1 == requests-large ]]; then
+if [[ $1 == machine || $1 == exports || $1 == specified || $1 == outer || $1 == typed || $1 == framer || $1 == requests-large || $1 == requests-many ]]; then
     # Rename two Model identifiers already used by the x86 theory.
     for model in modelset semantics; do
         sed -e 's/\belement\b/ht_model_element/g' -e 's/\bch\b/ht_model_ch/g' \
@@ -16,6 +16,12 @@ if [[ $1 == machine || $1 == exports || $1 == specified || $1 == outer || $1 == 
     cd s2n-bignum
 fi
 case $1 in
+  requests-many)
+    python3 ../../scripts/export-modules.py --typed
+    file=../../proof/echo_machine.ml
+    audit='ht_check_start(); check_axioms(); if List.exists (fun th -> hyp th <> [] || frees(concl th) <> []) (ht_request_theorems @ [HT_START_TASK_MACHINE;HT_ECHO_PROGRAM;RQ_RUNTIME;HT_ECHO_FRONT;HT_SCALE_VIEWS;HT_SCALE_AFTER;HT_ECHO_BRIDGE;HT_ECHO_LAYOUT;HT_ECHO_START;HT_LOCAL_TYPE;HT_LOCAL_TERM;HT_ECHO_SOURCE;HT_ECHO_ROWS;HT_ECHO_FRAME;HT_ECHO_HITS;HT_ECHO_SOUND;HT_ECHO_MACHINE;HT_MANY_GOALS_MACHINE]) then failwith "open multiple-goals theorem" else print_endline "MANY_GOALS_CHECKED";;'
+    marker=MANY_GOALS_CHECKED
+    ;;
   requests-large)
     python3 ../../scripts/export-modules.py --typed
     file=../../proof/scale_machine.ml

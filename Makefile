@@ -248,7 +248,7 @@ core-fermat:
 replay: core
 	scripts/replay.sh
 clean:
-	rm -f build/{requests,requests.o,requests-diagnostic.o,requests-stream,requests-large,fermat.hints}
+	rm -f build/{requests,requests.o,requests-diagnostic.o,requests-stream,requests-large,requests-many,echo-launch.o,fermat.hints}
 	rm -f build/{scale-launch.o,scale-memory.o,scale-call.o,scale_relay.o,scale_relay.bin}
 	rm -f build/{checker-deep{,.image,.bin},check-framer-deep{,.image,.bin},check-framer.bin,deep-framer.tokens,framer.sexp,depth,deep-include/framer-goal.h}
 	rm -f build/{archive,archive.image,shorten,sequents,redirect,blocks,shortening-fermat.json}
@@ -2649,3 +2649,12 @@ test-requests-large: requests-large requests build/fermat.hints
 test-requests-fermat test-requests-entry: requests-stream build/fermat.hints
 	python3 scripts/check-requests-image.py --scale build/requests-stream
 	python3 tests/$(patsubst test-%,%,$@).py
+
+.PHONY: requests-many link-requests-many prove-requests-many
+prove-requests-many: audit
+	python3 scripts/wide.py --checker --compose --many
+requests-many: requests-stream
+	$(MAKE) link-requests-many
+link-requests-many:
+	$(CC) $(CFLAGS) -c src/echo_launch.c -o build/echo-launch.o
+	$(CXX) $(CFLAGS) -std=c++17 src/echo_propose.cpp build/echo-launch.o $(filter-out build/scale-launch.o,$(SCALE_OBJS)) -o build/requests-many
