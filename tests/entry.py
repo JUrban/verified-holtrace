@@ -28,7 +28,7 @@ def poison(gdb):
     print("STARTUP_POISONED")
 
 
-def audit(gdb):
+def audit(gdb, extra_regions=()):
     if not __debug__:
         raise RuntimeError("Python assertions must be enabled")
 
@@ -70,6 +70,9 @@ def audit(gdb):
         actual = memoryview(read(p, 2*n)).cast("H")
         assert actual == data if isinstance(data, memoryview) else list(actual) == data, name
         region(name, p, 2*n)
+
+    for name, addr, size in extra_regions:
+        region(name, addr, size)
 
     pc, stack, ctx, a, length = map(reg, ["rip", "rsp", "rdx", "rdi", "rsi"])
     code = Path(os.environ["HT_ELF"]+".bin").read_bytes()

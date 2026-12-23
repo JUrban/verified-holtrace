@@ -2645,7 +2645,7 @@ test-requests-large: requests-large requests build/fermat.hints
 	python3 scripts/check-requests-image.py --scale build/requests-stream
 	python3 tests/requests-large.py
 
-.PHONY: test-requests-fermat
-test-requests-fermat: requests-stream build/fermat.hints
+.PHONY: test-requests-fermat test-requests-entry
+test-requests-fermat test-requests-entry: requests-stream build/fermat.hints
 	python3 scripts/check-requests-image.py --scale build/requests-stream
-	python3 tests/requests-fermat.py
+	python3 tests/$(patsubst test-%,%,$@).py
