@@ -1,9 +1,10 @@
 # Can I check Fermat against my own goals file?
 
 Yes. The same [independently exported request](tests/fermat-goals.50)
-worked on the published proof and the original pruned proof. The goals
-file supplies the statement. The checker reads the proof as it stands,
-without appending steps or trusting the proof's choice of theorem.
+worked on the published proof, the original pruned proof and
+[Bernstein's `flt.50`](TASKS.md#how-do-i-check-bernsteins-flt50).
+The goals file supplies the statement. The checker reads the proof as it
+stands, without appending steps or trusting the proof's choice of theorem.
 
 This path is for **a short specification and a large, single proof**.
 The [general checker](REQUESTS.md) accepts more kinds of requests.
@@ -157,6 +158,26 @@ Each group runs on a single core of the same host. The short proof
 has [52,629,113 claims](benchmark/challenge-sparse.json) and the original
 pruned proof has [109,639,392](benchmark/fermat-pruned-footprint.json).
 
+### Without page advice
+
+The [comparison](benchmark/requests-large-base.json) at
+[`c51103e`](https://github.com/JUrban/verified-holtrace/tree/c51103e5a13d1a3edbe5580ae91972cdfd7b5467)
+used CPU 18 on a shared Xeon Platinum 8173M. All three proofs used
+**the same 17,520 bytes of hints**. All two-file calls reported one request.
+
+| Proof | Runs per command | Published | Saved hints | Automatic proposal | Saved hints / published | Peak RSS with saved hints |
+|---|---:|---:|---:|---:|---:|---:|
+| `fermat-sparse.50` | 3 | 46.79 s | 50.68 s | 54.44 s | 1.104× | 11.29 GiB |
+| `fermat-pruned.50` | 2 | 92.82 s | 96.75 s | — | 1.044× | 18.80 GiB |
+| `flt.50` | 2 | 96.41 s | 100.30 s | — | 1.048× | 18.69 GiB |
+
+Times are medians, memory is the largest observed peak and the ratio
+is the median of the **within-group ratios**. The baseline uses the
+published engine on this host during the same experiment. See the
+[earlier measurements](README.md) for the faster runs on a quieter host.
+On the original pruned file the two pairs took 102.86 vs 106.17 s
+and 82.78 vs 87.33 s, published first in each comparison.
+
 ### With huge page advice
 
 The [first comparison](benchmark/requests-large-huge.json) used
@@ -164,10 +185,10 @@ The [first comparison](benchmark/requests-large-huge.json) used
 It predates the optional diagnostics. All runs requested
 `MADV_HUGEPAGE`. The kernel decides whether to supply huge pages.
 
-| Proof | Runs per command | Published | Saved hints | Automatic proposal |
-|---|---:|---:|---:|---:|
-| `fermat-sparse.50` | 3 | 49.59 s | 53.43 s | 60.35 s |
-| `fermat-pruned.50` | 2 | 136.81 s | 194.69 s | — |
+| Proof | Runs per command | Published | Saved hints | Automatic proposal | Saved hints / published | Peak RSS with saved hints |
+|---|---:|---:|---:|---:|---:|---:|
+| `fermat-sparse.50` | 3 | 49.59 s | 53.43 s | 60.35 s | 1.235× | 11.76 GiB |
+| `fermat-pruned.50` | 2 | 136.81 s | 194.69 s | — | 1.471× | 20.92 GiB |
 
 These are elapsed medians. **The host was busy.** On the original proof
 the four individual system times were 37.5, 137.7, 80.6 and 82.2 seconds.
@@ -177,6 +198,8 @@ the new code. A separate [control](benchmark/requests-large-cases.txt)
 ran the same goals and hints with an unrelated ten-claim proof in 2.96 s,
 including program startup and the expected rejection.
 
+### How do I repeat the timings?
+
 The [driver](benchmark/requests-large.py) rotates the order for the
 short proof and reverses the order for the original proof. It hashes
 the input before timing, checks success and the reported count, and
@@ -184,12 +207,14 @@ records user and system time, page faults and peak resident memory.
 Preparing saved hints is outside the timer. The automatic column includes
 proposal on each call.
 
-To repeat with the current code, obtain the [short proof](README.md#try-it-yourself)
-and [original pruned proof](REPRODUCE.md#single-file-conversion), then
-choose an available CPU in place of 18.
+To repeat with the current code, obtain the [short proof](README.md#try-it-yourself),
+the [original pruned proof](REPRODUCE.md#single-file-conversion) and
+[`flt.50`](TASKS.md#how-do-i-check-bernsteins-flt50). Choose an available
+CPU in place of 18. Omit `--bernstein` to skip the third proof.
 
 ```sh
 make test-requests-large
+taskset -c 18 python3 benchmark/requests-large.py --no-advice --bernstein >build/requests-large-base.json
 taskset -c 18 python3 benchmark/requests-large.py >build/requests-large-huge.json
 ```
 
