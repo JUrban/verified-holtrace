@@ -140,8 +140,8 @@ let rq_split_pattern pat tm =
     else failwith "incompatible pattern" in
   hd (compare pat tm);;
 
-let rq_equation_tree tm =
-  let rules = filter (fun th -> rq_name(lhs(concl th)) = rq_name tm) rq_source_rules in
+let rq_equation_tree ruleset tm =
+  let rules = filter (fun th -> rq_name(lhs(concl th)) = rq_name tm) ruleset in
   if rules = [] then failwith ("no defining equations for "^string_of_term tm) else
   let rec tree t =
     match tryfind (fun th -> Some(REWR_CONV th t)) rules with
@@ -155,7 +155,7 @@ let rq_equation_tree tm =
        | exception Failure _ -> Rqfail) in
   tree tm;;
 
-let rq_discover entry =
+let rq_discover_with ruleset entry =
   let todo = Queue.create() and seen = Hashtbl.create 1000 in
   let add key = if not(Hashtbl.mem seen key) then
     (Hashtbl.add seen key ();Queue.add key todo) in
@@ -175,10 +175,12 @@ let rq_discover entry =
     if Queue.is_empty todo then rev acc else
     let tm,vs = Queue.take todo in
     if Hashtbl.length seen > 4000 then failwith "unbounded specialization";
-    try let tree = rq_equation_tree tm in
+    try let tree = rq_equation_tree ruleset tm in
         walk tree;
         loop (((tm,vs),tree)::acc)
     with Failure e ->
       if String.length e > 220 then failwith e
       else failwith (e^"\n  compiling "^string_of_term tm) in
   add (fst(rq_specialize entry));loop [];;
+
+let rq_discover = rq_discover_with rq_source_rules;;

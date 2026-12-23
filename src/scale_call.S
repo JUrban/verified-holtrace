@@ -1,0 +1,53 @@
+/* C ABI adapter. The proved computation starts at rq_check, with the
+   address of ht_scale_relay on the stack, followed by .Ldone. */
+.intel_syntax noprefix
+.section .ht_scale,"ax",@progbits
+.balign 64
+.global ht_scale_call
+.type ht_scale_call,@function
+ht_scale_call:
+    push rbp
+    push rbx
+    push r12
+    push r13
+    push r14
+    push r15
+    mov rbx, rdi                 /* raw proof */
+    mov r12, rsi                 /* proof length */
+    mov r13, rdx                 /* backend context */
+    mov rdi, [rcx]
+    mov rsi, [rcx+8]
+    mov rdx, [rcx+16]
+    mov r8, [rcx+32]
+    mov r9, [rcx+40]
+    mov rcx, [rcx+24]
+    call .Lbegin
+.Ldone:
+    /* Return the verdict and count code as a two-word struct. */
+    mov rdx, r12
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rbx
+    pop rbp
+    ret
+.size ht_scale_call,.-ht_scale_call
+
+    /* Align the first byte of the published image to a cache line. */
+.balign 64
+.fill 59,1,0x90
+.Lbegin:
+    call rq_check
+.global ht_scale_relay
+.type ht_scale_relay,@function
+ht_scale_relay:
+    .incbin "build/scale_relay.bin"
+.size ht_scale_relay,.-ht_scale_relay
+.balign 64
+.global ht_class_data
+.type ht_class_data,@object
+ht_class_data:
+    .incbin "build/verified-holtrace.image"
+.size ht_class_data,.-ht_class_data
+.section .note.GNU-stack,"",@progbits

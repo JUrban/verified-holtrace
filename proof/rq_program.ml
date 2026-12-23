@@ -4,12 +4,6 @@ if not (List.mem ".." !load_path) then load_path := !load_path @ [".."];;
 needs "x86/proofs/base.ml";;
 needs "../../proof/rq_link.ml";;
 
-let rq_text code =
-  String.concat "" (Array.to_list(Array.map(fun (op,k,j) ->
-    if op < 0 || op > 18 || k < 0 || k >= 65536 || j < 0 || j >= 65536
-    then failwith "rq_text: word out of range"
-    else Printf.sprintf "RQ(%d,%d,%d)\n" op k j) code));;
-
 let RQ_ENTRY,RQ_HALT =
   let src = rq_discover `ht_check_requests gs files` in
   let code,procs = rq_assemble src in

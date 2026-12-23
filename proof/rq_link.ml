@@ -21,11 +21,11 @@ let rq_given th =
 let rq_insn i (op,k,j) =
   mk_eq(mk_comb(rq_codevar,rq_num i),mk_pair(rq_num op,mk_pair(rq_num k,rq_num j)));;
 
-let rq_all_proofs src code procs =
+let rq_prove_image symbol src code procs =
   let keys = Array.of_list (map fst src) in
-  let image = rq_proposition "rq_image" [rq_codevar]
+  let image = rq_proposition (symbol^"_image") [rq_codevar]
     (Array.to_list(Array.mapi rq_insn code)) in
-  let invariant = rq_proposition "rq_invariant" [rq_codevar;rq_clock]
+  let invariant = rq_proposition (symbol^"_invariant") [rq_codevar;rq_clock]
     (Array.to_list(Array.mapi (fun i (pc,_) -> rq_spec rq_clock pc keys.(i)) procs)) in
   let image_eq = SPEC rq_codevar image in
   let inv h = SPECL [rq_codevar;h] invariant in
@@ -49,3 +49,11 @@ let rq_all_proofs src code procs =
   let main = el 0 (CONJUNCTS (EQ_MP (inv rq_clock) (SPEC rq_clock all))) in
   let close th = GEN rq_codevar (DISCH (lhs(concl image_eq)) th) in
   image,invariant,close (GEN rq_clock main),close lines.(0);;
+
+let rq_all_proofs = rq_prove_image "rq";;
+
+let rq_text code =
+  String.concat "" (Array.to_list(Array.map(fun (op,k,j) ->
+    if op < 0 || op > 18 || k < 0 || k >= 65536 || j < 0 || j >= 65536
+    then failwith "rq_text: word out of range"
+    else Printf.sprintf "RQ(%d,%d,%d)\n" op k j) code));;
