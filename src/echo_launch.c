@@ -18,19 +18,23 @@ struct call {
 };
 struct verdict { uint64_t accepted, code; };
 _Static_assert(sizeof(struct call) == 48 && sizeof(struct verdict) == 16, "stream ABI");
-extern struct verdict ht_scale_call(const uint8_t *, uint64_t, void *, const struct call *);
 extern const struct vector *ht_echo_propose(const uint8_t *, size_t, const uint8_t *,
                                           size_t, size_t *, const char **, size_t *);
 
 static struct call front;
 static struct verdict answer;
 static int called;
+#ifdef HT_RESERVE
+#include "reserve_launch.h"
+#else
+extern struct verdict ht_scale_call(const uint8_t *, uint64_t, void *, const struct call *);
 struct context;
 uint64_t ht_cached(const uint8_t *bs, uint64_t len, struct context *ctx) {
     called = 1;
     answer = ht_scale_call(bs, len, ctx, &front);
     return answer.accepted;
 }
+#endif
 
 static struct input octets(struct vector v) {
     if (v.count > SIZE_MAX/2) exit(111);
@@ -128,9 +132,13 @@ int main(int argc, char **argv) {
                               MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE,-1,0);
     if (arena==MAP_FAILED) error("goals arena");
     front=(struct call){files,count+4,arena,arena+bytes,program,ticks};
-    const char *absent[]={NULL};
     struct file_result result={0,0};
+#ifdef HT_RESERVE
+    int status=arena_check(file,bs.len+size,huge,rows,count,&result);
+#else
+    const char *absent[]={NULL};
     int status=ht_file_check(file,bs.len+size,huge,rows[0],rows+1,count-1,absent,&result);
+#endif
     if (!called) return status ? status : 100;
     if (status || answer.accepted!=1 || !answer.code) {
         if (result.claims)

@@ -250,6 +250,7 @@ replay: core
 clean:
 	rm -f build/{requests,requests.o,requests-diagnostic.o,requests-stream,requests-large,requests-many,echo-launch.o,fermat.hints}
 	rm -f build/{scale-launch.o,scale-memory.o,scale-call.o,scale_relay.o,scale_relay.bin}
+	rm -f build/{requests-arena,reserve-launch.o,reserve-call.o,reserve.o,reserve.bin}
 	rm -f build/{checker-deep{,.image,.bin},check-framer-deep{,.image,.bin},check-framer.bin,deep-framer.tokens,framer.sexp,depth,deep-include/framer-goal.h}
 	rm -f build/{archive,archive.image,shorten,sequents,redirect,blocks,shortening-fermat.json}
 	rm -f build/{framer.tokens,framer-goal.h,check-framer,check-framer.image,proof-counts.json}
@@ -2663,3 +2664,20 @@ link-requests-many:
 test-requests-many test-requests-many-fermat: requests-many
 	python3 scripts/check-requests-image.py --many
 	python3 tests/$(patsubst test-%,%,$@).py
+
+.PHONY: requests-arena link-requests-arena test-requests-arena test-requests-arena-fermat prove-requests-arena
+prove-requests-arena: audit
+	python3 scripts/wide.py --checker --compose --arena
+build/reserve.o: src/reserve.S | build
+	$(CC) -c $< -o $@
+build/reserve.bin: build/reserve.o
+	objcopy -O binary -j .text $< $@
+requests-arena: checker
+	$(MAKE) link-requests-arena
+link-requests-arena: build/requests.o build/requests-diagnostic.o build/scale_relay.bin build/reserve.bin build/typed-goals.h
+	$(CC) -DHT_RESERVE -c src/scale_call.S -o build/reserve-call.o
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_RESERVE -c src/echo_launch.c -o build/reserve-launch.o
+	$(CXX) $(CFLAGS) -std=c++17 src/echo_propose.cpp build/reserve-launch.o build/reserve-call.o build/requests.o build/requests-diagnostic.o -o build/requests-arena
+test-requests-arena test-requests-arena-fermat: requests-arena
+	python3 scripts/check-requests-image.py --arena
+	python3 tests/$(subst test-requests-arena,requests-many,$@).py --arena

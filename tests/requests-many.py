@@ -3,10 +3,11 @@
 from pathlib import Path
 import struct
 import subprocess
+import sys
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-exe = root / 'build' / 'requests-many'
+exe = root / 'build' / ('requests-arena' if sys.argv[1:] == ['--arena'] else 'requests-many')
 header = b'HOLTrace 1\n'
 truth = b'b0bool\nc!T\nR!\nb2!!fun\nb2@!fun\nc!=\ne@!@\ne#!#\nt!\n'
 false = truth.replace(b'c!T', b'c!F')

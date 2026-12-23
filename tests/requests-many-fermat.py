@@ -5,6 +5,7 @@ from pathlib import Path
 import os
 import struct
 import subprocess
+import sys
 import tempfile
 
 os.chdir(Path(__file__).resolve().parents[1])
@@ -16,7 +17,8 @@ with proof.open("rb") as f:
 with tempfile.TemporaryDirectory(dir="build") as directory:
     goals, hints = [Path(directory)/x for x in ["two.50","answers"]]
     goals.write_bytes(Path("tests/fermat-goals.50").read_bytes() + b"b0bool\nc!T\nX!\nt!\n")
-    args = ["build/requests-many","--expect","2","--huge-pages"]
+    exe = "build/requests-arena" if sys.argv[1:] == ["--arena"] else "build/requests-many"
+    args = [exe,"--expect","2","--huge-pages"]
 
     def run(option, result):
         p = subprocess.run([*args, option, hints, goals, proof], capture_output=True)

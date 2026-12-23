@@ -1,5 +1,5 @@
 /* C ABI adapter. The proved computation starts at rq_check, with the
-   address of ht_scale_relay on the stack, followed by .Ldone. */
+   address of ht_reserve (or ht_scale_relay) on the stack, followed by .Ldone. */
 .intel_syntax noprefix
 .section .ht_scale,"ax",@progbits
 .balign 64
@@ -15,6 +15,9 @@ ht_scale_call:
     mov rbx, rdi                 /* raw proof */
     mov r12, rsi                 /* proof length */
     mov r13, rdx                 /* backend context */
+#ifdef HT_RESERVE
+    mov rbp, r8                  /* immutable descriptors */
+#endif
     mov rdi, [rcx]
     mov rsi, [rcx+8]
     mov rdx, [rcx+16]
@@ -36,9 +39,20 @@ ht_scale_call:
 
     /* Align the first byte of the published image to a cache line. */
 .balign 64
+#ifdef HT_RESERVE
+.fill 35,1,0x90
+#else
 .fill 59,1,0x90
+#endif
 .Lbegin:
     call rq_check
+#ifdef HT_RESERVE
+.global ht_reserve
+.type ht_reserve,@function
+ht_reserve:
+    .incbin "build/reserve.bin"
+.size ht_reserve,.-ht_reserve
+#endif
 .global ht_scale_relay
 .type ht_scale_relay,@function
 ht_scale_relay:

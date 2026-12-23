@@ -9,10 +9,11 @@ import subprocess
 import sys
 
 root = Path(__file__).resolve().parents[1]
-echo = sys.argv[1:2] == ["--many"]
+arena = sys.argv[1:2] == ["--arena"]
+echo = arena or sys.argv[1:2] == ["--many"]
 scale = echo or sys.argv[1:2] == ["--scale"]
 args = sys.argv[2:] if scale else sys.argv[1:]
-default = "requests-many" if echo else "requests-large" if scale else "requests"
+default = "requests-arena" if arena else "requests-many" if echo else "requests-large" if scale else "requests"
 exe = Path(args[0]) if args else root / "build" / default
 
 
@@ -67,6 +68,14 @@ if scale:
         raise SystemExit("changed streaming engine")
     if check("ht_class_data", ".ht_scale", image) != ip + 64:
         raise SystemExit("unexpected jump target")
+    if arena:
+        setup = section(root / "build" / "reserve.o", ".text")[1]
+        literal = (root / "proof" / "reserve_code.ml").read_text().split("let HT_RESERVE_EXEC")[0]
+        if setup != bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]{2}", literal)):
+            raise SystemExit("reserve.o differs from the HOL byte literal")
+        ip -= len(setup)
+        if check("ht_reserve", ".ht_scale", setup) != ip:
+            raise SystemExit("setup must fall through to the relay")
     base, data = section(exe, ".ht_scale")
     if data[ip-base-5:ip-base] != b"\xe8" + struct.pack("<i", entry-ip):
-        raise SystemExit("rq_check call missing immediately before relay")
+        raise SystemExit("rq_check call missing immediately before continuation")

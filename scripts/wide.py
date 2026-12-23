@@ -109,6 +109,7 @@ def main():
     parser.add_argument("--framer-task", action="store_true", help="prove and emit the framer task")
     parser.add_argument("--requests", action="store_true", help="prove the raw-file streaming checker")
     parser.add_argument("--many", action="store_true", help="prove the streaming checker for distinct requests")
+    parser.add_argument("--arena", action="store_true", help="include the assembly arena builder")
     args = parser.parse_args()
     if args.prepare:
         if not args.checker:
@@ -120,6 +121,8 @@ def main():
         parser.error("--deep requires --checker without profiling")
     if args.framer_task and not (args.checker and args.compose):
         parser.error("--framer-task needs --checker --compose")
+    if args.arena:
+        args.many = True
     if args.many:
         args.requests = True
     if args.requests and (not args.checker or not args.compose or args.fused or
@@ -308,10 +311,13 @@ def main():
         if args.compose:
             subprocess.run(["make", "-j2", "check"], cwd=root, check=True)
             if args.requests:
-                subprocess.run(["make", "audit", "build/requests.o", "build/scale_relay.o"],
-                               cwd=root, check=True)
-                subprocess.run(["scripts/prove.sh", "requests-many" if args.many else "requests-large"],
-                               cwd=root, check=True)
+                objects = ["build/requests.o", "build/scale_relay.o"]
+                target = "requests-many" if args.many else "requests-large"
+                if args.arena:
+                    objects.append("build/reserve.o")
+                    target = "requests-arena"
+                subprocess.run(["make", "audit", *objects], cwd=root, check=True)
+                subprocess.run(["scripts/prove.sh", target], cwd=root, check=True)
                 return
             if args.prepare:
                 # The combined modules must be local to this exact build.
