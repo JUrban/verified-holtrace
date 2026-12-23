@@ -1,7 +1,9 @@
-"""Reproduce the two specifications and check four real-arithmetic results.
+"""Check four real-arithmetic results.
 
 Needs make reference and make holtrace-goals. The archive numbers and labels
 are cross-checks of the examples. The checker only needs the original files.
+With --stock, use the larger goals file exported from tests/real-requests.ml
+in a separate session. Otherwise rebuild the two extracted specifications.
 """
 from hashlib import file_digest
 import os
@@ -26,8 +28,8 @@ def check(goals, proof, *options, count, reason=b""):
 
 
 def identify(goals, proof, count, hints):
-    labels = [x[2:] for x in goals.read_bytes().splitlines()
-              if x.startswith((b"/!WITNESS_", b"/!REAL_"))]
+    labels = [x[2:].removeprefix(b"REQUEST_") for x in goals.read_bytes().splitlines()
+              if x.startswith((b"/!WITNESS_", b"/!REAL_", b"/!REQUEST_REAL_"))]
     assert len(labels) == count
     with proof.open("rb") as f:
         print(file_digest(f, "sha256").hexdigest(), proof)
@@ -57,6 +59,36 @@ def identify(goals, proof, count, hints):
         print(name.decode(), number)
     return data, appendix, copies
 
+
+def independent():
+    spec = Path("tests/real-requests.50")
+    proof = Path("build/hol_lib.50")
+    with spec.open("rb") as f:
+        print(file_digest(f, "sha256").hexdigest(), spec)
+    with tempfile.TemporaryDirectory(dir="build") as directory:
+        hints = Path(directory, "stock.hints")
+        check(spec, proof, "--save-hints", hints, count=4)
+        data, appendix, copies = identify(spec, proof, 4, hints)
+        swaps = [row for row in appendix.splitlines() if row.startswith(b'a%')]
+        assert sorted(swaps) == [b'a%5-B', b'a%6-C', b'a%7-D']
+        print("Operator swaps", *[row.decode() for row in swaps], flush=True)
+        for flag, limit, reason in [("--mib", "1", b"exhausted the arena"),
+                                    ("--ticks", "0", b"exhausted the instruction budget")]:
+            check(spec, proof, "--hints", hints, flag, limit, count=4, reason=reason)
+        # Both selected claims have the right type numbering. Use the
+        # wrong theorem for the last answer without changing any swap.
+        old, new = copies[3]+b"\n", copies[2]+b"\n"
+        assert len(old) == len(new) and appendix.count(old) == 1
+        hints.write_bytes(data[:-len(appendix)] + appendix.replace(old, new))
+        print("Point REAL_ABS_POS at REAL_MUL_SYM", flush=True)
+        check(spec, proof, "--hints", hints, count=4, reason=b"proof or appendix rejected")
+
+
+if sys.argv[1:] == ["--stock"]:
+    independent()
+    sys.exit(0)
+if sys.argv[1:]:
+    raise SystemExit("usage: python3 tests/goals-reals.py [--stock]")
 
 for spec, source in [(short, "prime"), (full, "hol_lib")]:
     assert spec.read_bytes() == subprocess.check_output(

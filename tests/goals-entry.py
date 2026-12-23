@@ -6,6 +6,7 @@ import runpy
 import subprocess
 import sys
 import tempfile
+import time
 
 
 def audit(gdb):
@@ -31,9 +32,13 @@ def audit(gdb):
         assert reg("rip") == pc
 
     stream = os.environ["HT_MODE"] == "stream"
+    code = int(os.environ["HT_EXPECT"]) + 1
     pc, sp, lo, hi, table, files, count = map(reg, ("rip", "rsp", "rdx", "rcx", "r8", "rdi", "rsi"))
     assert pc == symbol("rq_check") and sp >= 16 and sp+16 < 2**64
-    assert reg("r9") == 10_000_000_000 and lo % 2 == 0 and hi-lo == 1 << 30 and hi <= 2**63
+    large = stream and Path(os.environ["HT_SPEC"]).stat().st_size > 128*1024
+    ticks = reg("r9")
+    assert ticks == (50_000_000_000 if large else 10_000_000_000)
+    assert lo % 2 == 0 and hi-lo == ((4 if large else 1) << 30) and hi <= 2**63
     assert hi <= sp-16 or lo >= sp+16
     writes = [(lo, hi), (sp-16, sp)]
     if stream:
@@ -148,30 +153,36 @@ def audit(gdb):
                     assert os.pread(mem.fileno(), n, ctx+(gb << 30)+i) == zero[:n], (gb, i)
         print(f"ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, {names} names")
         print(f"BRIDGE_CHECKED {raw} proof bytes, {size} appendix bytes, {len(rows)} vectors")
+        # On successful return r9 still holds unused ticks and rdi is
+        # the first free pair address. This excludes the operand stack.
+        started = time.monotonic()
         until(ip)
-        assert reg("rsp") == sp+8 and reg("rax") == 3
+        elapsed = time.monotonic() - started
+        assert reg("rsp") == sp+8 and reg("rax") == code
+        assert lo <= reg("rdi") <= hi and reg("r9") < ticks
+        print(f"GOALS_PASS {ticks-reg('r9')} ticks, {reg('rdi')-lo} pair bytes, {elapsed:.3f} s")
         assert [reg(r) for r in ("rbx", "r12", "r13", "rbp")] == [a, length, ctx, cfg]
         until(relay+579)
-        assert [reg(r) for r in ("rdi", "rsi", "rdx", "r12")] == [a, length, ctx, 3]
+        assert [reg(r) for r in ("rdi", "rsi", "rdx", "r12")] == [a, length, ctx, code]
         assert reg("rsp") == sp+8 and word(sp+8) == ra
         until(relay+579+125)
-        assert [reg(r) for r in ("rdi", "rsi", "rdx", "r12")] == [a, length, ctx, 3]
+        assert [reg(r) for r in ("rdi", "rsi", "rdx", "r12")] == [a, length, ctx, code]
         assert reg("rsp") == sp+8 and word(sp+8) == ra
         runpy.run_path("tests/entry.py")["audit"](gdb, [("goals arena", lo, hi-lo)], suffix)
         until(ra)
-        assert reg("rsp") == sp+16 and reg("rax") == 1 and reg("r12") == 3
+        assert reg("rsp") == sp+16 and reg("rax") == 1 and reg("r12") == code
     else:
         until(word(sp))
-        assert reg("rsp") == sp+8 and reg("rax") == 3
-    print(f"RETURN_CHECKED {os.environ['HT_MODE']} count+1=3")
+        assert reg("rsp") == sp+8 and reg("rax") == code
+    print(f"RETURN_CHECKED {os.environ['HT_MODE']} count+1={code}")
     gdb.execute("continue")
     assert int(gdb.parse_and_eval("$_exitcode")) == 0
 
 
-def check(mode, gs, proofs, directory):
+def check(mode, gs, proofs, directory, count=2):
     hints = directory/"answers"
     options = ["--save-hints", hints] if mode == "stream" else []
-    env = dict(os.environ, HT_MODE=mode, HT_SPEC=str(gs), HT_TRACE=str(proofs[0]),
+    env = dict(os.environ, HT_MODE=mode, HT_EXPECT=str(count), HT_SPEC=str(gs), HT_TRACE=str(proofs[0]),
                HT_HINTS=str(hints), HT_TARGET="file", HT_MACHINE_TASK=str(directory/"task"),
                HT_TEST_STARTUP="1", HT_COMPACT="1", HT_DEEP="0", HT_ELF="build/verified-holtrace",
                DEBUGINFOD_URLS="")
@@ -179,11 +190,11 @@ def check(mode, gs, proofs, directory):
            "-ex", "set python print-stack full", "-ex", "set disable-randomization off",
            "-ex", "break *rq_check", "-ex", "run", "-ex", "delete breakpoints",
            "-ex", "python import runpy; runpy.run_path('tests/goals-entry.py')['audit'](gdb)",
-           "--args", "build/holtrace-goals", "--expect", "2", *options, gs, *proofs]
+           "--args", "build/holtrace-goals", "--expect", str(count), *options, gs, *proofs]
     result = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, text=True, timeout=600)
-    markers = ["VM_CHECKED ", "RETURN_CHECKED ", "accepted 2 requests"]
+    markers = ["VM_CHECKED ", "RETURN_CHECKED ", f"accepted {count} requests"]
     if mode == "stream":
-        markers += ["MAPPING_CHECKED ", "ARENA_CHECKED ", "BRIDGE_CHECKED ", "ENTRY_CHECKED "]
+        markers += ["MAPPING_CHECKED ", "ARENA_CHECKED ", "BRIDGE_CHECKED ", "GOALS_PASS ", "ENTRY_CHECKED "]
     for marker in markers:
         if result.returncode or not any(s.startswith(marker) for s in result.stdout.splitlines()):
             print(result.stdout)
@@ -199,9 +210,16 @@ if __name__ == "__main__":
         d = Path(directory)
         check("general", "tests/request-goals.50", ["tests/request-first.50", "tests/request-next.50"], d)
         gs = d/"two.50"
+        count = 2
         if sys.argv[1:] == ["--fermat"]:
             gs.write_bytes(Path("tests/fermat-goals.50").read_bytes()+b"b0bool\nc!T\nX!\nt!\n")
             bs = Path("build/fermat-sparse.50")
+        elif sys.argv[1:] == ["--reals"]:
+            gs = Path("tests/real-requests.50")
+            bs = Path("build/hol_lib.50")
+            count = 4
+            check("stream", "tests/real-prime-goals.50", [bs], d, 9)
+            (d/"answers").unlink()
         elif sys.argv[1:] == ["--coin"]:
             gs = Path("tests/requests-coin-goals.50")
             bs = Path("tests/stream-coin.50")
@@ -214,5 +232,5 @@ if __name__ == "__main__":
             bs = d/"both.50"
             bs.write_bytes(base+claim.replace(b"c!T", b"c!F"))
         else:
-            raise SystemExit("usage: python3 tests/goals-entry.py [--coin|--fermat]")
-        check("stream", gs, [bs], d)
+            raise SystemExit("usage: python3 tests/goals-entry.py [--coin|--reals|--fermat]")
+        check("stream", gs, [bs], d, count)
