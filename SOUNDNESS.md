@@ -1585,7 +1585,7 @@ can use the spelling of a copied equation. The guard checks the standard
 meaning modulo alpha and exact coverage of the specification. The engine
 checks each selected declaration exactly.
 
-The [streaming entry conditions](proof/reserve_entry.ml) concern only
+The [streaming entry conditions](proof/arena_layout.ml) concern only
 the initial state. `HT_ARENA_VM` translates the VM's byte preservation
 into the same memory frame used for the assembly builder. `HT_ARENA_FILES`
 shows that preservation of the 16-bit words preserves the file views
@@ -1594,8 +1594,12 @@ read as bytes. [`HT_RESERVE_SETUP`](proof/reserve_code.ml) fills the
 external descriptors. [`HT_RESERVE_STORE`](proof/reserve_store.ml)
 establishes the required initial store. [`HT_ARENA_BOUNDS`](proof/reserve_bounds.ml)
 proves that the listed internal ranges are disjoint and contained
-in the mapping. The [external layout requirements](proof/scale_layout.ml)
-still apply. In particular the caller must supply initially zero table
+in the mapping. [`HT_MAPPED_ENTRY`](proof/arena_layout.ml) now derives
+the detailed layout of the internal stores from this result. The public
+entry uses `ht_arena_external` for the mapping and stack, and
+`ht_vm_external` for the earlier request pass. The proof checks the
+downward-growing operator and bijection tables for every admissible
+count. The caller must supply initially zero table
 heads, unchanged input bytes, a suitable stack and disjoint buffers.
 The [launcher](src/echo_launch.c) remains responsible for allocation,
 copying the proof and attaching the appendix at the actual boundary,

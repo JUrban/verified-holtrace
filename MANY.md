@@ -219,11 +219,20 @@ fit without overlap for every width selected by the code. The published
 starter then establishes the type seeds and uses its checked character
 tables.
 
+To audit the streaming layout, start with [`ht_mapped_entry`](proof/arena_layout.ml).
+`ht_arena_external` separates the 60 GiB reservation and the stack from
+the code, input and comparison buffers. `ht_vm_external` protects those
+buffers and the return word during the first stage. The two stages can
+reuse stack space. `HT_ARENA_EXTERNAL` and `HT_MAP_CLEAR` use the bounds
+proof to derive the individual table and scratch-space conditions.
+`HT_MAPPED_ENTRY` passes them to the streaming branch of
+[`HT_GOALS_CHECKER`](proof/goals_machine.ml).
+
 The [C loader](src/echo_launch.c) and [mapping code](src/reserve_launch.h)
 still have to present the original bytes, provide the code, tables, stack,
 zero-filled regions and external buffers at suitable addresses, set the
 entry registers and report the return values. The proof assumes the
-[external layout conditions](proof/scale_layout.ml). It does not prove
+[external layout conditions](proof/arena_layout.ml). It does not prove
 Linux mapping success, the ABI adapter or the printed message. Search
 quality can affect acceptance. No successful theorem or declaration
 comparison is assumed at entry.
