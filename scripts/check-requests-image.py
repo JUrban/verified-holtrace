@@ -9,7 +9,9 @@ import subprocess
 import sys
 
 root = Path(__file__).resolve().parents[1]
-exe = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "build" / "requests"
+scale = sys.argv[1:2] == ["--scale"]
+args = sys.argv[2:] if scale else sys.argv[1:]
+exe = Path(args[0]) if args else root / "build" / ("requests-large" if scale else "requests")
 
 
 def output(*args):
@@ -32,6 +34,7 @@ def check(name, sec, expected):
     if start < 0 or size != len(expected) or data[start:start+size] != expected:
         raise SystemExit(f"{name} in {exe} differs from proof input")
     print(f"{name}  {size} bytes  sha256 {sha256(expected).hexdigest()}")
+    return int(addr, 16)
 
 
 code = section(root / "build" / "requests.o", ".text")[1]
@@ -39,10 +42,28 @@ literal = (root / "proof" / "rq_x86.ml").read_text().split("let RQ_RUNTIME_EXEC"
 if code != bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]{2}", literal)):
     raise SystemExit("requests.o differs from the HOL byte literal")
 table = bytearray()
-for line in (root / "src" / "requests.inc").read_text().splitlines():
+for line in (root / "src" / ("scale.inc" if scale else "requests.inc")).read_text().splitlines():
     match = re.fullmatch(r"RQ\((\d+),(\d+),(\d+)\)", line)
     if not match:
         raise SystemExit(f"bad program row {line!r}")
     table += struct.pack("<HHHH", *map(int, match.groups()), 0)
-check("rq_check", ".text", code)
+entry = check("rq_check", ".text", code)
+if scale:
+    if len(table) != 8*8538:
+        raise SystemExit("unexpected length of the comparison program")
+    table.extend(bytes(8*9467-len(table)))
 check("program", ".rodata", table)
+if scale:
+    relay = section(root / "build" / "scale_relay.o", ".text")[1]
+    literal = (root / "proof" / "scale_relay.ml").read_text().split("let HT_SCALE_RELAY_EXEC")[0]
+    if relay != bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]{2}", literal)):
+        raise SystemExit("scale_relay.o differs from the HOL byte literal")
+    ip = check("ht_scale_relay", ".ht_scale", relay)
+    image = (root / "build" / "verified-holtrace.image").read_bytes()
+    if sha256(image).hexdigest() != "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f":
+        raise SystemExit("changed streaming engine")
+    if check("ht_class_data", ".ht_scale", image) != ip + 64:
+        raise SystemExit("unexpected jump target")
+    base, data = section(exe, ".ht_scale")
+    if data[ip-base-5:ip-base] != b"\xe8" + struct.pack("<i", entry-ip):
+        raise SystemExit("rq_check call missing immediately before relay")

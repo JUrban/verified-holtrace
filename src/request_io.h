@@ -48,3 +48,21 @@ static uint64_t limit(const char *s) {
     }
     return value;
 }
+
+/* Untrusted, optional second pass on rejection. These codes are outside
+   the range of successful VM results. Never use them to change a verdict. */
+extern uint64_t rq_diagnose(const struct input *, uint64_t, unsigned char *,
+                            unsigned char *, const struct insn *, uint64_t);
+
+static void diagnose(const struct input *files, uint64_t count, unsigned char *arena,
+                     unsigned char *end, const struct insn *table, uint64_t ticks) {
+    uint64_t n = rq_diagnose(files, count, arena, end, table, ticks);
+    if (n == UINT64_MAX)
+        fprintf(stderr, "diagnostic replay exhausted the arena (--mib)\n");
+    else if (n == UINT64_MAX-1)
+        fprintf(stderr, "diagnostic replay exhausted the instruction budget (--ticks)\n");
+    else if (n == 0)
+        fprintf(stderr, "diagnostic replay rejected before either VM limit\n");
+    else
+        fprintf(stderr, "diagnostic replay completed the goals stage within both VM limits\n");
+}

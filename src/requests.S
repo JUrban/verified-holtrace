@@ -6,6 +6,15 @@
  * Immutable pairs grow upwards from the arena base to rdi. The operand
  * stack grows downwards from rdx to rsi. Only this routine writes there.
  */
+/* The ordinary object retains exactly the proved bytes. An optional
+ * diagnostic replay after rejection distinguishes the limiting branch.
+ * The launcher never accepts on the result of that replay. */
+#ifdef RQ_DIAGNOSTIC
+#define rq_check rq_diagnose
+#else
+#define rq_no_space rq_bad
+#define rq_no_ticks rq_bad
+#endif
 .intel_syntax noprefix
 .text
 .global rq_check
@@ -30,7 +39,7 @@ rq_byte:
     jz rq_file_done
     lea rsi, [rdi+16]
     cmp rsi, rdx
-    ja rq_bad
+    ja rq_no_space
     dec rcx
     movzx esi, byte ptr [r8+rcx]
     add rsi, rsi
@@ -44,7 +53,7 @@ rq_file_done:
     jz rq_enter
     lea rsi, [rdi+16]
     cmp rsi, rdx
-    ja rq_bad
+    ja rq_no_space
     mov [rdi], rax
     mov [rdi+8], rbx
     lea rbx, [rdi+1]
@@ -55,7 +64,7 @@ rq_file_done:
 rq_enter:
     lea rsi, [rdi+32]
     cmp rsi, rdx
-    ja rq_bad
+    ja rq_no_space
     lea rsi, [rdx-32]
     mov qword ptr [rsi], 0
     mov [rsi+8], rax
@@ -66,13 +75,13 @@ rq_enter:
  * operand read even at halt. Every fetch consumes one tick. */
 rq_fetch:
     test r9, r9
-    jz rq_bad
+    jz rq_no_ticks
     dec r9
     cmp r11, 9467
     jae rq_bad
     lea rbp, [rdi+16]
     cmp rbp, rsi
-    ja rq_bad
+    ja rq_no_space
     lea rbp, [rsi+16]
     cmp rbp, rdx
     ja rq_bad
@@ -281,7 +290,7 @@ rq_compare:
     jz rq_different
     lea rbp, [rbx+16]
     cmp rbp, rsi
-    ja rq_bad
+    ja rq_no_space
     mov rbp, [rax+7]
     mov [rbx], rbp
     mov rbp, [rcx+7]
@@ -305,5 +314,13 @@ rq_different:
     add rsi, 8
     mov qword ptr [rsi], 0
     jmp rq_fetch
+#ifdef RQ_DIAGNOSTIC
+rq_no_space:
+    mov rax, -1
+    jmp rq_exit
+rq_no_ticks:
+    mov rax, -2
+    jmp rq_exit
+#endif
 .size rq_check,.-rq_check
 .section .note.GNU-stack,"",@progbits

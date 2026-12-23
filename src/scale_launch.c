@@ -73,16 +73,17 @@ static const struct vector *hints_file(struct input s, size_t *count) {
 int main(int argc, char **argv) {
     uint64_t mib = 1024, ticks = UINT64_C(10000000000);
     const char *path = NULL;
-    int i = 1, huge = 0;
+    int i = 1, huge = 0, explain = 0;
     for (; i < argc; ++i) {
         if (!strcmp(argv[i], "--huge-pages")) huge = 1;
+        else if (!strcmp(argv[i], "--diagnose")) explain = 1;
         else if (!strcmp(argv[i], "--hints") && i+1 < argc && !path) path = argv[++i];
         else if (!strcmp(argv[i], "--mib") && i+1 < argc) mib = limit(argv[++i]);
         else if (!strcmp(argv[i], "--ticks") && i+1 < argc) ticks = limit(argv[++i]);
         else break;
     }
     if (argc-i != 2 || !mib || mib >= (UINT64_C(1)<<43) || (!path && !ht_suggest)) {
-        fprintf(stderr, "usage: %s %s [--huge-pages] [--mib N] [--ticks N] goals.50 proof.50\n",
+        fprintf(stderr, "usage: %s %s [--huge-pages] [--diagnose] [--mib N] [--ticks N] goals.50 proof.50\n",
                 argv[0], ht_suggest ? "[--hints FILE.task]" : "--hints FILE.task");
         return 111;
     }
@@ -110,8 +111,13 @@ int main(int argc, char **argv) {
     struct file_result result = {0, 0};
     int status = ht_file_check(bs.ptr, bs.len, huge, rows[0], rows+1, count-1, absent, &result);
     if (status || answer.accepted != 1 || !answer.code) {
-        fprintf(stderr, "rejected or resource limit reached after %" PRIu64 " proof claims\n",
-                result.claims);
+        if (result.claims)
+            fprintf(stderr, "proof engine rejected after %" PRIu64 " claims (fixed limits possible)\n",
+                    result.claims);
+        else if (explain)
+            diagnose(files, count+3, arena, arena+bytes, program, ticks);
+        else
+            fprintf(stderr, "rejected before the first proof claim (try --diagnose)\n");
         return status ? status : 100;
     }
     printf("accepted %" PRIu64 " requests\n", answer.code-1);

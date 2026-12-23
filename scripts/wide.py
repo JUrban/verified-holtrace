@@ -107,6 +107,7 @@ def main():
     parser.add_argument("--fused", action="store_true", help="fuse application declaration steps")
     parser.add_argument("--deep", action="store_true", help="use a 384 KiB work stack")
     parser.add_argument("--framer-task", action="store_true", help="prove and emit the framer task")
+    parser.add_argument("--requests", action="store_true", help="prove the raw-file streaming checker")
     args = parser.parse_args()
     if args.prepare:
         if not args.checker:
@@ -118,6 +119,9 @@ def main():
         parser.error("--deep requires --checker without profiling")
     if args.framer_task and not (args.checker and args.compose):
         parser.error("--framer-task needs --checker --compose")
+    if args.requests and (not args.checker or not args.compose or args.fused or
+                          args.deep or args.framer_task or args.prepare):
+        parser.error("--requests needs --checker --compose with the published image")
     if args.checker:
         if args.filter or args.multi or args.thp or args.prove:
             parser.error("--checker supports a standalone build, --profile or --compose")
@@ -300,7 +304,15 @@ def main():
         subprocess.run(["cp", "-R", "--reflink=auto", build/"s2n-bignum", out], check=True)
         if args.compose:
             subprocess.run(["make", "-j2", "check"], cwd=root, check=True)
+            if args.requests:
+                subprocess.run(["make", "audit", "build/requests.o", "build/scale_relay.o"],
+                               cwd=root, check=True)
+                subprocess.run(["scripts/prove.sh", "requests-large"], cwd=root, check=True)
+                return
             if args.prepare:
+                # The combined modules must be local to this exact build.
+                subprocess.run(["python3", "scripts/export-modules.py", "--typed"],
+                               cwd=root, check=True)
                 return
             if args.framer_task:
                 prove = root/"scripts/prove.sh"

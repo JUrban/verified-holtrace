@@ -14,15 +14,16 @@ extern uint64_t rq_check(const struct input *, uint64_t, unsigned char *,
 
 int main(int argc, char **argv) {
     uint64_t mib = 1024, ticks = UINT64_C(10000000000);
-    int i = 1;
+    int i = 1, explain = 0;
     while (i+1 < argc) {
+        if (!strcmp(argv[i], "--diagnose")) { explain = 1; ++i; continue; }
         if (!strcmp(argv[i], "--mib")) mib = limit(argv[i+1]);
         else if (!strcmp(argv[i], "--ticks")) ticks = limit(argv[i+1]);
         else break;
         i += 2;
     }
     if (argc-i < 2 || !mib || mib >= (UINT64_C(1)<<43)) {
-        fprintf(stderr, "usage: %s [--mib N] [--ticks N] goals.50 proof.50 [proof.50 ...]\n", argv[0]);
+        fprintf(stderr, "usage: %s [--diagnose] [--mib N] [--ticks N] goals.50 proof.50 [proof.50 ...]\n", argv[0]);
         return 111;
     }
     size_t count = argc-i, bytes = mib << 20;
@@ -34,7 +35,8 @@ int main(int argc, char **argv) {
     if (arena == MAP_FAILED) error("arena");
     uint64_t n = rq_check(files, count-1, arena, arena+bytes, program, ticks);
     if (!n) {
-        fprintf(stderr, "rejected or resource limit reached\n");
+        if (explain) diagnose(files, count-1, arena, arena+bytes, program, ticks);
+        else fprintf(stderr, "rejected or resource limit reached (try --diagnose)\n");
         return 100;
     }
     printf("accepted %" PRIu64 " requests\n", n-1);
