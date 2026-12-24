@@ -2,7 +2,7 @@
 \section{Checking a proof against a file of goals}
 \label{app:goals}
 
-The theorem in \cref{sec:theorem} covers every task, but the program we first released offers only a few: Fermat's Last Theorem, two library theorems and a small test are built into its launcher. Daniel J.\ Bernstein pointed this out in the discussion on the HOL Light Zulip~\cite{zulipthread}, asked for something more general, and then proposed a concrete interface: one \holtrace{} file states the goals, and a second one claims to prove them. This appendix describes how we built that interface around the proved machine code without changing a byte of it, what has to agree between the two files, what is proved, and what is still trusted. In the first version, described up to \cref{app:goals-runs}, an unverified launcher reads the goals. \Cref{app:goals-machine} describes a later program, whose machine-code theorem starts from the bytes of both files. The instructions for users are in \gfile{GOALS.md} and \gfile{MANY.md}. The work was done from 21 to 23 December 2026, after the period covered by \cref{app:effort}. Links in this appendix go to revision \href{https://github.com/JUrban/verified-holtrace/tree/1c8eb422374a07b3b8e44a5fb219de59d587fc54}{\code{1c8eb42}}.
+The theorem in \cref{sec:theorem} covers every task, but the program we first released offers only a few: Fermat's Last Theorem, two library theorems and a small test are built into its launcher. Daniel J.\ Bernstein pointed this out in the discussion on the HOL Light Zulip~\cite{zulipthread}, asked for something more general, and then proposed a concrete interface: one \holtrace{} file states the goals, and a second one claims to prove them. This appendix describes how we built that interface, what has to agree between the two files, what is proved, and what is still trusted. The first version, described up to \cref{app:goals-runs}, wraps the proved machine code without changing a byte of it, and an unverified launcher reads the goals. \Cref{app:goals-machine} describes a later program, whose machine-code theorem starts from the bytes of both files. The instructions for users are in \gfile{GOALS.md} and \gfile{MANY.md}. The work was done from 21 to 24 December 2026, after the period covered by \cref{app:effort}. Links in this appendix go to revision \href{https://github.com/JUrban/verified-holtrace/tree/138acc6d6ac105af20cdcab8fb96870e7150dd67}{\code{138acc6}}.
 
 \subsection{Two files}
 \label{app:goals-files}
@@ -146,7 +146,7 @@ Two of these rules are second attempts, because the first versions rejected good
 
 \subparagraph*{Generated type names.} When a definition leaves a type open, HOL Light invents a type variable, written as a question mark and a number that depends on the history of the session. The definition of \id{path_connected} uses \id{?1122993} in Bernstein's Fermat file and \id{?1123036} in ours. Compared literally, 59 constants shared by the two files would count as redefined (\gfile{benchmark/goals-types.txt}), although each pair is the same definition. The launcher now accepts a one-to-one renaming of generated names, and only of those, after comparing the two definitions in full. If the definition is one that the goals depend on, the launcher writes the \emph{specification's} equation with the proof's spelling into the task, and the proved code checks it exactly.
 
-\subparagraph*{Pruned proofs.} Bernstein's pruner reduces the proof of \id{TRUTH} to eight claims, which mention none of the symbols in the axiom of infinity. An earlier version insisted on the definitions of those symbols whenever the specification had them, and so rejected a perfectly good proof. Now the proof may leave them out, and the launcher checks that it really does not declare them. The pruner can also keep a definition and drop the claim that states it, which the proved code needs. The launcher then names the constant and points to a script that prunes without this loss (\gfile{scripts/task-prune.py}).
+\subparagraph*{Pruned proofs.} Bernstein's pruner reduces the proof of \id{TRUTH} to eight claims, which mention none of the symbols in the axiom of infinity. An earlier version insisted on the definitions of those symbols whenever the specification had them, and so rejected a perfectly good proof. Now the proof may leave them out, and the launcher checks that it really does not declare them. The pruner can also keep a definition and drop the claim that states it, which the proved code needs. The launcher then names the constant and points to a script that prunes without this loss (\gfile{scripts/task-prune.py}). The program in \cref{app:goals-machine} does not need the script.
 
 \subparagraph*{Cheating too late.} \id{CHEAT_TAC} has to be the entire proof of a requested theorem. After other tactics it turns the current subgoal, without its assumptions, into the axiom, and the specification then asks for something else. The launcher warns if no labelled theorem in the specification matches a goal.
 
@@ -213,7 +213,7 @@ The tests in \gfile{tests/goals.py} spend most of their effort on inputs that mu
 \subsection{A theorem that starts from both files}
 \label{app:goals-machine}
 
-Bernstein then asked for an end-to-end theorem: a statement about the machine code that starts from the two files and says that every request follows from the three axioms~\cite{zulipthread}. The programs for this were built in several steps on 23 December, each with its own theorem. We describe the last one, \code{build/holtrace-goals}. Its theorem is \glink{proof/goals_machine.ml}{41}{HT_GOALS_CHECKER}, shown here with the definition of its postcondition:
+Bernstein then asked for an end-to-end theorem: a statement about the machine code that starts from the two files and says that every request follows from the three axioms~\cite{zulipthread}. The programs for this were built in several steps on 23 and 24 December, each with its own theorem. We describe the last one, \code{build/holtrace-goals}. Its theorem is \glink{proof/goals_machine.ml}{41}{HT_GOALS_CHECKER}, shown here with the definition of its postcondition:
 
 \begin{lstlisting}
 !stream pc r ra gs files.
@@ -229,39 +229,46 @@ ht_goals_return stream r ra gs u <=>
        ht_requests_proved (MAP val gs) n)
 \end{lstlisting}
 
-\noindent Here \code{gs} holds the bytes of the goals file, and \code{files} those of one or more proof files. The precondition \glink{proof/goals_machine.ml}{9}{ht_goals_entry} describes the memory and registers at the start of the call. It names no goal, axiom or definition. Whatever the files contain, the call returns. If register \code{RAX} is 0, the answer claims nothing. Otherwise a register holds $n+1$, and \glink{proof/request_answer.ml}{5}{ht_requests_proved} says the following.
+\noindent Here \code{gs} holds the bytes of the goals file, and \code{files} those of one or more proof files. The precondition \glink{benchmark/prove-holtrace-goals-sheet.txt}{288}{ht_goals_entry} describes the memory and registers at the start of the call. It names no goal, axiom or definition. Whatever the files contain, the call returns. If register \code{RAX} is 0, the answer claims nothing. Otherwise a register holds $n+1$, and \glink{proof/request_answer.ml}{5}{ht_requests_proved} says the following.
 \begin{itemize}
 \item The goals file contains exactly $n$ requests, counted by their positions in the file.
 \item There is a theory, built by valid definitions over the three standard axioms, that agrees with the goals file on every definition the two share, up to the names of generated type variables. The symbols in the axioms have their standard definitions.
 \item Every request uses only shared symbols and is derivable in that theory without hypotheses.
 \end{itemize}
 
-The flag \code{stream} stands for a choice between two modes. In the \emph{general mode} the whole check runs on a small list-processing machine. It accepts several proof files in order, and a later file can use theorems from an earlier one. It keeps everything in lists, however, so it suits only small proofs: one with 8,460 claims took 39 seconds. The \emph{fast mode} takes a single proof file and uses the published checker, so it can handle the Fermat proof. The launcher chooses by the number and size of the files, or the user does. Both modes can only accept what the theorem allows, so the choice matters for speed and coverage but not for soundness.
+The flag \code{stream} stands for a choice between two modes. In the \emph{general mode} the whole check runs on a small list-processing machine. It accepts several proof files in order, and a later file can use theorems from an earlier one. Interpreting the check in this way is slow, however, so the mode is meant for small proofs. The \emph{fast mode} takes a single proof file, which can be as large as the Fermat proof. The launcher chooses by the number and size of the files, or the user does. Both modes can only accept what the theorem allows, so the choice matters for speed and coverage but not for soundness.
 
-\subparagraph*{The fast mode.} \Cref{fig:goalsmachine} shows how it works. As in the first version, a search finds a claim for each goal and writes a few lines to append to the proof. This time they do almost nothing. Each answer is stated again by a substitution that replaces nothing (\code{S}), and a last line proves the fixed statement $t$ of \cref{app:goals-tree}, which is all that the published checker is asked for and never counts as an answer.
+\subparagraph*{The fast mode.} \Cref{fig:goalsmachine} shows how it works. As in the first version, a search finds a claim for each goal and writes a few lines to append to the proof. This time they do almost nothing. Each answer is stated again by a substitution that replaces nothing (\code{S}). A last line proves the fixed statement $t$ of \cref{app:goals-tree}. It is the only goal that the second stage is given, and it never counts as an answer. The check then has three parts.
 
-The first stage reads the goals file and the appended lines. It is a HOL function, \glink{proof/goals_test.ml}{37}{ht_echo_gate}, compiled into a table of 9,459 instructions for the list-processing machine, and 940 bytes of x86-64 code run the table. HOL Light proves that this table computes this function, so the compiler is not trusted. The function checks that every goal is among the statements that the appended lines repeat, and that these lines contain nothing else of substance: no definitions, no axioms and no other rules. The published checker also needs the definitions behind the goals, as arrays of 16-bit words. The search supplies those too, and the first stage compares every word with what the goals file says.
-
-The second stage is the published checker, still the same 26,621 bytes. It checks the original proof and the appended lines in one pass. The two stages divide the work: the first compares what the appended lines \emph{say} with the goals, and the second checks that what they say is \emph{proved}. A bad search result can therefore cause a rejection, but it cannot change the question.
+\begin{enumerate}
+\item \emph{The scan.} A routine of 89 bytes reads the proof file once and copies every line that introduces a constant or a type (\glink{proof/sheet_code.ml}{113}{HT_SHEET_CODE}). These lines tell the first stage which names the proof defines.
+\item \emph{Stage 1: the goals.} This stage reads the goals file, the copied lines and the appended lines. It is a HOL function, \glink{proof/sheet_test.ml}{53}{ht_sheet_gate}, compiled into a table of 9,775 instructions for the list-processing machine, and 940 bytes of x86-64 code run the table. HOL Light proves that this table computes this function, so the compiler is not trusted. The function checks that every goal is among the statements that the appended lines repeat, and that these lines introduce no definitions and no axioms. The second stage also needs the definitions that the two files share, as arrays of 16-bit words. The search supplies those too, and the first stage compares every word with what the goals file says.
+\item \emph{Stage 2: the proof.} A variant of the published checker, described below, checks the original proof and the appended lines in one pass, together with the shared definitions.
+\end{enumerate}
+The two stages divide the work: the first compares what the appended lines \emph{say} with the goals, and the second checks that what they say is \emph{proved}. A bad search result can therefore cause a rejection, but it cannot change the question.
 
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}[
   box/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,minimum height=9mm,inner sep=3pt},
   arr/.style={-{Stealth[length=2mm]},thick},
+  over/.style={arr,preaction={draw,white,-,line width=4pt}},
   lab/.style={font=\scriptsize,midway}]
-\node[box,draw=trusted,fill=trusted!10,text width=25mm] (goals) at (0,1.5) {\code{goals.50}\\definitions, goals};
+\node[box,draw=trusted,fill=trusted!10,text width=25mm] (goals) at (0,1.9) {\code{goals.50}\\definitions, goals};
 \node[box,draw=untrusted,fill=gray!10,text width=25mm] (hints) at (0,0) {appended lines,\\word arrays};
-\node[box,draw=untrusted,fill=gray!10,text width=25mm] (proof) at (0,-1.5) {\code{allegedproof.50}};
-\node[box,draw=proved,fill=proved!12,thick,text width=30mm] (one) at (4.5,1.5) {stage 1: the goals\\\scriptsize 940 bytes and a table};
-\node[box,draw=proved,fill=proved!12,thick,text width=30mm] (mem) at (8.6,0) {\scriptsize 943 bytes set up the memory};
-\node[box,draw=proved,fill=proved!12,thick,text width=30mm] (two) at (8.6,-1.5) {stage 2: the proof\\\scriptsize the published 26,621 bytes};
-\node[box,text width=13mm] (yes) at (11.7,-1.5) {1, count\\or 0};
-\node[box,text width=13mm] (no) at (11.7,1.5) {0};
+\node[box,draw=untrusted,fill=gray!10,text width=25mm] (proof) at (0,-1.9) {\code{allegedproof.50}};
+\node[box,draw=proved,fill=proved!12,thick,text width=30mm] (one) at (4.75,1.9) {stage 1: the goals\\\scriptsize 940 bytes and a table};
+\node[box,draw=proved,fill=proved!12,thick,text width=30mm] (scan) at (4.75,0) {the scan: names\\\scriptsize 89 bytes};
+\node[box,draw=proved,fill=proved!12,thick,text width=30mm] (mem) at (8.7,0) {\scriptsize 943 bytes set up the memory};
+\node[box,draw=proved,fill=proved!12,thick,text width=30mm] (two) at (8.7,-1.9) {stage 2: the proof\\\scriptsize 26,621 bytes};
+\node[box,text width=13mm] (yes) at (11.75,-1.9) {1, count\\or 0};
+\node[box,text width=13mm] (no) at (11.75,1.9) {0};
 \draw[arr] (goals) -- (one);
-\draw[arr] (hints.east) -- ++(1.0,0) |- ([yshift=-3mm]one.west);
-\draw[arr] ([yshift=-2mm]hints.east) -- ++(1.6,0) |- ([yshift=2mm]two.west);
-\draw[arr] ([yshift=-2mm]proof.east) -- ([yshift=-2mm]two.west);
+\draw[arr] ([yshift=2mm]hints.east) -- ++(0.75,0) |- ([yshift=-3mm]one.west);
+\draw[arr] ([yshift=-3mm]proof.east) -- ([yshift=-3mm]two.west);
+\draw[arr] ([yshift=3mm]proof.east) -- ++(1.35,0) |- (scan.west);
+\draw[over] ([yshift=-2mm]hints.east) -- ++(0.75,0) |- (two.west);
+\draw[arr] (scan) -- (one);
 \draw[arr] (one.east) -| node[lab,right,pos=0.75] {if all match} (mem.north);
 \draw[arr] (mem) -- (two);
 \draw[arr] (one.east) -- (no) node[lab,above,pos=0.72] {otherwise};
@@ -271,43 +278,51 @@ The second stage is the published checker, still the same 26,621 bytes. It check
 \label{fig:goalsmachine}
 \end{figure}
 
-\subparagraph*{Types with other numbers.} The published checker compares constants by name but refers to a type by a number, assigned in the order in which a file introduces its types. Two independent files rarely use the same order. The first stage handles this in two steps.
+\subparagraph*{Pruned proofs.} The published checker compares a required definition when the proof states it as a theorem. The ordinary pruner keeps a definition that the proof needs, but it drops the theorem if nothing uses it. Proofs therefore had to be pruned in a special way, and Bernstein asked why~\cite{zulipthread}. The second stage is now a variant that compares a constant's definition at the line that introduces it, so the ordinary pruner is enough. The variant is as long as the published checker, and 67 of its 26,621 bytes are different. Its proof was adapted from the published one by a patch of about 1,800 lines (\gfile{scripts/intro.patch}). The checker in the main part of this paper has not changed.
+
+A new type comes with two laws about its conversion functions, and the comparison uses the second. The proof may leave this law out, because the appended lines state it as well. They may do so only after the last answer, so the law cannot itself serve as an answer (\glink{proof/intro_front.ml}{60}{HT_ECHO_ROWS}).
+
+\subparagraph*{Shared definitions.} The goals file may define more than the proof does. This is convenient if it comes from a session with a large context. The program compares exactly the definitions that the two files share, and it rejects a goal that mentions a constant or a type missing from the proof. For a type it is enough that the proof uses the same name for the type or for one of its two conversion functions. Then the whole definition has to agree. HOL Light proves that the scan overlooks no name (\glink{proof/sheet_rows.ml}{130}{HT_SHEET_ALL}) and that the definitions compared are the shared ones (\glink{proof/sheet_transfer.ml}{63}{HT_SHEET_TRANSPORT}).
+
+Bound variables in a shared definition may have other names. This matters in practice: between two versions of HOL Light, 24 of the constant definitions behind the real numbers differ in this way. The first stage checks that each variable still refers to the same binder. Derivations survive the change of names (\glink{proof/binder_entry.ml}{167}{HT_REBIND_PROOF}), and the theorem uses the names in the goals file.
+
+\subparagraph*{Types with other numbers.} The second stage compares constants by name but refers to a type by a number, assigned in the order in which a file introduces its types. Two independent files rarely use the same order. The first stage handles this in two steps.
 \begin{itemize}
-\item \emph{Names.} For each type the goals file defines, other than \id{prod} and \id{num}, whose numbers are fixed, the appended lines must mention the type by name together with the function that converts it to its representation. The second stage checks these lines, and a conversion function belongs to one type only, so the name and the number must refer to the same type (\glink{proof/echo_identify.ml}{198}{HT_PROBE_IDENTIFIES}).
+\item \emph{Names.} For each type that both files define, other than \id{prod} and \id{num}, whose numbers are fixed, the appended lines must mention the type by name together with the function that converts it to its representation. The second stage checks these lines, and a conversion function belongs to one type only, so the name and the number must refer to the same type (\glink{proof/echo_identify.ml}{198}{HT_PROBE_IDENTIFIES}).
 \item \emph{Numbers.} The search proposes a list of swaps of type numbers. Any such list is a permutation, so it can never merge two types. The first stage applies it to the definitions and goals before comparing them. The proof then undoes it: derivations survive a renumbering (\glink{proof/operator_plain.ml}{269}{HT_OP_DERIVES}), and each answer is carried back to the original numbers (\glink{proof/operator_transfer.ml}{228}{HT_MOVE_PROOF}). The theorem speaks about the goals exactly as the file states them.
 \end{itemize}
 
-\subparagraph*{Checks.} \Cref{tab:goalsmachine} lists the main ones. All the goals files except the one with \id{T} added by hand come from HOL Light sessions that state the theorems and close them with \id{CHEAT_TAC}. For Fermat, that session never loads the Fermat proof. The four facts about the reals, such as $x+y=y+x$ and $0\leq|x|$, follow the whole workflow that Bernstein had proposed: a short script (\gfile{tests/real-requests.ml}), the ordinary pruner, and somebody else's library as the proof. The type \id{real} has number 7 in the goals file and number 13 in the two larger libraries.
+\subparagraph*{Checks.} \Cref{tab:goalsmachine} lists the main ones. The goals files come from HOL Light sessions that state the theorems and close them with \id{CHEAT_TAC}, except that the goal \id{T} was added by hand. For Fermat, that session never loads the Fermat proof. The four facts about the reals, such as $x+y=y+x$ and $0\leq|x|$, follow the whole workflow that Bernstein had proposed: a short script (\gfile{tests/real-requests.ml}), the ordinary pruner, and somebody else's library as the proof. The type \id{real} has number 7 in the goals file and number 13 in the library. In the row for $x+y=y+x$ alone, the goals file still defines multiplication and absolute value on the reals, which the pruned proof does not have.
 
 \begin{table}[t]
-\caption{Checks with \code{build/holtrace-goals} in the fast mode, on one core of the shared server (\gfile{benchmark/holtrace-goals-types.json}, \gfile{benchmark/holtrace-goals-order.txt}). The first three times are medians of three runs without huge pages, measured before type numbers could differ. The times for the reals are single runs. A dash means that the run was not timed.}
+\caption{Checks with \code{build/holtrace-goals} in the fast mode, on one core of the shared server (\gfile{benchmark/goals-sheet.json}, \gfile{benchmark/holtrace-goals-sheet.txt}). ``Bytes'' is the size of the goals file, ``Saved'' the median time of four runs with answers located earlier, and ``Search'' the time of a single run that also locates them. The runs on Fermat requested huge pages. A dash means that the run was not timed.}
 \label{tab:goalsmachine}
 \centering\footnotesize
-\begin{tabular}{@{}lrrlr@{}}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrlrr@{}}
 \toprule
-Goals & Number & Goals file & Proof & Time \\
+Goals & Number & Bytes & Proof & Saved & Search \\
 \midrule
-\emph{built-in Fermat statement} & -- & -- & our shortened proof & 39.9\,s \\
-Fermat and \id{T}, answers already found & 2 & 51,037 bytes & our shortened proof & 45.1\,s \\
-Fermat and \id{T}, with the search & 2 & 51,037 bytes & our shortened proof & 59.8\,s \\
-Fermat and seven laws of arithmetic & 8 & 51,839 bytes & our shortened proof & -- \\
+Fermat's Last Theorem & 1 & 51,020 & pruned original & -- & 114.1\,s \\
+Fermat and \id{T} & 2 & 51,037 & our shortened proof & 41.5\,s & 55.6\,s \\
+Fermat and seven laws of arithmetic & 8 & 51,839 & our shortened proof & -- & -- \\
 \addlinespace[2pt]
-four facts about the reals & 4 & 293,215 bytes & \code{prime.50} & 65.6\,s \\
-the same & 4 & 293,215 bytes & \code{hol\_lib.50} & 66.1\,s \\
-the same & 4 & 293,215 bytes & \code{multi.50} & 88.5\,s \\
+four facts about the reals & 4 & 293,215 & \code{hol\_lib.50} & 7.9\,s & 8.3\,s \\
+the same, from a newer HOL Light & 4 & 331,305 & \code{hol\_lib.50} & -- & -- \\
+$x+y=y+x$ on the reals & 1 & 292,992 & pruned to this fact & -- & -- \\
 \addlinespace[2pt]
-two facts about a new type & 2 & 10,795 bytes & pruned session & -- \\
+two facts about a new type & 2 & 10,795 & pruned session & -- & -- \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Most of the time for the reals goes into the goals file. A type can only be defined after a proof that it is not empty, so pruning leaves 11,806 claims in that file, and the first stage still looks up claims in lists. A smaller goals file for the same four facts, which requests these five proofs instead of containing them, passes the first stage in 0.8 seconds instead of 65.
+For the reals, about 7 of the 8 seconds go into the goals file. A type can only be defined after a proof that it is not empty, so pruning leaves 11,806 claims in that file, and the first stage checks them all. An earlier version, which kept everything in lists, took 65 seconds. A smaller goals file for the same four facts, which requests the five proofs about types instead of containing them, passes the first stage in 0.2 seconds.
 
-An earlier program from the same day, \code{build/requests-stream}, needs one theorem, the last claim of the proof, to answer every request (\glink{proof/scale_machine.ml}{95}{HT_STREAM_GOALS_MACHINE}). With it, a single goals file for Fermat was checked against our shortened proof, the pruned original and Bernstein's single file. The two-file checks took 50.7, 96.8 and 100.3 seconds, where the published checker with its built-in statement took 46.8, 92.8 and 96.4 (\gfile{benchmark/requests-large-base.json}).
+With an earlier build, checking Fermat and \id{T} with saved answers took 6--8\% longer than checking the built-in Fermat statement (\gfile{benchmark/holtrace-goals-index.json}). The scan was added after that. Compared with the build just before it, the times with saved answers grew by 13\% on Fermat and 4\% on the reals.
 
-The controls again concentrate on inputs that must fail. If one of the eight answers in the Fermat proof is redirected to a neighbouring theorem, the second stage notices after checking the 52,629,113 claims of the original proof. A type with the right number and the wrong name is rejected, as are swaps in the wrong order and a false step after the last answer.
+The controls again concentrate on inputs that must fail. If one of the eight answers in the Fermat proof is redirected to a neighbouring theorem, the second stage notices after checking the 52,629,113 claims of the original proof. A standard symbol with another definition is rejected even if there are no goals. So are a changed definition whose theorem was pruned away, a type with the right number and the wrong name, swaps in the wrong order, an answer placed after the added law of a type, and a false step after the last answer.
 
-\subparagraph*{Three ways to check.} \Cref{tab:goalsprograms} compares the first version with the two modes. The first version remains useful, because it reports where each goal was found, checks the labels of theorems and is more tolerant about definitions.
+\subparagraph*{Three ways to check.} \Cref{tab:goalsprograms} compares the first version with the two modes. The first version remains useful, because it reports where each goal was found, checks the labels of theorems and accepts goals files of any size.
 
 \begin{table}[t]
 \caption{Three ways to check a proof against a file of goals. Goals can be proved anywhere in the proof in all three.}
@@ -319,23 +334,24 @@ Program & Goals file & Proof & Goals read by \\
 \midrule
 \code{build/check} & any size & one file, up to Fermat & unverified C++ \\
 \code{build/holtrace-goals}, general & small & one or more small files & proved code \\
-\code{build/holtrace-goals}, fast & small & one file, up to Fermat & proved code \\
+\code{build/holtrace-goals}, fast & moderate & one file, up to Fermat & proved code \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subparagraph*{What is still trusted.} A C program maps the files, joins the proof and the appended lines, reserves memory, passes the addresses and prints the answer. It decides nothing about the goals. Proved code now also lays out the checker's internal tables. For the fast mode the theorem still assumes that the input is presented unchanged, that the reserved memory starts out as zeros, and that this memory (60\,GiB of address space, most of it never used), the stack and the input buffers do not overlap (\glink{proof/arena_layout.ml}{6}{ht_arena_external}). Debugger tests confirmed these conditions in several runs, including one on the Fermat proof, which is evidence and not a proof. As before, the reader also relies on HOL Light, the x86 model, the operating system and the processor. A replay of the whole proof from a fresh copy of the sources took 55 minutes (\gfile{benchmark/prove-holtrace-goals-order.txt}).
+\subparagraph*{What is still trusted.} A C program maps the files, joins the proof and the appended lines, reserves memory, passes the addresses and prints the answer. It decides nothing about the goals. For the fast mode the theorem assumes that the input is presented unchanged, that the reserved memory starts out as zeros, and that this memory (60\,GiB of address space, most of it never used), the stack, the work area of the scan and the input buffers do not overlap (\glink{proof/sheet_entry.ml}{7}{ht_sheet_entry}, \glink{proof/arena_layout.ml}{6}{ht_arena_external}). Debugger tests confirmed these conditions in several runs, including one on the Fermat proof, which is evidence and not a proof. As before, the reader also relies on HOL Light, the x86 model, the operating system and the processor.
+
+A replay of the whole proof from a fresh copy of the sources took one hour (\gfile{benchmark/prove-holtrace-goals-sheet.txt}). The proofs of this program are put together by a script (\gfile{scripts/wide.py}) that applies two patches to a private copy, so some files in the repository show an earlier form of a definition. The replay record prints the final ones.
 
 \subsection{Limits}
 \label{app:goals-limits}
 
-A match is up to the names of bound variables and type variables, and no further. A more general theorem in the proof does not count as a proof of a special case, and symbols must have the same names in both files. The limits of the checker in \cref{sec:limits}, such as one inference per claim, apply here too, and each program adds bounds of its own. The fast mode adds three.
+A match is up to the names of bound variables and type variables, and no further. A more general theorem in the proof does not count as a proof of a special case, and symbols must have the same names in both files. The limits of the checker in \cref{sec:limits}, such as one inference per claim, apply here too, and each program adds bounds of its own. The fast mode adds two.
 \begin{itemize}
-\item It compares shared definitions exactly, including the names of bound variables and of generated type variables. Such names can change between versions of HOL Light, so in practice both files should come from the same version.
-\item The proof has to keep the claims that state the definitions it compares, which the ordinary pruner may drop.
-\item The goals file has to be small, as the example with the reals shows.
+\item Type variables that HOL Light generated must have the same names in both copies of a shared definition. The first version and the general mode let them differ.
+\item The goals file has to be of moderate size, as the example with the reals shows. The complete export of a HOL Light session can exceed the bounds on memory and time.
 \end{itemize}
-A proof of Fermat's size must be a single file that starts from the three axioms, since only the general mode accepts several files. Bernstein also suggested a tool for merging traces, which we have not built. The next step we would like to take is a faster first stage, so that goals files can be larger.
+A proof of Fermat's size must be a single file that starts from the three axioms, since only the general mode accepts several files. Bernstein also suggested a tool for merging traces, which we have not built. The next step we would like to take is to move more of the C program's work into proved code.
 
 \subsection{Repeating it}
 \label{app:goals-repeat}
@@ -347,10 +363,10 @@ make goals-checker holtrace-goals
 build/check --expect 2 tests/goals.50 tests/truth.50
 build/holtrace-goals --expect 2 tests/goals.50 tests/truth.50
 build/holtrace-goals --stream --expect 2 \
-  tests/requests-coin-goals.50 tests/stream-coin.50
+  tests/requests-coin-goals.50 tests/requests-coin-proof.50
 \end{lstlisting}
 
-\noindent The last one is about a user-defined type. \code{make test-goals-checker} and \code{make test-holtrace-goals} run the controls. With the Fermat proof downloaded as in \gfile{README.md}, and the library traces fetched by \code{make reference}, the larger checks are
+\noindent The last one is about a user-defined type, with a proof from the ordinary pruner. \code{make test-goals-checker} and \code{make test-holtrace-goals} run the controls. With the Fermat proof downloaded as in \gfile{README.md}, and the library traces fetched by \code{make reference}, the larger checks are
 
 \begin{lstlisting}
 build/holtrace-goals --expect 8 tests/fermat-arithmetic.50 \
