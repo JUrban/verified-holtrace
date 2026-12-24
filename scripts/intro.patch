@@ -760,6 +760,80 @@
    then failwith "rq_program: instruction table mismatch";
    let _,_,a,b = rq_all_proofs src code procs in a,b;;
 
+--- a/proof/scale_bridge.ml
++++ b/proof/scale_bridge.ml
+@@ -1,7 +1,11 @@
+ (* Combine the two verified native stages. Until the transfer the
+    proof bytes need only stay in memory, outside the front-end arena
+    and its two saved words. No syntax assumption on either file. *)
+-needs "../../proof/scale_program.ml";;
++(* This build uses the two intro tables. Only the shared relay lemmas
++   are needed from this module. The single-answer image, its entry
++   and its call theorem belong to the separate requests-large build. *)
++needs "../../proof/scale_rules.ml";;
++needs "../../proof/rq_io.ml";;
+ needs "../../proof/scale_views.ml";;
+ needs "../../proof/scale_relay.ml";;
+ needs "../../proof/scale_sound.ml";;
+@@ -10,18 +14,6 @@
+  `ht_scale_fixed r l d s u <=>
+     !a k. rq_static l d r a k ==>
+       read (bytes(word a,k)) (read memory u) = read (bytes(word a,k)) (read memory s)`;;
+-
+-let ht_scale_entry = new_definition
+- `ht_scale_entry pc ip r l d t f n gs bs a ctx ra ptr ws axs vr vectors s <=>
+-    rq_native_entry pc r l d t f n gs
+-        (ht_scale_files (read memory s) ptr ws axs vectors) s /\
+-    ht_scale_image (rq_decode_row (word t) (read memory s)) /\
+-    read RBX s = a /\ read R12 s = word(LENGTH (bs:byte list)) /\ read R13 s = ctx /\
+-    rq_get (read memory s) (r+16) = word ip /\
+-    ht_sg_goal ctx ptr ws s /\ ht_xa_views ctx axs s /\ ht_td_vectors vr vectors s /\
+-    (!u. ht_scale_fixed r l d s u ==>
+-       bytes_loaded u (word ip) ht_scale_relay_mc /\
+-       read (memory :> bytes64 (word (r+24))) u = ra)`;;
+
+ let ht_scale_next = new_definition
+  `ht_scale_next ip r a bs ctx count u <=>
+@@ -115,39 +107,3 @@
+       (ASSUME `~(read RAX u = word 0)`)) THEN
+     ASM_REWRITE_TAC[ht_scale_next] THEN
+     UNDISCH_TAC `ht_scale_fixed r l d s u` THEN ASM_REWRITE_TAC[ht_scale_fixed]]);;
+-
+-let HT_SCALE_BRIDGE = prove
+- (`!pc ip r l d t f n gs bs a ctx ra ptr ws axs vr vectors s Q.
+-    ht_scale_entry pc ip r l d t f n gs bs a ctx ra ptr ws axs vr vectors s /\
+-    (!v. read RIP v = ra /\ read RSP v = word_add (word(r+24)) (word 8) /\
+-         read RAX v = word 0 ==> Q v) /\
+-    (!v count src qs g plan. ht_scale_fixed r l d s v /\
+-         ht_scale_next ip r a bs ctx count v /\
+-         ht_scale_ready gs ws axs vectors count src qs g plan ==>
+-         eventually x86 Q v)
+-    ==> eventually x86 Q s`,
+-  REPEAT GEN_TAC THEN REWRITE_TAC[ht_scale_entry] THEN STRIP_TAC THEN
+-  SUBGOAL_THEN `r+24 < 2 EXP 64` ASSUME_TAC THENL
+-   [FIRST_ASSUM (MP_TAC o GEN_REWRITE_RULE I [rq_native_entry]) THEN
+-    REWRITE_TAC[rq_layout] THEN MESON_TAC[];ALL_TAC] THEN
+-  MP_TAC (SPEC `s:x86state` (REWRITE_RULE[ensures] (SPECL
+-    [`pc:num`;`r:num`;`l:num`;`d:num`;`t:num`;`f:num`;`n:num`;`gs:byte list`;
+-     `ht_scale_files (read memory s) ptr ws axs vectors`] HT_SCALE_FRONT))) THEN
+-  ASM_REWRITE_TAC[] THEN DISCH_THEN ht_scale_then THEN
+-  X_GEN_TAC `u:x86state` THEN BETA_TAC THEN DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC (fun th ->
+-    ASSUME_TAC(MATCH_MP HT_SCALE_STABLE (CONJ (ASSUME `r+24 < 2 EXP 64`) th)) THEN
+-    STRIP_ASSUME_TAC(REWRITE_RULE[rq_restored;rq_saved_regs;PAIR_EQ] th))) THEN
+-  MATCH_MP_TAC (SPECL [`ip:num`;`r:num`;`l:num`;`d:num`;`s:x86state`;`u:x86state`;
+-    `a:int64`;`bs:byte list`;`ctx:int64`;`ra:int64`;`Q:x86state->bool`] HT_SCALE_AFTER) THEN
+-  FIRST_X_ASSUM (STRIP_ASSUME_TAC o C MATCH_MP (ASSUME `ht_scale_fixed r l d s u`) o
+-    SPEC `u:x86state`) THEN
+-  ASM_REWRITE_TAC[] THEN DISCH_TAC THEN X_GEN_TAC `v:x86state` THEN BETA_TAC THEN STRIP_TAC THEN
+-  FIRST_X_ASSUM (MP_TAC o check (is_disj o concl)) THEN ASM_REWRITE_TAC[] THEN
+-  DISCH_THEN(X_CHOOSE_THEN `k:num` STRIP_ASSUME_TAC) THEN
+-  SUBGOAL_THEN `?src qs g plan. ht_scale_ready gs ws axs vectors (read RAX u) src qs g plan`
+-    STRIP_ASSUME_TAC THENL
+-   [MATCH_MP_TAC HT_SCALE_READY THEN MAP_EVERY EXISTS_TAC
+-      [`ctx:int64`;`ptr:int64`;`vr:int64`;`s:x86state`;`k:num`] THEN ASM_REWRITE_TAC[];
+-    FIRST_X_ASSUM (MATCH_MP_TAC o SPECL
+-       [`v:x86state`;`read RAX u`;`src:ht_entry list`;`qs:term list`;`g:term`;`plan:ht_entry list`]) THEN
+-    ASM_REWRITE_TAC[]]);;
 --- a/proof/scale_layout.ml
 +++ b/proof/scale_layout.ml
 @@ -111,6 +111,9 @@
