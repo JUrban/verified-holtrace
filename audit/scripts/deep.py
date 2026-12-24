@@ -1,0 +1,61 @@
+"""Specialize the shared 48 KiB work stack to 384 KiB for deep terms.
+
+Apply inside the combined checker's private build directory. The stack
+also holds arrays of word pairs or words in the iterative matchers.
+The instruction lengths and the visit budgets stay the same.
+"""
+import re
+
+SCALE = 8
+OFFSET = (SCALE - 1) * 49152
+# Complete frame sizes include saved registers and local variables.
+FRAME = (49152,49160,49168,49176,49192,49200,49208,49216,49224,49232,
+         49528,49536,49544,49688)
+SIZES = {n: n+OFFSET for n in FRAME}
+SIZES.update({n: SCALE*n for n in (1024, 3072, 6144, 24576)})
+SIZES.update({3071: SCALE*3072-1, 6145: SCALE*6144+1})
+DECIMAL = re.compile(r"\b(" + "|".join(map(str,SIZES)) + r")\b")
+
+
+def specialize(root):
+    def adjust(s):
+        return DECIMAL.sub(lambda m: str(SIZES[int(m[0])]), s)
+
+    for name in ("project.h", "scheme.S", "mention.S", "seal.S", "expect.S",
+                 "visit.S", "tmatch.S", "smatch.S"):
+        p = root/"src"/name
+        old = p.read_text()
+        new = adjust(old)
+        if old == new:
+            raise ValueError(f"no stack size in {p}")
+        p.write_text(new)
+
+    # Update independent literal byte assertions. Limit replacements to
+    # audited encodings. Each asserted byte list is checked against its ELF.
+    expected = {-49152:7, -24576:1, 24576:2, 3071:1, 3072:5, 6144:6, 1024:1}
+    counts = dict.fromkeys(expected,0)
+    for p in (root/"proof").glob("*.ml"):
+        old = p.read_text()
+        new = adjust(old)
+        if p.name in ("close_join.ml", "mask_join.ml"):
+            new = new.replace("size <= 65536", f"size <= {65536*SCALE}")
+        for value in expected:
+            # For 1024 require the MOV R8D prefix as well.
+            def octets(n):
+                op = b"\x41\xb8" if value == 1024 else b""
+                return [f"0x{x:02x}" for x in op+n.to_bytes(4,"little",signed=True)]
+            pattern = r";\s*".join(octets(value))
+            target = SIZES[abs(value)] * (-1 if value < 0 else 1)
+            new, n = re.subn(pattern, ";".join(octets(target)), new)
+            counts[value] += n
+        if new != old:
+            p.write_text(new)
+    if counts != expected:
+        raise ValueError(f"unexpected stack operands {counts}")
+    # Match the boundary cases and the size of their synthetic DAGs.
+    for name in ("smatch.c", "tmatch.c", "visit.c"):
+        p = root/"tests"/name
+        new = adjust(p.read_text())
+        for n in (6200, 7000, 7001):
+            new = new.replace(f"[{n}]", f"[{n+(SCALE-1)*6144}]")
+        p.write_text(new)

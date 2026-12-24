@@ -1,0 +1,38 @@
+Eight requests from a separate HOL Light session, 2026-12-23 UTC
+================================================================
+
+git archive 1bdcfe1b075f0ab68051cc672aa6f5b369367758
+HOL Light 18bf208633d206f69a63d7691630ed5ade0626fb
+HOLTrace 20261122, install+hashtt
+
+Re-export with the standard tools. Both comparisons returned 0.
+scripts/fermat-request.sh
+cmp build/fermat-goals.50 tests/fermat-goals.50
+scripts/fermat-request.sh --with-arithmetic
+cmp build/fermat-arithmetic.50 tests/fermat-arithmetic.50
+362882d475ed3b842127ae7e9bca2e71b4a2dfcd2d7c0408e66bcf55cff9047b  tests/fermat-goals.50
+ff1abe3c7d3447f060ddbf7f1e7c16ee9eddac1437dd8321034e19bff4b4652a  tests/fermat-arithmetic.50
+
+Fresh build from the archive and the unmodified fermat-sparse-v1 file.
+The witness numbers are the one-based addresses proposed by search,
+in exported request order. The test substitutes the third address for
+the second. The suffix is the same size. The first copy succeeds and
+the second fails after the 52,629,113 original claims and one copy.
+
+make holtrace-goals
+b437b31b1a499b62642019ca244e29cd452ad1e6c15f2a8ee3c61500394eca37  build/holtrace-goals
+edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac  build/fermat-sparse.50
+taskset -c 18 python3 tests/goals-arithmetic.py
+--save-hints 0 accepted 8 requests
+appendix 2158 209de5d1e2bae8ad6d12e401292dab9b4c8c25f8d9446d1c284146cc76542cda
+REQUEST_EXP_ADD 824604
+REQUEST_MULT_ASSOC 16283
+REQUEST_DISTRIB 16185
+REQUEST_LE_ANTISYM 18286
+REQUEST_LE_REFL 18073
+REQUEST_ADD_ASSOC 14865
+REQUEST_ADD_SYM 14783
+REQUEST_FLT 52629112
+--hints 0 accepted 8 requests
+replace claim 16283 with 16185
+--hints 100 proof or appendix rejected after 52629114 claims

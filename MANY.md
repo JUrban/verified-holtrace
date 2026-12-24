@@ -18,7 +18,7 @@ descriptors and scans for declarations before running the goals reader.
 
 Use [`holtrace-goals-v3`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3).
 This tag includes the C loader, the separate search companion and the
-[proof sources as replayed](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3/audit).
+[proof sources as replayed](audit/README.md).
 Build at the repository root. Start the audit at [ENTRY.md](ENTRY.md).
 Its links to the specialized files work offline in that checkout.
 
@@ -35,7 +35,7 @@ The [native checks](benchmark/holtrace-goals-v3.txt) compare all eight
 proved components with v2 and exercise the Linux filter. The [clean
 replay](benchmark/prove-holtrace-goals-v3.txt) covers the initial state
 and both paths of the [faster scan](#what-does-the-declaration-scan-cost).
-The `audit/` directory is a reading copy included only in the tag.
+Use `audit/` as a reading copy. Build from the repository root.
 [Reproduction instructions](REPRODUCE.md#build-and-prove-the-checker)
 explain how to compare it with a new HOL Light run.
 
@@ -785,7 +785,7 @@ The [specialization](scripts/catalog.patch) applies after
 [the intro changes](scripts/intro.patch) in the private proof tree.
 The implementation links below follow the development files before
 specialization. For the exact v3 definitions, follow [the checklist](ENTRY.md)
-or browse [the specialized tree](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3/audit).
+or browse [the specialized tree](audit/README.md).
 
 1. [`HT_GOALS_FLAT_MACHINE`](proof/goals_flat.ml) says the call returns
    from the [initial layout](ENTRY.md). `HT_GOALS_FLAT_ENTRY` proves the
@@ -959,7 +959,7 @@ The [v3 replay](benchmark/prove-holtrace-goals-v3.txt) at
 finished in 1 h 1 min 4 s without checkpoints. Its 162 audited statements
 and 173 selected definitions matched v2 after normalizing generated
 type variables.
-See the [manifest comparison](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3/audit#how-do-i-compare-a-replay)
+See the [manifest comparison](audit/README.md#how-do-i-compare-a-replay)
 for the generated proof modules and both versions of the instruction table.
 
 The [v2 proof replay](benchmark/prove-holtrace-goals-flat.txt) at

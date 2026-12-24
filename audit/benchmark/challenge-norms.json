@@ -1,0 +1,55 @@
+{
+  "cpu": 17,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "programs": {
+    "c": {
+      "binary": "build/holtrace-20261122/holtrace-verify",
+      "elf": "89f5ba894c30aabfec4fdee70f940fbb6b2d94d1f5803225e4c3915ff60ef0b4",
+      "image": "e96ed5f01adbe5edd791340e8ee3d161664484ccdaa49ea58775b64bb8850877"
+    },
+    "x86": {
+      "binary": "build/verified-holtrace",
+      "elf": "b5c89f4575d6113d861264a63c9da70c96c9cf40976234dc8cbcf56d2f458c79",
+      "image": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f"
+    }
+  },
+  "page_advice": false,
+  "file": "build/fermat-norms.50",
+  "proof": {
+    "sha256": "cd777eb24a19164b28c9461f4c633e845697fedf426f24d478046d33e8f64da7",
+    "reference": "verified 2331882523 bytes, 259189354 lines, 525703 types, 131490208 terms, 63586721 infs, 63586720 thms, 25 typedefs",
+    "checker": "accepted fermat statement with 26 declaration checks",
+    "bytes": 2331882523,
+    "lines": 259189354,
+    "types": 525703,
+    "terms": 131490208,
+    "inferences": 63586721,
+    "claims": 63586720,
+    "subsets": 25
+  },
+  "order": [
+    "x86",
+    "c"
+  ],
+  "samples": {
+    "x86": {
+      "wall_s": 45.274135038,
+      "user_s": 36.734718,
+      "sys_s": 8.534702,
+      "rss_kib": 13871916,
+      "minor_faults": 3588345
+    },
+    "c": {
+      "wall_s": 87.28541695,
+      "user_s": 76.62204,
+      "sys_s": 10.653588,
+      "rss_kib": 14965036,
+      "minor_faults": 3896750
+    }
+  }
+}

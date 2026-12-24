@@ -1,0 +1,144 @@
+{
+  "cpu": 17,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "programs": {
+    "c": {
+      "binary": "build/holtrace-20261122/holtrace-verify",
+      "elf": "89f5ba894c30aabfec4fdee70f940fbb6b2d94d1f5803225e4c3915ff60ef0b4",
+      "image": "e96ed5f01adbe5edd791340e8ee3d161664484ccdaa49ea58775b64bb8850877"
+    },
+    "x86": {
+      "binary": "build/verified-holtrace",
+      "elf": "b5c89f4575d6113d861264a63c9da70c96c9cf40976234dc8cbcf56d2f458c79",
+      "image": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f"
+    }
+  },
+  "order": [
+    "sparse",
+    "norms",
+    "norms",
+    "sparse",
+    "sparse",
+    "norms",
+    "norms",
+    "sparse"
+  ],
+  "page_advice": true,
+  "results": {
+    "norms": {
+      "path": "build/fermat-norms.50",
+      "sha256": "cd777eb24a19164b28c9461f4c633e845697fedf426f24d478046d33e8f64da7",
+      "samples": [
+        {
+          "wall_s": 34.272691937,
+          "user_s": 31.681289,
+          "sys_s": 2.537741,
+          "rss_kib": 14953960,
+          "pages": {
+            "elapsed_s": 24.024226324,
+            "anonymous_kib": 9998652,
+            "anon_huge_kib": 9998336
+          },
+          "minor_faults": 43700
+        },
+        {
+          "wall_s": 34.194700907,
+          "user_s": 31.582732,
+          "sys_s": 2.558844,
+          "rss_kib": 14953960,
+          "pages": {
+            "elapsed_s": 24.024434713,
+            "anonymous_kib": 9998652,
+            "anon_huge_kib": 9998336
+          },
+          "minor_faults": 43699
+        },
+        {
+          "wall_s": 34.155116032,
+          "user_s": 31.589497,
+          "sys_s": 2.511687,
+          "rss_kib": 14953956,
+          "pages": {
+            "elapsed_s": 24.023733106,
+            "anonymous_kib": 10006840,
+            "anon_huge_kib": 10006528
+          },
+          "minor_faults": 43696
+        },
+        {
+          "wall_s": 34.425102367,
+          "user_s": 31.770801,
+          "sys_s": 2.600674,
+          "rss_kib": 14953960,
+          "pages": {
+            "elapsed_s": 24.024524646,
+            "anonymous_kib": 9941308,
+            "anon_huge_kib": 9940992
+          },
+          "minor_faults": 43697
+        }
+      ],
+      "verdict": "accepted fermat statement with 26 declaration checks"
+    },
+    "sparse": {
+      "path": "build/fermat-sparse.50",
+      "sha256": "edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac",
+      "samples": [
+        {
+          "wall_s": 30.01124164,
+          "user_s": 27.903375,
+          "sys_s": 2.046001,
+          "rss_kib": 12171516,
+          "pages": {
+            "elapsed_s": 24.024747055,
+            "anonymous_kib": 8669500,
+            "anon_huge_kib": 8669184
+          },
+          "minor_faults": 37219
+        },
+        {
+          "wall_s": 29.968535273,
+          "user_s": 27.832833,
+          "sys_s": 2.072944,
+          "rss_kib": 12171516,
+          "pages": {
+            "elapsed_s": 24.023855532,
+            "anonymous_kib": 8671548,
+            "anon_huge_kib": 8671232
+          },
+          "minor_faults": 37346
+        },
+        {
+          "wall_s": 30.042164664,
+          "user_s": 27.948828,
+          "sys_s": 2.03097,
+          "rss_kib": 12171512,
+          "pages": {
+            "elapsed_s": 24.02399692,
+            "anonymous_kib": 8649016,
+            "anon_huge_kib": 8648704
+          },
+          "minor_faults": 37344
+        },
+        {
+          "wall_s": 29.860534982,
+          "user_s": 27.686478,
+          "sys_s": 2.111968,
+          "rss_kib": 12171512,
+          "pages": {
+            "elapsed_s": 24.024332069,
+            "anonymous_kib": 8687928,
+            "anon_huge_kib": 8687616
+          },
+          "minor_faults": 37218
+        }
+      ],
+      "verdict": "accepted fermat statement with 26 declaration checks"
+    }
+  }
+}

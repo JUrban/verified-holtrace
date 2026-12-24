@@ -1,0 +1,83 @@
+{
+  "cpu": 18,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "program": "build/hint-scan-test",
+  "sha256": "898043d64f0a3455de368178ba6797aaaed5acf7a4affa276a0153afe1a19112",
+  "source": "build/fermat-pruned.50",
+  "source_sha256": "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36",
+  "rows": [
+    {
+      "group": 1,
+      "mode": 0,
+      "positions": 3583,
+      "seconds": 3.427239392
+    },
+    {
+      "group": 1,
+      "mode": 1,
+      "positions": 3583,
+      "seconds": 0.498767228
+    },
+    {
+      "group": 2,
+      "mode": 1,
+      "positions": 3583,
+      "seconds": 0.504390081
+    },
+    {
+      "group": 2,
+      "mode": 0,
+      "positions": 3583,
+      "seconds": 3.165246964
+    },
+    {
+      "group": 3,
+      "mode": 0,
+      "positions": 3583,
+      "seconds": 3.157930706
+    },
+    {
+      "group": 3,
+      "mode": 1,
+      "positions": 3583,
+      "seconds": 0.501733149
+    },
+    {
+      "group": 4,
+      "mode": 1,
+      "positions": 3583,
+      "seconds": 0.497637583
+    },
+    {
+      "group": 4,
+      "mode": 0,
+      "positions": 3583,
+      "seconds": 3.166644888
+    },
+    {
+      "group": 5,
+      "mode": 0,
+      "positions": 3583,
+      "seconds": 3.158109561
+    },
+    {
+      "group": 5,
+      "mode": 1,
+      "positions": 3583,
+      "seconds": 0.499392264
+    }
+  ],
+  "methods": [
+    "memchr",
+    "next_declaration"
+  ],
+  "medians": [
+    3.165246964,
+    0.499392264
+  ]
+}

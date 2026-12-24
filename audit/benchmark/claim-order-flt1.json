@@ -1,0 +1,128 @@
+[
+  {
+    "file": "seg.0001.50",
+    "sha256": "6147c56886dc2c4e376439a2e3bc34c2627550adb8805aaf9686fbccae4e3529",
+    "totals": {
+      "tested": 11161282,
+      "order": 320079,
+      "collapsed": 53,
+      "representative": 21,
+      "renamed": 201108,
+      "mismatches": 320153
+    },
+    "rules": {
+      "A": {
+        "tested": 25,
+        "order": 0,
+        "collapsed": 0,
+        "representative": 0,
+        "first_line": 0,
+        "renamed": 0
+      },
+      "B": {
+        "tested": 265319,
+        "order": 0,
+        "collapsed": 0,
+        "representative": 0,
+        "first_line": 0,
+        "renamed": 0
+      },
+      "C": {
+        "tested": 610,
+        "order": 0,
+        "collapsed": 0,
+        "representative": 0,
+        "first_line": 0,
+        "renamed": 0
+      },
+      "D": {
+        "tested": 25,
+        "order": 0,
+        "collapsed": 0,
+        "representative": 0,
+        "first_line": 0,
+        "renamed": 0
+      },
+      "E": {
+        "tested": 2129839,
+        "order": 12746,
+        "collapsed": 0,
+        "representative": 1,
+        "first_line": 33613,
+        "renamed": 0
+      },
+      "F": {
+        "tested": 451569,
+        "order": 0,
+        "collapsed": 0,
+        "representative": 0,
+        "first_line": 0,
+        "renamed": 0
+      },
+      "P": {
+        "tested": 2367300,
+        "order": 231124,
+        "collapsed": 0,
+        "representative": 20,
+        "first_line": 633,
+        "renamed": 0
+      },
+      "R": {
+        "tested": 818145,
+        "order": 0,
+        "collapsed": 0,
+        "representative": 0,
+        "first_line": 0,
+        "renamed": 0
+      },
+      "S": {
+        "tested": 2650301,
+        "order": 11095,
+        "collapsed": 53,
+        "representative": 0,
+        "first_line": 5163,
+        "renamed": 201096
+      },
+      "T": {
+        "tested": 74713,
+        "order": 0,
+        "collapsed": 0,
+        "representative": 0,
+        "first_line": 0,
+        "renamed": 12
+      },
+      "U": {
+        "tested": 416110,
+        "order": 0,
+        "collapsed": 0,
+        "representative": 0,
+        "first_line": 0,
+        "renamed": 0
+      },
+      "V": {
+        "tested": 449925,
+        "order": 8366,
+        "collapsed": 0,
+        "representative": 0,
+        "first_line": 50142,
+        "renamed": 0
+      },
+      "X": {
+        "tested": 3,
+        "order": 0,
+        "collapsed": 0,
+        "representative": 0,
+        "first_line": 0,
+        "renamed": 0
+      },
+      "Z": {
+        "tested": 1537398,
+        "order": 56748,
+        "collapsed": 0,
+        "representative": 0,
+        "first_line": 2346,
+        "renamed": 0
+      }
+    }
+  }
+]

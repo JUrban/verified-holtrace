@@ -254,14 +254,14 @@ The [clean v3 replay](benchmark/prove-holtrace-goals-v3.txt) used
 It loads [goals_example.ml](proof/goals_example.ml), including
 the [initial-state theorem](ENTRY.md) and its two concrete layouts.
 The [v3 checkout](MANY.md#which-revision-should-i-audit) contains this
-build's specialized [sources](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3/audit),
+build's specialized [sources](audit/README.md),
 including `build/outer-proof`. Check the reading copy from the tag root.
 
 ```sh
 (cd audit && sha256sum --quiet -c REPLAY.sha256)
 ```
 
-[Compare the same manifest with a fresh replay](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3/audit#how-do-i-compare-a-replay)
+[Compare the same manifest with a fresh replay](audit/README.md#how-do-i-compare-a-replay)
 to check regeneration from the buildable sources in that checkout.
 
 The [v2 clean replay at `0c034e8`](benchmark/prove-holtrace-goals-flat.txt)

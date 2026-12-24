@@ -1,0 +1,184 @@
+holtrace-goals, clean HOL Light replay on x86-64 Linux, 2026-12-23 UTC
+=====================================================================
+
+git archive 61cc8c8c7a5bd78df628ead6ba345b2ce1501cc9
+HOL Light 18bf208633d206f69a63d7691630ed5ade0626fb
+s2n-bignum 662afc22c16f59e8c75d58b126958dc07be496a3
+Zarith 667d742948914aa1f80d5ad5abb98bc412335e51
+
+A fresh process replayed the proofs from the base logic in a new
+source directory, with existing proof dependencies and a private copy
+of s2n-bignum. No checkpoints were used in this run. Other jobs shared
+the host. The timing includes construction of the specialized build.
+
+/usr/bin/time -v taskset -c 24-25 make prove-holtrace-goals
+User time (seconds): 3232.11
+System time (seconds): 9.69
+Elapsed (wall clock) time (h:mm:ss or m:ss): 54:24.68
+Maximum resident set size (kbytes): 1784712
+Exit status: 0
+HOLTRACE_GOALS_CHECKED
+
+The closing audit ran ht_check_start() and check_axioms() and checked
+for hypotheses and free variables in all 17 request theorems plus the
+30 theorems below. All 47 printed theorem statements and the 30 listed
+definitions matched the incremental replay after removing terminal colors.
+The comparison is a regression check. The kernel checked the fresh run.
+
+HT_START_TASK_MACHINE
+HT_ECHO_PROGRAM
+RQ_RUNTIME
+HT_ECHO_FRONT
+HT_ECHO_SOUND
+HT_ECHO_BACK
+HT_ECHO_MACHINE
+HT_MANY_GOALS_MACHINE
+HT_RESERVE_WRITE
+HT_RESERVE_SETUP
+HT_RESERVE_FRAME
+HT_RESERVE_STORE
+HT_RESERVE_SAME
+HT_RESERVE_BACK
+HT_RESERVE_RELAY
+HT_RESERVE_RUN
+HT_ARENA_MACHINE
+HT_ARENA_GOALS_MACHINE
+HT_ARENA_VM
+HT_ARENA_EMPTY
+HT_ARENA_SITE
+HT_ARENA_ENTRY
+HT_ARENA_ENTRY_MACHINE
+HT_ARENA_BOUNDS
+HT_ARENA_SPACE
+RQ_PROGRAM
+HT_GOALS_MACHINE
+HT_REQUESTS_MACHINE_HISTORY
+HT_GENERAL_GOALS
+HT_GOALS_CHECKER
+
+ht_requests_proved
+ht_echo_result
+ht_echo_return
+ht_echo_call
+ht_echo_entry
+ht_scale_layout
+ht_scale_guard
+ht_echo_gate
+ht_echo_test
+ht_echo_guard
+ht_reserve_cap
+ht_reserve_changes
+ht_reserve_args
+ht_reserve_fields
+ht_reserve_layout
+ht_reserve_pool
+ht_reserve_space
+ht_reserve_store
+ht_reserve_empty
+ht_reserve_site
+ht_arena_call
+ht_arena_blocks
+ht_arena_vm_writes
+ht_arena_clear
+ht_arena_initial
+ht_arena_entry
+ht_goals_entry
+ht_goals_return
+ht_basis_suggestion
+ht_goals_candidates
+
+Native image comparison
+-----------------------
+
+A second fresh archive at the same revision built the native program.
+The objects requests.o, scale_relay.o, reserve.o and the 26,621-byte engine
+were byte-identical between the native build and the clean replay.
+The linked comparison also checked the call displacement, fall-through
+and jump target. The hash of the launcher itself is build-specific.
+
+python3 scripts/check-requests-image.py --goals
+rq_check  940 bytes  sha256 a786f3353a825b40d08643c1fe120c92282298411198ca0caf58875d25729cb4
+general_program  75736 bytes  sha256 7f9132bfbbcfb8e1104ee890fefe8d25bee276fef79de27f877743cc908c8e2c
+program  75736 bytes  sha256 05f301e353fcaac0f5016f984254614aa30c39a0f98c02e61b43d9b37c9bd87b
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f
+ht_reserve  920 bytes  sha256 d42c65021d50916abc0bfdad2fbc55d10881138ea7e854a9b13ed9aca6ae34af
+
+b437b31b1a499b62642019ca244e29cd452ad1e6c15f2a8ee3c61500394eca37  build/holtrace-goals
+
+Selected HOL Light output
+-------------------------
+
+val HT_GOALS_CHECKER : thm =
+  |- forall stream pc r ra gs files.
+         hoare x86 (ht_goals_entry stream pc r ra gs files)
+         (ht_goals_return stream r ra gs)
+
+val ht_goals_entry : thm =
+  |- forall stream pc gs files s r ra.
+         ht_goals_entry stream pc r ra gs files s <=>
+         (if stream
+          then exists ip bs.
+                   files = [bs] /\ ht_arena_entry pc ip r ra gs bs s
+          else exists l d t f n.
+                   ht_request_call pc r l d t f n gs files s /\
+                   rq_get (read memory s) (r + 16) = ra)
+
+val ht_goals_return : thm =
+  |- forall ra r stream u gs.
+         ht_goals_return stream r ra gs u <=>
+         read RIP u = ra /\
+         read RSP u =
+         (if stream then word_add (word (r + 24)) (word 8) else word (r + 24)) /\
+         (read RAX u = word 0 \/
+          (exists n.
+               val (if stream then read R12 u else read RAX u) = n + 1 /\
+               ht_requests_proved (MAP val gs) n))
+
+val ht_requests_proved : thm =
+  |- forall count gs.
+         ht_requests_proved gs count <=>
+         ht_request_positions gs HAS_SIZE count /\
+         (exists src ds.
+              ht_same_language gs count src ds /\
+              ht_ptheory (IMAGE ht_decode_tm ht_flt_policy)
+              (MAP ht_translate ds) /\
+              (forall p.
+                   ht_nonstandard gs p
+                   ==> ht_in_language (ht_shared src ds) p /\
+                       ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                       (MAP ht_translate ds)
+                       {}
+                       (ht_to_view p)))
+
+val HT_ARENA_ENTRY_MACHINE : thm =
+  |- forall pc ip r ra gs bs.
+         hoare x86 (ht_arena_entry pc ip r ra gs bs)
+         (ht_echo_return r ra gs bs)
+
+val HT_ARENA_BOUNDS : thm =
+  |- forall ctx cap.
+         cap < 2 EXP 29
+         ==> PAIRWISE nonoverlapping (ht_arena_blocks ctx cap) /\
+             ALL (\r. contained r (ctx,60 * 2 EXP 30))
+             (ht_arena_blocks ctx cap)
+
+val ht_goals_candidates : thm =
+  |- forall src ps.
+         ht_goals_candidates src ps =
+         APPEND (APPEND src ht_axiom_basis) (MAP ht_basis_suggestion ps)
+
+val ht_basis_suggestion : thm =
+  |- forall p.
+         ht_basis_suggestion p =
+         ht_basis_entry
+         (ht_bind (ht_dest_eq p)
+         (\e.
+              ht_bind (ht_var (FST e))
+              (\v.
+                   if FST v = ""
+                   then NONE
+                   else if HD (FST v) = HD "c" /\
+                           MEM (TL (FST v)) ht_axiom_names
+                        then SOME (TL (FST v),SND e)
+                        else NONE)))

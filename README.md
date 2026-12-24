@@ -141,7 +141,7 @@ untrusted hints. Both modes check their inputs in proved code.
 
 **To build, run and audit one version**, use [`holtrace-goals-v3`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3).
 [One checkout](MANY.md#which-revision-should-i-audit) contains the loader,
-search companion and [exact sources used by HOL Light](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3/audit).
+search companion and [exact sources used by HOL Light](audit/README.md).
 The [loader checklist](ENTRY.md) starts at the first instruction.
 The [clean replay](benchmark/prove-holtrace-goals-v3.txt) proves
 `HT_GOALS_FLAT_MACHINE` and constructs a starting state for each mode.

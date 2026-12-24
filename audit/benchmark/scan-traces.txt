@@ -1,0 +1,12 @@
+build/prime.50
+verified 2398513 bytes, 359399 lines, 597 types, 176338 terms, 91068 infs, 91068 thms, 6 typedefs
+547164 magnitudes matched
+build/hol_lib.50
+verified 37503246 bytes, 5419003 lines, 13200 types, 2731243 terms, 1335789 infs, 1335789 thms, 19 typedefs
+8443452 magnitudes matched
+build/first-pruned.50
+verified 193188431 bytes, 26422747 lines, 72433 types, 12852049 terms, 6739926 infs, 6739925 thms, 25 typedefs
+42741950 magnitudes matched
+build/multi.50
+verified 878049841 bytes, 114150258 lines, 235641 types, 57722762 terms, 28085600 infs, 28085600 thms, 26 typedefs
+188342488 magnitudes matched

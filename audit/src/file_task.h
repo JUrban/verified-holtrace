@@ -1,0 +1,21 @@
+/* Interface to the separate file-task launcher, one call per process. */
+#pragma once
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+struct vector { const uint16_t *words; uint64_t count; };
+extern const struct vector ht_standard[3];
+
+struct file_result {
+    uint64_t claims, required;
+};
+
+int ht_file_check(const uint8_t *data, size_t size, int huge,
+                  struct vector goal, const struct vector *pins, size_t count,
+                  const char *const *absent, struct file_result *result);
+#ifdef __cplusplus
+}
+#endif

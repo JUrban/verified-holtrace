@@ -1,0 +1,27 @@
+{
+  "program": "replay-compare",
+  "theorem": "HT_FRAME_SUBROUTINE",
+  "file": "build/self/test-framer/pinned.50",
+  "sha256": "ebdc7d63146e0674841bd0395bd74412f1785c7cf4eac2f0f940dd4a802d1d4e",
+  "cpu": 21,
+  "goal_sha256": "cb5396c20a0ea816f6e407017f9397875ee5180c68fa8d7272b591df466b13bd",
+  "claims": 1729755,
+  "ocamlopt": "4.14.1",
+  "fusion_sha256": "0ec2be14541a9a20ebc1751237d92a573d48d34a97c77cbd4acc14dba7237488",
+  "upstream_restore_sha256": "7859295c5b4961cd6f8931aa20bbb628b1364aafdc683a0b3b893f0476658b57",
+  "replay_cpu_s": 18.640911,
+  "wall_s": 27.51,
+  "user_s": 27.04,
+  "sys_s": 0.4,
+  "rss_kib": 528032,
+  "totals": [
+    "types: 27437",
+    "terms: 3096108",
+    "theorems: 1729755",
+    "inferences: 1729756",
+    "axioms: 3 = matching 3 + creating 0",
+    "typedefs: 47 = matching 19 + creating 28",
+    "constants: 1422 = matching 181 + creating 1241",
+    "named thms: 1 = matching 0 + creating 1"
+  ]
+}

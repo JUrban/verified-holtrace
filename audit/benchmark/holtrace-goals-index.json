@@ -1,0 +1,295 @@
+{
+  "revision": "c13f9126aa44b03c42af591fd0d20242126d6079",
+  "cpu": 19,
+  "uname": "7.0.0-44-generic",
+  "files": {
+    "build/fermat-sparse.50": {
+      "bytes": 2032863302,
+      "sha256": "edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac"
+    },
+    "tests/fermat-goals.50": {
+      "bytes": 51020,
+      "sha256": "362882d475ed3b842127ae7e9bca2e71b4a2dfcd2d7c0408e66bcf55cff9047b"
+    },
+    "build/verified-holtrace": {
+      "bytes": 108456,
+      "sha256": "7d3ae287a77e731dd76a44d56dd58df601c03083788fc39b76a0db0c9251c02a"
+    },
+    "build/verified-holtrace.image": {
+      "bytes": 26621,
+      "sha256": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f"
+    },
+    "build/holtrace-goals": {
+      "bytes": 383056,
+      "sha256": "d76dfb0961e65d8c69afb308613acb8e70d763eab13da2d1202598eab0cb50f0"
+    }
+  },
+  "system": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "conditions": "Warm proof. Other jobs shared the host. Page advice does not guarantee coverage.",
+  "warmup": [
+    "build/holtrace-goals",
+    "--expect",
+    "2",
+    "--save-hints",
+    "build/answers",
+    "build/two.50",
+    "build/fermat-sparse.50"
+  ],
+  "request": {
+    "bytes": 51037,
+    "sha256": "b88fef57cf5e9cdb95a920ede00c50977a5fdc18a5ef45418b2337e186ea02f3"
+  },
+  "hints": {
+    "bytes": 16893,
+    "sha256": "64273ab9f70134b748ae465e2182aaf7d9ccf80db9d2e0409e18bae4333adb79"
+  },
+  "appendix": {
+    "bytes": 817,
+    "sha256": "39021182e8f14f5c430fc765e763eb7b26f9791dfe3d7aeff4b84bdefefc259a",
+    "claims_one_based": [
+      52629112,
+      20
+    ]
+  },
+  "ordinary": {
+    "commands": {
+      "fixed": [
+        "build/verified-holtrace",
+        "fermat",
+        "build/fermat-sparse.50"
+      ],
+      "hints": [
+        "build/holtrace-goals",
+        "--expect",
+        "2",
+        "--hints",
+        "build/answers",
+        "build/two.50",
+        "build/fermat-sparse.50"
+      ],
+      "search": [
+        "build/holtrace-goals",
+        "--expect",
+        "2",
+        "build/two.50",
+        "build/fermat-sparse.50"
+      ]
+    },
+    "runs": [
+      {
+        "fixed": {
+          "seconds": 44.2322,
+          "user": 36.613435,
+          "system": 7.616882,
+          "rss_kib": 11943744,
+          "major": 0,
+          "minor": 3028494,
+          "output": "accepted fermat statement with 26 declaration checks"
+        },
+        "hints": {
+          "seconds": 48.4188,
+          "user": 39.246309,
+          "system": 9.170605,
+          "rss_kib": 13988508,
+          "major": 0,
+          "minor": 3539076,
+          "output": "accepted 2 requests"
+        },
+        "search": {
+          "seconds": 61.8821,
+          "user": 50.772405,
+          "system": 11.107651,
+          "rss_kib": 14000836,
+          "major": 0,
+          "minor": 4271156,
+          "output": "accepted 2 requests"
+        }
+      },
+      {
+        "hints": {
+          "seconds": 47.6961,
+          "user": 38.342106,
+          "system": 9.342832,
+          "rss_kib": 13988456,
+          "major": 0,
+          "minor": 3539076,
+          "output": "accepted 2 requests"
+        },
+        "search": {
+          "seconds": 60.3582,
+          "user": 49.417076,
+          "system": 10.925142,
+          "rss_kib": 14001140,
+          "major": 0,
+          "minor": 4271157,
+          "output": "accepted 2 requests"
+        },
+        "fixed": {
+          "seconds": 49.8356,
+          "user": 40.950663,
+          "system": 8.86468,
+          "rss_kib": 11943744,
+          "major": 0,
+          "minor": 3028494,
+          "output": "accepted fermat statement with 26 declaration checks"
+        }
+      },
+      {
+        "search": {
+          "seconds": 61.5298,
+          "user": 50.331474,
+          "system": 11.179773,
+          "rss_kib": 14000896,
+          "major": 0,
+          "minor": 4271159,
+          "output": "accepted 2 requests"
+        },
+        "fixed": {
+          "seconds": 44.366,
+          "user": 36.507372,
+          "system": 7.844716,
+          "rss_kib": 11943744,
+          "major": 0,
+          "minor": 3028495,
+          "output": "accepted fermat statement with 26 declaration checks"
+        },
+        "hints": {
+          "seconds": 47.657,
+          "user": 38.118947,
+          "system": 9.450053,
+          "rss_kib": 13988480,
+          "major": 0,
+          "minor": 3539077,
+          "output": "accepted 2 requests"
+        }
+      }
+    ],
+    "median_seconds": {
+      "fixed": 44.366,
+      "hints": 47.6961,
+      "search": 61.5298
+    }
+  },
+  "madv_hugepage": {
+    "commands": {
+      "fixed": [
+        "build/verified-holtrace",
+        "--huge-pages",
+        "fermat",
+        "build/fermat-sparse.50"
+      ],
+      "hints": [
+        "build/holtrace-goals",
+        "--huge-pages",
+        "--expect",
+        "2",
+        "--hints",
+        "build/answers",
+        "build/two.50",
+        "build/fermat-sparse.50"
+      ],
+      "search": [
+        "build/holtrace-goals",
+        "--huge-pages",
+        "--expect",
+        "2",
+        "build/two.50",
+        "build/fermat-sparse.50"
+      ]
+    },
+    "runs": [
+      {
+        "fixed": {
+          "seconds": 42.7112,
+          "user": 33.029419,
+          "system": 2.269416,
+          "rss_kib": 12171520,
+          "major": 0,
+          "minor": 37208,
+          "output": "accepted fermat statement with 26 declaration checks"
+        },
+        "hints": {
+          "seconds": 38.3837,
+          "user": 34.544217,
+          "system": 3.725229,
+          "rss_kib": 14224568,
+          "major": 0,
+          "minor": 547787,
+          "output": "accepted 2 requests"
+        },
+        "search": {
+          "seconds": 54.0933,
+          "user": 48.346672,
+          "system": 5.643009,
+          "rss_kib": 14236880,
+          "major": 0,
+          "minor": 1279867,
+          "output": "accepted 2 requests"
+        }
+      },
+      {
+        "hints": {
+          "seconds": 45.2725,
+          "user": 40.793916,
+          "system": 4.286266,
+          "rss_kib": 14224616,
+          "major": 0,
+          "minor": 547785,
+          "output": "accepted 2 requests"
+        },
+        "search": {
+          "seconds": 61.5419,
+          "user": 55.286351,
+          "system": 6.235009,
+          "rss_kib": 14236876,
+          "major": 0,
+          "minor": 1279869,
+          "output": "accepted 2 requests"
+        },
+        "fixed": {
+          "seconds": 44.35,
+          "user": 41.735299,
+          "system": 2.444561,
+          "rss_kib": 12171516,
+          "major": 0,
+          "minor": 37206,
+          "output": "accepted fermat statement with 26 declaration checks"
+        }
+      },
+      {
+        "search": {
+          "seconds": 61.0006,
+          "user": 54.979767,
+          "system": 5.967044,
+          "rss_kib": 14236880,
+          "major": 0,
+          "minor": 1279869,
+          "output": "accepted 2 requests"
+        },
+        "fixed": {
+          "seconds": 40.8534,
+          "user": 38.29918,
+          "system": 2.394883,
+          "rss_kib": 12171516,
+          "major": 0,
+          "minor": 37206,
+          "output": "accepted fermat statement with 26 declaration checks"
+        },
+        "hints": {
+          "seconds": 45.7386,
+          "user": 41.658499,
+          "system": 4.062488,
+          "rss_kib": 14224608,
+          "major": 0,
+          "minor": 547785,
+          "output": "accepted 2 requests"
+        }
+      }
+    ],
+    "median_seconds": {
+      "fixed": 42.7112,
+      "hints": 45.2725,
+      "search": 61.0006
+    }
+  }
+}

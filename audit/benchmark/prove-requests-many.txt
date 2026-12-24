@@ -1,0 +1,116 @@
+requests-many, clean HOL Light replay on x86-64 Linux, 2026-12-23 UTC
+====================================================================
+
+git archive f54915b710f732b8c18d9670ea9d1e6db9960a4a
+HOL Light 18bf208633d206f69a63d7691630ed5ade0626fb
+s2n-bignum 662afc22c16f59e8c75d58b126958dc07be496a3
+Zarith 667d742948914aa1f80d5ad5abb98bc412335e51
+
+A fresh process replayed the proofs from the base logic in a new
+source directory, with existing proof dependencies and a private copy
+of s2n-bignum. No checkpoints were used in this run. Other jobs shared
+the host. The timing includes construction of the specialized build.
+
+/usr/bin/time -v taskset -c 14-15 make prove-requests-many
+User time (seconds): 3456.82
+System time (seconds): 13.45
+Elapsed (wall clock) time (h:mm:ss or m:ss): 58:32.52
+Maximum resident set size (kbytes): 1697340
+Exit status: 0
+MANY_GOALS_CHECKED
+
+The closing audit ran ht_check_start() and check_axioms() and checked
+for hypotheses and free variables in all 17 request theorems plus the
+18 theorems below. All 35 printed theorem statements and the 10 listed
+definitions matched the incremental replay after removing terminal colors.
+The comparison is a regression check. The kernel checked the fresh run.
+
+HT_START_TASK_MACHINE
+HT_ECHO_PROGRAM
+RQ_RUNTIME
+HT_ECHO_FRONT
+HT_SCALE_VIEWS
+HT_SCALE_AFTER
+HT_ECHO_BRIDGE
+HT_ECHO_LAYOUT
+HT_ECHO_START
+HT_LOCAL_TYPE
+HT_LOCAL_TERM
+HT_ECHO_SOURCE
+HT_ECHO_ROWS
+HT_ECHO_FRAME
+HT_ECHO_HITS
+HT_ECHO_SOUND
+HT_ECHO_MACHINE
+HT_MANY_GOALS_MACHINE
+
+ht_requests_proved
+ht_echo_result
+ht_echo_return
+ht_echo_call
+ht_echo_entry
+ht_scale_layout
+ht_scale_guard
+ht_echo_gate
+ht_echo_test
+ht_echo_guard
+
+Native image comparison
+-----------------------
+
+A second fresh archive at the same revision built the native program.
+The objects requests.o, scale_relay.o and the 26,621-byte engine
+were byte-identical between the native build and the clean replay.
+The linked comparison also checked the call displacement, fall-through
+and jump target. The hash of the launcher itself is build-specific.
+
+python3 scripts/check-requests-image.py --many
+rq_check  940 bytes  sha256 a786f3353a825b40d08643c1fe120c92282298411198ca0caf58875d25729cb4
+program  75736 bytes  sha256 b926c86ea01f28beeaf6386d23435b783f5b29dce3a50eb00babe73ae8109ddd
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f
+
+8a6544b018e9b39ca88ddef6fdb74583c226b1dc13cca035c8b6e0878af328e8  build/requests-many
+
+Selected HOL Light output
+-------------------------
+
+val HT_MANY_GOALS_MACHINE : thm =
+  |- forall pc ip r ra gs bs.
+         hoare x86 (ht_echo_call pc ip r ra gs bs)
+         (\u.
+              read RIP u = ra /\
+              read RSP u = word_add (word (r + 24)) (word 8) /\
+              (read RAX u = word 0 \/
+               read RAX u = word 1 /\
+               (exists n.
+                    val (read R12 u) = n + 1 /\
+                    ht_requests_proved (MAP val gs) n)))
+
+val ht_echo_result : thm =
+  |- forall n bs gs.
+         ht_echo_result gs bs n <=>
+         ht_request_positions gs HAS_SIZE n /\
+         (exists src ds lines.
+              ht_same_language gs n src ds /\
+              ht_echo_well_formed bs ds lines /\
+              ht_ptheory (IMAGE ht_decode_tm ht_flt_policy)
+              (MAP ht_translate ds) /\
+              (forall p.
+                   ht_nonstandard gs p
+                   ==> (exists q t.
+                            ht_has_claim ht_flt_policy lines ht_full_initial
+                            ([],q) /\
+                            ACONV q t /\
+                            ht_discharge p t) /\
+                       ht_in_language (ht_shared src ds) p /\
+                       ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                       (MAP ht_translate ds)
+                       {}
+                       (ht_to_view p)) /\
+              (forall h p.
+                   ht_has_claim ht_flt_policy lines ht_full_initial (h,p)
+                   ==> ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                       (MAP ht_translate ds)
+                       (IMAGE ht_to_view (set_of_list h))
+                       (ht_to_view p)))

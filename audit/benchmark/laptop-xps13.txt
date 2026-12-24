@@ -1,0 +1,166 @@
+Independent laptop runs of the published Fermat certificate
+============================================================
+
+Measured by Josef Urban on his own notebook on 19 December 2026, after
+following the README quickstart (image hash a34525426b61..., certificate
+download and both certificate hashes). Bernstein's checker and the
+reserved-allocation variant were built in the same checkout with
+`make reference reference-snapshot`. Times are as printed by Bash.
+These runs are outside the archived benchmark harness: the C build uses
+-march=native, so its binary differs from the benchmark host's.
+
+Machine
+-------
+Dell XPS 13 9350, Intel Core Ultra 7 258V (Lunar Lake, family 6 model 189,
+stepping 1, microcode 0x123), 8 cores (4 performance, 4 efficiency),
+12 MiB L3, 32 GiB LPDDR5X at 8533 MT/s, Micron 3500 2 TB NVMe.
+Ubuntu 25.04, Linux 6.14.0-37-generic #37-Ubuntu SMP PREEMPT_DYNAMIC
+Fri Nov 14 22:10:32 UTC 2025 x86_64.
+
+Six unpinned runs with huge pages
+---------------------------------
+$ time build/verified-holtrace --huge-pages fermat build/fermat-sparse.50
+
+run  real      user      sys      verdict
+1    14.867 s  14.100 s  0.762 s  accepted fermat statement with 26 declaration checks
+2    14.905 s  14.162 s  0.739 s  accepted fermat statement with 26 declaration checks
+3    14.738 s  14.000 s  0.722 s  accepted fermat statement with 26 declaration checks
+4    14.799 s  14.038 s  0.746 s  accepted fermat statement with 26 declaration checks
+5    14.967 s  14.209 s  0.755 s  accepted fermat statement with 26 declaration checks
+6    14.813 s  14.087 s  0.699 s  accepted fermat statement with 26 declaration checks
+
+Median real time 14.840 s (range 14.738-14.967 s).
+
+Alternating pairs pinned to the first performance core
+-------------------------------------------------------
+F=build/fermat-sparse.50
+P=$(cut -d, -f1 /sys/devices/cpu_core/cpus | cut -d- -f1)   # first P-core
+TIMEFORMAT='   %R s wall, %U s user, %S s sys'
+c()  { echo C;          time taskset -c $P build/holtrace-20261122/holtrace-verify < $F; }
+cs() { echo C-reserved; time taskset -c $P build/reference-snapshot/holtrace-verify < $F; }
+x()  { echo ours;       time taskset -c $P build/verified-holtrace fermat $F; }
+xh() { echo ours-huge;  time taskset -c $P build/verified-holtrace --huge-pages fermat $F; }
+for i in 1 2 3 4; do
+  if (( i % 2 )); then c; x; cs; xh; else x; c; xh; cs; fi
+done
+
+Every C run printed:
+verified 2032863302 bytes, 220424988 lines, 525703 types, 114641056 terms, 52629114 infs, 52629113 thms, 25 typedefs
+Every run of the verified checker printed:
+accepted fermat statement with 26 declaration checks
+
+Wall, user and system seconds in the order run:
+
+iteration 1  C           39.138  34.249  4.757
+iteration 1  ours        18.330  15.335  2.862
+iteration 1  C-reserved  36.183  34.618  1.219
+iteration 1  ours-huge   14.985  14.104  0.749
+iteration 2  ours        18.171  15.278  2.728
+iteration 2  C           40.120  34.791  4.948
+iteration 2  ours-huge   14.970  14.052  0.787
+iteration 2  C-reserved  35.354  34.061  0.966
+iteration 3  C           39.091  33.927  4.935
+iteration 3  ours        18.074  15.228  2.790
+iteration 3  C-reserved  35.182  33.963  0.972
+iteration 3  ours-huge   14.925  14.060  0.761
+iteration 4  ours        18.046  15.266  2.725
+iteration 4  C           40.673  35.406  4.942
+iteration 4  ours-huge   14.999  14.155  0.701
+iteration 4  C-reserved  35.099  33.800  0.984
+
+Summary (medians of four; ratio is the median of within-pair x86 / C)
+
+policy                          ours      C         ratio   ratio range
+huge pages, reserved C          14.977 s  35.268 s  0.4238  0.4141-0.4273
+no page advice, unmodified C    18.123 s  39.629 s  0.4576  0.4437-0.4683
+
+Hardware listing (lshw -short)
+------------------------------
+$ lshw -short
+H/W path         Device          Class          Description
+===========================================================
+                                 system         XPS 13 9350 (0CC9)
+/0                               bus            0XPT8R
+/0/1                             memory         1MiB BIOS
+/0/400                           processor      Intel(R) Core(TM) Ultra 7 258V
+/0/400/703                       memory         12MiB L3 cache
+/0/400/705                       memory         256KiB L1 cache
+/0/400/706                       memory         4MiB L2 cache
+/0/700                           memory         192KiB L1 cache
+/0/701                           memory         256KiB L1 cache
+/0/702                           memory         10MiB L2 cache
+/0/704                           memory         128KiB L1 cache
+/0/1000                          memory         32GiB System Memory
+/0/1000/0                        memory         4GiB Row of chips Synchronous 8533 MHz (0.1 ns)
+/0/1000/1                        memory         4GiB Row of chips Synchronous 8533 MHz (0.1 ns)
+/0/1000/2                        memory         4GiB Row of chips Synchronous 8533 MHz (0.1 ns)
+/0/1000/3                        memory         4GiB Row of chips Synchronous 8533 MHz (0.1 ns)
+/0/1000/4                        memory         4GiB Row of chips Synchronous 8533 MHz (0.1 ns)
+/0/1000/5                        memory         4GiB Row of chips Synchronous 8533 MHz (0.1 ns)
+/0/1000/6                        memory         4GiB Row of chips Synchronous 8533 MHz (0.1 ns)
+/0/1000/7                        memory         4GiB Row of chips Synchronous 8533 MHz (0.1 ns)
+/0/100                           bridge         Intel Corporation
+/0/100/2         /dev/fb0        display        Lunar Lake [Intel Arc Graphics 130V / 140V]
+/0/100/4                         generic        Intel Corporation
+/0/100/5                         multimedia     Intel Corporation
+/0/100/7                         bridge         Lunar Lake-M Thunderbolt 4 PCI Express Root Port #0
+/0/100/7.2                       bridge         Lunar Lake-M Thunderbolt 4 PCI Express Root Port #2
+/0/100/a                         generic        Intel Corporation
+/0/100/b                         generic        Lunar Lake NPU
+/0/100/d                         bus            Lunar Lake-M Thunderbolt 4 USB Controller
+/0/100/d/0       usb1            bus            xHCI Host Controller
+/0/100/d/1       usb2            bus            xHCI Host Controller
+/0/100/d.2                       bus            Lunar Lake-M Thunderbolt 4 NHI #0
+/0/100/d.3                       bus            Lunar Lake-M Thunderbolt 4 NHI #1
+/0/100/12                        communication  Lunar Lake-M Integrated Sensor Hub
+/0/100/13                        communication  Intel Corporation
+/0/100/14                        bus            Lunar Lake-M USB 3.2 Gen 2x1 xHCI Host Controller
+/0/100/14/0      usb3            bus            xHCI Host Controller
+/0/100/14/0/2                    generic        Lattice AI USB 2.0
+/0/100/14/0/5                    generic        Goodix Fingerprint USB Device
+/0/100/14/1      usb4            bus            xHCI Host Controller
+/0/100/14.2                      memory         RAM memory
+/0/100/14.3      wlp0s20f3       network        BE201 320MHz
+/0/100/14.7                      generic        Intel Corporation
+/0/100/15                        bus            Lunar Lake-M Serial IO I2C Controller #0
+/0/100/15.2                      bus            Lunar Lake-M Serial IO I2C Controller #2
+/0/100/16                        communication  Intel Corporation
+/0/100/1c                        bridge         Lunar Lake-M PCI Express Root Port #5
+/0/100/1c/0      /dev/nvme0      storage        3500 SED Micron 2048GB
+/0/100/1c/0/0    hwmon2          disk           NVMe disk
+/0/100/1c/0/2    /dev/ng0n1      disk           NVMe disk
+/0/100/1c/0/1    /dev/nvme0n1    disk           2048GB NVMe disk
+/0/100/1c/0/1/1  /dev/nvme0n1p1  volume         1074MiB Windows FAT volume
+/0/100/1c/0/1/2  /dev/nvme0n1p2  volume         2GiB EXT4 volume
+/0/100/1c/0/1/3  /dev/nvme0n1p3  volume         1904GiB EFI partition
+/0/100/1e                        communication  Lunar Lake-M Serial IO UART Controller #0
+/0/100/1f                        bridge         Intel Corporation
+/0/100/1f/0                      system         PnP device PNP0c02
+/0/100/1f/1                      system         PnP device PNP0b00
+/0/100/1f/2                      input          PnP device PNP0303
+/0/100/1f/3                      generic        PnP device DLL0cc9
+/0/100/1f/4                      system         PnP device PNP0c02
+/0/100/1f/5                      system         PnP device PNP0c02
+/0/100/1f/6                      system         PnP device PNP0c02
+/0/100/1f.3      card0           multimedia     Lunar Lake-M HD Audio Controller
+/0/100/1f.4                      bus            Lunar Lake-M SMbus Controller
+/0/100/1f.5                      bus            Lunar Lake-M SPI Controller
+/1                               power          DELL TR7FC486
+/2                               power          
+/3               card1           multimedia     Loopback
+/4               input0          input          Lid Switch
+/5               input1          input          Power Button
+/6               input10         input          VEN_04F3:00 04F3:31D1 Mouse
+/7               input11         input          VEN_04F3:00 04F3:31D1 Touchpad
+/8               input13         input          VEN_04F3:00 04F3:31D1 UNKNOWN
+/9               input14         input          Intel HID events
+/a               input15         input          Intel HID 5 button array
+/b               input16         input          Dell Privacy Driver
+/c               input17         input          Dell WMI hotkeys
+/d               input18         input          Video Bus
+/e               input19         input          sof-soundwire HDMI/DP,pcm=5
+/f               input2          input          Sleep Button
+/10              input20         input          sof-soundwire HDMI/DP,pcm=6
+/11              input21         input          sof-soundwire HDMI/DP,pcm=7
+/12              input3          input          AT Translated Set 2 keyboard
+/13              input5          input          PS/2 Generic Mouse

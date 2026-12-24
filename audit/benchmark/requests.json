@@ -1,0 +1,267 @@
+{
+  "revision": "fa67bb3dd24116cb6f0c3e98c5e52737c98a8bda",
+  "cpu_affinity": [
+    18
+  ],
+  "processor": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "source_sha256": "dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631",
+  "image": [
+    "rq_check  940 bytes  sha256 a786f3353a825b40d08643c1fe120c92282298411198ca0caf58875d25729cb4",
+    "program  75736 bytes  sha256 7f9132bfbbcfb8e1104ee890fefe8d25bee276fef79de27f877743cc908c8e2c"
+  ],
+  "measurement": "One run per file pair with the default limits, including startup.",
+  "runs": [
+    {
+      "name": "INFINITY_AX",
+      "goals": {
+        "bytes": 945,
+        "sha256": "e8fc9a7c8dbb64a363fc57582a472cba6f8f253d3fe752ba6b42390607c538d6",
+        "records": {
+          "/": 1,
+          "C": 9,
+          "X": 1,
+          "a": 2,
+          "b": 26,
+          "c": 21,
+          "d": 20,
+          "e": 63,
+          "f": 20,
+          "t": 1
+        }
+      },
+      "proof": {
+        "bytes": 945,
+        "sha256": "e8fc9a7c8dbb64a363fc57582a472cba6f8f253d3fe752ba6b42390607c538d6",
+        "records": {
+          "/": 1,
+          "C": 9,
+          "X": 1,
+          "a": 2,
+          "b": 26,
+          "c": 21,
+          "d": 20,
+          "e": 63,
+          "f": 20,
+          "t": 1
+        }
+      },
+      "verdict": "accepted 0 requests",
+      "elapsed_s": 0.01,
+      "user_s": 0.0,
+      "system_s": 0.0,
+      "peak_rss_kib": 1836
+    },
+    {
+      "name": "MONO_EXISTS",
+      "goals": {
+        "bytes": 559,
+        "sha256": "0a4e288c3853f570ddda6abf791f59043c874f1ea0407bd001cc6d9cf8f005ce",
+        "records": {
+          "/": 1,
+          "C": 5,
+          "X": 1,
+          "a": 1,
+          "b": 14,
+          "c": 12,
+          "d": 11,
+          "e": 40,
+          "f": 15,
+          "t": 1
+        }
+      },
+      "proof": {
+        "bytes": 6612,
+        "sha256": "18646b22575de850c358aa7254475869ea2f5ad46c5c37b7e94d1183b6f7ecec",
+        "records": {
+          "/": 7,
+          "B": 21,
+          "C": 5,
+          "E": 56,
+          "F": 3,
+          "P": 82,
+          "R": 28,
+          "S": 65,
+          "T": 3,
+          "U": 10,
+          "V": 9,
+          "Z": 20,
+          "a": 2,
+          "b": 20,
+          "c": 15,
+          "d": 19,
+          "e": 514,
+          "f": 31,
+          "t": 302
+        }
+      },
+      "verdict": "accepted 1 requests",
+      "elapsed_s": 0.08,
+      "user_s": 0.08,
+      "system_s": 0.0,
+      "peak_rss_kib": 5420
+    },
+    {
+      "name": "EXCLUDED_MIDDLE",
+      "goals": {
+        "bytes": 602,
+        "sha256": "686537454f4bdfb345b6765683589f5485337664da3717e69c706c43bf3af610",
+        "records": {
+          "/": 1,
+          "C": 7,
+          "X": 1,
+          "a": 1,
+          "b": 14,
+          "c": 13,
+          "d": 14,
+          "e": 43,
+          "f": 14,
+          "t": 1
+        }
+      },
+      "proof": {
+        "bytes": 18024,
+        "sha256": "971a93eedbfed57322306f8ca816c0eb5db770c05759c40a41b0bece4cc99fb7",
+        "records": {
+          "/": 12,
+          "B": 29,
+          "C": 8,
+          "E": 137,
+          "F": 9,
+          "P": 256,
+          "R": 61,
+          "S": 210,
+          "T": 9,
+          "U": 25,
+          "V": 17,
+          "X": 2,
+          "Z": 84,
+          "a": 2,
+          "b": 29,
+          "c": 27,
+          "d": 29,
+          "e": 1315,
+          "f": 47,
+          "t": 847
+        }
+      },
+      "verdict": "accepted 1 requests",
+      "elapsed_s": 0.76,
+      "user_s": 0.74,
+      "system_s": 0.02,
+      "peak_rss_kib": 19756
+    },
+    {
+      "name": "PAIR_EXISTS_THM",
+      "goals": {
+        "bytes": 786,
+        "sha256": "c9c64973f2b4b587223af1b187cf83693fc318f942554262e87ecba57268bd80",
+        "records": {
+          "/": 1,
+          "C": 6,
+          "X": 1,
+          "a": 2,
+          "b": 26,
+          "c": 19,
+          "d": 15,
+          "e": 46,
+          "f": 19,
+          "t": 1
+        }
+      },
+      "proof": {
+        "bytes": 26783,
+        "sha256": "334dcd8d3f0a98d3052e26ab58759fb6e5697988fb436a1a673d73939828904a",
+        "records": {
+          "/": 12,
+          "B": 38,
+          "C": 9,
+          "E": 191,
+          "F": 13,
+          "P": 372,
+          "R": 84,
+          "S": 326,
+          "T": 13,
+          "U": 29,
+          "V": 39,
+          "X": 2,
+          "Z": 124,
+          "a": 2,
+          "b": 44,
+          "c": 38,
+          "d": 44,
+          "e": 1939,
+          "f": 70,
+          "t": 1239
+        }
+      },
+      "verdict": "accepted 1 requests",
+      "elapsed_s": 1.3,
+      "user_s": 1.26,
+      "system_s": 0.03,
+      "peak_rss_kib": 30508
+    },
+    {
+      "name": "NOT_SUC",
+      "goals": {
+        "bytes": 27506,
+        "sha256": "3236d46cbfa9fb2ac6d9fef0403f8c8edd5f13a80c3170aa8b16c48590b6c807",
+        "records": {
+          "/": 12,
+          "A": 1,
+          "B": 45,
+          "C": 14,
+          "E": 113,
+          "F": 32,
+          "P": 409,
+          "R": 53,
+          "S": 356,
+          "T": 10,
+          "U": 21,
+          "V": 14,
+          "X": 1,
+          "Z": 126,
+          "a": 2,
+          "b": 43,
+          "c": 39,
+          "d": 51,
+          "e": 1898,
+          "f": 108,
+          "t": 1187
+        }
+      },
+      "proof": {
+        "bytes": 120451,
+        "sha256": "34115a2844bd19d6587b8392d727e52b64ffe59c33e430019db3854f05880b22",
+        "records": {
+          "/": 25,
+          "A": 1,
+          "B": 128,
+          "C": 16,
+          "D": 1,
+          "E": 678,
+          "F": 123,
+          "P": 1612,
+          "R": 261,
+          "S": 1530,
+          "T": 50,
+          "U": 78,
+          "V": 146,
+          "X": 3,
+          "Z": 571,
+          "a": 2,
+          "b": 75,
+          "c": 70,
+          "d": 120,
+          "e": 8356,
+          "f": 339,
+          "t": 5198
+        }
+      },
+      "verdict": "accepted 1 requests",
+      "elapsed_s": 15.38,
+      "user_s": 15.01,
+      "system_s": 0.35,
+      "peak_rss_kib": 345004
+    }
+  ]
+}

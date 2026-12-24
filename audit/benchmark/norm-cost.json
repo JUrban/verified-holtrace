@@ -1,0 +1,459 @@
+{
+  "data": "80341f87762b645433a72ce0a623808f1060f3fe96fd008a42a1d4e262ce431b",
+  "export": "062625bd3927dad149d5269be90788e79cd37a8a88de530995ecc0894ee42c9a",
+  "lemmas": "eb038db5f42517ae647d80273598adf0142165852f62683fb83b770f194dc229",
+  "old": {
+    "bytes": 3072656638,
+    "terms": 175656492,
+    "types": 525627,
+    "claims": 80136980,
+    "cells": 186962921,
+    "unused": 0,
+    "shared": 1010987
+  },
+  "new": {
+    "bytes": 39730431,
+    "terms": 2640017,
+    "types": 905,
+    "claims": 1044406,
+    "cells": 1660809,
+    "unused": 0,
+    "shared": 108482
+  },
+  "roots": [
+    {
+      "prime": 2,
+      "old_slot": 32914152,
+      "new_slot": 127882,
+      "old_private": 29,
+      "new_private": 84
+    },
+    {
+      "prime": 3,
+      "old_slot": 33001794,
+      "new_slot": 136610,
+      "old_private": 54296,
+      "new_private": 4733
+    },
+    {
+      "prime": 5,
+      "old_slot": 33279273,
+      "new_slot": 152486,
+      "old_private": 231098,
+      "new_private": 12503
+    },
+    {
+      "prime": 53,
+      "old_slot": 33386483,
+      "new_slot": 162752,
+      "old_private": 84441,
+      "new_private": 8806
+    },
+    {
+      "prime": 79,
+      "old_slot": 33501214,
+      "new_slot": 170183,
+      "old_private": 84305,
+      "new_private": 5233
+    },
+    {
+      "prime": 131,
+      "old_slot": 33577971,
+      "new_slot": 177978,
+      "old_private": 54776,
+      "new_private": 5594
+    },
+    {
+      "prime": 157,
+      "old_slot": 33773004,
+      "new_slot": 189773,
+      "old_private": 155304,
+      "new_private": 8976
+    },
+    {
+      "prime": 313,
+      "old_slot": 33961218,
+      "new_slot": 206577,
+      "old_private": 158666,
+      "new_private": 14079
+    },
+    {
+      "prime": 443,
+      "old_slot": 34181255,
+      "new_slot": 218530,
+      "old_private": 167632,
+      "new_private": 9287
+    },
+    {
+      "prime": 521,
+      "old_slot": 34233246,
+      "new_slot": 226002,
+      "old_private": 40478,
+      "new_private": 6110
+    },
+    {
+      "prime": 547,
+      "old_slot": 34610782,
+      "new_slot": 244329,
+      "old_private": 317655,
+      "new_private": 14595
+    },
+    {
+      "prime": 599,
+      "old_slot": 35174481,
+      "new_slot": 260617,
+      "old_private": 466024,
+      "new_private": 13801
+    },
+    {
+      "prime": 677,
+      "old_slot": 35393995,
+      "new_slot": 272583,
+      "old_private": 182281,
+      "new_private": 10193
+    },
+    {
+      "prime": 859,
+      "old_slot": 35687212,
+      "new_slot": 290253,
+      "old_private": 259651,
+      "new_private": 16330
+    },
+    {
+      "prime": 911,
+      "old_slot": 35953793,
+      "new_slot": 305565,
+      "old_private": 228867,
+      "new_private": 13141
+    },
+    {
+      "prime": 937,
+      "old_slot": 36309068,
+      "new_slot": 321753,
+      "old_private": 319009,
+      "new_private": 14584
+    },
+    {
+      "prime": 1093,
+      "old_slot": 36805810,
+      "new_slot": 342980,
+      "old_private": 462634,
+      "new_private": 19494
+    },
+    {
+      "prime": 1171,
+      "old_slot": 37156970,
+      "new_slot": 360599,
+      "old_private": 323760,
+      "new_private": 16331
+    },
+    {
+      "prime": 1223,
+      "old_slot": 37403735,
+      "new_slot": 376281,
+      "old_private": 227993,
+      "new_private": 14601
+    },
+    {
+      "prime": 1249,
+      "old_slot": 37651313,
+      "new_slot": 387611,
+      "old_private": 215647,
+      "new_private": 9946
+    },
+    {
+      "prime": 1301,
+      "old_slot": 37890083,
+      "new_slot": 402904,
+      "old_private": 223419,
+      "new_private": 14283
+    },
+    {
+      "prime": 1327,
+      "old_slot": 38061687,
+      "new_slot": 415073,
+      "old_private": 154629,
+      "new_private": 11195
+    },
+    {
+      "prime": 1483,
+      "old_slot": 38356846,
+      "new_slot": 429761,
+      "old_private": 252057,
+      "new_private": 13202
+    },
+    {
+      "prime": 1613,
+      "old_slot": 38458822,
+      "new_slot": 441443,
+      "old_private": 92933,
+      "new_private": 11037
+    },
+    {
+      "prime": 1847,
+      "old_slot": 39031118,
+      "new_slot": 461298,
+      "old_private": 524697,
+      "new_private": 18495
+    },
+    {
+      "prime": 1873,
+      "old_slot": 39221792,
+      "new_slot": 472733,
+      "old_private": 169009,
+      "new_private": 10404
+    },
+    {
+      "prime": 1951,
+      "old_slot": 39855169,
+      "new_slot": 488586,
+      "old_private": 599924,
+      "new_private": 15419
+    },
+    {
+      "prime": 2003,
+      "old_slot": 39939193,
+      "new_slot": 500013,
+      "old_private": 76967,
+      "new_private": 10970
+    },
+    {
+      "prime": 2029,
+      "old_slot": 40293372,
+      "new_slot": 514641,
+      "old_private": 313944,
+      "new_private": 13262
+    },
+    {
+      "prime": 2081,
+      "old_slot": 40404755,
+      "new_slot": 524867,
+      "old_private": 98352,
+      "new_private": 9137
+    },
+    {
+      "prime": 2237,
+      "old_slot": 40696441,
+      "new_slot": 546101,
+      "old_private": 272630,
+      "new_private": 20198
+    },
+    {
+      "prime": 2341,
+      "old_slot": 41078487,
+      "new_slot": 566766,
+      "old_private": 356161,
+      "new_private": 19428
+    },
+    {
+      "prime": 2393,
+      "old_slot": 41293131,
+      "new_slot": 580414,
+      "old_private": 190050,
+      "new_private": 12675
+    },
+    {
+      "prime": 2549,
+      "old_slot": 41614109,
+      "new_slot": 600374,
+      "old_private": 300946,
+      "new_private": 18708
+    },
+    {
+      "prime": 2731,
+      "old_slot": 41640953,
+      "new_slot": 606674,
+      "old_private": 21933,
+      "new_private": 6020
+    },
+    {
+      "prime": 2861,
+      "old_slot": 41941294,
+      "new_slot": 627199,
+      "old_private": 287674,
+      "new_private": 21750
+    },
+    {
+      "prime": 2887,
+      "old_slot": 42261338,
+      "new_slot": 643217,
+      "old_private": 300393,
+      "new_private": 15352
+    },
+    {
+      "prime": 2939,
+      "old_slot": 42484036,
+      "new_slot": 656403,
+      "old_private": 207836,
+      "new_private": 12415
+    },
+    {
+      "prime": 3121,
+      "old_slot": 42894598,
+      "new_slot": 678490,
+      "old_private": 391931,
+      "new_private": 21608
+    },
+    {
+      "prime": 3251,
+      "old_slot": 43444158,
+      "new_slot": 698435,
+      "old_private": 529884,
+      "new_private": 19502
+    },
+    {
+      "prime": 3329,
+      "old_slot": 43762784,
+      "new_slot": 712838,
+      "old_private": 295086,
+      "new_private": 13702
+    },
+    {
+      "prime": 3407,
+      "old_slot": 44208170,
+      "new_slot": 728381,
+      "old_private": 419884,
+      "new_private": 15145
+    },
+    {
+      "prime": 3433,
+      "old_slot": 44729842,
+      "new_slot": 746979,
+      "old_private": 500484,
+      "new_private": 18034
+    },
+    {
+      "prime": 3511,
+      "old_slot": 44966623,
+      "new_slot": 761134,
+      "old_private": 225127,
+      "new_private": 13665
+    },
+    {
+      "prime": 3719,
+      "old_slot": 45171996,
+      "new_slot": 774340,
+      "old_private": 192679,
+      "new_private": 12815
+    },
+    {
+      "prime": 3797,
+      "old_slot": 45308891,
+      "new_slot": 785803,
+      "old_private": 128274,
+      "new_private": 11010
+    },
+    {
+      "prime": 3823,
+      "old_slot": 45548040,
+      "new_slot": 800966,
+      "old_private": 228380,
+      "new_private": 14986
+    },
+    {
+      "prime": 4057,
+      "old_slot": 45881434,
+      "new_slot": 815845,
+      "old_private": 316241,
+      "new_private": 14393
+    },
+    {
+      "prime": 4421,
+      "old_slot": 46386639,
+      "new_slot": 837271,
+      "old_private": 493962,
+      "new_private": 21285
+    },
+    {
+      "prime": 4447,
+      "old_slot": 46701532,
+      "new_slot": 852115,
+      "old_private": 296267,
+      "new_private": 14472
+    },
+    {
+      "prime": 4603,
+      "old_slot": 46996312,
+      "new_slot": 866964,
+      "old_private": 281894,
+      "new_private": 14619
+    },
+    {
+      "prime": 4733,
+      "old_slot": 47373477,
+      "new_slot": 887933,
+      "old_private": 366602,
+      "new_private": 20797
+    },
+    {
+      "prime": 4759,
+      "old_slot": 47692548,
+      "new_slot": 902436,
+      "old_private": 306996,
+      "new_private": 14302
+    },
+    {
+      "prime": 4889,
+      "old_slot": 47902504,
+      "new_slot": 916410,
+      "old_private": 200203,
+      "new_private": 13786
+    },
+    {
+      "prime": 4967,
+      "old_slot": 48331343,
+      "new_slot": 935740,
+      "old_private": 415884,
+      "new_private": 19110
+    },
+    {
+      "prime": 4993,
+      "old_slot": 48626531,
+      "new_slot": 948362,
+      "old_private": 284400,
+      "new_private": 12581
+    },
+    {
+      "prime": 5227,
+      "old_slot": 48948270,
+      "new_slot": 962795,
+      "old_private": 312240,
+      "new_private": 14332
+    },
+    {
+      "prime": 5279,
+      "old_slot": 49239031,
+      "new_slot": 978945,
+      "old_private": 281369,
+      "new_private": 16146
+    },
+    {
+      "prime": 5591,
+      "old_slot": 49630345,
+      "new_slot": 993528,
+      "old_private": 378716,
+      "new_private": 14548
+    },
+    {
+      "prime": 5669,
+      "old_slot": 50099558,
+      "new_slot": 1008075,
+      "old_private": 458989,
+      "new_private": 14606
+    },
+    {
+      "prime": 5851,
+      "old_slot": 50483407,
+      "new_slot": 1024141,
+      "old_private": 375122,
+      "new_private": 16084
+    },
+    {
+      "prime": 5903,
+      "old_slot": 50915549,
+      "new_slot": 1044405,
+      "old_private": 424478,
+      "new_private": 20292
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+    "trace": "build/self/test-framer/pinned.50",
+    "sha256": "ebdc7d63146e0674841bd0395bd74412f1785c7cf4eac2f0f940dd4a802d1d4e",
+    "cpu": 22,
+    "heap_mib": 4096,
+    "stack_mib": 128,
+    "startup_s": 9.157064,
+    "replay_s": 22.564602,
+    "wall_s": 46.331427,
+    "user_s": 35.166668,
+    "system_s": 3.17383,
+    "peak_kib": 4215804,
+    "lines": 6583058,
+    "theorems": 1729755,
+    "order_only": 2043,
+    "other_hyp_changes": 0,
+    "conclusion_alpha": 0,
+    "goal_sha256": "cb5396c20a0ea816f6e407017f9397875ee5180c68fa8d7272b591df466b13bd",
+    "exported_sha256": "24a2e2191e67a94e09cad4c47915df43a2c3915d00f896bc4f033c59f376c973",
+    "cake_sha256": "ab010d4e78b14a8915e9764ea8098a7c36f9dc2755e6018caeb77b1861acb934"
+}

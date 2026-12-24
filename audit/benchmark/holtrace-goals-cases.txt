@@ -1,0 +1,191 @@
+holtrace-goals, native checks on x86-64 Linux, 2026-12-23 UTC
+==============================================================
+
+Source from git archive 61cc8c8c7a5bd78df628ead6ba345b2ce1501cc9
+Fresh build, GCC and G++, no HOL Light dependency. Both modes use
+the same rq_check. The tests below include 43 general, 31 streaming
+and 15 routing or basis cases, plus the guarded arena test.
+
+make test-holtrace-goals test-requests-arena test-requests-many test-goals-checker test-requests-large test-requests
+Exit status 0. Output of the combined checks follows.
+
+python3 scripts/check-requests-image.py --goals
+rq_check  940 bytes  sha256 a786f3353a825b40d08643c1fe120c92282298411198ca0caf58875d25729cb4
+general_program  75736 bytes  sha256 7f9132bfbbcfb8e1104ee890fefe8d25bee276fef79de27f877743cc908c8e2c
+program  75736 bytes  sha256 05f301e353fcaac0f5016f984254614aa30c39a0f98c02e61b43d9b37c9bd87b
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f
+ht_reserve  920 bytes  sha256 d42c65021d50916abc0bfdad2fbc55d10881138ea7e854a9b13ed9aca6ae34af
+build/reserve-test
+arena builder: all 64 words, both ends of all five size ranges, guard pages
+python3 tests/requests.py --goals
+header 0
+two 2
+missing rejected
+postulate-as-proof rejected
+unterminated-X rejected
+open-type-renaming 1
+free-name rejected
+assumption rejected
+alpha 1
+S-capture 1
+T-capture 1
+S-hypotheses 0
+T-hypotheses 0
+linked-duplicates 2
+forward-import rejected
+self-import rejected
+missing-import rejected
+extra-inference rejected
+omitted-C 1
+basis-alpha 0
+basis-wrong-name rejected
+conflicting-shared rejected
+axiom-shadow rejected
+pruned-subset 1
+earlier-type 1
+counter-renaming 1
+conflicting-type rejected
+assumed-witness rejected
+bad-witness rejected
+empty rejected
+no-fuel rejected
+limited-fuel rejected
+arena-exhaustion rejected
+mono-exists 1
+mono-changed-free-predicate rejected
+mono-cannot-use-request rejected
+mono-last-inference-missing rejected
+coin-two 2
+coin-missing-one rejected
+coin-cannot-use-requests rejected
+coin-import-witness 2
+coin-missing-witness rejected
+coin-forward-witness rejected
+python3 tests/requests-many.py --goals
+distinct earlier goals in reverse order 2
+saved hints 2
+reuse both answers 4
+count mismatch rejected
+one middle claim 1
+no requests 0
+no requests and unused witnesses 0
+absent answer rejected
+missing witness with supplied hints rejected
+open proof claim rejected
+different proof claim rejected
+out of range claim rejected
+malformed hint envelope rejected
+wrong count of hint rows rejected
+bad comparison vector rejected
+bad pin rejected
+extra unanswered X rejected
+conflicting definition rejected
+truncated proof rejected
+unfinished inference rejected
+incorrect later inference rejected
+VM time rejected
+VM space rejected
+introduced axiom rejected
+invented proof rejected
+type substitution rejected
+nonempty substitution rejected
+facts after final reflexivity rejected
+absolute type reference rejected
+absolute term reference rejected
+hypothesis in answer rejected
+python3 tests/goal-route.py
+short 2 requests
+wrong count exit 100
+linked proofs 2 requests
+cannot stream links exit 111
+conflicting routes exit 111
+cannot use hints in general mode exit 111
+no fallback for missing pins exit 100
+same inputs, general 0 requests
+same inputs, stream 0 requests
+renamed basis binders 0 requests
+changed basis meaning exit 100
+hints select stream 0 requests
+no fallback on malformed hints exit 100
+automatic stream 0 requests
+bad later axiom exit 100
+
+Fermat and T
+------------
+
+The script checks the certificate hash, requests both theorems, repeats
+the check with the saved proposal, then substitutes F for T in the
+goals file and requires rejection with the same proposal. The claim
+numbers in this one appendix are one-based. The timings are for all
+three calls together including the initial hash. Jobs shared the host.
+
+--save-hints 0 accepted 2 requests
+appendix 817 39021182e8f14f5c430fc765e763eb7b26f9791dfe3d7aeff4b84bdefefc259a claims [52629112, 20]
+--hints 0 accepted 2 requests
+--hints 100 rejected before the first proof claim (try --diagnose)
+Command being timed: "taskset -c 18 python3 tests/requests-many-fermat.py --goals"
+User time (seconds): 131.11
+System time (seconds): 88.00
+Elapsed (wall clock) time (h:mm:ss or m:ss): 3:40.03
+Maximum resident set size (kbytes): 14283372
+Exit status: 0
+
+Library checks
+--------------
+
+The reference files are the ones from scripts/setup.sh reference.
+Each command below starts a fresh process. Times are observations on a
+busy host. They include the proposal. No page advice was requested.
+
+using the streaming checker
+accepted 2 requests
+Command being timed: "taskset -c 18 build/holtrace-goals --diagnose tests/goals.50 build/prime.50"
+User time (seconds): 0.09
+System time (seconds): 0.03
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.12
+Maximum resident set size (kbytes): 24804
+Exit status: 0
+
+using the streaming checker
+accepted 1 requests
+Command being timed: "taskset -c 18 build/holtrace-goals --diagnose tests/mono-goals.50 build/prime.50"
+User time (seconds): 0.10
+System time (seconds): 0.02
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.13
+Maximum resident set size (kbytes): 24728
+Exit status: 0
+
+mkdir -p build/library
+
+accepted 2 requests
+Command being timed: "taskset -c 19 build/holtrace-goals --save-hints build/library/hol_lib --expect 2 tests/goals.50 build/hol_lib.50"
+User time (seconds): 1.47
+System time (seconds): 0.53
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.00
+Maximum resident set size (kbytes): 354976
+Exit status: 0
+One-based request witnesses [8, 2], basis equation copies [23138, 23150]
+
+accepted 2 requests
+Command being timed: "taskset -c 19 build/holtrace-goals --save-hints build/library/multi --expect 2 tests/goals.50 build/multi.50"
+User time (seconds): 37.00
+System time (seconds): 12.47
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:51.36
+Maximum resident set size (kbytes): 6822820
+Exit status: 0
+One-based request witnesses [9, 3], basis equation copies [24165, 24177]
+
+SHA-256 of local inputs, generated hints and executable
+------------------------------------------------------
+
+362882d475ed3b842127ae7e9bca2e71b4a2dfcd2d7c0408e66bcf55cff9047b  tests/fermat-goals.50
+bc2f441816c50f01391000c5b180918229a780dcef0fbd35edc74b9d5e528240  tests/goals.50
+0a4e288c3853f570ddda6abf791f59043c874f1ea0407bd001cc6d9cf8f005ce  tests/mono-goals.50
+dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631  build/prime.50
+96c2a80e050b34d34357cb69d5010d521e0c1f8f58067c73ea46082cd733e93e  build/hol_lib.50
+7d5960716543bdd12c7e2aaddbf97073527f657e8c5f9527a796b6dafc3a8710  build/multi.50
+edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac  build/fermat-sparse.50
+176453d2e3238ea6262fd1b19d4dd8c4a6cd3086d097b254815e6193b22b4cf9  build/library/hol_lib
+59427dfcd27cc05cecbdf700acc85a4d22617d021e48d3552d5fa682382ea8fd  build/library/multi
+b437b31b1a499b62642019ca244e29cd452ad1e6c15f2a8ee3c61500394eca37  build/holtrace-goals

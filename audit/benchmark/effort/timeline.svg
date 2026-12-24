@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="445" viewBox="0 0 1000 445">
+<title>Estimated cumulative token cost at Standard rates, 17–20 December 2026</title>
+<rect width="1000" height="445" fill="#fafbfc"/>
+<g font-family="DejaVu Sans, sans-serif" font-size="16" fill="#42576b">
+<path d="M84 379.0 H948" stroke="#d7dee4"/>
+<text x="71" y="385.0" text-anchor="end">$0</text>
+<path d="M84 313.0 H948" stroke="#d7dee4"/>
+<text x="71" y="319.0" text-anchor="end">$300</text>
+<path d="M84 247.0 H948" stroke="#d7dee4"/>
+<text x="71" y="253.0" text-anchor="end">$600</text>
+<path d="M84 181.0 H948" stroke="#d7dee4"/>
+<text x="71" y="187.0" text-anchor="end">$900</text>
+<path d="M84 115.0 H948" stroke="#d7dee4"/>
+<text x="71" y="121.0" text-anchor="end">$1,200</text>
+<path d="M84 49.0 H948" stroke="#d7dee4"/>
+<text x="71" y="55.0" text-anchor="end">$1,500</text>
+<text x="84.0" y="406" text-anchor="middle">0</text>
+<text x="192.0" y="406" text-anchor="middle">8</text>
+<text x="300.0" y="406" text-anchor="middle">16</text>
+<text x="408.0" y="406" text-anchor="middle">24</text>
+<text x="516.0" y="406" text-anchor="middle">32</text>
+<text x="624.0" y="406" text-anchor="middle">40</text>
+<text x="732.0" y="406" text-anchor="middle">48</text>
+<text x="840.0" y="406" text-anchor="middle">56</text>
+<text x="948.0" y="406" text-anchor="middle">64</text>
+<text x="516" y="434" text-anchor="middle">Hours since the first task started</text>
+<polyline points="84.0,379.0 97.5,373.4 111.0,367.6 124.5,361.6 138.0,355.6 151.5,349.4 165.0,343.1 178.5,337.3 192.0,331.1 205.5,325.5 219.0,319.7 232.5,315.1 246.0,309.9 259.5,304.5 273.0,299.0 286.5,293.0 293.5,289.8 300.0,286.1 313.5,280.2 327.0,274.1 340.5,267.7 354.0,262.3 367.5,254.9 381.0,249.0 394.5,242.1 408.0,235.4 421.5,228.8 435.0,223.1 448.5,217.2 462.0,210.7 475.5,205.0 489.0,197.9 492.1,196.4 502.5,191.3 516.0,184.7 529.5,178.1 543.0,170.7 556.5,163.8 570.0,156.7 583.5,150.1 597.0,142.8 610.5,134.6 624.0,127.6 632.8,123.6 637.5,121.2 651.0,114.6 664.5,107.9 678.0,103.8 691.5,100.8 705.0,97.8 718.5,92.7 720.1,92.1 732.0,91.8 745.5,91.8 759.0,91.8 772.5,88.7 786.0,88.2 799.5,88.2 813.0,88.2 826.5,88.2 840.0,88.2 853.5,88.2 867.0,84.1 880.5,82.2 894.0,79.4 896.2,78.8 907.5,78.2 921.0,78.2 934.5,78.2 946.6,76.9" fill="none" stroke="#08796c" stroke-width="4"/>
+<path d="M293.5 289.8 v-40" stroke="#587483"/>
+<circle cx="293.5" cy="289.8" r="6" fill="#08796c" stroke="white" stroke-width="2"/>
+<text x="282.5" y="232.8" text-anchor="end" fill="#17344a" font-weight="bold">Ten rules</text>
+<text x="282.5" y="253.8" text-anchor="end">$406</text>
+<path d="M492.1 196.4 v-32" stroke="#587483"/>
+<circle cx="492.1" cy="196.4" r="6" fill="#08796c" stroke="white" stroke-width="2"/>
+<text x="481.1" y="147.4" text-anchor="end" fill="#17344a" font-weight="bold">Pinned Fermat runs</text>
+<text x="481.1" y="168.4" text-anchor="end">$830</text>
+<path d="M632.8 123.6 v33" stroke="#587483"/>
+<circle cx="632.8" cy="123.6" r="6" fill="#08796c" stroke="white" stroke-width="2"/>
+<text x="643.8" y="170.6" text-anchor="start" fill="#17344a" font-weight="bold">Release checker</text>
+<text x="643.8" y="191.6" text-anchor="start">$1,161</text>
+<path d="M720.1 92.1 v-16" stroke="#587483"/>
+<circle cx="720.1" cy="92.1" r="6" fill="#08796c" stroke="white" stroke-width="2"/>
+<text x="709.1" y="59.099999999999994" text-anchor="end" fill="#17344a" font-weight="bold">Shorter proof</text>
+<text x="709.1" y="80.1" text-anchor="end">$1,304</text>
+<path d="M896.2 78.8 v42" stroke="#587483"/>
+<circle cx="896.2" cy="78.8" r="6" fill="#08796c" stroke="white" stroke-width="2"/>
+<text x="885.2" y="134.8" text-anchor="end" fill="#17344a" font-weight="bold">Two machine proofs</text>
+<text x="885.2" y="155.8" text-anchor="end">$1,364</text>
+<text x="948" y="66" text-anchor="end" font-weight="bold" fill="#08796c">$1,373.05</text>
+</g></svg>

@@ -1,0 +1,24 @@
+{
+  "task": "fermat",
+  "source": "7368b255f8b0975009ca8ae33d538de696281ab30536ac90ead1c9f0b8c961d7",
+  "image": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f",
+  "before": {
+    "variables": 588800,
+    "conflicts": 18400,
+    "pads": 18400,
+    "terms": 188489546,
+    "claims": 86840379
+  },
+  "after": {
+    "sha256": "7a3081d03dac8e90c9fe500adb2be0f316b88544324a965a3ecfcd308070cba5",
+    "reference": "verified 3283084028 bytes, 362697394 lines, 527087 types, 188489546 terms, 86840380 infs, 86840379 thms, 25 typedefs",
+    "checker": "accepted fermat statement with 26 declaration checks",
+    "bytes": 3283084028,
+    "lines": 362697394,
+    "types": 527087,
+    "terms": 188489546,
+    "inferences": 86840380,
+    "claims": 86840379,
+    "subsets": 25
+  }
+}

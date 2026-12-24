@@ -1,0 +1,15 @@
+{
+  "image": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f",
+  "source": "99708fa5aa62e0109920fb1a19e24698c1e9e616656f33633205f3713feed9ff",
+  "task": "133573c2fc5ec523938b845be60c7449a54b01251637232232908c3b3ea43146",
+  "exit_code": 100,
+  "offset_from_ht_inference": 18690,
+  "seal_offset": 408,
+  "pending_r14": 3072,
+  "mode_r9": 0,
+  "budget_rbp": 16773920,
+  "types_rcx": 0,
+  "remaining": 464,
+  "pin": 1351,
+  "symbol": "c:ht_dispatch_mc"
+}

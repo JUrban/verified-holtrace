@@ -1,0 +1,125 @@
+{
+  "cpu": 11,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "hashes": {
+    "build/check-pruned-frame.image": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f",
+    "build/pruned-framer.tokens": "b9a16f7a51aba60e3f53b50e101de367543c7acaf79f7b861306508d8d7e7829",
+    "build/frame-laws.50": "d67d1a94725e86cd4f128b382833d7b5fe01af34026bb313ad775ef60ceecc33",
+    "build/frame-first-prune.50": "b8871ab7d42ab59984a09210e8894e668be86dee47e2fb66eee588200e5e9863"
+  },
+  "depth": {
+    "bytes": 51013096,
+    "terms": 3079427,
+    "claims": 1720154,
+    "term_depth": 552,
+    "body_depth": 545,
+    "line": 2337423,
+    "over_1024": 0
+  },
+  "reference_image": "e96ed5f01adbe5edd791340e8ee3d161664484ccdaa49ea58775b64bb8850877",
+  "binaries": {
+    "build/holtrace-20261122/holtrace-verify": "89f5ba894c30aabfec4fdee70f940fbb6b2d94d1f5803225e4c3915ff60ef0b4",
+    "build/check-pruned-frame": "ba33313521f7c76b65b83b984b03c1813480e50abadc21abe089bcb414f67d6e"
+  },
+  "samples": [
+    {
+      "reference": {
+        "verdict": "verified 51013096 bytes, 6547190 lines, 27070 types, 3079427 terms, 1720537 infs, 1720154 thms, 39 typedefs",
+        "wall_s": 1.904258451,
+        "user_s": 1.670871,
+        "sys_s": 0.231982,
+        "rss_kib": 384428,
+        "minor_faults": 96139
+      },
+      "checker": {
+        "verdict": "accepted framer statement in trace context",
+        "wall_s": 1.35809543,
+        "user_s": 1.079563,
+        "sys_s": 0.277144,
+        "rss_kib": 450764,
+        "minor_faults": 130137
+      }
+    },
+    {
+      "checker": {
+        "verdict": "accepted framer statement in trace context",
+        "wall_s": 1.358493586,
+        "user_s": 1.059092,
+        "sys_s": 0.298025,
+        "rss_kib": 450800,
+        "minor_faults": 130136
+      },
+      "reference": {
+        "verdict": "verified 51013096 bytes, 6547190 lines, 27070 types, 3079427 terms, 1720537 infs, 1720154 thms, 39 typedefs",
+        "wall_s": 1.983786118,
+        "user_s": 1.69107,
+        "sys_s": 0.291012,
+        "rss_kib": 384424,
+        "minor_faults": 96149
+      }
+    },
+    {
+      "reference": {
+        "verdict": "verified 51013096 bytes, 6547190 lines, 27070 types, 3079427 terms, 1720537 infs, 1720154 thms, 39 typedefs",
+        "wall_s": 1.983499105,
+        "user_s": 1.718728,
+        "sys_s": 0.262111,
+        "rss_kib": 384428,
+        "minor_faults": 96151
+      },
+      "checker": {
+        "verdict": "accepted framer statement in trace context",
+        "wall_s": 1.37609209,
+        "user_s": 1.074741,
+        "sys_s": 0.299927,
+        "rss_kib": 450768,
+        "minor_faults": 130135
+      }
+    },
+    {
+      "checker": {
+        "verdict": "accepted framer statement in trace context",
+        "wall_s": 1.366768857,
+        "user_s": 1.078303,
+        "sys_s": 0.28708,
+        "rss_kib": 450740,
+        "minor_faults": 130135
+      },
+      "reference": {
+        "verdict": "verified 51013096 bytes, 6547190 lines, 27070 types, 3079427 terms, 1720537 infs, 1720154 thms, 39 typedefs",
+        "wall_s": 1.907999828,
+        "user_s": 1.648581,
+        "sys_s": 0.258091,
+        "rss_kib": 384428,
+        "minor_faults": 96140
+      }
+    },
+    {
+      "reference": {
+        "verdict": "verified 51013096 bytes, 6547190 lines, 27070 types, 3079427 terms, 1720537 infs, 1720154 thms, 39 typedefs",
+        "wall_s": 1.926412993,
+        "user_s": 1.688868,
+        "sys_s": 0.233981,
+        "rss_kib": 384428,
+        "minor_faults": 96159
+      },
+      "checker": {
+        "verdict": "accepted framer statement in trace context",
+        "wall_s": 1.388771086,
+        "user_s": 1.085928,
+        "sys_s": 0.288715,
+        "rss_kib": 450800,
+        "minor_faults": 130191
+      }
+    }
+  ],
+  "median_s": {
+    "checker": 1.366768857,
+    "reference": 1.926412993
+  }
+}

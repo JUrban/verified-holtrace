@@ -1,0 +1,57 @@
+Flat profile:
+
+Each sample counts as 0.01 seconds.
+  %   cumulative   self              self     total
+ time   seconds   seconds    calls  us/call  us/call  name
+ 32.27      6.16     6.16 143370153     0.04     0.04  term_new_eval
+ 13.78      8.79     2.63                             main
+  9.38     10.58     1.79 298332788     0.01     0.01  subid
+  8.33     12.17     1.59 162683761     0.01     0.01  term_is
+  6.08     13.33     1.16 276307648     0.00     0.00  type_is
+  6.08     14.49     1.16 47685714     0.02     0.02  type_new_app
+  6.08     15.65     1.16 10327366     0.11     0.39  finish_T
+  4.45     16.50     0.85 23117172     0.04     0.05  tag_A
+  2.20     16.92     0.42 57269737     0.01     0.02  type_is_funfromto
+  2.15     17.33     0.41 24735631     0.02     0.02  term_is_equality
+  1.94     17.70     0.37 14729885     0.03     0.03  term_new_const
+  1.31     17.95     0.25 36966229     0.01     0.01  hypotheses_extract_th
+  1.05     18.15     0.20  6857860     0.03     0.03  term_new_mapsto
+  0.63     18.27     0.12 31011749     0.00     0.00  term_map_term.constprop.0
+  0.58     18.38     0.11 17768975     0.01     0.04  hypotheses_merge_th
+  0.58     18.49     0.11  4554294     0.02     0.06  type_subst_recursion.constprop.0
+  0.58     18.60     0.11   166251     0.66     3.32  term_tyvar_subst_recursion.constprop.0
+  0.52     18.70     0.10 14503195     0.01     0.01  type_cmp
+  0.42     18.78     0.08 13967893     0.01     0.16  term_new_eq
+  0.31     18.84     0.06 29364169     0.00     0.03  type_new_fun
+  0.21     18.88     0.04  6933831     0.01     0.20  finish_S
+  0.21     18.92     0.04  6632967     0.01     0.01  type_is_fun
+  0.21     18.96     0.04                             _init
+  0.16     18.99     0.03  2736388     0.01     0.05  finish_Z
+  0.10     19.01     0.02  6494599     0.00     0.13  finish_E
+  0.10     19.03     0.02  1124530     0.02     0.02  term_new_var
+  0.05     19.04     0.01  7098800     0.00     0.00  hypotheses_sort
+  0.05     19.05     0.01  6839037     0.00     0.04  finish_P
+  0.05     19.06     0.01  1698951     0.01     0.05  finish_V
+  0.05     19.07     0.01  1337202     0.01     0.01  str_eq_primed
+  0.05     19.08     0.01   311458     0.03     0.03  dict_lookup
+  0.05     19.09     0.01   179893     0.06     0.06  finish_U
+  0.00     19.09     0.00  1428279     0.00     0.10  finish_F
+  0.00     19.09     0.00   942088     0.00     0.00  finish_R
+  0.00     19.09     0.00   689510     0.00     0.00  str_fromptr
+  0.00     19.09     0.00   666673     0.00     0.00  finish_B
+  0.00     19.09     0.00   547136     0.00     0.00  vector_term_ptr_write
+  0.00     19.09     0.00   301923     0.00     0.00  str_primed
+  0.00     19.09     0.00   248883     0.00     0.00  type_is_bool
+  0.00     19.09     0.00   149759     0.00     0.07  tag_c
+  0.00     19.09     0.00    25940     0.00     0.00  type_vars_append
+  0.00     19.09     0.00     8400     0.00     0.00  type_new_tyvar
+  0.00     19.09     0.00     7277     0.00     0.00  term_tyvars_append
+  0.00     19.09     0.00      889     0.00     0.10  reject_previous_constnames
+  0.00     19.09     0.00      837     0.00     0.03  finish_C
+  0.00     19.09     0.00      394     0.00     0.01  type_tyvarnames_subst_is.constprop.0
+  0.00     19.09     0.00       29     0.00     0.03  app2arity_add
+  0.00     19.09     0.00       26     0.00     0.23  finish_A
+  0.00     19.09     0.00       26     0.00     0.50  finish_D
+  0.00     19.09     0.00        3     0.00     0.00  finish_X
+  0.00     19.09     0.00        1     0.00     0.00  in_init
+  0.00     19.09     0.00        1     0.00     0.00  maybesandbox
