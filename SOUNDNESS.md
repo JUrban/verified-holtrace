@@ -1575,15 +1575,33 @@ decodes the reply as a saved hint file. No child addresses, result count
 or verdict are used to set the answer. General mode and `--hints`
 start no companion.
 
-This is a property of the [tested launcher](benchmark/holtrace-goals-search.txt).
+This is a property of the [tested launcher](benchmark/holtrace-goals-v3.txt).
 The machine theorem starts at the [entry snapshot](ENTRY.md) in the
 parent. It allows arbitrary proposals within the layout. The C code
 that maps the files, decodes the lengths, scans for name slices,
 constructs the call, handles failures and reports the result remains
-outside the proof. Each process has its own private memory. The child
-retains the caller's OS permissions. The split provides no sandbox or
-resource limits, and input files must remain unchanged during the run.
-The historical v2 launcher used an in-process search.
+outside the proof. The historical v2 launcher used an in-process search.
+
+In v3 the [companion](src/echo_search.c) closes the input descriptors,
+sets `no_new_privs` and installs a [seccomp filter](src/echo_filter.h)
+before the C++ parser sees the first byte. Search uses the existing
+read-only mappings. The filter checks the x86-64 architecture and
+allows only the following calls.
+
+* `write`, `writev` and `close` on descriptors 1 and 2, both pipe writers.
+* `mmap` with `PROT_READ | PROT_WRITE` and `MAP_PRIVATE | MAP_ANONYMOUS`,
+  plus `brk`, `munmap`, `mremap`, `madvise` and `futex`.
+* `rt_sigreturn`, `exit` and `exit_group`.
+
+The [Linux filter](https://docs.kernel.org/userspace-api/seccomp_filter.html)
+requests `SECCOMP_RET_KILL_PROCESS` for anything else. The parent
+reports exit 111 on setup failure or a child killed by a signal.
+[Tests](tests/goals-filter.c) exercise the production startup with a
+stand-in for the parser. This restriction applies only to the companion
+after setup. The loader, executable startup, filter and OS remain
+outside the theorem. Keep files immutable and use separate resource
+limits if needed. Neither process has a time or memory limit imposed by
+the filter.
 
 ### Can one call cover either checker?
 
