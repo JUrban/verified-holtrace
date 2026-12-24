@@ -128,9 +128,9 @@ build/holtrace-goals goals.50 allegedproof.50
 ```
 
 Keep `holtrace-goals` and `holtrace-goals-search` together if you
-install them elsewhere. The [C++ search runs in a separate process](MANY.md#which-process-reads-my-proof)
-when streaming needs hints. General mode and `--hints` use the checker
-alone.
+install them elsewhere. Automatic streaming search uses a [separate
+process with a Linux seccomp filter](MANY.md#which-process-reads-my-proof).
+General mode and `--hints` use the checker alone.
 
 The [machine-code theorem](proof/goals_flat.ml) starts with the
 original file bytes. Under the [call contract](MANY.md#what-does-the-launcher-still-do)
@@ -138,6 +138,15 @@ the call returns. Success gives the exact request count and a proof
 of each request without hypotheses, using the three standard axioms and
 checked definitions that agree on shared names. The launcher can supply
 untrusted hints. Both modes check their inputs in proved code.
+
+**To build, run and audit one version**, use [`holtrace-goals-v3`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3).
+[One checkout](MANY.md#which-revision-should-i-audit) contains the loader,
+search companion and [exact sources used by HOL Light](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3/audit).
+The [loader checklist](ENTRY.md) starts at the first instruction.
+The [clean replay](benchmark/prove-holtrace-goals-v3.txt) proves
+`HT_GOALS_FLAT_MACHINE` and constructs a starting state for each mode.
+[Native checks](benchmark/holtrace-goals-v3.txt) compare the code and
+instruction tables with v2.
 
 **The same command accepts [ordinarily pruned proofs](MANY.md#can-i-use-the-ordinary-pruner-on-the-proof).**
 It checks definitions even when `holtrace-prune` dropped their equation claims.
@@ -148,17 +157,6 @@ needs. Both modes check the meaning of every shared name, including
 type operators and their two conversion functions. The [streaming
 reader](MANY.md#can-i-use-the-ordinary-pruner-on-the-proof) now extracts
 these names from the original proof in proved code.
-
-**For a stable proof audit target**, use [`holtrace-goals-v2`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2).
-That tag predates the process split. The [current build](benchmark/holtrace-goals-search.txt)
-has the same proved code and instruction tables.
-The [loader checklist](ENTRY.md) starts at the first instruction and
-links to the [exact sources from the v2 replay](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2-sources).
-[`HT_GOALS_FLAT_MACHINE`](proof/goals_flat.ml) gives the same return
-guarantee in both modes. The [clean replay](benchmark/prove-holtrace-goals-flat.txt)
-also constructs a starting state for each mode, including the actual
-code and tables. [The v1 snapshot](MANY.md#which-revision-should-i-audit)
-remains available.
 
 ```sh
 build/holtrace-goals --stream --expect 2 tests/requests-coin-goals.50 tests/requests-coin-proof.50

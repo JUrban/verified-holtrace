@@ -16,23 +16,32 @@ descriptors and scans for declarations before running the goals reader.
 
 ## Which revision should I audit?
 
-Use [`holtrace-goals-v2`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2).
-It includes the proved descriptor builder and both paths of the
-[faster scan](#what-does-the-declaration-scan-cost). Start with the
-[initial-state checklist](ENTRY.md), the [clean replay](benchmark/prove-holtrace-goals-flat.txt)
-and the [native checks](benchmark/holtrace-goals-flat.txt).
-The [specialized sources](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2-sources)
-include the actual generated proof modules, a checksum manifest and
-[the entry checklist with local source links](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/ENTRY.md).
-To test v2 in a separate checkout, run
+Use [`holtrace-goals-v3`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3).
+This tag includes the C loader, the separate search companion and the
+[proof sources as replayed](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3/audit).
+Build at the repository root. Start the audit at [ENTRY.md](ENTRY.md).
+Its links to the specialized files work offline in that checkout.
 
 ```sh
-git fetch origin tag holtrace-goals-v2
-git worktree add --detach ../holtrace-goals-v2 holtrace-goals-v2
-make -C ../holtrace-goals-v2 test-holtrace-goals test-holtrace-goals-entry
+git clone --depth 1 --branch holtrace-goals-v3 https://github.com/JUrban/verified-holtrace.git goals-v3
+cd goals-v3
+(cd audit && sha256sum --quiet -c REPLAY.sha256)
+make test-holtrace-goals
+build/holtrace-goals --stream --expect 2 tests/requests-coin-goals.50 tests/requests-coin-proof.50
+make test-holtrace-goals-entry  # optional, requires GDB
 ```
 
-The entry tests use GDB. The first target alone needs no debugger.
+The [native checks](benchmark/holtrace-goals-v3.txt) compare all eight
+proved components with v2 and exercise the Linux filter. The [clean
+replay](benchmark/prove-holtrace-goals-v3.txt) covers the initial state
+and both paths of the [faster scan](#what-does-the-declaration-scan-cost).
+The `audit/` directory is a reading copy included only in the tag.
+[Reproduction instructions](REPRODUCE.md#build-and-prove-the-checker)
+explain how to compare it with a new HOL Light run.
+
+[`holtrace-goals-v2`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2)
+and its [separate reading copy](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2-sources)
+remain available for the earlier launcher.
 
 [`holtrace-goals-v1`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v1)
 pins the first version with both modes, ordinary pruning and support
@@ -50,11 +59,8 @@ make -C ../holtrace-goals-v1 test-holtrace-goals
 
 Read `MANY.md` and `SOUNDNESS.md` in that checkout for the v1 proof.
 The v2 executable matches the [builder and scan build](benchmark/holtrace-goals-deck.txt)
-at `6dd658b` byte for byte on this host. The default launcher on `main`
-has since moved automatic search to a separate process. The [component
-comparison](benchmark/holtrace-goals-search.txt) matches the proved
-code and tables against v2. Earlier timing tables below use the original
-launchers, including the in-process search where measured.
+at `6dd658b` byte for byte on this host. Earlier timing tables below
+use the original launchers, including the in-process search where measured.
 
 ## How can I try it?
 
@@ -778,8 +784,8 @@ valid on its own and fails against the specification.
 The [specialization](scripts/catalog.patch) applies after
 [the intro changes](scripts/intro.patch) in the private proof tree.
 The implementation links below follow the development files before
-specialization. For the exact v2 definitions, follow [the checklist](ENTRY.md)
-or browse [the specialized tree](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2-sources).
+specialization. For the exact v3 definitions, follow [the checklist](ENTRY.md)
+or browse [the specialized tree](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3/audit).
 
 1. [`HT_GOALS_FLAT_MACHINE`](proof/goals_flat.ml) says the call returns
    from the [initial layout](ENTRY.md). `HT_GOALS_FLAT_ENTRY` proves the
@@ -903,7 +909,7 @@ checks that agreement, the two VM programs and the distinct engine
 image. On the published Fermat proof it checked a 1,392-byte appendix
 for two requests, including the representation laws.
 
-The [v2 entry audits](benchmark/holtrace-goals-flat.txt) check the
+The [v3 entry audits](benchmark/holtrace-goals-v3.txt) check the
 original input bytes, table, zero ranges and separation of the output
 area before the builder runs. They then overwrite the count and every
 descriptor after the first.
@@ -947,6 +953,14 @@ make test-holtrace-goals
 python3 scripts/check-requests-image.py --goals
 make prove-holtrace-goals
 ```
+
+The [v3 replay](benchmark/prove-holtrace-goals-v3.txt) at
+[`cc3bca6`](https://github.com/JUrban/verified-holtrace/tree/cc3bca6)
+finished in 1 h 1 min 4 s without checkpoints. Its 162 audited statements
+and 173 selected definitions matched v2 after normalizing generated
+type variables.
+See the [manifest comparison](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3/audit#how-do-i-compare-a-replay)
+for the generated proof modules and both versions of the instruction table.
 
 The [v2 proof replay](benchmark/prove-holtrace-goals-flat.txt) at
 [`0c034e8`](https://github.com/JUrban/verified-holtrace/tree/0c034e8)

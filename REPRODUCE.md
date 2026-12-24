@@ -239,7 +239,8 @@ then `proof/scale_machine.ml`. The clean proof target uses no checkpoints.
 For the [combined checker](MANY.md), build and audit both modes with
 `make test-holtrace-goals`. This also runs [tests/goals-search.py](tests/goals-search.py).
 Keep `build/holtrace-goals-search` alongside `build/holtrace-goals` for
-automatic streaming search. [Process and compatibility results](benchmark/holtrace-goals-search.txt)
+automatic streaming search. The companion needs [Linux seccomp](SOUNDNESS.md#where-does-automatic-search-run).
+[Process and compatibility results](benchmark/holtrace-goals-v3.txt)
 include the library examples and the two-request Fermat check.
 Run `make test-holtrace-goals-fermat` with the published certificate
 at `build/fermat-sparse.50`.
@@ -248,22 +249,23 @@ After installing the proof dependencies,
 run `make prove-holtrace-goals` with GNU `patch` available. This selects
 `--sheet` in [wide.py](scripts/wide.py). It first applies the intro
 engine changes and then [specializes the reader](scripts/catalog.patch).
-The [v2 clean replay at `0c034e8`](benchmark/prove-holtrace-goals-flat.txt)
-finished with `HOLTRACE_GOALS_CHECKED` in 57 min 26 s. It loads
-[goals_example.ml](proof/goals_example.ml), including the
-[initial-state theorem](ENTRY.md) and its two concrete layouts.
-The [specialized tree](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2-sources)
-contains the inputs from this run, including `build/outer-proof`.
-Its [comparison instructions](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2-sources#how-do-i-compare-a-replay)
-use `0c034e8` as the source for regeneration. To check a local copy
-of all 2,287 files against the archived SHA-256 manifest, run
+The [clean v3 replay](benchmark/prove-holtrace-goals-v3.txt) used
+`cc3bca6` and finished with `HOLTRACE_GOALS_CHECKED` in 1 h 1 min 4 s.
+It loads [goals_example.ml](proof/goals_example.ml), including
+the [initial-state theorem](ENTRY.md) and its two concrete layouts.
+The [v3 checkout](MANY.md#which-revision-should-i-audit) contains this
+build's specialized [sources](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3/audit),
+including `build/outer-proof`. Check the reading copy from the tag root.
 
 ```sh
-git fetch origin tag holtrace-goals-v2-sources
-git worktree add --detach ../goals-sources holtrace-goals-v2-sources
-(cd ../goals-sources && sha256sum --quiet -c REPLAY.sha256)
+(cd audit && sha256sum --quiet -c REPLAY.sha256)
 ```
 
+[Compare the same manifest with a fresh replay](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3/audit#how-do-i-compare-a-replay)
+to check regeneration from the buildable sources in that checkout.
+
+The [v2 clean replay at `0c034e8`](benchmark/prove-holtrace-goals-flat.txt)
+finished with `HOLTRACE_GOALS_CHECKED` in 57 min 26 s.
 The [earlier replay at `6dd658b`](benchmark/prove-holtrace-goals-deck.txt)
 covers the same proved components. For v1 see the [clean replay at
 `c7f2e7e`](benchmark/prove-holtrace-goals-sheet.txt) and
@@ -275,7 +277,7 @@ proof inputs. The [GDB audit](tests/goals-entry.py) checks the initial
 layout before executing any builder instruction. It overwrites every
 descriptor after the first with all ones, clears the count and checks
 the reconstructed descriptors and declaration bytes. See the [native
-results](benchmark/holtrace-goals-flat.txt). Run
+results](benchmark/holtrace-goals-v3.txt). Run
 `make test-holtrace-goals-entry`. Repeat with `HT_SCALAR=1` to force
 the scalar path. The default tests include `make test-sheet-scan`,
 which compares the scan with an independent C loop. On a host with
