@@ -30,12 +30,12 @@ struct call {
     const struct insn *table;
     uint64_t ticks;
 #ifdef HT_SHEET
-    uint64_t proof_length;
+    uint64_t proof_length, avx;
 #endif
 };
 struct verdict { uint64_t accepted, code; };
 #ifdef HT_SHEET
-_Static_assert(offsetof(struct call,proof_length)==48 && sizeof(struct verdict)==16, "sheet ABI");
+_Static_assert(offsetof(struct call,proof_length)==48 && offsetof(struct call,avx)==56 && sizeof(struct verdict)==16, "sheet ABI");
 #define HT_EXTRA 1
 #else
 _Static_assert(sizeof(struct call) == 48 && sizeof(struct verdict) == 16, "stream ABI");
@@ -59,10 +59,13 @@ uint64_t ht_cached(const uint8_t *bs, uint64_t len, struct context *ctx) {
 }
 #endif
 
+#ifndef HT_SHEET
 static struct input octets(struct vector v) {
     if (v.count > SIZE_MAX/2) exit(111);
     return (struct input){(const unsigned char *)v.words, 2*v.count};
 }
+
+#endif
 
 static int take(struct input *s, uint64_t *n) {
     if (s->len < 8) return 0;
@@ -189,20 +192,23 @@ int main(int argc, char **argv) {
     memcpy(file,bs.ptr,bs.len);
     memcpy(file+bs.len,suffix,size);
     if (mprotect(file,bs.len+size,PROT_READ)) error("read-only proof and appendix");
-    struct input *files=calloc(count+5+HT_EXTRA,sizeof(*files));
-    if (!files) error("descriptors");
-    files[0]=gs;
-    files[1]=(struct input){file+bs.len-1,size+1};
 #ifdef HT_SHEET
-    // Empty scratch. The proved loop sets its contents and length.
-    uint8_t *scratch=mmap(NULL,bs.len,PROT_READ|PROT_WRITE,
-                          MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE,-1,0);
-    if (scratch==MAP_FAILED) error("declaration scratch");
-    files[2].ptr=scratch;
+    // Only the goals descriptor is an input. Reserve all other descriptors
+    // and the worst-case declaration scratch in one mapping.
+    size_t descriptors=(count+6)*sizeof(struct input);
+    if (bs.len>SIZE_MAX-descriptors) return 111;
+    struct input *files=mmap(NULL,descriptors+bs.len,PROT_READ|PROT_WRITE,
+                             MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE,-1,0);
+    if (files==MAP_FAILED) error("descriptors and declaration scratch");
+#else
+    struct input *files=calloc(count+5,sizeof(*files));
+    if (!files) error("descriptors");
+    files[1]=(struct input){file+bs.len-1,size+1};
+    files[2]=octets(rows[0]);
+    for (size_t j=0; j<3; ++j) files[3+j]=octets(ht_standard[j]);
+    for (size_t j=1; j<count; ++j) files[5+j]=octets(rows[j]);
 #endif
-    files[2+HT_EXTRA]=octets(rows[0]);
-    for (size_t j=0; j<3; ++j) files[3+HT_EXTRA+j]=octets(ht_standard[j]);
-    for (size_t j=1; j<count; ++j) files[5+HT_EXTRA+j]=octets(rows[j]);
+    files[0]=gs;
     size_t bytes=mib<<20;
     unsigned char *arena=mmap(NULL,bytes,PROT_READ|PROT_WRITE,
                               MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE,-1,0);
@@ -211,6 +217,7 @@ int main(int argc, char **argv) {
                         .table=program,.ticks=ticks};
 #ifdef HT_SHEET
     front.proof_length=bs.len;
+    front.avx=__builtin_cpu_supports("avx") && !getenv("HT_SCALAR");
 #endif
     struct file_result result={0,0};
 #ifdef HT_RESERVE

@@ -372,11 +372,12 @@ def main():
                     with (root/"scripts/catalog.patch").open("rb") as patch:
                         subprocess.run(["patch","-p1","--fuzz=0","--batch","--forward"],
                                        cwd=root, stdin=patch, check=True)
-                    objects.extend(["build/sheet.o", "build/sheet-rq.o"])
+                    objects.extend(["build/deck.o", "build/sheet.o", "build/sheet-rq.o"])
                     once(root/"scripts/prove.sh", "HT_INTRO_NAMES;HT_INTRO_SPLIT;",
                          "HT_SHEET_MAP;HT_SHEET_LENGTH;HT_SHEET_LINES;HT_SHEET_ALL;"
                          "HT_SHEET_BASIS;HT_SHEET_TRANSPORT;HT_SHEET_STEP;HT_SHEET_LOOP;"
-                         "HT_SHEET_CODE;HT_SHEET_ENTRY;")
+                         "HT_SHEET_CODE;HT_SHEET_ENTRY;HT_SHEET_WINDOW;HT_SHEET_PROBE;"
+                         "HT_DECK_FIXED;HT_DECK_LOOP;HT_DECK_CODE;HT_DECK_ENTRY;")
                 subprocess.run(["make", "audit", *objects], cwd=root, check=True)
                 subprocess.run(["scripts/prove.sh", target], cwd=root, check=True)
                 return

@@ -1,6 +1,6 @@
 /* General mode enters rq_check directly, checks imports across a
    series of proofs and returns to C. In HT_SHEET streaming mode the
-   declaration scan falls through to rq_check. All streaming builds
+   descriptor builder and scan fall through to rq_check. All streaming builds
    return from rq_check to the proved arena builder. */
 static const struct insn general_program[HT_RUNTIME_ROWS] = {
 #define RQ(op,k,j) {op,k,j,0},

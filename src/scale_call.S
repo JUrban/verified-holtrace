@@ -1,4 +1,5 @@
-/* C ABI adapter. The proved computation starts at rq_check, with the
+/* C ABI adapter. The proved call starts at ht_deck_start for the new
+   streaming path and at rq_check for the older paths, with the
    address of ht_reserve (or ht_scale_relay) on the stack, followed by .Ldone. */
 .intel_syntax noprefix
 .section .ht_scale,"ax",@progbits
@@ -24,6 +25,7 @@ ht_scale_call:
     mov r8, [rcx+32]
     mov r9, [rcx+40]
 #ifdef HT_SHEET
+    mov r15, [rcx+56]            /* allow 128-bit AVX probe */
     mov r14, [rcx+48]            /* original length, excluding appendix */
 #endif
     mov rcx, [rcx+24]
@@ -49,7 +51,7 @@ ht_scale_call:
 #endif
 .Lbegin:
 #ifdef HT_SHEET
-    call ht_sheet_start
+    call ht_deck_start
 #else
     call rq_check
 #endif

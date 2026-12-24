@@ -80,7 +80,13 @@ if sheet:
     start = check("ht_sheet_start", ".text", prefix)
     if start + len(prefix) != entry:
         raise SystemExit("declaration scan must fall through to rq_check")
-    entry = start
+    builder = section(root / "build" / "deck.o", ".text")[1]
+    literal = (root / "proof/deck.ml").read_text().split("let HT_DECK_EXEC")[0]
+    if builder != bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]{2}", literal)):
+        raise SystemExit("deck.o differs from the HOL byte literal")
+    entry = check("ht_deck_start", ".text", builder)
+    if entry + len(builder) != start:
+        raise SystemExit("descriptor builder must fall through to ht_sheet_start")
 if goals:
     general = instructions("intro_general.inc" if intro else "general.inc")
     if len(general) != 8*(9318 if intro else 9326):

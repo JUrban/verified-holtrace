@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare streaming with and without the proved declaration scan."""
+"""Compare the default streaming checker with the intro engine or audit snapshot."""
 import argparse
 from hashlib import file_digest
 import json
@@ -18,8 +18,11 @@ def digest(path):
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--rounds", type=int, default=4, help="alternating pairs per input")
 parser.add_argument("--fermat", action="store_true", help="include the published sparse proof")
+parser.add_argument("--v1", type=Path, help="use holtrace-goals-v1 as the comparison build")
 args = parser.parse_args()
 programs = {"intro": Path("build/holtrace-goals-intro"), "default": Path("build/holtrace-goals")}
+if args.v1:
+    programs = {"v1": args.v1, "default": programs["default"]}
 result = {"cpu": sorted(os.sched_getaffinity(0)),
           "executables": {k: digest(v) for k, v in programs.items()}, "cases": {}}
 
@@ -35,7 +38,7 @@ def compare(label, goals, proof, count, options):
     # hints and still check the original files from the start.
     for i in range(args.rounds+1):
         for version in (programs if i == 0 or i % 2 else reversed(programs)):
-            path = hints if i or version == "intro" else hints.with_suffix(".default")
+            path = hints if i or version != "default" else hints.with_suffix(".default")
             flags = ["--save-hints" if i == 0 else "--hints", path]
             cmd = [programs[version], "--stream", "--expect", str(count), *options, *flags, goals, proof]
             start = time.perf_counter()

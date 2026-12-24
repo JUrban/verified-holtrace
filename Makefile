@@ -251,7 +251,7 @@ clean:
 	rm -f build/{requests,requests.o,requests-diagnostic.o,requests-stream,requests-large,requests-many,echo-launch.o,fermat.hints}
 	rm -f build/{scale-launch.o,scale-memory.o,scale-call.o,scale_relay.o,scale_relay.bin}
 	rm -f build/{requests-arena,reserve-launch.o,reserve-call.o,reserve.o,reserve.bin}
-	rm -f build/{holtrace-goals,holtrace-goals-legacy,holtrace-goals-intro,sheet*.o,goals-launch.o,goals-call.o,reserve-test}
+	rm -f build/{holtrace-goals,holtrace-goals-legacy,holtrace-goals-intro,deck.o,sheet*.o,goals-launch.o,goals-call.o,reserve-test}
 	rm -f build/{checker-deep{,.image,.bin},check-framer-deep{,.image,.bin},check-framer.bin,deep-framer.tokens,framer.sexp,depth,deep-include/framer-goal.h}
 	rm -f build/{archive,archive.image,shorten,sequents,redirect,blocks,shortening-fermat.json}
 	rm -f build/{framer.tokens,framer-goal.h,check-framer,check-framer.image,proof-counts.json}
@@ -2688,15 +2688,17 @@ test-requests-arena test-requests-arena-fermat: requests-arena
 .PHONY: holtrace-goals link-holtrace-goals test-holtrace-goals test-holtrace-goals-fermat prove-holtrace-goals
 holtrace-goals: checker
 	$(MAKE) link-holtrace-goals
+build/deck.o: src/deck.S | build
+	$(CC) -c $< -o $@
 build/sheet.o: src/sheet.S | build
 	$(CC) -c $< -o $@
 build/sheet-rq.o: src/requests.S | build
 	$(CC) -DHT_SHEET -c $< -o $@
-build/sheet-runtime.o: src/sheet_runtime.S src/requests.S src/sheet.S | build
+build/sheet-runtime.o: src/sheet_runtime.S src/requests.S src/sheet.S src/deck.S | build
 	$(CC) -DHT_SHEET -c $< -o $@
 build/sheet-diagnostic.o: src/requests.S | build
 	$(CC) -DHT_SHEET -DRQ_DIAGNOSTIC -c $< -o $@
-link-holtrace-goals: build/sheet.o build/sheet-rq.o build/sheet-runtime.o build/sheet-diagnostic.o build/scale_relay.bin build/reserve.bin build/typed-goals.h build/anchors.h
+link-holtrace-goals: build/deck.o build/sheet.o build/sheet-rq.o build/sheet-runtime.o build/sheet-diagnostic.o build/scale_relay.bin build/reserve.bin build/typed-goals.h build/anchors.h
 	python3 scripts/intro.py
 	$(CC) -DHT_RESERVE -DHT_INTRO -DHT_SHEET -c src/scale_call.S -o build/sheet-call.o
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_RESERVE -DHT_GOALS -DHT_INTRO -DHT_SHEET -c src/echo_launch.c -o build/sheet-launch.o

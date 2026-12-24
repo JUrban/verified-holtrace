@@ -67,23 +67,40 @@ def audit(gdb):
     mapped(lo, hi-lo, "rw-p")
     if sheet and stream:
         raw = Path(os.environ["HT_TRACE"]).stat().st_size
-        assert pc == symbol("ht_sheet_start") and reg("r14") == raw
-        assert pc+89 == symbol("rq_check")
-        literal = Path("proof/sheet_code.ml").read_text().split("let HT_SHEET_EXEC")[0]
-        assert read(pc, 89) == bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]{2}", literal))
-        scratch = word(files+32)
-        static(scratch, raw)
-        mapped(scratch, raw, "rw-p")
-        writes.append((scratch, scratch+raw))
-        static(pc, 89)
-        static(files, 16*(count+1))
-        assert files+48 <= pc or pc+89 <= files
-        saved = {k: reg(k) for k in ("rsp", "rbx", "rbp", "rdi", "rsi", "rdx", "rcx", "r8", "r9", "r12", "r13")}
-        # The length is an output. Poison it before the very first instruction.
-        inferior.write_memory(files+40, bytes([255])*8)
-        until(pc+89)
+        assert pc == symbol("ht_deck_start") and reg("r14") == raw
+        assert pc+173 == symbol("ht_sheet_start") and pc+173+183 == symbol("rq_check")
+        literal = Path("proof/deck.ml").read_text().split("let HT_DECK_EXEC")[0]
+        assert read(pc, 173) == bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]{2}", literal))
+        count = word(cfg+88)+6
+        scratch = files+16*(count+1)
+        static(files, scratch+raw-files)
+        mapped(files, scratch+raw-files, "rw-p")
+        saved = {k: reg(k) for k in ("rsp", "rbx", "rbp", "rdi", "rdx", "rcx", "r8", "r9",
+                                      "r12", "r13", "r14", "r15")}
+        if "HT_SCALAR" in os.environ:
+            assert saved["r15"] == 0
+        # The builder has to recover all of these without the C copy.
+        inferior.write_memory(files+16, bytes([255])*(16*count))
+        gdb.execute("set $rsi = 0")
+        until(pc+173)
         assert all(reg(k) == v for k, v in saved.items())
-        pc += 89
+        assert reg("rsi") == count and word(files+32) == scratch
+        print(f"DECK_CHECKED {count} poisoned descriptors and count, AVX {int(bool(reg('r15')))}")
+        pc += 173
+        literal = Path("proof/sheet_code.ml").read_text().split("let HT_SHEET_EXEC")[0]
+        assert read(pc, 183) == bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]{2}", literal))
+        writes.append((scratch, scratch+raw))
+        static(pc-173, 173+183)
+        static(files, 16*(count+1))
+        assert files+16*(count+1) <= pc-173 or pc+183 <= files
+        assert all(q+n <= files or scratch <= q for q, n in
+                   [(cfg, 96), (word(cfg+80), 16*(count-6)), (a, length)])
+        saved = {k: reg(k) for k in ("rsp", "rbx", "rbp", "rdi", "rsi", "rdx", "rcx", "r8", "r9", "r12", "r13")}
+        # The scratch length is still poison until the scan completes.
+        assert word(files+40) == 2**64-1
+        until(pc+183)
+        assert all(reg(k) == v for k, v in saved.items())
+        pc += 183
         with open(os.environ["HT_TRACE"], "rb") as proof:
             expected = b"".join(line for line in proof if line[:1] in (b"A", b"C"))
         assert word(files+32) == scratch and word(files+40) == len(expected)
@@ -238,7 +255,7 @@ def check(mode, gs, proofs, directory, count=2):
     scanning = mode == "stream" and os.environ["HT_SHEET"] == "1"
     cmd = ["gdb", "-nx", "-q", "-batch", "-iex", "set auto-load off",
            "-ex", "set python print-stack full", "-ex", "set disable-randomization off",
-           "-ex", "break *ht_sheet_start" if scanning else "break *rq_check", "-ex", "run", "-ex", "delete breakpoints",
+           "-ex", "break *ht_deck_start" if scanning else "break *rq_check", "-ex", "run", "-ex", "delete breakpoints",
            "-ex", "python import runpy; runpy.run_path('tests/goals-entry.py')['audit'](gdb)",
            "--args", os.environ["HT_GOALS_EXE"], "--expect", str(count), *options, gs, *proofs]
     result = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, text=True, timeout=600)
@@ -246,7 +263,7 @@ def check(mode, gs, proofs, directory, count=2):
     if mode == "stream":
         markers += ["MAPPING_CHECKED ", "ARENA_CHECKED ", "BRIDGE_CHECKED ", "GOALS_PASS ", "ENTRY_CHECKED "]
     if scanning:
-        markers.append("SHEET_CHECKED ")
+        markers += ["DECK_CHECKED ", "SHEET_CHECKED "]
     for marker in markers:
         if result.returncode or not any(s.startswith(marker) for s in result.stdout.splitlines()):
             print(result.stdout)
