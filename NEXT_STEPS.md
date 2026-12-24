@@ -55,8 +55,10 @@ still handles cases outside the streaming profile at scale.
    prepares the reader's descriptors from one set of engine vectors.
    A future single pass would need to account for operator names too.
    The engine's checked name directory only lists constants and
-   conversion functions. Measure the cost of the new scan before
-   changing the engine invariant or reversing the two stages.
+   conversion functions. The [AVX scan](MANY.md#what-does-the-declaration-scan-cost)
+   took 0.46 s on sparse Fermat, about 1% of checking time with saved
+   hints. Keep the two stages for now. If targeting machines without
+   AVX, hoist the feature test out of the byte loop and measure again.
    [Different type introduction orders](proof/operator_transfer.ml)
    and [renamed binders](proof/binder_entry.ml) now work. On the stock
    real requests, [64-entry blocks and direct declaration tests](benchmark/goals-index.txt)

@@ -1,0 +1,53 @@
+Standalone declaration scan on x86-64 Linux, 2026-12-24 UTC
+One core of a Xeon Platinum 8173M on a shared host, warm inputs.
+v1 code from 138acc6d6ac105af20cdcab8fb96870e7150dd67
+Current code from 6dd658b23f5661f5de7402215c2b38bdb4f7815e
+Each scanner runs with ret appended in place of falling through
+to the goals reader. The test compares the output with an independent
+byte loop. It excludes file loading, page warmup and output comparison
+from the times. Each input runs in all six orders of the three variants.
+
+taskset -c 38 benchmark/goals-scan.sh build/hol_lib.50 build/fermat-sparse.50
+v1 89 b892d007ad415509d0334089c102f7ef747b7abcf552f3c79bd1c1ad0fcc9085
+current 183 dcff118657927956fcdb54b0e858d52b7f490b8dda7d769c9d31a1e84acdda03
+96c2a80e050b34d34357cb69d5010d521e0c1f8f58067c73ea46082cd733e93e  build/hol_lib.50
+edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac  build/fermat-sparse.50
+308003 scanner cases matched the reference in scalar avx v1
+37503246 bytes, 3156 declaration bytes
+1 scalar 0.102978 s 0.364 GB/s
+1 avx 0.009101 s 4.121 GB/s
+1 v1 0.075416 s 0.497 GB/s
+2 v1 0.083803 s 0.448 GB/s
+2 avx 0.010276 s 3.650 GB/s
+2 scalar 0.113261 s 0.331 GB/s
+3 avx 0.008473 s 4.426 GB/s
+3 v1 0.075422 s 0.497 GB/s
+3 scalar 0.102648 s 0.365 GB/s
+4 scalar 0.108264 s 0.346 GB/s
+4 v1 0.087002 s 0.431 GB/s
+4 avx 0.009657 s 3.884 GB/s
+5 v1 0.097256 s 0.386 GB/s
+5 scalar 0.114677 s 0.327 GB/s
+5 avx 0.008559 s 4.382 GB/s
+6 avx 0.008372 s 4.479 GB/s
+6 scalar 0.102445 s 0.366 GB/s
+6 v1 0.075269 s 0.498 GB/s
+2032863302 bytes, 62654 declaration bytes
+1 scalar 5.473078 s 0.371 GB/s
+1 avx 0.467085 s 4.352 GB/s
+1 v1 3.698941 s 0.550 GB/s
+2 v1 3.743001 s 0.543 GB/s
+2 avx 0.501869 s 4.051 GB/s
+2 scalar 5.485059 s 0.371 GB/s
+3 avx 0.489967 s 4.149 GB/s
+3 v1 3.648345 s 0.557 GB/s
+3 scalar 5.275323 s 0.385 GB/s
+4 scalar 5.928308 s 0.343 GB/s
+4 v1 3.723063 s 0.546 GB/s
+4 avx 0.453081 s 4.487 GB/s
+5 v1 3.719745 s 0.547 GB/s
+5 scalar 5.449961 s 0.373 GB/s
+5 avx 0.453672 s 4.481 GB/s
+6 avx 0.448818 s 4.529 GB/s
+6 scalar 5.442723 s 0.374 GB/s
+6 v1 3.765048 s 0.540 GB/s

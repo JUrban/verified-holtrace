@@ -162,8 +162,62 @@ name search and test the verified comparison directly.
 
 ### What does the declaration scan cost?
 
-Both v1 and the current checker read the proof once more to find its
-declarations. The following measurements are for **v1**. In [four alternating pairs per file](benchmark/goals-sheet.json)
+The extra pass over the 2.03 GB sparse Fermat proof now takes **0.46 s**
+with AVX. That is about 1% of the time for a complete check with saved
+hints. Keeping this pass lets the reader [check type names](#what-does-the-launcher-still-do)
+that the engine's directory omits.
+
+We first [timed the scan alone](benchmark/goals-scan.txt). Each run
+used the scanner bytes from the corresponding build, followed by a
+return to the test harness. An independent C loop compared the output
+byte for byte. The scans kept 3,156 bytes from the library and 62,654
+from Fermat. The figures are medians over all six orders on one core.
+
+| Warm proof | Tagged v1 | Current, AVX off | Current, AVX on |
+| --- | ---: | ---: | ---: |
+| `hol_lib.50` | 79.6 ms | 105.6 ms | 8.83 ms |
+| `fermat-sparse.50` | 3.72 s | 5.46 s | 0.46 s |
+
+On Fermat the scan went from 0.55 to 4.42 GB/s. **The scalar fallback
+got slower.** It revisits the probe eligibility checks in the byte loop.
+The launcher uses this path on machines without AVX support or when
+`HT_SCALAR` is set. [Guard-page tests](tests/sheet-scan.c) include every
+possible byte after a newline at each position across two windows,
+short tails and unterminated records.
+
+We then measured **the entire streaming call** in [four alternating
+pairs per file](benchmark/goals-deck.json) with AVX enabled. Each run
+used the same saved hints for its input and checked both files from
+scratch. The last column takes the median of the four time ratios
+computed within pairs.
+
+| Input and requests | Tagged v1 | Current | Current / v1 |
+| --- | ---: | ---: | ---: |
+| `hol_lib.50`, four real theorems | 8.23 s | 8.20 s | 0.987 |
+| `fermat-sparse.50`, Fermat and `T` | 45.43 s | 42.55 s | 0.919 |
+
+These are separate experiments on a shared Xeon Platinum 8173M, each
+pinned to one core with warm input. Compare builds within the same
+series. Both programs requested huge pages on Fermat only. We did
+not measure coverage. Peak RSS there was 13.58 GiB for each build.
+A single run **including search** before the pairs took 61.73 s for v1
+and 57.65 s for the current build on Fermat, 8.04 s and 8.37 s on the
+library. The two proposals for each input were byte-identical.
+
+To repeat, use the [v1 worktree above](#which-revision-should-i-audit),
+the [published proof](README.md#try-it-yourself) and Python 3.11 or
+later. Choose available cores in place of 38 and 32. The first script
+needs the v1 commit in the local Git history.
+
+```sh
+make reference holtrace-goals
+taskset -c 38 benchmark/goals-scan.sh build/hol_lib.50 build/fermat-sparse.50
+taskset -c 32 python3 benchmark/goals-sheet.py --v1 ../holtrace-goals-v1/build/holtrace-goals --fermat
+```
+
+### How did v1 compare with intro?
+
+In [four alternating pairs per file](benchmark/goals-sheet.json)
 v1 took about 4% longer on the reals and 13% longer on
 Fermat with identical saved hints. These are end-to-end comparisons
 of two builds, including the different programs for reading the goals.
@@ -763,14 +817,25 @@ checks that agreement, the two VM programs and the distinct engine
 image. On the published Fermat proof it checked a 1,392-byte appendix
 for two requests, including the representation laws.
 
+The [current entry audits](benchmark/holtrace-goals-deck.txt) overwrite
+the count and every descriptor after the first before the builder runs.
+On sparse Fermat with two requests, the GDB test found 32 reconstructed
+descriptors, the expected 62,654 bytes of declarations and 30 comparison
+vectors. Both modes reported the expected count. The tests also
+exercise the scalar path on a small input. In a separate eight-request
+run the checker rejected a substitution of the proof of distributivity
+for that of associativity after claim 52,629,114.
+
 We tested the legacy layout [on the running binary](benchmark/holtrace-goals-index.txt).
 At `rq_check` the [GDB test](tests/goals-entry.py) compared all
 2,032,863,302 proof bytes with the original Fermat file, checked the
 817-byte appendix separately, matched 30 shared vectors and read back
 the initial zeros. The engine entry test found 3,603 name rows and 61
 disjoint regions after startup. Both the return registers and the
-launcher reported two requests. To repeat the small and full tests on
-Linux with GDB and the published proof, run
+launcher reported two requests.
+
+To run the current entry audits on Linux with GDB and the published
+proof, use
 
 ```sh
 make test-holtrace-goals-entry

@@ -251,7 +251,7 @@ clean:
 	rm -f build/{requests,requests.o,requests-diagnostic.o,requests-stream,requests-large,requests-many,echo-launch.o,fermat.hints}
 	rm -f build/{scale-launch.o,scale-memory.o,scale-call.o,scale_relay.o,scale_relay.bin}
 	rm -f build/{requests-arena,reserve-launch.o,reserve-call.o,reserve.o,reserve.bin}
-	rm -f build/{holtrace-goals,holtrace-goals-legacy,holtrace-goals-intro,deck.o,sheet*.o,goals-launch.o,goals-call.o,reserve-test}
+	rm -f build/{holtrace-goals,holtrace-goals-legacy,holtrace-goals-intro,test-sheet-scan,deck.o,sheet*.o,goals-launch.o,goals-call.o,reserve-test}
 	rm -f build/{checker-deep{,.image,.bin},check-framer-deep{,.image,.bin},check-framer.bin,deep-framer.tokens,framer.sexp,depth,deep-include/framer-goal.h}
 	rm -f build/{archive,archive.image,shorten,sequents,redirect,blocks,shortening-fermat.json}
 	rm -f build/{framer.tokens,framer-goal.h,check-framer,check-framer.image,proof-counts.json}
@@ -2688,6 +2688,11 @@ test-requests-arena test-requests-arena-fermat: requests-arena
 .PHONY: holtrace-goals link-holtrace-goals test-holtrace-goals test-holtrace-goals-fermat prove-holtrace-goals
 holtrace-goals: checker
 	$(MAKE) link-holtrace-goals
+.PHONY: test-sheet-scan
+build/test-sheet-scan: tests/sheet-scan.c tests/sheet-scan.S src/sheet.S | build
+	$(CC) $(CFLAGS) tests/sheet-scan.c tests/sheet-scan.S -o $@
+test-sheet-scan: build/test-sheet-scan
+	$<
 build/deck.o: src/deck.S | build
 	$(CC) -c $< -o $@
 build/sheet.o: src/sheet.S | build
@@ -2703,7 +2708,7 @@ link-holtrace-goals: build/deck.o build/sheet.o build/sheet-rq.o build/sheet-run
 	$(CC) -DHT_RESERVE -DHT_INTRO -DHT_SHEET -c src/scale_call.S -o build/sheet-call.o
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_RESERVE -DHT_GOALS -DHT_INTRO -DHT_SHEET -c src/echo_launch.c -o build/sheet-launch.o
 	$(CXX) $(CFLAGS) -std=c++17 -Ibuild -DHT_GOALS -DHT_INTRO -DHT_SHEET src/echo_propose.cpp build/sheet-launch.o build/sheet-call.o build/sheet-runtime.o build/sheet-diagnostic.o -o build/holtrace-goals
-test-holtrace-goals: holtrace-goals build/reserve-test
+test-holtrace-goals: holtrace-goals build/reserve-test test-sheet-scan
 	python3 scripts/check-requests-image.py --goals
 	build/reserve-test
 	python3 tests/requests.py --goals
