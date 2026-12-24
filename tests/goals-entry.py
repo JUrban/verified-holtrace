@@ -45,6 +45,7 @@ def audit(gdb):
     writes = [(lo, hi), (sp-16, sp)]
     if stream:
         a, length, ctx, cfg = map(reg, ("rbx", "r12", "r13", "rbp"))
+        raw = Path(os.environ["HT_TRACE"]).stat().st_size
         end = ctx + (60 << 30)
         assert 0 < ctx < end < 2**64
         assert all(end <= b or e <= ctx for b, e in writes)
@@ -63,60 +64,37 @@ def audit(gdb):
                 return
         raise AssertionError((p, n, permissions))
 
-    # rq_native_entry, including the actual instructions chosen by the launcher.
+    # Inspect the initial call before executing *any* of the three stages.
+    # The streaming prologues write only the tail of the directory and
+    # the scan buffer immediately after it (ht_flat_writes).
+    runtime_pc = symbol("rq_check")
     mapped(lo, hi-lo, "rw-p")
     if sheet and stream:
-        raw = Path(os.environ["HT_TRACE"]).stat().st_size
         assert pc == symbol("ht_deck_start") and reg("r14") == raw
-        assert pc+173 == symbol("ht_sheet_start") and pc+173+183 == symbol("rq_check")
+        assert pc+173 == symbol("ht_sheet_start") and pc+173+183 == runtime_pc
         literal = Path("proof/deck.ml").read_text().split("let HT_DECK_EXEC")[0]
         assert read(pc, 173) == bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]{2}", literal))
+        literal = Path("proof/sheet_code.ml").read_text().split("let HT_SHEET_EXEC")[0]
+        assert read(pc+173, 183) == bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]{2}", literal))
         count = word(cfg+88)+6
         scratch = files+16*(count+1)
         static(files, scratch+raw-files)
         mapped(files, scratch+raw-files, "rw-p")
-        saved = {k: reg(k) for k in ("rsp", "rbx", "rbp", "rdi", "rdx", "rcx", "r8", "r9",
-                                      "r12", "r13", "r14", "r15")}
-        if "HT_SCALAR" in os.environ:
-            assert saved["r15"] == 0
-        # The builder has to recover all of these without the C copy.
-        inferior.write_memory(files+16, bytes([255])*(16*count))
-        gdb.execute("set $rsi = 0")
-        until(pc+173)
-        assert all(reg(k) == v for k, v in saved.items())
-        assert reg("rsi") == count and word(files+32) == scratch
-        print(f"DECK_CHECKED {count} poisoned descriptors and count, AVX {int(bool(reg('r15')))}")
-        pc += 173
-        literal = Path("proof/sheet_code.ml").read_text().split("let HT_SHEET_EXEC")[0]
-        assert read(pc, 183) == bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]{2}", literal))
-        writes.append((scratch, scratch+raw))
-        static(pc-173, 173+183)
+        writes.append((files+16, scratch+raw))
+        static(pc, 173+183)
+        static(files, 16)
+    else:
+        assert pc == runtime_pc
         static(files, 16*(count+1))
-        assert files+16*(count+1) <= pc-173 or pc+183 <= files
-        assert all(q+n <= files or scratch <= q for q, n in
-                   [(cfg, 96), (word(cfg+80), 16*(count-6)), (a, length)])
-        saved = {k: reg(k) for k in ("rsp", "rbx", "rbp", "rdi", "rsi", "rdx", "rcx", "r8", "r9", "r12", "r13")}
-        # The scratch length is still poison until the scan completes.
-        assert word(files+40) == 2**64-1
-        until(pc+183)
-        assert all(reg(k) == v for k, v in saved.items())
-        pc += 183
-        with open(os.environ["HT_TRACE"], "rb") as proof:
-            expected = b"".join(line for line in proof if line[:1] in (b"A", b"C"))
-        assert word(files+32) == scratch and word(files+40) == len(expected)
-        assert read(scratch, len(expected)) == expected
-        print(f"SHEET_CHECKED {len(expected)} declaration bytes, overwritten length, preserved arguments")
-    assert pc == symbol("rq_check")
-    static(pc, 940)
+    static(runtime_pc, 940)
     static(table, 8*bound)
-    static(files, 16*(count+1))
     static(sp, 16 if stream else 8)
     literal = Path("proof/rq_x86.ml").read_text().split("let RQ_RUNTIME_EXEC")[0]
     runtime = bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]{2}", literal))
     if sheet:
         assert runtime.count(b"\x49\x81\xfb\xfb\x24\x00\x00") == 1
         runtime = runtime.replace(b"\x49\x81\xfb\xfb\x24\x00\x00", b"\x49\x81\xfb"+bound.to_bytes(4, "little"))
-    assert read(pc, 940) == runtime
+    assert read(runtime_pc, 940) == runtime
     intro = os.environ.get("HT_INTRO") == "1"
     if sheet and stream:
         program = Path("src/sheet.inc")
@@ -132,18 +110,10 @@ def audit(gdb):
         data.extend(b"\0\0")
     assert len(data) == 8*(9775 if sheet and stream else (9250 if stream else 9318) if intro else (9080 if stream else 9326))
     assert read(table, 8*bound) == data.ljust(8*bound, b"\0")
-    views = [(word(files+16*i), word(files+16*i+8)) for i in range(count+1)]
-    for j, (p, n) in enumerate(views):
-        if not (sheet and stream and j == 2):
-            static(p, n)
-    inputs = [Path(os.environ["HT_SPEC"])]
-    if not stream:
-        inputs += [Path("tests/request-first.50"), Path("tests/request-next.50")]
-        assert count == len(inputs)-1
-    for (p, n), path in zip(views, inputs):
-        assert n == path.stat().st_size and read(p, n) == path.read_bytes()
-    print(f"VM_CHECKED {program} {len(views)} descriptors, direct file count {len(inputs)}")
-
+    goals = Path(os.environ["HT_SPEC"]).read_bytes()
+    g = word(files)
+    static(g, len(goals))
+    assert word(files+8) == len(goals) and read(g, len(goals)) == goals
     if stream:
         ip, ra = word(sp), word(sp+8)
         relay = ip+920
@@ -151,7 +121,7 @@ def audit(gdb):
         assert relay+64 == symbol("ht_class_data")
         static(ip, 920+64+26621)
         static(cfg, 96)
-        # ht_mapped_entry: the engine starts with RSP = sp+8. Its
+        # ht_mapped_initial: the engine starts with RSP = sp+8. Its
         # stack can reuse the two saved words of the previous stage.
         # The whole mapping must be separate, including unused gaps.
         low, high = sp+8-49688, sp+16
@@ -165,31 +135,19 @@ def audit(gdb):
         assert read(relay, 23) == Path("build/scale_relay.bin").read_bytes()
         assert read(relay+64, 26621) == Path(os.environ["HT_ELF"]+".image").read_bytes()
         # The goals stage and engine must see the same suffix and word vectors.
-        raw = Path(os.environ["HT_TRACE"]).stat().st_size
         hints = Path(os.environ["HT_HINTS"]).read_bytes()
         assert hints[:8] == b"HTECHO01"
         required = int.from_bytes(hints[8:16], "little")-1
         size = int.from_bytes(hints[16:24], "little")
-        assert length == raw+size and size > 0
+        assert length == raw+size < 2**64-1 and size > 0
         suffix = hints[-size:]
-        assert views[1] == (a+raw-1, size+1)
-        assert read(*views[1]) == b"\n"+suffix
+        assert read(a+raw, size) == suffix
         vr = word(cfg+80)
-        start = 2
-        if sheet:
-            start += 1
-        elif intro:
-            root, names = word(cfg+16), word(cfg+24)
-            static(root, 48*names)
-            assert views[2][1] == names and read(*views[2]) == bytes(names)
-            for i in range(names):
-                assert views[3+i] == (word(root+48*i), word(root+48*i+8))
-            start += 1+names
-        assert required == count-start-3 == word(cfg+88)
+        assert required == word(cfg+88)
         static(vr, 16*required)
         rows = [cfg+i for i in (0, 32, 48, 64)] + [vr+16*i for i in range(required)]
-        for (p, n), row in zip(views[start:], rows):
-            assert p == word(row) and n == 2*word(row+8)
+        expected_vectors = [(word(row), 2*word(row+8)) for row in rows]
+        for p, n in expected_vectors:
             static(p, n)
         # Reuse the published entry test's vector decoder to compare against
         # the saved hint rows, as well as against the three public axioms.
@@ -202,8 +160,7 @@ def audit(gdb):
             assert a <= word(p) <= word(p)+word(p+8) <= a+raw
             assert word(p+24) == word(p+40) == 0
         print(f"MAPPING_CHECKED {end-ctx} bytes, {high-low} stack bytes, input, code and vectors")
-        # Inspect the original bytes and the initial zeros before the very
-        # first instruction. Avoid copying the entire sparse reservation.
+        # Check all required zeros without copying the entire reservation.
         chunk = 4 << 20
         zero = bytes(chunk)
         with open(f"/proc/{inferior.pid}/mem", "rb", buffering=0) as mem:
@@ -218,6 +175,57 @@ def audit(gdb):
                     assert os.pread(mem.fileno(), n, ctx+(gb << 30)+i) == zero[:n], (gb, i)
         print(f"ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, {names} names")
         print(f"BRIDGE_CHECKED {raw} proof bytes, {size} appendix bytes, {len(rows)} vectors")
+
+    if sheet and stream:
+        print(f"FLAT_CHECKED {len(goals)} goal bytes, {raw} proof bytes, {scratch+raw-files-16} writable prologue bytes")
+        saved = {k: reg(k) for k in ("rsp", "rbx", "rbp", "rdi", "rdx", "rcx", "r8", "r9",
+                                      "r12", "r13", "r14", "r15")}
+        if "HT_SCALAR" in os.environ:
+            assert saved["r15"] == 0
+        # The builder has to recover all of these without the C copy.
+        inferior.write_memory(files+16, bytes([255])*(16*count))
+        gdb.execute("set $rsi = 0")
+        until(pc+173)
+        assert all(reg(k) == v for k, v in saved.items())
+        assert reg("rsi") == count and word(files+32) == scratch
+        print(f"DECK_CHECKED {count} poisoned descriptors and count, AVX {int(bool(reg('r15')))}")
+        saved = {k: reg(k) for k in ("rsp", "rbx", "rbp", "rdi", "rsi", "rdx", "rcx", "r8", "r9", "r12", "r13")}
+        # The scratch length is still poison until the scan completes.
+        assert word(files+40) == 2**64-1
+        until(runtime_pc)
+        assert all(reg(k) == v for k, v in saved.items())
+        with open(os.environ["HT_TRACE"], "rb") as proof:
+            expected = b"".join(line for line in proof if line[:1] in (b"A", b"C"))
+        assert word(files+32) == scratch and word(files+40) == len(expected)
+        assert read(scratch, len(expected)) == expected
+        print(f"SHEET_CHECKED {len(expected)} declaration bytes, overwritten length, preserved arguments")
+    assert reg("rip") == runtime_pc
+    views = [(word(files+16*i), word(files+16*i+8)) for i in range(count+1)]
+    for j, (p, n) in enumerate(views):
+        if not (sheet and stream and j == 2):
+            static(p, n)
+    assert views[0] == (g, len(goals))
+    inputs = []
+    if not stream:
+        inputs = [Path("tests/request-first.50"), Path("tests/request-next.50")]
+        assert count == len(inputs)
+    for (p, n), path in zip(views[1:], inputs):
+        assert n == path.stat().st_size and read(p, n) == path.read_bytes()
+    print(f"VM_CHECKED {program} {len(views)} descriptors, direct file count {1+len(inputs)}")
+
+    if stream:
+        assert views[1] == (a+raw-1, size+1)
+        assert read(*views[1]) == b"\n"+suffix
+        start = 2
+        if sheet:
+            start += 1
+        elif intro:
+            assert views[2][1] == names and read(*views[2]) == bytes(names)
+            for i in range(names):
+                assert views[3+i] == (word(root+48*i), word(root+48*i+8))
+            start += 1+names
+        assert required == count-start-3
+        assert views[start:] == expected_vectors
         # On successful return r9 still holds unused ticks and rdi is
         # the first free pair address. This excludes the operand stack.
         started = time.monotonic()
@@ -263,7 +271,7 @@ def check(mode, gs, proofs, directory, count=2):
     if mode == "stream":
         markers += ["MAPPING_CHECKED ", "ARENA_CHECKED ", "BRIDGE_CHECKED ", "GOALS_PASS ", "ENTRY_CHECKED "]
     if scanning:
-        markers += ["DECK_CHECKED ", "SHEET_CHECKED "]
+        markers += ["FLAT_CHECKED ", "DECK_CHECKED ", "SHEET_CHECKED "]
     for marker in markers:
         if result.returncode or not any(s.startswith(marker) for s in result.stdout.splitlines()):
             print(result.stdout)
