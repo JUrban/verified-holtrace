@@ -12,7 +12,8 @@ For proof files from the ordinary `holtrace-prune`, see
 The same command handles several small proof files in order. The [call theorem](proof/goals_machine.ml)
 has the same result for either choice, starting with the original file
 bytes. The [streaming entry](proof/sheet_entry.ml) runs a short scan
-before reaching the common evaluator. The current full replay is in progress.
+before reaching the common evaluator. The [clean replay](benchmark/prove-holtrace-goals-sheet.txt)
+covers both modes.
 
 ## How can I try it?
 
@@ -749,8 +750,19 @@ python3 scripts/check-requests-image.py --goals
 make prove-holtrace-goals
 ```
 
-The clean replay for the new reader is in progress. For the preceding
-build use `make test-holtrace-goals-intro` and `make prove-holtrace-goals-intro`.
+The [clean replay](benchmark/prove-holtrace-goals-sheet.txt) at
+[`c7f2e7e`](https://github.com/JUrban/verified-holtrace/tree/c7f2e7e)
+passed in 1 hour 22 seconds with `HOLTRACE_GOALS_CHECKED`. It includes
+the scan, both instruction tables and the engine. All 100 audited
+statements and 116 selected definitions matched the incremental run,
+allowing for fresh type-variable numbers. The proof inputs matched
+the [separate native build](benchmark/holtrace-goals-sheet.txt).
+The checker still returns the same
+[result about the original requests](proof/request_answer.ml).
+The streaming entry now gives the scan a destination for the declaration
+records and space for their length.
+
+For the preceding build use `make test-holtrace-goals-intro` and `make prove-holtrace-goals-intro`.
 
 The [clean replay](benchmark/prove-holtrace-goals-intro.txt) at
 [`a0a51cc`](https://github.com/JUrban/verified-holtrace/tree/a0a51cc)

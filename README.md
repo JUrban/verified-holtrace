@@ -142,8 +142,9 @@ type definition. The goals file can define more symbols than the proof
 needs. Both modes check the meaning of every shared name, including
 type operators and their two conversion functions. The [streaming
 reader](MANY.md#can-i-use-the-ordinary-pruner-on-the-proof) now extracts
-these names from the original proof in proved code. The full machine
-proof for this revision is [being replayed](REPRODUCE.md).
+these names from the original proof in proved code. The
+[clean HOL Light replay](benchmark/prove-holtrace-goals-sheet.txt)
+covers both modes of the default checker.
 
 ```sh
 build/holtrace-goals --stream --expect 2 tests/requests-coin-goals.50 tests/requests-coin-proof.50
