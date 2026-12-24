@@ -6,6 +6,9 @@ theorem without hypotheses in the second. It checks the entire proof,
 even after finding the last answer. Requests can be repeated or out of
 order. A later bad inference still causes rejection.
 
+For proof files from the ordinary `holtrace-prune`, see
+[the separate intro build](#can-i-use-the-ordinary-pruner-on-the-proof).
+
 The same command handles several small proof files in order. Both
 modes enter at the same x86 address. [One theorem](proof/goals_machine.ml)
 covers either choice, starting with the original file bytes.
@@ -57,6 +60,76 @@ for f in prime hol_lib multi; do
 done
 build/holtrace-goals --expect 1 tests/mono-goals.50 build/prime.50
 ```
+
+## Can I use the ordinary pruner on the proof?
+
+Yes. The pruner keeps a definition needed to read a later term but can
+drop the theorem stating its defining equation. The separate
+`holtrace-goals-intro` build handles that case in streaming mode.
+It leaves `holtrace-goals` and the published Fermat image available.
+
+```sh
+make test-holtrace-goals-intro
+build/holtrace-goals-intro --stream --expect 2 tests/requests-coin-goals.50 tests/requests-coin-proof.50
+build/holtrace-goals-intro --stream --expect 1 tests/pack-goals.50 tests/pack-pruned.50
+build/holtrace-goals-intro --stream --expect 1 tests/mono-goals.50 tests/mono-proof.50
+```
+
+The [coin proof](tests/requests-coin-proof.50) has no `D` record.
+To reproduce it after `scripts/task-example.sh --multi`, run
+
+```sh
+build/holtrace-20261122/holtrace-prune COIN_INJECTIVE COIN_EVAL \
+  <build/task-example/coin-proof.50 | cmp - tests/requests-coin-proof.50
+```
+
+The distinction is between introducing a symbol and publishing a
+theorem about it.
+
+* At `C` the engine checks the defining equation, including the name
+  and type of the variable on the left. It compares that operand with
+  the required definition before proceeding. No later `t` is needed.
+* At `A` the engine checks the existence proof and installs the type
+  and its two functions. The [proposer](src/echo_propose.cpp) can
+  supply the representation law in a `D` record with its claim at the
+  end of the appendix. The engine checks it against the entry installed
+  by the original `A`. These extra laws follow every answer copy. They
+  cannot supply an answer to a request.
+* The goals reader sees the same list of constant names as the proof
+  engine. For each of the nine standard names present it requires a
+  comparison against the standard definition. The engine checks the
+  names against the actual declarations. A missing row cannot hide a
+  change of meaning, even for zero requests.
+
+Prune the goals file to the requests you intend to ask for. Streaming
+still requires the proof to declare the symbols defined in that file,
+even if a request does not use all of them. Every answer must occur
+as an actual claim in the proof. If pruning drops the answer itself,
+include its name among the pruner targets. Regenerate hints when
+switching builds. See the [negative tests](tests/goal-intro.py) for
+altered definitions, omitted comparisons and invalid laws.
+
+The [native log](benchmark/holtrace-goals-intro.txt) includes entry
+audits and [single-core runs](benchmark/goals-intro.py). On the
+original pruned Fermat file the checker found and checked one request
+in 102.00 s. On the published shorter proof it found and checked both
+Fermat and `T` in 54.95 s. Both runs requested huge pages and include
+the search. They are individual observations on different inputs.
+Running the stock pruner again left the original Fermat file unchanged.
+The coin and subset examples exercise the missing `D` case directly.
+
+To repeat the small measurements, including a proof pruned to the four
+real theorems below, run
+
+```sh
+make reference holtrace-goals-intro
+python3 benchmark/goals-intro.py
+```
+
+The [proof specialization](scripts/intro.patch) is applied in a
+private build directory by `make prove-holtrace-goals-intro`.
+Its full machine proof is under development. The replay links below
+refer to the original `holtrace-goals`.
 
 ## Can I ask about a type I defined?
 
@@ -232,8 +305,8 @@ excludes the stack and the proof engine. Each time here is one GDB run.
 A goals file can introduce any number of extra `X` records. The reader
 must remember their statements and count every occurrence. The fast
 proof engine only admits the three standard axioms and checks a final
-target. The ordinary pruner can also drop declaration claims that the
-streaming engine needs for its pins. The reader handles both cases.
+target. The separate [intro build](#can-i-use-the-ordinary-pruner-on-the-proof)
+also handles omitted declaration claims in the proof.
 
 ### Does looking up an old theorem get slower as the file grows?
 
@@ -366,10 +439,11 @@ The streaming restrictions matter in practice.
   **goals** larger than 128 KiB they rise to 4,096 MiB and 50 billion
   instructions. Explicit limits take precedence. The proof stage
   retains the finite work list and visit budgets of the released engine.
-* Keep all declarations from the specification and the nine standard
-  basis definitions in the proof, with their `C` or `D` equation claims.
-  See [task-prune.py](scripts/task-prune.py). Even zero requests can
-  fail if a basis declaration is missing.
+* Keep all declarations from the specification. The original
+  `holtrace-goals` also needs the nine standard basis definitions
+  and the `C` or `D` equation claims for its comparisons. See
+  [task-prune.py](scripts/task-prune.py). The [intro build](#can-i-use-the-ordinary-pruner-on-the-proof)
+  allows unused basis definitions and declaration claims to be absent.
 * Shared type operators need the same name and definition. Their order
   of introduction can differ. `prod` and `num` have reserved numbers 1
   and 2. For any other new operator the number is three plus the count
