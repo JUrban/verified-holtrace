@@ -244,7 +244,7 @@ engine changes and then [specializes the reader](scripts/catalog.patch).
 The goal is `HOLTRACE_GOALS_CHECKED`. A clean replay is in progress.
 Use `python3 scripts/check-requests-image.py --goals` to compare the
 scan, runtime, both tables and the engine with the proof inputs. The
-[GDB audit](tests/goals-entry.py) starts before the scan, overwrites
+[GDB audit](tests/goals-entry.py) ([results](benchmark/holtrace-goals-sheet.txt)) starts before the scan, overwrites
 the length slot with an invalid size and checks the length and bytes
 produced by the scan. Run `make test-holtrace-goals-entry`.
 

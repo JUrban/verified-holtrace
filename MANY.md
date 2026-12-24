@@ -50,7 +50,14 @@ also changes `T` to `F` and checks for rejection with the same hints.
 Run it with `make test-holtrace-goals-fermat`. Keep all files unchanged
 during each call. A hint file can be written before the verdict.
 
-The [native log](benchmark/holtrace-goals-cases.txt) records both
+In the [current entry audit](benchmark/holtrace-goals-sheet.txt) the
+test overwrote the scratch length with all ones before the first
+instruction. The scan read the 2,032,863,302 proof bytes and produced
+62,654 bytes of declarations, exactly matching a separate scan.
+The 1,392-byte appendix was outside the scanned region. The same
+audit covers both real-number exports and the small coin example.
+
+The [earlier native log](benchmark/holtrace-goals-cases.txt) records both
 Fermat checks, the changed request and the same two short requests on
 `prime.50`, `hol_lib.50` and `multi.50`. To repeat the library examples
 with the reference exports from `make reference`, run
