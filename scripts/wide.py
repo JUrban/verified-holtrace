@@ -378,6 +378,24 @@ def main():
                          "HT_SHEET_BASIS;HT_SHEET_TRANSPORT;HT_SHEET_STEP;HT_SHEET_LOOP;"
                          "HT_SHEET_CODE;HT_SHEET_ENTRY;HT_SHEET_WINDOW;HT_SHEET_PROBE;"
                          "HT_DECK_FIXED;HT_DECK_LOOP;HT_DECK_CODE;HT_DECK_ENTRY;")
+                    once(root/"scripts/prove.sh", "file=../../proof/goals_machine.ml",
+                         "file=../../proof/goals_example.ml")
+                    once(root/"scripts/prove.sh", "HT_GENERAL_GOALS;HT_GOALS_CHECKER]",
+                         "HT_GENERAL_GOALS;HT_GOALS_CHECKER;HT_ROW_ONE;HT_ROW_JOIN;HT_ROW_AGREE;"
+                         "HT_ROW_EXISTS;HT_ROW_READ;HT_ROW_KEEP;HT_ROW_HALF;HT_ROW_BYTES;"
+                         "HT_ROW_DECODE;HT_ROW_LIST;HT_ROW_IMAGE;HT_SHEET_ROWS;HT_GENERAL_ROWS;"
+                         "HT_FLAT_BUFFER;HT_FLAT_INDEX;HT_FLAT_NATIVE;HT_FLAT_OCTETS;"
+                         "HT_FLAT_VECTORS;HT_FLAT_EDGE;HT_FLAT_ARRAY;HT_FLAT_DIRECTORY;"
+                         "HT_FLAT_SOURCE;HT_FLAT_ROWS;HT_FLAT_BUILD;HT_FLAT_SCAN;HT_FLAT_PROTECT;"
+                         "HT_FLAT_HEAD;HT_FLAT_MAPPED;HT_FLAT_FIRST;HT_FLAT_FIXED;HT_FLAT_READER;"
+                         "HT_FLAT_AFTER_BUILD;HT_FLAT_VIEW;HT_FLAT_GAP;HT_FLAT_DECK;"
+                         "HT_GOALS_FLAT_ENTRY;HT_GOALS_FLAT_MACHINE;HT_FLAT_SORTED;HT_FLAT_LOADS;"
+                         "HT_FLAT_MEMORY;HT_FLAT_INPUT;HT_FLAT_PLACED;HT_FLAT_ZERO;"
+                         "HT_FLAT_ZERO_WORD;HT_FLAT_REGISTERS;HT_FLAT_POPULATE;"
+                         "HT_EXAMPLE_GENERAL_SPACE;HT_EXAMPLE_GENERAL;HT_EXAMPLE_SHORTS;"
+                         "HT_EXAMPLE_STREAM_SPACE;HT_EXAMPLE_SITE;HT_EXAMPLE_STATE;"
+                         "HT_GOALS_STREAM_EXAMPLE;HT_GOALS_GENERAL_EXAMPLE;HT_GOALS_FLAT_EXISTS;"
+                         "HT_GOALS_ENTRY_EXISTS]")
                 subprocess.run(["make", "audit", *objects], cwd=root, check=True)
                 subprocess.run(["scripts/prove.sh", target], cwd=root, check=True)
                 return
