@@ -189,6 +189,11 @@ This establishes that the premise is satisfiable. Acceptance still
 depends on the input, hints and available resources. Linux mapping
 success, the ABI adapter and reporting are outside the theorem.
 
+The [current launcher](MANY.md#which-process-reads-my-proof) runs
+automatic search in a child that exits before this snapshot. The
+[v2 component comparison](benchmark/holtrace-goals-search.txt) covers
+both modes. The v2 tag itself uses the earlier launcher.
+
 ## How can I check it?
 
 ```sh

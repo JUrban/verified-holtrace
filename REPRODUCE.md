@@ -237,7 +237,14 @@ is after `proof/startup_machine.ml`, then `proof/scale_bridge.ml`,
 then `proof/scale_machine.ml`. The clean proof target uses no checkpoints.
 
 For the [combined checker](MANY.md), build and audit both modes with
-`make test-holtrace-goals`. After installing the proof dependencies,
+`make test-holtrace-goals`. This also runs [tests/goals-search.py](tests/goals-search.py).
+Keep `build/holtrace-goals-search` alongside `build/holtrace-goals` for
+automatic streaming search. [Process and compatibility results](benchmark/holtrace-goals-search.txt)
+include the library examples and the two-request Fermat check.
+Run `make test-holtrace-goals-fermat` with the published certificate
+at `build/fermat-sparse.50`.
+
+After installing the proof dependencies,
 run `make prove-holtrace-goals` with GNU `patch` available. This selects
 `--sheet` in [wide.py](scripts/wide.py). It first applies the intro
 engine changes and then [specializes the reader](scripts/catalog.patch).
@@ -258,7 +265,7 @@ git worktree add --detach ../goals-sources holtrace-goals-v2-sources
 ```
 
 The [earlier replay at `6dd658b`](benchmark/prove-holtrace-goals-deck.txt)
-covers the same executable. For v1 see the [clean replay at
+covers the same proved components. For v1 see the [clean replay at
 `c7f2e7e`](benchmark/prove-holtrace-goals-sheet.txt) and
 [checkout commands](MANY.md#which-revision-should-i-audit).
 

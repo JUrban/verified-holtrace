@@ -49,9 +49,12 @@ make -C ../holtrace-goals-v1 test-holtrace-goals
 ```
 
 Read `MANY.md` and `SOUNDNESS.md` in that checkout for the v1 proof.
-The rest of this page describes the current code and labels historical
-measurements. The v2 executable matches the [builder and scan build](benchmark/holtrace-goals-deck.txt)
-at `6dd658b` byte for byte on this host.
+The v2 executable matches the [builder and scan build](benchmark/holtrace-goals-deck.txt)
+at `6dd658b` byte for byte on this host. The default launcher on `main`
+has since moved automatic search to a separate process. The [component
+comparison](benchmark/holtrace-goals-search.txt) matches the proved
+code and tables against v2. Earlier timing tables below use the original
+launchers, including the in-process search where measured.
 
 ## How can I try it?
 
@@ -660,6 +663,48 @@ The streaming restrictions matter in practice.
 Use [`build/check`](GOALS.md) if you need its label checks, location
 report or more general treatment of shared definitions on large traces.
 Its C++ interpretation of the goals lies outside its machine theorem.
+
+## Which process reads my proof?
+
+On `main`, `make holtrace-goals` builds two executables. Keep them
+together in a trusted directory. The [C loader](src/echo_launch.c)
+opens the input files, calls the proved code and reports the verdict.
+
+| Command | Does it start `holtrace-goals-search`? |
+|---|---|
+| General mode, including several proof files | No |
+| Streaming with `--hints FILE` | No |
+| Automatic streaming without hints, `--stream` without hints, or `--save-hints FILE` | Yes |
+
+For search, the [loader](src/echo_spawn.h) locates the companion next
+to the running executable via `/proc/self/exe`. It passes the same two
+open read-only files, so the search never needs to reopen their paths.
+The [companion](src/echo_search.c) runs the [C++ search](src/echo_propose.cpp)
+in its own address space. It writes [`HTECHO01` bytes](src/echo_hints.h)
+to a pipe. The parent drains the pipe, waits for successful exit and uses
+the same decoder as `--hints`. The child has exited before the proved
+call starts. Automatic search creates no temporary hint files.
+
+Only the parent's stdout reports acceptance. Child output on either
+standard channel goes to the pipe. A successful child exit by itself
+proves nothing. The parent rejects malformed hints with exit 100. A
+missing helper or a search killed by a signal gives exit 111. There is
+no retry inside the checker. A normal failure to find answers gives
+exit 100. As before, `--save-hints` can create a file before the
+verdict. Check the command's exit status.
+
+This isolates the C++ parser's memory from the checker. The child still
+runs with the caller's OS permissions and can consume resources. Use
+ordinary OS isolation if you need to confine it. Keep the inputs and
+programs immutable throughout a run. The loader still parses hint lengths
+and locates declaration names for the engine. See [the trust boundary](SOUNDNESS.md#where-does-automatic-search-run)
+and [process tests](benchmark/holtrace-goals-search.txt).
+The new and v2 loaders produced identical hints on the coin and real
+examples, including an 80,064-byte proposal. Each read the other's file
+and checked both inputs again.
+
+This split applies to the default `build/holtrace-goals`. The v2 tag,
+`-intro` and `-legacy` retain the original in-process search.
 
 ## Why is a hint safe?
 

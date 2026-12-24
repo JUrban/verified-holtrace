@@ -1563,6 +1563,28 @@ cause rejection. The program still has to check every comparison word.
 Neither the optional [proposer](src/scale_propose.cpp) nor a diagnostic
 replay can grant an axiom or change a rejection into acceptance.
 
+### Where does automatic search run?
+
+The default `build/holtrace-goals` now links the proved components to
+a C loader. For automatic streaming, [the launcher](src/echo_spawn.h)
+starts `holtrace-goals-search` using [`exec`](https://man7.org/linux/man-pages/man2/execve.2.html).
+Only the companion links the C++ proposer. It maps the two input
+descriptors read-only. Its standard output and error point to one pipe
+to the parent. The parent requires a normal exit with status zero and
+decodes the reply as a saved hint file. No child addresses, result count
+or verdict are used to set the answer. General mode and `--hints`
+start no companion.
+
+This is a property of the [tested launcher](benchmark/holtrace-goals-search.txt).
+The machine theorem starts at the [entry snapshot](ENTRY.md) in the
+parent. It allows arbitrary proposals within the layout. The C code
+that maps the files, decodes the lengths, scans for name slices,
+constructs the call, handles failures and reports the result remains
+outside the proof. Each process has its own private memory. The child
+retains the caller's OS permissions. The split provides no sandbox or
+resource limits, and input files must remain unchanged during the run.
+The historical v2 launcher used an in-process search.
+
 ### Can one call cover either checker?
 
 Yes. [`HT_GOALS_FLAT_MACHINE`](proof/goals_flat.ml) quantifies over

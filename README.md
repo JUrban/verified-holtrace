@@ -127,7 +127,12 @@ build/holtrace-goals --stream --expect 2 tests/requests-coin-goals.50 tests/stre
 build/holtrace-goals goals.50 allegedproof.50
 ```
 
-The [machine-code theorem](proof/goals_machine.ml) starts with the
+Keep `holtrace-goals` and `holtrace-goals-search` together if you
+install them elsewhere. The [C++ search runs in a separate process](MANY.md#which-process-reads-my-proof)
+when streaming needs hints. General mode and `--hints` use the checker
+alone.
+
+The [machine-code theorem](proof/goals_flat.ml) starts with the
 original file bytes. Under the [call contract](MANY.md#what-does-the-launcher-still-do)
 the call returns. Success gives the exact request count and a proof
 of each request without hypotheses, using the three standard axioms and
@@ -144,7 +149,9 @@ type operators and their two conversion functions. The [streaming
 reader](MANY.md#can-i-use-the-ordinary-pruner-on-the-proof) now extracts
 these names from the original proof in proved code.
 
-**For a stable audit target**, use [`holtrace-goals-v2`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2).
+**For a stable proof audit target**, use [`holtrace-goals-v2`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2).
+That tag predates the process split. The [current build](benchmark/holtrace-goals-search.txt)
+has the same proved code and instruction tables.
 The [loader checklist](ENTRY.md) starts at the first instruction and
 links to the [exact sources from the v2 replay](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2-sources).
 [`HT_GOALS_FLAT_MACHINE`](proof/goals_flat.ml) gives the same return
