@@ -250,7 +250,11 @@ proof inputs. The [GDB audit](tests/goals-entry.py) overwrites every
 descriptor after the first with all ones, clears the count and checks
 the reconstructed descriptors and declaration bytes. Run
 `make test-holtrace-goals-entry`. Repeat with `HT_SCALAR=1` to force
-the scalar path.
+the scalar path. The default tests include `make test-sheet-scan`,
+which compares the scan with an independent C loop. On a host with
+AVX and the proof dependencies, `make test-sheet-cosim` separately
+checks the 14 probe instructions against the CPU using the s2n-bignum
+simulator. See the [decoded cases](tests/cosim-sheet-results.txt).
 
 The original checker is available with `make test-holtrace-goals-legacy`
 and `make prove-holtrace-goals-legacy`. The latter creates a private wide tree, selects

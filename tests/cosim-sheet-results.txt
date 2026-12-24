@@ -1,0 +1,54 @@
+PASS random [5,LEA (% r10) (%% (rsp,32)); 5,MOV (% eax) (Imm32 (word 1091191050));
+ 4,VMOVD (%_% xmm0) (% eax); 5,VPSHUFD (%_% xmm0) (%_% xmm0) (Imm8 (word 0));
+ 5,MOV (% eax) (Imm32 (word 1124745994)); 4,VMOVD (%_% xmm1) (% eax);
+ 5,VPSHUFD (%_% xmm1) (%_% xmm1) (Imm8 (word 0));
+ 5,VPCMPEQW (%_% xmm2) (%_% xmm0) (Memop Word128 (%% (r10,0)));
+ 6,VPCMPEQW (%_% xmm3) (%_% xmm0) (Memop Word128 (%% (r10,1)));
+ 5,VPCMPEQW (%_% xmm4) (%_% xmm1) (Memop Word128 (%% (r10,0)));
+ 6,VPCMPEQW (%_% xmm5) (%_% xmm1) (Memop Word128 (%% (r10,1)));
+ 4,VPOR (%_% xmm2) (%_% xmm2) (%_% xmm3);
+ 4,VPOR (%_% xmm4) (%_% xmm4) (%_% xmm5);
+ 4,VPOR (%_% xmm2) (%_% xmm2) (%_% xmm4); 5,VPTEST (%_% xmm2) (%_% xmm2);
+ 6,MOV (% r10d) (Imm32 (word 0))]
+PASS even [5,LEA (% r10) (%% (rsp,32));
+ 7,MOV (Memop Word (%% (rsp,32))) (Imm16 (word 16650));
+ 5,MOV (% eax) (Imm32 (word 1091191050)); 4,VMOVD (%_% xmm0) (% eax);
+ 5,VPSHUFD (%_% xmm0) (%_% xmm0) (Imm8 (word 0));
+ 5,MOV (% eax) (Imm32 (word 1124745994)); 4,VMOVD (%_% xmm1) (% eax);
+ 5,VPSHUFD (%_% xmm1) (%_% xmm1) (Imm8 (word 0));
+ 5,VPCMPEQW (%_% xmm2) (%_% xmm0) (Memop Word128 (%% (r10,0)));
+ 6,VPCMPEQW (%_% xmm3) (%_% xmm0) (Memop Word128 (%% (r10,1)));
+ 5,VPCMPEQW (%_% xmm4) (%_% xmm1) (Memop Word128 (%% (r10,0)));
+ 6,VPCMPEQW (%_% xmm5) (%_% xmm1) (Memop Word128 (%% (r10,1)));
+ 4,VPOR (%_% xmm2) (%_% xmm2) (%_% xmm3);
+ 4,VPOR (%_% xmm4) (%_% xmm4) (%_% xmm5);
+ 4,VPOR (%_% xmm2) (%_% xmm2) (%_% xmm4); 5,VPTEST (%_% xmm2) (%_% xmm2);
+ 6,MOV (% r10d) (Imm32 (word 0))]
+PASS odd [5,LEA (% r10) (%% (rsp,32));
+ 7,MOV (Memop Word (%% (rsp,33))) (Imm16 (word 17162));
+ 5,MOV (% eax) (Imm32 (word 1091191050)); 4,VMOVD (%_% xmm0) (% eax);
+ 5,VPSHUFD (%_% xmm0) (%_% xmm0) (Imm8 (word 0));
+ 5,MOV (% eax) (Imm32 (word 1124745994)); 4,VMOVD (%_% xmm1) (% eax);
+ 5,VPSHUFD (%_% xmm1) (%_% xmm1) (Imm8 (word 0));
+ 5,VPCMPEQW (%_% xmm2) (%_% xmm0) (Memop Word128 (%% (r10,0)));
+ 6,VPCMPEQW (%_% xmm3) (%_% xmm0) (Memop Word128 (%% (r10,1)));
+ 5,VPCMPEQW (%_% xmm4) (%_% xmm1) (Memop Word128 (%% (r10,0)));
+ 6,VPCMPEQW (%_% xmm5) (%_% xmm1) (Memop Word128 (%% (r10,1)));
+ 4,VPOR (%_% xmm2) (%_% xmm2) (%_% xmm3);
+ 4,VPOR (%_% xmm4) (%_% xmm4) (%_% xmm5);
+ 4,VPOR (%_% xmm2) (%_% xmm2) (%_% xmm4); 5,VPTEST (%_% xmm2) (%_% xmm2);
+ 6,MOV (% r10d) (Imm32 (word 0))]
+PASS last [5,LEA (% r10) (%% (rsp,32));
+ 7,MOV (Memop Word (%% (rsp,47))) (Imm16 (word 16650));
+ 5,MOV (% eax) (Imm32 (word 1091191050)); 4,VMOVD (%_% xmm0) (% eax);
+ 5,VPSHUFD (%_% xmm0) (%_% xmm0) (Imm8 (word 0));
+ 5,MOV (% eax) (Imm32 (word 1124745994)); 4,VMOVD (%_% xmm1) (% eax);
+ 5,VPSHUFD (%_% xmm1) (%_% xmm1) (Imm8 (word 0));
+ 5,VPCMPEQW (%_% xmm2) (%_% xmm0) (Memop Word128 (%% (r10,0)));
+ 6,VPCMPEQW (%_% xmm3) (%_% xmm0) (Memop Word128 (%% (r10,1)));
+ 5,VPCMPEQW (%_% xmm4) (%_% xmm1) (Memop Word128 (%% (r10,0)));
+ 6,VPCMPEQW (%_% xmm5) (%_% xmm1) (Memop Word128 (%% (r10,1)));
+ 4,VPOR (%_% xmm2) (%_% xmm2) (%_% xmm3);
+ 4,VPOR (%_% xmm4) (%_% xmm4) (%_% xmm5);
+ 4,VPOR (%_% xmm2) (%_% xmm2) (%_% xmm4); 5,VPTEST (%_% xmm2) (%_% xmm2);
+ 6,MOV (% r10d) (Imm32 (word 0))]

@@ -7,6 +7,7 @@ echo "$dir"
 cp -R "$base/s2n-bignum/." "$dir"
 case "$*" in
     "") table=tests/forms.md ;;
+    --sheet) table= ;;
     --mask) table=tests/forms-mask.md ;;
     --near) table=tests/forms-near.md ;;
     --fused) table=tests/forms-fused.md ;;
@@ -18,9 +19,14 @@ case "$*" in
     --frame) table=tests/forms-frame.md ;;
     *) exit 2 ;;
 esac
-python3 tests/forms.py "$@" "$dir/x86/x86-insns.ml" > "$dir/forms.md"
-cmp "$dir/forms.md" "$table"
-cp tests/cosim.ml "$dir/check.ml"
+if [[ $* == --sheet ]]; then
+    python3 tests/sheet-probe.py "$dir/x86/x86-insns.ml"
+    cp tests/cosim-sheet.ml "$dir/check.ml"
+else
+    python3 tests/forms.py "$@" "$dir/x86/x86-insns.ml" > "$dir/forms.md"
+    cmp "$dir/forms.md" "$table"
+    cp tests/cosim.ml "$dir/check.ml"
+fi
 cd "$dir"
 # Keep the upstream interpreter, state comparison, and native executor.
 # Stop before its open-ended random campaign and supply only our cases.

@@ -2688,7 +2688,9 @@ test-requests-arena test-requests-arena-fermat: requests-arena
 .PHONY: holtrace-goals link-holtrace-goals test-holtrace-goals test-holtrace-goals-fermat prove-holtrace-goals
 holtrace-goals: checker
 	$(MAKE) link-holtrace-goals
-.PHONY: test-sheet-scan
+.PHONY: test-sheet-scan test-sheet-cosim
+test-sheet-cosim: build/sheet.o
+	tests/cosim.sh --sheet
 build/test-sheet-scan: tests/sheet-scan.c tests/sheet-scan.S src/sheet.S | build
 	$(CC) $(CFLAGS) tests/sheet-scan.c tests/sheet-scan.S -o $@
 test-sheet-scan: build/test-sheet-scan

@@ -1607,6 +1607,19 @@ bypass the complete-file check. On hardware the caller must select
 the vector path only with AVX available and enabled. The adapter's
 CPU feature check and OS support are outside the theorem.
 
+For a separate hardware check on the Xeon Platinum 8173M,
+`make test-sheet-cosim` passed [four comparisons](tests/cosim-sheet-results.txt)
+with the pinned s2n-bignum simulator. The [test](tests/sheet-probe.py)
+checks the assembled scan against the HOL byte list and takes bytes
+92 through 158 inclusive. These are the 14 instructions from the first
+`mov eax` through `vptest`. The [harness](tests/cosim-sheet.ml) points
+`R10` into the simulator's memory buffer, runs the sequence unchanged
+and clears the temporary address while preserving flags. It uses
+seeded random data, then cases with LF and `A` at offset 0, LF and
+`C` at offset 1 and LF and `A` at offset 15. The last case reads
+the tag at offset 16. The simulator compared the defined outputs
+and reported no skips. This samples the model on one processor.
+
 [`HT_SHEET_LINES` and `HT_SHEET_ALL`](proof/sheet_rows.ml) relate those
 bytes to the reference parser. For a successful check every installed
 constant name and every type operator occurs in the corresponding list
