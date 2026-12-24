@@ -140,6 +140,43 @@ hints when changing builds or inputs. [Regression tests](tests/goal-intro.py)
 supply hints from an unrelated successful check to bypass the proposer's
 name search and test the verified comparison directly.
 
+### What does the declaration scan cost?
+
+The default checker reads the whole proof once more to find its
+declarations. In [four alternating pairs per file](benchmark/goals-sheet.json)
+the new build took about 4% longer on the reals and 13% longer on
+Fermat with identical saved hints. These are end-to-end comparisons
+of two builds, including the different programs for reading the goals.
+
+| Input and requests | Earlier `-intro` | Default | Median default / intro within pairs |
+| --- | ---: | ---: | ---: |
+| `hol_lib.50`, four real theorems | 7.67 s | 7.92 s | 1.040 |
+| `fermat-sparse.50`, Fermat and `T` | 36.70 s | 41.48 s | 1.130 |
+
+Times are medians on one Xeon Platinum 8173M core with warm input.
+Other jobs shared the host. Both checkers requested huge pages on
+Fermat only. We did not measure coverage. Peak RSS on Fermat was
+13.58 GiB for each build. Each invocation checked both files in full.
+
+As a separate check, the default build also accepted the original
+3,915,837,298-byte pruned Fermat proof, including search for one request,
+in [114.10 s](benchmark/holtrace-goals-sheet.txt) with huge pages requested.
+This was a single run.
+
+For each input in the table, both checkers also ran once **including search**.
+The earlier and default builds respectively took 7.96 and 8.29 s on
+the reals, and 52.06 and 55.59 s on Fermat. The [comparison script](benchmark/goals-sheet.py)
+requires identical proposals and a successful verdict at the expected
+count in every run. The [native log](benchmark/holtrace-goals-sheet.txt)
+identifies the build. With Python 3.11 or later and the
+[published proof](README.md#try-it-yourself), choose an available core
+in place of 32 and run
+
+```sh
+make reference holtrace-goals holtrace-goals-intro
+taskset -c 32 python3 benchmark/goals-sheet.py --fermat
+```
+
 ### How did the earlier intro build perform?
 
 The [native log](benchmark/holtrace-goals-intro.txt) includes entry
@@ -217,6 +254,23 @@ of the same source with a newer HOL Light keeps 13,510 claims.
 The [same four answers](benchmark/holtrace-goals-index.txt) work for
 both exports, even though 24 constant equations in the newer one use
 different binder names.
+
+To see why the checker only compares shared definitions, keep the
+goals file through the first request. Use the ordinary pruner to
+keep just the proof that addition commutes.
+
+```sh
+sed '/^\/!REQUEST_REAL_ADD_SYM$/q' tests/real-requests.50 >build/ask-add.50
+build/holtrace-20261122/holtrace-prune REAL_ADD_SYM <build/hol_lib.50 >build/real-add.50
+build/holtrace-goals --expect 1 build/ask-add.50 build/real-add.50
+python3 tests/goals-reals.py --one
+```
+
+The goals still define `COND`, `real_mul` and `real_abs`. The proof
+omits all three. The earlier `-intro` build stopped at `COND`.
+[Both current modes](benchmark/holtrace-goals-sheet.txt) accept the
+single request. The test also presents the same answer hints with
+all four requests and checks that the reader rejects them.
 
 On one core the complete `real-requests.50` command above took
 **8.56 s** with the indexed reader, down from 71.15 s on the previous
@@ -406,7 +460,9 @@ at claim 824,604. The next two ask for associativity of multiplication
 and right distributivity at claims 16,283 and 16,185. The
 [regression test](tests/goals-arithmetic.py) points the second request
 at the third answer. The engine rejects the second copy after checking
-all 52,629,113 original claims and the first copy.
+all 52,629,113 original claims and the first copy. The
+[current build](benchmark/holtrace-goals-sheet.txt) reproduced both
+the acceptance and the rejection.
 
 ```sh
 python3 tests/goals-arithmetic.py

@@ -431,3 +431,45 @@ REAL_ADD_SYM 259937
 REAL_ADD_LID 260025
 REAL_MUL_SYM 260085
 REAL_ABS_POS 299503
+
+taskset -c 28 python3 tests/goals-arithmetic.py
+--save-hints 0 accepted 8 requests
+appendix 2733 ed2ab43e8c850bf23c57f192a539da810278fd274d288fe623d2694aa6592e38
+REQUEST_EXP_ADD 824604
+REQUEST_MULT_ASSOC 16283
+REQUEST_DISTRIB 16185
+REQUEST_LE_ANTISYM 18286
+REQUEST_LE_REFL 18073
+REQUEST_ADD_ASSOC 14865
+REQUEST_ADD_SYM 14783
+REQUEST_FLT 52629112
+--hints 0 accepted 8 requests
+replace claim 16283 with 16185
+--hints 100 proof or appendix rejected after 52629114 claims
+
+Stock-pruned Fermat, one run with search
+proof 3915837298 6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36
+accepted 1 requests
+	Command being timed: "taskset -c 28 build/holtrace-goals --stream --expect 1 --huge-pages tests/fermat-goals.50 ../../intro/stock-fermat.50"
+	User time (seconds): 103.06
+	System time (seconds): 11.01
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:54.10
+	Maximum resident set size (kbytes): 25868456
+	Exit status: 0
+
+Additional native check on the same checker executable with a new test.
+taskset -c 36 python3 tests/goals-reals.py --one
+ask-add.50 292992 eeebba978ec249103343f37ddc4df708d513693ac1d1f3099d49e334aaf24a1d
+real-add.50 654030 3cee52b284da95bdd469163026458ad9366b961e67889f55c828796d019ea8cf
+General mode
+real-add.50 ask-add.50 accepted 1 requests
+Streaming mode
+real-add.50 ask-add.50 accepted 1 requests
+real-add.50 real-requests.50 before either VM limit
+The last line is an expected rejection with the single-answer hints on all four requests.
+
+build/holtrace-goals-intro --diagnose --expect 1 ask-add.50 real-add.50
+using the streaming checker
+cannot propose answers: missing declaration for COND
+no usable comparison hints
+Exit status 100.

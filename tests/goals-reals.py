@@ -4,7 +4,9 @@ Needs make reference and make holtrace-goals. The archive numbers and labels
 are cross-checks of the examples. The checker only needs the original files.
 With --stock, use the larger goals file exported from tests/real-requests.ml
 in a separate session. --current changes the HOL Light revision, including
-the binding names. Otherwise rebuild the two extracted specifications.
+the binding names. --one keeps the context for all four requests but
+prunes the proof to the first one. Otherwise rebuild the two extracted
+specifications.
 """
 from hashlib import file_digest
 import os
@@ -19,8 +21,8 @@ short = Path("tests/real-prime-goals.50")
 full = Path("tests/real-goals.50")
 
 
-def check(goals, proof, *options, count, reason=b""):
-    result = subprocess.run([exe, "--stream", "--diagnose", "--expect", str(count),
+def check(goals, proof, *options, count, reason=b"", mode="--stream"):
+    result = subprocess.run([exe, mode, "--diagnose", "--expect", str(count),
                              *options, goals, proof], capture_output=True, timeout=300)
     code, output = (100, b"") if reason else (0, f"accepted {count} requests\n".encode())
     if (result.returncode, result.stdout) != (code, output) or reason not in result.stderr:
@@ -89,11 +91,44 @@ def independent(current):
         check(spec, proof, "--hints", hints, count=4, reason=b"proof or appendix rejected")
 
 
+def only_addition():
+    # Keep the whole context, including constants specific to the later
+    # requests. Stock pruning of the proof removes those declarations.
+    spec = Path("tests/real-requests.50")
+    end = b"/!REQUEST_REAL_ADD_SYM\n"
+    prefix, marker, _ = spec.read_bytes().partition(end)
+    assert marker
+    with tempfile.TemporaryDirectory(dir="build") as directory:
+        goals = Path(directory, "ask-add.50")
+        proof = Path(directory, "real-add.50")
+        hints = Path(directory, "one.hints")
+        goals.write_bytes(prefix+marker)
+        with open("build/hol_lib.50", "rb") as src, proof.open("wb") as out:
+            subprocess.run(["build/holtrace-20261122/holtrace-prune", "REAL_ADD_SYM"],
+                           stdin=src, stdout=out, check=True)
+        for path in (goals, proof):
+            with path.open("rb") as f:
+                print(path.name, path.stat().st_size, file_digest(f, "sha256").hexdigest())
+        absent = {b"C!COND", b"C!real_mul", b"C!real_abs"}
+        assert absent <= set(goals.read_bytes().splitlines())
+        assert all(row[2:] not in proof.read_bytes() for row in absent)
+        print("General mode", flush=True)
+        check(goals, proof, "--mib", "8192", "--ticks", "100000000000", count=1, mode="--general")
+        print("Streaming mode", flush=True)
+        check(goals, proof, "--save-hints", hints, count=1)
+        # Reuse the one-answer proposal with all four requests. Check
+        # rejection in the reader, without relying on search or --expect.
+        check(spec, proof, "--hints", hints, count=1, reason=b"before either VM limit")
+
+
+if sys.argv[1:] == ["--one"]:
+    only_addition()
+    sys.exit(0)
 if sys.argv[1:] in (["--stock"], ["--current"]):
     independent(sys.argv[1] == "--current")
     sys.exit(0)
 if sys.argv[1:]:
-    raise SystemExit("usage: python3 tests/goals-reals.py [--stock|--current]")
+    raise SystemExit("usage: python3 tests/goals-reals.py [--stock|--current|--one]")
 
 for spec, source in [(short, "prime"), (full, "hol_lib")]:
     assert spec.read_bytes() == subprocess.check_output(

@@ -164,10 +164,10 @@ build/holtrace-goals --expect 4 tests/real-requests.50 build/hol_lib.50
 build/holtrace-goals --expect 4 tests/real-current.50 build/hol_lib.50
 ```
 
-On the earlier indexed build the first command after `make reference` took
-[8.56 s on one core](MANY.md#what-about-real-numbers), including the
-search and both file checks. The [loader audits](MANY.md#what-does-the-launcher-still-do) cover
-both exports and the published Fermat certificate. The [HOL Light replay](benchmark/prove-holtrace-goals-index.txt) covers that revision.
+In [one single-core run](MANY.md#what-does-the-declaration-scan-cost)
+the first command after `make reference` took 8.29 s, including the
+search and both file checks. The [loader audits](MANY.md#what-does-the-launcher-still-do)
+cover both exports and the published Fermat certificate.
 See the [reproduction instructions](MANY.md#how-do-i-reproduce-the-proof).
 
 * **One large proof.** Answers can occur anywhere. In the [Fermat
