@@ -11,9 +11,28 @@ For proof files from the ordinary `holtrace-prune`, see
 
 The same command handles several small proof files in order. The [call theorem](proof/goals_machine.ml)
 has the same result for either choice, starting with the original file
-bytes. The [streaming entry](proof/sheet_entry.ml) runs a short scan
-before reaching the common evaluator. The [clean replay](benchmark/prove-holtrace-goals-sheet.txt)
-covers both modes.
+bytes. The [streaming entry](proof/deck_entry.ml) builds the input
+descriptors and scans for declarations before running the goals reader.
+
+## Which revision should I audit?
+
+[`holtrace-goals-v1`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v1)
+pins the first version with both modes, ordinary pruning and support
+for declarations used only in the goals file. The tag points to
+`138acc6d6ac105af20cdcab8fb96870e7150dd67`. It includes the
+[clean replay](benchmark/prove-holtrace-goals-sheet.txt) and
+[native audits](benchmark/holtrace-goals-sheet.txt). To keep it next to
+your current checkout, run
+
+```sh
+git fetch origin tag holtrace-goals-v1
+git worktree add --detach ../holtrace-goals-v1 holtrace-goals-v1
+make -C ../holtrace-goals-v1 test-holtrace-goals
+```
+
+Read `MANY.md` and `SOUNDNESS.md` in that checkout for the v1 proof.
+The rest of this page describes the current code and labels historical
+measurements. The new descriptor and scan proofs are being replayed.
 
 ## How can I try it?
 
@@ -51,7 +70,7 @@ also changes `T` to `F` and checks for rejection with the same hints.
 Run it with `make test-holtrace-goals-fermat`. Keep all files unchanged
 during each call. A hint file can be written before the verdict.
 
-In the [current entry audit](benchmark/holtrace-goals-sheet.txt) the
+In the [v1 entry audit](benchmark/holtrace-goals-sheet.txt) the
 test overwrote the scratch length with all ones before the first
 instruction. The scan read the 2,032,863,302 proof bytes and produced
 62,654 bytes of declarations, exactly matching a separate scan.
@@ -108,7 +127,7 @@ theorem about it.
   end of the appendix. The engine checks it against the entry installed
   by the original `A`. These extra laws follow every answer copy. They
   cannot supply an answer to a request.
-* The [89-byte scan](src/sheet.S) copies the original proof's `C` and
+* The [183-byte scan](src/sheet.S) copies the original proof's `C` and
   `A` records, including their line feeds, into scratch space. It sets
   the length before the reader starts. It stops before the appendix.
   The [reader](proof/sheet_test.ml) extracts the names. The proof
@@ -143,13 +162,13 @@ name search and test the verified comparison directly.
 
 ### What does the declaration scan cost?
 
-The default checker reads the whole proof once more to find its
-declarations. In [four alternating pairs per file](benchmark/goals-sheet.json)
-the new build took about 4% longer on the reals and 13% longer on
+Both v1 and the current checker read the proof once more to find its
+declarations. The following measurements are for **v1**. In [four alternating pairs per file](benchmark/goals-sheet.json)
+v1 took about 4% longer on the reals and 13% longer on
 Fermat with identical saved hints. These are end-to-end comparisons
 of two builds, including the different programs for reading the goals.
 
-| Input and requests | Earlier `-intro` | Default | Median default / intro within pairs |
+| Input and requests | Earlier `-intro` | v1 | Median v1 / intro within pairs |
 | --- | ---: | ---: | ---: |
 | `hol_lib.50`, four real theorems | 7.67 s | 7.92 s | 1.040 |
 | `fermat-sparse.50`, Fermat and `T` | 36.70 s | 41.48 s | 1.130 |
@@ -159,19 +178,19 @@ Other jobs shared the host. Both checkers requested huge pages on
 Fermat only. We did not measure coverage. Peak RSS on Fermat was
 13.58 GiB for each build. Each invocation checked both files in full.
 
-As a separate check, the default build also accepted the original
+As a separate check, v1 also accepted the original
 3,915,837,298-byte pruned Fermat proof, including search for one request,
 in [114.10 s](benchmark/holtrace-goals-sheet.txt) with huge pages requested.
 This was a single run.
 
 For each input in the table, both checkers also ran once **including search**.
-The earlier and default builds respectively took 7.96 and 8.29 s on
+The earlier and v1 builds respectively took 7.96 and 8.29 s on
 the reals, and 52.06 and 55.59 s on Fermat. The [comparison script](benchmark/goals-sheet.py)
 requires identical proposals and a successful verdict at the expected
 count in every run. The [native log](benchmark/holtrace-goals-sheet.txt)
 identifies the build. With Python 3.11 or later and the
 [published proof](README.md#try-it-yourself), choose an available core
-in place of 32 and run
+in place of 32 and run in the v1 checkout
 
 ```sh
 make reference holtrace-goals holtrace-goals-intro
@@ -269,7 +288,7 @@ python3 tests/goals-reals.py --one
 
 The goals still define `COND`, `real_mul` and `real_abs`. The proof
 omits all three. The earlier `-intro` build stopped at `COND`.
-[Both current modes](benchmark/holtrace-goals-sheet.txt) accept the
+[Both v1 modes](benchmark/holtrace-goals-sheet.txt) accept the
 single request. The test also presents the same answer hints with
 all four requests and checks that the reader rejects them.
 
@@ -462,7 +481,7 @@ and right distributivity at claims 16,283 and 16,185. The
 [regression test](tests/goals-arithmetic.py) points the second request
 at the third answer. The engine rejects the second copy after checking
 all 52,629,113 original claims and the first copy. The
-[current build](benchmark/holtrace-goals-sheet.txt) reproduced both
+[v1 build](benchmark/holtrace-goals-sheet.txt) reproduced both
 the acceptance and the rejection.
 
 ```sh
@@ -629,7 +648,8 @@ The links below point to the source files before specialization.
    A nonzero verdict gives the count and [`ht_requests_proved`](proof/request_answer.ml).
    This includes agreement on shared definitions and derivability of
    every request without hypotheses. Zero promises nothing.
-2. [`HT_SHEET_CODE`](proof/sheet_code.ml) proves the scan on arbitrary
+2. [`HT_DECK_CODE`](proof/deck.ml) builds the descriptors.
+   [`HT_SHEET_CODE`](proof/sheet_code.ml) proves the scan on arbitrary
    bytes. [`HT_SHEET_ALL`](proof/sheet_rows.ml) accounts for every
    installed name on a successful run. [`HT_SHEET_TRANSPORT`](proof/sheet_transfer.ml)
    proves the selected list is exactly `ht_shared` in the final theory.
@@ -686,9 +706,33 @@ fit without overlap for every width selected by the code. The published
 starter then establishes the type seeds and uses its checked character
 tables.
 
-To audit the streaming layout, start with [`ht_sheet_entry`](proof/sheet_entry.ml).
-The caller supplies the original proof length in `R14` and a disjoint
-scratch buffer. The underlying [layout](proof/arena_layout.ml) must
+To audit the streaming layout, start with [`ht_deck_entry`](proof/deck_entry.ml).
+The caller supplies the original proof length in `R14`, the combined
+length in `R12` and the engine's descriptor block in `RBP`.
+The first slot at `RDI` gives the goals file. The rest of the mapping
+can hold arbitrary bytes. With `n` required declaration comparisons,
+the [173-byte builder](src/deck.S) sets up `6+n` more slots and the
+reader's input count. One slot covers the last proof byte and the
+appendix. One points just beyond the table to declaration scratch.
+The other slots cover the final goal, the three permitted axioms and
+the comparisons. The builder doubles the halfword counts for these
+byte views. The [scan](proof/sheet_entry.ml) sets the scratch length.
+
+The launcher sets `R15` to enable the 128-bit AVX probe only when the
+CPU and OS support AVX. Set `HT_SCALAR=1` to disable it. Either choice
+is covered by the same proof in the x86 model. The probe checks for LF
+followed by `A` or `C` in both alignments. When at least 17 bytes remain
+and all 16 comparisons miss, it skips 16 bytes. Otherwise the scalar
+code handles the next byte. It always copies declaration lines byte by byte.
+
+Why keep the scan? The engine's checked name directory includes constants
+and the two conversion functions for each subset type. It omits the
+type operator name. A proof could reuse just that name with different
+conversion functions. The [test](tests/goal-intro.py) requires rejection
+even when no answer mentions the type. Moving the reader after the engine
+would still require a checked source for those names.
+
+The caller supplies disjoint scratch space in the same mapping. The underlying [layout](proof/arena_layout.ml) must
 hold for **any** scratch contents of at most that length and the
 corresponding length word, under the scan's register and memory frame.
 The scan establishes the actual contents. The earlier requirement for
@@ -750,7 +794,7 @@ python3 scripts/check-requests-image.py --goals
 make prove-holtrace-goals
 ```
 
-The [clean replay](benchmark/prove-holtrace-goals-sheet.txt) at
+For the tagged v1 build, the [clean replay](benchmark/prove-holtrace-goals-sheet.txt) at
 [`c7f2e7e`](https://github.com/JUrban/verified-holtrace/tree/c7f2e7e)
 passed in 1 hour 22 seconds with `HOLTRACE_GOALS_CHECKED`. It includes
 the scan, both instruction tables and the engine. All 100 audited

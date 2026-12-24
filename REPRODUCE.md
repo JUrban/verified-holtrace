@@ -241,13 +241,16 @@ For the [combined checker](MANY.md), build and audit both modes with
 run `make prove-holtrace-goals` with GNU `patch` available. This selects
 `--sheet` in [wide.py](scripts/wide.py). It first applies the intro
 engine changes and then [specializes the reader](scripts/catalog.patch).
-The [clean replay at `c7f2e7e`](benchmark/prove-holtrace-goals-sheet.txt)
+The current replay is running. For [the fixed audit snapshot](MANY.md#which-revision-should-i-audit),
+the [clean replay at `c7f2e7e`](benchmark/prove-holtrace-goals-sheet.txt)
 finished with `HOLTRACE_GOALS_CHECKED` in 1 hour 22 seconds.
 Use `python3 scripts/check-requests-image.py --goals` to compare the
-scan, runtime, both tables and the engine with the proof inputs. The
-[GDB audit](tests/goals-entry.py) ([results](benchmark/holtrace-goals-sheet.txt)) starts before the scan, overwrites
-the length slot with an invalid size and checks the length and bytes
-produced by the scan. Run `make test-holtrace-goals-entry`.
+descriptor builder, scan, runtime, both tables and engine with the
+proof inputs. The [GDB audit](tests/goals-entry.py) overwrites every
+descriptor after the first with all ones, clears the count and checks
+the reconstructed descriptors and declaration bytes. Run
+`make test-holtrace-goals-entry`. Repeat with `HT_SCALAR=1` to force
+the scalar path.
 
 The original checker is available with `make test-holtrace-goals-legacy`
 and `make prove-holtrace-goals-legacy`. The latter creates a private wide tree, selects

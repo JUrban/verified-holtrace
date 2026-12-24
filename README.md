@@ -142,9 +142,13 @@ type definition. The goals file can define more symbols than the proof
 needs. Both modes check the meaning of every shared name, including
 type operators and their two conversion functions. The [streaming
 reader](MANY.md#can-i-use-the-ordinary-pruner-on-the-proof) now extracts
-these names from the original proof in proved code. The
-[clean HOL Light replay](benchmark/prove-holtrace-goals-sheet.txt)
-covers both modes of the default checker.
+these names from the original proof in proved code.
+
+**For a stable audit target**, use [`holtrace-goals-v1`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v1)
+at `138acc6`. Its [clean HOL Light replay](benchmark/prove-holtrace-goals-sheet.txt)
+covers both modes. The current development version adds a
+[descriptor builder and a faster scan](MANY.md#what-does-the-launcher-still-do).
+Its clean replay is running.
 
 ```sh
 build/holtrace-goals --stream --expect 2 tests/requests-coin-goals.50 tests/requests-coin-proof.50
@@ -165,7 +169,7 @@ build/holtrace-goals --expect 4 tests/real-requests.50 build/hol_lib.50
 build/holtrace-goals --expect 4 tests/real-current.50 build/hol_lib.50
 ```
 
-In [one single-core run](MANY.md#what-does-the-declaration-scan-cost)
+In [one single-core run of v1](MANY.md#what-does-the-declaration-scan-cost)
 the first command after `make reference` took 8.29 s, including the
 search and both file checks. The [loader audits](MANY.md#what-does-the-launcher-still-do)
 cover both exports and the published Fermat certificate.

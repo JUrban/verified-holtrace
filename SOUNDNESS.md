@@ -1569,7 +1569,9 @@ Yes. [`HT_GOALS_CHECKER`](proof/goals_machine.ml) quantifies over the
 choice of mode as well as the original file bytes. In the [default
 specialization](scripts/catalog.patch) general mode starts at `rq_check`.
 The [general table](src/intro_general.inc) implements the ordered file
-checker. Streaming starts at `ht_sheet_start`, 89 bytes before `rq_check`.
+checker. Streaming starts at `ht_deck_start`, followed by `ht_sheet_start`
+and `rq_check`. For the [tagged v1 code](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v1)
+the streaming entry was the earlier 89-byte `ht_sheet_start`.
 The [streaming table](src/sheet.inc) checks a short
 specification and witness appendix before returning to the assembly
 builder. The launcher can pick either valid entry layout for a single
@@ -1577,15 +1579,33 @@ proof. That choice affects completeness. A nonzero answer in either
 mode gives [`ht_requests_proved`](proof/request_answer.ml). The count
 plus one is in `RAX` for general calls and `R12` for streaming calls.
 
-The [entry contract](proof/sheet_entry.ml) requires a scratch buffer
+[`HT_DECK_CODE`](proof/deck.ml) covers 173 bytes. Starting with the
+original and combined lengths, the engine's vector block and a pointer
+to the goals descriptor, the builder computes the count, the appendix
+view, the scratch pointer and byte views of the comparison vectors.
+`HT_DECK_LOOP` covers the variable-length part. The caller must bound and
+separate the buffers, including room for the descriptors and scratch.
+The [entry contract](proof/deck_entry.ml) requires the next stage's
+layout for every state satisfying this output and the write bounds.
+It places no condition on the old contents of the output slots.
+
+The [scan contract](proof/sheet_entry.ml) requires a scratch buffer
 large enough for the proof, the original byte count and a layout that
 works for arbitrary contents of the scratch output with their matching
 length. [`HT_SHEET_CODE`](proof/sheet_code.ml) proves the scan returns
 at the first byte of the runtime with exactly [`ht_sheet val 2 bs`](proof/sheet.ml)
 and its length in the designated places. This step assumes no syntax
 and reads no proposed name list. Mode 2 inspects the first byte of a
-line. Modes 1 and 0 copy or skip until the next LF. A partial record
-does not bypass the complete-file check.
+line. Modes 1 and 0 copy or skip until the next LF. The 183-byte
+implementation may advance by 16 in skip mode. `HT_SHEET_WINDOW`
+proves that two overlapping 128-bit reads exclude every LF immediately
+followed by `A` or `C` across the 16 boundaries when the probe misses.
+It also accounts for the byte at position 16, which the next step
+still has to process. `HT_SHEET_PROBE` proves the instruction behavior,
+including the guard on remaining length. A partial record cannot
+bypass the complete-file check. On hardware the caller must select
+the vector path only with AVX available and enabled. The adapter's
+CPU feature check and OS support are outside the theorem.
 
 [`HT_SHEET_LINES` and `HT_SHEET_ALL`](proof/sheet_rows.ml) relate those
 bytes to the reference parser. For a successful check every installed

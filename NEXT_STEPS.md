@@ -51,8 +51,12 @@ still handles cases outside the streaming profile at scale.
    now checks pruned declarations in streaming mode. It checks constants
    at introduction and can check subset laws after copying the answers.
    [The declaration scan](proof/sheet_code.ml) now lets streaming omit
-   symbols that appear only in the specification. Next, consider moving
-   more of the vector and file descriptor setup into proved code.
+   symbols that appear only in the specification. The [builder](proof/deck.ml)
+   prepares the reader's descriptors from one set of engine vectors.
+   A future single pass would need to account for operator names too.
+   The engine's checked name directory only lists constants and
+   conversion functions. Measure the cost of the new scan before
+   changing the engine invariant or reversing the two stages.
    [Different type introduction orders](proof/operator_transfer.ml)
    and [renamed binders](proof/binder_entry.ml) now work. On the stock
    real requests, [64-entry blocks and direct declaration tests](benchmark/goals-index.txt)
