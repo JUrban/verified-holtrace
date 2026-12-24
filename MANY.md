@@ -342,11 +342,18 @@ and the new one at [`6c202cb`](https://github.com/JUrban/verified-holtrace/tree/
 taskset -c 28 python3 benchmark/goals-archive.py /path/to/old/build/holtrace-goals
 ```
 
+We [repeated the comparison](benchmark/goals-archive-intro.json) with
+`holtrace-goals-intro` at [`a0a51cc`](https://github.com/JUrban/verified-holtrace/tree/a0a51cc).
+With 80,000 claims, proof times fell from 5.56 to 1.91 s for the
+latest reference and from 13.41 to 2.38 s for the first. Reading the
+same files as goals took 1.82 and 9.45 s before, 1.89 and 2.45 s
+after. To measure this version, add `build/holtrace-goals-intro` as
+the second path in the command above.
+
 The reader still stores the lengths of all three archives.
 It also [looks up constants and type operators](proof/reader_scope.ml)
 directly in the declaration history. Both routes use these changes.
-The streaming route still sends the large proof through the published
-engine.
+In streaming mode the large proof uses the separate native engine.
 
 ## Can I ask for several arithmetic theorems too?
 
