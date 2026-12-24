@@ -666,7 +666,7 @@ Its C++ interpretation of the goals lies outside its machine theorem.
 
 ## Which process reads my proof?
 
-On `main`, `make holtrace-goals` builds two executables. Keep them
+In v3, `make holtrace-goals` builds two executables. Keep them
 together in a trusted directory. The [C loader](src/echo_launch.c)
 opens the input files, calls the proved code and reports the verdict.
 
@@ -693,12 +693,19 @@ no retry inside the checker. A normal failure to find answers gives
 exit 100. As before, `--save-hints` can create a file before the
 verdict. Check the command's exit status.
 
-This isolates the C++ parser's memory from the checker. The child still
-runs with the caller's OS permissions and can consume resources. Use
-ordinary OS isolation if you need to confine it. Keep the inputs and
-programs immutable throughout a run. The loader still parses hint lengths
-and locates declaration names for the engine. See [the trust boundary](SOUNDNESS.md#where-does-automatic-search-run)
-and [process tests](benchmark/holtrace-goals-search.txt).
+**Automatic search needs Linux seccomp filtering.** After mapping the
+files the companion closes both input descriptors and installs a
+[system call filter](src/echo_filter.h) before parsing. It can allocate
+memory and write to the pipe. It cannot open files or create processes.
+If setup fails or the filter stops the search, the parent exits 111.
+There is no unfiltered retry. General mode and `--hints` need no filter.
+
+The filter sets no time or memory limit. Keep the inputs and programs
+immutable throughout a run. The parent still parses hint lengths and
+locates declaration names for the engine. See [the trust boundary and
+allowed calls](SOUNDNESS.md#where-does-automatic-search-run) and
+[process tests](benchmark/holtrace-goals-v3.txt).
+
 The new and v2 loaders produced identical hints on the coin and real
 examples, including an 80,064-byte proposal. Each read the other's file
 and checked both inputs again.
