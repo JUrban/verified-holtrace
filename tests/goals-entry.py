@@ -34,7 +34,9 @@ def audit(gdb):
     stream = os.environ["HT_MODE"] == "stream"
     code = int(os.environ["HT_EXPECT"]) + 1
     pc, sp, lo, hi, table, files, count = map(reg, ("rip", "rsp", "rdx", "rcx", "r8", "rdi", "rsi"))
-    assert pc == symbol("rq_check") and sp >= 16 and sp+16 < 2**64
+    sheet = os.environ.get("HT_SHEET") == "1"
+    bound = 9775 if sheet else 9467
+    assert sp >= 16 and sp+16 < 2**64
     large = stream and Path(os.environ["HT_SPEC"]).stat().st_size > 128*1024
     ticks = reg("r9")
     assert ticks == (50_000_000_000 if large else 10_000_000_000)
@@ -63,14 +65,45 @@ def audit(gdb):
 
     # rq_native_entry, including the actual instructions chosen by the launcher.
     mapped(lo, hi-lo, "rw-p")
+    if sheet and stream:
+        raw = Path(os.environ["HT_TRACE"]).stat().st_size
+        assert pc == symbol("ht_sheet_start") and reg("r14") == raw
+        assert pc+89 == symbol("rq_check")
+        literal = Path("proof/sheet_code.ml").read_text().split("let HT_SHEET_EXEC")[0]
+        assert read(pc, 89) == bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]{2}", literal))
+        scratch = word(files+32)
+        static(scratch, raw)
+        mapped(scratch, raw, "rw-p")
+        writes.append((scratch, scratch+raw))
+        static(pc, 89)
+        static(files, 16*(count+1))
+        assert files+48 <= pc or pc+89 <= files
+        saved = {k: reg(k) for k in ("rsp", "rbx", "rbp", "rdi", "rsi", "rdx", "rcx", "r8", "r9", "r12", "r13")}
+        # The length is an output. Poison it before the very first instruction.
+        inferior.write_memory(files+40, bytes([255])*8)
+        until(pc+89)
+        assert all(reg(k) == v for k, v in saved.items())
+        pc += 89
+        with open(os.environ["HT_TRACE"], "rb") as proof:
+            expected = b"".join(line for line in proof if line[:1] in (b"A", b"C"))
+        assert word(files+32) == scratch and word(files+40) == len(expected)
+        assert read(scratch, len(expected)) == expected
+        print(f"SHEET_CHECKED {len(expected)} declaration bytes, overwritten length, preserved arguments")
+    assert pc == symbol("rq_check")
     static(pc, 940)
-    static(table, 8*9467)
+    static(table, 8*bound)
     static(files, 16*(count+1))
     static(sp, 16 if stream else 8)
     literal = Path("proof/rq_x86.ml").read_text().split("let RQ_RUNTIME_EXEC")[0]
-    assert read(pc, 940) == bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]{2}", literal))
+    runtime = bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]{2}", literal))
+    if sheet:
+        assert runtime.count(b"\x49\x81\xfb\xfb\x24\x00\x00") == 1
+        runtime = runtime.replace(b"\x49\x81\xfb\xfb\x24\x00\x00", b"\x49\x81\xfb"+bound.to_bytes(4, "little"))
+    assert read(pc, 940) == runtime
     intro = os.environ.get("HT_INTRO") == "1"
-    if intro:
+    if sheet and stream:
+        program = Path("src/sheet.inc")
+    elif intro:
         program = Path("src", "intro.inc" if stream else "intro_general.inc")
     else:
         program = Path("src", "goals.inc" if stream else "general.inc")
@@ -80,11 +113,12 @@ def audit(gdb):
         for field in fields:
             data.extend(int(field).to_bytes(2, "little"))
         data.extend(b"\0\0")
-    assert len(data) == 8*((9250 if stream else 9318) if intro else (9080 if stream else 9326))
-    assert read(table, 8*9467) == data.ljust(8*9467, b"\0")
+    assert len(data) == 8*(9775 if sheet and stream else (9250 if stream else 9318) if intro else (9080 if stream else 9326))
+    assert read(table, 8*bound) == data.ljust(8*bound, b"\0")
     views = [(word(files+16*i), word(files+16*i+8)) for i in range(count+1)]
-    for p, n in views:
-        static(p, n)
+    for j, (p, n) in enumerate(views):
+        if not (sheet and stream and j == 2):
+            static(p, n)
     inputs = [Path(os.environ["HT_SPEC"])]
     if not stream:
         inputs += [Path("tests/request-first.50"), Path("tests/request-next.50")]
@@ -125,7 +159,9 @@ def audit(gdb):
         assert read(*views[1]) == b"\n"+suffix
         vr = word(cfg+80)
         start = 2
-        if intro:
+        if sheet:
+            start += 1
+        elif intro:
             root, names = word(cfg+16), word(cfg+24)
             static(root, 48*names)
             assert views[2][1] == names and read(*views[2]) == bytes(names)
@@ -199,15 +235,18 @@ def check(mode, gs, proofs, directory, count=2):
                HT_HINTS=str(hints), HT_TARGET="file", HT_MACHINE_TASK=str(directory/"task"),
                HT_TEST_STARTUP="1", HT_COMPACT="1", HT_DEEP="0", HT_ELF="build/intro" if intro else "build/verified-holtrace",
                DEBUGINFOD_URLS="")
+    scanning = mode == "stream" and os.environ["HT_SHEET"] == "1"
     cmd = ["gdb", "-nx", "-q", "-batch", "-iex", "set auto-load off",
            "-ex", "set python print-stack full", "-ex", "set disable-randomization off",
-           "-ex", "break *rq_check", "-ex", "run", "-ex", "delete breakpoints",
+           "-ex", "break *ht_sheet_start" if scanning else "break *rq_check", "-ex", "run", "-ex", "delete breakpoints",
            "-ex", "python import runpy; runpy.run_path('tests/goals-entry.py')['audit'](gdb)",
            "--args", os.environ["HT_GOALS_EXE"], "--expect", str(count), *options, gs, *proofs]
     result = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, text=True, timeout=600)
     markers = ["VM_CHECKED ", "RETURN_CHECKED ", f"accepted {count} requests"]
     if mode == "stream":
         markers += ["MAPPING_CHECKED ", "ARENA_CHECKED ", "BRIDGE_CHECKED ", "GOALS_PASS ", "ENTRY_CHECKED "]
+    if scanning:
+        markers.append("SHEET_CHECKED ")
     for marker in markers:
         if result.returncode or not any(s.startswith(marker) for s in result.stdout.splitlines()):
             print(result.stdout)
@@ -221,6 +260,7 @@ if __name__ == "__main__":
     os.chdir(Path(__file__).resolve().parents[1])
     os.environ["HT_GOALS_EXE"] = ("build/holtrace-goals-legacy" if "--legacy" in sys.argv else
                                   "build/holtrace-goals-intro" if "--intro" in sys.argv else "build/holtrace-goals")
+    os.environ["HT_SHEET"] = "1" if os.environ["HT_GOALS_EXE"] == "build/holtrace-goals" else "0"
     os.environ["HT_INTRO"] = "0" if "--legacy" in sys.argv else "1"
     if "--legacy" in sys.argv:
         sys.argv.remove("--legacy")

@@ -9,6 +9,7 @@ import subprocess
 import sys
 
 root = Path(__file__).resolve().parents[1]
+sheet = sys.argv[1:2] == ["--goals"]
 legacy = sys.argv[1:2] == ["--legacy"]
 intro = sys.argv[1:2] in (["--intro"], ["--goals"])
 goals = intro or legacy
@@ -44,8 +45,16 @@ def check(name, sec, expected):
     return int(addr, 16)
 
 
-code = section(root / "build" / "requests.o", ".text")[1]
+rows = 9775 if sheet else 9467
+code = section(root / "build" / ("sheet-rq.o" if sheet else "requests.o"), ".text")[1]
 literal = (root / "proof" / "rq_x86.ml").read_text().split("let RQ_RUNTIME_EXEC")[0]
+if sheet:
+    # Read the runtime immediate from the same private-tree diff as HOL.
+    patch = (root / "scripts/catalog.patch").read_text().split("--- a/proof/rq_x86.ml")[1].split("--- a/")[0]
+    old, new = [[ln[1:] for ln in patch.splitlines() if ln.startswith(sign+"  0x")] for sign in "-+"]
+    if len(old) != 1 or len(new) != 1 or literal.count(old[0]) != 1:
+        raise SystemExit("unexpected runtime specialization")
+    literal = literal.replace(old[0], new[0])
 if code != bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]{2}", literal)):
     raise SystemExit("requests.o differs from the HOL byte literal")
 
@@ -60,18 +69,27 @@ def instructions(program):
     return table
 
 
-program = "intro.inc" if intro else "goals.inc" if goals else "echo.inc" if echo else "scale.inc" if scale else "requests.inc"
+program = "sheet.inc" if sheet else "intro.inc" if intro else "goals.inc" if goals else "echo.inc" if echo else "scale.inc" if scale else "requests.inc"
 table = instructions(program)
 entry = check("rq_check", ".text", code)
+if sheet:
+    prefix = section(root / "build" / "sheet.o", ".text")[1]
+    literal = (root / "proof/sheet_code.ml").read_text().split("let HT_SHEET_EXEC")[0]
+    if prefix != bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]{2}", literal)):
+        raise SystemExit("sheet.o differs from the HOL byte literal")
+    start = check("ht_sheet_start", ".text", prefix)
+    if start + len(prefix) != entry:
+        raise SystemExit("declaration scan must fall through to rq_check")
+    entry = start
 if goals:
     general = instructions("intro_general.inc" if intro else "general.inc")
     if len(general) != 8*(9318 if intro else 9326):
         raise SystemExit("unexpected length of the general program")
-    check("general_program", ".rodata", general.ljust(8*9467, b"\0"))
+    check("general_program", ".rodata", general.ljust(8*rows, b"\0"))
 if scale:
-    if len(table) != 8*(9250 if intro else 9080 if goals else 8872 if echo else 8538):
+    if len(table) != 8*(9775 if sheet else 9250 if intro else 9080 if goals else 8872 if echo else 8538):
         raise SystemExit("unexpected length of the comparison program")
-    table.extend(bytes(8*9467-len(table)))
+    table.extend(bytes(8*rows-len(table)))
 check("program", ".rodata", table)
 if scale:
     relay = section(root / "build" / "scale_relay.o", ".text")[1]
@@ -98,4 +116,4 @@ if scale:
             raise SystemExit("setup must fall through to the relay")
     base, data = section(exe, ".ht_scale")
     if data[ip-base-5:ip-base] != b"\xe8" + struct.pack("<i", entry-ip):
-        raise SystemExit("rq_check call missing immediately before continuation")
+        raise SystemExit("checker call missing immediately before continuation")

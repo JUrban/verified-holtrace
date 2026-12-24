@@ -52,8 +52,8 @@ def identify(goals, proof, count, hints):
     assert data[:8] == b"HTECHO01" and 0 < size < len(data)
     appendix = data[-size:]
     copies = [line for line in appendix.splitlines() if line.startswith(b"S")]
-    # The proposer may also copy declarations after the requested answers.
-    assert len(copies) >= count
+    # Definition spelling suggestions use a# markers after the answers.
+    assert len(copies) == count
     for name, copy in zip(labels, copies):
         number = 1+int(copy[1:], 32)
         assert positions[name] == number, (name, positions[name], number)
@@ -71,8 +71,9 @@ def independent(current):
         check(spec, proof, "--save-hints", hints, count=4)
         data, appendix, copies = identify(spec, proof, 4, hints)
         if current:
-            assert len(copies) == 4 + 24
-            print("Additional declaration copies", len(copies)-4, flush=True)
+            suggestions = appendix.splitlines().count(b"a#")
+            assert suggestions == 24
+            print("Declaration spelling suggestions", suggestions, flush=True)
         swaps = [row for row in appendix.splitlines() if row.startswith(b'a%')]
         assert sorted(swaps) == [b'a%5-B', b'a%6-C', b'a%7-D']
         print("Operator swaps", *[row.decode() for row in swaps], flush=True)
