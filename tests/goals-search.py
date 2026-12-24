@@ -4,7 +4,9 @@ import fcntl
 import hashlib
 import os
 from pathlib import Path
+import resource
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -46,6 +48,22 @@ with tempfile.TemporaryDirectory(dir=root/"build") as directory:
         assert (p.returncode, out) == (status, expected) and diagnostic in err, (label, p.returncode, out, err)
         print(label, "exit", status)
         return p.pid
+
+    if sys.argv[1:] == ["--filter"]:
+        # This stand-in replaces only the C++ entry point. The loader,
+        # search startup, file mappings and filter are the release objects.
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+        shutil.copy2(root/"build/test-goals-filter", helper)
+        probe = d/"operation"
+        probe.write_bytes(b"a")
+        run("filtered heap allocation and pipe writes", "--stream", probe, coin[1],
+            status=100, diagnostic=b"hint search: pipe output")
+        for op, label in [(b"p", "getpid"), (b"o", "open"), (b"w", "write to fd 3"),
+                          (b"m", "shared mmap"), (b"r", "read-only mmap")]:
+            probe.write_bytes(op)
+            run("filter stopped "+label, "--stream", probe, coin[1], status=111,
+                diagnostic=f"hint search stopped by signal {int(signal.SIGSYS)}".encode())
+        helper.unlink()
 
     def install(body):
         helper.write_text(f"#!{sys.executable}\nimport os, sys\n"+body+"\n")

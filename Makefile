@@ -2719,7 +2719,8 @@ test-holtrace-goals: holtrace-goals build/reserve-test test-sheet-scan
 	python3 tests/requests-many.py --goals
 	python3 tests/goal-route.py
 	python3 tests/goal-intro.py --goals
-	python3 tests/goals-search.py
+	$(CC) $(CFLAGS) -Isrc tests/goals-filter.c build/sheet-search.o -o build/test-goals-filter
+	python3 tests/goals-search.py --filter
 test-holtrace-goals-fermat: holtrace-goals
 	python3 scripts/check-requests-image.py --goals
 	python3 tests/requests-many-fermat.py --goals
