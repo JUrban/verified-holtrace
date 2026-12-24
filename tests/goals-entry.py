@@ -69,14 +69,18 @@ def audit(gdb):
     static(sp, 16 if stream else 8)
     literal = Path("proof/rq_x86.ml").read_text().split("let RQ_RUNTIME_EXEC")[0]
     assert read(pc, 940) == bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]{2}", literal))
-    program = Path("src", "goals.inc" if stream else "general.inc")
+    intro = os.environ.get("HT_INTRO") == "1"
+    if intro:
+        program = Path("src", "intro.inc" if stream else "intro_general.inc")
+    else:
+        program = Path("src", "goals.inc" if stream else "general.inc")
     data = bytearray()
     for line in program.read_text().splitlines():
         fields = re.fullmatch(r"RQ\((\d+),(\d+),(\d+)\)", line).groups()
         for field in fields:
             data.extend(int(field).to_bytes(2, "little"))
         data.extend(b"\0\0")
-    assert len(data) == 8*(9080 if stream else 9326)
+    assert len(data) == 8*((9250 if stream else 9318) if intro else (9080 if stream else 9326))
     assert read(table, 8*9467) == data.ljust(8*9467, b"\0")
     views = [(word(files+16*i), word(files+16*i+8)) for i in range(count+1)]
     for p, n in views:
@@ -108,7 +112,7 @@ def audit(gdb):
         mapped(a, length, "r--p")
         assert read(ip, 920) == Path("build/reserve.bin").read_bytes()
         assert read(relay, 23) == Path("build/scale_relay.bin").read_bytes()
-        assert read(relay+64, 26621) == Path("build/verified-holtrace.image").read_bytes()
+        assert read(relay+64, 26621) == Path(os.environ["HT_ELF"]+".image").read_bytes()
         # The goals stage and engine must see the same suffix and word vectors.
         raw = Path(os.environ["HT_TRACE"]).stat().st_size
         hints = Path(os.environ["HT_HINTS"]).read_bytes()
@@ -120,10 +124,18 @@ def audit(gdb):
         assert views[1] == (a+raw-1, size+1)
         assert read(*views[1]) == b"\n"+suffix
         vr = word(cfg+80)
-        assert required == count-5 == word(cfg+88)
+        start = 2
+        if intro:
+            root, names = word(cfg+16), word(cfg+24)
+            static(root, 48*names)
+            assert views[2][1] == names and read(*views[2]) == bytes(names)
+            for i in range(names):
+                assert views[3+i] == (word(root+48*i), word(root+48*i+8))
+            start += 1+names
+        assert required == count-start-3 == word(cfg+88)
         static(vr, 16*required)
         rows = [cfg+i for i in (0, 32, 48, 64)] + [vr+16*i for i in range(required)]
-        for (p, n), row in zip(views[2:], rows):
+        for (p, n), row in zip(views[start:], rows):
             assert p == word(row) and n == 2*word(row+8)
             static(p, n)
         # Reuse the published entry test's vector decoder to compare against
@@ -180,17 +192,18 @@ def audit(gdb):
 
 
 def check(mode, gs, proofs, directory, count=2):
+    intro = os.environ.get("HT_INTRO") == "1"
     hints = directory/"answers"
     options = ["--save-hints", hints] if mode == "stream" else []
     env = dict(os.environ, HT_MODE=mode, HT_EXPECT=str(count), HT_SPEC=str(gs), HT_TRACE=str(proofs[0]),
                HT_HINTS=str(hints), HT_TARGET="file", HT_MACHINE_TASK=str(directory/"task"),
-               HT_TEST_STARTUP="1", HT_COMPACT="1", HT_DEEP="0", HT_ELF="build/verified-holtrace",
+               HT_TEST_STARTUP="1", HT_COMPACT="1", HT_DEEP="0", HT_ELF="build/intro" if intro else "build/verified-holtrace",
                DEBUGINFOD_URLS="")
     cmd = ["gdb", "-nx", "-q", "-batch", "-iex", "set auto-load off",
            "-ex", "set python print-stack full", "-ex", "set disable-randomization off",
            "-ex", "break *rq_check", "-ex", "run", "-ex", "delete breakpoints",
            "-ex", "python import runpy; runpy.run_path('tests/goals-entry.py')['audit'](gdb)",
-           "--args", "build/holtrace-goals", "--expect", str(count), *options, gs, *proofs]
+           "--args", "build/holtrace-goals-intro" if intro else "build/holtrace-goals", "--expect", str(count), *options, gs, *proofs]
     result = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, text=True, timeout=600)
     markers = ["VM_CHECKED ", "RETURN_CHECKED ", f"accepted {count} requests"]
     if mode == "stream":
@@ -206,6 +219,9 @@ def check(mode, gs, proofs, directory, count=2):
 
 if __name__ == "__main__":
     os.chdir(Path(__file__).resolve().parents[1])
+    os.environ["HT_INTRO"] = "1" if "--intro" in sys.argv else "0"
+    if "--intro" in sys.argv:
+        sys.argv.remove("--intro")
     with tempfile.TemporaryDirectory(dir="build") as directory:
         d = Path(directory)
         check("general", "tests/request-goals.50", ["tests/request-first.50", "tests/request-next.50"], d)
@@ -224,7 +240,7 @@ if __name__ == "__main__":
                 (d/"answers").unlink()
         elif sys.argv[1:] == ["--coin"]:
             gs = Path("tests/requests-coin-goals.50")
-            bs = Path("tests/stream-coin.50")
+            bs = Path("tests/requests-coin-proof.50" if os.environ["HT_INTRO"] == "1" else "tests/stream-coin.50")
         elif not sys.argv[1:]:
             base = Path("tests/stream-proof.50").read_bytes()
             claim = b"b0bool\nc!T\nR!\nb2!!fun\nb2@!fun\nc!=\ne@!@\ne#!#\nt!\n"
@@ -234,5 +250,5 @@ if __name__ == "__main__":
             bs = d/"both.50"
             bs.write_bytes(base+claim.replace(b"c!T", b"c!F"))
         else:
-            raise SystemExit("usage: python3 tests/goals-entry.py [--coin|--reals|--current|--fermat]")
+            raise SystemExit("usage: python3 tests/goals-entry.py [--intro] [--coin|--reals|--current|--fermat]")
         check("stream", gs, [bs], d, count)

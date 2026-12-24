@@ -6,7 +6,8 @@ import sys
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-exe = root / 'build' / ('holtrace-goals' if sys.argv[1:] == ['--goals'] else 'requests')
+exe = root / 'build' / {'--goals':'holtrace-goals', '--intro':'holtrace-goals-intro'}.get(
+    sys.argv[1] if sys.argv[1:] else '', 'requests')
 header = b'HOLTrace 1\n'
 
 
@@ -76,7 +77,7 @@ test('extra-inference', None, header, first+b'R1\n')
 test('omitted-C', 1, omit+b'X!\nt!\n', omit)
 test('basis-alpha', 0, header, change(omit, b'd%p', b'd%z'))
 test('basis-wrong-name', None, header, rebrand(omit, b'F'))
-test('shared-binder', 0 if exe.name == 'holtrace-goals' else None, rebrand(omit, b'foo'),
+test('shared-binder', 0 if exe.name.startswith('holtrace-goals') else None, rebrand(omit, b'foo'),
      change(rebrand(omit, b'foo'), b'd%p', b'd%q'))
 test('axiom-shadow', None, header, rebrand(omit, b'ONTO'))
 test('pruned-subset', 1, pack, pruned)

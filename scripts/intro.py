@@ -45,6 +45,7 @@ def assemble(root, proof=False):
         if sha256(image).hexdigest() != IMAGE:
             raise ValueError("unexpected declaration checker")
         (out/"intro.image").write_bytes(image)
+        (out/"intro.bin").write_bytes(image[640:])
         if proof:
             # Only in the disposable wide.py workspace.
             for obj in ["typedgate","anchor"]:

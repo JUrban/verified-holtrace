@@ -7,7 +7,7 @@ import sys
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-target = {'--arena': 'requests-arena', '--goals': 'holtrace-goals'}
+target = {'--arena': 'requests-arena', '--goals': 'holtrace-goals', '--intro': 'holtrace-goals-intro'}
 exe = root / 'build' / (target[sys.argv[1]] if sys.argv[1:] else 'requests-many')
 header = b'HOLTrace 1\n'
 truth = b'b0bool\nc!T\nR!\nb2!!fun\nb2@!fun\nc!=\ne@!@\ne#!#\nt!\n'
@@ -79,7 +79,7 @@ run('extra unanswered X', spec=goals+b'b0bool\nc!F\nX!\nt!\n', hints=hints)
 run('conflicting definition', spec=goals.replace(b'd%p\n', b'd%q\n', 1), hints=hints)
 renamed = goals.replace(b'd%p\n', b'd%z\n', 1)
 run('binder with original hints', spec=renamed, hints=hints)
-if exe.name == 'holtrace-goals':
+if exe.name.startswith('holtrace-goals'):
     alternate = run('binder with new hints', 2, spec=renamed)
     run('binder with saved hints', 2, spec=renamed, hints=alternate)
 run('truncated proof', trace=proof[:-1], hints=hints)

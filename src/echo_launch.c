@@ -5,7 +5,9 @@
 
 static const struct insn program[9467] = {
 #define RQ(op,k,j) {op,k,j,0},
-#ifdef HT_GOALS
+#ifdef HT_INTRO
+#include "intro.inc"
+#elif defined(HT_GOALS)
 #include "goals.inc"
 #else
 #include "echo.inc"

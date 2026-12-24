@@ -3,7 +3,11 @@
    The streaming mode returns to the proved arena builder. */
 static const struct insn general_program[9467] = {
 #define RQ(op,k,j) {op,k,j,0},
+#ifdef HT_INTRO
+#include "intro_general.inc"
+#else
 #include "general.inc"
+#endif
 #undef RQ
 };
 _Static_assert(sizeof(general_program)==9467*8,"general program length");

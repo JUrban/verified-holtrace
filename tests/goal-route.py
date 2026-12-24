@@ -2,10 +2,12 @@
 """The same native entry accepts both programs. Never retry a rejection."""
 from pathlib import Path
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 
 root = Path(__file__).resolve().parents[1]
-exe = root / 'build' / 'holtrace-goals'
+intro = sys.argv[1:] == ['--intro']
+exe = root / 'build' / ('holtrace-goals-intro' if intro else 'holtrace-goals')
 
 
 def run(label, *args, status=0, count=0, diagnostic=b''):
@@ -25,7 +27,10 @@ run('linked proofs', '--expect', '2', *many, count=2, diagnostic=b'general check
 run('cannot stream links', '--stream', *many, status=111)
 run('conflicting routes', '--general', '--stream', g, p, status=111)
 run('cannot use hints in general mode', '--general', '--hints', p, g, p, status=111)
-run('no fallback for missing pins', '--stream', g, p, status=100, diagnostic=b'streaming checker')
+if intro:
+    run('absent basis symbols', '--stream', g, p, count=2, diagnostic=b'streaming checker')
+else:
+    run('no fallback for missing pins', '--stream', g, p, status=100, diagnostic=b'streaming checker')
 
 with TemporaryDirectory() as d:
     gs, bs, hints = (Path(d)/x for x in ('goals.50','proof.50','answers'))

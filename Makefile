@@ -2707,3 +2707,27 @@ test-holtrace-goals-entry: holtrace-goals
 	python3 tests/goals-entry.py
 prove-holtrace-goals: audit
 	python3 scripts/wide.py --checker --compose --goals
+
+# Independent image for traces pruned without retaining C, A or D claims.
+.PHONY: holtrace-goals-intro link-holtrace-goals-intro prove-holtrace-goals-intro
+.PHONY: test-holtrace-goals-intro test-holtrace-goals-intro-entry test-holtrace-goals-intro-fermat
+holtrace-goals-intro: checker
+	$(MAKE) link-holtrace-goals-intro
+link-holtrace-goals-intro: build/requests.o build/requests-diagnostic.o build/scale_relay.bin build/reserve.bin build/typed-goals.h build/anchors.h
+	python3 scripts/intro.py
+	$(CC) -DHT_RESERVE -DHT_INTRO -c src/scale_call.S -o build/intro-call.o
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_RESERVE -DHT_GOALS -DHT_INTRO -c src/echo_launch.c -o build/intro-launch.o
+	$(CXX) $(CFLAGS) -std=c++17 -Ibuild -DHT_GOALS -DHT_INTRO src/echo_propose.cpp build/intro-launch.o build/intro-call.o build/requests.o build/requests-diagnostic.o -o build/holtrace-goals-intro
+	python3 scripts/check-requests-image.py --intro
+test-holtrace-goals-intro: holtrace-goals-intro build/reserve-test
+	build/reserve-test
+	python3 tests/requests.py --intro
+	python3 tests/requests-many.py --intro
+	python3 tests/goal-route.py --intro
+	python3 tests/goal-intro.py
+test-holtrace-goals-intro-entry: holtrace-goals-intro
+	python3 tests/goals-entry.py --intro --coin
+test-holtrace-goals-intro-fermat: holtrace-goals-intro
+	python3 tests/requests-many-fermat.py --intro
+prove-holtrace-goals-intro: audit
+	python3 scripts/wide.py --checker --compose --intro

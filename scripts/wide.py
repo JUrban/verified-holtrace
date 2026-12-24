@@ -143,6 +143,7 @@ def main():
     parser.add_argument("--many", action="store_true", help="prove the streaming checker for distinct requests")
     parser.add_argument("--arena", action="store_true", help="include the assembly arena builder")
     parser.add_argument("--goals", action="store_true", help="prove both modes at the shared x86 entry")
+    parser.add_argument("--intro", action="store_true", help="prove the separate pruned-declaration engine")
     args = parser.parse_args()
     if args.prepare:
         if not args.checker:
@@ -154,6 +155,8 @@ def main():
         parser.error("--deep requires --checker without profiling")
     if args.framer_task and not (args.checker and args.compose):
         parser.error("--framer-task needs --checker --compose")
+    if args.intro:
+        args.goals = True
     if args.goals:
         args.arena = True
     if args.arena:
@@ -353,6 +356,13 @@ def main():
                 if args.arena:
                     objects.append("build/reserve.o")
                     target = "holtrace-goals" if args.goals else "requests-arena"
+                if args.intro:
+                    import intro
+                    intro.prepare(root)
+                    once(root/"scripts/prove.sh", "HT_ECHO_GATE;HT_ECHO_SOUND;HT_ECHO_BACK;HT_ECHO_MACHINE;HT_MANY_GOALS_MACHINE;HT_RESERVE_WRITE;",
+                         "HT_ECHO_GATE;HT_ECHO_SOUND;HT_ECHO_BACK;HT_ECHO_MACHINE;HT_MANY_GOALS_MACHINE;"
+                         "HT_INTRO_STANDARD;HT_INTRO_NAMES;HT_INTRO_SPLIT;HT_LAW_END;"
+                         "HT_AN_FETCH_C;HT_AN_FETCH_D;HT_TD_MONITOR_SOURCE;HT_RESERVE_WRITE;")
                 subprocess.run(["make", "audit", *objects], cwd=root, check=True)
                 subprocess.run(["scripts/prove.sh", target], cwd=root, check=True)
                 return
