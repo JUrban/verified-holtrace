@@ -41,7 +41,6 @@ _Static_assert(offsetof(struct call,proof_length)==48 && offsetof(struct call,av
 _Static_assert(sizeof(struct call) == 48 && sizeof(struct verdict) == 16, "stream ABI");
 #define HT_EXTRA 0
 #endif
-#include "echo_hints.h"
 #ifdef HT_SHEET
 #include "echo_spawn.h"
 #endif
@@ -95,6 +94,8 @@ static const struct vector *unpack(struct input s, size_t *count, const char **s
     *suffix = (const char *)s.ptr;
     return *size == s.len ? v : NULL;
 }
+
+#include "echo_hints.h"
 
 static int report(uint64_t code, int expect, uint64_t expected) {
     if (expect && code-1!=expected) {
@@ -194,7 +195,7 @@ int main(int argc, char **argv) {
         fprintf(stderr,"no usable comparison hints\n");
         return 100;
     }
-    if (out) write_hints(fopen(out,"wbx"),out,rows,count,suffix,size);
+    if (out) save(out,rows,count,suffix,size);
     unsigned char *file=mmap(NULL,bs.len+size,PROT_READ|PROT_WRITE,
                              MAP_PRIVATE|MAP_ANONYMOUS,-1,0);
     if (file==MAP_FAILED) error("proof and appendix");

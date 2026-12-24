@@ -20,7 +20,14 @@ static void error(const char *s) {
     exit(111);
 }
 
+/* Only the split build passes open descriptors between processes.
+   Keep the original load function for the older launchers. */
+#if defined(HT_SHEET) || defined(HT_SEARCH)
 static struct input map_input(int fd, const char *path) {
+#else
+static struct input load(const char *path) {
+    int fd = open(path, O_RDONLY);
+#endif
     if (fd < 0) error(path);
     struct stat st;
     if (fstat(fd, &st) < 0) error(path);
@@ -33,17 +40,23 @@ static struct input map_input(int fd, const char *path) {
         p = mmap(NULL, st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
         if (p == MAP_FAILED) error(path);
     }
+#if !defined(HT_SHEET) && !defined(HT_SEARCH)
+    if (close(fd) < 0) error(path);
+#endif
     return (struct input){p, st.st_size};
 }
 
-static inline struct input load(const char *path) {
+#ifndef HT_SEARCH
+#ifdef HT_SHEET
+static struct input load(const char *path) {
     int fd = open(path, O_RDONLY);
     struct input s = map_input(fd, path);
     if (close(fd) < 0) error(path);
     return s;
 }
+#endif
 
-static inline uint64_t limit(const char *s) {
+static uint64_t limit(const char *s) {
     char *end;
     errno = 0;
     uint64_t value = strtoull(s, &end, 10);
@@ -59,7 +72,7 @@ static inline uint64_t limit(const char *s) {
 extern uint64_t rq_diagnose(const struct input *, uint64_t, unsigned char *,
                             unsigned char *, const struct insn *, uint64_t);
 
-static inline void diagnose(const struct input *files, uint64_t count, unsigned char *arena,
+static void diagnose(const struct input *files, uint64_t count, unsigned char *arena,
                      unsigned char *end, const struct insn *table, uint64_t ticks) {
     uint64_t n = rq_diagnose(files, count, arena, end, table, ticks);
     if (n == UINT64_MAX)
@@ -71,3 +84,4 @@ static inline void diagnose(const struct input *files, uint64_t count, unsigned 
     else
         fprintf(stderr, "diagnostic replay completed the goals stage within both VM limits\n");
 }
+#endif

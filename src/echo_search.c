@@ -1,4 +1,5 @@
 /* Companion of holtrace-goals. No checker is linked into this program. */
+#define HT_SEARCH
 #include "file_task.h"
 #include "request_io.h"
 #include "echo_standard.h"
@@ -12,6 +13,6 @@ int main(void) {
     const char *suffix=NULL;
     const struct vector *rows=ht_echo_propose(gs.ptr,gs.len,bs.ptr,bs.len,&count,&suffix,&size);
     if (!rows || !count || !size) return 100;
-    write_hints(stdout,"hint pipe",rows,count,suffix,size);
+    save("hint pipe",rows,count,suffix,size);
     return 0;
 }
