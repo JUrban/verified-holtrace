@@ -39,7 +39,7 @@ uses an import. Reversing the two proofs makes it fail.
 
 | Which program? | What the proof covers | Intended use |
 |---|---|---|
-| [`build/holtrace-goals`](MANY.md) | Both modes at a shared x86 entry, including arena setup in the streaming mode. | The usual starting point. |
+| [`build/holtrace-goals`](MANY.md) | One theorem for both modes, including the declaration scan and the memory setup in the streaming mode. | The usual starting point. |
 | `build/requests` | The x86 call on all the original file bytes, including the interpretation of the goals and the count. | Small traces and ordered proof files. |
 | [`build/requests-stream` and `build/requests-large`](STREAM.md) | The x86 call from both byte lists through the goals stage and the unchanged Fermat engine, including the count. | A short specification and a large proof whose final claim answers every request. |
 | [`build/requests-many`](MANY.md) | Both original files, the count and an earlier proof claim for every request. | A short specification and distinct goals anywhere in a large proof, with the streaming declaration restrictions. |
