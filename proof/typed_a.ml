@@ -74,7 +74,7 @@ let HT_TG_A_CALL = prove
 let HT_TG_A_OR_FAIL = prove
  (`!tag fresh pending. tag = word 65 ==>
     ht_tg_route tag fresh pending =
-      (if val fresh <= 1 /\ pending = word 0 then 162 else 61)`,
+      (if pending = word 0 then 162 else 61)`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN ASM_REWRITE_TAC[ht_tg_route;GSYM NOT_LE] THEN
   CONV_TAC WORD_REDUCE_CONV THEN REWRITE_TAC[ARITH] THEN
   REPEAT COND_CASES_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[]);;

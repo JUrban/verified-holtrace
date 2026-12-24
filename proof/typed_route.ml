@@ -1,6 +1,5 @@
-(* The pending definition flag has four cases. 0 and 1 retain the
-   classical behavior. Values >=2 reserve the next claim for A or D.
-   Only declarations and name records may intervene. *)
+(* Any declaration theorem can be left unpublished. A pending ordinary
+   inference still has to publish its claim before the next inference. *)
 needs "../../proof/typed_program.ml";;
 
 let ht_tg_route = new_definition
@@ -10,7 +9,6 @@ let ht_tg_route = new_definition
     if tag = word 116 then (if val fresh <= 1 then 56 else 96) else
     if 97 <= val tag then 56 else
     if tag = word 47 then 56 else
-    if 1 < val fresh then 61 else
     if tag = word 65 then (if pending = word 0 then 162 else 61) else
     if tag = word 68 then (if pending = word 0 then 74 else 61) else 56`;;
 
@@ -55,15 +53,11 @@ let HT_TG_ROUTE = prove
   ht_og_branch_tac HT_TG_EXEC `val(tag:int64) < 97` 8 THENL [ALL_TAC;ht_tg_done THEN ASM_ARITH_TAC] THEN
   ht_tg_eq 9 `tag:int64 = word 47` THENL
    [ht_tg_done THEN CONV_TAC WORD_REDUCE_CONV THEN CONV_TAC NUM_REDUCE_CONV THEN REWRITE_TAC[];
-    X86_STEPS_TAC HT_TG_EXEC [11;12]] THEN
-  RULE_ASSUM_TAC (REWRITE_RULE[VAL_WORD_SUB_EQ_0;VAL_WORD_1;GSYM LE_LT;NOT_LE]) THEN
-  ASM_CASES_TAC `1 < val(fresh:int64)` THEN
-  FIRST_X_ASSUM (fun th -> RULE_ASSUM_TAC(REWRITE_RULE[th]) THEN ASSUME_TAC th) THENL
-   [ht_tg_done THEN ASM_REWRITE_TAC[GSYM NOT_LT];ALL_TAC] THEN
-  ht_tg_eq 13 `tag:int64 = word 65` THENL
-   [X86_STEPS_TAC HT_TG_EXEC [15;16] THEN ht_tg_pending;
-    ht_tg_eq 15 `tag:int64 = word 68` THENL
-     [X86_STEPS_TAC HT_TG_EXEC [17;18] THEN ht_tg_pending;
+    X86_STEPS_TAC HT_TG_EXEC [11]] THEN
+  ht_tg_eq 12 `tag:int64 = word 65` THENL
+   [X86_STEPS_TAC HT_TG_EXEC [14;15] THEN ht_tg_pending;
+    ht_tg_eq 14 `tag:int64 = word 68` THENL
+     [X86_STEPS_TAC HT_TG_EXEC [16;17] THEN ht_tg_pending;
       ht_tg_done THEN ASM_REWRITE_TAC[GSYM NOT_LT]]]);;
 
 let HT_TG_RETURN = prove
@@ -97,7 +91,7 @@ let HT_TG_THRESHOLD = prove
  (`!ctx ds req s.
     3+LENGTH(FILTER ht_subset_entry ds) <= 2 EXP 64 /\ ht_dr_pending ctx ds req s ==>
     1 < val(read (memory :> bytes64 (word_add ctx (word 392))) s) /\
-    ~ht_full_replaceable req`,
+    ht_full_replaceable req`,
   REWRITE_TAC[ht_dr_pending] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_DR_MEMBER) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [ht_dr_row]) THEN
@@ -112,7 +106,6 @@ let HT_TG_STATUS = prove
     (ht_dr_pending ctx ds req s <=>
        1 < val(read (memory :> bytes64 (word_add ctx (word 392))) s)) /\
     (ht_full_replaceable req <=>
-       val(read (memory :> bytes64 (word_add ctx (word 392))) s) <= 1 /\
        read (memory :> bytes64 (word_add ctx (word 152))) s = word 0)`,
   REWRITE_TAC[ht_tg_status;LET_DEF;LET_END_DEF] THEN REPEAT GEN_TAC THEN
   DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC MP_TAC) THEN

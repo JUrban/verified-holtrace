@@ -362,21 +362,25 @@ let HT_MAPPED_INITIAL = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_mapped_initial;ht_arena_initial;LET_DEF;LET_END_DEF] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_MAP_CLEAR THEN ASM_REWRITE_TAC[]);;
 
-let ht_mapped_entry = new_definition
- `ht_mapped_entry pc ip r ra gs bs s <=>
+let ht_mapped_view = new_definition
+ `ht_mapped_view pc ip r ra gs bs buf s <=>
     ?extra l d t f n a ctx cfg ptr ws root pins axs vr vectors.
       rq_native_entry pc r l d t f n gs
-        (CONS (ht_echo_edge bs extra) (ht_scale_files (read memory s) ptr ws axs vectors)) s /\
+        (CONS (ht_echo_edge bs extra) (CONS buf (ht_scale_files (read memory s) ptr ws axs vectors))) s /\
       ht_echo_image (rq_decode_row (word t) (read memory s)) /\
       read RBX s = a /\ read R12 s = word(LENGTH (APPEND (bs:byte list) extra)) /\
       read R13 s = ctx /\ read RBP s = cfg /\ rq_get (read memory s) (r+16) = word ip /\
       ht_mapped_initial ip r l d s a (APPEND bs extra) ctx cfg ra ptr ws root pins axs vr vectors /\
       ht_arena_external ((ip+920)+579) (word(r+24)) a (APPEND bs extra) ctx ptr ws root pins axs vr vectors`;;
 
+let ht_mapped_entry = new_definition
+ `ht_mapped_entry pc ip r ra gs bs s <=>
+    ht_mapped_view pc ip r ra gs bs (ht_sheet val 2 bs) s`;;
+
 let HT_MAPPED_ENTRY = prove
  (`!pc ip r ra gs bs s.
     ht_mapped_entry pc ip r ra gs bs s ==> ht_arena_entry pc ip r ra gs bs s`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ht_mapped_entry;ht_arena_entry] THEN STRIP_TAC THEN
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_mapped_entry;ht_mapped_view;ht_arena_entry] THEN STRIP_TAC THEN
   MAP_EVERY EXISTS_TAC
     [`extra:byte list`;`l:num`;`d:num`;`t:num`;`f:num`;`n:num`;`a:int64`;`ctx:int64`;`cfg:int64`;
      `ptr:int64`;`ws:int16 list`;`root:int64`;`pins:((int64#byte list)#(int64#int16 list)#int64#int16 list)list`;

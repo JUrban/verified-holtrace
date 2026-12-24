@@ -2,6 +2,7 @@
    number. Subset claim vectors also expose the predicate, parameters
    and both conversion functions. They do not carry the display name. *)
 needs "../../proof/typed_task.ml";;
+needs "../../proof/intro_cover.ml";;
 needs "../../proof/typed_pins.ml";;
 
 let ht_entry_shape = new_recursive_definition ht_plain_entry_RECURSION
@@ -13,7 +14,7 @@ let HT_ANCHOR_SHAPE = prove
     ht_entry_shape (ht_translate d) = ht_entry_shape (ht_translate e)`,
   REPEAT GEN_TAC THEN STRUCT_CASES_TAC (SPEC `d:ht_entry` (cases "ht_entry")) THEN
   STRUCT_CASES_TAC (SPEC `e:ht_entry` (cases "ht_entry")) THEN
-  REWRITE_TAC[ht_anchor_words;HT_EXPECT_INJ;ht_anchor_fact;ht_defeq;
+  REWRITE_TAC[ht_anchor_words;HT_EXPECT_INJ;ht_anchor_fact;ht_user;ht_defeq;
     ht_bijections;LET_DEF;LET_END_DEF;SND;equation;term_DISTINCT;term_INJ;
     ht_const;CONS_11;type_INJ;HT_TYAPP_INJ;HT_ANCHOR_VARS] THEN
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[ht_translate;ht_entry_shape]);;

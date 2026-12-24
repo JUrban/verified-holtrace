@@ -56,17 +56,17 @@ let ht_wrap_protection th writes =
 
 let HT_WRAPB_PROTECTED = ht_wrap_protection HT_WRAPB
  `[(word_sub stack (word 144):int64,144);
-   (base,16*cap);(tbl,8*(2 EXP 24));(slots,8*limit);
+   (base,16*cap);(tbl,8*(2 EXP 28));(slots,8*limit);
    (word_add ctx (word 40),8);(word_add ctx (word 104),8)]`;;
 
 let HT_WRAPA_PROTECTED = ht_wrap_protection HT_WRAPA
  `[(word_sub stack (word 104):int64,104);
-   (nb,16*nc);(nh,8*(2 EXP 24));(base,16*cap);(tbl,8*(2 EXP 24));(slots,8*limit);
+   (nb,16*nc);(nh,8*(2 EXP 28));(base,16*cap);(tbl,8*(2 EXP 28));(slots,8*limit);
    (word_add ctx (word 8),8);(word_add ctx (word 40),8);(word_add ctx (word 104),8)]`;;
 
 let ht_term_writes =
  `[(word_sub stack (word 216):int64,216);
-   (base,16*cap);(heads,8*(2 EXP 24));(mb,8*slots);
+   (base,16*cap);(heads,8*(2 EXP 28));(mb,8*slots);
    (word_add ctx (word 72),8);(word_add ctx (word 128),8)]`;;
 
 let HT_WRAPC_PROTECTED = ht_wrap_protection HT_WRAPC ht_term_writes;;
@@ -75,7 +75,7 @@ let HT_WRAPF_PROTECTED = ht_wrap_protection HT_WRAPF ht_term_writes;;
 
 let HT_WRAPD_PROTECTED = ht_wrap_protection HT_WRAPD
  `[(word_sub stack (word 144):int64,144);
-   (nb,16*nc);(nh,8*(2 EXP 24));(base,16*cap);(heads,8*(2 EXP 24));(mb,8*slots);
+   (nb,16*nc);(nh,8*(2 EXP 28));(base,16*cap);(heads,8*(2 EXP 28));(mb,8*slots);
    (word_add ctx (word 8),8);(word_add ctx (word 72),8);(word_add ctx (word 128),8)]`;;
 
 let HT_DRIVE_PROTECTED = prove

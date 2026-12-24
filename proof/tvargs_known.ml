@@ -7,7 +7,7 @@ let ht_va_tables = new_definition
     (ctx,nb,nc,nh,tybase,tc,th,tb,tymax,base,cap,heads,mb,slots) s <=>
     ht_names_store names ctx nb nc nh s /\
     (?nw. ht_type_fields ctx tybase tc th tb tymax (LENGTH ks) nw s) /\
-    ht_dictionary (ht_hash tc) tc tybase th (2 EXP 24) ks s /\
+    ht_dictionary (ht_hash tc) tc tybase th (2 EXP 28) ks s /\
     ht_graph (ht_tykey names) types ks`;;
 
 let HT_VA_TABLES_KEEP = prove

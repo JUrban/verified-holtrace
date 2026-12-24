@@ -30,7 +30,7 @@ let HT_AN_ARCHIVE = prove
 let HT_AN_FAIL = prove
  (`!pc stack ra.
     ensures x86
-     (\s. bytes_loaded s (word pc) ht_anchor_mc /\ read RIP s = word(pc+74) /\
+     (\s. bytes_loaded s (word pc) ht_anchor_mc /\ read RIP s = word(pc+59) /\
           read RSP s = stack /\ read (memory :> bytes64 stack) s = ra /\ read RAX s = word 0)
      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\ read RAX s = word 0)
      ht_sm_return_frame`,
@@ -42,13 +42,14 @@ let ht_an_fetch_frame = new_definition
     MAYCHANGE [RIP;RAX;RSP;RCX;RSI] ,, MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
     MAYCHANGE [memory :> bytes64 (word_sub stack (word 8))]`;;
 
-let ht_an_fetch_spec =
+let ht_an_fetch_d_spec =
  `!pc stack ctx pin cells ends n used i.
     nonoverlapping (word pc,147) (word_sub stack (word 8),8) /\
     n < 2 EXP 64 /\ SUC used < 2 EXP 64 ==>
     ensures x86
-     (\s. bytes_loaded s (word pc) ht_anchor_mc /\ read RIP s = word(pc+74) /\
+     (\s. bytes_loaded s (word pc) ht_anchor_mc /\ read RIP s = word(pc+59) /\
           read RSP s = stack /\ read RAX s = word 1 /\ read RBX s = ctx /\
+          read (memory :> bytes64 (word_add ctx (word 392))) s = word 0 /\
           read (memory :> bytes64 (word_add ctx (word 176))) s = word n /\
           read (memory :> bytes64 (word_add ctx (word 184))) s = cells /\
           read (memory :> bytes64 (word_add ctx (word 200))) s = ends /\
@@ -60,8 +61,8 @@ let ht_an_fetch_spec =
           read (memory :> bytes64 (word_sub stack (word 8))) s = word(pc+121))
      (ht_an_fetch_frame stack)`;;
 
-let HT_AN_FETCH = prove
- (ht_an_fetch_spec,
+let HT_AN_FETCH_D = prove
+ (ht_an_fetch_d_spec,
   REWRITE_TAC[ht_an_fetch_frame;ht_boundary;SOME_FLAGS] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   SUBGOAL_THEN `word_add cells (word(8 * val(word(SUC used):int64) + 18446744073709551608)):int64 =
                 ht_cell cells used` ASSUME_TAC THENL
@@ -70,8 +71,59 @@ let HT_AN_FETCH = prove
     REWRITE_TAC[WORD_ADD] THEN CONV_TAC WORD_REDUCE_CONV THEN CONV_TAC WORD_RULE;ALL_TAC] THEN
   SUBGOAL_THEN `val(word n:int64) = n` ASSUME_TAC THENL
    [ASM_SIMP_TAC[VAL_WORD;DIMINDEX_64;MOD_LT];ALL_TAC] THEN
-  ENSURES_INIT_TAC "s0" THEN X86_STEPS_TAC HT_ANCHOR_EXEC (1--9) THEN ENSURES_FINAL_STATE_TAC THEN
+  ENSURES_INIT_TAC "s0" THEN X86_STEPS_TAC HT_ANCHOR_EXEC (1--11) THEN ENSURES_FINAL_STATE_TAC THEN
   ASM_REWRITE_TAC[] THEN TRY MONOTONE_MAYCHANGE_TAC THEN ht_an_displacement);;
+
+let HT_AN_FETCH_C = prove
+ (`!pc stack ctx pin i.
+    nonoverlapping (word pc,147) (word_sub stack (word 8),8) ==>
+    ensures x86
+     (\s. bytes_loaded s (word pc) ht_anchor_mc /\ read RIP s = word(pc+59) /\
+          read RSP s = stack /\ read RAX s = word 1 /\ read RBX s = ctx /\
+          read (memory :> bytes64 (word_add ctx (word 392))) s = word 1 /\
+          read (memory :> bytes64 (word_add ctx (word 496))) s = pin /\
+          read R14 s = word(SUC i))
+     (\s. read RIP s = word_sub (word pc) (word 9795) /\
+          read RSP s = word_sub stack (word 8) /\ read RAX s = word i /\ read RSI s = pin /\
+          read (memory :> bytes64 (word_sub stack (word 8))) s = word(pc+121))
+     (ht_an_fetch_frame stack)`,
+  REWRITE_TAC[ht_an_fetch_frame;SOME_FLAGS] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
+  ENSURES_INIT_TAC "s0" THEN X86_STEPS_TAC HT_ANCHOR_EXEC (1--8) THEN ENSURES_FINAL_STATE_TAC THEN
+  ASM_REWRITE_TAC[ADD1;WORD_ADD] THEN TRY MONOTONE_MAYCHANGE_TAC THEN
+  REWRITE_TAC[GSYM WORD_ADD_ASSOC] THEN ht_an_displacement THEN REWRITE_TAC[WORD_ADD_0]);;
+
+(* The comparison reads either the very slot installed by C or
+   the final cell of a freshly published singleton D theorem. *)
+let ht_an_reference = new_definition
+ `ht_an_reference ctx i s <=>
+    read (memory :> bytes64 (word_add ctx (word 392))) s = word 1 /\ read R14 s = word(SUC i) \/
+    read (memory :> bytes64 (word_add ctx (word 392))) s = word 0 /\
+    ?n used cells ends.
+      n < 2 EXP 64 /\ SUC used < 2 EXP 64 /\
+      read (memory :> bytes64 (word_add ctx (word 176))) s = word n /\
+      read (memory :> bytes64 (word_add ctx (word 184))) s = cells /\
+      read (memory :> bytes64 (word_add ctx (word 200))) s = ends /\
+      ht_boundary ends n s = word(SUC used) /\
+      read (memory :> bytes64 (ht_cell cells used)) s = word i`;;
+
+let ht_an_source = new_definition
+ `ht_an_source ctx tms tm s <=> ?i. ht_slot tms i tm /\ ht_an_reference ctx i s`;;
+
+let HT_AN_FETCH = prove
+ (`!pc stack ctx pin i.
+    nonoverlapping (word pc,147) (word_sub stack (word 8),8) ==>
+    ensures x86
+     (\s. bytes_loaded s (word pc) ht_anchor_mc /\ read RIP s = word(pc+59) /\
+          read RSP s = stack /\ read RAX s = word 1 /\ read RBX s = ctx /\
+          read (memory :> bytes64 (word_add ctx (word 496))) s = pin /\ ht_an_reference ctx i s)
+     (\s. read RIP s = word_sub (word pc) (word 9795) /\
+          read RSP s = word_sub stack (word 8) /\ read RAX s = word i /\ read RSI s = pin /\
+          read (memory :> bytes64 (word_sub stack (word 8))) s = word(pc+121))
+     (ht_an_fetch_frame stack)`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[ensures;ht_an_reference] THEN DISCH_TAC THEN
+  X_GEN_TAC `s:x86state` THEN STRIP_TAC THENL
+   [MP_TAC(SPEC_ALL HT_AN_FETCH_C);MP_TAC(SPEC_ALL HT_AN_FETCH_D)] THEN
+  ASM_REWRITE_TAC[ensures] THEN DISCH_THEN(MP_TAC o SPEC `s:x86state`) THEN ASM_REWRITE_TAC[]);;
 
 let HT_AN_FETCH_KEEP = prove
  (`!stack s t. ht_an_fetch_frame stack s t ==>

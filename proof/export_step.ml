@@ -16,7 +16,7 @@ let ht_ev_slash_place = new_definition
       [(ctx,352);(ids,8*(lc+1))] /\
     ALLPAIRS nonoverlapping [(word(pc+14613),LENGTH ht_slash_mc);(sp,8);(ctx,352);(ids,8*(lc+1));(classes,512)]
       (ht_slash_area sp lb lc lh) /\
-    ALL (nonoverlapping (word_sub sp (word 48),56)) [(lb,16*lc);(lh,8*(2 EXP 24))]`;;
+    ALL (nonoverlapping (word_sub sp (word 48),56)) [(lb,16*lc);(lh,8*(2 EXP 28))]`;;
 
 let ht_ev_step_spec =
  `!pool pc stack layout classes areas base cap cells ends room limit code keep lb lc lh ids.

@@ -16,11 +16,11 @@ let ht_project_loop = new_definition
     ht_dag names types named ts /\ LENGTH ts <= limit /\ used <= LENGTH ts /\
     named target t /\ target - used = n
     ==> ensures x86
-     (\s. bytes_loaded s (word pc) ht_project_mc /\ read RIP s = word(pc+12) /\
+     (\s. bytes_loaded s (word pc) ht_mproject_mc /\ read RIP s = word(pc+12) /\
           read RSP s = stack /\ read RDI s = p /\
           read RBX s = word used /\ read R12 s = word target /\ read R14 s = h /\ read R15 s = k /\
           ht_project_live p cap base tbl masks cache wire named types ts nodes ks used s)
-     (\s. read RIP s = word(pc+267) /\ read RSP s = stack /\ read RDI s = p /\
+     (\s. read RIP s = word(pc+326) /\ read RSP s = stack /\ read RDI s = p /\
           read R14 s = h /\ read R15 s = k /\
           ht_project_result p cap base tbl masks cache wire named types ts nodes used target t s)
      (ht_project_changes stack p cap base tbl masks cache limit)`;;
@@ -40,7 +40,7 @@ let ht_project_induct_spec =
 
 let ht_iteration = new_definition
  `ht_iteration pc p cap base tbl masks cache wire named types ts nodes used s <=>
-    read RIP s = word(pc+267) /\ read RAX s = word 0 \/
+    read RIP s = word(pc+326) /\ read RAX s = word 0 \/
     read RIP s = word(pc+12) /\ read RBX s = word(SUC used) /\
     ?ns ws. ht_project_live p cap base tbl masks cache wire named types ts ns ws (SUC used) s /\
             (!i u. nodes i u ==> ns i u)`;;
@@ -54,7 +54,7 @@ let HT_PROJECT_INDUCTION = prove
   REWRITE_TAC[ht_project_changes;ht_close_changes;ht_project_live;SOME_FLAGS] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_project_layout;ht_project_site;
-     ht_close_place;fst HT_PROJECT_EXEC;fst HT_CLOSE_EXEC;ALLPAIRS;ALL] o
+     ht_mclose_place;fst HT_MPROJECT_EXEC;fst HT_MCLOSE_EXEC;ALLPAIRS;ALL] o
      check (fun th -> fst(strip_comb(concl th)) = `ht_project_layout`)) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[HT_DAG_GRAPH] o
        check (fun th -> fst(strip_comb(concl th)) = `ht_dag`)) THEN
@@ -64,10 +64,10 @@ let HT_PROJECT_INDUCTION = prove
     ASM_REWRITE_TAC[];ALL_TAC] THEN
   SUBGOAL_THEN `target < 2 EXP 31 /\ used < 2 EXP 31` STRIP_ASSUME_TAC THENL
    [ASM_ARITH_TAC;ALL_TAC] THEN
-  REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] THEN
+  REWRITE_TAC[ht_mstore;ht_dictionary;ht_mmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] THEN
   ENSURES_INIT_TAC "s0" THEN
   X86_SUBROUTINE_SIM_TAC
-   (ht_project_mc,HT_PROJECT_EXEC,0,ht_project_mc,HT_PROJECT_NEXT)
+   (ht_mproject_mc,HT_MPROJECT_EXEC,0,ht_mproject_mc,HT_PROJECT_NEXT)
    [`pc:num`;`word used:int64`;`word target:int64`] 1 THEN
   RULE_ASSUM_TAC (REWRITE_RULE
     [MATCH_MP HT_PROJECT_U32 (ASSUME `used < 2 EXP 31`);
@@ -79,15 +79,15 @@ let HT_PROJECT_INDUCTION = prove
       `tbl:int64`;`masks:int64`;`cache:int64`;`used:num`;`target:num`;`t:term`;`s1:x86state`]
      HT_CACHE_READ) THEN
     ANTS_TAC THENL
-     [ASM_REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache];ALL_TAC] THEN
+     [ASM_REWRITE_TAC[ht_mstore;ht_dictionary;ht_mmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache];ALL_TAC] THEN
     DISCH_THEN(X_CHOOSE_THEN `j:num` STRIP_ASSUME_TAC) THEN
     STRIP_ASSUME_TAC(MATCH_MP HT_PROJECT_U32 (ASSUME `target < 2 EXP 31`)) THEN
     X86_SUBROUTINE_SIM_TAC
-     (ht_project_mc,HT_PROJECT_EXEC,0,ht_project_mc,HT_PROJECT_ANSWER)
+     (ht_mproject_mc,HT_MPROJECT_EXEC,0,ht_mproject_mc,HT_PROJECT_ANSWER)
      [`pc:num`;`p:int64`;`cache:int64`;`word target:int64`;`word j:int32`] 2 THEN
     ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[ht_project_result] THEN DISJ2_TAC THEN
     MAP_EVERY EXISTS_TAC [`nodes:num->ht_local->bool`;`ks:int64 list`] THEN
-    ASM_SIMP_TAC[ht_project_live;ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;
+    ASM_SIMP_TAC[ht_project_live;ht_mstore;ht_dictionary;ht_mmasks;HT_STORAGE;ht_key_reads;ht_heads;
       ht_cache;HT_PROJECT_U32;ARITH_RULE `b <= a ==> MAX a b = a`];ALL_TAC] THEN
   SUBGOAL_THEN `used < target /\ used < LENGTH(ts:int64 list) /\
                 SUC used <= LENGTH ts /\ n = SUC(target - SUC used)` STRIP_ASSUME_TAC THENL
@@ -96,9 +96,9 @@ let HT_PROJECT_INDUCTION = prove
    [MATCH_MP_TAC HT_GRAPH_TOTAL THEN
     MAP_EVERY EXISTS_TAC [`ht_key names types`;`ts:int64 list`] THEN ASM_REWRITE_TAC[LT_0];ALL_TAC] THEN
   X86_SUBROUTINE_SIM_TAC
-   (ht_project_mc,HT_PROJECT_EXEC,0,ht_project_mc,REWRITE_RULE
-    [ht_project_changes;ht_close_changes;ht_project_live;ht_lstore;ht_dictionary;
-      ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] ht_project_step_th)
+   (ht_mproject_mc,HT_MPROJECT_EXEC,0,ht_mproject_mc,REWRITE_RULE
+    [ht_project_changes;ht_close_changes;ht_project_live;ht_mstore;ht_dictionary;
+      ht_mmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] ht_project_step_th)
    [`pc:num`;`stack:int64`;`p:int64`;`cap:num`;`base:int64`;`tbl:int64`;`masks:int64`;
     `names:num->string->bool`;`named:num->term->bool`;`types:num->type->bool`;
     `nodes:num->ht_local->bool`;`ks:int64 list`;`used:num`;`word target:int64`;
@@ -108,13 +108,13 @@ let HT_PROJECT_INDUCTION = prove
    [ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[ht_project_result];ALL_TAC] THEN
   REMOVE_THEN "ih" (fun th -> ASSUME_TAC(MP (SPEC `target - SUC used` th)
      (ASSUME `n = SUC(target - SUC used)`))) THEN
-  RULE_ASSUM_TAC (REWRITE_RULE[ht_project_live;ht_lstore;ht_dictionary;ht_lmasks;
+  RULE_ASSUM_TAC (REWRITE_RULE[ht_project_live;ht_mstore;ht_dictionary;ht_mmasks;
                                HT_STORAGE;ht_key_reads;ht_heads;ht_cache]) THEN
   REPEAT(FIRST_X_ASSUM (CONJUNCTS_THEN ASSUME_TAC)) THEN
   X86_SUBROUTINE_SIM_TAC
-   (ht_project_mc,HT_PROJECT_EXEC,0,ht_project_mc,REWRITE_RULE
-    [ht_project_loop;ht_project_changes;ht_close_changes;ht_project_live;ht_lstore;ht_dictionary;
-      ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] (ASSUME `ht_project_loop (target - SUC used)`))
+   (ht_mproject_mc,HT_MPROJECT_EXEC,0,ht_mproject_mc,REWRITE_RULE
+    [ht_project_loop;ht_project_changes;ht_close_changes;ht_project_live;ht_mstore;ht_dictionary;
+      ht_mmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] (ASSUME `ht_project_loop (target - SUC used)`))
    [`pc:num`;`stack:int64`;`p:int64`;`cap:num`;`base:int64`;`tbl:int64`;`masks:int64`;
     `names:num->string->bool`;`named:num->term->bool`;`types:num->type->bool`;
     `ns:num->ht_local->bool`;`ws:int64 list`;`SUC used`;`target:num`;

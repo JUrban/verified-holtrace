@@ -16,7 +16,7 @@ let ht_complete_spec =
 
 let HT_COMPLETE = prove
  (ht_complete_spec,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ht_project_live;ht_lstore;ht_dictionary;HT_DAG_GRAPH;
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_project_live;ht_mstore;ht_dictionary;HT_DAG_GRAPH;
        ht_complete;WORD_RULE `word_add (word_add ctx (word 216)) (word 40):int64 =
                                word_add ctx (word 256)`] THEN
   STRIP_TAC THEN EXISTS_TAC `cache:int64` THEN ASM_REWRITE_TAC[] THEN

@@ -110,7 +110,7 @@ let HT_TD_BAD = prove
     WORD_RULE `word_add (word_sub s (word 16)) (word 8):int64 = word_sub s (word 8)`;
     WORD_RULE `word_add (word_sub s (word 8)) (word 8):int64 = s`] THEN STRIP_TAC THENL
    [ALL_TAC;MATCH_MP_TAC HT_TD_REJECT THEN ASM_REWRITE_TAC[ht_td_failed]] THEN
-  HT_CHAIN_TAC(REWRITE_RULE[ARITH_RULE `(pc+25720)+74=pc+25794`;
+  HT_CHAIN_TAC(REWRITE_RULE[ARITH_RULE `(pc+25720)+59=pc+25779`;
     WORD_RULE `word_add (word_sub s (word 8)) (word 8):int64 = s`]
     (SPECL [`pc+25720`;`word_sub (word_sub stack (word 24)) (word 8):int64`;
       `word(pc+54):int64`] HT_AN_FAIL)) THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN

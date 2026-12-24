@@ -71,30 +71,26 @@ let ht_anchor_saved = new_definition
  `ht_anchor_saved stack s t <=> ht_claim_regs s t /\ ht_protected [ht_an_scratch stack] s t`;;
 
 let ht_an_compare_spec =
- `!pc oldpc entry stack ra ctx pin n nb tb mb ptr ws names types nodes tms cells ends db used tm.
-    SUC used < 2 EXP 64 /\ SUC(LENGTH db) < 2 EXP 64 ==>
+ `!pc oldpc entry stack ra ctx pin n nb tb mb ptr ws names types nodes tms tm.
     ensures x86
      (\s. ht_an_ready pc oldpc entry stack ra ctx pin n nb tb mb ptr ws names types nodes tms s /\
-          read RIP s = word(pc+74) /\ read RSP s = stack /\ read RAX s = word 1 /\ read RBX s = ctx /\
-          read (memory :> bytes64 (word_add ctx (word 176))) s = word(SUC(LENGTH db)) /\
-          read (memory :> bytes64 (word_add ctx (word 184))) s = cells /\
-          read (memory :> bytes64 (word_add ctx (word 200))) s = ends /\
-          ht_archive cells ends (SUC used) tms (CONS ([],tm) db) s)
+          read RIP s = word(pc+59) /\ read RSP s = stack /\ read RAX s = word 1 /\ read RBX s = ctx /\
+          ht_an_source ctx tms tm s)
      (\s. read RIP s = word(pc+121) /\ read RSP s = stack /\
           (read RAX s = word 0 \/ read RAX s = word 1 /\ MAP val ws = ht_expected_term tm))
      (ht_anchor_saved stack)`;;
 
 let HT_AN_COMPARE = prove
  (ht_an_compare_spec,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ensures] THEN STRIP_TAC THEN
+  REPEAT GEN_TAC THEN REWRITE_TAC[ensures] THEN
   X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_AN_SPACE) THEN
   FIRST_ASSUM (fun h -> MAP_EVERY ASSUME_TAC (tl(tl(CONJUNCTS(REWRITE_RULE[ht_an_ready]
     (check (fun th -> fst(strip_comb(concl th)) = `ht_an_ready`) h)))))) THEN
-  MP_TAC(SPEC_ALL HT_AN_ARCHIVE) THEN ANTS_TAC THENL [ASM_REWRITE_TAC[];STRIP_TAC] THEN
+  FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [ht_an_source]) THEN
   FIRST_ASSUM (MP_TAC o SPEC `s:x86state`) THEN ANTS_TAC THENL
    [REWRITE_TAC[ht_protected];DISCH_THEN(STRIP_ASSUME_TAC o REWRITE_RULE[ht_an_cursor])] THEN
-  MP_TAC(INST [`SUC(LENGTH(db:(term list#term)list))`,`n:num`] (SPEC_ALL HT_AN_FETCH)) THEN
+  MP_TAC(SPEC_ALL HT_AN_FETCH) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
   X_GEN_TAC `t:x86state` THEN STRIP_TAC THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_AN_FETCH_KEEP) THEN

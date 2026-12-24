@@ -42,6 +42,6 @@ ht_record32:
 .Lbad:
     xor %eax,%eax
     ret
-    .org 87,0x90
+    .incbin "build/late.bin"
 .size ht_record32,.-ht_record32
 .section .note.GNU-stack,"",@progbits

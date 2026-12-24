@@ -18,6 +18,7 @@ let HT_TD_ZERO = prove
 
 let ht_td_contract = new_definition
  `ht_td_contract policy pc stack ctx state_ok keep goal <=>
+    (!s a bs st. state_ok a bs st s ==> ht_quartet_at pc stack s) /\
     (!s a bs st. state_ok a bs st s ==> keep s) /\
     (!s t. ht_drive_frame stack s t ==>
            (keep s ==> keep t) /\ (!a bs st. state_ok a bs st s ==> state_ok a bs st t)) /\
@@ -39,6 +40,7 @@ let ht_td_contract = new_definition
 
 let HT_TD_CONTRACT_TAC =
   REWRITE_TAC[ht_td_contract] THEN
+  DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "reader") MP_TAC) THEN
   DISCH_THEN(CONJUNCTS_THEN2 (LABEL_TAC "keep")
     (CONJUNCTS_THEN2 (LABEL_TAC "frame")
        (CONJUNCTS_THEN2 (LABEL_TAC "eof") (LABEL_TAC "next"))));;
@@ -97,6 +99,7 @@ let HT_TD_LOOP = prove
    [SUBST_ALL_TAC (ASSUME `bs:byte list = []`) THEN REWRITE_TAC[HT_TD_EMPTY] THEN
     USE_THEN "empty" (fun th -> MATCH_MP_TAC(SPECL [`st:ht_entry list#type list#term list#(term list#term)list#(num list)list#ht_request`;`a:int64`] th)) THEN ASM_REWRITE_TAC[];
     ALL_TAC] THEN
+  USE_THEN "reader" (fun h -> USE_THEN "state" (ASSUME_TAC o MATCH_MP h)) THEN
   USE_THEN "space" (fun th -> HT_CHAIN_TAC(SPEC `ctx:int64`
     (MATCH_MP HT_TD_BODY (CONJ (ASSUME `~(bs:byte list = [])`) th)))) THENL
    [ASM_REWRITE_TAC[];ALL_TAC] THEN

@@ -40,13 +40,18 @@ let ht_td_seed_words = new_definition
     read (memory :> bytes64 tybase) s = word 0 /\
     read (memory :> bytes64 (word_add tybase (word 8))) s = word 0 /\
     read (memory :> bytes64 (word_add tybase (word 16))) s = word 1 /\
-    read (memory :> bytes64 (word_add tybase (word 24))) s = word 1 /\
-    (!d. d < 2 EXP 24 ==> read (memory :> bytes64 (word_add tbl (word(8*d)))) s =
-      (if d = 0 then word 2 else word 0))`;;
+    read (memory :> bytes64 (word_add tybase (word 24))) s = word 2 /\
+    (!d. d < 2 EXP 28 ==> read (memory :> bytes64 (word_add tbl (word(8*d)))) s =
+      (if d = 0 then word 12884901892 else word 0))`;;
+
+let HT_COMPACT_SEED = prove
+ (`ht_filtered_word [(1,word 1);(0,word 0)] = word 12884901892`,
+  REWRITE_TAC[ht_filtered_word;ht_chain_mask;ht_chain_bit;ht_head;SND;FST;ARITH] THEN
+  CONV_TAC WORD_REDUCE_CONV THEN CONV_TAC NUM_REDUCE_CONV THEN CONV_TAC WORD_REDUCE_CONV);;
 
 let HT_TD_SEED_WORDS = prove
  (`!tybase tc tbl s. ht_td_seed_words tybase tc tbl s ==>
-     ht_dictionary (ht_hash tc) tc tybase tbl (2 EXP 24) [word 1;word 0] s`,
+     ht_dictionary (ht_hash tc) tc tybase tbl (2 EXP 28) [word 1;word 0] s`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_seed_words;ht_dictionary;ht_storage;ht_heads;
      HT_CANONICAL;ht_bucket;ht_records;LENGTH;MEM;FILTER;SND;HT_TD_SEED_HASH;
      EQT_ELIM (WORD_REDUCE_CONV `~(word 1:int64 = word 0)`)] THEN
@@ -56,7 +61,7 @@ let HT_TD_SEED_WORDS = prove
      [SUBST_ALL_TAC (SYM (ASSUME `0 = d`)) THEN ASM_REWRITE_TAC[HT_CHAIN_CONS;ht_head;FST;ARITH;WORD_ADD_0];
       ALL_TAC] THEN REWRITE_TAC[ht_chain;ht_links;MEM];
     DISCH_TAC THEN FIRST_X_ASSUM (MP_TAC o SPEC `d:num`) THEN ASM_REWRITE_TAC[] THEN
-    ASM_CASES_TAC `d = 0` THEN ASM_REWRITE_TAC[ht_head;FST;ARITH] THEN
+    ASM_CASES_TAC `d = 0` THEN ASM_REWRITE_TAC[HT_COMPACT_SEED;HT_FILTER_EMPTY;FST;ARITH] THEN
     ASM_MESON_TAC[ht_head]]);;
 
 let ht_td_blank = new_definition

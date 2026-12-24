@@ -41,7 +41,7 @@ let ht_ta_data_spec =
     read (memory :> bytes64 (word_add ctx (word 256))) s = cache /\
     read (memory :> bytes64 (word_add ctx (word 216))) s = base /\
     read (memory :> bytes64 (word_add ctx (word 248))) s = masks /\
-    ht_lstore named types nodes ks (word_add ctx (word 216)) cap base tbl masks s /\
+    ht_mstore named types nodes ks (word_add ctx (word 216)) cap base tbl masks s /\
     ht_codes names /\ ht_codes types /\
     ht_tb_ready tb tslots types tys s`;;
 
@@ -50,8 +50,8 @@ let HT_TA_DATA = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_ta_live] THEN STRIP_TAC THEN
   FIRST_ASSUM(STRIP_ASSUME_TAC o REWRITE_RULE[ht_project_live;GSYM WORD_ADD_ASSOC;GSYM WORD_ADD;
       ARITH_RULE `216+40=256`] o check (fun th -> fst(strip_comb(concl th)) = `ht_project_live`)) THEN
-  FIRST_ASSUM(STRIP_ASSUME_TAC o REWRITE_RULE[ht_lstore;ht_graph;GSYM WORD_ADD_ASSOC;GSYM WORD_ADD;
-      ARITH_RULE `216+32=248`] o check (fun th -> fst(strip_comb(concl th)) = `ht_lstore`)) THEN
+  FIRST_ASSUM(STRIP_ASSUME_TAC o REWRITE_RULE[ht_mstore;ht_graph;GSYM WORD_ADD_ASSOC;GSYM WORD_ADD;
+      ARITH_RULE `216+32=248`] o check (fun th -> fst(strip_comb(concl th)) = `ht_mstore`)) THEN
   FIRST_ASSUM(STRIP_ASSUME_TAC o REWRITE_RULE[HT_DAG_GRAPH] o
       check (fun th -> fst(strip_comb(concl th)) = `ht_dag`)) THEN
   ASM_REWRITE_TAC[] THEN MATCH_MP_TAC HT_TA_READY THEN

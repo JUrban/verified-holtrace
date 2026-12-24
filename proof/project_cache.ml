@@ -71,23 +71,3 @@ let HT_CACHE_NAMED = prove
       [`key:(num->term->bool)->int64->term->bool`;`ks:int64 list`] THEN
     ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC;
     ASM_MESON_TAC[ht_codes]]);;
-
-
-let HT_LSTORE_EXTEND = prove
- (`!named types nodes ks p cap base tbl masks s ns ts.
-    ht_codes named /\ ht_codes ns /\
-    (!i x. named i x ==> ns i x) /\ (!i x. types i x ==> ts i x) /\
-    ht_lstore named types nodes ks p cap base tbl masks s
-    ==> ht_lstore ns ts nodes ks p cap base tbl masks s`,
-  REWRITE_TAC[ht_lstore] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-  CONJ_TAC THENL
-   [MATCH_MP_TAC HT_LGRAPH_EXTEND THEN MAP_EVERY EXISTS_TAC
-     [`named:num->term->bool`;`types:num->type->bool`] THEN ASM_REWRITE_TAC[];
-    REWRITE_TAC[ht_lmasks] THEN REPEAT STRIP_TAC THEN
-    SUBGOAL_THEN `ht_free_mask (ht_named_id named) x = ht_free_mask (ht_named_id ns) x`
-     (SUBST1_TAC o SYM) THENL
-     [MATCH_MP_TAC HT_MASK_EXTEND THEN ASM_REWRITE_TAC[] THEN
-      ASM_MESON_TAC[HT_LGRAPH_COVER];
-      MATCH_MP_TAC HT_LMASK_READ THEN MAP_EVERY EXISTS_TAC
-       [`types:num->type->bool`;`nodes:num->ht_local->bool`;`ks:int64 list`] THEN
-      ASM_REWRITE_TAC[]]]);;

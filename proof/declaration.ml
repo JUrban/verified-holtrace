@@ -14,9 +14,9 @@ let HT_COMB_TYPED = prove
     ALL (nonoverlapping (word_sub stack (word 88),88))
       [(word pc,LENGTH ht_combine_mc);(a,LENGTH bs);(tbl,512);(tb,8 * LENGTH tys);
        (mb,8 * LENGTH tms);(tybase,16*LENGTH ks)] /\
-    nonoverlapping (base,16*cap) (heads,8*(2 EXP 24)) /\
+    nonoverlapping (base,16*cap) (heads,8*(2 EXP 28)) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_combine_mc);(word_sub stack (word 88),144)]
-                              [(base,16*cap);(heads,8*(2 EXP 24))]
+                              [(base,16*cap);(heads,8*(2 EXP 28))]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_combine_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
@@ -31,10 +31,10 @@ let HT_COMB_TYPED = prove
            ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s /\
            ht_arena tb tys s /\ ht_arena mb tms s /\
            ht_key_reads ks tybase s /\
-           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s)
+           ht_storage (ht_term_hash cap) ts base s /\ ht_heads (ht_term_hash cap) ts heads (2 EXP 28) s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\ read RDX s = word y /\
-           ht_intern_result (ht_hash cap) ts base heads (2 EXP 24)
-            (if Comb fn arg has_type ty then ht_intern (ht_hash cap) cap ts (ht_pack 2 i j) else NONE) s)
+           ht_intern_result (ht_term_hash cap) ts base heads (2 EXP 28)
+            (if Comb fn arg has_type ty then ht_intern (ht_term_hash cap) cap ts (ht_pack 2 i j) else NONE) s)
       (MAYCHANGE [RIP;RSP;RAX;RDI;RSI;RDX;RCX;R8;R9;R10;R11] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
        MAYCHANGE [memory :> bytes64 (word_sub stack (word 8));
@@ -48,7 +48,7 @@ let HT_COMB_TYPED = prove
                   memory :> bytes64 (word_sub stack (word 72));
                   memory :> bytes64 (word_sub stack (word 80));
                   memory :> bytes64 (word_sub stack (word 88));
-                  memory :> bytes64 (word_add heads (word(8*ht_hash cap (ht_pack 2 i j))))] ,,
+                  memory :> bytes64 (word_add heads (word(8*ht_term_hash cap (ht_pack 2 i j))))] ,,
        MAYCHANGE [memory :> bytes(base,16*cap)])`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN
   FIRST_ASSUM (fun th -> STRIP_ASSUME_TAC th THEN
@@ -119,7 +119,7 @@ let ht_comb_changes = new_definition
                   memory :> bytes64 (word_sub stack (word 72));
                   memory :> bytes64 (word_sub stack (word 80));
                   memory :> bytes64 (word_sub stack (word 88))] ,,
-       MAYCHANGE [memory :> bytes(heads,8*(2 EXP 24));
+       MAYCHANGE [memory :> bytes(heads,8*(2 EXP 28));
                   memory :> bytes(base,16*cap)])`;;
 
 let HT_COMB_FRAME_ACCEPT = prove
@@ -137,11 +137,11 @@ let HT_COMB_FRAME_ACCEPT = prove
                   memory :> bytes64 (word_sub stack (word 72));
                   memory :> bytes64 (word_sub stack (word 80));
                   memory :> bytes64 (word_sub stack (word 88));
-                  memory :> bytes64 (word_add heads (word(8*ht_hash cap (ht_pack 2 i j))))] ,,
+                  memory :> bytes64 (word_add heads (word(8*ht_term_hash cap (ht_pack 2 i j))))] ,,
        MAYCHANGE [memory :> bytes(base,16*cap)])
       subsumed ht_comb_changes stack base cap heads`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_comb_changes;SOME_FLAGS] THEN
-  ASSUME_TAC(SPECL [`cap:num`;`ht_pack 2 i j`] HT_HASH_BOUND) THEN
+  ASSUME_TAC(SPECL [`cap:num`;`ht_pack 2 i j`] HT_TERM_HASH_BOUND) THEN
   SUBSUMED_MAYCHANGE_TAC);;
 
 let HT_COMB_FRAME_REJECT = prove
@@ -168,8 +168,8 @@ let HT_COMB_OUTPUT = prove
     ht_dag names types nodes ts /\ nodes i fn /\ nodes j arg /\
     types y ty /\ y < 2 EXP 31 /\ LENGTH ts <= cap /\ cap < 2 EXP 31 /\
     read RDX s = word y /\
-    ht_intern_result (ht_hash cap) ts base heads (2 EXP 24)
-       (if Comb fn arg has_type ty then ht_intern (ht_hash cap) cap ts (ht_pack 2 i j) else NONE) s
+    ht_intern_result (ht_term_hash cap) ts base heads (2 EXP 28)
+       (if Comb fn arg has_type ty then ht_intern (ht_term_hash cap) cap ts (ht_pack 2 i j) else NONE) s
     ==> ht_decl_post names types nodes ts
           (if Comb fn arg has_type ty then SOME (Comb fn arg) else NONE) cap base heads s`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -194,9 +194,9 @@ let HT_COMB_UPDATE = prove
     ALL (nonoverlapping (word_sub stack (word 88),88))
       [(word pc,LENGTH ht_combine_mc);(a,LENGTH bs);(tbl,512);(tb,8 * LENGTH tys);
        (mb,8 * LENGTH tms);(tybase,16*LENGTH ks)] /\
-    nonoverlapping (base,16*cap) (heads,8*(2 EXP 24)) /\
+    nonoverlapping (base,16*cap) (heads,8*(2 EXP 28)) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_combine_mc);(word_sub stack (word 88),144)]
-                              [(base,16*cap);(heads,8*(2 EXP 24))]
+                              [(base,16*cap);(heads,8*(2 EXP 28))]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_combine_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
@@ -211,7 +211,7 @@ let HT_COMB_UPDATE = prove
            ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s /\
            ht_arena tb tys s /\ ht_arena mb tms s /\
            ht_key_reads ks tybase s /\
-           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s)
+           ht_storage (ht_term_hash cap) ts base s /\ ht_heads (ht_term_hash cap) ts heads (2 EXP 28) s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_decl_post names types nodes ts
             (if Comb fn arg has_type ty then SOME (Comb fn arg) else NONE) cap base heads s)
@@ -223,8 +223,8 @@ let HT_COMB_UPDATE = prove
     EXISTS_TAC (lhand(concl th)) THEN REWRITE_TAC[th]) THEN
   ENSURES_POSTCONDITION_TAC
     `\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\ read RDX s = word y /\
-         ht_intern_result (ht_hash cap) ts base heads (2 EXP 24)
-            (if Comb fn arg has_type ty then ht_intern (ht_hash cap) cap ts (ht_pack 2 i j) else NONE) s` THEN
+         ht_intern_result (ht_term_hash cap) ts base heads (2 EXP 28)
+            (if Comb fn arg has_type ty then ht_intern (ht_term_hash cap) cap ts (ht_pack 2 i j) else NONE) s` THEN
   BETA_TAC THEN CONJ_TAC THENL
    [REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
     MATCH_MP_TAC HT_COMB_OUTPUT THEN MAP_EVERY EXISTS_TAC [`y:num`;`i:num`;`j:num`] THEN
@@ -242,9 +242,9 @@ let HT_COMB_MALFORMED = prove
     ALL (nonoverlapping (word_sub stack (word 88),88))
       [(word pc,LENGTH ht_combine_mc);(a,LENGTH bs);(tbl,512);(tb,8 * LENGTH tys);
        (mb,8 * LENGTH tms);(tybase,16*LENGTH ks)] /\
-    nonoverlapping (base,16*cap) (heads,8*(2 EXP 24)) /\
+    nonoverlapping (base,16*cap) (heads,8*(2 EXP 28)) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_combine_mc);(word_sub stack (word 88),144)]
-                              [(base,16*cap);(heads,8*(2 EXP 24))]
+                              [(base,16*cap);(heads,8*(2 EXP 28))]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_combine_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
@@ -259,7 +259,7 @@ let HT_COMB_MALFORMED = prove
            ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s /\
            ht_arena tb tys s /\ ht_arena mb tms s /\
            ht_key_reads ks tybase s /\
-           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s)
+           ht_storage (ht_term_hash cap) ts base s /\ ht_heads (ht_term_hash cap) ts heads (2 EXP 28) s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_decl_post names types nodes ts NONE cap base heads s)
       (ht_comb_changes stack base cap heads)`,
@@ -269,7 +269,7 @@ let HT_COMB_MALFORMED = prove
     EXISTS_TAC (lhand(concl th)) THEN REWRITE_TAC[th]) THEN
   ENSURES_POSTCONDITION_TAC
     `\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\ read RAX s = word 0 /\
-         ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s` THEN
+         ht_storage (ht_term_hash cap) ts base s /\ ht_heads (ht_term_hash cap) ts heads (2 EXP 28) s` THEN
   BETA_TAC THEN CONJ_TAC THENL
    [REPEAT GEN_TAC THEN STRIP_TAC THEN
     ASM_REWRITE_TAC[ht_decl_post;VAL_WORD_0;ht_dictionary] THEN ASM_MESON_TAC[ht_dag];
@@ -282,7 +282,7 @@ let HT_COMB_MALFORMED = prove
            C_ARGUMENTS [a;word(LENGTH bs);tbl;word(LENGTH tys);tb;word(LENGTH tms)] s /\
            ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s /\
            ht_arena tb tys s /\ ht_arena mb tms s /\
-           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s` THEN
+           ht_storage (ht_term_hash cap) ts base s /\ ht_heads (ht_term_hash cap) ts heads (2 EXP 28) s` THEN
   BETA_TAC THEN CONJ_TAC THENL
    [MESON_TAC[];MATCH_MP_TAC HT_COMB_INVALID THEN
     ASM_REWRITE_TAC[ALL] THEN ASM_MESON_TAC[ALL]]);;
@@ -315,9 +315,9 @@ let HT_COMB_DECLARATION = prove
     ALL (nonoverlapping (word_sub stack (word 88),88))
       [(word pc,LENGTH ht_combine_mc);(a,LENGTH bs);(tbl,512);(tb,8 * LENGTH tys);
        (mb,8 * LENGTH tms);(tybase,16*LENGTH ks)] /\
-    nonoverlapping (base,16*cap) (heads,8*(2 EXP 24)) /\
+    nonoverlapping (base,16*cap) (heads,8*(2 EXP 28)) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_combine_mc);(word_sub stack (word 88),144)]
-                              [(base,16*cap);(heads,8*(2 EXP 24))]
+                              [(base,16*cap);(heads,8*(2 EXP 28))]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_combine_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
@@ -332,7 +332,7 @@ let HT_COMB_DECLARATION = prove
            ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s /\
            ht_arena tb tys s /\ ht_arena mb tms s /\
            ht_key_reads ks tybase s /\
-           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s)
+           ht_storage (ht_term_hash cap) ts base s /\ ht_heads (ht_term_hash cap) ts heads (2 EXP 28) s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_decl_post names types nodes ts
             (ht_read_tmline us vs (CONS 101 (MAP val bs))) cap base heads s)

@@ -49,10 +49,10 @@ let ht_constant_spec =
     ALL (nonoverlapping (word_sub stack (word 32),32))
       [(word pc,LENGTH ht_constant_mc);(a,LENGTH bs);(tbl,512);(tb,8*LENGTH tys);
        (tybase,16*LENGTH ks)] /\
-    nonoverlapping (base,16*cap) (heads,8*(2 EXP 24)) /\
-    ALL (nonoverlapping (mb,8*slots)) [(base,16*cap);(heads,8*(2 EXP 24))] /\
+    nonoverlapping (base,16*cap) (heads,8*(2 EXP 28)) /\
+    ALL (nonoverlapping (mb,8*slots)) [(base,16*cap);(heads,8*(2 EXP 28))] /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_constant_mc);(word_sub stack (word 32),104)]
-      [(base,16*cap);(heads,8*(2 EXP 24));(mb,8*slots)]
+      [(base,16*cap);(heads,8*(2 EXP 28));(mb,8*slots)]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_constant_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
@@ -68,7 +68,7 @@ let ht_constant_spec =
            C_ARGUMENTS [a;word(LENGTH bs);tbl;word(LENGTH tys);tb] s /\
            ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s /\ ht_arena tb tys s /\
            ht_key_reads ks tybase s /\
-           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s /\
+           ht_storage (ht_term_hash cap) ts base s /\ ht_heads (ht_term_hash cap) ts heads (2 EXP 28) s /\
            ht_arena mb tms s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_emit_post names types nodes vs ts (ht_read_tmline us vs (CONS 99 (MAP val bs)))
@@ -79,7 +79,7 @@ let ht_constant_spec =
                   memory :> bytes64 (word_sub stack (word 16));
                   memory :> bytes64 (word_sub stack (word 24));
                   memory :> bytes64 (word_sub stack (word 32))] ,,
-       MAYCHANGE [memory :> bytes(base,16*cap);memory :> bytes(heads,8*(2 EXP 24));
+       MAYCHANGE [memory :> bytes(base,16*cap);memory :> bytes(heads,8*(2 EXP 28));
                   memory :> bytes(mb,8*slots)])`;;
 let HT_CONSTANT_DECLARATION = prove
  (ht_constant_spec,

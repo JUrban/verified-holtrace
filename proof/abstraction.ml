@@ -40,7 +40,7 @@ let HT_ABS_TYPED = prove
          `SUC l`;`f:num`;`x:num`;`ty:type`;`typeof fn`;`typeof arg`;
          `tybase:int64`;`s:x86state`] HT_FUN_READ) THEN
     MP_TAC(SPECL [`names:num->string->bool`;`types:num->type->bool`;`nodes:num->term->bool`;
-         `ts:int64 list`;`SUC m`;`fn:term`;`ht_hash cap:int64->num`;`base:int64`;`s:x86state`]
+         `ts:int64 list`;`SUC m`;`fn:term`;`ht_term_hash cap:int64->num`;`base:int64`;`s:x86state`]
           HT_VAR_READ) THEN
     ASM_REWRITE_TAC[SUC_SUB1] THEN MESON_TAC[];ALL_TAC] THEN
   SUBGOAL_THEN `m < LENGTH (ts:int64 list) /\ l < LENGTH (ks:int64 list)`
@@ -65,7 +65,7 @@ let HT_ABS_TYPED = prove
 let HT_ABS_FRAME_ACCEPT = prove
  (ht_abs_goal HT_COMB_FRAME_ACCEPT,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_comb_changes;SOME_FLAGS] THEN
-  ASSUME_TAC(SPECL [`cap:num`;`ht_pack 3 i j`] HT_HASH_BOUND) THEN SUBSUMED_MAYCHANGE_TAC);;
+  ASSUME_TAC(SPECL [`cap:num`;`ht_pack 3 i j`] HT_TERM_HASH_BOUND) THEN SUBSUMED_MAYCHANGE_TAC);;
 
 let HT_ABS_UPDATE = prove
  (ht_abs_goal HT_COMB_UPDATE,
@@ -76,8 +76,8 @@ let HT_ABS_UPDATE = prove
     EXISTS_TAC (lhand(concl th)) THEN REWRITE_TAC[th]) THEN
   ENSURES_POSTCONDITION_TAC
     `\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\ read RDX s = word y /\
-         ht_intern_result (ht_hash cap) ts base heads (2 EXP 24)
-            (if ~(ht_abs_decl fn arg ty = NONE) then ht_intern (ht_hash cap) cap ts (ht_pack 3 i j) else NONE) s` THEN
+         ht_intern_result (ht_term_hash cap) ts base heads (2 EXP 28)
+            (if ~(ht_abs_decl fn arg ty = NONE) then ht_intern (ht_term_hash cap) cap ts (ht_pack 3 i j) else NONE) s` THEN
   BETA_TAC THEN CONJ_TAC THENL
    [REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
     MATCH_MP_TAC HT_DECL_OUTPUT THEN
@@ -99,7 +99,7 @@ let HT_ABS_MALFORMED = prove
     EXISTS_TAC (lhand(concl th)) THEN REWRITE_TAC[th]) THEN
   ENSURES_POSTCONDITION_TAC
     `\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\ read RAX s = word 0 /\
-         ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s` THEN
+         ht_storage (ht_term_hash cap) ts base s /\ ht_heads (ht_term_hash cap) ts heads (2 EXP 28) s` THEN
   BETA_TAC THEN CONJ_TAC THENL
    [REPEAT GEN_TAC THEN STRIP_TAC THEN
     ASM_REWRITE_TAC[ht_decl_post;VAL_WORD_0;ht_dictionary] THEN ASM_MESON_TAC[ht_dag];
@@ -112,7 +112,7 @@ let HT_ABS_MALFORMED = prove
            C_ARGUMENTS [a;word(LENGTH bs);tbl;word(LENGTH tys);tb;word(LENGTH tms)] s /\
            ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s /\
            ht_arena tb tys s /\ ht_arena mb tms s /\
-           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s` THEN
+           ht_storage (ht_term_hash cap) ts base s /\ ht_heads (ht_term_hash cap) ts heads (2 EXP 28) s` THEN
   BETA_TAC THEN CONJ_TAC THENL
    [MESON_TAC[];MATCH_MP_TAC HT_ABS_INVALID THEN
     ASM_REWRITE_TAC[ALL] THEN ASM_MESON_TAC[ALL]]);;

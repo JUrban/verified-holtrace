@@ -68,7 +68,7 @@ let HT_TD_USER_BODY = prove
   FIRST_ASSUM (ASSUME_TAC o CONJUNCT1 o REWRITE_RULE[LET_DEF;LET_END_DEF] o GEN_REWRITE_RULE I [ht_outer_qplace]) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [ht_td_selected]) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ASSUME `val(c:byte) = 100`;ht_td_sp;ht_td_ra;
-    ht_outer_select;ht_td_flag;ARITH] o GEN_REWRITE_RULE I [ht_td_chosen]) THEN
+    ht_late_select;ht_late_hit;ht_outer_select;ht_td_flag;ARITH] o GEN_REWRITE_RULE I [ht_td_chosen]) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [ht_full_live]) THEN
   ht_td_term_link_tac THEN
   let layout = mk_var("layout",type_of ht_layout_tm) in

@@ -1,17 +1,17 @@
 (* The caller supplies the dispatch code immediately after this prefix. *)
-needs "../../proof/record.ml";;
+needs "../../proof/quartet.ml";;
 
 let ht_drive_mc = define_assert_from_elf "ht_drive_mc" "../drive.o"
  ([0x53;0x41;0x54;0x41;0x55;0x48;0x89;0xd3;0xe8;0x4a;0x00;0x00;
    0x00;0x48;0x83;0xf8;0xff;0x74;0x3c;0x48;0x89;0xc6;0x48;0x85;
-   0xf6;0x74;0x28;0xe8;0x6e;0x00;0x00;0x00;0x48;0x85;0xc0;0x74;
+   0xf6;0x74;0x28;0xe8;0xd4;0x03;0x00;0x00;0x48;0x85;0xc0;0x74;
    0x2c;0x49;0x89;0xcc;0x49;0x89;0xd5;0x48;0x89;0xc2;0x48;0x89;
    0xd9;0xe8;0xaf;0x00;0x00;0x00;0x48;0x85;0xc0;0x74;0x16;0x4c;
    0x89;0xe7;0x4c;0x89;0xee;0xeb;0xd3;0x31;0xd2;0x48;0x89;0xd9;
    0xe8;0x98;0x00;0x00;0x00;0xeb;0x02;0x31;0xc0;0x41;0x5d;0x41;
    0x5c;0x5b;0xc3]
   @ map (dest_small_numeral o rand) (dest_list(rhs(concl ht_header_mc)))
-  @ map (dest_small_numeral o rand) (dest_list(rhs(concl ht_record_mc))));;
+  @ map (dest_small_numeral o rand) (dest_list(rhs(concl ht_frame_mc))));;
 
 let HT_DRIVE_EXEC = X86_MK_EXEC_RULE ht_drive_mc;;
 
@@ -82,21 +82,19 @@ let HT_RECORD_OPCODE = prove
 
 let ht_drive_body_spec =
  `!bs a pc stack ctx. ~(bs = []) /\ ht_drive_region a bs pc stack ==>
-    ensures x86 (\s. ht_drive_next a bs pc stack ctx s)
+    ensures x86 (\s. ht_drive_next a bs pc stack ctx s /\ ht_quartet_at pc stack s)
       (\s. ht_drive_route a pc stack ctx (ht_take_record bs) s)
       (ht_drive_frame stack)`;;
 
 let HT_DRIVE_BODY = prove
  (ht_drive_body_spec,
-  REWRITE_TAC[ht_drive_region;ht_drive_frame;ht_drive_next;ALL;
+  REWRITE_TAC[ht_drive_region;ht_drive_frame;ht_drive_next;REWRITE_RULE[bytes_loaded;fst HT_QUARTET_EXEC] ht_quartet_at;ALL;
               fst HT_DRIVE_EXEC;SOME_FLAGS;ht_input] THEN
   REPEAT STRIP_TAC THEN ENSURES_INIT_TAC "s0" THEN
   SUBGOAL_THEN `~(val(word(LENGTH(bs:byte list)):int64) = 0)` ASSUME_TAC THENL
    [ASM_SIMP_TAC[VAL_WORD;DIMINDEX_64;MOD_LT;LENGTH_EQ_NIL];ALL_TAC] THEN
   X86_STEPS_TAC HT_DRIVE_EXEC (1--3) THEN
-  X86_SUBROUTINE_SIM_TAC
-   (ht_drive_mc,HT_DRIVE_EXEC,142,ht_record_mc,REWRITE_RULE[ht_input] HT_RECORD_SUBROUTINE)
-   [`bs:byte list`;`a:int64`;`pc + 142`;`word_sub stack (word 8):int64`;`word(pc+32):int64`] 4 THEN
+  HT_QUARTET_CALL_TAC HT_DRIVE_EXEC THEN
   HT_PAIR_STACK_TAC THEN
   UNDISCH_TAC `ht_record_result a (ht_take_record bs) s4` THEN
   MP_TAC(ISPEC `ht_take_record bs` (cases "option")) THEN REWRITE_TAC[EXISTS_PAIR_THM] THEN

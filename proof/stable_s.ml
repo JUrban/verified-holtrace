@@ -22,7 +22,7 @@ let ht_sa_table_spec =
     bytes_loaded s (word pc) ht_srule_mc /\
     read (memory :> bytes64 (word_add ctx (word 120))) s = slots /\
     read (memory :> bytes64 (word_add ctx (word 256))) s = cache /\
-    ht_lstore named types nodes ks q cap base tbl masks s /\ cap < 2 EXP 31 /\
+    ht_mstore named types nodes ks q cap base tbl masks s /\ cap < 2 EXP 31 /\
     (!b l. roots b l ==> ht_sc_root slots cache nodes b l s)
     ==> ht_cv_data (pc+435) ctx slots cache base nodes p (HActS masks named types []) roots s`;;
 
@@ -33,7 +33,7 @@ let HT_SA_TABLE = prove
   REPEAT GEN_TAC THEN DISCH_TAC THEN
   MP_TAC(SPECL [`named:num->term->bool`;`types:num->type->bool`;`nodes:num->ht_local->bool`;
       `ks:int64 list`;`q:int64`;`cap:num`;`base:int64`;`tbl:int64`;`masks:int64`;
-      `val(i:int64)`;`a:ht_local`;`s:x86state`] HT_CLOSE_READ) THEN
+      `val(i:int64)`;`a:ht_local`;`s:x86state`] HT_MCLOSE_READ) THEN
   ASM_REWRITE_TAC[WORD_VAL] THEN MESON_TAC[]);;
 
 let ht_sa_copy_spec =
@@ -47,7 +47,7 @@ let HT_SA_LIVE_CODES = prove
  (`!p cap base tbl masks cache wire named types ts nodes ks n s.
     ht_project_live p cap base tbl masks cache wire named types ts nodes ks n s
     ==> ht_codes nodes`,
-  SIMP_TAC[ht_project_live;ht_lstore;ht_graph]);;
+  SIMP_TAC[ht_project_live;ht_mstore;ht_graph]);;
 
 let HT_SA_COPY = prove
  (ht_sa_copy_spec,

@@ -16,21 +16,21 @@ let HT_PUBLISH_EXEC = X86_MK_EXEC_RULE ht_publish_mc;;
 let ht_published = new_recursive_definition option_RECURSION
  `(ht_published cap ks base tbl ws slots NONE s <=>
      read RAX s = word 0 /\ ht_storage (ht_hash cap) ks base s /\
-     ht_heads (ht_hash cap) ks tbl (2 EXP 24) s /\ ht_arena slots ws s) /\
+     ht_heads (ht_hash cap) ks tbl (2 EXP 28) s /\ ht_arena slots ws s) /\
   (ht_published cap ks base tbl ws slots (SOME p) s <=>
      read RAX s = word(SND p) /\ read RDX s = word(LENGTH(FST p)) /\
-     ht_storage (ht_hash cap) (FST p) base s /\ ht_heads (ht_hash cap) (FST p) tbl (2 EXP 24) s /\
+     ht_storage (ht_hash cap) (FST p) base s /\ ht_heads (ht_hash cap) (FST p) tbl (2 EXP 28) s /\
      ht_arena slots (CONS (word(SND p)) ws) s)`;;
 
 let ht_publish_spec =
  `!ks k base cap tbl slots ws limit pc stack ra.
     LENGTH ks <= cap /\ cap < 2 EXP 31 /\ LENGTH ws <= limit /\ limit <= 2 EXP 61 /\
-    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 24)) /\
+    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 28)) /\
     nonoverlapping (slots,8*limit) (base,16*cap) /\
-    nonoverlapping (slots,8*limit) (tbl,8*(2 EXP 24)) /\
+    nonoverlapping (slots,8*limit) (tbl,8*(2 EXP 28)) /\
     nonoverlapping (word pc,LENGTH ht_publish_mc) (word_sub stack (word 16),16) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_publish_mc);(word_sub stack (word 16),40)]
-                      [(base,16*cap);(tbl,8*(2 EXP 24));(slots,8*limit)]
+                      [(base,16*cap);(tbl,8*(2 EXP 28));(slots,8*limit)]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_publish_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
@@ -38,7 +38,7 @@ let ht_publish_spec =
            read (memory :> bytes64 (word_add stack (word 8))) s = word(LENGTH ws) /\
            read (memory :> bytes64 (word_add stack (word 16))) s = word limit /\
            C_ARGUMENTS [base;word(LENGTH ks);word cap;k;tbl;slots] s /\
-           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s /\
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 28) s /\
            ht_arena slots ws s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_published cap ks base tbl ws slots
@@ -85,7 +85,7 @@ let HT_PUBLISH_SUBROUTINE = prove
   MP_TAC(SPECL [`ks:int64 list`;`cap:num`;`k:int64`;`ks':int64 list`;`j:num`]
                HT_NAME_BOUNDS) THEN
   ASM_REWRITE_TAC[ht_published;HT_ARENA_CONS;ht_arena;HT_STORAGE;ht_heads] THEN STRIP_TAC THEN
-  UNDISCH_TAC `ht_intern_result (ht_hash cap) ks base tbl (2 EXP 24)
+  UNDISCH_TAC `ht_intern_result (ht_hash cap) ks base tbl (2 EXP 28)
                 (ht_intern (ht_hash cap) cap ks k) s6` THEN
   ASM_REWRITE_TAC[ht_intern_result;HT_STORAGE;ht_heads] THEN STRIP_TAC THEN
   SUBGOAL_THEN `val(word(LENGTH(ks:int64 list)):int64) = LENGTH ks /\
@@ -126,7 +126,7 @@ let ht_type_post = new_definition
     else
      LENGTH us < limit /\
      ?types' ks' ws'.
-       ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks' s /\
+       ht_dictionary (ht_hash cap) cap base tbl (2 EXP 28) ks' s /\
        ht_graph (ht_tykey names) types' ks' /\ types' (val(read RAX s)) ty /\
        LENGTH ks' = val(read RDX s) /\ (!i x. types i x ==> types' i x) /\
        ht_arena slots ws' s /\ ht_entries (ht_type_slot types') (CONS ty us) ws')`;;
@@ -177,12 +177,12 @@ let HT_PUBLISH_TYPE = prove
     ht_codes names /\ ht_graph (ht_tykey names) types ks /\ ht_tykey names types k ty /\
     ht_entries (ht_type_slot types) us ws /\
     LENGTH ks <= cap /\ cap < 2 EXP 31 /\ LENGTH ws <= limit /\ limit <= 2 EXP 61 /\
-    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 24)) /\
+    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 28)) /\
     nonoverlapping (slots,8*limit) (base,16*cap) /\
-    nonoverlapping (slots,8*limit) (tbl,8*(2 EXP 24)) /\
+    nonoverlapping (slots,8*limit) (tbl,8*(2 EXP 28)) /\
     nonoverlapping (word pc,LENGTH ht_publish_mc) (word_sub stack (word 16),16) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_publish_mc);(word_sub stack (word 16),40)]
-                      [(base,16*cap);(tbl,8*(2 EXP 24));(slots,8*limit)]
+                      [(base,16*cap);(tbl,8*(2 EXP 28));(slots,8*limit)]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_publish_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
@@ -190,7 +190,7 @@ let HT_PUBLISH_TYPE = prove
            read (memory :> bytes64 (word_add stack (word 8))) s = word(LENGTH ws) /\
            read (memory :> bytes64 (word_add stack (word 16))) s = word limit /\
            C_ARGUMENTS [base;word(LENGTH ks);word cap;k;tbl;slots] s /\
-           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s /\
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 28) s /\
            ht_arena slots ws s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_type_post names types us ks ty base cap tbl slots limit s)

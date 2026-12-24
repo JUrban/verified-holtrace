@@ -5,13 +5,13 @@ needs "../../proof/wrapd.ml";;
 let ht_names_store = new_definition
  `ht_names_store names ctx nb nc nh s <=>
      ?ns. ht_name_fields ctx nb nc nh (LENGTH ns) s /\
-          ht_dictionary (ht_hash nc) nc nb nh (2 EXP 24) ns s /\
+          ht_dictionary (ht_hash nc) nc nb nh (2 EXP 28) ns s /\
           ht_graph ht_namekey names ns`;;
 
 let ht_types_store = new_definition
  `ht_types_store names types us ctx tybase tc th tb tymax s <=>
      ?ks tys. ht_type_fields ctx tybase tc th tb tymax (LENGTH ks) (LENGTH tys) s /\
-          ht_dictionary (ht_hash tc) tc tybase th (2 EXP 24) ks s /\
+          ht_dictionary (ht_hash tc) tc tybase th (2 EXP 28) ks s /\
           ht_graph (ht_tykey names) types ks /\
           LENGTH tys <= tymax /\ ht_arena tb tys s /\
           ht_entries (ht_type_slot types) us tys`;;
@@ -19,7 +19,7 @@ let ht_types_store = new_definition
 let ht_terms_store = new_definition
  `ht_terms_store names types nodes vs ctx base cap heads mb slots s <=>
      ?ts tms. ht_term_fields ctx base cap heads mb slots (LENGTH ts) (LENGTH tms) s /\
-          ht_dictionary (ht_hash cap) cap base heads (2 EXP 24) ts s /\
+          ht_dictionary (ht_term_hash cap) cap base heads (2 EXP 28) ts s /\
           ht_dag names types nodes ts /\
           LENGTH tms <= slots /\ ht_arena mb tms s /\
           ht_entries (ht_reference types nodes) vs tms`;;
@@ -120,7 +120,7 @@ let HT_DECLS_TERM = prove
 
 let ht_clear_heads = new_definition
  `ht_clear_heads tbl s <=>
-    !i. i < 2 EXP 24 ==> read (memory :> bytes64 (word_add tbl (word(8*i)))) s = word 0`;;
+    !i. i < 2 EXP 28 ==> read (memory :> bytes64 (word_add tbl (word(8*i)))) s = word 0`;;
 
 let HT_DECLS_EMPTY = prove
  (`!ctx nb nc nh tybase tc th tb tymax base cap heads mb slots s.

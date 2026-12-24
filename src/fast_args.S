@@ -36,6 +36,6 @@ ht_args32:
     ret
 .Lnext:
     .incbin "build/operand.bin"
-    .org 419,0x90
+    .incbin "build/octets-4.bin"
 .size ht_args32,.-ht_args32
 .section .note.GNU-stack,"",@progbits

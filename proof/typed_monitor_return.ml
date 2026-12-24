@@ -131,16 +131,16 @@ let ht_td_receipt_tac landing =
 let HT_TD_RECEIPT = prove (ht_td_receipt_spec,ht_td_receipt_tac ht_td_landing);;
 
 let HT_TD_MONITOR_DONE = prove
- (`!pc stack ctx ra b x y a bs u input s t.
+ (`!pc stack ctx ra b x y a bs u input s t tag.
     ht_td_receipt pc (word_sub stack (word 24)) ctx (ht_drive_saved stack ra b x y)
       u input T s /\ ht_outer_suffix a bs u input /\
-    read (memory :> bytes64 (word_add ctx (word 400))) s = word 116 /\
+    read (memory :> bytes64 (word_add ctx (word 400))) s = tag /\
     ht_td_exit_clear a bs pc stack (ht_td_monitor_writes stack ctx) /\
     ALL (nonoverlapping (word_add ctx (word 400),8)) (ht_td_monitor_writes stack ctx) /\
     ht_anchor_effect (word_sub (word_sub stack (word 24)) (word 8)) ctx s t /\
     read RIP t = word(pc+54) /\ read RSP t = word_sub stack (word 24) ==>
     ht_td_returned pc (word_sub stack (word 24)) ctx (ht_drive_saved stack ra b x y) u input t /\
-    read (memory :> bytes64 (word_add ctx (word 400))) t = word 116`,
+    read (memory :> bytes64 (word_add ctx (word 400))) t = tag`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_receipt;ht_td_exit_clear;ht_anchor_effect;ht_claim_regs;
      ht_td_returned;ht_drive_resume;GSYM ht_td_monitor_writes] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   let ws = `ht_td_monitor_writes stack ctx` and s = `s:x86state` in
@@ -157,7 +157,7 @@ let ht_td_published = `(ds:ht_entry list,tys:type list,tms:term list,
 let ht_td_monitor_return_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
-       u input ds tys tms db labels tm s.
+       u input ds tys tms db labels req tm tag s.
     ht_td_config job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors /\
     ht_td_monitor_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
@@ -165,18 +165,19 @@ let ht_td_monitor_return_spec =
     ht_td_receipt pc (word_sub stack (word 24)) (FST layout) (ht_drive_saved stack ra b x y)
        u input T s /\
     read RAX s = word 1 /\
-    read (memory :> bytes64 (word_add (FST layout) (word 400))) s = word 116 /\
+    read (memory :> bytes64 (word_add (FST layout) (word 400))) s = tag /\
     (?d. MEM d ds /\ tm = ht_anchor_fact d) /\
+    (ht_an_source (FST layout) tms tm s \/ req = HIdle /\ ?before. db = CONS ([],tm) before) /\
     ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
        ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
-       u input (ds,tys,tms,CONS ([],tm) db,labels,HIdle) s ==>
+       u input (ds,tys,tms,db,labels,req) s ==>
     eventually x86
      (\t. ht_td_returned pc (word_sub stack (word 24)) (FST layout) (ht_drive_saved stack ra b x y)
            u input t /\
-          read (memory :> bytes64 (word_add (FST layout) (word 400))) t = word 116 /\
+          read (memory :> bytes64 (word_add (FST layout) (word 400))) t = tag /\
           ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
            ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors
-           u input (ds,tys,tms,CONS ([],tm) db,labels,HIdle) t) s`;;
+           u input (ds,tys,tms,db,labels,req) t) s`;;
 
 let HT_TD_MONITOR_RETURN = prove
  (ht_td_monitor_return_spec,
@@ -189,6 +190,9 @@ let HT_TD_MONITOR_RETURN = prove
   FIRST_ASSUM (ASSUME_TAC o MATCH_MP HT_TD_PLACE) THEN
   FIRST_ASSUM (fun h -> FIRST_ASSUM (fun k ->
     STRIP_ASSUME_TAC(REWRITE_RULE[LENGTH](MATCH_MP HT_TD_COUNTS (CONJ h k))))) THEN
+  MP_TAC(SPECL ([ht_at_ctx;`ds:ht_entry list`;`req:ht_request`;`s:x86state`] @ ht_td_parts [6;7;8;9] @
+     [`tms:term list`;`db:(term list#term)list`;`tm:term`]) HT_TD_MONITOR_SOURCE) THEN
+  ANTS_TAC THENL [REPEAT CONJ_TAC THEN FIRST_ASSUM MATCH_ACCEPT_TAC;DISCH_TAC] THEN
   FIRST_ASSUM (ASSUME_TAC o CONJUNCT1 o MATCH_MP HT_OUTER_STASH o CONJUNCT1 o GEN_REWRITE_RULE I [HT_TD_SPLIT]) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [HT_OUTER_VIEW] o CONJUNCT1 o GEN_REWRITE_RULE I [HT_TD_SPLIT]) THEN
   FIRST_ASSUM (ASSUME_TAC o (fun h -> MATCH_MP
@@ -198,11 +202,11 @@ let HT_TD_MONITOR_RETURN = prove
     WORD_RULE `word_add (word_sub x (word 16)) (word 8):int64 = word_sub x (word 8)`] o
     GEN_REWRITE_RULE I [ht_td_receipt]) THEN
   MP_TAC(SPECL ([`pc:num`;ht_td_call_sp] @ ht_td_parts [4;32;33] @ [`tys:type list`;`tms:term list`] @
-    ht_td_parts [6;7;8;9] @ [`db:(term list#term)list`;`tm:term`;`ds:ht_entry list`]) HT_TD_MONITOR_CALL) THEN
+    [`tm:term`;`ds:ht_entry list`]) HT_TD_MONITOR_CALL) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
   X_GEN_TAC `t:x86state` THEN REWRITE_TAC[WORD_RULE `word_add (word_sub x y) y = x`] THEN STRIP_TAC THEN
   MP_TAC(SPECL ([`pc:num`;`stack:int64`;ht_at_ctx] @ ht_td_parts [17;18;19;20;0;1] @
-      [`u:int64`;`input:byte list`;`s:x86state`;`t:x86state`]) HT_TD_MONITOR_DONE) THEN
+      [`u:int64`;`input:byte list`;`s:x86state`;`t:x86state`;`tag:int64`]) HT_TD_MONITOR_DONE) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];STRIP_TAC] THEN
   MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN ASM_REWRITE_TAC[] THEN
   MATCH_MP_TAC HT_TD_MONITOR_KEEP THEN EXISTS_TAC `s:x86state` THEN ASM_REWRITE_TAC[]);;
@@ -248,10 +252,11 @@ let HT_TD_SINGLETON = prove
   FIRST_X_ASSUM (fun h -> STRIP_ASSUME_TAC(MATCH_MP h (ASSUME `~(read RAX s = word 0)`))) THEN
   ASM_CASES_TAC `watch:bool` THENL
    [MP_TAC(SPECL (ht_td_args @ [ht_td_next_ptr;`more:byte list`;`ds:ht_entry list`;`tys:type list`;
-      `tms:term list`;`db:(term list#term)list`;`labels:(num list)list`;`tm:term`;`s:x86state`])
+      `tms:term list`;`CONS ([]:term list,tm:term) db`;`labels:(num list)list`;`HIdle`;`tm:term`;`word 116:int64`;`s:x86state`])
       HT_TD_MONITOR_RETURN) THEN
     ANTS_TAC THENL
-     [RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `watch:bool`]) THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
+     [RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `watch:bool`]) THEN ASM_REWRITE_TAC[CONS_11] THEN DISJ2_TAC THEN
+      EXISTS_TAC `db:(term list#term)list` THEN REFL_TAC;ALL_TAC] THEN
     SPEC_TAC (`s:x86state`,`s:x86state`) THEN REWRITE_TAC[EVENTUALLY_IMP_EVENTUALLY] THEN
     X_GEN_TAC `t:x86state` THEN STRIP_TAC;
     FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ASSUME `~watch`;ht_td_sp;ht_td_ra;

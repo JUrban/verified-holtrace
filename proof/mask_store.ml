@@ -5,7 +5,7 @@ needs "../../proof/project_filter.ml";;
 
 let ht_mhash = new_definition
  `ht_mhash cap named types nodes =
-    ht_direct_hash (ht_hash cap) (2 EXP 24) (ht_direct_key named) named types nodes`;;
+    ht_direct_hash (ht_near cap) (2 EXP 28) (ht_direct_key named) named types nodes`;;
 
 let ht_mmasks = new_definition
  `ht_mmasks named nodes n masks s <=>
@@ -21,7 +21,7 @@ let ht_mstore = new_definition
     read (memory :> bytes64 (word_add p (word 16))) s = word cap /\
     read (memory :> bytes64 (word_add p (word 24))) s = tbl /\
     read (memory :> bytes64 (word_add p (word 32))) s = masks /\
-    ht_dictionary (ht_mhash cap named types nodes) cap base tbl (2 EXP 24) ks s /\
+    ht_dictionary (ht_mhash cap named types nodes) cap base tbl (2 EXP 28) ks s /\
     ht_mmasks named nodes (LENGTH ks) masks s`;;
 
 let ht_moutput = new_definition
@@ -38,13 +38,13 @@ let ht_mintern_spec =
     ht_lkey named types nodes k t /\
     word_zx (flag:int64) = ht_proj_mask (ht_named_id named) t /\
     cap < 2 EXP 31 /\
-    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 24)) /\
+    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 28)) /\
     ALLPAIRS nonoverlapping [(p,40);(masks,4*(cap+1))]
-                            [(base,16*cap);(tbl,8*(2 EXP 24))] /\
+                            [(base,16*cap);(tbl,8*(2 EXP 28))] /\
     nonoverlapping (p,40) (masks,4*(cap+1)) /\
     nonoverlapping (word pc,LENGTH ht_lintern_mc) (word_sub stack (word 16),16) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_lintern_mc);(word_sub stack (word 16),24)]
-                 [(p,40);(masks,4*(cap+1));(base,16*cap);(tbl,8*(2 EXP 24))]
+                 [(p,40);(masks,4*(cap+1));(base,16*cap);(tbl,8*(2 EXP 28))]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_lintern_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
@@ -58,16 +58,16 @@ let ht_mintern_spec =
        MAYCHANGE [memory :> bytes64 (word_add p (word 8))] ,,
        MAYCHANGE [memory :> bytes(word_sub stack (word 16),16);
                   memory :> bytes(masks,4*(cap+1));
-                  memory :> bytes(tbl,8*(2 EXP 24));memory :> bytes(base,16*cap)])`;;
+                  memory :> bytes(tbl,8*(2 EXP 28));memory :> bytes(base,16*cap)])`;;
 
 
 let HT_MHASH_SELECT = prove
  (`!named types nodes ks cap k t.
     ht_codes named /\ ht_codes types /\ ht_graph (ht_lkey named types) nodes ks /\
     ht_lkey named types nodes k t /\ ~ht_direct_key named t
-    ==> ht_hash cap k = ht_mhash cap named types nodes k`,
+    ==> ht_near cap k = ht_mhash cap named types nodes k`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN REWRITE_TAC[ht_mhash] THEN
-  MP_TAC (SPECL [`ht_hash cap`;`2 EXP 24`;`ht_direct_key named`;
+  MP_TAC (SPECL [`ht_near cap`;`2 EXP 28`;`ht_direct_key named`;
       `named:num->term->bool`;`types:num->type->bool`;`nodes:num->ht_local->bool`;
       `k:int64`;`t:ht_local`] HT_DIRECT_SELECT) THEN
   ASM_MESON_TAC[ht_graph]);;

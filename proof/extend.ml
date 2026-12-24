@@ -29,10 +29,10 @@ let ht_extend_spec =
       [(word pc,LENGTH mc);(a,LENGTH bs);(tbl,512);(tb,8 * LENGTH tys);
        (tybase,16*LENGTH ks)] /\
     nonoverlapping (mb,8*slots) (base,16*cap) /\
-    nonoverlapping (mb,8*slots) (heads,8*(2 EXP 24)) /\
-    nonoverlapping (base,16*cap) (heads,8*(2 EXP 24)) /\
+    nonoverlapping (mb,8*slots) (heads,8*(2 EXP 28)) /\
+    nonoverlapping (base,16*cap) (heads,8*(2 EXP 28)) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH mc);(word_sub stack (word 152),216)]
-                              [(base,16*cap);(heads,8*(2 EXP 24));(mb,8*slots)]
+                              [(base,16*cap);(heads,8*(2 EXP 28));(mb,8*slots)]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) mc /\
            read RIP s = word pc /\ read RSP s = stack /\
@@ -48,14 +48,14 @@ let ht_extend_spec =
            ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s /\
            ht_arena tb tys s /\ ht_arena mb tms s /\
            ht_key_reads ks tybase s /\
-           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s)
+           ht_storage (ht_term_hash cap) ts base s /\ ht_heads (ht_term_hash cap) ts heads (2 EXP 28) s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_emit_post names types nodes vs ts
             (ht_read_tmline us vs (CONS octet (MAP val bs))) mb slots cap base heads s)
       (MAYCHANGE [RIP;RSP;RAX;RDI;RSI;RDX;RCX;R8;R9;R10;R11] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
        MAYCHANGE [memory :> bytes(word_sub stack (word 152),152);
-                  memory :> bytes(heads,8*(2 EXP 24));
+                  memory :> bytes(heads,8*(2 EXP 28));
                   memory :> bytes(base,16*cap);memory :> bytes(mb,8*slots)])`;;
 
 let ht_extend_goal mc op =

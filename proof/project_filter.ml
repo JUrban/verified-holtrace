@@ -16,14 +16,14 @@ let ht_proj_mask = new_recursive_definition ht_local_RECURSION
   (ht_proj_mask h (HEq ty) = word 0) /\
   (ht_proj_mask h (HSel ty) = word 0) /\
   (ht_proj_mask h (HApp x y) = word_or (ht_proj_mask h x) (ht_proj_mask h y)) /\
-  (ht_proj_mask h (HLam ty body) = word_or (ht_proj_mask h body) (word(2 EXP 31)))`;;
+  (ht_proj_mask h (HLam ty body) = word_or (ht_proj_mask h body) (word(2 EXP 15)))`;;
 
 let HT_PROJ_MASK_BIT = prove
  (`!t h n. bit n (ht_proj_mask h t) <=>
-    bit n (ht_free_mask h t) \/ (n = 31 /\ ht_has_lam t)`,
+    bit n (ht_free_mask h t) \/ (n = 15 /\ ht_has_lam t)`,
   MATCH_MP_TAC ht_local_INDUCT THEN
   REWRITE_TAC[ht_proj_mask;ht_has_lam;ht_free_mask;BIT_WORD_OR_ALT;BIT_WORD_POW2;
-              DIMINDEX_32;ARITH_RULE `31 < 32`] THEN MESON_TAC[]);;
+              DIMINDEX_32;ARITH_RULE `15 < 32`] THEN MESON_TAC[]);;
 
 let HT_PROJ_MASK_SKIP = prove
  (`!t h v k. ~bit (h v MOD 32) (ht_proj_mask h t)
@@ -46,11 +46,11 @@ let HT_PROJ_PLAIN = prove
               UNWIND_THM1;UNWIND_THM2] THEN MESON_TAC[]);;
 
 let ht_direct_key = new_definition
- `ht_direct_key named x <=> ht_plain_local x /\ ~bit 31 (ht_proj_mask (ht_named_id named) x)`;;
+ `ht_direct_key named x <=> ht_plain_local x /\ ~bit 15 (ht_proj_mask (ht_named_id named) x)`;;
 
 let HT_DIRECT_BRANCH = prove
  (`!named t. ht_direct_key named (ht_localize t []) <=>
-         ~bit 31 (ht_proj_mask (ht_named_id named) (ht_localize t []))`,
+         ~bit 15 (ht_proj_mask (ht_named_id named) (ht_localize t []))`,
   REWRITE_TAC[ht_direct_key;HT_PROJ_PLAIN;HT_PROJ_MASK_BIT] THEN MESON_TAC[]);;
 
 let HT_DIRECT_CHECK = prove
@@ -104,7 +104,7 @@ let HT_PROJECT_APPEND = prove
     (!l. hash l < bins) /\ ht_codes named /\ ht_codes types /\
     ht_graph (ht_lkey named types) nodes ks /\ ht_plain_prefix named nodes used /\
     named (SUC used) t /\ ht_lkey named types nodes k (ht_localize t []) /\
-    ~bit 31 (ht_proj_mask (ht_named_id named) (ht_localize t [])) /\
+    ~bit 15 (ht_proj_mask (ht_named_id named) (ht_localize t [])) /\
     LENGTH ks < cap /\
     ht_dictionary (ht_direct_hash hash bins (ht_direct_key named) named types nodes)
         cap base tbl bins ks s /\

@@ -14,7 +14,7 @@ let ht_tybuild_out = new_definition
  `ht_tybuild_out names types ty ctx base cap tbl slots limit ws s <=>
     read RAX s = word 0 \/
     ?ns ks. ht_type_fields ctx base cap tbl slots limit (LENGTH ks) (LENGTH ws) s /\
-            ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks s /\
+            ht_dictionary (ht_hash cap) cap base tbl (2 EXP 28) ks s /\
             ht_graph (ht_tykey names) ns ks /\ ns (val(read RAX s)) ty /\
             (!i u. types i u ==> ns i u) /\ ht_arena slots ws s`;;
 
@@ -22,17 +22,17 @@ let ht_tybuild_spec =
  `!names types ty k ctx base cap tbl slots limit ks ws pc stack ra.
     ht_codes names /\ ht_graph (ht_tykey names) types ks /\ ht_tykey names types k ty /\
     LENGTH ks <= cap /\ cap < 2 EXP 31 /\ LENGTH ws <= limit /\ limit <= 2 EXP 61 /\
-    PAIRWISE nonoverlapping [(ctx,152);(base,16*cap);(tbl,8*(2 EXP 24));(slots,8*limit)] /\
+    PAIRWISE nonoverlapping [(ctx,152);(base,16*cap);(tbl,8*(2 EXP 28));(slots,8*limit)] /\
     nonoverlapping (word pc,LENGTH ht_tybuild_mc) (word_sub stack (word 8),8) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_tybuild_mc);(word_sub stack (word 8),16)]
-                      [(ctx,152);(base,16*cap);(tbl,8*(2 EXP 24));(slots,8*limit)]
+                      [(ctx,152);(base,16*cap);(tbl,8*(2 EXP 28));(slots,8*limit)]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_tybuild_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
            read (memory :> bytes64 stack) s = ra /\
            read RBX s = ctx /\ read RCX s = k /\
            ht_type_fields ctx base cap tbl slots limit (LENGTH ks) (LENGTH ws) s /\
-           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s /\
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 28) s /\
            ht_arena slots ws s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_tybuild_out names types ty ctx base cap tbl slots limit ws s)
@@ -76,7 +76,7 @@ let HT_TYBUILD = prove
   ASM_SIMP_TAC[HT_TY_CODEC] THEN STRIP_TAC THEN
   MP_TAC(SPECL [`ks:int64 list`;`cap:num`;`k:int64`;`ks':int64 list`;`j:num`]
                HT_NAME_BOUNDS) THEN ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
-  UNDISCH_TAC `ht_intern_result (ht_hash cap) ks base tbl (2 EXP 24)
+  UNDISCH_TAC `ht_intern_result (ht_hash cap) ks base tbl (2 EXP 28)
                 (ht_intern (ht_hash cap) cap ks k) s6` THEN
   ASM_REWRITE_TAC[ht_intern_result;HT_STORAGE;ht_heads] THEN STRIP_TAC THEN
   SUBGOAL_THEN `val(word j:int64) = j /\ ~(j=0)` STRIP_ASSUME_TAC THENL
@@ -97,7 +97,7 @@ let ht_ty_writes = new_definition
  `ht_ty_writes (ctx:int64,nb:int64,nc:num,nh:int64,tybase:int64,tc:num,th:int64,
                   tb:int64,tymax:num,base:int64,cap:num,heads:int64,mb:int64,slots:num) stack =
     [(word_sub stack (word 8):int64,8);(word_add ctx (word 40),8);
-     (tybase,16*tc);(th,8*(2 EXP 24))]`;;
+     (tybase,16*tc);(th,8*(2 EXP 28))]`;;
 
 let ht_ty_frame = new_definition
  `ht_ty_frame layout stack s t <=>

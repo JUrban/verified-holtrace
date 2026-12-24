@@ -262,8 +262,9 @@ int main(int argc, char **argv) {
     /* Bool and the private Ind leaf both hash to bucket zero. Their
        physical IDs are 1 and 2. Neither has a wire slot yet. */
     struct ht_pool *types=&s.rules.decl.types;
-    types->records[1]=(struct ht_record){1,1};
-    types->heads[0]=types->used=2;
+    types->records[1]=(struct ht_record){1,2};
+    types->heads[0]=(3ULL<<32)|4;
+    types->used=2;
 #endif
 #ifdef HT_FILE_TASK
     /* Include the prospective slot in the disjoint operator region. */

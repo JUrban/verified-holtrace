@@ -1,23 +1,23 @@
-(* The sign bit separates direct writes from collision-checked probes.
+(* Bit 15 separates direct writes from collision-checked probes.
    The two primitive constants jump directly to the write path. *)
 needs "../../proof/mask_append.ml";;
 
 let ht_mchoice = new_definition
  `ht_mchoice pc flag (rip:int64) <=>
-    rip = word(pc+234) \/ rip = word(pc+238) /\ ~bit 31 (word_zx (flag:int64):int32)`;;
+    rip = word(pc+232) \/ rip = word(pc+238) /\ ~bit 15 (word_zx (flag:int64):int32)`;;
 
 let HT_MCLASSIFY = prove
  (`!pc flag.
     ensures x86
       (\s. bytes_loaded s (word pc) ht_mproject_mc /\
            ht_mchoice pc flag (read RIP s) /\ read RDX s = flag)
-      (\s. read RIP s = (if bit 31 (word_zx flag:int32) then word(pc+285) else word(pc+238)))
+      (\s. read RIP s = (if bit 15 (word_zx flag:int32) then word(pc+285) else word(pc+238)))
       (MAYCHANGE [RIP] ,, MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`,
   REWRITE_TAC[SOME_FLAGS;ht_mchoice] THEN REPEAT GEN_TAC THEN ENSURES_INIT_TAC "s0" THEN
   FIRST_X_ASSUM (DISJ_CASES_THEN STRIP_ASSUME_TAC) THENL
    [X86_STEPS_TAC HT_MPROJECT_EXEC [1;2];ALL_TAC] THEN
   ENSURES_FINAL_STATE_TAC THEN
-  ASM_REWRITE_TAC[GSYM MSB_IVAL;DIMINDEX_32;ARITH]);;
+  ASM_REWRITE_TAC[DIMINDEX_32;ARITH]);;
 
 let HT_MCALL = prove
  (`!pc stack. nonoverlapping (word_sub stack (word 8),8) (word pc,LENGTH ht_mproject_mc)
@@ -37,13 +37,13 @@ let ht_memit_spec =
     named (SUC used) t /\ ht_lkey named types nodes k (ht_localize t []) /\
     word_zx (flag:int64) = ht_proj_mask (ht_named_id named) (ht_localize t []) /\
     cap < 2 EXP 31 /\
-    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 24)) /\
+    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 28)) /\
     ALLPAIRS nonoverlapping [(p,40);(masks,4*(cap+1))]
-                           [(base,16*cap);(tbl,8*(2 EXP 24))] /\
+                           [(base,16*cap);(tbl,8*(2 EXP 28))] /\
     nonoverlapping (p,40) (masks,4*(cap+1)) /\
     nonoverlapping (word pc,LENGTH ht_mproject_mc) (word_sub stack (word 24),24) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_mproject_mc);(word_sub stack (word 24),24)]
-                 [(p,40);(masks,4*(cap+1));(base,16*cap);(tbl,8*(2 EXP 24))]
+                 [(p,40);(masks,4*(cap+1));(base,16*cap);(tbl,8*(2 EXP 28))]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_mproject_mc /\ ht_mchoice pc flag (read RIP s) /\
            read RSP s = stack /\ read RDI s = p /\ read RSI s = k /\ read RDX s = flag /\
@@ -56,7 +56,7 @@ let ht_memit_spec =
        MAYCHANGE [memory :> bytes64 (word_add p (word 8))] ,,
        MAYCHANGE [memory :> bytes(word_sub stack (word 24),24);
                   memory :> bytes(masks,4*(cap+1));
-                  memory :> bytes(tbl,8*(2 EXP 24));memory :> bytes(base,16*cap)])`;;
+                  memory :> bytes(tbl,8*(2 EXP 28));memory :> bytes(base,16*cap)])`;;
 
 let HT_MEMIT = prove
  (ht_memit_spec,
@@ -66,7 +66,7 @@ let HT_MEMIT = prove
   X86_SUBROUTINE_SIM_TAC
    (ht_mproject_mc,HT_MPROJECT_EXEC,0,ht_mproject_mc,HT_MCLASSIFY)
    [`pc:num`;`flag:int64`] 1 THEN
-  ASM_CASES_TAC `bit 31 (ht_proj_mask (ht_named_id named) (ht_localize t []))` THEN
+  ASM_CASES_TAC `bit 15 (ht_proj_mask (ht_named_id named) (ht_localize t []))` THEN
   FIRST_X_ASSUM (fun th ->
     let eq = ASSUME `word_zx (flag:int64) = ht_proj_mask (ht_named_id named) (ht_localize t [])` in
     RULE_ASSUM_TAC (REWRITE_RULE[th;eq]) THEN ASSUME_TAC th THEN ASSUME_TAC eq) THENL
@@ -109,7 +109,7 @@ let HT_MEMIT = prove
       word_add (word_sub s (word 24)) (word 16)`]) THEN MONOTONE_MAYCHANGE_TAC]);;
 
 let HT_MCHOICE_INIT = prove
- (`(!pc flag. ht_mchoice pc flag (word(pc+234))) /\
+ (`(!pc flag. ht_mchoice pc flag (word(pc+232))) /\
    (!pc. ht_mchoice pc (word 0) (word(pc+238)))`,
   REWRITE_TAC[ht_mchoice;WORD_ZX_0;BIT_WORD_0]);;
 

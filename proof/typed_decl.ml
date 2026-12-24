@@ -1,6 +1,6 @@
 (* The unqualified declarations enter the old export gate, which
    skips the slash handler. Preserve the full graph lower bound. *)
-needs "../../proof/typed_import.ml";;
+needs "../../proof/late_decl.ml";;
 
 let ht_td_decl_call_spec =
  `!pc stack layout classes a xs k tys tms types old.
@@ -9,7 +9,7 @@ let ht_td_decl_call_spec =
     ensures x86
      (\s. bytes_loaded s (word(pc+14603)) ht_exportgate_mc /\ ht_static pc classes s /\
           read (memory :> bytes64 (word_add (FST layout) (word 144))) s = classes /\
-          ht_export_call a xs k pc stack (FST layout) 54 s /\
+          ht_late_decl_call a xs k pc stack (FST layout) 54 s /\
           ht_known types old layout tys tms s)
      (\t. read RIP t = word(pc+54) /\ read RSP t = stack /\
           (read RAX t = word 0 \/
@@ -21,10 +21,10 @@ let ht_td_decl_call_spec =
 
 let HT_TD_DECL_CALL = prove
  (ht_td_decl_call_spec,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ensures;ht_export_call;ht_static] THEN STRIP_TAC THEN
+  REPEAT GEN_TAC THEN REWRITE_TAC[ensures;ht_late_decl_call;ht_static] THEN STRIP_TAC THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_TD_DECL) THEN
   SUBGOAL_THEN `~(k = 47)` ASSUME_TAC THENL [ASM_ARITH_TAC;ALL_TAC] THEN
-  X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN MP_TAC(SPECL [`pc:num`;`k:num`] HT_EXPORT_GATE) THEN
+  X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN MP_TAC(SPECL [`pc:num`;`k:num`] HT_LATE_DECL_GATE) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
   X_GEN_TAC `r:x86state` THEN ASM_REWRITE_TAC[] THEN
   DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC (ASSUME_TAC o MATCH_MP HT_AT_BRANCH)) THEN
@@ -113,7 +113,7 @@ let ht_td_export_back_spec =
  `!a bs pc stack ctx ra b x y writes u input c xs more s t.
     ht_td_exit_clear a bs pc stack writes /\
     ht_outer_suffix a bs u input /\ ht_take_record input = SOME(c,xs,more) /\
-    ht_export_route u pc (word_sub stack (word 24)) ctx (SOME(c,xs,more)) s /\
+    ht_late_decl_route u pc (word_sub stack (word 24)) ctx (SOME(c,xs,more)) s /\
     bytes_loaded s (word pc) ht_drive_mc /\
     bytes_loaded s (word(pc+15185)) ht_opaquegate_mc /\
     bytes_loaded s (word(pc+25720)) ht_anchor_mc /\
@@ -126,7 +126,7 @@ let ht_td_export_back_spec =
 
 let HT_TD_EXPORT_BACK = prove
  (ht_td_export_back_spec,
-  ht_td_back_tac (REWRITE_RULE[ht_export_call;FST;SND] (CONJUNCT2 ht_export_route)));;
+  ht_td_back_tac (REWRITE_RULE[ht_late_decl_call;FST;SND] (CONJUNCT2 ht_late_decl_route)));;
 
 let ht_td_decl_space = new_definition
  `ht_td_decl_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
@@ -160,7 +160,7 @@ let ht_td_decl_body_spec =
     bytes_loaded s (word(pc+15185)) ht_opaquegate_mc /\
     ht_tg_status (FST layout) ds req s /\
     read (memory :> bytes64 (word_add (FST layout) (word 400))) s = word(val c) /\
-    ht_export_route u pc (word_sub stack (word 24)) (FST layout) (SOME(c,xs,more)) s ==>
+    ht_late_decl_route u pc (word_sub stack (word 24)) (FST layout) (SOME(c,xs,more)) s ==>
     eventually x86 (ht_td_after job pc (word_sub stack (word 24)) (FST layout)
       (ht_td_active job a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
          ra b x y ptr ws ind opbase bijbase size root pins axs symbols nc vr vectors)
@@ -179,7 +179,7 @@ let HT_TD_DECL_BODY = prove
   FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [ht_full_live]) THEN
   ht_td_term_link_tac THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [ht_ev_save]) THEN
-  FIRST_ASSUM (ASSUME_TAC o REWRITE_RULE[FST;SND] o CONJUNCT1 o GEN_REWRITE_RULE I [ht_export_route]) THEN
+  FIRST_ASSUM (ASSUME_TAC o REWRITE_RULE[FST;SND] o CONJUNCT1 o GEN_REWRITE_RULE I [ht_late_decl_route]) THEN
   FIRST_ASSUM (ASSUME_TAC o CONJUNCT1 o GEN_REWRITE_RULE I [ht_outer_base]) THEN
   MP_TAC(ISPECL (ht_td_parts (3--16) @ ht_td_row) HT_OUTER_CURSOR) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];STRIP_TAC] THEN
@@ -251,5 +251,6 @@ let HT_TD_DECL_CASE = prove
   DISCH_THEN (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [ht_td_selected]) THEN
   MATCH_MP_TAC (SPECL (map (vsubst [`t:x86state`,`s:x86state`]) ht_td_decl_body_args) HT_TD_DECL_BODY) THEN
   FIRST_ASSUM (MP_TAC o GEN_REWRITE_RULE I [ht_td_chosen]) THEN
-  ASM_REWRITE_TAC[ht_td_flag;ht_td_sp;ht_td_ra;ht_outer_select;HT_OUTER_C_OFFSET] THEN
-  STRIP_TAC THEN ASM_REWRITE_TAC[ht_export_route;ht_export_call;FST;SND]);;
+  ASM_REWRITE_TAC[ht_td_flag;ht_td_sp;ht_td_ra;ht_late_select;ht_late_hit;ht_outer_select;HT_OUTER_C_OFFSET] THEN
+  ASM_CASES_TAC `val(c:byte) = 101` THEN ASM_REWRITE_TAC[ARITH] THEN
+  STRIP_TAC THEN ASM_REWRITE_TAC[ht_late_decl_route;ht_late_decl_call;FST;SND;ARITH]);;

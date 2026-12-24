@@ -48,7 +48,6 @@ let HT_TD_DEF_ROW = prove
     ?name rhs env i. ht_td_env ds = CONS (name,rhs) env /\ ~(name = "") /\
       i < LENGTH pins /\ pin = ht_pin_at root (SUC i) /\
       MAP val (SND(FST(EL i pins))) = ht_text name /\
-      (?d. MEM d ds /\ ht_defeq name rhs = ht_anchor_fact d) /\
       (!args j. ht_decode_slot (LENGTH tms) args = SOME(j,[]) /\ ht_slot tms j (ht_defeq name rhs) ==>
         ht_full_record policy (CONS 116 args) (ds,tys,tms,db,labels,req) =
           SOME(ds,tys,tms,CONS ([],ht_defeq name rhs) db,labels,HIdle))`,
@@ -58,9 +57,8 @@ let HT_TD_DEF_ROW = prove
     (X_CHOOSE_THEN `before:ht_entry list` SUBST_ALL_TAC)) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_TD_LAST_PIN) THEN
   MAP_EVERY EXISTS_TAC [`n:string`;`t:term`;`ht_td_env before`;`LENGTH(ht_consumed before)`] THEN
-  ASM_REWRITE_TAC[ht_td_env;ht_td_const;APPEND] THEN CONJ_TAC THENL
-   [EXISTS_TAC `HDefine n t` THEN REWRITE_TAC[MEM;ht_anchor_fact];
-    REPEAT STRIP_TAC THEN MATCH_MP_TAC HT_TD_DEF_RECORD THEN EXISTS_TAC `j:num` THEN ASM_REWRITE_TAC[]]);;
+  ASM_REWRITE_TAC[ht_td_env;ht_td_const;APPEND] THEN
+  REPEAT STRIP_TAC THEN MATCH_MP_TAC HT_TD_DEF_RECORD THEN EXISTS_TAC `j:num` THEN ASM_REWRITE_TAC[]);;
 
 let ht_td_def_space = new_definition
  `ht_td_def_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
@@ -130,7 +128,7 @@ let HT_TD_DEF_BODY = prove
   SUBGOAL_THEN `~(fresh:int64 = word 0)` ASSUME_TAC THENL
    [FIRST_ASSUM (fun h -> MP_TAC(CONJUNCT1(EQ_MP h (ASSUME `ht_td_definition req`)))) THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
   SUBGOAL_THEN `read RIP s = word((pc+15185)+607)` ASSUME_TAC THENL
-   [ASM_REWRITE_TAC[ht_outer_select;ARITH];ALL_TAC] THEN
+   [ASM_REWRITE_TAC[ht_late_select;ht_late_hit;ht_outer_select;ARITH];ALL_TAC] THEN
   let w = ht_td_def_w in
   MP_TAC(SPECL ([`pc+15185`;`pc+6691`;ht_td_watched_sp;`ht_td_ra watch pc`;ht_at_ctx;`pin:int64`] @
     map ht_td_fetch [0;32;64] @ [`tp:int64`;`[]:int16 list`] @ ht_td_x_tables @
@@ -157,7 +155,14 @@ let HT_TD_DEF_BODY = prove
   CONJ_TAC THENL [FIRST_ASSUM MATCH_ACCEPT_TAC;ALL_TAC] THEN
   CONJ_TAC THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
   EXISTS_TAC `ht_defeq name rhs` THEN CONJ_TAC THENL [FIRST_ASSUM MATCH_ACCEPT_TAC;ALL_TAC] THEN
-  CONJ_TAC THENL [DISCH_TAC THEN EXISTS_TAC `d:ht_entry` THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
+  CONJ_TAC THENL
+   [DISCH_TAC THEN
+    FIRST_ASSUM (fun h -> ASSUME_TAC(CONJUNCT2(EQ_MP h (ASSUME `ht_td_definition req`)))) THEN
+    FIRST_ASSUM (fun h -> MP_TAC(CONJUNCT2(REWRITE_RULE[ht_an_watch] (EQ_MP h (ASSUME `watch:bool`))))) THEN
+    CONV_TAC WORD_REDUCE_CONV THEN DISCH_TAC THEN
+    MP_TAC(MATCH_MP (ARITH_RULE `2 < x ==> 1 < x`) (ASSUME `2 < val (fresh:int64)`)) THEN
+    UNDISCH_TAC `~ht_td_law req` THEN
+    REWRITE_TAC[ASSUME `ht_td_law req <=> 1 < val (fresh:int64)`] THEN MESON_TAC[];ALL_TAC] THEN
   FIRST_ASSUM (fun h -> MAP_EVERY ASSUME_TAC (CONJUNCTS(GEN_REWRITE_RULE I [ht_td_receipt] h))) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [HT_OUTER_VIEW] o CONJUNCT1 o GEN_REWRITE_RULE I [HT_TD_SPLIT]) THEN
   FIRST_ASSUM (fun h -> FIRST_ASSUM (fun k -> ASSUME_TAC(CONJUNCT1(MATCH_MP HT_OUTER_CURSOR (CONJ h k))))) THEN

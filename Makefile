@@ -24,7 +24,7 @@ build/scan.o: src/scan.S | build
 	$(CC) -c -o $@ $<
 build/scan.so: build/scan.o build/digits.bin src/digits.S
 	$(CC) -shared -nostdlib -o $@ build/scan.o src/digits.S
-check: build/typed build/bijtheorem.so build/bijpublish.so build/fact.bin build/bijselect.so build/dread.so build/bijclaim.so build/bijlaw.so build/bijcore.so build/bijapp.so build/bijuse.so build/atypes.so build/acheck.so build/anames.so build/apins.so build/opfresh.so build/opindex.so build/ajoin.so build/aparam.so build/avector.so build/tvargs.so build/tvfind.so build/ordered.so build/acover.so build/mention.so build/aintro.so build/aread.so build/descriptor.so build/bfull.so build/tyextend.so build/tyresolve.so build/tyread.so build/tyarity.so build/tylookup.so build/typaram.so build/tybuild.so build/ahead.so build/witness.so build/excluded-middle build/pair-exists build/basis build/mono build/prex build/exists-unique build/opaque-test build/defhead.so build/manifest.so build/seal.so build/scheme.so build/qvar-test build/qualify.so build/specified build/exports build/ten build/tclaim-test build/tmatch-test build/nine build/srule-test build/eight-large build/sclaim-test build/sbind-test build/smatch-test build/eight build/rawfree.bin build/visit-test build/seven build/inference build/sets-test build/unique-test build/weave-test build/cached build/alpha.so build/rawalpha.bin build/project.so build/rawproject.bin build/unary build/merge-test build/rawmerge.bin build/slice build/claims-test build/sequence.so build/fixed-test build/slot.so build/duo.so build/finish.o build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so build/extendcomb.so build/extendabs.so build/name.so build/publish.so build/tyvar.so build/token.so build/fun.so build/tycon.so build/constructor.so build/atom.so build/variable.so build/unfun.so build/predicate.so build/primitive.so build/constant.so build/line.so build/header.so build/record.so build/drive-test build/declarations-test
+check: build/octets-4.o build/args.o build/typed build/bijtheorem.so build/bijpublish.so build/fact.bin build/bijselect.so build/dread.so build/bijclaim.so build/bijlaw.so build/bijcore.so build/bijapp.so build/bijuse.so build/atypes.so build/acheck.so build/anames.so build/apins.so build/opfresh.so build/opindex.so build/ajoin.so build/aparam.so build/avector.so build/tvargs.so build/tvfind.so build/ordered.so build/acover.so build/mention.so build/aintro.so build/aread.so build/descriptor.so build/bfull.so build/tyextend.so build/tyresolve.so build/tyread.so build/tyarity.so build/tylookup.so build/typaram.so build/tybuild.so build/ahead.so build/witness.so build/excluded-middle build/pair-exists build/basis build/mono build/prex build/exists-unique build/opaque-test build/defhead.so build/manifest.so build/seal.so build/scheme.so build/qvar-test build/qualify.so build/specified build/exports build/ten build/tclaim-test build/tmatch-test build/nine build/srule-test build/eight-large build/sclaim-test build/sbind-test build/smatch-test build/eight build/rawfree.bin build/visit-test build/seven build/inference build/sets-test build/unique-test build/weave-test build/cached build/alpha.so build/rawalpha.bin build/project.so build/rawproject.bin build/unary build/merge-test build/rawmerge.bin build/slice build/claims-test build/sequence.so build/fixed-test build/slot.so build/duo.so build/finish.o build/scan.so build/index.so build/arena.so build/fetch.so build/find.so build/intern.so build/fast.so build/bind.so build/node.so build/app.so build/apply.so build/pair.so build/args.so build/comb.so build/abs.so build/emit.so build/extendcomb.so build/extendabs.so build/name.so build/publish.so build/tyvar.so build/token.so build/fun.so build/tycon.so build/constructor.so build/atom.so build/variable.so build/unfun.so build/predicate.so build/primitive.so build/constant.so build/line.so build/header.so build/record.so build/drive-test build/declarations-test
 	objcopy -O binary -j .text build/alpha.so build/libalpha.bin
 	cmp build/rawalpha.bin build/libalpha.bin
 	objcopy -O binary -j .text build/project.so build/libproject.bin
@@ -386,7 +386,7 @@ app-traces: check
 
 build/appcode.bin: build/app.o
 	objcopy -O binary -j .text $< $@
-build/apply.o: src/apply.S build/appcode.bin build/bindcode.bin
+build/apply.o: src/apply.S build/appcode.bin build/near.bin
 	$(CC) -c -o $@ $<
 build/apply.so: build/apply.o
 	$(CC) -shared -nostdlib -o $@ $<
@@ -407,7 +407,9 @@ build/args.o: src/args.S build/paircode.bin
 build/args.so: build/args.o build/digits.bin build/short.bin src/classes.S
 	$(CC) -shared -nostdlib -o $@ $< src/classes.S
 
-build/argscode.bin build/applycode.bin: build/%code.bin: build/%.o
+build/argscode.bin: build/fast_args.o
+	objcopy -O binary -j .text $< $@
+build/applycode.bin: build/apply.o
 	objcopy -O binary -j .text $< $@
 build/comb.o: src/comb.S build/argscode.bin build/applycode.bin
 	$(CC) -c -o $@ $<
@@ -424,7 +426,7 @@ comb-benchmark: check build/comb-bench build/payloads
 build/payloads: benchmark/payloads.c | build
 	$(CC) $(CFLAGS) -o $@ $<
 
-build/abs.o: src/abs.S build/argscode.bin build/bindcode.bin
+build/abs.o: src/abs.S build/argscode.bin build/near.bin
 	$(CC) -c -o $@ $<
 build/abs.so: build/abs.o build/digits.bin build/short.bin src/classes.S
 	$(CC) -shared -nostdlib -o $@ $< src/classes.S
@@ -574,7 +576,7 @@ build/recordcode.bin: build/record.o
 	objcopy -O binary -j .text $< $@
 build/headercode.bin: build/header.o
 	objcopy -O binary -j .text $< $@
-build/drive.o: src/drive.S build/headercode.bin build/recordcode.bin
+build/drive.o: src/drive.S build/headercode.bin build/recordcode.bin build/frame-byte.bin
 	$(CC) -c -o $@ $<
 build/rawdrive.bin: build/drive.o
 	objcopy -O binary -j .text $< $@
@@ -584,18 +586,18 @@ build/drive-test: tests/drive.c tests/drive.S build/rawdrive.bin
 define wrap_payload
 build/payload$(1).bin: build/$(2).o
 	objcopy -O binary -j .text $$< $$@
-build/wrap$(1).o: src/wrap.S src/layout.h build/payload$(1).bin
+build/wrap$(1).o: $(4) src/layout.h build/payload$(1).bin build/emitcode.bin
 	$$(CC) -c -DHT_SYMBOL=ht_wrap$(1) -DHT_OP=$(3) -DHT_PAYLOAD='"build/payload$(1).bin"' -o $$@ $$<
 build/wrap$(1).bin: build/wrap$(1).o
 	objcopy -O binary -j .text $$< $$@
 endef
-$(eval $(call wrap_payload,a,tyvar,97))
-$(eval $(call wrap_payload,b,constructor,98))
-$(eval $(call wrap_payload,c,constant,99))
-$(eval $(call wrap_payload,d,variable,100))
-$(eval $(call wrap_payload,q,qvar,100))
-$(eval $(call wrap_payload,e,extendcomb,101))
-$(eval $(call wrap_payload,f,extendabs,102))
+$(eval $(call wrap_payload,a,tyvar,97,src/wrap.S))
+$(eval $(call wrap_payload,b,constructor,98,src/wrap.S))
+$(eval $(call wrap_payload,c,constant,99,src/wrap.S))
+$(eval $(call wrap_payload,d,variable,100,src/wrap.S))
+$(eval $(call wrap_payload,q,qvar,100,src/wrap.S))
+$(eval $(call wrap_payload,e,comb,101,src/near_wrap.S))
+$(eval $(call wrap_payload,f,abs,102,src/near_wrap.S))
 build/dispatch.o: src/dispatch.S $(foreach op,a b c d e f,build/wrap$(op).bin)
 	$(CC) -c -o $@ $<
 build/dispatch.bin: build/dispatch.o
@@ -705,32 +707,32 @@ projection-merge: build/project-merge
 	for trace in prime.50 seg.0001.50 first-pruned.50; do \
 	  taskset -c $${CPU:-18} build/project-merge skip build/$$trace.proj || exit 1; done
 
-build/lintern.o: src/lintern.S src/project.h src/layout.h build/bindcode.bin
+build/lintern.o: src/lintern.S src/project.h src/layout.h build/near.bin
 	$(CC) -c -o $@ $<
 build/rawlintern.bin: build/lintern.o
 	objcopy -O binary -j .text $< $@
-	tail -c $$(wc -c < build/bindcode.bin) $@ | cmp - build/bindcode.bin
+	tail -c $$(wc -c < build/near.bin) $@ | cmp - build/near.bin
 build/close.o: src/close.S src/project.h src/layout.h build/rawlintern.bin
 	$(CC) -c -o $@ $<
 build/rawclose.bin: build/close.o
 	objcopy -O binary -j .text $< $@
 	tail -c $$(wc -c < build/rawlintern.bin) $@ | cmp - build/rawlintern.bin
-build/project.o: src/project.S src/project.h src/layout.h build/rawclose.bin build/rawlintern.bin
-	$(CC) -c -o $@ $<
-build/rawproject.bin: build/project.o
+build/project.o: build/mask_project.o build/rawclose.bin
+	cp $< $@
+build/rawproject.bin: build/project.o build/mask_project.bin
 	objcopy -O binary -j .text $< $@
-	cat build/rawclose.bin build/rawlintern.bin | cmp - <(tail -c $$(cat build/rawclose.bin build/rawlintern.bin | wc -c) $@)
+	cmp $@ build/mask_project.bin
 build/mask_close.o: src/close.S src/project.h src/layout.h build/rawlintern.bin
 	$(CC) -DHT_MASK_PROJECT -c -o $@ $<
 build/mask_close.bin: build/mask_close.o
 	objcopy -O binary -j .text $< $@
-	tail -c 123 $@ | cmp - build/rawlintern.bin
+	tail -c 161 $@ | cmp - build/rawlintern.bin
 build/mask_project.o: src/project.S src/project.h src/layout.h build/mask_close.bin
 	$(CC) -DHT_MASK_PROJECT -c -o $@ $<
 build/mask_project.bin: build/mask_project.o
 	objcopy -O binary -j .text $< $@
 	test "$$(wc -c < $@)" -eq 744
-	dd if=$@ bs=1 skip=332 count=374 status=none | cmp - build/mask_close.bin
+	dd if=$@ bs=1 skip=332 count=412 status=none | cmp - build/mask_close.bin
 build/project.so: build/project.o
 	$(CC) -shared -nostdlib -o $@ $<
 
@@ -1093,7 +1095,7 @@ build/slash.o: src/slash.S src/exports.h $(INST_HEADERS) build/slotcode.bin buil
 build/rawslash.bin: build/slash.o
 	objcopy -O binary -j .text $< $@
 
-build/exportdrive.o: src/drive.S build/headercode.bin build/recordcode.bin
+build/exportdrive.o: src/drive.S build/headercode.bin build/recordcode.bin build/frame-byte.bin
 	$(CC) -DHT_EXPORTS_DRIVER -c -o $@ $<
 build/exportgate.o: src/exportgate.S
 	$(CC) -c -o $@ $<
@@ -1158,7 +1160,7 @@ build/scheme.so: tests/scheme.S build/rawscheme.bin
 
 build/mono.h build/prex.h build/exists-unique.h: build/%.h: tests/%.tokens scripts/pins.py | build
 	python3 scripts/pins.py $< $@
-build/opaquedrive.o: src/drive.S build/headercode.bin build/recordcode.bin
+build/opaquedrive.o: src/drive.S build/headercode.bin build/recordcode.bin build/frame-byte.bin
 	$(CC) -DHT_OPAQUE -c -o $@ $<
 build/opaquegate.o: src/opaquegate.S src/fact.inc build/rawflex.bin build/rawequation.bin build/rawdefhead.bin build/rawseal.bin src/opaque.h src/exports.h $(INST_HEADERS) build/slotcode.bin build/wrapq.bin build/rawscheme.bin
 	$(CC) -c -o $@ $<
@@ -1586,7 +1588,7 @@ build/bijtheorem.bin: build/bijtheorem.o
 build/bijtheorem.so: tests/bijtheorem.S build/bijtheorem.bin
 	$(CC) -shared -nostdlib -o $@ $<
 
-build/typeddrive.o: src/drive.S build/headercode.bin build/recordcode.bin
+build/typeddrive.o: src/drive.S build/headercode.bin build/recordcode.bin build/frame-byte.bin
 	$(CC) -DHT_OPAQUE -DHT_TYPED_DRIVER -c -o $@ $<
 build/rawtypeddrive.bin: build/typeddrive.o
 	objcopy -O binary -j .text $< $@
@@ -1604,7 +1606,7 @@ build/typed-goals.h: tests/typed.tokens scripts/pins.py | build
 	python3 scripts/pins.py $< $@ --typed
 TYPED_PARTS = $(subst build/rawopaquedrive.bin,build/rawtypeddrive.bin,$(OPAQUE_PARTS)) build/typedgate.bin build/anchor.bin
 build/typed: src/typed_launch.c src/typed.h src/inference.S src/classes.S src/opaque.h src/exports.h $(INST_HEADERS) $(TYPED_PARTS) build/digits.bin build/short.bin build/typed-goals.h build/anchors.h
-	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -o $@ src/typed_launch.c src/inference.S src/classes.S
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -o $@ src/typed_launch.c src/inference.S src/classes.S
 	objcopy -O binary -j .ht_inference $@ $@.bin
 	cat $(TYPED_PARTS) | cmp - $@.bin
 	objcopy -O binary -j .ht_classes $@ $@.classes
@@ -1617,7 +1619,7 @@ typed-benchmark: test-typed build/measure
 	python3 benchmark/typed.py >build/typed-prime.json
 
 build/typed-profile: build/typed benchmark/typed-sample.h
-	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_SAMPLE -D_GNU_SOURCE -Ibenchmark -o $@ src/typed_launch.c src/inference.S src/classes.S
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_SAMPLE -D_GNU_SOURCE -Ibenchmark -o $@ src/typed_launch.c src/inference.S src/classes.S
 	objcopy -O binary -j .ht_inference $@ $@.bin
 	cmp build/typed.bin $@.bin
 	printf '%s\n' $(TYPED_PARTS) >build/typed-parts.txt
@@ -1685,7 +1687,7 @@ build/multi-goal.h: tests/multi.tokens scripts/multi-goal.py scripts/goal.py scr
 	python3 -c 'assert open("$@.tmp").read().split("{")[1].split("}")[0].split(",") == open("$<").read().split()'
 	mv $@.tmp $@
 build/typed-multi: build/typed build/multi-goal.h
-	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_MULTI -o $@ src/typed_launch.c src/inference.S src/classes.S
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_MULTI -o $@ src/typed_launch.c src/inference.S src/classes.S
 	objcopy -O binary -j .ht_inference $@ $@.bin
 	cmp build/typed.bin $@.bin
 
@@ -1794,7 +1796,7 @@ build/startup.bin: build/startup.o
 typed-start: typed-compact
 	$(MAKE) link-start
 link-start: build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h
-	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_THP -o build/typed-start src/typed_launch.c src/startcall.S
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_THP -DHT_HINT_SCAN -o build/typed-start src/typed_launch.c src/startcall.S
 	objcopy -O binary -j .ht_start build/typed-start build/typed-start.image
 	{ cat build/digits.bin build/short.bin && printf ind && cat build/startup.bin build/typed-compact.bin; } | cmp - build/typed-start.image
 	tail -c +641 build/typed-start.image >build/typed-start.bin
@@ -1844,7 +1846,7 @@ bench-mask: test-mask-fermat build/measure
 typed-start-base: typed-start
 	$(MAKE) link-start-base
 link-start-base: build/startup.bin build/digits.bin build/short.bin build/typed-goals.h build/anchors.h
-	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -o build/typed-start-base src/typed_launch.c src/startcall.S
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -o build/typed-start-base src/typed_launch.c src/startcall.S
 	objcopy -O binary -j .ht_start build/typed-start-base build/typed-start-base.image
 	cmp build/typed-start.image build/typed-start-base.image
 bench-base: typed-start-base build/measure
@@ -1951,14 +1953,14 @@ bench-near-base: typed-near build/measure
 profile-near:
 	CPU=$${CPU:-17} python3 scripts/wide.py --compact --mask --near --profile
 link-near-profile:
-	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_THP -DHT_NEAR_PROFILE -DHT_SAMPLE -D_GNU_SOURCE -Ibenchmark -o build/typed-profile src/typed_launch.c src/startcall.S
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_THP -DHT_NEAR_PROFILE -DHT_HINT_SCAN -DHT_SAMPLE -D_GNU_SOURCE -Ibenchmark -o build/typed-profile src/typed_launch.c src/startcall.S
 	objcopy -O binary -j .ht_start build/typed-profile build/typed-profile.image
 	cmp build/typed-start.image build/typed-profile.image
 	tail -c +641 build/typed-profile.image >build/typed-profile.bin
 	printf '%s\n' $(TYPED_PARTS) >build/typed-parts.txt
 
 .PHONY: test-frame bench-frame bench-frame-full frame-build
-build/frame-byte.o: src/frame.S | build
+build/frame-byte.o: src/frame.S build/late.bin | build
 	$(CC) -c -o $@ $<
 build/frame-quad.o: src/frame.S | build
 	$(CC) -c -DHT_QUAD -o $@ $<
@@ -2143,7 +2145,7 @@ build/operand.o: src/operand.S | build
 build/operand.bin: build/operand.o
 	objcopy -O binary -j .text $< $@
 	test "$$(stat -c %s $@)" = 200
-build/fast_args.o: src/fast_args.S build/operand.bin
+build/fast_args.o: src/fast_args.S build/operand.bin build/octets-4.bin
 	$(CC) -c -o $@ $<
 build/fast_args.bin: build/fast_args.o
 	objcopy -O binary -j .text $< $@

@@ -6,7 +6,7 @@ let ht_name_return = new_recursive_definition option_RECURSION
  `(ht_name_return cap base tbl NONE s <=> read RAX s = word 0) /\
   (ht_name_return cap base tbl (SOME p) s <=>
      read RAX s = word(SND p) /\ read RDX s = word(LENGTH(FST p)) /\
-     ht_storage (ht_hash cap) (FST p) base s /\ ht_heads (ht_hash cap) (FST p) tbl (2 EXP 24) s)`;;
+     ht_storage (ht_hash cap) (FST p) base s /\ ht_heads (ht_hash cap) (FST p) tbl (2 EXP 28) s)`;;
 
 let HT_NAME_CORE = GEN `bs:byte list`
   (REWRITE_RULE[REVERSE_REVERSE;LENGTH_REVERSE;ht_input;HT_STORAGE;ht_heads]
@@ -15,17 +15,17 @@ let HT_NAME_CORE = GEN `bs:byte list`
 let HT_NAME_SUBROUTINE = prove
  (`!bs a ks base cap tbl pc stack ra.
     LENGTH bs < 2 EXP 64 /\ LENGTH ks <= cap /\ cap < 2 EXP 31 /\
-    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 24)) /\
+    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 28)) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_name_mc);(a,LENGTH bs)]
-      [(word_sub stack (word 32),32);(base,16*cap);(tbl,8*(2 EXP 24))] /\
-    ALL (nonoverlapping (word_sub stack (word 32),40)) [(base,16*cap);(tbl,8*(2 EXP 24))]
+      [(word_sub stack (word 32),32);(base,16*cap);(tbl,8*(2 EXP 28))] /\
+    ALL (nonoverlapping (word_sub stack (word 32),40)) [(base,16*cap);(tbl,8*(2 EXP 28))]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_name_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
            read (memory :> bytes64 stack) s = ra /\
            C_ARGUMENTS [a;word(LENGTH bs);base;word(LENGTH ks);word cap;tbl] s /\
            ht_input s a bs /\
-           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s)
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 28) s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_name_return cap base tbl (ht_name_fold (REVERSE bs) cap ks 0) s)
       (MAYCHANGE [RIP;RSP;RAX;RDI;RSI;RDX;RCX;R8;R9;R10;R11] ,,
@@ -34,7 +34,7 @@ let HT_NAME_SUBROUTINE = prove
                   memory :> bytes64 (word_sub stack (word 16));
                   memory :> bytes64 (word_sub stack (word 24));
                   memory :> bytes64 (word_sub stack (word 32))] ,,
-       MAYCHANGE [memory :> bytes(base,16*cap);memory :> bytes(tbl,8*(2 EXP 24))])`,
+       MAYCHANGE [memory :> bytes(base,16*cap);memory :> bytes(tbl,8*(2 EXP 28))])`,
   REWRITE_TAC[ALL;ALLPAIRS;fst HT_NAME_EXEC;C_ARGUMENTS;SOME_FLAGS;
               ht_input;HT_STORAGE;ht_heads] THEN REPEAT STRIP_TAC THEN
   MAP_EVERY (fun c -> ENSURES_PRESERVED_TAC ("init_"^fst(dest_const c)) c)
@@ -75,7 +75,7 @@ let ht_symbol_post = new_definition
       ?names' ks' text.
         ht_symbol (MAP val bs) = SOME text /\
         ht_graph ht_namekey names' ks' /\ names' (val(read RAX s)) text /\
-        ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks' s /\
+        ht_dictionary (ht_hash cap) cap base tbl (2 EXP 28) ks' s /\
         LENGTH ks' = val(read RDX s) /\ (!i x. names i x ==> names' i x))`;;
 
 let HT_NAME_OUTPUT = prove
@@ -115,17 +115,17 @@ let HT_NAME_OUTPUT = prove
 let HT_NAME_CONTRACT = prove
  (`!names bs a ks base cap tbl pc stack ra.
     ht_graph ht_namekey names ks /\ LENGTH bs < 2 EXP 64 /\ LENGTH ks <= cap /\ cap < 2 EXP 31 /\
-    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 24)) /\
+    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 28)) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_name_mc);(a,LENGTH bs)]
-      [(word_sub stack (word 32),32);(base,16*cap);(tbl,8*(2 EXP 24))] /\
-    ALL (nonoverlapping (word_sub stack (word 32),40)) [(base,16*cap);(tbl,8*(2 EXP 24))]
+      [(word_sub stack (word 32),32);(base,16*cap);(tbl,8*(2 EXP 28))] /\
+    ALL (nonoverlapping (word_sub stack (word 32),40)) [(base,16*cap);(tbl,8*(2 EXP 28))]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_name_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
            read (memory :> bytes64 stack) s = ra /\
            C_ARGUMENTS [a;word(LENGTH bs);base;word(LENGTH ks);word cap;tbl] s /\
            ht_input s a bs /\
-           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s)
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 28) s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_symbol_post names ks bs cap base tbl s)
       (MAYCHANGE [RIP;RSP;RAX;RDI;RSI;RDX;RCX;R8;R9;R10;R11] ,,
@@ -134,7 +134,7 @@ let HT_NAME_CONTRACT = prove
                   memory :> bytes64 (word_sub stack (word 16));
                   memory :> bytes64 (word_sub stack (word 24));
                   memory :> bytes64 (word_sub stack (word 32))] ,,
-       MAYCHANGE [memory :> bytes(base,16*cap);memory :> bytes(tbl,8*(2 EXP 24))])`,
+       MAYCHANGE [memory :> bytes(base,16*cap);memory :> bytes(tbl,8*(2 EXP 28))])`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   ENSURES_POSTCONDITION_TAC
     `\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\

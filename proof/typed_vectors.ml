@@ -135,7 +135,9 @@ let HT_TD_WATCH_READ = prove
       ht_an_cursor ctx pin (SUC(LENGTH rest)) s /\ SUC(LENGTH rest) < 2 EXP 64 /\
       ht_task_anchors job ds (CONS (MAP val ws) (ht_td_words rest)) /\
       ht_td_vector pin (ptr,ws) s`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_landing;ht_an_watch;ht_td_required] THEN STRIP_TAC THEN
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_landing;ht_td_required] THEN STRIP_TAC THEN
+  FIRST_ASSUM (ASSUME_TAC o CONJUNCT1 o REWRITE_RULE[ht_an_watch] o
+    check (fun h -> fst(strip_comb(concl h)) = `ht_an_watch`)) THEN
   FIRST_ASSUM (fun h -> FIRST_ASSUM (fun k ->
     ASSUME_TAC(MATCH_MP HT_TD_WINDOW_READ (CONJ h k)))) THEN
   MP_TAC(ISPEC `rest:(int64#int16 list)list` (cases "list")) THEN
@@ -146,18 +148,14 @@ let HT_TD_WATCH_READ = prove
   REWRITE_TAC[ht_td_words] THEN ASM_MESON_TAC[]);;
 
 let ht_td_vector_finish_spec =
- `!pc oldpc entry stack ra ctx pin nb tb mb ptr ws names types nodes tms cells ends db used tm ds base vs rest.
+ `!pc oldpc entry stack ra ctx pin nb tb mb ptr ws names types nodes tms tm ds base vs rest.
     ht_td_window base vs pin (CONS (ptr,ws) rest) /\ SUC(LENGTH rest) < 2 EXP 64 /\
-    SUC used < 2 EXP 64 /\ SUC(LENGTH db) < 2 EXP 64 /\
     ht_indexed ds /\ ht_task_anchors job ds (CONS (MAP val ws) (ht_td_words rest)) /\
     (?d. MEM d ds /\ tm = ht_anchor_fact d) ==>
     ensures x86
      (\s. ht_an_ready pc oldpc entry stack ra ctx pin (LENGTH rest) nb tb mb ptr ws names types nodes tms s /\
-          read RIP s = word(pc+74) /\ read RSP s = stack /\ read RAX s = word 1 /\ read RBX s = ctx /\
-          read (memory :> bytes64 (word_add ctx (word 176))) s = word(SUC(LENGTH db)) /\
-          read (memory :> bytes64 (word_add ctx (word 184))) s = cells /\
-          read (memory :> bytes64 (word_add ctx (word 200))) s = ends /\
-          ht_archive cells ends (SUC used) tms (CONS ([],tm) db) s)
+          read RIP s = word(pc+59) /\ read RSP s = stack /\ read RAX s = word 1 /\ read RBX s = ctx /\
+          ht_an_source ctx tms tm s)
      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\ read RAX s = word 1 /\
           ht_td_required job ctx ds base vs s)
      (ht_anchor_effect stack ctx)`;;

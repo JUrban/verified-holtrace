@@ -17,7 +17,7 @@ let ht_primitive_result = new_definition
     (read RAX s = word 0 /\ ht_typed_node vs 99 ft [if sel then 64 else 61] = NONE) \/
     (?tm. ~(read RAX s = word 0) /\
           ht_typed_node vs 99 ft [if sel then 64 else 61] = SOME tm /\
-          ht_key names types nodes (read RAX s) tm /\ typeof tm = ft)`;;
+          ht_key names types nodes (read RAX s) tm /\ typeof tm = ft /\ val(read RAX s) < 2 EXP 63)`;;
 
 let HT_PRIMITIVE_BAD = prove
  (`!vs ft sel.
@@ -52,7 +52,8 @@ let HT_PRIMITIVE_GOOD = prove
     MAP_EVERY EXISTS_TAC [`1`;`if sel then 1 else 0`;`i:num`] THEN
     ASM_REWRITE_TAC[ARITH_RULE `1 < 4`] THEN
     BOOL_CASES_TAC `sel:bool` THEN ASM_REWRITE_TAC[ht_shape];
-    BOOL_CASES_TAC `sel:bool` THEN REWRITE_TAC[typeof]]);;
+    CONJ_TAC THENL [BOOL_CASES_TAC `sel:bool` THEN REWRITE_TAC[typeof];
+      MATCH_MP_TAC HT_LOWER_PACK THEN ASM_REWRITE_TAC[] THEN ARITH_TAC]]);;
 
 let ht_primitive_spec =
  `!names types nodes ks vs f ft sel base pc stack ra.

@@ -3,12 +3,12 @@ needs "../../proof/project_bind.ml";;
 
 let ht_cache_read_spec =
  `!named types nodes ks p cap base tbl masks cache used i t s.
-    ht_lstore named types nodes ks p cap base tbl masks s /\ cap < 2 EXP 31 /\
+    ht_mstore named types nodes ks p cap base tbl masks s /\ cap < 2 EXP 31 /\
     ht_cache named nodes cache used s /\ 0 < i /\ i <= used /\ named i t
     ==> ?j. nodes j (ht_localize t []) /\ 0 < j /\ j < 2 EXP 31 /\
             read (memory :> bytes32 (word_add cache (word(4*i)))) s = word j /\
             read (memory :> bytes32 (word_add masks (word(4*j)))) s =
-             ht_free_mask (ht_named_id named) (ht_localize t [])`;;
+             ht_proj_mask (ht_named_id named) (ht_localize t [])`;;
 
 let ht_binder_key_spec =
  `!names types named ts wire a x ty s.
@@ -26,7 +26,7 @@ let HT_CACHE_READ = prove
   DISCH_THEN (X_CHOOSE_THEN `j:num` STRIP_ASSUME_TAC) THEN EXISTS_TAC `j:num` THEN
   MP_TAC(SPECL [`named:num->term->bool`;`types:num->type->bool`;
       `nodes:num->ht_local->bool`;`ks:int64 list`;`p:int64`;`cap:num`;`base:int64`;
-      `tbl:int64`;`masks:int64`;`j:num`;`ht_localize t []`;`s:x86state`] HT_CLOSE_READ) THEN
+      `tbl:int64`;`masks:int64`;`j:num`;`ht_localize t []`;`s:x86state`] HT_MCLOSE_READ) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC);;
 
 let HT_BINDER_KEY = prove
@@ -46,13 +46,13 @@ let ht_project_pair_spec =
     (tag = 2 \/ tag = 3) /\ a < 2 EXP 31 /\ b < 2 EXP 31 /\
     ht_shape names types named t tag a b
     ==> ensures x86
-     (\s. bytes_loaded s (word pc) ht_project_mc /\ read RIP s = word(pc+64) /\
+     (\s. bytes_loaded s (word pc) ht_mproject_mc /\ read RIP s = word(pc+64) /\
           read RSP s = stack /\ read RDI s = p /\ read RSI s = ht_pack tag a b /\
           read R10 s = word tag /\ read R9 s = wire /\
           read RBX s = word used /\ read R12 s = target /\ read R14 s = h /\ read R15 s = k /\
           read (memory :> bytes64 (word_add p (word 40))) s = cache /\
           ht_key_reads ts wire s /\ ht_cache named nodes cache used s /\
-          ht_lstore named types nodes ks p cap base tbl masks s)
+          ht_mstore named types nodes ks p cap base tbl masks s)
      (\s. read RSP s = stack /\ read RDI s = p /\ read RBX s = word used /\
           read R12 s = target /\ read R14 s = h /\ read R15 s = k /\
           ht_project_staged pc p cap base tbl masks named types nodes t s)
@@ -82,24 +82,24 @@ let HT_PROJECT_PAIR = prove
      (X_CHOOSE_THEN `x:term` (CONJUNCTS_THEN2 ASSUME_TAC (LABEL_TAC "node"))))) THEN
   SUBGOAL_THEN `cap < 2 EXP 31` ASSUME_TAC THENL
    [UNDISCH_TAC `ht_project_site pc stack p cap base tbl masks` THEN
-    SIMP_TAC[ht_project_site;ht_close_place];ALL_TAC] THEN
-  REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] THEN
+    SIMP_TAC[ht_project_site;ht_mclose_place];ALL_TAC] THEN
+  REWRITE_TAC[ht_mstore;ht_dictionary;ht_mmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] THEN
   ENSURES_INIT_TAC "s0" THEN
   SUBGOAL_THEN `?r. read (memory :> bytes32 (word_add cache (word(4*b)))) s0 = r`
     (X_CHOOSE_TAC `r:int32`) THENL [MESON_TAC[];ALL_TAC] THEN
   X86_SUBROUTINE_SIM_TAC
-   (ht_project_mc,HT_PROJECT_EXEC,0,ht_project_mc,HT_PROJECT_EDGES)
+   (ht_mproject_mc,HT_MPROJECT_EXEC,0,ht_mproject_mc,HT_PROJECT_EDGES)
    [`pc:num`;`p:int64`;`cache:int64`;`used:num`;`tag:num`;`a:num`;`b:num`;`r:int32`] 1 THEN
   ASM_CASES_TAC `a <= used /\ b <= used` THEN
   FIRST_X_ASSUM (fun th -> RULE_ASSUM_TAC (REWRITE_RULE[th]) THEN STRIP_ASSUME_TAC th) THEN
   REPEAT(FIRST_X_ASSUM (CONJUNCTS_THEN ASSUME_TAC)) THENL
-   [ALL_TAC; ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[ht_project_staged]] THEN
+   [ALL_TAC; ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[ht_project_staged;HT_MCHOICE_INIT]] THEN
   MP_TAC(SPECL [`named:num->term->bool`;`types:num->type->bool`;
       `nodes:num->ht_local->bool`;`ks:int64 list`;`p:int64`;`cap:num`;`base:int64`;
       `tbl:int64`;`masks:int64`;`cache:int64`;`used:num`;`b:num`;`x:term`;`s1:x86state`]
      HT_CACHE_READ) THEN
   ANTS_TAC THENL
-   [ASM_REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache];ALL_TAC] THEN
+   [ASM_REWRITE_TAC[ht_mstore;ht_dictionary;ht_mmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache];ALL_TAC] THEN
   DISCH_THEN(X_CHOOSE_THEN `j:num` STRIP_ASSUME_TAC) THEN
   SUBGOAL_THEN `r:int32 = word j` SUBST_ALL_TAC THENL [ASM_MESON_TAC[];ALL_TAC] THEN
   RULE_ASSUM_TAC (REWRITE_RULE[CONJUNCT2(CONJUNCT2(CONJUNCT2
@@ -112,17 +112,18 @@ let HT_PROJECT_PAIR = prove
       `tbl:int64`;`masks:int64`;`cache:int64`;`used:num`;`a:num`;`f:term`;`s1:x86state`]
      HT_CACHE_READ) THEN
     ANTS_TAC THENL
-     [ASM_REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache];ALL_TAC] THEN
+     [ASM_REWRITE_TAC[ht_mstore;ht_dictionary;ht_mmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache];ALL_TAC] THEN
     DISCH_THEN(X_CHOOSE_THEN `i:num` STRIP_ASSUME_TAC) THEN
     X86_SUBROUTINE_SIM_TAC
-     (ht_project_mc,HT_PROJECT_EXEC,0,ht_project_mc,HT_PROJECT_APP)
+     (ht_mproject_mc,HT_MPROJECT_EXEC,0,ht_mproject_mc,HT_PROJECT_APP)
      [`pc:num`;`p:int64`;`cache:int64`;`masks:int64`;`a:num`;`i:num`;`j:num`;
-      `ht_free_mask (ht_named_id named) (ht_localize f [])`;
-      `ht_free_mask (ht_named_id named) (ht_localize x [])`] 2 THEN
-    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[ht_project_staged] THEN
+      `ht_proj_mask (ht_named_id named) (ht_localize f [])`;
+      `ht_proj_mask (ht_named_id named) (ht_localize x [])`] 2 THEN
+    ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[ht_project_staged;HT_MCHOICE_INIT] THEN
     DISJ2_TAC THEN MAP_EVERY EXISTS_TAC [`nodes:num->ht_local->bool`;`ks:int64 list`] THEN
-    ASM_REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;
-       ht_localize;ht_free_mask;HT_MERGE_ZX] THEN
+    ASM_REWRITE_TAC[ht_mstore;ht_dictionary;ht_mmasks;HT_STORAGE;ht_key_reads;ht_heads;
+       ht_localize;ht_proj_mask;HT_MERGE_ZX] THEN
+    CONJ_TAC THENL [MATCH_ACCEPT_TAC HT_MOUTPUT_SAME;ALL_TAC] THEN
     REWRITE_TAC[ht_lkey] THEN MAP_EVERY EXISTS_TAC [`2`;`i:num`;`j:num`] THEN
     ASM_REWRITE_TAC[ht_lshape] THEN ARITH_TAC;
     MP_TAC(SPECL [`names:num->string->bool`;`types:num->type->bool`;
@@ -132,12 +133,12 @@ let HT_PROJECT_PAIR = prove
     DISCH_THEN(X_CHOOSE_THEN `key:int64` (X_CHOOSE_THEN `z:num` STRIP_ASSUME_TAC)) THEN
     FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_dag] o
        check (fun th -> fst(strip_comb(concl th)) = `ht_dag`)) THEN
-    FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_project_site;fst HT_PROJECT_EXEC;ALL]
+    FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_project_site;fst HT_MPROJECT_EXEC;ALL]
       o check (fun th -> fst(strip_comb(concl th)) = `ht_project_site`)) THEN
     ASSUME_TAC(ARITH_RULE `~(3=2)`) THEN
     X86_SUBROUTINE_SIM_TAC
-     (ht_project_mc,HT_PROJECT_EXEC,0,ht_project_mc,REWRITE_RULE
-      [ht_close_changes;ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads] HT_PROJECT_BIND)
+     (ht_mproject_mc,HT_MPROJECT_EXEC,0,ht_mproject_mc,REWRITE_RULE
+      [ht_close_changes;ht_mstore;ht_dictionary;ht_mmasks;HT_STORAGE;ht_key_reads;ht_heads] HT_PROJECT_BIND)
      [`pc:num`;`stack:int64`;`p:int64`;`cap:num`;`base:int64`;`tbl:int64`;`masks:int64`;
       `named:num->term->bool`;`types:num->type->bool`;`nodes:num->ht_local->bool`;
       `ks:int64 list`;`word used:int64`;`target:int64`;`h:int64`;`k:int64`;`wire:int64`;

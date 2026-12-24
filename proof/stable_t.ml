@@ -50,7 +50,7 @@ let ht_ta_table_spec =
     bytes_loaded s (word pc) ht_trule_mc /\
     read (memory :> bytes64 (word_add ctx (word 120))) s = slots /\
     read (memory :> bytes64 (word_add ctx (word 256))) s = cache /\
-    ht_lstore named types nodes ks q cap base tbl masks s /\ cap < 2 EXP 31 /\
+    ht_mstore named types nodes ks q cap base tbl masks s /\ cap < 2 EXP 31 /\
     ht_goal_graph nb tb wire names types named s /\
     (!b l. roots b l ==> ht_sc_root slots cache nodes b l s)
     ==> ht_cv_data (pc+405) ctx slots cache base nodes p (HActT wire tb named types names []) roots s`;;
@@ -66,7 +66,7 @@ let HT_TA_TABLE = prove
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN DISCH_TAC THENL
    [MP_TAC(SPECL [`named:num->term->bool`;`types:num->type->bool`;
       `nodes:num->ht_local->bool`;`ks:int64 list`;`q:int64`;`cap:num`;`base:int64`;`tbl:int64`;`masks:int64`;
-      `val(i:int64)`;`a:ht_local`;`s:x86state`] HT_CLOSE_READ) THEN
+      `val(i:int64)`;`a:ht_local`;`s:x86state`] HT_MCLOSE_READ) THEN
     ASM_REWRITE_TAC[WORD_VAL] THEN MESON_TAC[];
     MATCH_MP_TAC HT_GRAPH_FETCH THEN
     MAP_EVERY EXISTS_TAC [`ms:int64 list`;`i:int64`;`wire:int64`;`s:x86state`] THEN ASM_REWRITE_TAC[];

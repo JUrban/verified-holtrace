@@ -36,7 +36,7 @@ let HT_START_ZERO = prove
 
 let HT_START_HEADS = prove
  (`!writes s t tbl. ht_protected writes s t /\
-    ALL (nonoverlapping (tbl,8 * 2 EXP 24)) writes /\ ht_clear_heads tbl s ==>
+    ALL (nonoverlapping (tbl,8 * 2 EXP 28)) writes /\ ht_clear_heads tbl s ==>
     ht_clear_heads tbl t`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_clear_heads] THEN STRIP_TAC THEN
   FIRST_ASSUM(fun h -> FIRST_ASSUM(fun k -> ASSUME_TAC(MATCH_MP HT_START_ZERO (CONJ h k)))) THEN
@@ -45,7 +45,7 @@ let HT_START_HEADS = prove
 let HT_START_PROJECTION = prove
  (`!writes s t p cap base tbl masks cache wire limit.
     ht_protected writes s t /\ ALL (nonoverlapping (p,64)) writes /\
-    ALL (nonoverlapping (tbl,8 * 2 EXP 24)) writes /\
+    ALL (nonoverlapping (tbl,8 * 2 EXP 28)) writes /\
     ht_projection_blank (p,cap,base,tbl,masks,cache,wire,limit) s ==>
     ht_projection_blank (p,cap,base,tbl,masks,cache,wire,limit) t`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_projection_blank] THEN STRIP_TAC THEN
@@ -59,12 +59,12 @@ let HT_START_PROJECTION = prove
 
 let ht_start_tail = new_definition
  `ht_start_tail tbl s <=>
-    !i. i < 2 EXP 24 - 1 ==> read (memory :> bytes64
+    !i. i < 2 EXP 28 - 1 ==> read (memory :> bytes64
         (word_add (word_add tbl (word 8)) (word(8*i)))) s = word 0`;;
 
 let HT_START_TAIL = prove
  (`!writes s t tbl. ht_protected writes s t /\
-    ALL (nonoverlapping (word_add tbl (word 8),8 * (2 EXP 24 - 1))) writes /\
+    ALL (nonoverlapping (word_add tbl (word 8),8 * (2 EXP 28 - 1))) writes /\
     ht_start_tail tbl s ==> ht_start_tail tbl t`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_start_tail] THEN STRIP_TAC THEN
   FIRST_ASSUM(fun h -> FIRST_ASSUM(fun k -> ASSUME_TAC(MATCH_MP HT_START_ZERO (CONJ h k)))) THEN
@@ -100,11 +100,11 @@ let ht_start_buffers = new_definition
     ht_start_ctx ctx writes /\
     ALL (nonoverlapping (ends:int64,8)) writes /\
     ALL (nonoverlapping (p:int64,64)) writes /\
-    ALL (nonoverlapping (nh:int64,8 * 2 EXP 24)) writes /\
-    ALL (nonoverlapping (heads:int64,8 * 2 EXP 24)) writes /\
-    ALL (nonoverlapping (lh:int64,8 * 2 EXP 24)) writes /\
-    ALL (nonoverlapping (ptbl:int64,8 * 2 EXP 24)) writes /\
-    ALL (nonoverlapping (word_add tbl (word 8),8 * (2 EXP 24 - 1))) writes`;;
+    ALL (nonoverlapping (nh:int64,8 * 2 EXP 28)) writes /\
+    ALL (nonoverlapping (heads:int64,8 * 2 EXP 28)) writes /\
+    ALL (nonoverlapping (lh:int64,8 * 2 EXP 28)) writes /\
+    ALL (nonoverlapping (ptbl:int64,8 * 2 EXP 28)) writes /\
+    ALL (nonoverlapping (word_add tbl (word 8),8 * (2 EXP 28 - 1))) writes`;;
 
 let HT_START_CONTEXT_TAC =
   FIRST_ASSUM(fun h -> FIRST_ASSUM(fun k ->
@@ -161,7 +161,7 @@ let HT_START_CLEAN = prove
 
 let HT_START_HEAD_WORDS = prove
  (`!tbl v s. read (memory :> bytes64 tbl) s = v /\ ht_start_tail tbl s ==>
-     !d. d < 2 EXP 24 ==> read (memory :> bytes64 (word_add tbl (word(8*d)))) s =
+     !d. d < 2 EXP 28 ==> read (memory :> bytes64 (word_add tbl (word(8*d)))) s =
            (if d = 0 then v else word 0)`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_start_tail] THEN STRIP_TAC THEN
   INDUCT_TAC THEN REWRITE_TAC[NOT_SUC;MULT_CLAUSES;WORD_ADD_0;

@@ -19,17 +19,13 @@ let HT_AN_EFFECT = prove
   ASM_REWRITE_TAC[ht_claim_regs;ht_protected;ALL] THEN ASM_MESON_TAC[]);;
 
 let ht_anchor_finish_spec =
- `!pc oldpc entry stack ra ctx pin nb tb mb ptr ws names types nodes tms cells ends db used tm ds more.
-    SUC used < 2 EXP 64 /\ SUC(LENGTH db) < 2 EXP 64 /\
+ `!pc oldpc entry stack ra ctx pin nb tb mb ptr ws names types nodes tms tm ds more.
     ht_indexed ds /\ ht_task_anchors job ds (CONS (MAP val ws) more) /\
     (?d. MEM d ds /\ tm = ht_anchor_fact d) ==>
     ensures x86
      (\s. ht_an_ready pc oldpc entry stack ra ctx pin (LENGTH more) nb tb mb ptr ws names types nodes tms s /\
-          read RIP s = word(pc+74) /\ read RSP s = stack /\ read RAX s = word 1 /\ read RBX s = ctx /\
-          read (memory :> bytes64 (word_add ctx (word 176))) s = word(SUC(LENGTH db)) /\
-          read (memory :> bytes64 (word_add ctx (word 184))) s = cells /\
-          read (memory :> bytes64 (word_add ctx (word 200))) s = ends /\
-          ht_archive cells ends (SUC used) tms (CONS ([],tm) db) s)
+          read RIP s = word(pc+59) /\ read RSP s = stack /\ read RAX s = word 1 /\ read RBX s = ctx /\
+          ht_an_source ctx tms tm s)
      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\ read RAX s = word 1 /\
           (ht_an_cursor ctx pin (SUC(LENGTH more)) s /\ ht_task_anchors job ds (CONS (MAP val ws) more) \/
            ht_an_cursor ctx (word_add pin (word 16)) (LENGTH more) s /\ ht_task_anchors job ds more))
@@ -44,8 +40,7 @@ let HT_ANCHOR_FINISH = prove
  (ht_anchor_finish_spec,
   REPEAT GEN_TAC THEN REWRITE_TAC[ensures] THEN STRIP_TAC THEN
   X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
-  MP_TAC(INST [`LENGTH(more:(num list)list)`,`n:num`] (SPEC_ALL HT_AN_COMPARE)) THEN
-  ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
+  HT_CHAIN_TAC(INST [`LENGTH(more:(num list)list)`,`n:num`] (SPEC_ALL HT_AN_COMPARE)) THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
   X_GEN_TAC `t:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 (CONJUNCTS_THEN2 ASSUME_TAC
      (CONJUNCTS_THEN2 ASSUME_TAC (STRIP_ASSUME_TAC o MATCH_MP HT_AN_RESULT))) ASSUME_TAC) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [ht_anchor_saved]) THEN

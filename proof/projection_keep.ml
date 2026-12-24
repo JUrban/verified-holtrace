@@ -5,7 +5,7 @@ needs "../../proof/claim_handler.ml";;
 
 let ht_projection_regions = new_definition
  `ht_projection_regions (p:int64,cap,base:int64,tbl:int64,masks:int64,cache:int64,wire:int64,limit) =
-   [(p,72);(base,16*cap);(tbl,8*(2 EXP 24));(masks,4*(cap+1));(cache,4*(limit+1))]`;;
+   [(p,72);(base,16*cap);(tbl,8*(2 EXP 28));(masks,4*(cap+1));(cache,4*(limit+1))]`;;
 
 let ht_projection = new_definition
  `ht_projection (p,cap,base,tbl,masks,cache,wire,limit) prior old s <=>
@@ -15,8 +15,8 @@ let ht_projection = new_definition
       read (memory :> bytes64 (word_add p (word 40))) s = cache /\
       read (memory :> bytes64 (word_add p (word 48))) s = word used /\
       read (memory :> bytes64 (word_add p (word 56))) s = wire /\
-      ht_cache old nodes cache used s /\
-      ht_lstore old prior nodes ks p cap base tbl masks s`;;
+      ht_cache old nodes cache used s /\ ht_plain_prefix old nodes used /\
+      ht_mstore old prior nodes ks p cap base tbl masks s`;;
 
 let HT_PROTECT_ID = prove
  (`!writes:(int64#num)list. !a n i.
@@ -48,7 +48,7 @@ let ht_projection_tm = hd (snd(strip_comb(lhs(snd(strip_forall(concl ht_projecti
 
 let HT_PROJECTION_KEEP = prove
  (ht_projection_keep_spec,
-  REWRITE_TAC[FORALL_PAIR_THM;ht_projection;ht_projection_regions;ALLPAIRS;ht_lstore] THEN
+  REWRITE_TAC[FORALL_PAIR_THM;ht_projection;ht_projection_regions;ALLPAIRS;ht_mstore] THEN
   MAP_EVERY X_GEN_TAC (striplist dest_pair ht_projection_tm) THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   MAP_EVERY EXISTS_TAC [`nodes:num->ht_local->bool`;`ks:int64 list`;`used:num`] THEN
@@ -70,10 +70,10 @@ let HT_PROJECTION_KEEP = prove
     EXISTS_TAC `writes:(int64#num)list` THEN ASM_REWRITE_TAC[];
     MP_TAC(SPECL [`writes:(int64#num)list`;`s:x86state`;`t:x86state`;`masks:int64`;`cap:num`]
       HT_PROTECTED_IDS) THEN ASM_REWRITE_TAC[] THEN
-    UNDISCH_TAC `ht_lmasks old nodes (LENGTH(ks:int64 list)) masks s` THEN
+    UNDISCH_TAC `ht_mmasks old nodes (LENGTH(ks:int64 list)) masks s` THEN
     FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_dictionary] o
       check (fun th -> fst(strip_comb(concl th)) = `ht_dictionary`)) THEN
-    REWRITE_TAC[ht_lmasks] THEN REPEAT STRIP_TAC THEN
+    REWRITE_TAC[ht_mmasks] THEN REPEAT STRIP_TAC THEN
     FIRST_X_ASSUM (MP_TAC o SPEC `i:num` o check (fun th -> vfree_in `cap:num` (concl th))) THEN
     ANTS_TAC THENL [ASM_ARITH_TAC;DISCH_THEN SUBST1_TAC THEN ASM_MESON_TAC[]]]);;
 
@@ -107,7 +107,8 @@ let HT_PROJECTION_OPEN = prove
     ASM_REWRITE_TAC[] THEN UNDISCH_TAC `ht_cache old nodes cache used s` THEN
     UNDISCH_TAC `ht_codes (named:num->term->bool)` THEN
     REWRITE_TAC[ht_cache;ht_codes] THEN ASM_MESON_TAC[];
-    MATCH_MP_TAC HT_LSTORE_EXTEND THEN MAP_EVERY EXISTS_TAC
+    MATCH_MP_TAC HT_PLAIN_EXTEND THEN EXISTS_TAC `old:num->term->bool` THEN ASM_REWRITE_TAC[];
+    MATCH_MP_TAC HT_MSTORE_EXTEND THEN MAP_EVERY EXISTS_TAC
       [`old:num->term->bool`;`prior:num->type->bool`] THEN ASM_REWRITE_TAC[]]);;
 
 let HT_PROJECTION_SAVE = prove

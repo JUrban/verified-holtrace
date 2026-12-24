@@ -48,7 +48,7 @@ let ht_td_ordinary_spec =
  `!k args fresh ds tys tms db labels req post.
     ht_td_ordinary k req /\ ht_td_forward k fresh /\
     (k = 116 ==> fresh = word 0) /\
-    (val fresh <= 1 /\ ht_td_pending req = NONE ==> ht_full_replaceable req) /\
+    (ht_td_pending req = NONE ==> ht_full_replaceable req) /\
     ht_full_live (ht_task_policy job) (ds,tys,tms,db,labels,req) /\ ht_td_admissible (ds,tys,tms,db,labels,req) /\
     ht_set_advance (CONS k args) (tys,tms,db,labels,ht_td_pending req) = SOME post /\
     ht_overlay_filter k post ==>
@@ -93,8 +93,7 @@ let HT_TD_ORDINARY = prove
     rhs(concl h) = mk_var("post",type_of ht_td_post))) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_TD_RULE_TAG) THEN
   SUBGOAL_THEN `ht_full_replaceable req` ASSUME_TAC THENL
-   [FIRST_X_ASSUM MATCH_MP_TAC THEN FIRST_ASSUM (MP_TAC o GEN_REWRITE_RULE I [ht_td_forward]) THEN
-    ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC;ALL_TAC] THEN
+   [FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
   SUBGOAL_THEN `ht_admissible ds r` ASSUME_TAC THENL
    [MATCH_MP_TAC HT_TD_RULE_ALLOWED THEN MAP_EVERY EXISTS_TAC
      [`tys:type list`;`tms:term list`;`LENGTH(db:(term list#term)list)`;`k:num`;`args:num list`] THEN

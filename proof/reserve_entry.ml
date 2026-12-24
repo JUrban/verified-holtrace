@@ -177,7 +177,7 @@ let ht_arena_entry = new_definition
  `ht_arena_entry pc ip r ra gs bs s <=>
     ?extra l d t f n a ctx cfg ptr ws root pins axs vr vectors.
       rq_native_entry pc r l d t f n gs
-        (CONS (ht_echo_edge bs extra) (ht_scale_files (read memory s) ptr ws axs vectors)) s /\
+        (CONS (ht_echo_edge bs extra) (CONS (ht_sheet val 2 bs) (ht_scale_files (read memory s) ptr ws axs vectors))) s /\
       ht_echo_image (rq_decode_row (word t) (read memory s)) /\
       read RBX s = a /\ read R12 s = word(LENGTH (APPEND (bs:byte list) extra)) /\
       read R13 s = ctx /\ read RBP s = cfg /\ rq_get (read memory s) (r+16) = word ip /\

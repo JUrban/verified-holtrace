@@ -1,7 +1,7 @@
 (* The shared gate only writes the last tag and pending code. On a
    forwarded record the handler sees the same dictionaries, archive,
    current arguments, return addresses and remaining input. *)
-needs "../../proof/typed_forward.ml";;
+needs "../../proof/late_forward.ml";;
 
 let ht_td_pick_space = new_definition
  `ht_td_pick_space a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids
@@ -15,7 +15,7 @@ let ht_td_pick_space = new_definition
 
 let ht_td_chosen = new_definition
  `ht_td_chosen pc stack ctx u c xs more watch ds req fresh s <=>
-    read RIP s = ht_outer_select (pc+15185) (val c) (~(fresh = word 0)) /\
+    read RIP s = ht_late_select pc (val c) fresh /\
     read RSP s = ht_td_sp watch stack /\
     read (memory :> bytes64 (ht_td_sp watch stack)) s = ht_td_ra watch pc /\
     read (memory :> bytes64 (word_sub stack (word 8))) s = word(pc+54) /\
@@ -30,7 +30,7 @@ let ht_td_chosen = new_definition
     read (memory :> bytes64 (word_add ctx (word 392))) s = ht_td_flag (val c) fresh /\
     ht_td_forward (val c) fresh /\
     (ht_td_law req <=> 1 < val fresh) /\
-    (ht_full_replaceable req <=> val fresh <= 1 /\
+    (ht_full_replaceable req <=>
        read (memory :> bytes64 (word_add ctx (word 152))) s = word 0) /\
     (ht_td_flag (val c) fresh = fresh ==> ht_tg_status ctx ds req s)`;;
 
@@ -42,7 +42,7 @@ let HT_TD_CHOSEN = prove
     3+LENGTH(FILTER ht_subset_entry ds) <= 2 EXP 64 /\ ht_tg_status ctx ds req s /\
     read (memory :> bytes64 (word_add ctx (word 392))) s = fresh /\
     ht_td_forward (val c) fresh /\
-    read RIP t = ht_outer_select (pc+15185) (val c) (~(fresh = word 0)) /\
+    read RIP t = ht_late_select pc (val c) fresh /\
     read RSP t = ht_td_sp watch (word_sub stack (word 24)) /\
     read (memory :> bytes64 (word_add ctx (word 400))) t = word(val c) /\
     read (memory :> bytes64 (word_add ctx (word 392))) t = ht_td_flag (val c) fresh /\
@@ -129,7 +129,11 @@ let HT_TD_PICK = prove
     STRIP_TAC THEN ASM_REWRITE_TAC[LENGTH_APPEND;LENGTH] THEN ASM_ARITH_TAC;ALL_TAC] THEN
   let fresh = ht_td_fetch 392 and w = mk_comb(`ht_outer_changes`,ht_at_ctx) in
   let sp = `ht_td_sp watch (word_sub stack (word 24))` in
-  MP_TAC(SPECL [`pc:num`;sp;`ht_td_ra watch pc`;ht_at_ctx;`val(c:byte)`;fresh] HT_TD_FORWARD) THEN
+  MP_TAC(SPECL [`pc:num`;sp;`ht_td_ra watch pc`;ht_at_ctx;`val(c:byte)`;fresh] HT_LATE_FORWARD) THEN
+  FIRST_ASSUM (ASSUME_TAC o MATCH_MP HT_LATE_CODE o REWRITE_RULE[ASSUME `ht_drive_mc = ht_typeddrive_mc`]) THEN
+  SUBGOAL_THEN (vsubst [ht_at_ctx,`ctx:int64`]
+    `nonoverlapping (word(pc+191):int64,38) (word_add ctx (word 400),8)`) ASSUME_TAC THENL
+   [MATCH_MP_TAC HT_LATE_CLEAR THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
     FIRST_ASSUM (fun h -> FIRST_ASSUM (fun k ->
@@ -140,21 +144,14 @@ let HT_TD_PICK = prove
    [FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [ht_td_landing]) THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
   X_GEN_TAC `t:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC
     (fun h -> ASSUME_TAC h THEN STRIP_ASSUME_TAC(REWRITE_RULE[ht_td_forward_frame] h))) THEN
-  ASM_CASES_TAC (list_mk_comb(`ht_td_forward`,[`val(c:byte)`;fresh])) THENL
-   [FIRST_X_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ASSUME (list_mk_comb(`ht_td_forward`,[`val(c:byte)`;fresh]))]
-      o check (is_cond o concl));
-    SUBGOAL_THEN `~watch` ASSUME_TAC THENL
-     [FIRST_ASSUM (fun h -> MATCH_MP_TAC (MATCH_MP (REWRITE_RULE[IMP_CONJ] HT_TD_UNWATCHED) h)) THEN
-      RULE_ASSUM_TAC (REWRITE_RULE[ht_td_forward]) THEN ASM_ARITH_TAC;ALL_TAC] THEN
-    FIRST_X_ASSUM (MP_TAC o check (is_cond o concl)) THEN
-    ASM_REWRITE_TAC[ht_td_ra;ht_td_sp;WORD_RULE `word_add (word_sub x y) y = x`] THEN STRIP_TAC THEN
-    MATCH_MP_TAC HT_TD_REJECT THEN
-    REWRITE_TAC[ht_td_failed;GSYM (ASSUME `ht_drive_mc = ht_typeddrive_mc`)] THEN
-    ASM_REWRITE_TAC[] THEN REPEAT CONJ_TAC THENL
-     [ALL_TAC;ALL_TAC;MATCH_MP_TAC HT_SAVED THEN MAP_EVERY EXISTS_TAC [w;`s:x86state`] THEN ASM_REWRITE_TAC[]] THEN
-    MATCH_MP_TAC HT_CODE_FRAME THEN MAP_EVERY EXISTS_TAC [w;`s:x86state`] THEN
-    RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `ht_drive_mc = ht_typeddrive_mc`]) THEN
-    ASM_REWRITE_TAC[fst HT_OG_EXEC]] THEN
+  SUBGOAL_THEN (list_mk_comb(`ht_td_forward`,[`val(c:byte)`;fresh]))
+    (fun th -> ASSUME_TAC th THEN FIRST_X_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[th] o check (is_cond o concl))) THENL
+   [REWRITE_TAC[ht_td_forward] THEN DISCH_TAC THEN
+    FIRST_ASSUM (fun h -> FIRST_ASSUM (fun k ->
+       ASSUME_TAC(CONJUNCT1(MATCH_MP HT_TG_STATUS (CONJ h k))))) THEN
+    FIRST_ASSUM (ASSUME_TAC o MATCH_MP HT_TD_LAW) THEN
+    FIRST_X_ASSUM (MP_TAC o C MATCH_MP (ASSUME `val(c:byte) = 116`)) THEN
+    ASM_REWRITE_TAC[NOT_LT];ALL_TAC] THEN
   FIRST_ASSUM (fun h -> MATCH_MP_TAC (SPECL [fresh;`t:x86state`] h)) THEN
   REWRITE_TAC[ht_td_selected] THEN
   REPEAT (FIRST [CONJ_TAC;FIRST_ASSUM MATCH_ACCEPT_TAC]) THENL

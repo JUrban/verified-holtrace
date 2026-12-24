@@ -26,15 +26,15 @@ let ht_wrapq_spec =
     LENGTH tms <= slots /\ slots <= 2 EXP 61 /\
     ALL (nonoverlapping (word_sub stack (word 144),144))
       [(word pc,LENGTH ht_wrapq_mc);(a,LENGTH bs);(tbl,512);(tb,8*LENGTH tys);(ctx,152)] /\
-    nonoverlapping (nb,16*nc) (nh,8*(2 EXP 24)) /\
-    nonoverlapping (base,16*cap) (heads,8*(2 EXP 24)) /\
-    ALL (nonoverlapping (mb,8*slots)) [(base,16*cap);(heads,8*(2 EXP 24))] /\
+    nonoverlapping (nb,16*nc) (nh,8*(2 EXP 28)) /\
+    nonoverlapping (base,16*cap) (heads,8*(2 EXP 28)) /\
+    ALL (nonoverlapping (mb,8*slots)) [(base,16*cap);(heads,8*(2 EXP 28))] /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_wrapq_mc);(word_sub stack (word 144),152)]
-      [(nb,16*nc);(nh,8*(2 EXP 24));(base,16*cap);(heads,8*(2 EXP 24));(mb,8*slots);(ctx,152)] /\
-    ALLPAIRS nonoverlapping [(nb,16*nc);(nh,8*(2 EXP 24))]
-      [(a,LENGTH bs);(base,16*cap);(heads,8*(2 EXP 24));(mb,8*slots)] /\
+      [(nb,16*nc);(nh,8*(2 EXP 28));(base,16*cap);(heads,8*(2 EXP 28));(mb,8*slots);(ctx,152)] /\
+    ALLPAIRS nonoverlapping [(nb,16*nc);(nh,8*(2 EXP 28))]
+      [(a,LENGTH bs);(base,16*cap);(heads,8*(2 EXP 28));(mb,8*slots)] /\
     ALL (nonoverlapping (ctx,152))
-      [(nb,16*nc);(nh,8*(2 EXP 24));(base,16*cap);(heads,8*(2 EXP 24));(mb,8*slots)]
+      [(nb,16*nc);(nh,8*(2 EXP 28));(base,16*cap);(heads,8*(2 EXP 28));(mb,8*slots)]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_wrapq_mc /\
            read RIP s = word pc /\ read RSP s = stack /\ read RBX s = ctx /\
@@ -47,8 +47,8 @@ let ht_wrapq_spec =
            ht_name_fields ctx nb nc nh (LENGTH ns) s /\
            ht_term_fields ctx base cap heads mb slots (LENGTH ts) (LENGTH tms) s /\
            ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s /\ ht_arena tb tys s /\
-           ht_storage (ht_hash nc) ns nb s /\ ht_heads (ht_hash nc) ns nh (2 EXP 24) s /\
-           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s /\
+           ht_storage (ht_hash nc) ns nb s /\ ht_heads (ht_hash nc) ns nh (2 EXP 28) s /\
+           ht_storage (ht_term_hash cap) ts base s /\ ht_heads (ht_term_hash cap) ts heads (2 EXP 28) s /\
            ht_arena mb tms s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            (read RAX s = word 0 \/
@@ -58,8 +58,8 @@ let ht_wrapq_spec =
       (MAYCHANGE [RIP;RSP;RAX;RDI;RSI;RDX;RCX;R8;R9;R10;R11] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
        MAYCHANGE [memory :> bytes(word_sub stack (word 144),144);
-                  memory :> bytes(nb,16*nc);memory :> bytes(nh,8*(2 EXP 24));
-                  memory :> bytes(base,16*cap);memory :> bytes(heads,8*(2 EXP 24));
+                  memory :> bytes(nb,16*nc);memory :> bytes(nh,8*(2 EXP 28));
+                  memory :> bytes(base,16*cap);memory :> bytes(heads,8*(2 EXP 28));
                   memory :> bytes(mb,8*slots)] ,,
        MAYCHANGE [memory :> bytes64 (word_add ctx (word 8));
                   memory :> bytes64 (word_add ctx (word 72));

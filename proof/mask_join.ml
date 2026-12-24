@@ -18,7 +18,7 @@ let ht_mclose_masks_spec =
     ht_lshape named types nodes t tag a b
     ==> ?l r. read (memory :> bytes32 (word_add masks (word(4*b)))) s = r /\
           (tag = 2 ==> read (memory :> bytes32 (word_add masks (word(4*a)))) s = l) /\
-          (if tag = 2 then word_or r l else word_or r (word(2 EXP 31))) = ht_proj_mask (ht_named_id named) t`;;
+          (if tag = 2 then word_or r l else word_or r (word(2 EXP 15))) = ht_proj_mask (ht_named_id named) t`;;
 
 
 let HT_MCLOSE_MASKS = prove
@@ -32,13 +32,13 @@ let HT_MCLOSE_MASKS = prove
 let ht_mclose_place = new_definition
  `ht_mclose_place pc stack p cap base tbl masks size <=>
     cap < 2 EXP 31 /\ size <= 65536 /\
-    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 24)) /\
+    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 28)) /\
     ALLPAIRS nonoverlapping [(p,72);(masks,4*(cap+1))]
-                            [(base,16*cap);(tbl,8*(2 EXP 24))] /\
+                            [(base,16*cap);(tbl,8*(2 EXP 28))] /\
     nonoverlapping (p,72) (masks,4*(cap+1)) /\
     nonoverlapping (word pc,LENGTH ht_mclose_mc) (word_sub stack (word size),size) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_mclose_mc);(word_sub stack (word size),size+8)]
-                 [(p,72);(masks,4*(cap+1));(base,16*cap);(tbl,8*(2 EXP 24))]`;;
+                 [(p,72);(masks,4*(cap+1));(base,16*cap);(tbl,8*(2 EXP 28))]`;;
 
 let ht_mclose_join_spec =
  `!pc stack p cap base tbl masks named types nodes ks t tag a b save key.
@@ -58,7 +58,7 @@ let ht_mclose_join_spec =
       MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
       MAYCHANGE [memory :> bytes64 (word_add p (word 8))] ,,
       MAYCHANGE [memory :> bytes(word_sub stack (word 24),24);
-                 memory :> bytes(masks,4*(cap+1));memory :> bytes(tbl,8*(2 EXP 24));
+                 memory :> bytes(masks,4*(cap+1));memory :> bytes(tbl,8*(2 EXP 28));
                  memory :> bytes(base,16*cap)])`;;
 
 

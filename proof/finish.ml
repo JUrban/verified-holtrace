@@ -14,7 +14,7 @@ let HT_FINISH = prove
      LENGTH ws < cap /\ cap <= 2 EXP 61 /\ LENGTH ts <= dc /\ dc < 2 EXP 31 /\
      nonoverlapping (word pc,LENGTH ht_finish_mc) (base,8 * cap) /\
      nonoverlapping (base,8 * cap) (db,16*dc) /\
-     nonoverlapping (base,8 * cap) (heads,8*(2 EXP 24)) /\
+     nonoverlapping (base,8 * cap) (heads,8*(2 EXP 28)) /\
      nonoverlapping (stack,8) (base,8 * cap)
      ==> ensures x86
        (\s. bytes_loaded s (word pc) ht_finish_mc /\

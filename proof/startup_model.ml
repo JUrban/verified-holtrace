@@ -33,3 +33,7 @@ let HT_START_ARITH_MACHINE = prove
                          3 <= n /\ ~(x = 0) /\ ~(y = 0) /\ ~(z = 0)
                          ==> ~(x EXP n + y EXP n = z EXP n)))))`,
   ht_model_return HT_FLT_CHECK_ARITH HT_START_MACHINE);;
+
+needs "../../proof/near_probe.ml";;
+needs "../../proof/mask_emit.ml";;
+needs "../outer-proof/mask_verify.ml";;

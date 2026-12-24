@@ -30,7 +30,7 @@ let HT_FULL_INSTALL = prove
 
 let ht_full_replaceable = new_recursive_definition ht_request_RECURSION
  `(ht_full_replaceable HIdle <=> T) /\
-  (ht_full_replaceable (HIntroduce d p) <=> ~ht_subset_entry d) /\
+  (ht_full_replaceable (HIntroduce d p) <=> T) /\
   (ht_full_replaceable (HOrdinary r) <=> F) /\
   (ht_full_replaceable (HPostulate p) <=> F)`;;
 

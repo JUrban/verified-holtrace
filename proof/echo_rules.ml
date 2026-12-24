@@ -1,4 +1,4 @@
-needs "../../proof/echo_gate.ml";;
+needs "../../proof/reader_echo.ml";;
 needs "../../proof/scale_rules.ml";;
 
 let HT_RELATIVE_EVAL = prove
@@ -12,4 +12,6 @@ let HT_RELATIVE_EVAL = prove
 let ht_echo_rules =
   map SPEC_ALL ([ht_echo_gate;ht_echo_test;ht_echo_goal;ht_echo_ref;ht_local_type;
                  ht_local_term;HT_RELATIVE_EVAL] @ CONJUNCTS (SPEC_ALL ht_echo_rows))
-  @ ht_scale_rules;;
+  @ ht_goals_rules @ ht_scale_rules;;
+
+let ht_echo_rules = ht_reader_scope (ht_index_rules @ ht_echo_rules);;

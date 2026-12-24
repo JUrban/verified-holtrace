@@ -1,6 +1,6 @@
 (* The ordinary checker changes the pending opcode and the archive
    count. Recover the extended request from the checked transition. *)
-needs "../../proof/typed_inner.ml";;
+needs "../../proof/late_inner.ml";;
 
 let HT_TD_WAIT = prove
  (`!pc stack layout classes cells ends room limit pool base cap lb lc lh ids ra b x y ptr ws
@@ -57,22 +57,26 @@ let HT_TD_ORDINARY_WATCH = prove
      [MATCH_MP_TAC HT_TD_ORDINARY_ZERO THEN MAP_EVERY EXISTS_TAC
        [`ctx:int64`;`ds:ht_entry list`;`req:ht_request`;`s:x86state`] THEN ASM_SIMP_TAC[];
       FIRST_X_ASSUM (MP_TAC o check (fun h -> is_eq(concl h) && lhs(concl h) = `watch:bool`)) THEN
-      ASM_REWRITE_TAC[ht_an_watch] THEN SIMP_TAC[]];ASM_MESON_TAC[HT_TD_UNWATCHED]]);;
+      ASM_REWRITE_TAC[ht_an_watch] THEN CONV_TAC WORD_REDUCE_CONV THEN SIMP_TAC[ARITH]];ASM_MESON_TAC[HT_TD_UNWATCHED]]);;
 
 let HT_TD_SELECT_REGULAR = prove
  (`!pc stack ctx u c xs more ds req fresh s.
     ht_td_ordinary (val c) req /\ bytes_loaded s (word pc) ht_drive_mc /\
     ht_td_chosen pc stack ctx u c xs more F ds req fresh s ==>
     (val c = 116 ==> fresh = word 0) /\
-    ht_export_route u pc stack ctx (SOME(c,xs,more)) s`,
+    ht_late_route u pc stack ctx c xs more s`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_ordinary;ht_td_chosen;ht_td_sp;ht_td_ra;
     ht_declaration_opcode;DE_MORGAN_THM] THEN STRIP_TAC THEN
   SUBGOAL_THEN `val(c:byte) = 116 ==> fresh:int64 = word 0` ASSUME_TAC THENL
    [DISCH_TAC THEN MATCH_MP_TAC HT_TD_ORDINARY_ZERO THEN MAP_EVERY EXISTS_TAC
      [`ctx:int64`;`ds:ht_entry list`;`req:ht_request`;`s:x86state`] THEN
     RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `val(c:byte) = 116`;ht_td_flag;ARITH]) THEN ASM_REWRITE_TAC[];
-    ASM_REWRITE_TAC[ht_export_route;ht_export_call;FST;SND;ht_outer_select;HT_OUTER_C_OFFSET] THEN
-    ASM_CASES_TAC `val(c:byte) = 116` THEN ASM_SIMP_TAC[HT_OUTER_C_OFFSET]]);;
+    ASM_CASES_TAC `val(c:byte) = 116` THENL
+     [SUBGOAL_THEN `fresh:int64 = word 0` ASSUME_TAC THENL
+       [FIRST_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
+      ASM_REWRITE_TAC[ht_late_route;ht_late_hit;ht_late_select;ht_i_call;ht_tail_span;ARITH];
+      ASM_REWRITE_TAC[ht_late_route;ht_late_hit;ht_late_select;ht_export_route;ht_export_call;
+        FST;SND;ht_outer_select;HT_OUTER_C_OFFSET]]]);;
 
 let ht_td_requeue_spec =
  `!a bs pc stack layout classes cells ends room limit pool base cap lb lc lh ids

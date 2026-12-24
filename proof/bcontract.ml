@@ -5,7 +5,7 @@ let ht_b_writes = new_definition
  `ht_b_writes (ctx:int64,nb:int64,nc:num,nh:int64,tybase:int64,tc:num,th:int64,
                   tb:int64,tymax:num,base:int64,cap:num,heads:int64,mb:int64,slots:num) stack arr n =
     [(word_sub stack (word 80):int64,80);(arr:int64,8*(2+n));
-     (word_add ctx (word 40),8);(tybase,16*tc);(th,8*(2 EXP 24));
+     (word_add ctx (word 40),8);(tybase,16*tc);(th,8*(2 EXP 28));
      (word_add ctx (word 104),8);(tb,8*tymax)]`;;
 
 let ht_b_frame = new_definition

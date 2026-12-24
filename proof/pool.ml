@@ -110,30 +110,6 @@ let HT_INTERN_STABLE = prove
   REPEAT STRIP_TAC THEN ASM_MESON_TAC[HT_INTERN;HT_ID_EXACT]);;
 
 
-let HT_DICTIONARY = prove
- (`!hash ks base k pc stack ra.
-    ht_canonical ks /\ LENGTH ks <= 2 EXP 60 ==>
-    ensures x86
-      (\s. bytes_loaded s (word pc) ht_find_mc /\
-           read RIP s = word pc /\ read RSP s = stack /\
-           read (memory :> bytes64 stack) s = ra /\
-           C_ARGUMENTS [base;word(ht_head (ht_bucket hash ks (hash k)));k] s /\
-           ht_chain base (ht_bucket hash ks (hash k)) s)
-      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-           (val(read RAX s) = 0 <=> ~MEM k ks) /\
-           (!i. val(read RAX s) = SUC i <=> MEM (i,k) (ht_records ks)))
-      (MAYCHANGE [RIP;RSP;RAX;RCX;RSI] ,, MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events])`,
-  REPEAT STRIP_TAC THEN ENSURES_POSTCONDITION_TAC
-    `\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-         read RAX s = word(ht_id hash ks k)` THEN BETA_TAC THEN CONJ_TAC THENL
-   [REPEAT GEN_TAC THEN STRIP_TAC THEN
-    SUBGOAL_THEN `ht_id hash ks k < 2 EXP 64` ASSUME_TAC THENL
-     [MP_TAC(SPECL [`hash:int64->num`;`ks:int64 list`;`k:int64`] HT_ID_BOUND) THEN
-      ASM_ARITH_TAC;ALL_TAC] THEN
-    ASM_SIMP_TAC[VAL_WORD;MOD_LT;DIMINDEX_64;HT_ID_MISS;HT_ID_EXACT];
-    REWRITE_TAC[ht_id] THEN MATCH_MP_TAC HT_FIND_SUBROUTINE THEN
-    MATCH_MP_TAC HT_BUCKET_BOUNDS THEN ASM_REWRITE_TAC[]]);;
-
 let HT_BUCKET_CONS = prove
  (`!hash k ks d. ht_bucket hash (CONS k ks) d =
     if hash k = d then CONS (LENGTH ks,k) (ht_bucket hash ks d)

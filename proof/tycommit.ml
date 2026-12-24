@@ -54,7 +54,7 @@ let ht_tc_spec =
  `!ctx base cap tbl tb limit ks ws id pc stack ra.
     ~(id = word 0) /\ LENGTH ks <= cap /\ cap < 2 EXP 31 /\
     LENGTH ws <= limit /\ limit <= 2 EXP 61 /\
-    PAIRWISE nonoverlapping [(ctx,152);(base,16*cap);(tbl,8*(2 EXP 24));(tb,8*limit)] /\
+    PAIRWISE nonoverlapping [(ctx,152);(base,16*cap);(tbl,8*(2 EXP 28));(tb,8*limit)] /\
     ALLPAIRS nonoverlapping [(word pc,34);(stack,8)] [(ctx,152);(tb,8*limit)]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_tycommit_mc /\
@@ -62,13 +62,13 @@ let ht_tc_spec =
            read (memory :> bytes64 stack) s = ra /\
            read RBX s = ctx /\ read RAX s = id /\
            ht_type_fields ctx base cap tbl tb limit (LENGTH ks) (LENGTH ws) s /\
-           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s /\
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 28) s /\
            ht_arena tb ws s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            (if LENGTH ws < limit then
              read RAX s = id /\
              ht_type_fields ctx base cap tbl tb limit (LENGTH ks) (SUC(LENGTH ws)) s /\
-             ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s /\
+             ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 28) s /\
              ht_arena tb (CONS id ws) s
             else read RAX s = word 0))
       (ht_tc_changes ctx tb limit)`;;

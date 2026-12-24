@@ -114,9 +114,9 @@ def outer_drive(source):
         "ht_drive_call", "ht_outer_call").replace("ht_drive_route", "ht_outer_route"))
     if TYPED:
         source = once(source, "../opaquedrive.o", "../typeddrive.o")
-        source = once(source, "0xe8;0x1b;0x3b;", "0xe8;0x53;0x64;")
+        source = once(source, "0xe8;0x1b;0x3b;", "0xe8;0x89;0x00;")
         source = once(source, "0xe8;0x04;0x3b;", "0xe8;0x2b;0x64;")
-        source = once(source, "pc + 15185", "pc + (if ret = 77 then 25720 else 25737)")
+        source = once(source, "pc + 15185", "pc + (if ret = 77 then 25720 else 191)")
         source = once(source, "FST;SND;ht_outer_route;", "FST;SND;ARITH_RULE `~(54=77)`;ht_outer_route;")
     return once(source, section(source, "HT_DRIVE_RESUME", "HT_DRIVE_FINISH"), "")
 

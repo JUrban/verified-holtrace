@@ -3,8 +3,10 @@
 needs "../../proof/args.ml";;
 needs "../../proof/apply.ml";;
 
+needs "../../proof/fast_args.ml";;
+
 let ht_combine_mc = define_assert_from_elf "ht_combine_mc" "../comb.o"
- ([0x48;0x8b;0x44;0x24;0x08;0x50;0xe8;0xec;0x00;0x00;0x00;0x48;
+ ([0x48;0x8b;0x44;0x24;0x08;0x50;0xe8;0x12;0x01;0x00;0x00;0x48;
    0x83;0xc4;0x08;0x48;0x83;0xfa;0xff;0x74;0x33;0x48;0x89;0xc6;
    0x49;0x89;0xd3;0x48;0x89;0xca;0x4c;0x89;0xd9;0x48;0x8b;0x7c;
    0x24;0x10;0x4c;0x8b;0x44;0x24;0x18;0x4c;0x8b;0x4c;0x24;0x20;
@@ -12,7 +14,7 @@ let ht_combine_mc = define_assert_from_elf "ht_combine_mc" "../comb.o"
    0x50;0xe8;0x09;0x00;0x00;0x00;0x48;0x83;0xc4;0x10;0x5a;0xc3;
    0x31;0xc0;0xc3]
   @ map (dest_small_numeral o rand) (dest_list(rhs(concl ht_apply_mc)))
-  @ map (dest_small_numeral o rand) (dest_list(rhs(concl ht_args_mc))));;
+  @ map (dest_small_numeral o rand) (dest_list(rhs(concl ht_fast_args_mc))));;
 
 let HT_COMB_EXEC = X86_MK_EXEC_RULE ht_combine_mc;;
 
@@ -30,10 +32,10 @@ let HT_COMB_ARGS_TAC =
   REPEAT STRIP_TAC THEN ENSURES_INIT_TAC "s0" THEN
   X86_STEPS_TAC HT_COMB_EXEC [1;2;3] THEN HT_COMB_STACK_TAC THEN
   X86_SUBROUTINE_SIM_TAC
-   (ht_combine_mc,HT_COMB_EXEC,247,ht_args_mc,
-    REWRITE_RULE[ht_input;HT_DIGITS_BOUND;HT_SHORTS_BOUND;ht_arena] HT_ARGS_SUBROUTINE)
+   (ht_combine_mc,HT_COMB_EXEC,285,ht_fast_args_mc,
+    REWRITE_RULE[ht_input;HT_DIGITS_BOUND;HT_SHORTS_BOUND;ht_arena] HT_FAST_ARGS)
    [`bs:byte list`;`a:int64`;`tbl:int64`;`tys:int64 list`;`tb:int64`;`tms:int64 list`;
-    `mb:int64`;`pc + 247`;`word_sub stack (word 16):int64`;`word(pc+11):int64`] 4 THENL
+    `mb:int64`;`pc + 285`;`word_sub stack (word 16):int64`;`word(pc+11):int64`] 4 THENL
    [ASM_REWRITE_TAC[WORD_RULE
      `word_add (word_sub s (word 16)) (word 8):int64 = word_sub s (word 8)`];ALL_TAC] THEN
   HT_COMB_STACK_TAC THEN
@@ -52,9 +54,9 @@ let HT_COMB_VALID = prove
     ALL (nonoverlapping (word_sub stack (word 88),88))
       [(word pc,LENGTH ht_combine_mc);(a,LENGTH bs);(tbl,512);(tb,8 * LENGTH tys);
        (mb,8 * LENGTH tms);(word_add tybase (word(16*f)),8)] /\
-    nonoverlapping (base,16*cap) (heads,8*(2 EXP 24)) /\
+    nonoverlapping (base,16*cap) (heads,8*(2 EXP 28)) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_combine_mc);(word_sub stack (word 88),144)]
-                              [(base,16*cap);(heads,8*(2 EXP 24))]
+                              [(base,16*cap);(heads,8*(2 EXP 28))]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_combine_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
@@ -69,10 +71,10 @@ let HT_COMB_VALID = prove
            ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s /\
            ht_arena tb tys s /\ ht_arena mb tms s /\
            read (memory :> bytes64 (word_add tybase (word(16*f)))) s = k /\
-           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s)
+           ht_storage (ht_term_hash cap) ts base s /\ ht_heads (ht_term_hash cap) ts heads (2 EXP 28) s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\ read RDX s = word y /\
-           ht_intern_result (ht_hash cap) ts base heads (2 EXP 24)
-            (if k = ht_pack 2 x y then ht_intern (ht_hash cap) cap ts (ht_pack 2 i j) else NONE) s)
+           ht_intern_result (ht_term_hash cap) ts base heads (2 EXP 28)
+            (if k = ht_pack 2 x y then ht_intern (ht_term_hash cap) cap ts (ht_pack 2 i j) else NONE) s)
       (MAYCHANGE [RIP;RSP;RAX;RDI;RSI;RDX;RCX;R8;R9;R10;R11] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
        MAYCHANGE [memory :> bytes64 (word_sub stack (word 8));
@@ -86,7 +88,7 @@ let HT_COMB_VALID = prove
                   memory :> bytes64 (word_sub stack (word 72));
                   memory :> bytes64 (word_sub stack (word 80));
                   memory :> bytes64 (word_sub stack (word 88));
-                  memory :> bytes64 (word_add heads (word(8*ht_hash cap (ht_pack 2 i j))))] ,,
+                  memory :> bytes64 (word_add heads (word(8*ht_term_hash cap (ht_pack 2 i j))))] ,,
        MAYCHANGE [memory :> bytes(base,16*cap)])`,
   HT_COMB_ARGS_TAC THEN
   SUBGOAL_THEN
@@ -106,7 +108,7 @@ let HT_COMB_VALID = prove
    [ASM_REWRITE_TAC[WORD_RULE
      `word_add (word_sub s (word 16)) (word 56):int64 = word_add s (word 40)`];ALL_TAC] THEN
   DISCARD_OLDSTATE_TAC "s18" THEN X86_STEPS_TAC HT_COMB_EXEC [19;20] THEN HT_COMB_STACK_TAC THEN
-  ASSUME_TAC(SPECL [`cap:num`;`ht_pack 2 i j`] HT_HASH_BOUND) THEN
+  ASSUME_TAC(SPECL [`cap:num`;`ht_pack 2 i j`] HT_TERM_HASH_BOUND) THEN
   X86_SUBROUTINE_SIM_TAC
    (ht_combine_mc,HT_COMB_EXEC,75,ht_apply_mc,
     REWRITE_RULE[HT_STORAGE;ht_heads] HT_APPLY_SUBROUTINE)
@@ -118,9 +120,9 @@ let HT_COMB_VALID = prove
      WORD_RULE `word_add (word_sub s (word 32)) (word 16):int64 = word_sub s (word 16)`];
     ALL_TAC] THEN
   HT_COMB_STACK_TAC THEN
-  UNDISCH_TAC `ht_intern_result (ht_hash cap) ts base heads (2 EXP 24)
-            (if k = ht_pack 2 x y then ht_intern (ht_hash cap) cap ts (ht_pack 2 i j) else NONE) s21` THEN
-  SPEC_TAC (`if k = ht_pack 2 x y then ht_intern (ht_hash cap) cap ts (ht_pack 2 i j) else NONE`,
+  UNDISCH_TAC `ht_intern_result (ht_term_hash cap) ts base heads (2 EXP 28)
+            (if k = ht_pack 2 x y then ht_intern (ht_term_hash cap) cap ts (ht_pack 2 i j) else NONE) s21` THEN
+  SPEC_TAC (`if k = ht_pack 2 x y then ht_intern (ht_term_hash cap) cap ts (ht_pack 2 i j) else NONE`,
             `r:(int64 list#num)option`) THEN
   MATCH_MP_TAC option_INDUCT THEN
   REWRITE_TAC[FORALL_PAIR_THM;ht_intern_result;HT_STORAGE;ht_heads] THEN
@@ -137,7 +139,7 @@ let HT_COMB_INVALID = prove
       [(word pc,LENGTH ht_combine_mc);(a,LENGTH bs);(tbl,512);(tb,8 * LENGTH tys);
        (mb,8 * LENGTH tms)] /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_combine_mc);(word_sub stack (word 88),144)]
-                              [(base,16*cap);(heads,8*(2 EXP 24))]
+                              [(base,16*cap);(heads,8*(2 EXP 28))]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_combine_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
@@ -146,9 +148,9 @@ let HT_COMB_INVALID = prove
            C_ARGUMENTS [a;word(LENGTH bs);tbl;word(LENGTH tys);tb;word(LENGTH tms)] s /\
            ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s /\
            ht_arena tb tys s /\ ht_arena mb tms s /\
-           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s)
+           ht_storage (ht_term_hash cap) ts base s /\ ht_heads (ht_term_hash cap) ts heads (2 EXP 28) s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\ read RAX s = word 0 /\
-           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s)
+           ht_storage (ht_term_hash cap) ts base s /\ ht_heads (ht_term_hash cap) ts heads (2 EXP 28) s)
       (MAYCHANGE [RIP;RSP;RAX;RDI;RSI;RDX;RCX;R8;R9;R10;R11] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
        MAYCHANGE [memory :> bytes64 (word_sub stack (word 8));

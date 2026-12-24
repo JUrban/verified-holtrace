@@ -203,7 +203,7 @@ let HT_PROBE_IDENTIFIES = prove
      d = e`,
   REPEAT GEN_TAC THEN STRUCT_CASES_TAC (SPEC `d:ht_entry` (cases "ht_entry")) THEN
   STRUCT_CASES_TAC (SPEC `e:ht_entry` (cases "ht_entry")) THEN
-  REWRITE_TAC[ht_probe_entry;ht_anchor_words;HT_EXPECT_INJ;ht_anchor_fact;ht_defeq;
+  REWRITE_TAC[ht_probe_entry;ht_anchor_words;HT_EXPECT_INJ;ht_anchor_fact;ht_user;ht_defeq;
     ht_bijections;LET_DEF;LET_END_DEF;SND;equation;term_DISTINCT;term_INJ;
     ht_const;CONS_11;type_INJ;HT_TYAPP_INJ;HT_ANCHOR_VARS;injectivity "ht_entry"] THEN
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN

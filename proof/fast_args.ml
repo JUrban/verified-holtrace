@@ -2,6 +2,7 @@
    args.ml. Internally all three operands use one slot decoder. *)
 needs "../../proof/args.ml";;
 needs "../../proof/operand_read.ml";;
+needs "../../proof/quartet.ml";;
 
 let ht_fast_args_mc = define_assert_from_elf "ht_fast_args_mc" "../fast_args.o"
  ([0x41;0x51;0x49;0xb9;0x00;0x00;0x00;0x00;0x00;0x00;0x00;0x08;0xe8;0x3a;
@@ -11,7 +12,7 @@ let ht_fast_args_mc = define_assert_from_elf "ht_fast_args_mc" "../fast_args.o"
   0x89;0xc1;0x58;0x5a;0x41;0x59;0xc3;0x58;0x58;0x41;0x59;0x48;0xc7;0xc2;
   0xff;0xff;0xff;0xff;0xc3]
   @ map (dest_small_numeral o rand) (dest_list(rhs(concl ht_operand_mc)))
-  @ replicate 0x90 144);;
+  @ map (dest_small_numeral o rand) (dest_list(rhs(concl ht_quartet_mc))));;
 
 let HT_FAST_ARGS_EXEC = X86_MK_EXEC_RULE ht_fast_args_mc;;
 

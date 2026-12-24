@@ -23,16 +23,16 @@ let ht_slash_frame = new_definition
       (MAYCHANGE [RIP;RSP;RAX;RDX;RCX;RDI;RSI;R8;R9;R10;R11] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
        MAYCHANGE [memory :> bytes(word_sub stack (word 48),48);
-                  memory :> bytes(base,16*cap);memory :> bytes(heads,8*(2 EXP 24))])`;;
+                  memory :> bytes(base,16*cap);memory :> bytes(heads,8*(2 EXP 28))])`;;
 
 let ht_slash_read_spec =
  `!bs a tbl n pc stack ctx ra names ks base cap heads.
     LENGTH bs < 2 EXP 64 - 1 /\ n < 2 EXP 64 /\
     ht_graph ht_namekey names ks /\ LENGTH ks <= cap /\ cap < 2 EXP 31 /\
-    nonoverlapping (base,16*cap) (heads,8*(2 EXP 24)) /\
+    nonoverlapping (base,16*cap) (heads,8*(2 EXP 28)) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_slash_mc);(a,LENGTH bs);(tbl,512);(ctx,352)]
-      [(word_sub stack (word 48),48);(base,16*cap);(heads,8*(2 EXP 24))] /\
-    ALL (nonoverlapping (word_sub stack (word 48),56)) [(base,16*cap);(heads,8*(2 EXP 24))]
+      [(word_sub stack (word 48),48);(base,16*cap);(heads,8*(2 EXP 28))] /\
+    ALL (nonoverlapping (word_sub stack (word 48),56)) [(base,16*cap);(heads,8*(2 EXP 28))]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_slash_mc /\ read RIP s = word pc /\
            read RSP s = stack /\ read (memory :> bytes64 stack) s = ra /\
@@ -44,7 +44,7 @@ let ht_slash_read_spec =
            read (memory :> bytes64 (word_add ctx (word 328))) s = word cap /\
            read (memory :> bytes64 (word_add ctx (word 336))) s = heads /\
            ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s /\
-           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks heads (2 EXP 24) s)
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks heads (2 EXP 28) s)
       (\s. (read RAX s = word 0 /\ read RIP s = ra /\ read RSP s = word_add stack (word 8)) \/
            (read RIP s = word(pc+72) /\ read RSP s = stack /\
             ?i (zs:byte list). ht_abs_index n (MAP val bs) i (MAP val zs) /\
@@ -108,13 +108,13 @@ let HT_SLASH_READ = prove
     ASM_REWRITE_TAC[GSYM ht_input;HT_INPUT_APPEND] THEN MESON_TAC[];ALL_TAC] THEN
   SUBGOAL_THEN
    `ALL (nonoverlapping (word_add a (word(LENGTH (ds:byte list))):int64,LENGTH(zs:byte list)))
-      [(word_sub stack (word 48),48);(base:int64,16*cap);(heads,8*(2 EXP 24))]`
+      [(word_sub stack (word 48),48);(base:int64,16*cap);(heads,8*(2 EXP 28))]`
    (STRIP_ASSUME_TAC o REWRITE_RULE[ALL]) THENL
    [REWRITE_TAC[ALL] THEN
     MAP_EVERY UNDISCH_TAC
      [`nonoverlapping (a:int64,LENGTH(bs:byte list)) (word_sub stack (word 48):int64,48)`;
       `nonoverlapping (a:int64,LENGTH(bs:byte list)) (base:int64,16*cap)`;
-      `nonoverlapping (a:int64,LENGTH(bs:byte list)) (heads:int64,8*2 EXP 24)`] THEN
+      `nonoverlapping (a:int64,LENGTH(bs:byte list)) (heads:int64,8*2 EXP 28)`] THEN
     ASM_REWRITE_TAC[LENGTH_APPEND] THEN REPEAT DISCH_TAC THEN REPEAT CONJ_TAC THEN NONOVERLAPPING_TAC;
     ALL_TAC] THEN
   SUBGOAL_THEN `LENGTH(zs:byte list) < 2 EXP 64` ASSUME_TAC THENL

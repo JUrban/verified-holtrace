@@ -177,5 +177,5 @@ let HT_PC_RUN = prove
       `wire:int64`;`types:num->type->bool`;`ts:int64 list`;`nodes':num->ht_local->bool`;
       `ks':int64 list`;`names:num->string->bool`] THEN ASM_REWRITE_TAC[] THEN
     FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_precache_place;LET_DEF;LET_END_DEF;
-      ht_project_place;ht_project_layout;ht_project_site;ht_close_place] o
+      ht_project_place;ht_project_layout;ht_project_site;ht_mclose_place] o
       check (fun th -> fst(strip_comb(concl th)) = `ht_precache_place`)) THEN ASM_REWRITE_TAC[]]);;

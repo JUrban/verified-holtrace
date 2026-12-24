@@ -4,7 +4,7 @@ needs "../../proof/slash_commit.ml";;
 
 let ht_slash_area = new_definition
  `ht_slash_area stack base cap heads =
-    [(word_sub stack (word 48):int64,48);(base:int64,16*cap);(heads:int64,8*2 EXP 24)]`;;
+    [(word_sub stack (word 48):int64,48);(base:int64,16*cap);(heads:int64,8*2 EXP 28)]`;;
 
 let ht_slash_writes = new_definition
  `ht_slash_writes stack ctx base cap heads ids =
@@ -61,7 +61,7 @@ let ht_slash_site = new_definition
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_slash_mc);(stack,8);(ctx,352);(ids,8*(cap+1))]
       (ht_slash_area stack base cap heads) /\
     ALLPAIRS nonoverlapping [(a:int64,len);(tbl:int64,512)] (ht_slash_area stack base cap heads) /\
-    ALL (nonoverlapping (word_sub stack (word 48),56)) [(base,16*cap);(heads,8*(2 EXP 24))]`;;
+    ALL (nonoverlapping (word_sub stack (word 48),56)) [(base,16*cap);(heads,8*(2 EXP 28))]`;;
 
 let ht_slash_spec =
  `!bs a tbl n pc stack ctx ra ns base cap heads ids.

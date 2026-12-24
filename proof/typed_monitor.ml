@@ -100,6 +100,26 @@ let HT_TD_MONITOR_USED = prove
     ASM_ARITH_TAC;ALL_TAC] THEN
   EXISTS_TAC `used-1` THEN ASM_SIMP_TAC[ARITH_RULE `0 < n ==> SUC(n-1) = n`] THEN ASM_ARITH_TAC);;
 
+let HT_TD_MONITOR_SOURCE = prove
+ (`!ctx ds req s cells ends room limit tms db tm.
+    ht_tg_status ctx ds req s /\ LENGTH db < 2 EXP 64 /\
+    read (memory :> bytes64 (word_add ctx (word 176))) s = word(LENGTH db) /\
+    ht_proof_store ctx cells ends room limit tms db s /\
+    (ht_an_source ctx tms tm s \/ req = HIdle /\ ?before. db = CONS ([],tm) before)
+    ==> ht_an_source ctx tms tm s`,
+  REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
+  SUBGOAL_THEN `read (memory :> bytes64 (word_add ctx (word 392))) s = word 0` ASSUME_TAC THENL
+   [RULE_ASSUM_TAC (REWRITE_RULE[ht_tg_status;LET_DEF;LET_END_DEF;ht_dr_pending;ht_dr_request]) THEN
+    ASM_MESON_TAC[distinctness "ht_request"];ALL_TAC] THEN
+  UNDISCH_THEN `db = CONS ([]:term list,tm:term) before` SUBST_ALL_TAC THEN
+  FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_TD_MONITOR_USED) THEN
+  FIRST_ASSUM (fun h -> FIRST_ASSUM (fun k ->
+    STRIP_ASSUME_TAC(MATCH_MP HT_AN_ARCHIVE (CONJ h k)))) THEN
+  REWRITE_TAC[ht_an_source] THEN EXISTS_TAC `i:num` THEN ASM_REWRITE_TAC[ht_an_reference] THEN
+  CONV_TAC WORD_REDUCE_CONV THEN REWRITE_TAC[] THEN
+  MAP_EVERY EXISTS_TAC [`SUC(LENGTH(before:(term list#term)list))`;`n:num`;`cells:int64`;`ends:int64`] THEN
+  RULE_ASSUM_TAC (REWRITE_RULE[LENGTH]) THEN ASM_REWRITE_TAC[LENGTH]);;
+
 let HT_TD_CURSOR_HEAD = prove
  (`!ctx ds base vs s.
     ht_td_required job ctx ds base vs s /\
@@ -117,10 +137,10 @@ let HT_TD_CURSOR_HEAD = prove
   REWRITE_TAC[ht_td_words] THEN ASM_MESON_TAC[]);;
 
 let ht_td_monitor_call_spec =
- `!pc stack layout base vs tys tms cells ends room limit db tm ds.
+ `!pc stack layout base vs tys tms tm ds.
     ht_td_monitor pc stack layout base vs /\ ht_indexed ds /\
     (?d. MEM d ds /\ tm = ht_anchor_fact d) /\
-    LENGTH tms < 2 EXP 64 /\ SUC(LENGTH db) < 2 EXP 64 ==>
+    LENGTH tms < 2 EXP 64 ==>
     ensures x86
      (\s. bytes_loaded s (word(pc+25720)) ht_anchor_mc /\
           bytes_loaded s (word(pc+15185)) ht_opaquegate_mc /\
@@ -128,9 +148,8 @@ let ht_td_monitor_call_spec =
           read (memory :> bytes64 stack) s = word(pc+54) /\
           ht_td_required job (FST layout) ds base vs s /\ ht_td_vectors base vs s /\
           ~(read (memory :> bytes64 (word_add (FST layout) (word 504))) s = word 0) /\
-          read RIP s = word(pc+25794) /\ read RSP s = stack /\ read RAX s = word 1 /\ read RBX s = FST layout /\
-          read (memory :> bytes64 (word_add (FST layout) (word 176))) s = word(SUC(LENGTH db)) /\
-          ht_decls layout tys tms s /\ ht_proof_store (FST layout) cells ends room limit tms (CONS ([],tm) db) s)
+          read RIP s = word(pc+25779) /\ read RSP s = stack /\ read RAX s = word 1 /\ read RBX s = FST layout /\
+          ht_decls layout tys tms s /\ ht_an_source (FST layout) tms tm s)
      (\s. read RIP s = word(pc+54) /\ read RSP s = word_add stack (word 8) /\ read RAX s = word 1 /\
           ht_td_required job (FST layout) ds base vs s)
      (ht_anchor_effect stack (FST layout))`;;
@@ -143,16 +162,15 @@ let HT_TD_MONITOR_CALL = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[ensures] THEN STRIP_TAC THEN X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
   FIRST_ASSUM (fun h -> FIRST_ASSUM (fun k ->
     STRIP_ASSUME_TAC(MATCH_MP HT_TD_CURSOR_HEAD (CONJ h k)))) THEN
-  FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_TD_MONITOR_USED) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_SG_STORES) THEN
   let addr = [`pc+25720`;`pc+15185`;`pc+6691`;`stack:int64`;`word(pc+54):int64`;ht_at_ctx;
     `pin:int64`] @ map ht_td_fetch [0;32;64] in
   MP_TAC(SPECL (addr @ [`ptr:int64`;`ws:int16 list`;`names:num->string->bool`;`types:num->type->bool`;
-      `nodes:num->term->bool`;`tms:term list`;`cells:int64`;`ends:int64`;`db:(term list#term)list`;
-      `n:num`;`tm:term`;`ds:ht_entry list`;`base:int64`;`vs:(int64#int16 list)list`;
+      `nodes:num->term->bool`;`tms:term list`;
+      `tm:term`;`ds:ht_entry list`;`base:int64`;`vs:(int64#int16 list)list`;
       `rest:(int64#int16 list)list`]) HT_TD_VECTOR_FINISH) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN EXISTS_TAC `d:ht_entry` THEN ASM_REWRITE_TAC[];
     DISCH_THEN HT_CHAIN_TAC] THENL
-   [ASM_REWRITE_TAC[ARITH_RULE `(pc+25720)+74 = pc+25794`] THEN MATCH_MP_TAC HT_TD_MONITOR THEN
+   [ASM_REWRITE_TAC[ARITH_RULE `(pc+25720)+59 = pc+25779`] THEN MATCH_MP_TAC HT_TD_MONITOR THEN
     MAP_EVERY EXISTS_TAC [`base:int64`;`vs:(int64#int16 list)list`;`tys:type list`] THEN ASM_REWRITE_TAC[];
     GEN_TAC THEN STRIP_TAC THEN MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN ASM_REWRITE_TAC[]]);;

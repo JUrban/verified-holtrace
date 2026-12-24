@@ -54,7 +54,7 @@ let ht_sm_reads = new_definition
     (!i a. nodes (val i) a ==>
        ht_lkey named types nodes (read (memory :> bytes64 (ht_key_addr base i)) s) a /\
        read (memory :> bytes32 (word_add masks (word(4 * val i)))) s =
-         ht_free_mask (ht_named_id named) a)`;;
+         ht_proj_mask (ht_named_id named) a)`;;
 
 let ht_sm_site = new_definition
  `ht_sm_site pc base masks nodes named types p il w s <=>

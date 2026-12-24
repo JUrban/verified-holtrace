@@ -1,7 +1,7 @@
 (* First-match lookup for simultaneous INST. A free leaf which has
    no replacement keeps its original projected ID. This formulation
    is total even on projected subterms below a binder. *)
-needs "../../proof/free_mask.ml";;
+needs "../../proof/project_filter.ml";;
 
 let ht_simage = new_recursive_definition list_RECURSION
  `(ht_simage [] v = HLeaf(HFree v)) /\
@@ -50,7 +50,7 @@ let HT_SIMAGE_ID = prove
   MATCH_MP_TAC ht_local_ref_INDUCT THEN REWRITE_TAC[ht_lreplace_ref;ht_simage]);;
 
 let HT_REPLACE_SKIP = prove
- (`!t h il. word_and (ht_free_mask h t) (ht_smask h il) = word 0 ==>
+ (`!t h il. word_and (ht_proj_mask h t) (ht_smask h il) = word 0 ==>
            ht_lreplace (ht_simage il) t = t`,
   REPEAT GEN_TAC THEN DISCH_TAC THEN
   GEN_REWRITE_TAC RAND_CONV [GSYM HT_SIMAGE_ID] THEN
@@ -58,4 +58,4 @@ let HT_REPLACE_SKIP = prove
   X_GEN_TAC `v:term` THEN DISCH_TAC THEN MATCH_MP_TAC HT_SMASK_MISS THEN
   EXISTS_TAC `h:term->num` THEN
   FIRST_X_ASSUM (MP_TAC o AP_TERM `bit ((h:term->num) v MOD 32):int32->bool`) THEN
-  REWRITE_TAC[BIT_WORD_0;BIT_WORD_AND_ALT;HT_MASK_BIT] THEN ASM_MESON_TAC[]);;
+  REWRITE_TAC[BIT_WORD_0;BIT_WORD_AND_ALT;HT_PROJ_MASK_BIT;HT_MASK_BIT] THEN ASM_MESON_TAC[]);;

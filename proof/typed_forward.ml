@@ -1,12 +1,12 @@
 (* The shared dispatcher preserves the full pending-type code on
-   declaration and name records. The typed gate rejects an attempt
-   to replace a pending subset claim with a different inference. *)
+   declaration and name records. The typed gate handles pending
+   subset theorems itself only when it sees their publication. *)
 needs "../../proof/typed_law.ml";;
 needs "../../proof/outer_opcode.ml";;
 
 let ht_td_forward = new_definition
  `ht_td_forward k fresh <=>
-    k = 47 \/ 97 <= k \/ val(fresh:int64) <= 1`;;
+    (k:num) = 116 ==> val(fresh:int64) <= 1`;;
 
 let ht_td_flag = new_definition
  `ht_td_flag k fresh = if k = 67 \/ k = 47 \/ 97 <= k then fresh else word 0:int64`;;

@@ -46,7 +46,7 @@ ht_abs32:
     xor %eax,%eax
     ret
 .Lbind:
-    .incbin "build/bindcode.bin"
+    .incbin "build/near.bin"
 .Largs:
     .incbin "build/argscode.bin"
 .size ht_abs32, .-ht_abs32

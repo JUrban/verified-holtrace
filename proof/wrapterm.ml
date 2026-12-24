@@ -19,7 +19,7 @@ let ht_term_commit = new_definition
  `ht_term_commit names types nodes vs tm ctx base cap heads mb slots s <=>
     ?nodes' ts' ws'.
        LENGTH ws' <= slots /\
-       ht_dictionary (ht_hash cap) cap base heads (2 EXP 24) ts' s /\
+       ht_dictionary (ht_term_hash cap) cap base heads (2 EXP 28) ts' s /\
        ht_dag names types nodes' ts' /\ (!i x. nodes i x ==> nodes' i x) /\
        ht_arena mb ws' s /\ ht_entries (ht_reference types nodes') (CONS tm vs) ws' /\
        ht_term_fields ctx base cap heads mb slots (LENGTH ts') (LENGTH ws') s`;;
@@ -34,11 +34,11 @@ let ht_wrap_term_spec =
     ALL (nonoverlapping (word_sub stack (word 216),216))
       [(word pc,LENGTH mc);(a,LENGTH bs);(tbl,512);(tb,8*LENGTH tys);
        (tybase,16*LENGTH ks);(ctx,152)] /\
-    nonoverlapping (base,16*cap) (heads,8*(2 EXP 24)) /\
-    ALL (nonoverlapping (mb,8*slots)) [(base,16*cap);(heads,8*(2 EXP 24))] /\
+    nonoverlapping (base,16*cap) (heads,8*(2 EXP 28)) /\
+    ALL (nonoverlapping (mb,8*slots)) [(base,16*cap);(heads,8*(2 EXP 28))] /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH mc);(word_sub stack (word 216),224)]
-      [(base,16*cap);(heads,8*(2 EXP 24));(mb,8*slots);(ctx,152)] /\
-    ALL (nonoverlapping (ctx,152)) [(base,16*cap);(heads,8*(2 EXP 24));(mb,8*slots)]
+      [(base,16*cap);(heads,8*(2 EXP 28));(mb,8*slots);(ctx,152)] /\
+    ALL (nonoverlapping (ctx,152)) [(base,16*cap);(heads,8*(2 EXP 28));(mb,8*slots)]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) mc /\
            read RIP s = word pc /\ read RSP s = stack /\ read RBX s = ctx /\
@@ -51,7 +51,7 @@ let ht_wrap_term_spec =
            ht_term_fields ctx base cap heads mb slots (LENGTH ts) (LENGTH tms) s /\
            ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s /\ ht_arena tb tys s /\
            ht_key_reads ks tybase s /\
-           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s /\
+           ht_storage (ht_term_hash cap) ts base s /\ ht_heads (ht_term_hash cap) ts heads (2 EXP 28) s /\
            ht_arena mb tms s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            (read RAX s = word 0 \/
@@ -60,7 +60,7 @@ let ht_wrap_term_spec =
       (MAYCHANGE [RIP;RSP;RAX;RDI;RSI;RDX;RCX;R8;R9;R10;R11] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
        MAYCHANGE [memory :> bytes(word_sub stack (word 216),216);
-                  memory :> bytes(base,16*cap);memory :> bytes(heads,8*(2 EXP 24));
+                  memory :> bytes(base,16*cap);memory :> bytes(heads,8*(2 EXP 28));
                   memory :> bytes(mb,8*slots)] ,,
        MAYCHANGE [memory :> bytes64 (word_add ctx (word 72));
                   memory :> bytes64 (word_add ctx (word 128))])`;;
@@ -108,7 +108,7 @@ let ht_wrap_term_success exec idx size =
                   LENGTH(tms:int64 list) = LENGTH vs` STRIP_ASSUME_TAC THENL
      [ASM_MESON_TAC[ht_entries;LENGTH];ALL_TAC] THEN
     ASM_REWRITE_TAC[LE_SUC_LT] THEN ASM_MESON_TAC[ht_dictionary;ARITH_RULE `n < k ==> SUC n <= k`];ALL_TAC] THEN
-  UNDISCH_TAC (vsubst [st,`s:x86state`] `ht_dictionary (ht_hash cap) cap base heads (2 EXP 24) ts' s`) THEN
+  UNDISCH_TAC (vsubst [st,`s:x86state`] `ht_dictionary (ht_term_hash cap) cap base heads (2 EXP 28) ts' s`) THEN
   REWRITE_TAC[ht_dictionary;HT_STORAGE;ht_key_reads;ht_heads] THEN STRIP_TAC THEN
   RULE_ASSUM_TAC (REWRITE_RULE[ht_arena]) THEN
   SUBGOAL_THEN (vsubst [st,`s:x86state`] `read RAX s = word(LENGTH(ts':int64 list))`) ASSUME_TAC THENL
@@ -147,23 +147,48 @@ let HT_WRAPC = prove
   ht_wrap_branch HT_WRAPC_EXEC 22 80 216 THEN
   ht_wrap_term_success HT_WRAPC_EXEC 22 80);;
 
-let ht_wrap_binary_tac mc exec submc subth =
+(* The wrapper has already checked capacity. Forward the term references
+   without duplicating them in a second stack frame. *)
+let ht_near_outputs =
+  [ht_decl_post;ht_dictionary;HT_STORAGE;ht_heads];;
+
+let ht_near_wrap_tac mc exec submc subth op =
   ht_wrap_term_start exec THEN
-  ht_wrap_push_tac exec 6 THEN
-  X86_STEPS_TAC exec [13;14;15] THEN HT_WRAP_STACK_TAC THEN
+  SUBGOAL_THEN `val(word(LENGTH(tms:int64 list)):int64) = LENGTH tms /\
+                val(word slots:int64) = slots /\ LENGTH tms <= 2 EXP 61`
+    STRIP_ASSUME_TAC THENL
+   [REWRITE_TAC[VAL_WORD;DIMINDEX_64] THEN REPEAT CONJ_TAC THEN
+    TRY (MATCH_MP_TAC MOD_LT) THEN ASM_ARITH_TAC;ALL_TAC] THEN
+  ASM_CASES_TAC `LENGTH(tms:int64 list) < slots` THENL
+   [ALL_TAC; X86_STEPS_TAC exec (1--5) THEN ENSURES_FINAL_STATE_TAC THEN
+    ASM_REWRITE_TAC[] THEN ht_wrap_frame_tac 216] THEN
+  X86_STEPS_TAC exec [1;2;3] THEN
+  EVERY(map (fun i -> X86_STEPS_TAC exec [i] THEN
+    (if i mod 2 = 1 then HT_WRAP_STACK_TAC else ALL_TAC)) (4--15)) THEN
   X86_STEPS_TAC exec (16--19) THEN HT_WRAP_STACK_TAC THEN
-  X86_SUBROUTINE_SIM_TAC (mc,exec,96,submc,ht_wrap_term_rule subth)
+  X86_SUBROUTINE_SIM_TAC
+   (mc,exec,162,submc,REWRITE_RULE (ht_comb_changes::ht_near_outputs) (ht_wrap_term_rule subth))
    [`names:num->string->bool`;`types:num->type->bool`;`nodes:num->term->bool`;
-    `ks:int64 list`;`us:type list`;`vs:term list`;`bs:byte list`;`a:int64`;
-    `tbl:int64`;`tys:int64 list`;`tb:int64`;`tms:int64 list`;`mb:int64`;
-    `tybase:int64`;`base:int64`;`ts:int64 list`;`cap:num`;`heads:int64`;
-    `slots:num`;`pc + 96`;`word_sub stack (word 64):int64`;`word(pc+65):int64`] 20 THENL
-   [ASM_REWRITE_TAC(map (ht_wrap_offset 8) (1--7));ALL_TAC] THEN
-  ht_wrap_branch exec 20 64 216 THEN
-  ht_wrap_term_success exec 20 64;;
+    `ks:int64 list`;`us:type list`;`vs:term list`;`bs:byte list`;`a:int64`;`tbl:int64`;
+    `tys:int64 list`;`tb:int64`;`tms:int64 list`;`mb:int64`;`tybase:int64`;`base:int64`;
+    `ts:int64 list`;`cap:num`;`heads:int64`;`pc + 162`;`word_sub stack (word 56):int64`;
+    `word(pc+66):int64`] 20 THENL
+   [ASM_REWRITE_TAC(map (ht_wrap_offset 7) (1--6));ALL_TAC] THEN
+  RULE_ASSUM_TAC (REWRITE_RULE[ht_wrap_offset 7 1]) THEN
+  X86_STEPS_TAC exec (21--25) THEN HT_WRAP_STACK_TAC THEN
+  X86_SUBROUTINE_SIM_TAC
+   (mc,exec,127,ht_emit_mc,REWRITE_RULE (ht_arena::ht_near_outputs) HT_EMIT_DECL)
+   [`names:num->string->bool`;`types:num->type->bool`;`nodes:num->term->bool`;
+    `vs:term list`;`ts:int64 list`;
+    vsubst [mk_small_numeral op,`octet:num`]
+      `ht_read_tmline us vs (CONS octet (MAP val (bs:byte list)))`;
+    `mb:int64`;`tms:int64 list`;`slots:num`;`cap:num`;`base:int64`;`heads:int64`;
+    `pc + 127`;`word_sub stack (word 56):int64`;`word(pc+93):int64`] 26 THEN
+  ht_wrap_branch exec 26 56 216 THEN
+  ht_wrap_term_success exec 26 56;;
 
 let HT_WRAPE = prove
- (ht_wrape_spec,ht_wrap_binary_tac ht_wrape_mc HT_WRAPE_EXEC ht_extend_comb_mc HT_EXTEND_COMB);;
+ (ht_wrape_spec,ht_near_wrap_tac ht_wrape_mc HT_WRAPE_EXEC ht_combine_mc HT_COMB_DECLARATION 101);;
 
 let HT_WRAPF = prove
- (ht_wrapf_spec,ht_wrap_binary_tac ht_wrapf_mc HT_WRAPF_EXEC ht_extend_abs_mc HT_EXTEND_ABS);;
+ (ht_wrapf_spec,ht_near_wrap_tac ht_wrapf_mc HT_WRAPF_EXEC ht_abs_mc HT_ABS_DECLARATION 102);;

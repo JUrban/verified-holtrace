@@ -76,7 +76,7 @@ let ht_sb_ready_spec =
 
 let HT_SB_CACHE = prove
  (ht_sb_cache_spec,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ht_project_live;ht_lstore;ht_dictionary;HT_DAG_GRAPH] THEN
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_project_live;ht_mstore;ht_dictionary;HT_DAG_GRAPH] THEN
   STRIP_TAC THEN SUBGOAL_THEN `0 < i /\ i <= LENGTH(ts:int64 list)` ASSUME_TAC THENL
    [ASM_MESON_TAC[HT_GRAPH_BOUND];ALL_TAC] THEN
   UNDISCH_TAC `ht_cache named nodes cache (LENGTH(ts:int64 list)) s` THEN

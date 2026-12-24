@@ -16,7 +16,7 @@ let ht_qvar_post = new_definition
      (ht_read_tmline us vs (CONS 100 (MAP val bs)) = NONE \/ nc < LENGTH ns + LENGTH bs + 1)) \/
    (?names' ns' text ty.
        ht_read_tmline us vs (CONS 100 (MAP val bs)) = SOME(Var text ty) /\
-       ht_dictionary (ht_hash nc) nc nb nh (2 EXP 24) ns' s /\
+       ht_dictionary (ht_hash nc) nc nb nh (2 EXP 28) ns' s /\
        ht_graph ht_namekey names' ns' /\ (!i x. names i x ==> names' i x) /\
        LENGTH ns' = val(read R11 s) /\
        ht_emit_post names' types nodes vs ts
@@ -32,13 +32,13 @@ let ht_qvar_spec =
     LENGTH tms <= slots /\ slots <= 2 EXP 61 /\
     ALL (nonoverlapping (word_sub stack (word 48),48))
       [(word pc,LENGTH ht_qvar_mc);(a,LENGTH bs);(tbl,512);(tb,8*LENGTH tys)] /\
-    nonoverlapping (nb,16*nc) (nh,8*(2 EXP 24)) /\
-    nonoverlapping (base,16*cap) (heads,8*(2 EXP 24)) /\
-    ALL (nonoverlapping (mb,8*slots)) [(base,16*cap);(heads,8*(2 EXP 24))] /\
+    nonoverlapping (nb,16*nc) (nh,8*(2 EXP 28)) /\
+    nonoverlapping (base,16*cap) (heads,8*(2 EXP 28)) /\
+    ALL (nonoverlapping (mb,8*slots)) [(base,16*cap);(heads,8*(2 EXP 28))] /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_qvar_mc);(word_sub stack (word 48),144)]
-      [(nb,16*nc);(nh,8*(2 EXP 24));(base,16*cap);(heads,8*(2 EXP 24));(mb,8*slots)] /\
-    ALLPAIRS nonoverlapping [(nb,16*nc);(nh,8*(2 EXP 24))]
-      [(a,LENGTH bs);(base,16*cap);(heads,8*(2 EXP 24));(mb,8*slots)]
+      [(nb,16*nc);(nh,8*(2 EXP 28));(base,16*cap);(heads,8*(2 EXP 28));(mb,8*slots)] /\
+    ALLPAIRS nonoverlapping [(nb,16*nc);(nh,8*(2 EXP 28))]
+      [(a,LENGTH bs);(base,16*cap);(heads,8*(2 EXP 28));(mb,8*slots)]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_qvar_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
@@ -57,8 +57,8 @@ let ht_qvar_spec =
            read R14 s = word(val(prefix:byte)) /\
            C_ARGUMENTS [a;word(LENGTH bs);tbl;word(LENGTH tys);tb] s /\
            ht_input s a bs /\ ht_digits tbl s /\ ht_shorts tbl s /\ ht_arena tb tys s /\
-           ht_storage (ht_hash nc) ns nb s /\ ht_heads (ht_hash nc) ns nh (2 EXP 24) s /\
-           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s /\
+           ht_storage (ht_hash nc) ns nb s /\ ht_heads (ht_hash nc) ns nh (2 EXP 28) s /\
+           ht_storage (ht_term_hash cap) ts base s /\ ht_heads (ht_term_hash cap) ts heads (2 EXP 28) s /\
            ht_arena mb tms s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_qvar_post prefix names types nodes us vs ns ts bs nb nc nh mb slots cap base heads s)
@@ -70,8 +70,8 @@ let ht_qvar_spec =
                   memory :> bytes64 (word_sub stack (word 32));
                   memory :> bytes64 (word_sub stack (word 40));
                   memory :> bytes64 (word_sub stack (word 48))] ,,
-       MAYCHANGE [memory :> bytes(nb,16*nc);memory :> bytes(nh,8*(2 EXP 24));
-                  memory :> bytes(base,16*cap);memory :> bytes(heads,8*(2 EXP 24));
+       MAYCHANGE [memory :> bytes(nb,16*nc);memory :> bytes(nh,8*(2 EXP 28));
+                  memory :> bytes(base,16*cap);memory :> bytes(heads,8*(2 EXP 28));
                   memory :> bytes(mb,8*slots)])`;;
 
 let HT_QVAR = ht_run_variable ht_qvar_spec ht_qvar_mc HT_QVAR_EXEC ht_qvar_post

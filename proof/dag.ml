@@ -184,39 +184,3 @@ let HT_DAG_INTERN_POST = prove
   REWRITE_TAC[HT_DAG_GRAPH] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   ASM_REWRITE_TAC[] THEN MATCH_MP_TAC (ISPEC `ht_key names types` HT_GRAPH_INTERN_POST) THEN
   ASM_SIMP_TAC[HT_DAG_CODEC]);;
-
-let HT_FAST_DAG = prove
- (`!names types nodes t hash ks k base cap tbl bins pc stack ra.
-    ht_dag names types nodes ks /\ ht_key names types nodes k t /\
-    cap < 2 EXP 31 /\ hash k < bins /\ bins <= 2 EXP 61 /\
-    nonoverlapping (base,16*cap) (tbl,8*bins) /\
-    ALLPAIRS nonoverlapping [(word pc,LENGTH ht_fast_mc);(stack,8)]
-                              [(base,16*cap);(tbl,8*bins)]
-    ==> ensures x86
-      (\s. bytes_loaded s (word pc) ht_fast_mc /\
-           read RIP s = word pc /\ read RSP s = stack /\
-           read (memory :> bytes64 stack) s = ra /\
-           C_ARGUMENTS [base;word(LENGTH ks);word cap;k;word_add tbl (word(8*hash k))] s /\
-           ht_dictionary hash cap base tbl bins ks s)
-      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-           (if val(read RAX s) = 0 then
-       ~MEM k ks /\ LENGTH ks = cap /\ ht_dictionary hash cap base tbl bins ks s
-     else
-       ?ks' nodes'. ht_dictionary hash cap base tbl bins ks' s /\
-             ht_dag names types nodes' ks' /\ nodes' (val(read RAX s)) t /\
-             LENGTH ks' = (if MEM k ks then LENGTH ks else SUC(LENGTH ks)) /\
-             (!i x. nodes i x ==> nodes' i x)))
-      (MAYCHANGE [RIP;RSP;RAX;RDX;R9;R10] ,,
-       MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
-       MAYCHANGE [memory :> bytes64 (word_add tbl (word(8*hash k)))] ,,
-       MAYCHANGE [memory :> bytes(base,16*cap)])`,
-  REWRITE_TAC[ht_dictionary] THEN REPEAT STRIP_TAC THEN
-  GLOBALIZE_PRECONDITION_TAC THEN
-  ENSURES_POSTCONDITION_TAC
-    `\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-         ht_intern_result hash ks base tbl bins (ht_intern hash cap ks k) s` THEN
-  BETA_TAC THEN CONJ_TAC THENL
-   [REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT CONJ_TAC THEN
-    TRY (FIRST_ASSUM ACCEPT_TAC) THEN
-    MATCH_MP_TAC (REWRITE_RULE[ht_dictionary] HT_DAG_INTERN_POST) THEN ASM_REWRITE_TAC[];
-    MATCH_MP_TAC HT_FAST_SUBROUTINE THEN ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC]);;

@@ -26,7 +26,7 @@ let ht_tyvar_post = new_definition
    (read RAX s = word 0 /\ (bs = [] \/ nc < LENGTH ns + LENGTH bs)) \/
    (?names' ns' ty.
        ht_read_tyline us (CONS 97 (MAP val bs)) = SOME ty /\
-       ht_dictionary (ht_hash nc) nc nb nh (2 EXP 24) ns' s /\
+       ht_dictionary (ht_hash nc) nc nb nh (2 EXP 28) ns' s /\
        ht_graph ht_namekey names' ns' /\ (!i x. names i x ==> names' i x) /\
        LENGTH ns' = val(read R11 s) /\
        ht_type_post names' types us ks ty base cap tbl slots limit s)`;;
@@ -38,15 +38,15 @@ let ht_tyvar_spec =
     LENGTH bs < 2 EXP 64 /\ LENGTH ns <= nc /\ nc < 2 EXP 31 /\
     LENGTH ks <= cap /\ cap < 2 EXP 31 /\ LENGTH ws <= limit /\ limit <= 2 EXP 61 /\
     nonoverlapping (word pc,LENGTH ht_tyvar_mc) (word_sub stack (word 40),40) /\
-    nonoverlapping (nb,16*nc) (nh,8*(2 EXP 24)) /\
-    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 24)) /\
-    ALL (nonoverlapping (slots,8*limit)) [(base,16*cap);(tbl,8*(2 EXP 24))] /\
+    nonoverlapping (nb,16*nc) (nh,8*(2 EXP 28)) /\
+    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 28)) /\
+    ALL (nonoverlapping (slots,8*limit)) [(base,16*cap);(tbl,8*(2 EXP 28))] /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_tyvar_mc);(word_sub stack (word 40),104)]
-      [(nb,16*nc);(nh,8*(2 EXP 24));(base,16*cap);(tbl,8*(2 EXP 24));(slots,8*limit)] /\
-    ALLPAIRS nonoverlapping [(nb,16*nc);(nh,8*(2 EXP 24))]
-      [(base,16*cap);(tbl,8*(2 EXP 24));(slots,8*limit)] /\
+      [(nb,16*nc);(nh,8*(2 EXP 28));(base,16*cap);(tbl,8*(2 EXP 28));(slots,8*limit)] /\
+    ALLPAIRS nonoverlapping [(nb,16*nc);(nh,8*(2 EXP 28))]
+      [(base,16*cap);(tbl,8*(2 EXP 28));(slots,8*limit)] /\
     ALL (nonoverlapping (a,LENGTH bs))
-      [(word_sub stack (word 40),40);(nb,16*nc);(nh,8*(2 EXP 24))]
+      [(word_sub stack (word 40),40);(nb,16*nc);(nh,8*(2 EXP 28))]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_tyvar_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
@@ -60,8 +60,8 @@ let ht_tyvar_spec =
            read (memory :> bytes64 (word_add stack (word 56))) s = slots /\
            C_ARGUMENTS [a;word(LENGTH bs);nb;word(LENGTH ns);word nc;nh] s /\
            ht_input s a bs /\
-           ht_storage (ht_hash nc) ns nb s /\ ht_heads (ht_hash nc) ns nh (2 EXP 24) s /\
-           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s /\
+           ht_storage (ht_hash nc) ns nb s /\ ht_heads (ht_hash nc) ns nh (2 EXP 28) s /\
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 28) s /\
            ht_arena slots ws s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_tyvar_post names types us ns ks bs nb nc nh base cap tbl slots limit s)
@@ -72,8 +72,8 @@ let ht_tyvar_spec =
                   memory :> bytes64 (word_sub stack (word 24));
                   memory :> bytes64 (word_sub stack (word 32));
                   memory :> bytes64 (word_sub stack (word 40))] ,,
-       MAYCHANGE [memory :> bytes(nb,16*nc);memory :> bytes(nh,8*(2 EXP 24));
-                  memory :> bytes(base,16*cap);memory :> bytes(tbl,8*(2 EXP 24));
+       MAYCHANGE [memory :> bytes(nb,16*nc);memory :> bytes(nh,8*(2 EXP 28));
+                  memory :> bytes(base,16*cap);memory :> bytes(tbl,8*(2 EXP 28));
                   memory :> bytes(slots,8*limit)])`;;
 
 let HT_TYVAR_DECLARATION = prove

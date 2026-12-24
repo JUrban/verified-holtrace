@@ -9,15 +9,15 @@ ht_apply:
     mov %r9,%r11
     call .Lapp
     test %rax,%rax
-    je .Lreject
+    jne .Lgood
+    ret
+.Lgood:
     mov %rax,%rcx
     mov %r10,%rdi
     mov %r11,%rsi
     mov 8(%rsp),%rdx
     mov 16(%rsp),%r8
-    .incbin "build/bindcode.bin"
-.Lreject:
-    ret
+    .incbin "build/near.bin"
 .Lapp:
     .incbin "build/appcode.bin"
 .size ht_apply, .-ht_apply

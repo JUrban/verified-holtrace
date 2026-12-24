@@ -12,7 +12,7 @@ let ht_ev_clear = new_definition
  `ht_ev_clear pc ctx lb lc lh ids writes <=>
     ALLPAIRS nonoverlapping
       [(word(pc+14603),LENGTH ht_exportgate_mc);(word(pc+14613),LENGTH ht_slash_mc);
-       (word_add ctx (word 312):int64,40);(lb:int64,16*lc);(lh:int64,8*2 EXP 24);
+       (word_add ctx (word 312):int64,40);(lb:int64,16*lc);(lh:int64,8*2 EXP 28);
        (ids:int64,8*(lc+1))] writes`;;
 
 let HT_EV_LABELS = prove

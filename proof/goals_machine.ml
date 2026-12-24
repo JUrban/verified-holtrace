@@ -1,15 +1,15 @@
-(* One program entry, two instruction tables. An untrusted caller can
+(* Two entry layouts and two instruction tables. An untrusted caller can
    choose either route. Both return to ra, both read the original goal
    and proof file bytes and both establish ht_requests_proved. *)
 if not (List.mem ".." !load_path) then load_path := !load_path @ [".."];;
 needs "x86/proofs/base.ml";;
-needs "../../proof/arena_layout.ml";;
+needs "../../proof/deck_entry.ml";;
 needs "../../proof/rq_machine.ml";;
 
 let ht_goals_entry = new_definition
  `ht_goals_entry stream pc r ra gs files s <=>
     if stream then
-      ?ip bs. files = [bs] /\ ht_mapped_entry pc ip r ra gs bs s
+      ?ip bs. files = [bs] /\ ht_deck_entry pc ip r ra gs bs s
     else
       ?l d t f n. ht_request_call pc r l d t f n gs files s /\
                   rq_get (read memory s) (r+16) = ra`;;
@@ -44,7 +44,13 @@ let HT_GOALS_CHECKER = prove
               (ht_goals_return stream r ra gs)`,
   GEN_TAC THEN BOOL_CASES_TAC `stream:bool` THEN
   REWRITE_TAC[hoare;ht_goals_entry] THEN REPEAT GEN_TAC THEN STRIP_TAC THENL
-   [FIRST_ASSUM (fun pre ->
+   [FIRST_ASSUM (fun h ->
+      let ev = MATCH_MP HT_DECK_ENTRY h in
+      let args = snd(strip_comb(concl ev)) in
+      MATCH_MP_TAC (MATCH_MP (SPECL [el 2 args;el 1 args;`ht_goals_return T r ra gs`]
+        HT_SCALE_CONTINUE) ev)) THEN
+    X_GEN_TAC `v:x86state` THEN DISCH_TAC THEN
+    FIRST_ASSUM (fun pre ->
       let ev = MATCH_MP (REWRITE_RULE[hoare] HT_ARENA_ENTRY_MACHINE) (MATCH_MP HT_MAPPED_ENTRY pre) in
       let args = snd(strip_comb(concl ev)) in
       MATCH_MP_TAC (MATCH_MP (SPECL [el 2 args;el 1 args;`ht_goals_return T r ra gs`]

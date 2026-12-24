@@ -43,6 +43,7 @@ let ht_oi_store_spec =
           read (memory :> bytes64 (word_add ctx (word 376))) s = pin /\
           read (memory :> bytes64 (word_add ctx (word 384))) s = word(SUC n))
      (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\ read RAX s = word 1 /\
+          read R14 s = word(SUC i) /\
           read (memory :> bytes64 (ht_cell ptr (val j))) s = word(SUC i) /\
           read (memory :> bytes64 (word_add ctx (word 376))) s = word_add pin (word 48) /\
           read (memory :> bytes64 (word_add ctx (word 384))) s = word n /\

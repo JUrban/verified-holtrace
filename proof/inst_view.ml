@@ -13,7 +13,7 @@ let ht_si_project_keep_spec =
 
 let HT_SI_PROJECT_KEEP = prove
  (ht_si_project_keep_spec,
-  REWRITE_TAC[ht_projection_regions;ALLPAIRS;ht_project_live;ht_lstore] THEN
+  REWRITE_TAC[ht_projection_regions;ALLPAIRS;ht_project_live;ht_mstore] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN
   MP_TAC(SPECL [`writes:(int64#num)list`;`s:x86state`;`t:x86state`;`p:int64`;`72`]
       HT_PROTECTED_WORDS) THEN
@@ -33,22 +33,22 @@ let HT_SI_PROJECT_KEEP = prove
     EXISTS_TAC `writes:(int64#num)list` THEN ASM_REWRITE_TAC[];
     MP_TAC(SPECL [`writes:(int64#num)list`;`s:x86state`;`t:x86state`;`masks:int64`;`cap:num`]
       HT_PROTECTED_IDS) THEN ASM_REWRITE_TAC[] THEN
-    UNDISCH_TAC `ht_lmasks old nodes (LENGTH(ks:int64 list)) masks s` THEN
+    UNDISCH_TAC `ht_mmasks old nodes (LENGTH(ks:int64 list)) masks s` THEN
     FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_dictionary] o
       check (fun th -> fst(strip_comb(concl th)) = `ht_dictionary`)) THEN
-    REWRITE_TAC[ht_lmasks] THEN REPEAT STRIP_TAC THEN
+    REWRITE_TAC[ht_mmasks] THEN REPEAT STRIP_TAC THEN
     FIRST_X_ASSUM (MP_TAC o SPEC `i:num` o check (fun th -> vfree_in `cap:num` (concl th))) THEN
     ANTS_TAC THENL [ASM_ARITH_TAC;DISCH_THEN SUBST1_TAC THEN ASM_MESON_TAC[]]]);;
 
 
 let HT_SI_STORAGE = prove
- (`!cap base tbl ks s t writes.
-    ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks s /\
+ (`!hash cap base tbl ks s t writes.
+    ht_dictionary hash cap base tbl (2 EXP 28) ks s /\
     ht_protected writes s t /\ ALL (nonoverlapping (base,16*cap)) writes /\
-    ALL (nonoverlapping (tbl,8*(2 EXP 24))) writes ==>
+    ALL (nonoverlapping (tbl,8*(2 EXP 28))) writes ==>
     ht_key_reads ks base t`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
-  MP_TAC(SPECL [`ht_hash cap`;`cap:num`;`base:int64`;`tbl:int64`;`ks:int64 list`;
+  MP_TAC(SPECL [`hash:int64->num`;`cap:num`;`base:int64`;`tbl:int64`;`ks:int64 list`;
                 `s:x86state`;`t:x86state`] HT_KEEP_DICTIONARY) THEN
   ANTS_TAC THENL
    [ASM_REWRITE_TAC[] THEN CONJ_TAC THEN MATCH_MP_TAC HT_PROTECTED_WORDS THEN
@@ -57,9 +57,9 @@ let HT_SI_STORAGE = prove
 
 let ht_si_decl_keep_spec =
  `!ctx nb nc nh tybase tc th tb tymax base cap heads mb slots names types named ns ks ts tys tms s t writes.
-    ht_dictionary (ht_hash nc) nc nb nh (2 EXP 24) ns s /\
-    ht_dictionary (ht_hash tc) tc tybase th (2 EXP 24) ks s /\
-    ht_dictionary (ht_hash cap) cap base heads (2 EXP 24) ts s /\
+    ht_dictionary (ht_hash nc) nc nb nh (2 EXP 28) ns s /\
+    ht_dictionary (ht_hash tc) tc tybase th (2 EXP 28) ks s /\
+    ht_dictionary (ht_term_hash cap) cap base heads (2 EXP 28) ts s /\
     ht_type_fields ctx tybase tc th tb tymax (LENGTH ks) (LENGTH(tys:int64 list)) s /\
     ht_term_fields ctx base cap heads mb slots (LENGTH ts) (LENGTH tms) s /\
     LENGTH tms <= slots /\ ht_arena mb tms s /\

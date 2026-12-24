@@ -14,9 +14,9 @@ let ht_alpha_place = new_definition
     ht_project_place (pc+49) (word_sub stack (word 16)) p cap base tbl masks cache wire limit /\
     ALL (nonoverlapping (word_sub stack (word 49216),49224))
      [(word pc,LENGTH ht_alpha_mc);(p,72);(masks,4*(cap+1));(base,16*cap);
-      (tbl,8*(2 EXP 24));(cache,4*(limit+1));(wire,16*limit)] /\
+      (tbl,8*(2 EXP 28));(cache,4*(limit+1));(wire,16*limit)] /\
     ALL (nonoverlapping (word pc,LENGTH ht_alpha_mc))
-     [(p,72);(masks,4*(cap+1));(base,16*cap);(tbl,8*(2 EXP 24));(cache,4*(limit+1))]`;;
+     [(p,72);(masks,4*(cap+1));(base,16*cap);(tbl,8*(2 EXP 28));(cache,4*(limit+1))]`;;
 
 let ht_alpha_spec =
  `!pc stack ra rbx0 h ii jj k p cap base tbl masks names named types nodes ks used i j wire ts cache limit t u.
@@ -41,7 +41,7 @@ let HT_ALPHA_SUBROUTINE = prove
   REWRITE_TAC[ht_close_changes;ht_alpha_place;ht_project_live;ht_close_regs;
       fst HT_ALPHA_EXEC;ALL;SOME_FLAGS;C_ARGUMENTS] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_project_place;ht_project_layout;
-     ht_project_site;ht_close_place;fst HT_PROJECT_EXEC;fst HT_CLOSE_EXEC;ALLPAIRS;ALL] o
+     ht_project_site;ht_mclose_place;fst HT_MPROJECT_EXEC;fst HT_MCLOSE_EXEC;ALLPAIRS;ALL] o
      check (fun th -> fst(strip_comb(concl th)) = `ht_project_place`)) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[HT_DAG_GRAPH] o
        check (fun th -> fst(strip_comb(concl th)) = `ht_dag`)) THEN
@@ -56,7 +56,7 @@ let HT_ALPHA_SUBROUTINE = prove
   SUBGOAL_THEN `i < 2 EXP 31 /\ j < 2 EXP 31 /\ 0 < MIN i j /\
     MIN i j <= MAX i j /\ MAX i j <= LENGTH(ts:int64 list) /\ MIN i j < 2 EXP 31`
     STRIP_ASSUME_TAC THENL [ASM_ARITH_TAC;ALL_TAC] THEN
-  REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] THEN
+  REWRITE_TAC[ht_mstore;ht_dictionary;ht_mmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] THEN
   ASM_CASES_TAC `i = j:num` THENL
    [MP_TAC(SPECL [`names:num->string->bool`;`types:num->type->bool`;
       `named:num->term->bool`;`ts:int64 list`;`i:num`;`j:num`;`t:term`;`u:term`]
@@ -68,7 +68,7 @@ let HT_ALPHA_SUBROUTINE = prove
     ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[ht_alpha_result;GSYM HT_LOCAL_ACONV] THEN
     DISJ2_TAC THEN MAP_EVERY EXISTS_TAC
        [`nodes:num->ht_local->bool`;`ks:int64 list`;`used:num`] THEN
-      ASM_REWRITE_TAC[ht_project_live;ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;
+      ASM_REWRITE_TAC[ht_project_live;ht_mstore;ht_dictionary;ht_mmasks;HT_STORAGE;ht_key_reads;
                       ht_heads;ht_cache;LE_REFL];
     ALL_TAC] THEN
   MP_TAC(SPECL [`named:num->term->bool`;`i:num`;`j:num`;`t:term`;`u:term`] HT_ALPHA_SORT) THEN
@@ -79,9 +79,9 @@ let HT_ALPHA_SUBROUTINE = prove
    (ht_alpha_mc,HT_ALPHA_EXEC,0,ht_alpha_mc,HT_ALPHA_ORDER)
    [`pc:num`;`stack:int64`;`i:num`;`j:num`] 1 THEN
   X86_SUBROUTINE_SIM_TAC
-   (ht_alpha_mc,HT_ALPHA_EXEC,49,ht_project_mc,REWRITE_RULE
-    [ht_close_regs;ht_close_changes;ht_project_live;ht_lstore;ht_dictionary;
-      ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] HT_PROJECT_SUBROUTINE)
+   (ht_alpha_mc,HT_ALPHA_EXEC,49,ht_mproject_mc,REWRITE_RULE
+    [ht_close_regs;ht_close_changes;ht_project_live;ht_mstore;ht_dictionary;
+      ht_mmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] HT_PROJECT_SUBROUTINE)
    [`pc+49`;`word_sub stack (word 16):int64`;`word(pc+22):int64`;
     `rbx0:int64`;`h:int64`;`ii:int64`;`jj:int64`;`k:int64`;`p:int64`;`cap:num`;
     `base:int64`;`tbl:int64`;`masks:int64`;`names:num->string->bool`;

@@ -57,7 +57,7 @@ let ht_close_after_spec =
       MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
       MAYCHANGE [memory :> bytes64 (word_add p (word 8))] ,,
       MAYCHANGE [memory :> bytes(word_sub stack (word 64),24);
-                 memory :> bytes(masks,4*(cap+1));memory :> bytes(tbl,8*(2 EXP 24));
+                 memory :> bytes(masks,4*(cap+1));memory :> bytes(tbl,8*(2 EXP 28));
                  memory :> bytes(base,16*cap)])`;;
 
 
@@ -115,7 +115,7 @@ let ht_close_changes = new_definition
     MAYCHANGE [memory :> bytes64 (word_add p (word 8));
                memory :> bytes64 (word_add p (word 64))] ,,
     MAYCHANGE [memory :> bytes(word_sub stack (word size),size);
-               memory :> bytes(masks,4*(cap+1));memory :> bytes(tbl,8*(2 EXP 24));
+               memory :> bytes(masks,4*(cap+1));memory :> bytes(tbl,8*(2 EXP 28));
                memory :> bytes(base,16*cap)]`;;
 
 let ht_closing = new_definition

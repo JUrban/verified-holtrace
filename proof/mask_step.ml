@@ -8,7 +8,7 @@ let ht_project_layout = new_definition
     nonoverlapping (cache,4*(limit+1)) (wire,16*limit) /\
     ALLPAIRS nonoverlapping [(cache,4*(limit+1));(wire,16*limit)]
      [(word pc,LENGTH ht_mproject_mc);(word_sub stack (word 49176),49176);(p,72);
-      (masks,4*(cap+1));(base,16*cap);(tbl,8*(2 EXP 24))]`;;
+      (masks,4*(cap+1));(base,16*cap);(tbl,8*(2 EXP 28))]`;;
 
 let ht_project_live = new_definition
  `ht_project_live p cap base tbl masks cache wire named types ts nodes ks used s <=>

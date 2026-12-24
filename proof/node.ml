@@ -45,19 +45,19 @@ let HT_NODE_WIDE = prove
 let HT_NODE_SUBROUTINE = prove
  (`!ks tag a b base cap tbl pc stack ra.
     tag < 4 /\ a < 2 EXP 31 /\ b < 2 EXP 31 /\
-    LENGTH ks <= cap /\ cap <= 2 EXP 60 /\
-    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 24)) /\
+    LENGTH ks <= cap /\ cap < 2 EXP 31 /\
+    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 28)) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_node_mc);(stack,16)]
-                              [(base,16*cap);(tbl,8*(2 EXP 24))]
+                              [(base,16*cap);(tbl,8*(2 EXP 28))]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_node_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
            read (memory :> bytes64 stack) s = ra /\
            read (memory :> bytes64 (word_add stack (word 8))) s = word b /\
            C_ARGUMENTS [base;word(LENGTH ks);word cap;tbl;word tag;word a] s /\
-           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s)
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 28) s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-           ht_intern_result (ht_hash cap) ks base tbl (2 EXP 24)
+           ht_intern_result (ht_hash cap) ks base tbl (2 EXP 28)
              (ht_intern (ht_hash cap) cap ks (ht_pack tag a b)) s)
       (MAYCHANGE [RIP;RSP;RAX;RDX;RCX;R8;R9;R10] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
@@ -103,21 +103,21 @@ let HT_NODE_DAG = prove
     ht_dag names types nodes ks /\ ht_shape names types nodes t tag a b /\ ht_wt t /\
     tag < 4 /\ a < 2 EXP 31 /\ b < 2 EXP 31 /\
     cap < 2 EXP 31 /\
-    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 24)) /\
+    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 28)) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_node_mc);(stack,16)]
-                              [(base,16*cap);(tbl,8*(2 EXP 24))]
+                              [(base,16*cap);(tbl,8*(2 EXP 28))]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_node_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
            read (memory :> bytes64 stack) s = ra /\
            read (memory :> bytes64 (word_add stack (word 8))) s = word b /\
            C_ARGUMENTS [base;word(LENGTH ks);word cap;tbl;word tag;word a] s /\
-           ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks s)
+           ht_dictionary (ht_hash cap) cap base tbl (2 EXP 28) ks s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            (if val(read RAX s) = 0 then
-       ~MEM (ht_pack tag a b) ks /\ LENGTH ks = cap /\ ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks s
+       ~MEM (ht_pack tag a b) ks /\ LENGTH ks = cap /\ ht_dictionary (ht_hash cap) cap base tbl (2 EXP 28) ks s
      else
-       ?ks' nodes'. ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks' s /\
+       ?ks' nodes'. ht_dictionary (ht_hash cap) cap base tbl (2 EXP 28) ks' s /\
              ht_dag names types nodes' ks' /\ nodes' (val(read RAX s)) t /\
              LENGTH ks' = (if MEM (ht_pack tag a b) ks then LENGTH ks else SUC(LENGTH ks)) /\
              (!i x. nodes i x ==> nodes' i x)))
@@ -129,7 +129,7 @@ let HT_NODE_DAG = prove
   GLOBALIZE_PRECONDITION_TAC THEN
   ENSURES_POSTCONDITION_TAC
     `\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-         ht_intern_result (ht_hash cap) ks base tbl (2 EXP 24) (ht_intern (ht_hash cap) cap ks (ht_pack tag a b)) s` THEN
+         ht_intern_result (ht_hash cap) ks base tbl (2 EXP 28) (ht_intern (ht_hash cap) cap ks (ht_pack tag a b)) s` THEN
   BETA_TAC THEN CONJ_TAC THENL
    [REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT CONJ_TAC THEN
     TRY (FIRST_ASSUM ACCEPT_TAC) THEN

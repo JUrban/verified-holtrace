@@ -12,9 +12,9 @@ let HT_KEEP_ARENA = prove
 
 let HT_KEEP_DICTIONARY = prove
  (`!hash cap base tbl ks s t.
-    ht_dictionary hash cap base tbl (2 EXP 24) ks s /\
-    ht_same_words (base,16*cap) s t /\ ht_same_words (tbl,8*(2 EXP 24)) s t
-    ==> ht_dictionary hash cap base tbl (2 EXP 24) ks t`,
+    ht_dictionary hash cap base tbl (2 EXP 28) ks s /\
+    ht_same_words (base,16*cap) s t /\ ht_same_words (tbl,8*(2 EXP 28)) s t
+    ==> ht_dictionary hash cap base tbl (2 EXP 28) ks t`,
   REWRITE_TAC[ht_dictionary;HT_STORAGE;ht_heads;ht_same_words] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
   REPEAT CONJ_TAC THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
@@ -60,17 +60,17 @@ let HT_KEEP_TERM_FIELDS = prove
 
 let ht_name_regions = new_definition
  `ht_name_regions (ctx:int64) nb nc nh =
-    [(ctx,32);(nb,16*nc);(nh,8*(2 EXP 24))]`;;
+    [(ctx,32);(nb,16*nc);(nh,8*(2 EXP 28))]`;;
 
 let ht_type_regions = new_definition
  `ht_type_regions (ctx:int64) tybase tc th tb tymax =
     [(word_add ctx (word 32),32);(word_add ctx (word 96),24);
-     (tybase,16*tc);(th,8*(2 EXP 24));(tb,8*tymax)]`;;
+     (tybase,16*tc);(th,8*(2 EXP 28));(tb,8*tymax)]`;;
 
 let ht_term_regions = new_definition
  `ht_term_regions (ctx:int64) base cap heads mb slots =
     [(word_add ctx (word 64),32);(word_add ctx (word 120),24);
-     (base,16*cap);(heads,8*(2 EXP 24));(mb,8*slots)]`;;
+     (base,16*cap);(heads,8*(2 EXP 28));(mb,8*slots)]`;;
 
 let ht_keep_tac field limit =
   REPEAT CONJ_TAC THEN

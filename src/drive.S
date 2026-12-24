@@ -18,7 +18,7 @@ ht_drive:
 .Lnext:
     test %rsi,%rsi
     je .Ldone
-    call .Lrecord
+    call .Ldrive_start+1012
     test %rax,%rax
     je .Lexit
     mov %rcx,%r12
@@ -26,7 +26,7 @@ ht_drive:
     mov %rax,%rdx
     mov %rbx,%rcx
 #ifdef HT_TYPED_DRIVER
-    call .Ldrive_start+25720+17
+    call .Ldrive_start+191
 #elif defined(HT_OPAQUE)
     call .Ldrive_start+15185
 #elif defined(HT_EXPORTS_DRIVER)
@@ -64,7 +64,7 @@ ht_drive:
 .Lheader:
     .incbin "build/headercode.bin"
 .Lrecord:
-    .incbin "build/recordcode.bin"
+    .incbin "build/frame-byte.bin"
 .Ldispatch:
 .size ht_drive, .-ht_drive
 .section .note.GNU-stack,"",@progbits

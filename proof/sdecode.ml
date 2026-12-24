@@ -15,10 +15,10 @@ let HT_SM_FIELDS = prove
 let HT_SM_HIT = prove
  (`!named types nodes t k i j h m.
     ht_lshape named types nodes t (val (k:int64)) i j /\
-    ~(word_and (ht_free_mask h t) m = word 0) ==>
+    ~(word_and (ht_proj_mask h t) m = word 0) ==>
     (k = word 0 /\ (?v. t = HLeaf(HFree v))) \/ k = word 2 \/ k = word 3`,
   REPEAT GEN_TAC THEN STRUCT_CASES_TAC (ISPEC `t:ht_local` (cases "ht_local")) THEN
-  REWRITE_TAC[ht_lshape;ht_free_mask;WORD_AND_0;GSYM VAL_EQ;VAL_WORD;DIMINDEX_64;DIMINDEX_32] THEN
+  REWRITE_TAC[ht_lshape;ht_proj_mask;WORD_AND_0;GSYM VAL_EQ;VAL_WORD;DIMINDEX_64;DIMINDEX_32] THEN
   CONV_TAC NUM_REDUCE_CONV THEN TRY (REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN NO_TAC) THEN
   STRUCT_CASES_TAC (ISPEC `a:ht_local_ref` (cases "ht_local_ref")) THEN
   REWRITE_TAC[ht_ref_mask;WORD_AND_0;VAL_WORD_0] THEN REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN MESON_TAC[]);;
@@ -58,7 +58,7 @@ let ht_sm_decode_spec =
     ht_codes types /\ nodes (val a) l /\ nodes (val b) r /\
     ht_lkey named types nodes x l /\ ht_lkey named types nodes y r /\ d <= 6144 /\
     (if fuel:int64 = word 0 then read RIP s = word(pc+245)
-          else if word_and (ht_free_mask (ht_named_id named) l) (ht_smask (ht_named_id named) il) = word 0 then
+          else if word_and (ht_proj_mask (ht_named_id named) l) (ht_smask (ht_named_id named) il) = word 0 then
             read RIP s = word(pc+209) /\ read R9 s = a /\ read R10 s = b
           else if word_ushr x 62 = word 0 then
             read RIP s = word(pc+180) /\ read R9 s = a /\ read R10 s = b

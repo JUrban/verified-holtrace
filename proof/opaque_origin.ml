@@ -143,6 +143,7 @@ let ht_ou_result = new_definition
      read (memory :> bytes64 (word_add ctx (word 376))) t = word_add pin (word 48) /\
      read (memory :> bytes64 (word_add ctx (word 384))) t = word leftn /\
      read (memory :> bytes64 (word_add ctx (word 392))) t = word 1 /\
+     (?i. ht_slot tms i (Var (ht_user name) (typeof rhs) === rhs) /\ read R14 t = word(SUC i)) /\
      ht_od_table symbols nc (CONS (name,rhs) env) tms t)`;;
 
 let ht_ou_insert_spec =
@@ -185,7 +186,8 @@ let HT_OU_INSERT = prove
    [ASM_REWRITE_TAC[];ALL_TAC] THEN
   X_GEN_TAC `u:x86state` THEN STRIP_TAC THEN MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN
   ASM_REWRITE_TAC[ht_ou_result] THEN CONJ_TAC THENL
-   [DISJ2_TAC THEN MATCH_MP_TAC HT_OI_INSTALL THEN MAP_EVERY EXISTS_TAC
+   [DISJ2_TAC THEN CONJ_TAC THENL [EXISTS_TAC `i:num` THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
+    MATCH_MP_TAC HT_OI_INSTALL THEN MAP_EVERY EXISTS_TAC
       [`ctx:int64`;`t:x86state`;`i:num`;`val(j:int64)`] THEN ASM_REWRITE_TAC[];
     MATCH_MP_TAC HT_OU_JOIN THEN EXISTS_TAC `t:x86state` THEN ASM_REWRITE_TAC[] THEN
     MATCH_MP_TAC HT_OU_WRITES THEN EXISTS_TAC `val(j:int64)` THEN ASM_REWRITE_TAC[]]);;

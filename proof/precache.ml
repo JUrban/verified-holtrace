@@ -6,7 +6,7 @@ let ht_precache_mc = define_assert_from_elf "ht_precache_mc" "../precache.o"
    0x48;0x81;0xc7;0xd8;0x00;0x00;0x00;0xe8;0x16;0x00;0x00;0x00;
    0x48;0x85;0xc0;0x74;0xec;0x48;0x81;0xef;0xd8;0x00;0x00;0x00;
    0xbe;0x01;0x00;0x00;0x00;0xe9;0xe8;0x02;0x00;0x00]
-  @ map (dest_small_numeral o rand) (dest_list(rhs(concl ht_project_mc))));;
+  @ map (dest_small_numeral o rand) (dest_list(rhs(concl ht_mproject_mc))));;
 
 let HT_PRECACHE_EXEC = X86_MK_EXEC_RULE ht_precache_mc;;
 
@@ -105,7 +105,7 @@ let HT_PRECACHE_FINISH = prove
   ASM_SIMP_TAC[ARITH_RULE `a <= b ==> MAX a b = b`] THEN STRIP_TAC THEN
   MAP_EVERY EXISTS_TAC [`ns:num->ht_local->bool`;`ws:int64 list`] THEN
   FIRST_X_ASSUM (MP_TAC o check (fun th -> fst(strip_comb(concl th)) = `ht_project_live`)) THEN
-  ASM_REWRITE_TAC[ht_project_live;ht_lstore;ht_dictionary;ht_lmasks;
+  ASM_REWRITE_TAC[ht_project_live;ht_mstore;ht_dictionary;ht_mmasks;
                   HT_STORAGE;ht_key_reads;ht_heads;ht_cache;READ_COMPONENT_COMPOSE]);;
 
 let ht_precache_place = new_definition
@@ -114,9 +114,9 @@ let ht_precache_place = new_definition
     ht_project_place (pc+46) (word_sub stack (word 8)) p cap base tbl masks cache wire limit /\
     ALL (nonoverlapping (word_sub stack (word 49208),49216))
      [(word pc,LENGTH ht_precache_mc);(p,72);(masks,4*(cap+1));(base,16*cap);
-      (tbl,8*(2 EXP 24));(cache,4*(limit+1));(wire,16*limit)] /\
+      (tbl,8*(2 EXP 28));(cache,4*(limit+1));(wire,16*limit)] /\
     ALL (nonoverlapping (word pc,LENGTH ht_precache_mc))
-     [(p,72);(masks,4*(cap+1));(base,16*cap);(tbl,8*(2 EXP 24));(cache,4*(limit+1))]`;;
+     [(p,72);(masks,4*(cap+1));(base,16*cap);(tbl,8*(2 EXP 28));(cache,4*(limit+1))]`;;
 
 let ht_precache_spec =
  `!pc stack ctx ra rbx0 h i j k cap base tbl masks names named types nodes ks used wire ts cache limit.
@@ -140,9 +140,9 @@ let HT_PRECACHE = prove
   REWRITE_TAC[ht_close_changes;ht_precache_place;LET_DEF;LET_END_DEF;ht_project_live;
       ht_close_regs;fst HT_PRECACHE_EXEC;ALL;SOME_FLAGS] THEN REPEAT GEN_TAC THEN STRIP_TAC THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_project_place;ht_project_layout;
-     ht_project_site;ht_close_place;fst HT_PROJECT_EXEC;fst HT_CLOSE_EXEC;ALLPAIRS;ALL] o
+     ht_project_site;ht_mclose_place;fst HT_MPROJECT_EXEC;fst HT_MCLOSE_EXEC;ALLPAIRS;ALL] o
      check (fun th -> fst(strip_comb(concl th)) = `ht_project_place`)) THEN
-  REWRITE_TAC[ht_lstore;ht_dictionary;ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] THEN
+  REWRITE_TAC[ht_mstore;ht_dictionary;ht_mmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] THEN
   ASM_CASES_TAC `LENGTH(ts:int64 list) = 0` THENL
    [ENSURES_INIT_TAC "s0" THEN
     X86_SUBROUTINE_SIM_TAC
@@ -161,9 +161,9 @@ let HT_PRECACHE = prove
    (ht_precache_mc,HT_PRECACHE_EXEC,0,ht_precache_mc,HT_PRECACHE_ENTER)
    [`pc:num`;`stack:int64`;`ctx:int64`;`LENGTH(ts:int64 list)`] 1 THEN
   X86_SUBROUTINE_SIM_TAC
-   (ht_precache_mc,HT_PRECACHE_EXEC,46,ht_project_mc,REWRITE_RULE
-    [ht_close_regs;ht_close_changes;ht_project_live;ht_lstore;ht_dictionary;
-      ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] HT_PROJECT_SUBROUTINE)
+   (ht_precache_mc,HT_PRECACHE_EXEC,46,ht_mproject_mc,REWRITE_RULE
+    [ht_close_regs;ht_close_changes;ht_project_live;ht_mstore;ht_dictionary;
+      ht_mmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache] HT_PROJECT_SUBROUTINE)
    [`pc+46`;`word_sub stack (word 8):int64`;`word(pc+24):int64`;
     `rbx0:int64`;`h:int64`;`i:int64`;`j:int64`;`k:int64`;`word_add ctx (word 216):int64`;
     `cap:num`;`base:int64`;`tbl:int64`;`masks:int64`;`names:num->string->bool`;

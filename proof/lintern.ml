@@ -1,3 +1,4 @@
+needs "../../proof/near_probe.ml";;
 (* Intern a projected node and publish its free-variable mask on insertion. *)
 needs "../../proof/free_mask.ml";;
 needs "../../proof/bind.ml";;
@@ -8,7 +9,7 @@ let ht_lintern_mc = define_assert_from_elf "ht_lintern_mc" "../lintern.o"
    0x8b;0x57;0x10;0x4c;0x8b;0x47;0x18;0x48;0x8b;0x3f;0xe8;0x13;
    0x00;0x00;0x00;0x5f;0x48;0x39;0xf0;0x76;0x0c;0x48;0x89;0x47;
    0x08;0x48;0x8b;0x57;0x20;0x44;0x89;0x1c;0x82;0xc3]
-  @ map (dest_small_numeral o rand) (dest_list(rhs(concl ht_bind_mc))));;
+  @ map (dest_small_numeral o rand) (dest_list(rhs(concl ht_near_mc))));;
 
 let HT_LINTERN_EXEC = X86_MK_EXEC_RULE ht_lintern_mc;;
 
@@ -19,18 +20,18 @@ let ht_gbind = new_definition
  `ht_gbind hash named types nodes ks cap base tbl t k s <=>
     read RAX s = word 0 \/
     (nodes (val(read RAX s)) t /\
-     ht_dictionary hash cap base tbl (2 EXP 24) ks s) \/
+     ht_dictionary hash cap base tbl (2 EXP 28) ks s) \/
     (val(read RAX s) = SUC(LENGTH ks) /\
      ht_graph (ht_lkey named types) (ht_add_graph nodes (SUC(LENGTH ks)) t)
               (CONS k ks) /\
-     ht_dictionary hash cap base tbl (2 EXP 24) (CONS k ks) s)`;;
+     ht_dictionary hash cap base tbl (2 EXP 28) (CONS k ks) s)`;;
 
 let ht_gbind_spec =
  `!hash named types nodes ks cap base tbl t k s.
     ht_codes named /\ ht_codes types /\
     ht_graph (ht_lkey named types) nodes ks /\ ht_lkey named types nodes k t /\
     LENGTH ks <= cap /\ cap < 2 EXP 31 /\
-    ht_intern_result hash ks base tbl (2 EXP 24) (ht_intern hash cap ks k) s
+    ht_intern_result hash ks base tbl (2 EXP 28) (ht_intern hash cap ks k) s
     ==> ht_gbind hash named types nodes ks cap base tbl t k s`;;
 
 
@@ -77,7 +78,7 @@ let ht_gstore = new_definition
     read (memory :> bytes64 (word_add p (word 16))) s = word cap /\
     read (memory :> bytes64 (word_add p (word 24))) s = tbl /\
     read (memory :> bytes64 (word_add p (word 32))) s = masks /\
-    ht_dictionary hash cap base tbl (2 EXP 24) ks s /\
+    ht_dictionary hash cap base tbl (2 EXP 28) ks s /\
     ht_gmasks (mask:ht_local->int32) nodes (LENGTH ks) masks s`;;
 
 let ht_goutput = new_definition
@@ -90,17 +91,17 @@ let ht_goutput = new_definition
 
 let ht_gintern_spec =
  `!hash mask named types nodes ks p cap base tbl masks t k flag pc stack ra.
-    ht_hash cap k = hash k /\ ht_codes named /\ ht_codes types /\
+    ht_near cap k = hash k /\ ht_codes named /\ ht_codes types /\
     ht_lkey named types nodes k t /\
     word_zx (flag:int64) = mask t /\
     cap < 2 EXP 31 /\
-    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 24)) /\
+    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 28)) /\
     ALLPAIRS nonoverlapping [(p,40);(masks,4*(cap+1))]
-                            [(base,16*cap);(tbl,8*(2 EXP 24))] /\
+                            [(base,16*cap);(tbl,8*(2 EXP 28))] /\
     nonoverlapping (p,40) (masks,4*(cap+1)) /\
     nonoverlapping (word pc,LENGTH ht_lintern_mc) (word_sub stack (word 16),16) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_lintern_mc);(word_sub stack (word 16),24)]
-                 [(p,40);(masks,4*(cap+1));(base,16*cap);(tbl,8*(2 EXP 24))]
+                 [(p,40);(masks,4*(cap+1));(base,16*cap);(tbl,8*(2 EXP 28))]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_lintern_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
@@ -114,7 +115,7 @@ let ht_gintern_spec =
        MAYCHANGE [memory :> bytes64 (word_add p (word 8))] ,,
        MAYCHANGE [memory :> bytes(word_sub stack (word 16),16);
                   memory :> bytes(masks,4*(cap+1));
-                  memory :> bytes(tbl,8*(2 EXP 24));memory :> bytes(base,16*cap)])`;;
+                  memory :> bytes(tbl,8*(2 EXP 28));memory :> bytes(base,16*cap)])`;;
 
 
 let HT_GINTERN = prove
@@ -126,11 +127,11 @@ let HT_GINTERN = prove
                 cap <= 2 EXP 60` STRIP_ASSUME_TAC THENL
    [REWRITE_TAC[VAL_WORD;DIMINDEX_64] THEN CONJ_TAC THEN TRY (MATCH_MP_TAC MOD_LT) THEN
     ASM_ARITH_TAC;ALL_TAC] THEN
-  MP_TAC(SPECL [`cap:num`;`k:int64`] HT_HASH_BOUND) THEN ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
+  MP_TAC(SPECL [`cap:num`;`k:int64`] HT_NEAR_BOUND) THEN ASM_REWRITE_TAC[] THEN DISCH_TAC THEN
   ENSURES_INIT_TAC "s0" THEN
   X86_STEPS_TAC HT_LINTERN_EXEC (1--8) THEN HT_PAIR_STACK_TAC THEN
   X86_SUBROUTINE_SIM_TAC
-   (ht_lintern_mc,HT_LINTERN_EXEC,46,ht_bind_mc,REWRITE_RULE[HT_STORAGE;ht_heads] HT_BIND_GENERAL)
+   (ht_lintern_mc,HT_LINTERN_EXEC,46,ht_near_mc,REWRITE_RULE[HT_STORAGE;ht_heads] HT_NEAR_GENERAL)
    [`hash:int64->num`;`ks:int64 list`;`k:int64`;`base:int64`;`cap:num`;`tbl:int64`;`pc + 46`;
     `word_sub stack (word 16):int64`;`word(pc+27):int64`] 9 THEN
   HT_PAIR_STACK_TAC THEN
@@ -218,7 +219,7 @@ let ht_lstore = new_definition
     read (memory :> bytes64 (word_add p (word 16))) s = word cap /\
     read (memory :> bytes64 (word_add p (word 24))) s = tbl /\
     read (memory :> bytes64 (word_add p (word 32))) s = masks /\
-    ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks s /\
+    ht_dictionary (ht_near cap) cap base tbl (2 EXP 28) ks s /\
     ht_lmasks named nodes (LENGTH ks) masks s`;;
 
 let ht_loutput = new_definition
@@ -233,13 +234,13 @@ let ht_lintern_spec =
     ht_lkey named types nodes k t /\
     word_zx (flag:int64) = ht_free_mask (ht_named_id named) t /\
     cap < 2 EXP 31 /\
-    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 24)) /\
+    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 28)) /\
     ALLPAIRS nonoverlapping [(p,40);(masks,4*(cap+1))]
-                            [(base,16*cap);(tbl,8*(2 EXP 24))] /\
+                            [(base,16*cap);(tbl,8*(2 EXP 28))] /\
     nonoverlapping (p,40) (masks,4*(cap+1)) /\
     nonoverlapping (word pc,LENGTH ht_lintern_mc) (word_sub stack (word 16),16) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_lintern_mc);(word_sub stack (word 16),24)]
-                 [(p,40);(masks,4*(cap+1));(base,16*cap);(tbl,8*(2 EXP 24))]
+                 [(p,40);(masks,4*(cap+1));(base,16*cap);(tbl,8*(2 EXP 28))]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_lintern_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
@@ -253,7 +254,7 @@ let ht_lintern_spec =
        MAYCHANGE [memory :> bytes64 (word_add p (word 8))] ,,
        MAYCHANGE [memory :> bytes(word_sub stack (word 16),16);
                   memory :> bytes(masks,4*(cap+1));
-                  memory :> bytes(tbl,8*(2 EXP 24));memory :> bytes(base,16*cap)])`;;
+                  memory :> bytes(tbl,8*(2 EXP 28));memory :> bytes(base,16*cap)])`;;
 
 
 let ht_gintern_instance hash mask =
@@ -262,7 +263,7 @@ let ht_gintern_instance hash mask =
 let HT_LINTERN = prove
  (ht_lintern_spec,
   REPEAT GEN_TAC THEN STRIP_TAC THEN
-  let rule = ht_gintern_instance `ht_hash cap` `ht_free_mask (ht_named_id named)` in
+  let rule = ht_gintern_instance `ht_near cap` `ht_free_mask (ht_named_id named)` in
   MATCH_MP_TAC ENSURES_POSTCONDITION_THM THEN
   EXISTS_TAC (rand(rator(rand(concl rule)))) THEN CONJ_TAC THENL
    [X_GEN_TAC `s:x86state` THEN BETA_TAC THEN REWRITE_TAC[ht_goutput;ht_loutput] THEN

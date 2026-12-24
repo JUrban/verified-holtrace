@@ -21,14 +21,16 @@ let HT_TD_LAW = prove
 let HT_TD_LAW_FACT = prove
  (`!pc stack ctx u c xs more watch s ds req tm.
     ht_td_landing pc stack ctx u c xs more watch s /\
-    ht_dr_pending ctx ds req s /\ ht_exact_claim ds req tm ==>
+    val c = 116 /\ ht_dr_pending ctx ds req s /\ ht_exact_claim ds req tm ==>
     (watch ==> ?d. MEM d ds /\ tm = ht_anchor_fact d)`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_landing;ht_an_watch;ht_dr_pending;ht_exact_claim] THEN
   DISCH_THEN (REPEAT_TCL CONJUNCTS_THEN
     (REPEAT_TCL CHOOSE_THEN (fun h -> MAP_EVERY ASSUME_TAC (CONJUNCTS h)))) THEN
-  ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
+  ASM_REWRITE_TAC[] THEN CONV_TAC WORD_REDUCE_CONV THEN REWRITE_TAC[] THEN STRIP_TAC THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o MATCH_MP HT_DR_MEMBER) THEN
-  SUBGOAL_THEN `rep:bool` ASSUME_TAC THENL [ASM_MESON_TAC[];ALL_TAC] THEN
+  SUBGOAL_THEN `rep:bool` ASSUME_TAC THENL
+   [ASM_CASES_TAC `rep:bool` THEN ASM_REWRITE_TAC[] THEN RULE_ASSUM_TAC (REWRITE_RULE[ASSUME `~rep`]) THEN
+    RULE_ASSUM_TAC (CONV_RULE WORD_REDUCE_CONV) THEN ASM_ARITH_TAC;ALL_TAC] THEN
   EXISTS_TAC `d:ht_entry` THEN ASM_REWRITE_TAC[] THEN
   SUBGOAL_THEN `tm = HD(TL(ht_entry_facts d))` SUBST1_TAC THENL
    [ASM_MESON_TAC[ht_dr_request;injectivity "ht_request"];ALL_TAC] THEN
@@ -105,6 +107,12 @@ let HT_TD_LAW_CASE = prove
   FIRST_ASSUM (fun h -> FIRST_ASSUM (fun k ->
     STRIP_ASSUME_TAC(MATCH_MP HT_TD_COUNTS (CONJ h k)))) THEN
   FIRST_ASSUM (ASSUME_TAC o (fun h -> EQ_MP h (ASSUME `ht_td_law req`)) o MATCH_MP HT_TD_LAW) THEN
+  SUBGOAL_THEN `read RIP s = word(pc+18763)` ASSUME_TAC THENL
+   [FIRST_ASSUM (MATCH_MP_TAC o MATCH_MP HT_LATE_SLOW) THEN ASM_REWRITE_TAC[ARITH] THEN
+    FIRST_ASSUM (fun h -> FIRST_ASSUM (fun k ->
+      ASSUME_TAC(CONJUNCT1(MATCH_MP HT_TG_STATUS (CONJ h k))))) THEN
+    FIRST_ASSUM (fun h -> FIRST_ASSUM (MP_TAC o EQ_MP h)) THEN
+    REWRITE_TAC[GSYM VAL_EQ_0] THEN ARITH_TAC;ALL_TAC] THEN
   SUBGOAL_THEN `ht_td_pending req = NONE` ASSUME_TAC THENL
    [FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [ht_td_law]) THEN ASM_REWRITE_TAC[ht_td_pending];ALL_TAC] THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [ht_td_extra]) THEN

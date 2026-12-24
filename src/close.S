@@ -102,7 +102,7 @@ ht_close_code:
 #ifdef HT_MASK_PROJECT
     jmp .Lkey
 .Lbitlam:
-    bts $31,%edx
+    bts $15,%edx
 #endif
 .Lkey:
     shl $31,%rbx

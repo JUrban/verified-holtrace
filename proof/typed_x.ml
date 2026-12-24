@@ -135,7 +135,7 @@ let HT_TD_X_BODY = prove
   FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[LET_DEF;LET_END_DEF] o GEN_REWRITE_RULE I [ht_td_publish_clear]) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [ht_td_selected]) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ASSUME `val(c:byte) = 88`;ht_td_sp;ht_td_ra;
-     ht_outer_select;ht_td_forward;ht_td_flag;ARITH] o GEN_REWRITE_RULE I [ht_td_chosen]) THEN
+     ht_late_select;ht_late_hit;ht_outer_select;ht_td_forward;ht_td_flag;ARITH] o GEN_REWRITE_RULE I [ht_td_chosen]) THEN
   FIRST_ASSUM (STRIP_ASSUME_TAC o GEN_REWRITE_RULE I [ht_td_config]) THEN
   SUBGOAL_THEN `LENGTH(xs:byte list) < 2 EXP 64` ASSUME_TAC THENL [ASM_ARITH_TAC;ALL_TAC] THEN
   MP_TAC(SPECL ([`pc+15185`;`pc+6691`;ht_td_call_sp;`word(pc+54):int64`;ht_at_ctx] @

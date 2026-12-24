@@ -20,8 +20,8 @@ let HT_PROJECTION_EMPTY = prove
   REWRITE_TAC[FORALL_PAIR_THM;ht_projection_blank;ht_clear_heads;ht_projection] THEN
   REPEAT GEN_TAC THEN STRIP_TAC THEN CONJ_TAC THENL [REWRITE_TAC[ht_codes];ALL_TAC] THEN
   MAP_EVERY EXISTS_TAC [`\i:num x:ht_local. F`;`[]:int64 list`;`0`] THEN
-  ASM_REWRITE_TAC[ht_lstore;HT_GRAPH_EMPTY;ht_lmasks;HT_DICTIONARY_EMPTY;LENGTH;LE_0;
-                  HT_CACHE_EMPTY;ARITH_RULE `~(0 < i /\ i <= 0)`]);;
+  ASM_REWRITE_TAC[ht_mstore;HT_GRAPH_EMPTY;ht_mmasks;HT_DICTIONARY_EMPTY;LENGTH;LE_0;
+                  HT_PLAIN_PREFIX_EMPTY;HT_CACHE_EMPTY;ARITH_RULE `~(0 < i /\ i <= 0)`]);;
 
 let HT_LINK_INITIAL = prove
  (`!pool layout classes s.

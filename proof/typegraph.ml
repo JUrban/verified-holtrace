@@ -69,21 +69,21 @@ let HT_TYPE_NODE = prove
     ht_tyshape names types t tag a b /\
     tag < 4 /\ a < 2 EXP 31 /\ b < 2 EXP 31 /\
     cap < 2 EXP 31 /\
-    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 24)) /\
+    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 28)) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_node_mc);(stack,16)]
-                              [(base,16*cap);(tbl,8*(2 EXP 24))]
+                              [(base,16*cap);(tbl,8*(2 EXP 28))]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_node_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
            read (memory :> bytes64 stack) s = ra /\
            read (memory :> bytes64 (word_add stack (word 8))) s = word b /\
            C_ARGUMENTS [base;word(LENGTH ks);word cap;tbl;word tag;word a] s /\
-           ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks s)
+           ht_dictionary (ht_hash cap) cap base tbl (2 EXP 28) ks s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            (if val(read RAX s) = 0 then
-       ~MEM (ht_pack tag a b) ks /\ LENGTH ks = cap /\ ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks s
+       ~MEM (ht_pack tag a b) ks /\ LENGTH ks = cap /\ ht_dictionary (ht_hash cap) cap base tbl (2 EXP 28) ks s
      else
-       ?ks' types'. ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks' s /\
+       ?ks' types'. ht_dictionary (ht_hash cap) cap base tbl (2 EXP 28) ks' s /\
              ht_graph (ht_tykey names) types' ks' /\ types' (val(read RAX s)) t /\
              LENGTH ks' = (if MEM (ht_pack tag a b) ks then LENGTH ks else SUC(LENGTH ks)) /\
              (!i x. types i x ==> types' i x)))
@@ -95,7 +95,7 @@ let HT_TYPE_NODE = prove
   GLOBALIZE_PRECONDITION_TAC THEN
   ENSURES_POSTCONDITION_TAC
     `\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
-         ht_intern_result (ht_hash cap) ks base tbl (2 EXP 24) (ht_intern (ht_hash cap) cap ks (ht_pack tag a b)) s` THEN
+         ht_intern_result (ht_hash cap) ks base tbl (2 EXP 28) (ht_intern (ht_hash cap) cap ks (ht_pack tag a b)) s` THEN
   BETA_TAC THEN CONJ_TAC THENL
    [REPEAT GEN_TAC THEN STRIP_TAC THEN REPEAT CONJ_TAC THEN
     TRY (FIRST_ASSUM ACCEPT_TAC) THEN

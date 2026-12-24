@@ -33,7 +33,6 @@ let ht_probe_guard = new_definition
     ht_wt g /\ typeof g = Bool /\ ht_closed_rhs g /\
     ALL (\d. ht_anchor_named d \/ ht_probe_entry lines d) plan /\
     ALL (\d. MEM d plan) src /\
-    ALL (\n. MEM n (MAP FST (ht_symbols plan))) ht_axiom_names /\
     ht_standard_meanings plan /\ LENGTH plan < 2 EXP 64`;;
 
 let HT_PROBE_EVAL = prove

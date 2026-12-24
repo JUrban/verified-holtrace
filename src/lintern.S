@@ -22,6 +22,6 @@ ht_lintern:
 .Ldone:
     ret
 .Lbind:
-    .incbin "build/bindcode.bin"
+    .incbin "build/near.bin"
 .size ht_lintern, .-ht_lintern
 .section .note.GNU-stack,"",@progbits

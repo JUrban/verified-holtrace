@@ -14,7 +14,7 @@ let ht_mclose_repack_spec =
           (tag = 2 ==> read (memory :> bytes32 (word_add masks (word(4*a)))) s = l))
      (\s. read RIP s = word(pc+222) /\
           read RSI s = ht_pack tag a b /\
-          read RDX s = word_zx (if tag = 2 then word_or r l else word_or r (word(2 EXP 31))))
+          read RDX s = word_zx (if tag = 2 then word_or r l else word_or r (word(2 EXP 15))))
      (MAYCHANGE [RIP;RSI;RDX;RCX;R8;RBX] ,, MAYCHANGE SOME_FLAGS ,,
       MAYCHANGE [events])`;;
 
@@ -48,7 +48,7 @@ let HT_MCLOSE_REPACK = prove
     X86_STEPS_TAC HT_MCLOSE_EXEC [8;9;10;11];
     X86_STEPS_TAC HT_MCLOSE_EXEC [7;8;9]] THEN
   ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[ARITH_RULE `~(3=2)`] THEN
-  REWRITE_TAC[ht_close_top;ht_pack;ARITH_RULE `2 EXP 31 = 2147483648`;WORD_BLAST
+  REWRITE_TAC[ht_close_top;ht_pack;ARITH_RULE `2 EXP 31 = 2147483648`; ARITH_RULE `2 EXP 15 = 32768`;WORD_BLAST
     `word_zx (word_zx (w:int32):int64):int32 = w`] THEN
   CONV_TAC WORD_RULE);;
 

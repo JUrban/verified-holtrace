@@ -44,7 +44,7 @@ let HT_TD_CONST_CASE = prove
   X_GEN_TAC `s:x86state` THEN REWRITE_TAC[ht_oq_selected] THEN STRIP_TAC THENL
    [ht_td_copen_tac THEN ht_td_cfail_tac false;
     ht_td_copen_tac THEN MATCH_MP_TAC(SPECL ht_td_decl_body_args HT_TD_DECL_BODY) THEN
-    ASM_REWRITE_TAC[ht_td_decl;ht_export_route;ht_export_call;FST;SND;GSYM HT_OUTER_C_OFFSET];
+    ASM_REWRITE_TAC[ht_td_decl;ht_late_decl_route;ht_late_decl_call;FST;SND;ARITH;GSYM HT_OUTER_C_OFFSET];
     ALL_TAC;
     ht_td_copen_tac THEN ht_td_cfail_tac true;ALL_TAC] THEN
   MATCH_MP_TAC(SPECL (ht_td_cargs @ [`s:x86state`]) HT_TD_CREAD) THEN ASM_REWRITE_TAC[]);;

@@ -88,12 +88,12 @@ static size_t dictionary_capacity(size_t n) {
     unsigned width=12;
     while (width<24 && n>(16u<<width)) ++width;
     size_t mask=(1u<<width)-1;
-    return n+((mask-n)&0xffffffu);
+    return n+((mask-n)&0xfffffffu);
 }
 
 static struct ht_pool pool(size_t n) {
     return (struct ht_pool){
-        allocate(n,sizeof(struct ht_record)),0,n,allocate(1u<<24,sizeof(uint64_t))
+        allocate(n,sizeof(struct ht_record)),0,n,allocate(1u<<28,sizeof(uint64_t))
     };
 }
 static struct ht_slots slots(size_t n) {

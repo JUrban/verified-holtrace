@@ -30,15 +30,15 @@ let ht_name_result = new_recursive_definition option_RECURSION
  `(ht_name_result cap base tbl NONE s <=> read RAX s = word 0) /\
   (ht_name_result cap base tbl (SOME p) s <=>
      read RAX s = word(SND p) /\ read RSI s = word(LENGTH(FST p)) /\
-     ht_storage (ht_hash cap) (FST p) base s /\ ht_heads (ht_hash cap) (FST p) tbl (2 EXP 24) s)`;;
+     ht_storage (ht_hash cap) (FST p) base s /\ ht_heads (ht_hash cap) (FST p) tbl (2 EXP 28) s)`;;
 
 let ht_name_loop_spec =
  `!bs a ks id base cap tbl pc stack.
     LENGTH bs < 2 EXP 64 /\ LENGTH ks <= cap /\ cap < 2 EXP 31 /\
-    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 24)) /\
+    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 28)) /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_name_mc);(a,LENGTH bs)]
-      [(word_sub stack (word 8),8);(base,16*cap);(tbl,8*(2 EXP 24))] /\
-    ALL (nonoverlapping (word_sub stack (word 8),8)) [(base,16*cap);(tbl,8*(2 EXP 24))]
+      [(word_sub stack (word 8),8);(base,16*cap);(tbl,8*(2 EXP 28))] /\
+    ALL (nonoverlapping (word_sub stack (word 8),8)) [(base,16*cap);(tbl,8*(2 EXP 28))]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_name_mc /\
            read RIP s = word(pc + 25) /\ read RSP s = stack /\
@@ -46,13 +46,13 @@ let ht_name_loop_spec =
            read RDI s = base /\ read RSI s = word(LENGTH ks) /\
            read R12 s = word cap /\ read RBP s = tbl /\ read RAX s = word id /\
            ht_input s a (REVERSE bs) /\
-           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s)
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 28) s)
       (\s. read RIP s = word(pc + 67) /\ read RSP s = stack /\
            ht_name_result cap base tbl (ht_name_fold bs cap ks id) s)
       (MAYCHANGE [RIP;RSP;RAX;RSI;RDX;RCX;R8;R9;R10;R11] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
        MAYCHANGE [memory :> bytes64 (word_sub stack (word 8))] ,,
-       MAYCHANGE [memory :> bytes(base,16*cap);memory :> bytes(tbl,8*(2 EXP 24))])`;;
+       MAYCHANGE [memory :> bytes(base,16*cap);memory :> bytes(tbl,8*(2 EXP 28))])`;;
 
 let HT_NAME_BYTE_TAC code exec bind_offset =
 REWRITE_TAC[HT_INPUT_APPEND;HT_INPUT_CONS;ht_input;HT_STORAGE;ht_heads;LENGTH_REVERSE] THEN
@@ -127,7 +127,7 @@ let ht_replay_name_loop code exec bind_offset = prove
          read RDI s = base /\ read RSI s = word(LENGTH ks') /\
          read R12 s = word cap /\ read RBP s = tbl /\ read RAX s = word j /\
          ht_input s a (REVERSE t) /\ ht_storage (ht_hash cap) ks' base s /\
-         ht_heads (ht_hash cap) ks' tbl (2 EXP 24) s` THEN
+         ht_heads (ht_hash cap) ks' tbl (2 EXP 28) s` THEN
   CONJ_TAC THENL
    [HT_NAME_BYTE_TAC code exec bind_offset THEN
     SUBGOAL_THEN `val(word(LENGTH(ks:int64 list)):int64) = LENGTH ks /\

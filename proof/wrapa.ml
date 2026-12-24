@@ -12,7 +12,7 @@ let ht_name_fields = new_definition
 
 let ht_name_commit = new_definition
  `ht_name_commit names names' ctx nb nc nh s <=>
-    ?ns'. ht_dictionary (ht_hash nc) nc nb nh (2 EXP 24) ns' s /\
+    ?ns'. ht_dictionary (ht_hash nc) nc nb nh (2 EXP 28) ns' s /\
           ht_graph ht_namekey names' ns' /\ (!i x. names i x ==> names' i x) /\
           ht_name_fields ctx nb nc nh (LENGTH ns') s`;;
 
@@ -24,15 +24,15 @@ let ht_wrapa_spec =
     LENGTH ks <= cap /\ cap < 2 EXP 31 /\ LENGTH ws <= limit /\ limit <= 2 EXP 61 /\
     ALL (nonoverlapping (word_sub stack (word 104),104))
       [(word pc,LENGTH ht_wrapa_mc);(a,LENGTH bs);(ctx,152)] /\
-    nonoverlapping (nb,16*nc) (nh,8*(2 EXP 24)) /\
-    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 24)) /\
-    ALL (nonoverlapping (slots,8*limit)) [(base,16*cap);(tbl,8*(2 EXP 24))] /\
+    nonoverlapping (nb,16*nc) (nh,8*(2 EXP 28)) /\
+    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 28)) /\
+    ALL (nonoverlapping (slots,8*limit)) [(base,16*cap);(tbl,8*(2 EXP 28))] /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_wrapa_mc);(word_sub stack (word 104),112)]
-      [(nb,16*nc);(nh,8*(2 EXP 24));(base,16*cap);(tbl,8*(2 EXP 24));(slots,8*limit);(ctx,152)] /\
-    ALLPAIRS nonoverlapping [(nb,16*nc);(nh,8*(2 EXP 24))]
-      [(base,16*cap);(tbl,8*(2 EXP 24));(slots,8*limit);(a,LENGTH bs)] /\
+      [(nb,16*nc);(nh,8*(2 EXP 28));(base,16*cap);(tbl,8*(2 EXP 28));(slots,8*limit);(ctx,152)] /\
+    ALLPAIRS nonoverlapping [(nb,16*nc);(nh,8*(2 EXP 28))]
+      [(base,16*cap);(tbl,8*(2 EXP 28));(slots,8*limit);(a,LENGTH bs)] /\
     ALL (nonoverlapping (ctx,152))
-      [(nb,16*nc);(nh,8*(2 EXP 24));(base,16*cap);(tbl,8*(2 EXP 24));(slots,8*limit)]
+      [(nb,16*nc);(nh,8*(2 EXP 28));(base,16*cap);(tbl,8*(2 EXP 28));(slots,8*limit)]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_wrapa_mc /\
            read RIP s = word pc /\ read RSP s = stack /\ read RBX s = ctx /\
@@ -41,8 +41,8 @@ let ht_wrapa_spec =
            ht_name_fields ctx nb nc nh (LENGTH ns) s /\
            ht_type_fields ctx base cap tbl slots limit (LENGTH ks) (LENGTH ws) s /\
            ht_input s a bs /\
-           ht_storage (ht_hash nc) ns nb s /\ ht_heads (ht_hash nc) ns nh (2 EXP 24) s /\
-           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s /\
+           ht_storage (ht_hash nc) ns nb s /\ ht_heads (ht_hash nc) ns nh (2 EXP 28) s /\
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 28) s /\
            ht_arena slots ws s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            (read RAX s = word 0 \/
@@ -52,8 +52,8 @@ let ht_wrapa_spec =
       (MAYCHANGE [RIP;RSP;RAX;RDI;RSI;RDX;RCX;R8;R9;R10;R11] ,,
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
        MAYCHANGE [memory :> bytes(word_sub stack (word 104),104);
-                  memory :> bytes(nb,16*nc);memory :> bytes(nh,8*(2 EXP 24));
-                  memory :> bytes(base,16*cap);memory :> bytes(tbl,8*(2 EXP 24));
+                  memory :> bytes(nb,16*nc);memory :> bytes(nh,8*(2 EXP 28));
+                  memory :> bytes(base,16*cap);memory :> bytes(tbl,8*(2 EXP 28));
                   memory :> bytes(slots,8*limit)] ,,
        MAYCHANGE [memory :> bytes64 (word_add ctx (word 8));
                   memory :> bytes64 (word_add ctx (word 40));
@@ -94,7 +94,7 @@ let HT_WRAPA = prove
         else ASSUME_TAC th))))) THEN
   SUBGOAL_THEN `LENGTH(ns':int64 list) <= nc` ASSUME_TAC THENL
    [ASM_MESON_TAC[ht_dictionary];ALL_TAC] THEN
-  UNDISCH_TAC `ht_dictionary (ht_hash nc) nc nb nh (2 EXP 24) ns' s20` THEN
+  UNDISCH_TAC `ht_dictionary (ht_hash nc) nc nb nh (2 EXP 28) ns' s20` THEN
   REWRITE_TAC[ht_dictionary;HT_STORAGE;ht_heads] THEN STRIP_TAC THEN
   SUBGOAL_THEN `read R11 s20 = word(LENGTH(ns':int64 list))` ASSUME_TAC THENL
    [ASM_REWRITE_TAC[WORD_VAL];ALL_TAC] THEN
@@ -105,7 +105,7 @@ let HT_WRAPA = prove
                   LENGTH(ws:int64 list) = LENGTH us` STRIP_ASSUME_TAC THENL
      [ASM_MESON_TAC[ht_entries;LENGTH];ALL_TAC] THEN
     ASM_REWRITE_TAC[LE_SUC_LT] THEN ASM_MESON_TAC[ht_dictionary;ARITH_RULE `n < k ==> SUC n <= k`];ALL_TAC] THEN
-  UNDISCH_TAC `ht_dictionary (ht_hash cap) cap base tbl (2 EXP 24) ks' s20` THEN
+  UNDISCH_TAC `ht_dictionary (ht_hash cap) cap base tbl (2 EXP 28) ks' s20` THEN
   REWRITE_TAC[ht_dictionary;HT_STORAGE;ht_heads] THEN STRIP_TAC THEN
   RULE_ASSUM_TAC (REWRITE_RULE[ht_arena]) THEN
   SUBGOAL_THEN `read RDX s20 = word(LENGTH(ks':int64 list))` ASSUME_TAC THENL

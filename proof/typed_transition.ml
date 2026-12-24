@@ -98,7 +98,7 @@ let ht_td_open_spec =
     bytes_loaded s (word(pc+25720)) ht_anchor_mc /\
     bytes_loaded s (word(pc+15185)) ht_opaquegate_mc /\
     bytes_loaded s (word(pc+18763)) ht_typedgate_mc /\
-    read RIP s = word(pc+18763) /\ read RDX s = word(val c) /\
+    ht_late_at pc (val c) (read (memory :> bytes64 (word_add (FST layout) (word 392))) s) s /\ read RDX s = word(val c) /\
     ht_tg_decode (ht_td_sp watch (word_sub stack (word 24))) (ht_td_ra watch pc)
        (FST layout) classes (word_add u (word 1)) xs s /\
     read (memory :> bytes64 (word_add (FST layout) (word 464))) s = word(LENGTH(ht_operators ds)) /\
@@ -123,11 +123,11 @@ let HT_TD_OPEN = prove
 
 let HT_TD_UNWATCHED = prove
  (`!pc stack ctx u c xs more watch s.
-    ht_td_landing pc stack ctx u c xs more watch s /\ ~(val c = 116)
+    ht_td_landing pc stack ctx u c xs more watch s /\ ~(val c = 116 \/ val c = 67)
     ==> ~watch`,
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_td_landing;ht_an_watch] THEN
   STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
-  SUBGOAL_THEN `~(word(val(c:byte)):int64 = word 116)` MP_TAC THENL
+  SUBGOAL_THEN `~(word(val(c:byte)):int64 = word 116 \/ word(val c):int64 = word 67)` MP_TAC THENL
    [REWRITE_TAC[GSYM VAL_EQ;VAL_WORD;DIMINDEX_64] THEN
     MP_TAC(ISPEC `c:byte` VAL_BOUND) THEN REWRITE_TAC[DIMINDEX_8] THEN
     DISCH_TAC THEN SUBGOAL_THEN `val(c:byte) < 2 EXP 64` ASSUME_TAC THENL

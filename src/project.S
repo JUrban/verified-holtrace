@@ -61,7 +61,7 @@ ht_project:
     mov LP_MASKS(%rdi),%r9
     mov (%r9,%rax,4),%edx
 #ifdef HT_MASK_PROJECT
-    bts $31,%edx
+    bts $15,%edx
 #endif
     mov %r13,%rsi
     mov $3,%ecx
@@ -79,13 +79,13 @@ ht_project:
     lea 1(%rbx),%rcx
     mov %rcx,%rsi
     shl $31,%rsi
-    mov $1,%edx
-    shl %cl,%edx
+    xor %edx,%edx
+    bts %ecx,%edx
 #ifdef HT_MASK_PROJECT
 .Lclassify:
-    /* All lambdas raise bit 31. So do some free variables. */
-    test %edx,%edx
-    js .Lemit
+    /* All lambdas raise bit 15. So do some free variables. */
+    bt $15,%edx
+    jc .Lemit
 .Ldirect:
     /* The named prefix guarantees freshness. No bucket probe or
        bucket write is needed for this binder-free projection. */
@@ -128,7 +128,7 @@ ht_project:
 #ifdef HT_MASK_PROJECT
     .incbin "build/mask_close.bin"
     /* Reuse the copy of the interner at the end of close. */
-    .set .Lintern, .-123
+    .set .Lintern, .-161
     .org 744,0x90
 #else
     .incbin "build/rawclose.bin"

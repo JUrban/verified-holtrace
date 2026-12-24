@@ -79,7 +79,7 @@ let HT_TD_NAMES_AGREE = prove
    ASSUME_TAC THENL
    [REPEAT GEN_TAC THEN REWRITE_TAC[ht_names_store;ht_name_fields] THEN STRIP_TAC THEN
     MATCH_MP_TAC HT_TD_NAME_EXTEND THEN MATCH_MP_TAC HT_TD_MIRROR THEN
-    MAP_EVERY EXISTS_TAC [`ht_hash nc`;`nc:num`;`nb:int64`;`nh:int64`;`2 EXP 24`;
+    MAP_EVERY EXISTS_TAC [`ht_hash nc`;`nc:num`;`nb:int64`;`nh:int64`;`2 EXP 28`;
       `ns:int64 list`;`ns':int64 list`;`s:x86state`] THEN
     ASM_REWRITE_TAC[HT_NAME_CODEC] THEN ASM_MESON_TAC[];
     REWRITE_TAC[FUN_EQ_THM] THEN ASM_MESON_TAC[]]);;
@@ -91,7 +91,7 @@ let HT_TD_TYPES_AGREE = prove
   REPEAT GEN_TAC THEN REWRITE_TAC[ht_types_store;ht_type_fields] THEN STRIP_TAC THEN
   MATCH_MP_TAC HT_TD_TYPE_EXTEND THEN EXISTS_TAC `names:num->string->bool` THEN
   MATCH_MP_TAC HT_TD_MIRROR THEN
-  MAP_EVERY EXISTS_TAC [`ht_hash tc`;`tc:num`;`tybase:int64`;`th:int64`;`2 EXP 24`;
+  MAP_EVERY EXISTS_TAC [`ht_hash tc`;`tc:num`;`tybase:int64`;`th:int64`;`2 EXP 28`;
     `ks:int64 list`;`ks':int64 list`;`s:x86state`] THEN
   ASM_SIMP_TAC[HT_TY_CODEC] THEN ASM_MESON_TAC[]);;
 

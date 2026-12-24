@@ -17,7 +17,7 @@ let ht_td_out = new_definition
 let ht_td_call = new_definition
  `ht_td_call a xs k pc stack ctx ret s <=>
      bytes_loaded s (word pc) ht_typeddrive_mc /\
-     read RIP s = word(pc + (if ret = 77 then 25720 else 25737)) /\ read RSP s = word_sub stack (word 8) /\
+     read RIP s = word(pc + (if ret = 77 then 25720 else 191)) /\ read RSP s = word_sub stack (word 8) /\
      read (memory :> bytes64 (word_sub stack (word 8))) s = word(pc+ret) /\
      read RBX s = ctx /\ read RCX s = ctx /\ read RDX s = word k /\
      read RDI s = a /\ read RSI s = word(LENGTH xs) /\ ht_input s a xs`;;
@@ -40,21 +40,19 @@ let HT_TD_EOF = prove
 
 let ht_td_body_spec =
  `!bs a pc stack ctx. ~(bs = []) /\ ht_drive_region a bs pc stack ==>
-    ensures x86 (\s. ht_td_next a bs pc stack ctx s)
+    ensures x86 (\s. ht_td_next a bs pc stack ctx s /\ ht_quartet_at pc stack s)
       (\s. ht_td_route a pc stack ctx (ht_take_record bs) s)
       (ht_drive_frame stack)`;;
 
 let HT_TD_BODY = prove
  (ht_td_body_spec,
-  REWRITE_TAC[ht_drive_region;ht_drive_frame;ht_td_next;ALL;
+  REWRITE_TAC[ht_drive_region;ht_drive_frame;ht_td_next;REWRITE_RULE[bytes_loaded;fst HT_QUARTET_EXEC] ht_quartet_at;ALL;
               fst HT_TYPEDDRIVE_EXEC;fst HT_DRIVE_EXEC;SOME_FLAGS;ht_input] THEN
   REPEAT STRIP_TAC THEN ENSURES_INIT_TAC "s0" THEN
   SUBGOAL_THEN `~(val(word(LENGTH(bs:byte list)):int64) = 0)` ASSUME_TAC THENL
    [ASM_SIMP_TAC[VAL_WORD;DIMINDEX_64;MOD_LT;LENGTH_EQ_NIL];ALL_TAC] THEN
   X86_STEPS_TAC HT_TYPEDDRIVE_EXEC (1--3) THEN
-  X86_SUBROUTINE_SIM_TAC
-   (ht_typeddrive_mc,HT_TYPEDDRIVE_EXEC,142,ht_record_mc,REWRITE_RULE[ht_input] HT_RECORD_SUBROUTINE)
-   [`bs:byte list`;`a:int64`;`pc + 142`;`word_sub stack (word 8):int64`;`word(pc+32):int64`] 4 THEN
+  HT_QUARTET_CALL_TAC HT_TYPEDDRIVE_EXEC THEN
   HT_PAIR_STACK_TAC THEN
   UNDISCH_TAC `ht_record_result a (ht_take_record bs) s4` THEN
   MP_TAC(ISPEC `ht_take_record bs` (cases "option")) THEN REWRITE_TAC[EXISTS_PAIR_THM] THEN

@@ -21,7 +21,8 @@ let HT_ECHO_BLOCKS = prove
       ht_bind (ht_full_term (ht_unblock tys) (ht_unblock tms) line)
         (\q. ht_echo_blocks lines src tys (ht_push_slot q tms) F)
     else if ht_echo_ref line then ht_echo_blocks lines src tys tms T
-    else if HD line = 82 /\ lines = [[116;33]] then SOME []
+    else if (HD line = 82 /\ lines = [[116;33]]) \/
+            (HD line = 68 /\ ALL ht_law_tail lines) then SOME []
     else NONE)`,
   REWRITE_TAC[ht_echo_blocks;HT_UNBLOCK_PUSH;ht_echo_rows;LENGTH_EQ_NIL;EL]);;
 
@@ -31,4 +32,5 @@ let HT_ECHO_BLOCK_START = prove
 
 let ht_index_rules =
   PURE_REWRITE_RULE[HT_ECHO_BLOCK_START] (SPEC_ALL ht_echo_gate) ::
+  PURE_REWRITE_RULE[HT_ECHO_BLOCK_START] (SPEC_ALL ht_echo_test) ::
   CONJUNCTS (SPEC_ALL HT_ECHO_BLOCKS) @ ht_block_rules;;

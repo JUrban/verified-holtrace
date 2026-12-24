@@ -91,10 +91,10 @@ let ht_constructor_spec =
     LENGTH ks <= cap /\ cap < 2 EXP 31 /\ LENGTH ws <= limit /\ limit <= 2 EXP 61 /\
     ALL (nonoverlapping (word_sub stack (word 80),80))
       [(word pc,LENGTH ht_constructor_mc);(a,LENGTH bs);(classes,512)] /\
-    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 24)) /\
-    ALL (nonoverlapping (slots,8*limit)) [(base,16*cap);(tbl,8*(2 EXP 24))] /\
+    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 28)) /\
+    ALL (nonoverlapping (slots,8*limit)) [(base,16*cap);(tbl,8*(2 EXP 28))] /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_constructor_mc);(word_sub stack (word 80),144)]
-      [(base,16*cap);(tbl,8*(2 EXP 24));(slots,8*limit)]
+      [(base,16*cap);(tbl,8*(2 EXP 28));(slots,8*limit)]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_constructor_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
@@ -108,7 +108,7 @@ let ht_constructor_spec =
            read (memory :> bytes64 (word_add stack (word 56))) s = slots /\
            C_ARGUMENTS [a;word(LENGTH bs);classes] s /\
            ht_input s a bs /\ ht_digits classes s /\ ht_shorts classes s /\
-           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 24) s /\
+           ht_storage (ht_hash cap) ks base s /\ ht_heads (ht_hash cap) ks tbl (2 EXP 28) s /\
            ht_arena slots ws s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_constructor_post names types us ks bs base cap tbl slots limit s)
@@ -124,7 +124,7 @@ let ht_constructor_spec =
                   memory :> bytes64 (word_sub stack (word 64));
                   memory :> bytes64 (word_sub stack (word 72));
                   memory :> bytes64 (word_sub stack (word 80))] ,,
-       MAYCHANGE [memory :> bytes(base,16*cap);memory :> bytes(tbl,8*(2 EXP 24));
+       MAYCHANGE [memory :> bytes(base,16*cap);memory :> bytes(tbl,8*(2 EXP 28));
                   memory :> bytes(slots,8*limit)])`;;
 
 let HT_CONSTRUCTOR_DECLARATION = prove

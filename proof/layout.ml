@@ -4,8 +4,8 @@ needs "../../proof/known.ml";;
 
 let ht_regions = new_definition
  `ht_regions (ctx:int64,nb,nc,nh,tybase,tc,th,tb,tymax,base,cap,heads,mb,slots) =
-   [(ctx,152);(nb,16*nc);(nh,8*(2 EXP 24));(tybase,16*tc);(th,8*(2 EXP 24));
-    (tb,8*tymax);(base,16*cap);(heads,8*(2 EXP 24));(mb,8*slots)]`;;
+   [(ctx,152);(nb,16*nc);(nh,8*(2 EXP 28));(tybase,16*tc);(th,8*(2 EXP 28));
+    (tb,8*tymax);(base,16*cap);(heads,8*(2 EXP 28));(mb,8*slots)]`;;
 
 let ht_space = new_definition
  `ht_space (ctx:int64,nb,nc,nh,tybase,tc,th,tb,tymax,base,cap,heads,mb,slots) <=>
@@ -26,8 +26,8 @@ let ht_wrapper_space = new_definition
 let ht_writable = new_definition
  `ht_writable (ctx:int64,nb,nc,nh,tybase,tc,th,tb,tymax,base,cap,heads,mb,slots) stack =
    [(word_sub stack (word 216),216);(ctx,144);
-    (nb,16*nc);(nh,8*(2 EXP 24));(tybase,16*tc);(th,8*(2 EXP 24));
-    (tb,8*tymax);(base,16*cap);(heads,8*(2 EXP 24));(mb,8*slots)]`;;
+    (nb,16*nc);(nh,8*(2 EXP 28));(tybase,16*tc);(th,8*(2 EXP 28));
+    (tb,8*tymax);(base,16*cap);(heads,8*(2 EXP 28));(mb,8*slots)]`;;
 
 let ht_wrapper_frame = new_definition
  `ht_wrapper_frame layout stack s t <=>

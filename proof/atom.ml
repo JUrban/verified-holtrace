@@ -26,15 +26,15 @@ let HT_INTERN_FRAME = prove
 
 let ht_atom_spec =
  `!names types nodes vs ts tm k y base cap heads mb ws slots pc stack ra.
-    ht_dag names types nodes ts /\ ht_key names types nodes k tm /\
+    ht_dag names types nodes ts /\ ht_key names types nodes k tm /\ val k < 2 EXP 63 /\
     types y (typeof tm) /\ y < 2 EXP 31 /\
     ht_entries (ht_reference types nodes) vs ws /\
     LENGTH ts <= cap /\ cap < 2 EXP 31 /\ LENGTH ws <= slots /\ slots <= 2 EXP 61 /\
     nonoverlapping (word pc,LENGTH ht_atom_mc) (word_sub stack (word 16),16) /\
-    nonoverlapping (base,16*cap) (heads,8*(2 EXP 24)) /\
-    ALL (nonoverlapping (mb,8*slots)) [(base,16*cap);(heads,8*(2 EXP 24))] /\
+    nonoverlapping (base,16*cap) (heads,8*(2 EXP 28)) /\
+    ALL (nonoverlapping (mb,8*slots)) [(base,16*cap);(heads,8*(2 EXP 28))] /\
     ALLPAIRS nonoverlapping [(word pc,LENGTH ht_atom_mc);(word_sub stack (word 16),48)]
-      [(base,16*cap);(heads,8*(2 EXP 24));(mb,8*slots)]
+      [(base,16*cap);(heads,8*(2 EXP 28));(mb,8*slots)]
     ==> ensures x86
       (\s. bytes_loaded s (word pc) ht_atom_mc /\
            read RIP s = word pc /\ read RSP s = stack /\
@@ -43,7 +43,7 @@ let ht_atom_spec =
            read (memory :> bytes64 (word_add stack (word 16))) s = word(LENGTH ws) /\
            read (memory :> bytes64 (word_add stack (word 24))) s = word slots /\
            C_ARGUMENTS [base;word(LENGTH ts);word cap;k;heads;word y] s /\
-           ht_storage (ht_hash cap) ts base s /\ ht_heads (ht_hash cap) ts heads (2 EXP 24) s /\
+           ht_storage (ht_term_hash cap) ts base s /\ ht_heads (ht_term_hash cap) ts heads (2 EXP 28) s /\
            ht_arena mb ws s)
       (\s. read RIP s = ra /\ read RSP s = word_add stack (word 8) /\
            ht_emit_post names types nodes vs ts (SOME tm) mb slots cap base heads s)
@@ -51,7 +51,7 @@ let ht_atom_spec =
        MAYCHANGE SOME_FLAGS ,, MAYCHANGE [events] ,,
        MAYCHANGE [memory :> bytes64 (word_sub stack (word 8));
                   memory :> bytes64 (word_sub stack (word 16))] ,,
-       MAYCHANGE [memory :> bytes(base,16*cap);memory :> bytes(heads,8*(2 EXP 24));
+       MAYCHANGE [memory :> bytes(base,16*cap);memory :> bytes(heads,8*(2 EXP 28));
                   memory :> bytes(mb,8*slots)])`;;
 
 let HT_ATOM_TERM = prove
@@ -65,23 +65,23 @@ let HT_ATOM_TERM = prove
   ENSURES_INIT_TAC "s0" THEN ASM_CASES_TAC `LENGTH(ws:int64 list) < slots` THENL
    [ALL_TAC; X86_STEPS_TAC HT_ATOM_EXEC (1--5) THEN ENSURES_FINAL_STATE_TAC THEN
     ASM_REWRITE_TAC[ht_emit_post;VAL_WORD_0] THEN ASM_MESON_TAC[ht_entries;LE_ANTISYM;NOT_LT]] THEN
-  ASSUME_TAC(SPECL [`cap:num`;`k:int64`] HT_HASH_BOUND) THEN
+  ASSUME_TAC(SPECL [`cap:num`;`k:int64`] HT_TERM_HASH_BOUND) THEN
   X86_STEPS_TAC HT_ATOM_EXEC (1--5) THEN HT_PAIR_STACK_TAC THEN
   X86_SUBROUTINE_SIM_TAC
-   (ht_atom_mc,HT_ATOM_EXEC,76,ht_bind_mc,REWRITE_RULE[HT_STORAGE;ht_heads] HT_BIND_SUBROUTINE)
+   (ht_atom_mc,HT_ATOM_EXEC,76,ht_bind_mc,REWRITE_RULE[HT_STORAGE;ht_heads] HT_TERM_ATOM)
    [`ts:int64 list`;`k:int64`;`base:int64`;`cap:num`;`heads:int64`;`pc + 76`;
     `word_sub stack (word 16):int64`;`word(pc+19):int64`] 6 THEN
   HT_PAIR_STACK_TAC THEN
   SUBGOAL_THEN `?id mem. read RAX s6 = id /\ read memory s6 = mem`
     (REPEAT_TCL CHOOSE_THEN STRIP_ASSUME_TAC) THENL [MESON_TAC[];ALL_TAC] THEN
-  UNDISCH_TAC `ht_intern_result (ht_hash cap) ts base heads (2 EXP 24)
-                (ht_intern (ht_hash cap) cap ts k) s6` THEN
+  UNDISCH_TAC `ht_intern_result (ht_term_hash cap) ts base heads (2 EXP 28)
+                (ht_intern (ht_term_hash cap) cap ts k) s6` THEN
   ASM_REWRITE_TAC[HT_INTERN_FRAME;HT_STORAGE;ht_heads;READ_COMPONENT_COMPOSE] THEN
   DISCH_THEN(fun snap ->
     X86_STEPS_TAC HT_ATOM_EXEC [7] THEN HT_PAIR_STACK_TAC THEN
     X86_STEPS_TAC HT_ATOM_EXEC (8--11) THEN
-    SUBGOAL_THEN `ht_intern_result (ht_hash cap) ts base heads (2 EXP 24)
-                   (ht_intern (ht_hash cap) cap ts k) s11` ASSUME_TAC THENL
+    SUBGOAL_THEN `ht_intern_result (ht_term_hash cap) ts base heads (2 EXP 28)
+                   (ht_intern (ht_term_hash cap) cap ts k) s11` ASSUME_TAC THENL
      [ASM_REWRITE_TAC[HT_INTERN_FRAME;HT_STORAGE;ht_heads;READ_COMPONENT_COMPOSE] THEN
       ACCEPT_TAC snap;ALL_TAC]) THEN
   SUBGOAL_THEN `ht_decl_post names types nodes ts (SOME tm) cap base heads s11` ASSUME_TAC THENL

@@ -37,8 +37,8 @@ let HT_ALPHA_VALUE = prove
       `cache:int64`;`MAX used high`;`low:num`;`t:term`;`s:x86state`] HT_CACHE_READ) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC;
     DISCH_THEN(X_CHOOSE_THEN `j:num` STRIP_ASSUME_TAC)] THEN
-  FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_lstore;ht_dictionary] o
-     check (fun th -> fst(strip_comb(concl th)) = `ht_lstore`)) THEN
+  FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_mstore;ht_dictionary] o
+     check (fun th -> fst(strip_comb(concl th)) = `ht_mstore`)) THEN
   MP_TAC(ISPECL [`ht_lkey named types`;`ns:num->ht_local->bool`;`ws:int64 list`;
     `val(read RAX s)`;`ht_localize u []`] HT_GRAPH_BOUND) THEN
   ASM_REWRITE_TAC[] THEN STRIP_TAC THEN
@@ -93,5 +93,5 @@ let HT_ALPHA_END = prove
   ASM_REWRITE_TAC[] THEN
   UNDISCH_TAC `ht_alpha_result p cap base tbl masks cache wire named types ts nodes used t u
                  (ht_alpha_value cache low s) s` THEN
-  ASM_REWRITE_TAC[ht_alpha_result;ht_alpha_value;ht_project_live;ht_lstore;ht_dictionary;
-                  ht_lmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache;READ_COMPONENT_COMPOSE]);;
+  ASM_REWRITE_TAC[ht_alpha_result;ht_alpha_value;ht_project_live;ht_mstore;ht_dictionary;
+                  ht_mmasks;HT_STORAGE;ht_key_reads;ht_heads;ht_cache;READ_COMPONENT_COMPOSE]);;

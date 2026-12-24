@@ -7,9 +7,9 @@ let HT_MAFTER_WRITE = prove
     ht_codes named /\ ht_codes types /\
     ht_graph (ht_lkey named types) nodes ks /\ ht_plain_prefix named nodes used /\
     named (SUC used) t /\ ht_lkey named types nodes k (ht_localize t []) /\
-    ~bit 31 (ht_proj_mask (ht_named_id named) (ht_localize t [])) /\
+    ~bit 15 (ht_proj_mask (ht_named_id named) (ht_localize t [])) /\
     LENGTH ks < cap /\ cap < 2 EXP 31 /\
-    ht_dictionary (ht_mhash cap named types nodes) cap base tbl (2 EXP 24) ks s /\
+    ht_dictionary (ht_mhash cap named types nodes) cap base tbl (2 EXP 28) ks s /\
     ht_mmasks named nodes (LENGTH ks) masks s /\
     read (memory :> bytes64 p) s = base /\
     read (memory :> bytes64 (word_add p (word 8))) s = word(SUC(LENGTH ks)) /\
@@ -28,10 +28,10 @@ let HT_MAFTER_WRITE = prove
    [ASM_REWRITE_TAC[VAL_WORD;DIMINDEX_64] THEN MATCH_MP_TAC MOD_LT THEN ASM_ARITH_TAC;
     ALL_TAC] THEN
   CONJ_TAC THENL [ASM_MESON_TAC[VAL_WORD_0;NOT_SUC];ALL_TAC] THEN
-  MP_TAC(SPECL [`ht_hash cap`;`2 EXP 24`;`named:num->term->bool`;`types:num->type->bool`;
+  MP_TAC(SPECL [`ht_near cap`;`2 EXP 28`;`named:num->term->bool`;`types:num->type->bool`;
       `nodes:num->ht_local->bool`;`ks:int64 list`;`used:num`;`k:int64`;`t:term`;
       `cap:num`;`base:int64`;`tbl:int64`;`s:x86state`] HT_PROJECT_APPEND) THEN
-  ASM_REWRITE_TAC[GSYM ht_mhash;HT_HASH_BOUND;LET_DEF;LET_END_DEF] THEN STRIP_TAC THEN
+  ASM_REWRITE_TAC[GSYM ht_mhash;HT_NEAR_BOUND;LET_DEF;LET_END_DEF] THEN STRIP_TAC THEN
   REWRITE_TAC[ht_moutput] THEN DISJ2_TAC THEN
   MAP_EVERY EXISTS_TAC
    [`ht_add_graph nodes (SUC (LENGTH (ks:int64 list))) (ht_localize t [])`;
@@ -50,10 +50,10 @@ let ht_mappend_spec =
     ht_codes named /\ ht_codes types /\ ht_plain_prefix named nodes used /\
     named (SUC used) t /\ ht_lkey named types nodes k (ht_localize t []) /\
     word_zx (flag:int64) = ht_proj_mask (ht_named_id named) (ht_localize t []) /\
-    ~bit 31 (word_zx flag:int32) /\ cap < 2 EXP 31 /\
-    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 24)) /\
+    ~bit 15 (word_zx flag:int32) /\ cap < 2 EXP 31 /\
+    nonoverlapping (base,16*cap) (tbl,8*(2 EXP 28)) /\
     ALLPAIRS nonoverlapping [(p,40);(masks,4*(cap+1))]
-                           [(base,16*cap);(tbl,8*(2 EXP 24))] /\
+                           [(base,16*cap);(tbl,8*(2 EXP 28))] /\
     nonoverlapping (p,40) (masks,4*(cap+1)) /\
     ALL (nonoverlapping (word pc,LENGTH ht_mproject_mc))
         [(p,40);(masks,4*(cap+1));(base,16*cap)]

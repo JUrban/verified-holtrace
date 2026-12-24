@@ -26,6 +26,13 @@ let ht_echo_ref = new_definition
     HD line = 83 /\ ~(line = []) /\
     ht_bind (ht_read_mag (TL line)) (\p. SOME(SND p = [])) = SOME T`;;
 
+let ht_echo_syntax = new_definition
+ `ht_echo_syntax line <=> ht_kind line = 1 \/ ht_kind line = 2 \/ ht_kind line = 3 \/
+                           HD line = 83 \/ HD line = 82 \/ HD line = 68`;;
+
+let ht_law_tail = new_definition
+ `ht_law_tail line <=> ht_echo_syntax line /\ ~(HD line = 83)`;;
+
 let ht_echo_rows = new_recursive_definition list_RECURSION
  `(ht_echo_rows [] src tys tms wait = NONE) /\
   (ht_echo_rows (CONS line lines) src tys tms wait =
@@ -41,7 +48,8 @@ let ht_echo_rows = new_recursive_definition list_RECURSION
       ht_bind (ht_full_term tys tms line)
         (\q. ht_echo_rows lines src tys (CONS q tms) F)
     else if ht_echo_ref line then ht_echo_rows lines src tys tms T
-    else if HD line = 82 /\ lines = [[116;33]] then SOME []
+    else if (HD line = 82 /\ lines = [[116;33]]) \/
+            (HD line = 68 /\ ALL ht_law_tail lines) then SOME []
     else NONE)`;;
 
 let ht_echo_goal = new_definition
@@ -55,4 +63,4 @@ let ht_echo_goal = new_definition
    operator numbers against their names. The same script selects
    goals_sound.ml in echo_bridge.ml for this variant.
    The compiled instruction table must match src/goals.inc. *)
-needs "../../proof/echo_test.ml";;
+needs "../../proof/intro_test.ml";;

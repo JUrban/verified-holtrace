@@ -40,7 +40,7 @@ let HT_SM_ONCE = prove
   let x = `read (memory :> bytes64 (ht_key_addr base a)) s` in
   let y = `read (memory :> bytes64 (ht_key_addr base b)) s` in
   HT_CHAIN_TAC(SPECL [`pc:num`;`base:int64`;`masks:int64`;`a:int64`;`b:int64`;x;y;
-    `ht_free_mask (ht_named_id named) l`;`ht_smask (ht_named_id named) il`;
+    `ht_proj_mask (ht_named_id named) l`;`ht_smask (ht_named_id named) il`;
     `word d:int64`;`read RBP s`] HT_SM_STEP) THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
   X_GEN_TAC `t:x86state` THEN
   DISCH_THEN(CONJUNCTS_THEN2 ASSUME_TAC (ht_sm_rd_tac o MATCH_MP HT_SM_SAVED)) THEN

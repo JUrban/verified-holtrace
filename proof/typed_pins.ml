@@ -6,7 +6,7 @@ needs "../../proof/opindex.ml";;
 needs "../../proof/full_fermat.ml";;
 
 let ht_anchor_fact = new_recursive_definition ht_entry_RECURSION
- `(ht_anchor_fact (HDefine n t) = ht_defeq n t) /\
+ `(ht_anchor_fact (HDefine n t) = (Var (ht_user n) (typeof t) === t)) /\
   (ht_anchor_fact (HSubset n k a r vs p) = SND(ht_bijections k a r vs p))`;;
 
 let ht_anchor_named = new_recursive_definition ht_entry_RECURSION
@@ -35,7 +35,7 @@ let ht_anchor_text =
   String.concat "\n" (map vector (dest_list(rand(concl HT_ANCHOR_PLAN)))) ^ "\n";;
 
 let () =
-  if ht_fixture "../../tests/anchors.tokens" <> ht_anchor_text then
+  if ht_fixture "../intro-anchors.tokens" <> ht_anchor_text then
     failwith "incorrect FLT declaration requirements";;
 
 let HT_ANCHOR_VARS = prove
@@ -56,7 +56,7 @@ let HT_ANCHOR_IDENTIFIES = prove
            ht_anchor_words d = ht_anchor_words e ==> d = e`,
   REPEAT GEN_TAC THEN STRUCT_CASES_TAC (SPEC `d:ht_entry` (cases "ht_entry")) THEN
   STRUCT_CASES_TAC (SPEC `e:ht_entry` (cases "ht_entry")) THEN
-  REWRITE_TAC[ht_anchor_named;ht_anchor_words;HT_EXPECT_INJ;ht_anchor_fact;ht_defeq;
+  REWRITE_TAC[ht_anchor_named;ht_anchor_words;HT_EXPECT_INJ;ht_anchor_fact;ht_user;ht_defeq;
     ht_bijections;LET_DEF;LET_END_DEF;SND;equation;term_DISTINCT;term_INJ;
     ht_const;CONS_11;type_INJ;HT_TYAPP_INJ;HT_ANCHOR_VARS;injectivity "ht_entry"] THEN
   REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN ASM_MESON_TAC[HT_ANCHOR_SUBSET]);;

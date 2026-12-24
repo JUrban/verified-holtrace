@@ -13,7 +13,7 @@ let ht_late_hook_spec =
      (\s. ht_late_at pc k fresh s /\
           read RSP s = ht_td_sp (ht_an_watch (word k) fresh left) stack /\
           (ht_an_watch (word k) fresh left ==>
-           read (memory :> bytes64 (word_sub stack (word 16))) s = word(pc+25794)))
+           read (memory :> bytes64 (word_sub stack (word 16))) s = word(pc+25779)))
      (ht_td_hook_frame stack)`;;
 
 let HT_LATE_HOOK_FRAME = prove
@@ -32,7 +32,7 @@ let HT_LATE_HOOK = prove
    [STRIP_TAC THEN ht_og_now THEN
     SUBGOAL_THEN `~ht_an_watch (word k) fresh left` ASSUME_TAC THENL
      [UNDISCH_TAC `ht_late_hit k fresh` THEN REWRITE_TAC[ht_late_hit;ht_an_watch] THEN
-      STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CONV_TAC WORD_REDUCE_CONV;ALL_TAC] THEN
+      STRIP_TAC THEN ASM_REWRITE_TAC[] THEN CONV_TAC WORD_REDUCE_CONV THEN REWRITE_TAC[ARITH];ALL_TAC] THEN
     FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_og_saved;ht_claim_regs] o MATCH_MP HT_TG_STEP) THEN
     ASM_REWRITE_TAC[ht_td_sp] THEN
     MATCH_MP_TAC (REWRITE_RULE[subsumed] (SPEC `stack:int64` HT_TD_HOOK_SKIP)) THEN ASM_REWRITE_TAC[];
