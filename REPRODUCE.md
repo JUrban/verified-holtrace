@@ -260,8 +260,10 @@ run `make test-holtrace-goals-intro`. With GDB and Python support add
 tree and checks `src/intro.inc` and `src/intro_general.inc`. It uses
 the same final marker as the original combined build. Run
 `python3 scripts/check-requests-image.py --intro` to compare the
-linked images. The two builds have distinct engine hashes and can
-coexist in the same checkout. Keep their checkpoints separate.
+linked images. The [clean replay at `a0a51cc`](benchmark/prove-holtrace-goals-intro.txt)
+records the comparison with an independent native build. The two
+builds have distinct engine hashes and can coexist in the same
+checkout. Keep their checkpoints separate.
 
 To try independently generated goals with the library exports, run
 `make reference holtrace-goals` and `python3 tests/goals-reals.py --stock`.

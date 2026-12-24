@@ -126,9 +126,9 @@ make reference holtrace-goals-intro
 python3 benchmark/goals-intro.py
 ```
 
-The [machine theorem](proof/goals_machine.ml) has passed in an
-incremental session. See [the reproduction commands](#how-do-i-reproduce-the-proof)
-for the separate builds.
+The [clean replay](benchmark/prove-holtrace-goals-intro.txt) of the
+[machine theorem](proof/goals_machine.ml) covers both modes of this
+build. See [the reproduction commands](#how-do-i-reproduce-the-proof).
 
 ## Can I ask about a type I defined?
 
@@ -645,6 +645,17 @@ make test-holtrace-goals-intro
 python3 scripts/check-requests-image.py --intro
 make prove-holtrace-goals-intro
 ```
+
+The [clean replay](benchmark/prove-holtrace-goals-intro.txt) at
+[`a0a51cc`](https://github.com/JUrban/verified-holtrace/tree/a0a51cc)
+passed in 55 minutes 13 seconds. All 92 audited theorem statements
+and 103 selected definitions matched the incremental run, allowing
+for fresh type-variable numbers. The proof inputs matched a separate
+native build on the engine, runtime, relay, memory setup and both
+instruction tables. The printed `HT_GOALS_CHECKER` and
+`ht_requests_proved` still match the preceding version. The
+underlying `ht_mapped_entry` now includes the manifest names among
+the first stage's inputs.
 
 For the original combined build, run
 

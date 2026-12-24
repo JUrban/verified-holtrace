@@ -139,7 +139,8 @@ untrusted hints. Both modes check their inputs in proved code.
 It handles definitions whose equation claims the pruner dropped.
 For example, the following proof introduces a new type and omits its
 representation law. The checker verifies the law using the original
-type definition.
+type definition. The [clean replay](benchmark/prove-holtrace-goals-intro.txt)
+of `HT_GOALS_CHECKER` covers this build in both modes.
 
 ```sh
 make holtrace-goals-intro
