@@ -539,7 +539,17 @@ python3 scripts/check-requests-image.py --goals
 make prove-holtrace-goals
 ```
 
-The [clean replay](benchmark/prove-holtrace-goals-index.txt) at
+The [clean replay of the tree archive](benchmark/prove-holtrace-goals-tree.txt)
+at [`6c202cb`](https://github.com/JUrban/verified-holtrace/tree/6c202cb)
+passed in 56 minutes 46 seconds without checkpoints. All 85 audited
+theorem statements and 77 definitions matched the incremental run.
+The two entry and return predicates, the checker theorem and the
+statements about matching definitions, requests and proof history
+also matched the previous clean run. A second fresh build supplied
+the native image for byte comparison. See the [timings for old and
+recent references](benchmark/goals-archive.json).
+
+The [preceding clean replay](benchmark/prove-holtrace-goals-index.txt) at
 [`23b4d67`](https://github.com/JUrban/verified-holtrace/tree/23b4d67)
 passed in 58 minutes 38 seconds without checkpoints. All 79 audited
 theorem statements and 74 definitions matched the incremental replay.
