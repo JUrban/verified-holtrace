@@ -9,12 +9,27 @@ order. A later bad inference still causes rejection.
 For proof files from the ordinary `holtrace-prune`, see
 [how the checker handles missing equation claims](#can-i-use-the-ordinary-pruner-on-the-proof).
 
-The same command handles several small proof files in order. The [call theorem](proof/goals_machine.ml)
+The same command handles several small proof files in order. The [call theorem](proof/goals_flat.ml)
 has the same result for either choice, starting with the original file
 bytes. The [streaming entry](proof/deck_entry.ml) builds the input
 descriptors and scans for declarations before running the goals reader.
 
 ## Which revision should I audit?
+
+Use [`holtrace-goals-v2`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2).
+It includes the proved descriptor builder and both paths of the
+[faster scan](#what-does-the-declaration-scan-cost). Start with the
+[initial-state checklist](ENTRY.md), the [clean replay](benchmark/prove-holtrace-goals-flat.txt)
+and the [native checks](benchmark/holtrace-goals-flat.txt).
+To test it in a separate checkout, run
+
+```sh
+git fetch origin tag holtrace-goals-v2
+git worktree add --detach ../holtrace-goals-v2 holtrace-goals-v2
+make -C ../holtrace-goals-v2 test-holtrace-goals test-holtrace-goals-entry
+```
+
+The entry tests use GDB. The first target alone needs no debugger.
 
 [`holtrace-goals-v1`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v1)
 pins the first version with both modes, ordinary pruning and support
@@ -32,8 +47,8 @@ make -C ../holtrace-goals-v1 test-holtrace-goals
 
 Read `MANY.md` and `SOUNDNESS.md` in that checkout for the v1 proof.
 The rest of this page describes the current code and labels historical
-measurements. The current [clean replay](benchmark/prove-holtrace-goals-deck.txt)
-at `6dd658b` covers the new descriptor builder and both scan paths.
+measurements. The v2 executable matches the [builder and scan build](benchmark/holtrace-goals-deck.txt)
+at `6dd658b` byte for byte on this host.
 
 ## How can I try it?
 
@@ -709,7 +724,9 @@ The [specialization](scripts/catalog.patch) applies after
 [the intro changes](scripts/intro.patch) in the private proof tree.
 The links below point to the source files before specialization.
 
-1. [`HT_GOALS_CHECKER`](proof/goals_machine.ml) says the call returns.
+1. [`HT_GOALS_FLAT_MACHINE`](proof/goals_flat.ml) says the call returns
+   from the [initial layout](ENTRY.md). `HT_GOALS_FLAT_ENTRY` proves the
+   premise of [`HT_GOALS_CHECKER`](proof/goals_machine.ml).
    A nonzero verdict gives the count and [`ht_requests_proved`](proof/request_answer.ml).
    This includes agreement on shared definitions and derivability of
    every request without hypotheses. Zero promises nothing.
@@ -771,7 +788,8 @@ fit without overlap for every width selected by the code. The published
 starter then establishes the type seeds and uses its checked character
 tables.
 
-To audit the streaming layout, start with [`ht_deck_entry`](proof/deck_entry.ml).
+To audit the streaming layout, start with [`ht_goals_flat`](proof/goals_flat.ml)
+and [the register and memory tables](ENTRY.md).
 The caller supplies the original proof length in `R14`, the combined
 length in `R12` and the engine's descriptor block in `RBP`.
 The first slot at `RDI` gives the goals file. The rest of the mapping
@@ -797,12 +815,12 @@ conversion functions. The [test](tests/goal-intro.py) requires rejection
 even when no answer mentions the type. Moving the reader after the engine
 would still require a checked source for those names.
 
-The caller supplies disjoint scratch space in the same mapping. The underlying [layout](proof/arena_layout.ml) must
-hold for **any** scratch contents of at most that length and the
-corresponding length word, under the scan's register and memory frame.
-The scan establishes the actual contents. The earlier requirement for
-C to hand the same name slices to both stages is gone. The engine
-still checks the proposed name directory against the declarations.
+The caller supplies disjoint scratch space in the same mapping.
+[`HT_FLAT_DECK`](proof/goals_flat.ml) proves the nested
+[builder](proof/deck_entry.ml) and [scan](proof/sheet_entry.ml)
+obligations using the initial addresses and the [write bounds](proof/goals_frame.ml).
+The loader has no obligation to predict either stage's output.
+The engine checks the proposed name directory against the declarations.
 `ht_arena_external` separates the 60 GiB reservation and the stack from
 the code, input and comparison buffers. `ht_vm_external` protects those
 buffers and the return word during the first stage. The two stages can
@@ -815,7 +833,7 @@ The [C loader](src/echo_launch.c) and [mapping code](src/reserve_launch.h)
 still have to present the original bytes, provide the code, tables, stack,
 zero-filled regions and external buffers at suitable addresses, set the
 entry registers and report the return values. The proof assumes the
-[external layout conditions](proof/arena_layout.ml). It does not prove
+[initial layout](ENTRY.md). It does not prove
 Linux mapping success, the ABI adapter or the printed message. Search
 quality can affect acceptance. No successful theorem or declaration
 comparison is assumed at entry.
@@ -828,13 +846,15 @@ checks that agreement, the two VM programs and the distinct engine
 image. On the published Fermat proof it checked a 1,392-byte appendix
 for two requests, including the representation laws.
 
-The [current entry audits](benchmark/holtrace-goals-deck.txt) overwrite
-the count and every descriptor after the first before the builder runs.
+The [v2 entry audits](benchmark/holtrace-goals-flat.txt) check the
+original input bytes, table, zero ranges and separation of the output
+area before the builder runs. They then overwrite the count and every
+descriptor after the first.
 On sparse Fermat with two requests, the GDB test found 32 reconstructed
 descriptors, the expected 62,654 bytes of declarations and 30 comparison
 vectors. Both modes reported the expected count. The tests also
-exercise the scalar path on a small input. In a separate eight-request
-run the checker rejected a substitution of the proof of distributivity
+exercise the scalar path on a small input. In a [separate eight-request
+run](benchmark/holtrace-goals-deck.txt) the checker rejected a substitution of the proof of distributivity
 for that of associativity after claim 52,629,114.
 
 We tested the legacy layout [on the running binary](benchmark/holtrace-goals-index.txt).
@@ -871,7 +891,14 @@ python3 scripts/check-requests-image.py --goals
 make prove-holtrace-goals
 ```
 
-The [clean replay](benchmark/prove-holtrace-goals-deck.txt) from a
+The [v2 proof replay](benchmark/prove-holtrace-goals-flat.txt) at
+[`0c034e8`](https://github.com/JUrban/verified-holtrace/tree/0c034e8)
+finished in 57 min 26 s with `HOLTRACE_GOALS_CHECKED`. All 162
+audited theorems and 173 selected definitions matched the incremental
+run. The previous 106 statements and 130 definitions also matched.
+This run includes the [concrete layouts](proof/goals_example.ml).
+
+The [builder replay](benchmark/prove-holtrace-goals-deck.txt) from a
 `git archive` of [`6dd658b`](https://github.com/JUrban/verified-holtrace/tree/6dd658b)
 finished in 1 h 17 min 32 s with `HOLTRACE_GOALS_CHECKED`. It used
 no checkpoints. All 106 audited theorem statements and 130 selected

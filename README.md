@@ -144,12 +144,13 @@ type operators and their two conversion functions. The [streaming
 reader](MANY.md#can-i-use-the-ordinary-pruner-on-the-proof) now extracts
 these names from the original proof in proved code.
 
-**For a stable audit target**, use [`holtrace-goals-v1`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v1)
-at `138acc6`. Its [clean HOL Light replay](benchmark/prove-holtrace-goals-sheet.txt)
-covers both modes. The [current replay](benchmark/prove-holtrace-goals-deck.txt)
-also covers the [descriptor builder](MANY.md#what-does-the-launcher-still-do)
-and both paths of the [faster declaration scan](MANY.md#what-does-the-declaration-scan-cost).
-The guarantee about the original requests is unchanged.
+**For a stable audit target**, use [`holtrace-goals-v2`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2).
+The [loader checklist](ENTRY.md) starts at the first instruction.
+[`HT_GOALS_FLAT_MACHINE`](proof/goals_flat.ml) gives the same return
+guarantee in both modes. The [clean replay](benchmark/prove-holtrace-goals-flat.txt)
+also constructs a starting state for each mode, including the actual
+code and tables. [The v1 snapshot](MANY.md#which-revision-should-i-audit)
+remains available.
 
 ```sh
 build/holtrace-goals --stream --expect 2 tests/requests-coin-goals.50 tests/requests-coin-proof.50

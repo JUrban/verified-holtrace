@@ -241,16 +241,22 @@ For the [combined checker](MANY.md), build and audit both modes with
 run `make prove-holtrace-goals` with GNU `patch` available. This selects
 `--sheet` in [wide.py](scripts/wide.py). It first applies the intro
 engine changes and then [specializes the reader](scripts/catalog.patch).
-The [clean replay at `6dd658b`](benchmark/prove-holtrace-goals-deck.txt)
-finished with `HOLTRACE_GOALS_CHECKED` in 1 h 17 min 32 s.
-For [the fixed audit snapshot](MANY.md#which-revision-should-i-audit),
-the [clean replay at `c7f2e7e`](benchmark/prove-holtrace-goals-sheet.txt)
-finished with `HOLTRACE_GOALS_CHECKED` in 1 hour 22 seconds.
+The [v2 clean replay at `0c034e8`](benchmark/prove-holtrace-goals-flat.txt)
+finished with `HOLTRACE_GOALS_CHECKED` in 57 min 26 s. It loads
+[goals_example.ml](proof/goals_example.ml), including the
+[initial-state theorem](ENTRY.md) and its two concrete layouts.
+The [earlier replay at `6dd658b`](benchmark/prove-holtrace-goals-deck.txt)
+covers the same executable. For v1 see the [clean replay at
+`c7f2e7e`](benchmark/prove-holtrace-goals-sheet.txt) and
+[checkout commands](MANY.md#which-revision-should-i-audit).
+
 Use `python3 scripts/check-requests-image.py --goals` to compare the
 descriptor builder, scan, runtime, both tables and engine with the
-proof inputs. The [GDB audit](tests/goals-entry.py) overwrites every
+proof inputs. The [GDB audit](tests/goals-entry.py) checks the initial
+layout before executing any builder instruction. It overwrites every
 descriptor after the first with all ones, clears the count and checks
-the reconstructed descriptors and declaration bytes. Run
+the reconstructed descriptors and declaration bytes. See the [native
+results](benchmark/holtrace-goals-flat.txt). Run
 `make test-holtrace-goals-entry`. Repeat with `HT_SCALAR=1` to force
 the scalar path. The default tests include `make test-sheet-scan`,
 which compares the scan with an independent C loop. On a host with

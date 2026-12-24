@@ -25,8 +25,9 @@ for the logic.
 
 This page describes the `--sheet` build, including the changes applied
 by [wide.py](scripts/wide.py) and [catalog.patch](scripts/catalog.patch).
-The checklist below uses a simple sufficient layout. It keeps whole
-buffers separate where the theorem sometimes
+The [replay record](benchmark/prove-holtrace-goals-flat.txt) has the
+specialized statements. The checklist below uses a simple sufficient
+layout. It keeps whole buffers separate where the theorem sometimes
 needs only parts of them to be disjoint.
 
 ## Which registers and bytes do both modes use?
@@ -200,6 +201,7 @@ The [native checks](benchmark/holtrace-goals-flat.txt) sample real
 calls with GDB on Linux. Before the builder runs, the [test](tests/goals-entry.py)
 reads the input bytes and required zeros, checks the code and ranges,
 then overwrites the output descriptors and clears the count. It follows
-the program through the scan, engine and return. The last command checks the theorem from scratch.
+the program through the scan, engine and return. The [clean HOL Light
+replay](benchmark/prove-holtrace-goals-flat.txt) checks the theorem.
 See [reproduction instructions](REPRODUCE.md#build-and-prove-the-checker)
 for the dependencies.
