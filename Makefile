@@ -2709,7 +2709,9 @@ link-holtrace-goals: build/deck.o build/sheet.o build/sheet-rq.o build/sheet-run
 	python3 scripts/intro.py
 	$(CC) -DHT_RESERVE -DHT_INTRO -DHT_SHEET -c src/scale_call.S -o build/sheet-call.o
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_RESERVE -DHT_GOALS -DHT_INTRO -DHT_SHEET -c src/echo_launch.c -o build/sheet-launch.o
-	$(CXX) $(CFLAGS) -std=c++17 -Ibuild -DHT_GOALS -DHT_INTRO -DHT_SHEET src/echo_propose.cpp build/sheet-launch.o build/sheet-call.o build/sheet-runtime.o build/sheet-diagnostic.o -o build/holtrace-goals
+	$(CC) $(CFLAGS) -Ibuild -c src/echo_search.c -o build/sheet-search.o
+	$(CXX) $(CFLAGS) -std=c++17 -Ibuild -DHT_GOALS -DHT_INTRO -DHT_SHEET src/echo_propose.cpp build/sheet-search.o -o build/holtrace-goals-search
+	$(CC) $(CFLAGS) build/sheet-launch.o build/sheet-call.o build/sheet-runtime.o build/sheet-diagnostic.o -o build/holtrace-goals
 test-holtrace-goals: holtrace-goals build/reserve-test test-sheet-scan
 	python3 scripts/check-requests-image.py --goals
 	build/reserve-test
@@ -2717,6 +2719,7 @@ test-holtrace-goals: holtrace-goals build/reserve-test test-sheet-scan
 	python3 tests/requests-many.py --goals
 	python3 tests/goal-route.py
 	python3 tests/goal-intro.py --goals
+	python3 tests/goals-search.py
 test-holtrace-goals-fermat: holtrace-goals
 	python3 scripts/check-requests-image.py --goals
 	python3 tests/requests-many-fermat.py --goals

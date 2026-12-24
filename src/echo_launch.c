@@ -41,8 +41,10 @@ _Static_assert(offsetof(struct call,proof_length)==48 && offsetof(struct call,av
 _Static_assert(sizeof(struct call) == 48 && sizeof(struct verdict) == 16, "stream ABI");
 #define HT_EXTRA 0
 #endif
-extern const struct vector *ht_echo_propose(const uint8_t *, size_t, const uint8_t *,
-                                          size_t, size_t *, const char **, size_t *);
+#include "echo_hints.h"
+#ifdef HT_SHEET
+#include "echo_spawn.h"
+#endif
 
 static struct call front;
 static struct verdict answer;
@@ -92,16 +94,6 @@ static const struct vector *unpack(struct input s, size_t *count, const char **s
     }
     *suffix = (const char *)s.ptr;
     return *size == s.len ? v : NULL;
-}
-
-static void save(const char *path, const struct vector *v, size_t n, const char *suffix, size_t size) {
-    FILE *f = fopen(path,"wbx");
-    if (!f || fwrite("HTECHO01",8,1,f)!=1 || fwrite(&n,8,1,f)!=1 ||
-        fwrite(&size,8,1,f)!=1) error(path);
-    for (size_t i=0; i<n; ++i)
-        if (fwrite(&v[i].count,8,1,f)!=1 || fwrite(v[i].words,2,v[i].count,f)!=v[i].count)
-            error(path);
-    if (fwrite(suffix,1,size,f)!=size || fclose(f)) error(path);
 }
 
 static int report(uint64_t code, int expect, uint64_t expected) {
@@ -159,10 +151,21 @@ int main(int argc, char **argv) {
                 "\n",argv[0]);
         return 111;
     }
+#ifdef HT_SHEET
+    /* Both processes see the same open files. Only the loader checks. */
+    int goals_fd=open(argv[i],O_RDONLY);
+    struct input gs=map_input(goals_fd,argv[i]);
+    int proof_fd=open(argv[i+1],O_RDONLY);
+    struct input bs=map_input(proof_fd,argv[i+1]);
+#else
     struct input gs=load(argv[i]), bs=load(argv[i+1]);
+#endif
 #ifdef HT_GOALS
     /* A routing heuristic only. No fallback on rejection. */
     if (!stream && (general || argc-i>2 || bs.len<=128*1024)) {
+#ifdef HT_SHEET
+        if (close(goals_fd) || close(proof_fd)) error("input file");
+#endif
         if (explain) fprintf(stderr,"using the general checker\n");
         return general_check(gs,bs,argc-i-1,argv+i+1,mib,ticks,explain,expect,expected);
     }
@@ -178,14 +181,20 @@ int main(int argc, char **argv) {
     }
     size_t count=0, size=0;
     const char *suffix=NULL;
+#ifdef HT_SHEET
+    struct input hints=in ? load(in) : search_hints(goals_fd,proof_fd);
+    if (close(goals_fd) || close(proof_fd)) error("input file");
+    const struct vector *rows=unpack(hints,&count,&suffix,&size);
+#else
     const struct vector *rows=in ? unpack(load(in),&count,&suffix,&size) :
         ht_echo_propose(gs.ptr,gs.len,bs.ptr,bs.len,&count,&suffix,&size);
+#endif
     if (!rows || !count || count > SIZE_MAX/sizeof(struct input)-5-HT_EXTRA ||
         !size || size>SIZE_MAX-bs.len) {
         fprintf(stderr,"no usable comparison hints\n");
         return 100;
     }
-    if (out) save(out,rows,count,suffix,size);
+    if (out) write_hints(fopen(out,"wbx"),out,rows,count,suffix,size);
     unsigned char *file=mmap(NULL,bs.len+size,PROT_READ|PROT_WRITE,
                              MAP_PRIVATE|MAP_ANONYMOUS,-1,0);
     if (file==MAP_FAILED) error("proof and appendix");

@@ -1,13 +1,10 @@
 /* This adapter supplies only external data and one sparse mapping to
    the streaming stage. All the internal pointers are set in reserve.S. */
 #include "typed.h"
-#include "typed-goals.h"
+#include "echo_standard.h"
 #include "hint_scan.h"
 
 extern const uint8_t ht_class_data[512];
-#define VECTOR(x) {x,sizeof(x)/sizeof(*x)}
-const struct vector ht_standard[3]={VECTOR(ht_eta),VECTOR(ht_select),VECTOR(ht_infinity)};
-#undef VECTOR
 
 struct descriptors {
     struct vector goal;

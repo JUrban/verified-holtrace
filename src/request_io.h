@@ -20,8 +20,7 @@ static void error(const char *s) {
     exit(111);
 }
 
-static struct input load(const char *path) {
-    int fd = open(path, O_RDONLY);
+static struct input map_input(int fd, const char *path) {
     if (fd < 0) error(path);
     struct stat st;
     if (fstat(fd, &st) < 0) error(path);
@@ -34,11 +33,17 @@ static struct input load(const char *path) {
         p = mmap(NULL, st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
         if (p == MAP_FAILED) error(path);
     }
-    if (close(fd) < 0) error(path);
     return (struct input){p, st.st_size};
 }
 
-static uint64_t limit(const char *s) {
+static inline struct input load(const char *path) {
+    int fd = open(path, O_RDONLY);
+    struct input s = map_input(fd, path);
+    if (close(fd) < 0) error(path);
+    return s;
+}
+
+static inline uint64_t limit(const char *s) {
     char *end;
     errno = 0;
     uint64_t value = strtoull(s, &end, 10);
@@ -54,7 +59,7 @@ static uint64_t limit(const char *s) {
 extern uint64_t rq_diagnose(const struct input *, uint64_t, unsigned char *,
                             unsigned char *, const struct insn *, uint64_t);
 
-static void diagnose(const struct input *files, uint64_t count, unsigned char *arena,
+static inline void diagnose(const struct input *files, uint64_t count, unsigned char *arena,
                      unsigned char *end, const struct insn *table, uint64_t ticks) {
     uint64_t n = rq_diagnose(files, count, arena, end, table, ticks);
     if (n == UINT64_MAX)
