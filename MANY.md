@@ -215,6 +215,16 @@ taskset -c 38 benchmark/goals-scan.sh build/hol_lib.50 build/fermat-sparse.50
 taskset -c 32 python3 benchmark/goals-sheet.py --v1 ../holtrace-goals-v1/build/holtrace-goals --fermat
 ```
 
+A [separate comparison with `-intro`](benchmark/goals-deck-intro.json)
+on the same shared host had much more variable timings. With saved
+hints the current build took 85–108 s on Fermat. The four ratios
+of current to `-intro` were 0.959, 1.068, 1.292 and 0.970 (median
+1.019). The corresponding library ratios ranged from 0.679 to 0.994.
+The proposals and inputs matched those in the v1 comparison. This
+series does not resolve a small speed difference between the two
+readers. To repeat it, run `make holtrace-goals-intro` in the current
+checkout and omit `--v1` and its argument in the last command above.
+
 ### How did v1 compare with intro?
 
 In [four alternating pairs per file](benchmark/goals-sheet.json)
