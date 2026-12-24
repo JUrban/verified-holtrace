@@ -144,6 +144,7 @@ def main():
     parser.add_argument("--arena", action="store_true", help="include the assembly arena builder")
     parser.add_argument("--goals", action="store_true", help="prove both modes at the shared x86 entry")
     parser.add_argument("--intro", action="store_true", help="prove the separate pruned-declaration engine")
+    parser.add_argument("--sheet", action="store_true", help="prove the streaming declaration scan and combined checker")
     args = parser.parse_args()
     if args.prepare:
         if not args.checker:
@@ -155,6 +156,8 @@ def main():
         parser.error("--deep requires --checker without profiling")
     if args.framer_task and not (args.checker and args.compose):
         parser.error("--framer-task needs --checker --compose")
+    if args.sheet:
+        args.intro = True
     if args.intro:
         args.goals = True
     if args.goals:
@@ -363,6 +366,17 @@ def main():
                          "HT_ECHO_GATE;HT_ECHO_SOUND;HT_ECHO_BACK;HT_ECHO_MACHINE;HT_MANY_GOALS_MACHINE;"
                          "HT_INTRO_STANDARD;HT_INTRO_NAMES;HT_INTRO_SPLIT;HT_LAW_END;"
                          "HT_AN_FETCH_C;HT_AN_FETCH_D;HT_TD_MONITOR_SOURCE;HT_RESERVE_WRITE;")
+                if args.sheet:
+                    # Use the same typed engine as --intro. Replace the
+                    # manifest-based gate and the request runtime bound.
+                    with (root/"scripts/catalog.patch").open("rb") as patch:
+                        subprocess.run(["patch","-p1","--fuzz=0","--batch","--forward"],
+                                       cwd=root, stdin=patch, check=True)
+                    objects.extend(["build/sheet.o", "build/sheet-rq.o"])
+                    once(root/"scripts/prove.sh", "HT_INTRO_NAMES;HT_INTRO_SPLIT;",
+                         "HT_SHEET_MAP;HT_SHEET_LENGTH;HT_SHEET_LINES;HT_SHEET_ALL;"
+                         "HT_SHEET_BASIS;HT_SHEET_TRANSPORT;HT_SHEET_STEP;HT_SHEET_LOOP;"
+                         "HT_SHEET_CODE;HT_SHEET_ENTRY;")
                 subprocess.run(["make", "audit", *objects], cwd=root, check=True)
                 subprocess.run(["scripts/prove.sh", target], cwd=root, check=True)
                 return

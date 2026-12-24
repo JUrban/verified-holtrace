@@ -77,7 +77,11 @@ rq_fetch:
     test r9, r9
     jz rq_no_ticks
     dec r9
+#ifdef HT_SHEET
+    cmp r11, 9775
+#else
     cmp r11, 9467
+#endif
     jae rq_bad
     lea rbp, [rdi+16]
     cmp rbp, rsi

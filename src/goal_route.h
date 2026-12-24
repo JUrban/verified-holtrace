@@ -1,7 +1,7 @@
 /* Both modes enter at rq_check. The general mode returns directly to
    the C caller. It can read a series of proofs, with checked imports.
    The streaming mode returns to the proved arena builder. */
-static const struct insn general_program[9467] = {
+static const struct insn general_program[HT_RUNTIME_ROWS] = {
 #define RQ(op,k,j) {op,k,j,0},
 #ifdef HT_INTRO
 #include "intro_general.inc"
@@ -10,7 +10,7 @@ static const struct insn general_program[9467] = {
 #endif
 #undef RQ
 };
-_Static_assert(sizeof(general_program)==9467*8,"general program length");
+_Static_assert(sizeof(general_program)==HT_RUNTIME_ROWS*8,"general program length");
 extern uint64_t rq_check(const struct input *, uint64_t, unsigned char *,
                          unsigned char *, const struct insn *, uint64_t);
 

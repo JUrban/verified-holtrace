@@ -19,6 +19,9 @@ class Echo {
         string out;
         for (const auto &[name,id]:spec.operators) {
             auto it=proof.operators.find(name);
+#ifdef HT_SHEET
+            if (it==proof.operators.end()) continue;
+#endif
             require(it!=proof.operators.end(),"missing type operator "+name);
             Id from=id, to=it->second;
             for (auto [x,y]:moves)
@@ -124,7 +127,13 @@ public:
         };
         for (const auto &name:needed) {
             auto it=proof.owner.find(name);
+#ifdef HT_SHEET
+            // The verified reader independently computes the intersection
+            // from both namespaces. This only selects comparison hints.
+            if (it==proof.owner.end()) continue;
+#else
             if (it==proof.owner.end() && basis.count(name) && !spec.owner.count(name)) continue;
+#endif
             require(it!=proof.owner.end(),"missing declaration for "+name.substr(1));
             const auto &d=proof.defs.at(it->second);
             if (!d.descriptor.empty()) {
@@ -214,6 +223,9 @@ public:
         for (Id i:spec.subsets) {
             const auto &d=spec.defs.at(i);
             const string &name=d.descriptor.at(0);
+#ifdef HT_SHEET
+            if (!proof.operators.count(name)) continue;
+#endif
             if (name!="prod" && name!="num") appendix.bytes+=probe(spec,d);
         }
 #endif

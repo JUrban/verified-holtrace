@@ -3,9 +3,17 @@
 #include "file_task.h"
 #include "request_io.h"
 
-static const struct insn program[9467] = {
+#ifdef HT_SHEET
+#define HT_RUNTIME_ROWS 9775
+#else
+#define HT_RUNTIME_ROWS 9467
+#endif
+
+static const struct insn program[HT_RUNTIME_ROWS] = {
 #define RQ(op,k,j) {op,k,j,0},
-#ifdef HT_INTRO
+#ifdef HT_SHEET
+#include "sheet.inc"
+#elif defined(HT_INTRO)
 #include "intro.inc"
 #elif defined(HT_GOALS)
 #include "goals.inc"
@@ -21,9 +29,18 @@ struct call {
     unsigned char *arena, *end;
     const struct insn *table;
     uint64_t ticks;
+#ifdef HT_SHEET
+    uint64_t proof_length;
+#endif
 };
 struct verdict { uint64_t accepted, code; };
+#ifdef HT_SHEET
+_Static_assert(offsetof(struct call,proof_length)==48 && sizeof(struct verdict)==16, "sheet ABI");
+#define HT_EXTRA 1
+#else
 _Static_assert(sizeof(struct call) == 48 && sizeof(struct verdict) == 16, "stream ABI");
+#define HT_EXTRA 0
+#endif
 extern const struct vector *ht_echo_propose(const uint8_t *, size_t, const uint8_t *,
                                           size_t, size_t *, const char **, size_t *);
 
@@ -160,7 +177,7 @@ int main(int argc, char **argv) {
     const char *suffix=NULL;
     const struct vector *rows=in ? unpack(load(in),&count,&suffix,&size) :
         ht_echo_propose(gs.ptr,gs.len,bs.ptr,bs.len,&count,&suffix,&size);
-    if (!rows || !count || count > SIZE_MAX/sizeof(struct input)-5 ||
+    if (!rows || !count || count > SIZE_MAX/sizeof(struct input)-5-HT_EXTRA ||
         !size || size>SIZE_MAX-bs.len) {
         fprintf(stderr,"no usable comparison hints\n");
         return 100;
@@ -172,18 +189,29 @@ int main(int argc, char **argv) {
     memcpy(file,bs.ptr,bs.len);
     memcpy(file+bs.len,suffix,size);
     if (mprotect(file,bs.len+size,PROT_READ)) error("read-only proof and appendix");
-    struct input *files=calloc(count+5,sizeof(*files));
+    struct input *files=calloc(count+5+HT_EXTRA,sizeof(*files));
     if (!files) error("descriptors");
     files[0]=gs;
     files[1]=(struct input){file+bs.len-1,size+1};
-    files[2]=octets(rows[0]);
-    for (size_t j=0; j<3; ++j) files[3+j]=octets(ht_standard[j]);
-    for (size_t j=1; j<count; ++j) files[5+j]=octets(rows[j]);
+#ifdef HT_SHEET
+    // Empty scratch. The proved loop sets its contents and length.
+    uint8_t *scratch=mmap(NULL,bs.len,PROT_READ|PROT_WRITE,
+                          MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE,-1,0);
+    if (scratch==MAP_FAILED) error("declaration scratch");
+    files[2].ptr=scratch;
+#endif
+    files[2+HT_EXTRA]=octets(rows[0]);
+    for (size_t j=0; j<3; ++j) files[3+HT_EXTRA+j]=octets(ht_standard[j]);
+    for (size_t j=1; j<count; ++j) files[5+HT_EXTRA+j]=octets(rows[j]);
     size_t bytes=mib<<20;
     unsigned char *arena=mmap(NULL,bytes,PROT_READ|PROT_WRITE,
                               MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE,-1,0);
     if (arena==MAP_FAILED) error("goals arena");
-    front=(struct call){files,count+4,arena,arena+bytes,program,ticks};
+    front=(struct call){.files=files,.count=count+4+HT_EXTRA,.arena=arena,.end=arena+bytes,
+                        .table=program,.ticks=ticks};
+#ifdef HT_SHEET
+    front.proof_length=bs.len;
+#endif
     struct file_result result={0,0};
 #ifdef HT_RESERVE
     int status=arena_check(file,bs.len+size,huge,rows,count,&result);

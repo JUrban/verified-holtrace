@@ -251,7 +251,7 @@ clean:
 	rm -f build/{requests,requests.o,requests-diagnostic.o,requests-stream,requests-large,requests-many,echo-launch.o,fermat.hints}
 	rm -f build/{scale-launch.o,scale-memory.o,scale-call.o,scale_relay.o,scale_relay.bin}
 	rm -f build/{requests-arena,reserve-launch.o,reserve-call.o,reserve.o,reserve.bin}
-	rm -f build/{holtrace-goals,holtrace-goals-legacy,holtrace-goals-intro,goals-launch.o,goals-call.o,reserve-test}
+	rm -f build/{holtrace-goals,holtrace-goals-legacy,holtrace-goals-intro,sheet*.o,goals-launch.o,goals-call.o,reserve-test}
 	rm -f build/{checker-deep{,.image,.bin},check-framer-deep{,.image,.bin},check-framer.bin,deep-framer.tokens,framer.sexp,depth,deep-include/framer-goal.h}
 	rm -f build/{archive,archive.image,shorten,sequents,redirect,blocks,shortening-fermat.json}
 	rm -f build/{framer.tokens,framer-goal.h,check-framer,check-framer.image,proof-counts.json}
@@ -2688,8 +2688,19 @@ test-requests-arena test-requests-arena-fermat: requests-arena
 .PHONY: holtrace-goals link-holtrace-goals test-holtrace-goals test-holtrace-goals-fermat prove-holtrace-goals
 holtrace-goals: checker
 	$(MAKE) link-holtrace-goals
-link-holtrace-goals: link-holtrace-goals-intro
-	cp build/holtrace-goals-intro build/holtrace-goals
+build/sheet.o: src/sheet.S | build
+	$(CC) -c $< -o $@
+build/sheet-rq.o: src/requests.S | build
+	$(CC) -DHT_SHEET -c $< -o $@
+build/sheet-runtime.o: src/sheet_runtime.S src/requests.S src/sheet.S | build
+	$(CC) -DHT_SHEET -c $< -o $@
+build/sheet-diagnostic.o: src/requests.S | build
+	$(CC) -DHT_SHEET -DRQ_DIAGNOSTIC -c $< -o $@
+link-holtrace-goals: build/sheet.o build/sheet-rq.o build/sheet-runtime.o build/sheet-diagnostic.o build/scale_relay.bin build/reserve.bin build/typed-goals.h build/anchors.h
+	python3 scripts/intro.py
+	$(CC) -DHT_RESERVE -DHT_INTRO -DHT_SHEET -c src/scale_call.S -o build/sheet-call.o
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_RESERVE -DHT_GOALS -DHT_INTRO -DHT_SHEET -c src/echo_launch.c -o build/sheet-launch.o
+	$(CXX) $(CFLAGS) -std=c++17 -Ibuild -DHT_GOALS -DHT_INTRO -DHT_SHEET src/echo_propose.cpp build/sheet-launch.o build/sheet-call.o build/sheet-runtime.o build/sheet-diagnostic.o -o build/holtrace-goals
 test-holtrace-goals: holtrace-goals build/reserve-test
 	python3 scripts/check-requests-image.py --goals
 	build/reserve-test
@@ -2705,7 +2716,7 @@ test-holtrace-goals-entry: holtrace-goals
 	python3 scripts/check-requests-image.py --goals
 	python3 tests/goals-entry.py
 prove-holtrace-goals: audit
-	python3 scripts/wide.py --checker --compose --intro
+	python3 scripts/wide.py --checker --compose --sheet
 
 # Original checker with publication-time comparisons.
 .PHONY: holtrace-goals-legacy link-holtrace-goals-legacy test-holtrace-goals-legacy test-holtrace-goals-legacy-fermat prove-holtrace-goals-legacy

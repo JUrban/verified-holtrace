@@ -23,6 +23,9 @@ ht_scale_call:
     mov rdx, [rcx+16]
     mov r8, [rcx+32]
     mov r9, [rcx+40]
+#ifdef HT_SHEET
+    mov r14, [rcx+48]            /* original length, excluding appendix */
+#endif
     mov rcx, [rcx+24]
     call .Lbegin
 .Ldone:
@@ -45,7 +48,11 @@ ht_scale_call:
 .fill 59,1,0x90
 #endif
 .Lbegin:
+#ifdef HT_SHEET
+    call ht_sheet_start
+#else
     call rq_check
+#endif
 #ifdef HT_RESERVE
 .global ht_reserve
 .type ht_reserve,@function

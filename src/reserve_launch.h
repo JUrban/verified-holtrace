@@ -75,7 +75,7 @@ static int arena_check(const uint8_t *file, size_t length, int huge,
         fprintf(stderr,"rejected: malformed declaration names or incomplete final record\n");
         return 100;
     }
-#ifdef HT_INTRO
+#if defined(HT_INTRO) && !defined(HT_SHEET)
     // Both stages see the same name slices. The length of a zero-filled
     // descriptor tells the reader how many precede the task vectors.
     const size_t max_inputs=SIZE_MAX/sizeof(struct input);
