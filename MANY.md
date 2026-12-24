@@ -7,7 +7,7 @@ even after finding the last answer. Requests can be repeated or out of
 order. A later bad inference still causes rejection.
 
 For proof files from the ordinary `holtrace-prune`, see
-[the separate intro build](#can-i-use-the-ordinary-pruner-on-the-proof).
+[how the checker handles missing equation claims](#can-i-use-the-ordinary-pruner-on-the-proof).
 
 The same command handles several small proof files in order. Both
 modes enter at the same x86 address. [One theorem](proof/goals_machine.ml)
@@ -64,15 +64,17 @@ build/holtrace-goals --expect 1 tests/mono-goals.50 build/prime.50
 ## Can I use the ordinary pruner on the proof?
 
 Yes. The pruner keeps a definition needed to read a later term but can
-drop the theorem stating its defining equation. The separate
-`holtrace-goals-intro` build handles that case in streaming mode.
-It leaves `holtrace-goals` and the published Fermat image available.
+drop the theorem stating its defining equation. The default checker handles that case in streaming mode.
+`make holtrace-goals-intro` still builds the same program under its
+earlier name. For historical comparisons `make holtrace-goals-legacy`
+builds the original `build/holtrace-goals-legacy`. The published Fermat
+checker and its image hash are unchanged.
 
 ```sh
-make test-holtrace-goals-intro
-build/holtrace-goals-intro --stream --expect 2 tests/requests-coin-goals.50 tests/requests-coin-proof.50
-build/holtrace-goals-intro --stream --expect 1 tests/pack-goals.50 tests/pack-pruned.50
-build/holtrace-goals-intro --stream --expect 1 tests/mono-goals.50 tests/mono-proof.50
+make test-holtrace-goals
+build/holtrace-goals --stream --expect 2 tests/requests-coin-goals.50 tests/requests-coin-proof.50
+build/holtrace-goals --stream --expect 1 tests/pack-goals.50 tests/pack-pruned.50
+build/holtrace-goals --stream --expect 1 tests/mono-goals.50 tests/mono-proof.50
 ```
 
 The [coin proof](tests/requests-coin-proof.50) has no `D` record.
@@ -304,7 +306,7 @@ excludes the stack and the proof engine. Each time here is one GDB run.
 A goals file can introduce any number of extra `X` records. The reader
 must remember their statements and count every occurrence. The fast
 proof engine only admits the three standard axioms and checks a final
-target. The separate [intro build](#can-i-use-the-ordinary-pruner-on-the-proof)
+target. The [default checker](#can-i-use-the-ordinary-pruner-on-the-proof)
 also handles omitted declaration claims in the proof.
 
 ### Does looking up an old theorem get slower as the file grows?
@@ -446,7 +448,7 @@ The streaming restrictions matter in practice.
   instructions. Explicit limits take precedence. The proof stage
   retains the finite work list and visit budgets of the released engine.
 * Keep all declarations from the specification. The original
-  `holtrace-goals` also needs the nine standard basis definitions
+  `holtrace-goals-legacy` also needs the nine standard basis definitions
   and the `C` or `D` equation claims for its comparisons. See
   [task-prune.py](scripts/task-prune.py). The [intro build](#can-i-use-the-ordinary-pruner-on-the-proof)
   allows unused basis definitions and declaration claims to be absent.
@@ -476,8 +478,8 @@ appendix. Each witness says to repeat a numbered theorem with an empty
 substitution (`S`), then claim its conclusion with no hypotheses (`t!`).
 It redeclares the necessary syntax using negative references local to
 the appendix. One fixed reflexivity at the end supplies the engine's
-final target. It never answers a request. The original `holtrace-goals`
-uses the published 26,621-byte engine. The intro build has a separate
+final target. It never answers a request. The original `holtrace-goals-legacy`
+uses the published 26,621-byte engine. The default checker has a separate
 engine of the same size.
 
 Two checks cover the same bytes. The [goals program](proof/echo_gate.ml)
@@ -641,7 +643,7 @@ engine and both instruction tables. The last command starts HOL Light
 from scratch.
 
 ```sh
-make test-holtrace-goals-intro
+make test-holtrace-goals
 python3 scripts/check-requests-image.py --intro
 make prove-holtrace-goals-intro
 ```

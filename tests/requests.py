@@ -6,7 +6,7 @@ import sys
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-exe = root / 'build' / {'--goals':'holtrace-goals', '--intro':'holtrace-goals-intro'}.get(
+exe = root / 'build' / {'--legacy': 'holtrace-goals-legacy', '--goals':'holtrace-goals', '--intro':'holtrace-goals-intro'}.get(
     sys.argv[1] if sys.argv[1:] else '', 'requests')
 header = b'HOLTrace 1\n'
 

@@ -134,18 +134,15 @@ of each request without hypotheses, using the three standard axioms and
 checked definitions that agree on shared names. The launcher can supply
 untrusted hints. Both modes check their inputs in proved code.
 
-**If your proof comes from `holtrace-prune`**, use the
-[separate intro build](MANY.md#can-i-use-the-ordinary-pruner-on-the-proof).
-It handles definitions whose equation claims the pruner dropped.
+**The same command accepts [ordinarily pruned proofs](MANY.md#can-i-use-the-ordinary-pruner-on-the-proof).**
+It checks definitions even when `holtrace-prune` dropped their equation claims.
 For example, the following proof introduces a new type and omits its
 representation law. The checker verifies the law using the original
 type definition. The [clean replay](benchmark/prove-holtrace-goals-intro.txt)
 of `HT_GOALS_CHECKER` covers this build in both modes.
 
 ```sh
-make holtrace-goals-intro
-build/holtrace-goals-intro --stream --expect 2 tests/requests-coin-goals.50 tests/requests-coin-proof.50
-build/holtrace-goals-intro goals.50 allegedproof.50
+build/holtrace-goals --stream --expect 2 tests/requests-coin-goals.50 tests/requests-coin-proof.50
 ```
 
 **The files can come from different HOL Light sessions.** For example,

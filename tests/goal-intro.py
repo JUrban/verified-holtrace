@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """The proof file and the request copies stay independent of publication."""
 from pathlib import Path
+import sys
 import struct
 import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
-exe = root/"build/holtrace-goals-intro"
+exe = root/"build"/("holtrace-goals" if "--goals" in sys.argv else "holtrace-goals-intro")
 header = b"HOLTrace 1\n"
 
 

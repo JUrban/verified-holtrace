@@ -9,13 +9,14 @@ import subprocess
 import sys
 
 root = Path(__file__).resolve().parents[1]
-intro = sys.argv[1:2] == ["--intro"]
-goals = intro or sys.argv[1:2] == ["--goals"]
+legacy = sys.argv[1:2] == ["--legacy"]
+intro = sys.argv[1:2] in (["--intro"], ["--goals"])
+goals = intro or legacy
 arena = goals or sys.argv[1:2] == ["--arena"]
 echo = arena or sys.argv[1:2] == ["--many"]
 scale = echo or sys.argv[1:2] == ["--scale"]
 args = sys.argv[2:] if scale else sys.argv[1:]
-default = ("holtrace-goals-intro" if intro else "holtrace-goals" if goals else "requests-arena" if arena else
+default = ("holtrace-goals-legacy" if legacy else "holtrace-goals-intro" if "--intro" in sys.argv else "holtrace-goals" if goals else "requests-arena" if arena else
            "requests-many" if echo else "requests-large" if scale else "requests")
 exe = Path(args[0]) if args else root / "build" / default
 

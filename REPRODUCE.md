@@ -238,7 +238,9 @@ then `proof/scale_machine.ml`. The clean proof target uses no checkpoints.
 
 For the [combined checker](MANY.md), build and audit both modes with
 `make test-holtrace-goals`. After installing the proof dependencies,
-run `make prove-holtrace-goals`. It creates a private wide tree, selects
+run `make prove-holtrace-goals`. These use the intro engine described
+below. The earlier checker is available with `make test-holtrace-goals-legacy`
+and `make prove-holtrace-goals-legacy`. The latter creates a private wide tree, selects
 the [combined test](proof/goals_test.ml) and [soundness proof](proof/goals_sound.ml) with `goals_basis` in
 [wide.py](scripts/wide.py) and checks the inferred instruction tables
 against `src/goals.inc` and `src/general.inc`. The standalone

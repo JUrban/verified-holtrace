@@ -47,7 +47,7 @@ sets up the streaming store from one sparse mapping. The [C++ launcher](GOALS.md
 still handles cases outside the streaming profile at scale.
 
 1. Measure the goals pass on longer histories. The
-   [intro build](MANY.md#can-i-use-the-ordinary-pruner-on-the-proof)
+   [default engine](MANY.md#can-i-use-the-ordinary-pruner-on-the-proof)
    now checks pruned declarations in streaming mode. It checks constants
    at introduction and can check subset laws after copying the answers.
    Consider allowing extra declarations in the specification when the

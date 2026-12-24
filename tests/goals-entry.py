@@ -203,7 +203,7 @@ def check(mode, gs, proofs, directory, count=2):
            "-ex", "set python print-stack full", "-ex", "set disable-randomization off",
            "-ex", "break *rq_check", "-ex", "run", "-ex", "delete breakpoints",
            "-ex", "python import runpy; runpy.run_path('tests/goals-entry.py')['audit'](gdb)",
-           "--args", "build/holtrace-goals-intro" if intro else "build/holtrace-goals", "--expect", str(count), *options, gs, *proofs]
+           "--args", os.environ["HT_GOALS_EXE"], "--expect", str(count), *options, gs, *proofs]
     result = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, text=True, timeout=600)
     markers = ["VM_CHECKED ", "RETURN_CHECKED ", f"accepted {count} requests"]
     if mode == "stream":
@@ -219,7 +219,11 @@ def check(mode, gs, proofs, directory, count=2):
 
 if __name__ == "__main__":
     os.chdir(Path(__file__).resolve().parents[1])
-    os.environ["HT_INTRO"] = "1" if "--intro" in sys.argv else "0"
+    os.environ["HT_GOALS_EXE"] = ("build/holtrace-goals-legacy" if "--legacy" in sys.argv else
+                                  "build/holtrace-goals-intro" if "--intro" in sys.argv else "build/holtrace-goals")
+    os.environ["HT_INTRO"] = "0" if "--legacy" in sys.argv else "1"
+    if "--legacy" in sys.argv:
+        sys.argv.remove("--legacy")
     if "--intro" in sys.argv:
         sys.argv.remove("--intro")
     with tempfile.TemporaryDirectory(dir="build") as directory:
@@ -250,5 +254,5 @@ if __name__ == "__main__":
             bs = d/"both.50"
             bs.write_bytes(base+claim.replace(b"c!T", b"c!F"))
         else:
-            raise SystemExit("usage: python3 tests/goals-entry.py [--intro] [--coin|--reals|--current|--fermat]")
+            raise SystemExit("usage: python3 tests/goals-entry.py [--intro|--legacy] [--coin|--reals|--current|--fermat]")
         check("stream", gs, [bs], d, count)

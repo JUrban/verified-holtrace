@@ -6,8 +6,8 @@ import sys
 from tempfile import TemporaryDirectory
 
 root = Path(__file__).resolve().parents[1]
-intro = sys.argv[1:] == ['--intro']
-exe = root / 'build' / ('holtrace-goals-intro' if intro else 'holtrace-goals')
+intro = '--legacy' not in sys.argv
+exe = root / 'build' / ('holtrace-goals-legacy' if not intro else 'holtrace-goals-intro' if '--intro' in sys.argv else 'holtrace-goals')
 
 
 def run(label, *args, status=0, count=0, diagnostic=b''):
