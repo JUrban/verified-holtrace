@@ -50,8 +50,10 @@ still handles cases outside the streaming profile at scale.
    [default engine](MANY.md#can-i-use-the-ordinary-pruner-on-the-proof)
    now checks pruned declarations in streaming mode. It checks constants
    at introduction and can check subset laws after copying the answers.
-   Consider allowing extra declarations in the specification when the
-   corresponding symbols are absent from the proof. [Different type introduction orders](proof/operator_transfer.ml)
+   [The declaration scan](proof/sheet_code.ml) now lets streaming omit
+   symbols that appear only in the specification. Next, consider moving
+   more of the vector and file descriptor setup into proved code.
+   [Different type introduction orders](proof/operator_transfer.ml)
    and [renamed binders](proof/binder_entry.ml) now work. On the stock
    real requests, [64-entry blocks and direct declaration tests](benchmark/goals-index.txt)
    cut the goals pass from 11.50 to 1.35 billion VM instructions.

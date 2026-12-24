@@ -238,8 +238,17 @@ then `proof/scale_machine.ml`. The clean proof target uses no checkpoints.
 
 For the [combined checker](MANY.md), build and audit both modes with
 `make test-holtrace-goals`. After installing the proof dependencies,
-run `make prove-holtrace-goals`. These use the intro engine described
-below. The earlier checker is available with `make test-holtrace-goals-legacy`
+run `make prove-holtrace-goals` with GNU `patch` available. This selects
+`--sheet` in [wide.py](scripts/wide.py). It first applies the intro
+engine changes and then [specializes the reader](scripts/catalog.patch).
+The goal is `HOLTRACE_GOALS_CHECKED`. A clean replay is in progress.
+Use `python3 scripts/check-requests-image.py --goals` to compare the
+scan, runtime, both tables and the engine with the proof inputs. The
+[GDB audit](tests/goals-entry.py) starts before the scan, overwrites
+the length slot with an invalid size and checks the length and bytes
+produced by the scan. Run `make test-holtrace-goals-entry`.
+
+The original checker is available with `make test-holtrace-goals-legacy`
 and `make prove-holtrace-goals-legacy`. The latter creates a private wide tree, selects
 the [combined test](proof/goals_test.ml) and [soundness proof](proof/goals_sound.ml) with `goals_basis` in
 [wide.py](scripts/wide.py) and checks the inferred instruction tables
@@ -255,7 +264,7 @@ with its original instruction table. The [native checks](benchmark/holtrace-goal
 include the image comparison, library requests and entry audits with
 different type introduction orders and binder spellings.
 
-For the [ordinary-pruner build](MANY.md#can-i-use-the-ordinary-pruner-on-the-proof)
+For the earlier [ordinary-pruner build](MANY.md#can-i-use-the-ordinary-pruner-on-the-proof)
 run `make test-holtrace-goals-intro`. With GDB and Python support add
 `make test-holtrace-goals-intro-entry`. The proof target
 `make prove-holtrace-goals-intro` uses GNU `patch` in the private

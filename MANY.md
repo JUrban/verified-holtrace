@@ -9,9 +9,10 @@ order. A later bad inference still causes rejection.
 For proof files from the ordinary `holtrace-prune`, see
 [how the checker handles missing equation claims](#can-i-use-the-ordinary-pruner-on-the-proof).
 
-The same command handles several small proof files in order. Both
-modes enter at the same x86 address. [One theorem](proof/goals_machine.ml)
-covers either choice, starting with the original file bytes.
+The same command handles several small proof files in order. The [call theorem](proof/goals_machine.ml)
+has the same result for either choice, starting with the original file
+bytes. The [streaming entry](proof/sheet_entry.ml) runs a short scan
+before reaching the common evaluator. The current full replay is in progress.
 
 ## How can I try it?
 
@@ -65,10 +66,12 @@ build/holtrace-goals --expect 1 tests/mono-goals.50 build/prime.50
 
 Yes. The pruner keeps a definition needed to read a later term but can
 drop the theorem stating its defining equation. The default checker handles that case in streaming mode.
-`make holtrace-goals-intro` still builds the same program under its
-earlier name. For historical comparisons `make holtrace-goals-legacy`
-builds the original `build/holtrace-goals-legacy`. The published Fermat
-checker and its image hash are unchanged.
+Use `make holtrace-goals` for new work. Two earlier builds remain
+available for reproducing results. `make holtrace-goals-intro` uses
+the same introduction-time engine with the earlier goals reader.
+`make holtrace-goals-legacy` builds the original checker that compared
+equations at publication. The published Fermat checker and its image
+hash are unchanged.
 
 ```sh
 make test-holtrace-goals
@@ -97,19 +100,40 @@ theorem about it.
   end of the appendix. The engine checks it against the entry installed
   by the original `A`. These extra laws follow every answer copy. They
   cannot supply an answer to a request.
-* The goals reader sees the same list of constant names as the proof
-  engine. For each of the nine standard names present it requires a
-  comparison against the standard definition. The engine checks the
-  names against the actual declarations. A missing row cannot hide a
-  change of meaning, even for zero requests.
+* The [89-byte scan](src/sheet.S) copies the original proof's `C` and
+  `A` records, including their line feeds, into scratch space. It sets
+  the length before the reader starts. It stops before the appendix.
+  The [reader](proof/sheet_test.ml) extracts the names. The proof
+  engine independently checks the records and all their operands.
 
-Prune the goals file to the requests you intend to ask for. Streaming
-still requires the proof to declare the symbols defined in that file,
-even if a request does not use all of them. Every answer must occur
-as an actual claim in the proof. If pruning drops the answer itself,
-include its name among the pruner targets. Regenerate hints when
-switching builds. See the [negative tests](tests/goal-intro.py) for
-altered definitions, omitted comparisons and invalid laws.
+**A goals file may include definitions absent from the proof.** For
+example, you can keep a library context in that file and prune the proof
+to just the answers. In both modes every shared name must agree, even
+if no request uses it. For a type declaration, any one of the type
+name, abstraction function or representation function is enough to
+require comparison of the whole definition. Constant and type names
+occupy different namespaces. Every request must make sense in the
+shared language. A proof cannot avoid a needed definition by leaving
+it out. The standard symbols must have their standard meanings wherever
+declared, even with zero requests.
+
+For a small example, `pack-pruned.50` defines a type and has no requests.
+`truth.50` does not define that type. Both calls below accept. The last
+call asks about the type and fails.
+
+```sh
+build/holtrace-goals --general --expect 0 tests/pack-pruned.50 tests/truth.50
+build/holtrace-goals --stream  --expect 0 tests/pack-pruned.50 tests/truth.50
+build/holtrace-goals --stream  --expect 1 tests/pack-goals.50 tests/truth.50
+```
+
+Every answer still has to occur as an actual claim. If pruning drops
+the answer itself, include its name among the pruner targets. Regenerate
+hints when changing builds or inputs. [Regression tests](tests/goal-intro.py)
+supply hints from an unrelated successful check to bypass the proposer's
+name search and test the verified comparison directly.
+
+### How did the earlier intro build perform?
 
 The [native log](benchmark/holtrace-goals-intro.txt) includes entry
 audits and [single-core runs](benchmark/goals-intro.py). On the
@@ -447,11 +471,9 @@ The streaming restrictions matter in practice.
   **goals** larger than 128 KiB they rise to 4,096 MiB and 50 billion
   instructions. Explicit limits take precedence. The proof stage
   retains the finite work list and visit budgets of the released engine.
-* Keep all declarations from the specification. The original
-  `holtrace-goals-legacy` also needs the nine standard basis definitions
-  and the `C` or `D` equation claims for its comparisons. See
-  [task-prune.py](scripts/task-prune.py). The [intro build](#can-i-use-the-ordinary-pruner-on-the-proof)
-  allows unused basis definitions and declaration claims to be absent.
+* [Only shared declarations](#can-i-use-the-ordinary-pruner-on-the-proof)
+  enter the comparison. A request using an absent symbol fails.
+  Pruning the goals file still helps with the cost of reading it.
 * Shared type operators need the same name and definition. Their order
   of introduction can differ. `prod` and `num` have reserved numbers 1
   and 2. For any other new operator the number is three plus the count
@@ -463,7 +485,9 @@ The streaming restrictions matter in practice.
   the specification with the proof history. Its merge of declarations
   between proof files is unchanged.
 * Allow address space for a 60 GiB sparse mapping, the goals evaluator,
-  input and a contiguous copy of the proof with its appendix. Only pages
+  input, a contiguous copy of the proof with its appendix and scratch
+  space the size of the original proof. The scan writes only the selected
+  records into scratch. Only pages
   actually touched need physical backing. `--huge-pages` requests
   transparent huge pages for the streaming store.
 
@@ -482,8 +506,8 @@ final target. It never answers a request. The original `holtrace-goals-legacy`
 uses the published 26,621-byte engine. The default checker has a separate
 engine of the same size.
 
-Two checks cover the same bytes. The [goals program](proof/echo_gate.ml)
-reads the original specification, the boundary byte, the appendix and the
+The [goals program](proof/sheet_test.ml) reads the original specification,
+the copied declarations, the boundary byte, the appendix and the
 comparison words. It restricts the allowed instructions and compares
 the proposed answers with the requests up to alpha and an injective
 renaming of type variables. The fast engine reads the original proof and
@@ -505,7 +529,7 @@ and a bad inference after the answers.
 If the files number types differently, the proposer adds a list of
 swaps at the start of the appendix. For instance `a%7-D` suggests
 swapping 7 with 13 (base 32). These are ordinary unused type-variable
-records in the proof. The [goals pass](proof/goals_test.ml) reads the
+records in the proof. The [goals pass](proof/sheet_test.ml) reads the
 suggestions, checks that their composition fixes `ind` and applies it to
 the requested statements and declarations. A sequence of swaps cannot
 merge two operators. It can still give the wrong correspondence, so
@@ -513,7 +537,7 @@ the checker verifies both names and definitions in the proof.
 
 For types beyond `prod` and `num` the engine's equation comparison
 identifies an operator by number. Its name is missing from those words.
-The [combined test](proof/goals_test.ml) also requires a short sequence
+The [combined test](proof/sheet_test.ml) also requires a short sequence
 of ordinary syntax records for that operator. In the coin example the
 preceding type is `bool`.
 
@@ -533,11 +557,19 @@ valid on its own and fails against the specification.
 
 ## What should I read in the proof?
 
+The [specialization](scripts/catalog.patch) applies after
+[the intro changes](scripts/intro.patch) in the private proof tree.
+The links below point to the source files before specialization.
+
 1. [`HT_GOALS_CHECKER`](proof/goals_machine.ml) says the call returns.
    A nonzero verdict gives the count and [`ht_requests_proved`](proof/request_answer.ml).
    This includes agreement on shared definitions and derivability of
    every request without hypotheses. Zero promises nothing.
-2. [`HT_REQUESTS_MACHINE_HISTORY`](proof/rq_machine.ml) gives witnesses
+2. [`HT_SHEET_CODE`](proof/sheet_code.ml) proves the scan on arbitrary
+   bytes. [`HT_SHEET_ALL`](proof/sheet_rows.ml) accounts for every
+   installed name on a successful run. [`HT_SHEET_TRANSPORT`](proof/sheet_transfer.ml)
+   proves the selected list is exactly `ht_shared` in the final theory.
+   [`HT_REQUESTS_MACHINE_HISTORY`](proof/rq_machine.ml) gives witnesses
    in a series of small proofs. In the streaming mode,
    [`HT_ARENA_ENTRY_MACHINE`](proof/reserve_entry.ml) gives
    [`ht_echo_result`](proof/goals_sound.ml), including witnesses in
@@ -548,7 +580,7 @@ valid on its own and fails against the specification.
    a declaration or an axiom.
 4. [`HT_OP_DERIVES` and `HT_OP_THEORY`](proof/operator_plain.ml)
    transport derivations and theory extensions under operator renaming.
-   [`HT_MOVE_LANGUAGE`, `HT_MOVE_THEORY` and `HT_MOVE_PROOF`](proof/operator_transfer.ml)
+   [`HT_MOVE_AGREE`, `HT_MOVE_THEORY` and `HT_MOVE_PROOF`](proof/operator_transfer.ml)
    undo the swaps, so the final statement refers to the goals as written.
 5. [`HT_REBIND_PROOF` and `HT_REBIND_THEORY`](proof/binder_entry.ml)
    justify [using the goals file's binder names](proof/binder_stream.ml)
@@ -559,15 +591,15 @@ valid on its own and fails against the specification.
    with indexed archives. [`HT_ECHO_FRONT`](proof/echo_program.ml)
    and [`RQ_PROGRAM`](proof/rq_program.ml)
    check both instruction tables. [The build script](scripts/wide.py)
-   selects [the combined test](proof/goals_test.ml), `src/goals.inc` and
-   `src/general.inc` in the private tree for `--goals`.
+   selects [the streaming test](proof/sheet_test.ml), `src/sheet.inc` and
+   `src/intro_general.inc` in the private tree for `--sheet`.
 7. [`HT_MAPPED_ENTRY`](proof/arena_layout.ml) derives the internal
    layout from the external buffers and mapping. The [memory proof](proof/reserve_entry.ml)
    shows what survives the first stage. The [arena proof](proof/reserve_machine.ml)
    connects the [assembly builder](src/reserve.S) to the published starter
    and the streaming machine theorem.
 
-For the intro build, read the [goals test](proof/intro_test.ml) with
+For the earlier `-intro` build, read the [goals test](proof/intro_test.ml) with
 the [coverage condition](proof/intro_cover.ml). [`HT_INTRO_NAMES`](proof/intro_names.ml)
 relates a checked prefix of the manifest to the declarations actually
 installed. [`HT_LAW_END` and `HT_ECHO_ROWS`](proof/intro_front.ml)
@@ -590,7 +622,14 @@ fit without overlap for every width selected by the code. The published
 starter then establishes the type seeds and uses its checked character
 tables.
 
-To audit the streaming layout, start with [`ht_mapped_entry`](proof/arena_layout.ml).
+To audit the streaming layout, start with [`ht_sheet_entry`](proof/sheet_entry.ml).
+The caller supplies the original proof length in `R14` and a disjoint
+scratch buffer. The underlying [layout](proof/arena_layout.ml) must
+hold for **any** scratch contents of at most that length and the
+corresponding length word, under the scan's register and memory frame.
+The scan establishes the actual contents. The earlier requirement for
+C to hand the same name slices to both stages is gone. The engine
+still checks the proposed name directory against the declarations.
 `ht_arena_external` separates the 60 GiB reservation and the stack from
 the code, input and comparison buffers. `ht_vm_external` protects those
 buffers and the return word during the first stage. The two stages can
@@ -608,7 +647,7 @@ Linux mapping success, the ABI adapter or the printed message. Search
 quality can affect acceptance. No successful theorem or declaration
 comparison is assumed at entry.
 
-The [intro launcher](src/reserve_launch.h) also passes the manifest
+The earlier [intro launcher](src/reserve_launch.h) also passes the manifest
 name slices to the first stage. Its descriptor for a zero-filled
 buffer encodes the number of names by its length. The loader must
 point both stages at the same slices. The [intro entry audit](benchmark/holtrace-goals-intro.txt)
@@ -616,7 +655,7 @@ checks that agreement, the two VM programs and the distinct engine
 image. On the published Fermat proof it checked a 1,392-byte appendix
 for two requests, including the representation laws.
 
-We tested these assumptions [on the running binary](benchmark/holtrace-goals-index.txt).
+We tested the legacy layout [on the running binary](benchmark/holtrace-goals-index.txt).
 At `rq_check` the [GDB test](tests/goals-entry.py) compared all
 2,032,863,302 proof bytes with the original Fermat file, checked the
 817-byte appendix separately, matched 30 shared vectors and read back
@@ -636,17 +675,19 @@ python3 tests/goals-entry.py --fermat
 
 ## How do I reproduce the proof?
 
-For the intro build, use a checkout with the
-[proof dependencies](REPRODUCE.md#build-and-prove-the-checker)
-and GNU `patch`. The image check compares the executable with the
-engine and both instruction tables. The last command starts HOL Light
-from scratch.
+Use a checkout with the [proof dependencies](REPRODUCE.md#build-and-prove-the-checker)
+and GNU `patch`. The image audit checks the scan, its fall-through to the
+runtime, both tables, the memory setup, relay and introduction-time engine.
+The last command starts HOL Light from scratch.
 
 ```sh
 make test-holtrace-goals
-python3 scripts/check-requests-image.py --intro
-make prove-holtrace-goals-intro
+python3 scripts/check-requests-image.py --goals
+make prove-holtrace-goals
 ```
+
+The clean replay for the new reader is in progress. For the preceding
+build use `make test-holtrace-goals-intro` and `make prove-holtrace-goals-intro`.
 
 The [clean replay](benchmark/prove-holtrace-goals-intro.txt) at
 [`a0a51cc`](https://github.com/JUrban/verified-holtrace/tree/a0a51cc)
@@ -659,14 +700,9 @@ instruction tables. The printed `HT_GOALS_CHECKER` and
 underlying `ht_mapped_entry` now includes the manifest names among
 the first stage's inputs.
 
-For the original combined build, run
-
-```sh
-make holtrace-goals
-python3 scripts/check-requests-image.py --goals
-# With the proof dependencies installed
-make prove-holtrace-goals
-```
+For the original combined build use `make test-holtrace-goals-legacy`,
+`python3 scripts/check-requests-image.py --legacy` and
+`make prove-holtrace-goals-legacy`.
 
 The [clean replay of the tree archive](benchmark/prove-holtrace-goals-tree.txt)
 at [`6c202cb`](https://github.com/JUrban/verified-holtrace/tree/6c202cb)

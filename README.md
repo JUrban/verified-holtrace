@@ -138,8 +138,12 @@ untrusted hints. Both modes check their inputs in proved code.
 It checks definitions even when `holtrace-prune` dropped their equation claims.
 For example, the following proof introduces a new type and omits its
 representation law. The checker verifies the law using the original
-type definition. The [clean replay](benchmark/prove-holtrace-goals-intro.txt)
-of `HT_GOALS_CHECKER` covers this build in both modes.
+type definition. The goals file can define more symbols than the proof
+needs. Both modes check the meaning of every shared name, including
+type operators and their two conversion functions. The [streaming
+reader](MANY.md#can-i-use-the-ordinary-pruner-on-the-proof) now extracts
+these names from the original proof in proved code. The full machine
+proof for this revision is [being replayed](REPRODUCE.md).
 
 ```sh
 build/holtrace-goals --stream --expect 2 tests/requests-coin-goals.50 tests/requests-coin-proof.50
@@ -160,11 +164,10 @@ build/holtrace-goals --expect 4 tests/real-requests.50 build/hol_lib.50
 build/holtrace-goals --expect 4 tests/real-current.50 build/hol_lib.50
 ```
 
-The first command after `make reference` took
+On the earlier indexed build the first command after `make reference` took
 [8.56 s on one core](MANY.md#what-about-real-numbers), including the
 search and both file checks. The [loader audits](MANY.md#what-does-the-launcher-still-do) cover
-both exports and the published Fermat certificate. The [clean HOL Light
-replay](benchmark/prove-holtrace-goals-index.txt) passed for both modes.
+both exports and the published Fermat certificate. The [HOL Light replay](benchmark/prove-holtrace-goals-index.txt) covers that revision.
 See the [reproduction instructions](MANY.md#how-do-i-reproduce-the-proof).
 
 * **One large proof.** Answers can occur anywhere. In the [Fermat

@@ -1566,14 +1566,39 @@ replay can grant an axiom or change a rejection into acceptance.
 ### Can one call cover either checker?
 
 Yes. [`HT_GOALS_CHECKER`](proof/goals_machine.ml) quantifies over the
-choice of mode as well as the original file bytes. Both branches start
-at `rq_check`. The [general table](src/general.inc) implements the
-ordered file checker. The [streaming table](src/goals.inc) checks a short
+choice of mode as well as the original file bytes. In the [default
+specialization](scripts/catalog.patch) general mode starts at `rq_check`.
+The [general table](src/intro_general.inc) implements the ordered file
+checker. Streaming starts at `ht_sheet_start`, 89 bytes before `rq_check`.
+The [streaming table](src/sheet.inc) checks a short
 specification and witness appendix before returning to the assembly
 builder. The launcher can pick either valid entry layout for a single
 proof. That choice affects completeness. A nonzero answer in either
 mode gives [`ht_requests_proved`](proof/request_answer.ml). The count
 plus one is in `RAX` for general calls and `R12` for streaming calls.
+
+The [entry contract](proof/sheet_entry.ml) requires a scratch buffer
+large enough for the proof, the original byte count and a layout that
+works for arbitrary contents of the scratch output with their matching
+length. [`HT_SHEET_CODE`](proof/sheet_code.ml) proves the scan returns
+at the first byte of the runtime with exactly [`ht_sheet val 2 bs`](proof/sheet.ml)
+and its length in the designated places. This step assumes no syntax
+and reads no proposed name list. Mode 2 inspects the first byte of a
+line. Modes 1 and 0 copy or skip until the next LF. A partial record
+does not bypass the complete-file check.
+
+[`HT_SHEET_LINES` and `HT_SHEET_ALL`](proof/sheet_rows.ml) relate those
+bytes to the reference parser. For a successful check every installed
+constant name and every type operator occurs in the corresponding list
+from the scan. The [reader](proof/sheet_test.ml) selects each goals
+definition with any such name in its namespace. It checks the signature
+of this selection, the meanings of standard symbols, and that every
+request is expressible using the selection. The engine has to retain
+the selected entries. [`HT_SHEET_AGREE`](proof/sheet_transfer.ml)
+uses coverage in one direction and retention in the other to recover
+exactly the shared definitions in the conclusion. This includes a
+type name reused with two different conversion names. The manifest
+remains a checked proposal for the proof engine alone.
 
 The [combined streaming postcondition](proof/goals_sound.ml) requires a claim
 without hypotheses in the original file for each request. The [boundary
@@ -1603,7 +1628,7 @@ about the proposer's name lookup enters the theorem.
 
 The two files can number subset operators differently. The proposer
 writes suggested swaps as ordinary type-variable rows in the appendix.
-The [goals program](proof/goals_test.ml) applies the resulting permutation
+The [goals program](proof/sheet_test.ml) applies the resulting permutation
 to the goals declarations and request terms before checking retention
 and witnesses. It requires the permutation to fix 0 (`ind`) and checks
 language membership on both sides. A swap sequence always has an inverse,
@@ -1629,8 +1654,8 @@ this to the final history of the series before the original exact
 comparison, including the policy on generated type variables. In
 [streaming mode](proof/binder_stream.ml) `HT_BINDER_INVERSE` uses
 uniqueness of declaration owners to invert the spelling choice on
-shared entries. `HT_BINDER_TRANSPORT` recovers a checked history
-containing the moved specification literally. This history supplies
+shared entries. [`HT_SHEET_TRANSPORT`](proof/sheet_transfer.ml) recovers
+a checked history containing the moved selection literally. This history supplies
 the answer proofs. The original history still accounts for every
 claim in the proof file.
 
@@ -1639,7 +1664,7 @@ renumbering in the direct calculus preserves derivations and theory
 extensions, including the nonemptiness proofs at type definitions, when
 the permutation preserves the axiom policy. [`HT_MOVE_TYPE`](proof/operator_transfer.ml)
 relates the operation on encoded types to the direct one. `HT_MOVE_POLICY`
-checks the three standard axioms. `HT_MOVE_LANGUAGE`, `HT_MOVE_THEORY`
+checks the three standard axioms. `HT_MOVE_AGREE`, `HT_MOVE_THEORY`
 and `HT_MOVE_PROOF` apply the swaps in reverse order to the **whole**
 checked theory and each answer. Thus `ht_echo_result` retains witnesses
 in the original proof's numbering, while `ht_requests_proved`
