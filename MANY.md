@@ -32,7 +32,8 @@ make -C ../holtrace-goals-v1 test-holtrace-goals
 
 Read `MANY.md` and `SOUNDNESS.md` in that checkout for the v1 proof.
 The rest of this page describes the current code and labels historical
-measurements. The new descriptor and scan proofs are being replayed.
+measurements. The current [clean replay](benchmark/prove-holtrace-goals-deck.txt)
+at `6dd658b` covers the new descriptor builder and both scan paths.
 
 ## How can I try it?
 
@@ -859,8 +860,9 @@ python3 tests/goals-entry.py --fermat
 ## How do I reproduce the proof?
 
 Use a checkout with the [proof dependencies](REPRODUCE.md#build-and-prove-the-checker)
-and GNU `patch`. The image audit checks the scan, its fall-through to the
-runtime, both tables, the memory setup, relay and introduction-time engine.
+and GNU `patch`. The image audit checks the descriptor builder, the scan,
+their fall-through to the runtime, both tables, the memory setup, relay
+and introduction-time engine.
 The last command starts HOL Light from scratch.
 
 ```sh
@@ -869,6 +871,17 @@ python3 scripts/check-requests-image.py --goals
 make prove-holtrace-goals
 ```
 
+The [clean replay](benchmark/prove-holtrace-goals-deck.txt) from a
+`git archive` of [`6dd658b`](https://github.com/JUrban/verified-holtrace/tree/6dd658b)
+finished in 1 h 17 min 32 s with `HOLTRACE_GOALS_CHECKED`. It used
+no checkpoints. All 106 audited theorem statements and 130 selected
+definitions matched the incremental replay after normalizing generated
+type-variable names. The linked components matched a [separate native
+build](benchmark/holtrace-goals-deck.txt). Compared with v1, the
+streaming [entry conditions](proof/deck_entry.ml) have changed. The
+return condition and its [guarantee about the requests in the original
+files](proof/request_answer.ml) are the same.
+
 For the tagged v1 build, the [clean replay](benchmark/prove-holtrace-goals-sheet.txt) at
 [`c7f2e7e`](https://github.com/JUrban/verified-holtrace/tree/c7f2e7e)
 passed in 1 hour 22 seconds with `HOLTRACE_GOALS_CHECKED`. It includes
@@ -876,10 +889,8 @@ the scan, both instruction tables and the engine. All 100 audited
 statements and 116 selected definitions matched the incremental run,
 allowing for fresh type-variable numbers. The proof inputs matched
 the [separate native build](benchmark/holtrace-goals-sheet.txt).
-The checker still returns the same
-[result about the original requests](proof/request_answer.ml).
-The streaming entry now gives the scan a destination for the declaration
-records and space for their length.
+In v1, the caller provides the descriptor for the declaration buffer.
+The current builder computes its address.
 
 For the preceding build use `make test-holtrace-goals-intro` and `make prove-holtrace-goals-intro`.
 

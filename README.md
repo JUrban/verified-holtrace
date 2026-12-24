@@ -146,9 +146,10 @@ these names from the original proof in proved code.
 
 **For a stable audit target**, use [`holtrace-goals-v1`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v1)
 at `138acc6`. Its [clean HOL Light replay](benchmark/prove-holtrace-goals-sheet.txt)
-covers both modes. The current development version adds a
-[descriptor builder and a faster scan](MANY.md#what-does-the-launcher-still-do).
-Its clean replay is running.
+covers both modes. The [current replay](benchmark/prove-holtrace-goals-deck.txt)
+also covers the [descriptor builder](MANY.md#what-does-the-launcher-still-do)
+and both paths of the [faster declaration scan](MANY.md#what-does-the-declaration-scan-cost).
+The guarantee about the original requests is unchanged.
 
 ```sh
 build/holtrace-goals --stream --expect 2 tests/requests-coin-goals.50 tests/requests-coin-proof.50

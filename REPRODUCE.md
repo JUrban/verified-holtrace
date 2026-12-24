@@ -241,7 +241,9 @@ For the [combined checker](MANY.md), build and audit both modes with
 run `make prove-holtrace-goals` with GNU `patch` available. This selects
 `--sheet` in [wide.py](scripts/wide.py). It first applies the intro
 engine changes and then [specializes the reader](scripts/catalog.patch).
-The current replay is running. For [the fixed audit snapshot](MANY.md#which-revision-should-i-audit),
+The [clean replay at `6dd658b`](benchmark/prove-holtrace-goals-deck.txt)
+finished with `HOLTRACE_GOALS_CHECKED` in 1 h 17 min 32 s.
+For [the fixed audit snapshot](MANY.md#which-revision-should-i-audit),
 the [clean replay at `c7f2e7e`](benchmark/prove-holtrace-goals-sheet.txt)
 finished with `HOLTRACE_GOALS_CHECKED` in 1 hour 22 seconds.
 Use `python3 scripts/check-requests-image.py --goals` to compare the
