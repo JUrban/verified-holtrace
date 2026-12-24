@@ -1565,8 +1565,23 @@ replay can grant an axiom or change a rejection into acceptance.
 
 ### Can one call cover either checker?
 
-Yes. [`HT_GOALS_CHECKER`](proof/goals_machine.ml) quantifies over the
-choice of mode as well as the original file bytes. In the [default
+Yes. [`HT_GOALS_FLAT_MACHINE`](proof/goals_flat.ml) quantifies over
+the mode and original bytes. Its premise `ht_goals_flat` reads only
+the initial state. [The checklist](ENTRY.md) gives the registers,
+input buffers, code, disjoint ranges and required zeros.
+`HT_GOALS_FLAT_ENTRY` proves the nested precondition of
+[`HT_GOALS_CHECKER`](proof/goals_machine.ml) from this premise.
+
+[`HT_GOALS_ENTRY_EXISTS`](proof/goals_example.ml) constructs a state
+meeting both preconditions and proves return for either choice of
+mode, arbitrary return address, up to 1 GiB of goals bytes and one
+proof shorter than 8 GiB. It obtains [realizable instruction tables](proof/goals_table.ml)
+from their defining equations, then [places the bytes and sets the
+registers](proof/goals_memory.ml). The size bounds apply to these
+examples. They establish that the call conditions can hold. A return
+can still be a rejection.
+
+In the [default
 specialization](scripts/catalog.patch) general mode starts at `rq_check`.
 The [general table](src/intro_general.inc) implements the ordered file
 checker. Streaming starts at `ht_deck_start`, followed by `ht_sheet_start`
@@ -1585,9 +1600,11 @@ to the goals descriptor, the builder computes the count, the appendix
 view, the scratch pointer and byte views of the comparison vectors.
 `HT_DECK_LOOP` covers the variable-length part. The caller must bound and
 separate the buffers, including room for the descriptors and scratch.
-The [entry contract](proof/deck_entry.ml) requires the next stage's
-layout for every state satisfying this output and the write bounds.
-It places no condition on the old contents of the output slots.
+The internal [builder contract](proof/deck_entry.ml) requires the next
+stage's layout for every state satisfying this output and the write
+bounds. [`HT_FLAT_AFTER_BUILD` and `HT_FLAT_VIEW`](proof/goals_flat.ml)
+discharge these obligations using the [memory frame](proof/goals_frame.ml).
+The old contents of the output slots may be arbitrary.
 
 The [scan contract](proof/sheet_entry.ml) requires a scratch buffer
 large enough for the proof, the original byte count and a layout that

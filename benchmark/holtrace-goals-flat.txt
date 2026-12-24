@@ -1,0 +1,145 @@
+Checking the initial call in GDB on x86-64 Linux, 2026-12-24 UTC
+
+git archive b14acf27fd2fdbb137222da88ca8a6e3e61483a4
+A fresh native build used no proof outputs. These files matched the
+development build and the earlier archive at 6dd658b byte for byte.
+
+d0ce55c423006c59c9405cb37c2c2e1d7105647c0c7bccd89345a0cff6af18e6  holtrace-goals
+f2b41c2d5838a168b634357fe2705e5e4c5ae2e062ed1cbbe440de0367a5f72e  intro.image
+a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f  verified-holtrace.image
+
+taskset -c 36 make test-holtrace-goals test-holtrace-goals-entry test-holtrace-goals-intro test-holtrace-goals-intro-entry test-holtrace-goals-legacy test-holtrace-goals-legacy-entry
+
+Exit status 0. Selected output follows for the default build. The GDB
+test examines the input files, code, initial zeros, vector locations
+and separation of the prologues' output before the first instruction.
+It then overwrites all descriptors after the first with all ones and
+sets RSI to zero. The initial bytes in the scratch area can be arbitrary.
+GOALS_PASS times only the reader under GDB. The results apply to these
+sample calls. The C and C++ launcher remains outside the proof.
+
+build/test-sheet-scan
+308003 scanner cases matched the reference in scalar avx
+python3 scripts/check-requests-image.py --goals
+rq_check  940 bytes  sha256 c8cf3bfeca39f6149e6882ae5832185a6108bdfb88d38ba09b83ea6b2fbed5c7
+ht_sheet_start  183 bytes  sha256 dcff118657927956fcdb54b0e858d52b7f490b8dda7d769c9d31a1e84acdda03
+ht_deck_start  173 bytes  sha256 a586423b27b6ccba724b615e6937e94f00ac43c632ef0747205f31458606a79e
+general_program  78200 bytes  sha256 4531c5a3ad48b1a3ab913e4ad907a489e285ceb9347220b4c4dca3fc2667e511
+program  78200 bytes  sha256 966805fbb778ad57182827c6f4c8f2c247f4a5b30bb7a802530381e657854d6c
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 f2b41c2d5838a168b634357fe2705e5e4c5ae2e062ed1cbbe440de0367a5f72e
+ht_reserve  920 bytes  sha256 d42c65021d50916abc0bfdad2fbc55d10881138ea7e854a9b13ed9aca6ae34af
+build/reserve-test
+arena builder: all 64 words, both ends of all five size ranges, guard pages
+python3 tests/goals-entry.py
+VM_CHECKED src/intro_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 9 names
+BRIDGE_CHECKED 1057 proof bytes, 183 appendix bytes, 13 vectors
+FLAT_CHECKED 1057 goal bytes, 1057 proof bytes, 1297 writable prologue bytes
+DECK_CHECKED 15 poisoned descriptors and count, AVX 1
+SHEET_CHECKED 48 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/sheet.inc 16 descriptors, direct file count 1
+GOALS_PASS 1176754 ticks, 999056 pair bytes, 0.008 s
+ENTRY_CHECKED 1240 bytes, 9 manifest rows, 44 disjoint regions
+RETURN_CHECKED stream count+1=3
+accepted 2 requests
+
+Additional entry tests in the same archive, all with exit status 0.
+
+taskset -c 36 env HT_SCALAR=1 python3 tests/goals-entry.py
+VM_CHECKED src/intro_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 9 names
+BRIDGE_CHECKED 1057 proof bytes, 183 appendix bytes, 13 vectors
+FLAT_CHECKED 1057 goal bytes, 1057 proof bytes, 1297 writable prologue bytes
+DECK_CHECKED 15 poisoned descriptors and count, AVX 0
+SHEET_CHECKED 48 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/sheet.inc 16 descriptors, direct file count 1
+GOALS_PASS 1176754 ticks, 999056 pair bytes, 0.007 s
+ENTRY_CHECKED 1240 bytes, 9 manifest rows, 44 disjoint regions
+RETURN_CHECKED stream count+1=3
+accepted 2 requests
+
+taskset -c 36 python3 tests/goals-entry.py --coin
+VM_CHECKED src/intro_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 7 names
+BRIDGE_CHECKED 13019 proof bytes, 805 appendix bytes, 10 vectors
+FLAT_CHECKED 10795 goal bytes, 13019 proof bytes, 13211 writable prologue bytes
+DECK_CHECKED 12 poisoned descriptors and count, AVX 1
+SHEET_CHECKED 59 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/sheet.inc 13 descriptors, direct file count 1
+GOALS_PASS 13243674 ticks, 6812496 pair bytes, 0.071 s
+ENTRY_CHECKED 13824 bytes, 7 manifest rows, 41 disjoint regions
+RETURN_CHECKED stream count+1=3
+accepted 2 requests
+
+taskset -c 36 python3 tests/goals-entry.py --reals
+VM_CHECKED src/intro_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 301 names
+BRIDGE_CHECKED 37503246 proof bytes, 3836 appendix bytes, 60 vectors
+FLAT_CHECKED 9205 goal bytes, 37503246 proof bytes, 37504238 writable prologue bytes
+DECK_CHECKED 62 poisoned descriptors and count, AVX 1
+SHEET_CHECKED 3156 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/sheet.inc 63 descriptors, direct file count 1
+GOALS_PASS 39484388 ticks, 24382384 pair bytes, 0.373 s
+ENTRY_CHECKED 37507082 bytes, 301 manifest rows, 91 disjoint regions
+RETURN_CHECKED stream count+1=10
+accepted 9 requests
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 301 names
+BRIDGE_CHECKED 37503246 proof bytes, 2936 appendix bytes, 61 vectors
+FLAT_CHECKED 293215 goal bytes, 37503246 proof bytes, 37504254 writable prologue bytes
+DECK_CHECKED 63 poisoned descriptors and count, AVX 1
+SHEET_CHECKED 3156 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/sheet.inc 64 descriptors, direct file count 1
+GOALS_PASS 1283044021 ticks, 475173552 pair bytes, 6.968 s
+ENTRY_CHECKED 37506182 bytes, 301 manifest rows, 92 disjoint regions
+RETURN_CHECKED stream count+1=5
+accepted 4 requests
+
+taskset -c 36 python3 tests/goals-entry.py --current
+VM_CHECKED src/intro_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 301 names
+BRIDGE_CHECKED 37503246 proof bytes, 12400 appendix bytes, 62 vectors
+FLAT_CHECKED 331305 goal bytes, 37503246 proof bytes, 37504270 writable prologue bytes
+DECK_CHECKED 64 poisoned descriptors and count, AVX 1
+SHEET_CHECKED 3156 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/sheet.inc 65 descriptors, direct file count 1
+GOALS_PASS 1468331665 ticks, 555962848 pair bytes, 7.961 s
+ENTRY_CHECKED 37515646 bytes, 301 manifest rows, 93 disjoint regions
+RETURN_CHECKED stream count+1=5
+accepted 4 requests
+
+taskset -c 36 python3 tests/goals-entry.py --fermat
+VM_CHECKED src/intro_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 3603 names
+BRIDGE_CHECKED 2032863302 proof bytes, 1392 appendix bytes, 30 vectors
+FLAT_CHECKED 51037 goal bytes, 2032863302 proof bytes, 2032863814 writable prologue bytes
+DECK_CHECKED 32 poisoned descriptors and count, AVX 1
+SHEET_CHECKED 62654 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/sheet.inc 33 descriptors, direct file count 1
+GOALS_PASS 146419537 ticks, 62804800 pair bytes, 0.952 s
+ENTRY_CHECKED 2032864694 bytes, 3603 manifest rows, 61 disjoint regions
+RETURN_CHECKED stream count+1=3
+accepted 2 requests
+
+SHA-256 of additional input files
+96c2a80e050b34d34357cb69d5010d521e0c1f8f58067c73ea46082cd733e93e  build/hol_lib.50
+edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac  build/fermat-sparse.50
