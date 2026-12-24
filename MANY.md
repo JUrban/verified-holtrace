@@ -126,10 +126,9 @@ make reference holtrace-goals-intro
 python3 benchmark/goals-intro.py
 ```
 
-The [proof specialization](scripts/intro.patch) is applied in a
-private build directory by `make prove-holtrace-goals-intro`.
-Its full machine proof is under development. The replay links below
-refer to the original `holtrace-goals`.
+The [machine theorem](proof/goals_machine.ml) has passed in an
+incremental session. See [the reproduction commands](#how-do-i-reproduce-the-proof)
+for the separate builds.
 
 ## Can I ask about a type I defined?
 
@@ -469,8 +468,10 @@ The [search](src/echo_propose.cpp) proposes an ordinary HOLTrace
 appendix. Each witness says to repeat a numbered theorem with an empty
 substitution (`S`), then claim its conclusion with no hypotheses (`t!`).
 It redeclares the necessary syntax using negative references local to
-the appendix. One fixed reflexivity at the end lets us use the published
-26,621-byte engine unchanged. That last reflexivity never answers a request.
+the appendix. One fixed reflexivity at the end supplies the engine's
+final target. It never answers a request. The original `holtrace-goals`
+uses the published 26,621-byte engine. The intro build has a separate
+engine of the same size.
 
 Two checks cover the same bytes. The [goals program](proof/echo_gate.ml)
 reads the original specification, the boundary byte, the appendix and the
@@ -557,6 +558,17 @@ valid on its own and fails against the specification.
    connects the [assembly builder](src/reserve.S) to the published starter
    and the streaming machine theorem.
 
+For the intro build, read the [goals test](proof/intro_test.ml) with
+the [coverage condition](proof/intro_cover.ml). [`HT_INTRO_NAMES`](proof/intro_names.ml)
+relates a checked prefix of the manifest to the declarations actually
+installed. [`HT_LAW_END` and `HT_ECHO_ROWS`](proof/intro_front.ml)
+separate witness copies from the later representation laws. The
+[changes to the engine proofs](scripts/intro.patch) apply to the
+private tree produced by [the build script](scripts/intro.py).
+Look for `HT_AN_FETCH_C` and `HT_TD_C_HANDLER` there to follow the
+operand from the definition record into the comparison. The intro
+build uses `src/intro.inc` and `src/intro_general.inc`.
+
 ## What does the launcher still do?
 
 The streaming call takes one sparse mapping and six external
@@ -587,6 +599,14 @@ Linux mapping success, the ABI adapter or the printed message. Search
 quality can affect acceptance. No successful theorem or declaration
 comparison is assumed at entry.
 
+The [intro launcher](src/reserve_launch.h) also passes the manifest
+name slices to the first stage. Its descriptor for a zero-filled
+buffer encodes the number of names by its length. The loader must
+point both stages at the same slices. The [intro entry audit](benchmark/holtrace-goals-intro.txt)
+checks that agreement, the two VM programs and the distinct engine
+image. On the published Fermat proof it checked a 1,392-byte appendix
+for two requests, including the representation laws.
+
 We tested these assumptions [on the running binary](benchmark/holtrace-goals-index.txt).
 At `rq_check` the [GDB test](tests/goals-entry.py) compared all
 2,032,863,302 proof bytes with the original Fermat file, checked the
@@ -607,7 +627,22 @@ python3 tests/goals-entry.py --fermat
 
 ## How do I reproduce the proof?
 
+For the intro build, use a checkout with the
+[proof dependencies](REPRODUCE.md#build-and-prove-the-checker)
+and GNU `patch`. The image check compares the executable with the
+engine and both instruction tables. The last command starts HOL Light
+from scratch.
+
 ```sh
+make test-holtrace-goals-intro
+python3 scripts/check-requests-image.py --intro
+make prove-holtrace-goals-intro
+```
+
+For the original combined build, run
+
+```sh
+make holtrace-goals
 python3 scripts/check-requests-image.py --goals
 # With the proof dependencies installed
 make prove-holtrace-goals

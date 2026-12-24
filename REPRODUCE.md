@@ -253,6 +253,16 @@ with its original instruction table. The [native checks](benchmark/holtrace-goal
 include the image comparison, library requests and entry audits with
 different type introduction orders and binder spellings.
 
+For the [ordinary-pruner build](MANY.md#can-i-use-the-ordinary-pruner-on-the-proof)
+run `make test-holtrace-goals-intro`. With GDB and Python support add
+`make test-holtrace-goals-intro-entry`. The proof target
+`make prove-holtrace-goals-intro` uses GNU `patch` in the private
+tree and checks `src/intro.inc` and `src/intro_general.inc`. It uses
+the same final marker as the original combined build. Run
+`python3 scripts/check-requests-image.py --intro` to compare the
+linked images. The two builds have distinct engine hashes and can
+coexist in the same checkout. Keep their checkpoints separate.
+
 To try independently generated goals with the library exports, run
 `make reference holtrace-goals` and `python3 tests/goals-reals.py --stock`.
 For the [ordinary prune and fresh export](MANY.md#what-about-real-numbers),

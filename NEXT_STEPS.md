@@ -46,19 +46,22 @@ in one large proof and ordered imports in small proofs. Its x86 code
 sets up the streaming store from one sparse mapping. The [C++ launcher](GOALS.md)
 still handles cases outside the streaming profile at scale.
 
-1. Compare definitions when introduced so pruning can omit the
-   corresponding theorem claims. [Different type introduction orders](proof/operator_transfer.ml)
+1. Measure the goals pass on longer histories. The
+   [intro build](MANY.md#can-i-use-the-ordinary-pruner-on-the-proof)
+   now checks pruned declarations in streaming mode. It checks constants
+   at introduction and can check subset laws after copying the answers.
+   Consider allowing extra declarations in the specification when the
+   corresponding symbols are absent from the proof. [Different type introduction orders](proof/operator_transfer.ml)
    and [renamed binders](proof/binder_entry.ml) now work. On the stock
    real requests, [64-entry blocks and direct declaration tests](benchmark/goals-index.txt)
    cut the goals pass from 11.50 to 1.35 billion VM instructions.
    Term and theorem lookup fell from [73.29%](benchmark/goals-vm.txt)
    to 5.43%. The next candidates are repeated type computations, type
-   validity and symbol matching. Check scaling on longer histories.
+   validity and symbol matching.
    [Skew binary archives](MANY.md#does-looking-up-an-old-theorem-get-slower-as-the-file-grows)
    now give logarithmic lookup and a single traversal at file boundaries.
    Using the streaming engine for goals would need a separate policy
-   for collecting arbitrary `X` requests and support for pruned
-   declaration claims. The existing engine checks exactly three allowed
+   for collecting arbitrary `X` requests. The existing engine checks exactly three allowed
    axioms and a supplied final target.
 2. Scale the [ordered import check](proof/request_files.ml) to the
    twenty Fermat segments. A separate tool could still emit a single
