@@ -145,7 +145,8 @@ reader](MANY.md#can-i-use-the-ordinary-pruner-on-the-proof) now extracts
 these names from the original proof in proved code.
 
 **For a stable audit target**, use [`holtrace-goals-v2`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2).
-The [loader checklist](ENTRY.md) starts at the first instruction.
+The [loader checklist](ENTRY.md) starts at the first instruction and
+links to the [exact sources from the v2 replay](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2-sources).
 [`HT_GOALS_FLAT_MACHINE`](proof/goals_flat.ml) gives the same return
 guarantee in both modes. The [clean replay](benchmark/prove-holtrace-goals-flat.txt)
 also constructs a starting state for each mode, including the actual

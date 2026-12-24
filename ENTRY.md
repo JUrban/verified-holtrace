@@ -1,6 +1,6 @@
 # What must the loader supply to holtrace-goals?
 
-Start with [`ht_goals_flat`](proof/goals_flat.ml). It describes a snapshot
+Start with [`ht_goals_flat`](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/proof/goals_flat.ml#L220). It describes a snapshot
 **before the first instruction**. An auditor can check registers,
 addresses and memory in that snapshot without computing the result of
 the descriptor builder or the declaration scan.
@@ -18,15 +18,15 @@ HT_GOALS_FLAT_MACHINE
 Here `gs` and `files` are the original bytes of the goals file and the
 list of proof files. The call returns to `ra`. A zero in `RAX` makes no
 claim. Otherwise the count plus one is in `RAX` in general mode and in
-`R12` in streaming mode. [`ht_requests_proved`](proof/request_answer.ml)
+`R12` in streaming mode. [`ht_requests_proved`](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/proof/request_answer.ml#L5)
 says how the count, the meanings of shared symbols and the derivation
 of each request relate to `gs`. See [the proof guide](MANY.md#what-should-i-read-in-the-proof)
 for the logic.
 
-This page describes the `--sheet` build, including the changes applied
-by [wide.py](scripts/wide.py) and [catalog.patch](scripts/catalog.patch).
-The [replay record](benchmark/prove-holtrace-goals-flat.txt) has the
-specialized statements. The checklist below uses a simple sufficient
+Proof and assembly links on this page open the [exact v2 sources](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2-sources)
+from the clean replay, after specialization. The [source manifest](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/REPLAY.sha256)
+covers the generated modules as well. The [replay record](benchmark/prove-holtrace-goals-flat.txt)
+contains the printed statements. The checklist below uses a simple sufficient
 layout. It keeps whole buffers separate where the theorem sometimes
 needs only parts of them to be disjoint.
 
@@ -52,9 +52,9 @@ Take all ranges half open and keep them within the address space.
 * Supply the 940 bytes of `rq_check`. In streaming mode place the
   173-byte builder and 183-byte scan immediately before it, starting
   at `pc` and `pc+173`. The runtime starts at `pc+356`.
-* Reserve 9,775 rows of eight bytes at `t`. The [decoder](proof/rq_io.ml)
+* Reserve 9,775 rows of eight bytes at `t`. The [decoder](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/proof/rq_io.ml#L5)
   reads three 16-bit fields at offsets 0, 2 and 4. Use the exact
-  [9,318 general rows](src/intro_general.inc) or [9,775 streaming rows](src/sheet.inc).
+  [9,318 general rows](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/src/intro_general.inc) or [9,775 streaming rows](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/src/sheet.inc).
   The native build pads the general table with zeros. The theorem
   constrains the three fields in each active row.
 * Require `l` even, `l ≤ d ≤ 2^63` and `r+24 < 2^64`. Keep `[r,r+24)`
@@ -62,10 +62,10 @@ Take all ranges half open and keep them within the address space.
   `[r,r+16)`. Separate the code, table, directory and input bytes
   from those writes. The reader memory and save words can start with arbitrary contents.
 
-The general branch is [`ht_request_call`](proof/rq_machine.ml) plus the
-return word. Its register and range checks are [`rq_native_entry`](proof/rq_abi.ml)
-and [`rq_layout`](proof/rq_layout.ml). The streaming branch uses
-[`ht_flat_args`, `ht_flat_vm` and `ht_flat_fd`](proof/goals_directory.ml).
+The general branch is [`ht_request_call`](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/proof/rq_machine.ml#L20) plus the
+return word. Its register and range checks are [`rq_native_entry`](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/proof/rq_abi.ml#L8)
+and [`rq_layout`](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/proof/rq_layout.ml#L14). The streaming branch uses
+[`ht_flat_args`, `ht_flat_vm` and `ht_flat_fd`](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/proof/goals_directory.ml).
 
 ## What else does streaming need?
 
@@ -87,7 +87,7 @@ starts with 515 bytes of data, followed by 125 bytes of startup and
 the typed checker. The [image check](scripts/check-requests-image.py)
 compares the linked components with their proof inputs.
 
-The [six descriptors](proof/reserve_code.ml) at `cfg` have these meanings.
+The [six descriptors](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/proof/reserve_code.ml#L78) at `cfg` have these meanings.
 
 | Offset | Target | Unit of count |
 |---|---|---|
@@ -96,7 +96,7 @@ The [six descriptors](proof/reserve_code.ml) at `cfg` have these meanings.
 | 32, 48, 64 | Three axiom comparisons | 16-bit words |
 | 80 | `k` additional comparisons at `vr` | 16-byte descriptors, each counting 16-bit words |
 
-Each [name row](proof/outer_pins.ml) has three descriptors. The first
+Each [name row](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/proof/outer_pins.ml#L87) has three descriptors. The first
 names a byte string. The other two have length zero in this build.
 The name bytes may point inside the original input. Supply the actual
 vector contents and ensure all counts, including doubled word counts,
@@ -112,18 +112,21 @@ fit in 64 bits. No premise says these proposals prove the requests.
 * Keep this output area separate from the code and instruction table,
   first descriptor, goals, proof and appendix, configuration, name and
   comparison data, stack, reader memory and engine reservation. The
-  precise checks are [`ht_flat_space`](proof/goals_flat.ml) and
-  [`ht_flat_hold`](proof/goals_frame.ml).
+  precise checks are [`ht_flat_space`](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/proof/goals_flat.ml) and
+  [`ht_flat_hold`](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/proof/goals_frame.ml#L75).
 * Give the engine a stack range `[r+24−49688, r+32)`, including the
   caller's return word. This can reuse the reader's stack. Keep the
   stack, engine reservation and reader memory separate from one another
   and from the code and input data. See [`ht_mapped_initial`,
-  `ht_vm_external` and `ht_arena_external`](proof/arena_layout.ml).
+  `ht_vm_external` and `ht_arena_external`](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/proof/arena_layout.ml#L342).
 
 ### What has to start at zero?
 
-These are the [required zeros](proof/reserve_store.ml) inside the
-reservation. The native launcher uses anonymous zero-filled memory.
+These are the [required zeros](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/proof/reserve_store.ml#L18) inside the
+reservation. The [head arrays](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/build/outer-proof/stores.ml#L121) and [tail](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/proof/startup_preserve.ml#L60)
+cover `2^28` words per array, skipping the first word for the tail.
+The native launcher uses anonymous
+zero-filled memory.
 
 | Offset from `ctx` | Bytes required to be zero |
 |---|---|
@@ -137,7 +140,7 @@ routine writes it. The scan's scratch length can also be arbitrary.
 
 ## Can this layout actually exist?
 
-**Yes, in the x86 model.** [`HT_GOALS_ENTRY_EXISTS`](proof/goals_example.ml)
+**Yes, in the x86 model.** [`HT_GOALS_ENTRY_EXISTS`](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/proof/goals_example.ml#L241)
 quantifies over either mode, every return address, any goals bytes of
 length at most 1 GiB and any single proof of length strictly below 8 GiB.
 It constructs a state satisfying both entry conditions from which the
@@ -173,12 +176,12 @@ none of the engine data and `HT_GOALS_GENERAL_EXAMPLE` allows a full
 8 GiB proof. These size bounds and addresses belong to the examples.
 `HT_GOALS_FLAT_MACHINE` applies to any layout satisfying its premise.
 
-The [table proof](proof/goals_table.ml) checks the indices and field
+The [table proof](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/proof/goals_table.ml) checks the indices and field
 widths from the actual instruction definitions and constructs bytes that
-decode to them. The [memory proof](proof/goals_memory.ml) places disjoint
+decode to them. The [memory proof](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/proof/goals_memory.ml) places disjoint
 byte lists, supplies the zero tail and sets the registers. In the other
-direction, [`HT_GOALS_FLAT_ENTRY`](proof/goals_flat.ml) uses the
-[write bounds](proof/goals_frame.ml) to preserve all later inputs.
+direction, [`HT_GOALS_FLAT_ENTRY`](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/proof/goals_flat.ml) uses the
+[write bounds](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/proof/goals_frame.ml) to preserve all later inputs.
 The proof handles every permitted result of the builder and scan
 internally.
 

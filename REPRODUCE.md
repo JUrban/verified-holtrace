@@ -245,6 +245,18 @@ The [v2 clean replay at `0c034e8`](benchmark/prove-holtrace-goals-flat.txt)
 finished with `HOLTRACE_GOALS_CHECKED` in 57 min 26 s. It loads
 [goals_example.ml](proof/goals_example.ml), including the
 [initial-state theorem](ENTRY.md) and its two concrete layouts.
+The [specialized tree](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2-sources)
+contains the inputs from this run, including `build/outer-proof`.
+Its [comparison instructions](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2-sources#how-do-i-compare-a-replay)
+use `0c034e8` as the source for regeneration. To check a local copy
+of all 2,287 files against the archived SHA-256 manifest, run
+
+```sh
+git fetch origin tag holtrace-goals-v2-sources
+git worktree add --detach ../goals-sources holtrace-goals-v2-sources
+(cd ../goals-sources && sha256sum --quiet -c REPLAY.sha256)
+```
+
 The [earlier replay at `6dd658b`](benchmark/prove-holtrace-goals-deck.txt)
 covers the same executable. For v1 see the [clean replay at
 `c7f2e7e`](benchmark/prove-holtrace-goals-sheet.txt) and

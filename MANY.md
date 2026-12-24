@@ -21,7 +21,10 @@ It includes the proved descriptor builder and both paths of the
 [faster scan](#what-does-the-declaration-scan-cost). Start with the
 [initial-state checklist](ENTRY.md), the [clean replay](benchmark/prove-holtrace-goals-flat.txt)
 and the [native checks](benchmark/holtrace-goals-flat.txt).
-To test it in a separate checkout, run
+The [specialized sources](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2-sources)
+include the actual generated proof modules, a checksum manifest and
+[the entry checklist with local source links](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v2-sources/ENTRY.md).
+To test v2 in a separate checkout, run
 
 ```sh
 git fetch origin tag holtrace-goals-v2
@@ -722,7 +725,9 @@ valid on its own and fails against the specification.
 
 The [specialization](scripts/catalog.patch) applies after
 [the intro changes](scripts/intro.patch) in the private proof tree.
-The links below point to the source files before specialization.
+The implementation links below follow the development files before
+specialization. For the exact v2 definitions, follow [the checklist](ENTRY.md)
+or browse [the specialized tree](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2-sources).
 
 1. [`HT_GOALS_FLAT_MACHINE`](proof/goals_flat.ml) says the call returns
    from the [initial layout](ENTRY.md). `HT_GOALS_FLAT_ENTRY` proves the
