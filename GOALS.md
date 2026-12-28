@@ -111,10 +111,38 @@ come with their expected results.
 | `conflicting shared definition of …` | The two files define this name differently. |
 | `rejected: … next pin 1, constant …` | The same for a definition that your goals depend on. |
 | `missing C or D claim for …` | Pruning dropped the statement of a definition. Try [`task-prune.py`](TASKS.md#what-if-pruning-loses-a-required-declaration-claim) on the original file. |
+| `binder projection needs … frames` or `exceeds … limit` | A traversal exceeds the available stack or visit count. See [the retry options](#can-i-retry-a-large-proof). |
 | `rejected: … inspect inference/claim …` | A step is wrong, or a [size limit](TASKS.md#why-did-a-check-fail) was reached. |
 | Warning `no matching labelled theorem` | `CHEAT_TAC` came after another tactic and asked for a subgoal, or you exported the theorem without a name. |
 
 A failure never shows that a theorem is false.
+
+## Can I retry a large proof?
+
+After a rejection, the file launcher can inspect the machine's last
+record and the [stored graphs](src/task_limits.cpp). For example, a
+type substitution can require 100,663,292 visits but only 24 pending
+entries. The diagnostic counts each shared node once and adds its
+cost on every use. The number describes the work a successful check
+would need. A bad candidate may fail earlier. This is a best-effort
+hint with its own memory bound, outside the acceptance path.
+
+* For a stack limit, use `make goals-checker-deep` and run
+  `build/check-deep` with the same arguments. It uses the [self-check
+  image](SELF_CHECK.md). The binder stack grows from 1,024 to 8,192
+  frames, the substitution and free-variable stacks from 6,144 to
+  49,152 pending entries, and the definition work list from 3,072 to
+  24,576. The visit limits stay the same.
+* For a visit limit in `T`, `S` or `F`, try `make goals-checker-long`
+  and `timeout 5m build/check-long goals.50 allegedproof.50` on a known
+  input. This experimental build uses the same larger stack and removes
+  those three visit limits. Its traversals still unfold shared nodes.
+  A tiny input can take exponential time. The ordinary launcher never
+  retries it automatically. A timeout gives no verdict.
+* Neither variant removes the projection budget, the visit limit for
+  checking a definition or the other [format and resource
+  limits](TASKS.md#why-did-a-check-fail). All use the same C++ goals
+  adapter. `make test-task-limits` exercises the boundaries.
 
 ## What do I put in the files?
 

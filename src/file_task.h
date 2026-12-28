@@ -11,6 +11,9 @@ extern const struct vector ht_standard[3];
 
 struct file_result {
     uint64_t claims, required;
+#ifdef HT_TASK_LIMITS
+    char diagnosis[320];
+#endif
 };
 
 int ht_file_check(const uint8_t *data, size_t size, int huge,

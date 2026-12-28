@@ -248,7 +248,8 @@ machine rejection the tool reports the observed claim count and next
 outstanding pin, if any. A separate, best-effort scan can identify a
 line with an extra axiom or overlapping inferences, or suggest checking
 the last claim. These hints can be wrong and can take extra time and
-memory. Only the machine decides proof acceptance.
+memory. The launcher can also [identify some stack and visit limits](GOALS.md#can-i-retry-a-large-proof)
+from the rejected machine state. Only the machine decides proof acceptance.
 
 * Use one standalone [HOLTrace 1 file](DESIGN.md#file-semantics), ending
   in LF, with one inference per claim. Imported theorems from another

@@ -101,6 +101,12 @@ static void diagnose(View data,const Rows &rows,const Review &review,file_result
         cerr<<" (next pin "<<i+1<<", "<<review.labels[i]<<")";
     }
     cerr<<"\n";
+#ifdef HT_TASK_LIMITS
+    if (result.diagnosis[0]) {
+        cerr<<"diagnosis: "<<result.diagnosis<<"\n";
+        return;
+    }
+#endif
     // Best effort only. Never reinterpret a rejection as acceptance.
     Trace trace(data);
     try {
@@ -134,7 +140,8 @@ static int check(View trace,const Rows &rows,const Review &review,bool huge,bool
     absent.push_back(nullptr);
     std::vector<struct vector> pins;
     for (size_t i=1;i<rows.size();i++) pins.push_back(descriptor(rows[i]));
-    file_result result{0,UINT64_MAX};
+    file_result result{};
+    result.required=UINT64_MAX;
     int status=ht_file_check(reinterpret_cast<const uint8_t *>(trace.data()),
                              trace.size(),huge,descriptor(rows[0]),pins.data(),
                              pins.size(),absent.data(),&result);

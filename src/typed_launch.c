@@ -177,6 +177,10 @@ static int hints(struct context *ctx, const uint8_t *p, const uint8_t *end) {
 }
 
 #define VECTOR(x) ((struct vector){x,sizeof(x)/sizeof(*x)})
+#ifdef HT_TASK_LIMITS
+extern void ht_report_limit(const struct ht_inst *, uint64_t, const uint8_t *,
+                            size_t, const struct ht_pin *, struct file_result *);
+#endif
 #ifdef HT_FILE_TASK
 const struct vector ht_standard[3]={VECTOR(ht_eta),VECTOR(ht_select),VECTOR(ht_infinity)};
 
@@ -313,6 +317,10 @@ int main(int argc, char **argv) {
     uint64_t accepted=ht_cached(data,size,&ctx);
     result->claims=ctx.ext.checker.core.rules.nthms;
     result->required=ctx.required;
+#ifdef HT_TASK_LIMITS
+    if (accepted!=1)
+        ht_report_limit(&ctx.ext.checker,ctx.tag,data,size,ctx.remaining ? ctx.next : NULL,result);
+#endif
     return accepted==1 ? 0 : 100;
 #else
     if (goal.words!=ht_box) {
