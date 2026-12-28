@@ -11,23 +11,28 @@ export = b"b2!!fun\nb2@!fun\nc!=\ne@!0\ne#!0\nR0\nt!\n/!HTL_1\n"
 later = header + b"d!p\nb2!!fun\nb2@!fun\nc!=\ne@!0\ne#!0\nX!\nt!\nX0\nt0\n/@" + label
 
 
-def run(*parts, error=None):
+def run(*parts, error=None, target=None):
+    command = ["build/join-fermat"]
+    goal = label
+    if target is not None:
+        command.extend(["--target", target])
+        goal = target.encode() + b"\n"
     with tempfile.TemporaryDirectory() as td:
         paths = []
         for i, contents in enumerate(parts):
             path = Path(td, str(i))
             path.write_bytes(contents)
             paths.append(path)
-        result = subprocess.run(["build/join-fermat", *paths], capture_output=True, timeout=20)
+        result = subprocess.run([*command, *paths], capture_output=True, timeout=20)
         if not error:
             sidecar = Path(td, "positions")
-            check = subprocess.run(["build/join-fermat", "--origins", sidecar, *paths],
+            check = subprocess.run([*command, "--origins", sidecar, *paths],
                                    capture_output=True, check=True, timeout=20)
             assert result.stdout == check.stdout
             ids = [i for i, in struct.iter_unpack("=Q", sidecar.read_bytes())]
             assert len(ids) == check.stdout.count(b"\nt")
             src = b"".join(parts)
-            if check.stdout.endswith(b"S$\nt^\n/!" + label):
+            if check.stdout.endswith(b"S$\nt^\n/!" + goal):
                 assert ids.pop() == 2**64 - 1
             assert ids == sorted(set(ids)) and all(src[i-1:i+1] == b"\nt" for i in ids)
     if error:
@@ -35,7 +40,7 @@ def run(*parts, error=None):
         return
     assert result.returncode == 0, result.stderr
     output = result.stdout
-    assert output.count(b"\nX") == 3 and output.endswith(b"/!" + label)
+    assert output.count(b"\nX") == 3 and output.endswith(b"/!" + goal)
     assert b"HTL_" not in output
     subprocess.run(["build/holtrace-20261122/holtrace-verify"], input=output,
                    capture_output=True, check=True, timeout=20)
@@ -48,6 +53,10 @@ joined = run(base + export, later)
 assert joined == base + b"b2!!fun\nb2@!fun\nc!=\ne@!$\ne#!%\nR^\nt!\n" + b"/!" + label
 different = run(base + export, later.replace(b"/@", b"/!"))
 assert different.endswith(b"S$\nt^\n/!" + label)
+other = later.replace(label, b"ANOTHER_THEOREM\n")
+assert run(base + export, other, target="ANOTHER_THEOREM") == joined.replace(label, b"ANOTHER_THEOREM\n")
+run(base + export, other, target="HTL_1", error=b"import namespace")
+run(base + export, later, target="ANOTHER_THEOREM", error=b"unexpected segment name")
 run(base, later, error=b"unresolved import")
 run(base + export, later.replace(b"d!p", b"d!x"), error=b"unresolved import")
 run(base + export, later.replace(b"X!\nt!", b"X!\nt0"), error=b"wrong import")

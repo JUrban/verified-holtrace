@@ -18,7 +18,6 @@ template<class K, class V> using Map = std::unordered_map<K,V>;
 static constexpr Id none = std::numeric_limits<Id>::max();
 static constexpr char digits[] = "0123456789ABCDEFGHIJKLMNOPQRSTUV";
 static constexpr char shortid[] = " !@#$%^&*()";
-static constexpr char goal[] = "FERMAT_LAST_THEOREM";
 static const char *path;
 static size_t lineno;
 
@@ -161,6 +160,7 @@ struct Definition {
     Claim first, second;
 };
 struct Join {
+    string goal = "FERMAT_LAST_THEOREM";
     Writer out;
     Terms terms;
     Map<string,Id> symbols, types;
@@ -448,8 +448,16 @@ struct Join {
 
 int main(int argc, char **argv) {
     path = argv[0];
-    require(argc >= 2, "usage: join-fermat seg.0001.50 ... > joined.50");
+    require(argc >= 2, "usage: join-fermat [--target NAME] seg.0001.50 ... > joined.50");
     Join join;
+    if (string(argv[1]) == "--target") {
+        require(argc >= 4, "expected a theorem name and at least one segment");
+        join.goal = argv[2];
+        require(!join.goal.empty() && join.goal.rfind("HTL_",0) != 0,
+                "expected a nonempty target outside the HTL_ import namespace");
+        argc -= 2;
+        argv += 2;
+    }
     if (string(argv[1]) == "--contexts") {
         require(argc >= 4, "expected at least two traces");
         join.out.silent = true;
