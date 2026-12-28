@@ -46,6 +46,11 @@ make -C hol >make.log 2>&1 || { tail -12 make.log; exit 1; }
 cat >trace.ml <<DRIVER
 #use "hol.ml";;
 loadt "$dir/$file.ml";;
+#use "$work/label.ml";;
+DRIVER
+# The OCaml -init file itself is parsed before the HOL Light syntax
+# extension is loaded. Read uppercase theorem identifiers only afterwards.
+cat >label.ml <<DRIVER
 holtrace_nameonethm("$target",$target);;
 holtrace_stop();;
 print_endline "ATG_TRACE_DONE";;
