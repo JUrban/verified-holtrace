@@ -158,3 +158,81 @@ f2502f12bc26dec528e15fa8be6d7609133bae86f4108861e5959a12fa8e79a5  kept.50
 build/holtrace-task-large check --task abc.task kept.50 (first two lines)
 accepted task with 160 declaration checks
 permitted axioms: eta, choice, infinity
+
+RH_MAIN_RIEMANN_HYPOTHESIS, direct proof, joined through segment 55
+RH/seg.0055.50 RH_MAIN_RIEMANN_HYPOTHESIS 9f96882f1e8ad8c62710fe7248375f76a824e5bb889fc5458a39e108632918d5
+1946698 472264 940399 rh_riemann_hypothesis
+/-1CVS3 RH_MAIN_RIEMANN_HYPOTHESIS
+types=712648 terms=186184936 claims=100922126 axioms=3 constants=5052 typedefs=123 exports=237545 resolved=131738 repeated_declaration_claims=29227
+a0eee805f8a50a27d40523ca58581fc35cb0a5c436c14fcb2c7b2eee9eb380dd  pruned.50
+verified 1178278044 bytes, 139078581 lines, 302882 types, 68673268 terms, 35051247 infs, 35051182 thms, 113 typedefs
+C 38.95 6964652
+build/diagnose-goals --stream --expect 0 header-only.50 pruned.50
+proof or appendix rejected after 26007570 claims
+diagnosis: at claim 26007571, binder projection needs 16624 frames (stack limit 1024)
+try make holtrace-goals-large and build/holtrace-goals-large with the same arguments
+Command exited with non-zero status 100
+wall=19.50 rss=6569524
+exit 100
+build/holtrace-goals-large --stream --expect 0 header-only.50 pruned.50
+accepted 0 requests
+wall=24.30 rss=7775544
+exit 0
+
+RH_MAIN_RIEMANN_HYPOTHESIS, same statement in final segment 67
+RH/seg.0067.50 RH_MAIN_RIEMANN_HYPOTHESIS 9f96882f1e8ad8c62710fe7248375f76a824e5bb889fc5458a39e108632918d5
+1542996 1162268 2197907 rh_riemann_hypothesis
+/-BJPP RH_MAIN_RIEMANN_HYPOTHESIS
+types=879369 terms=220821476 claims=122708710 axioms=3 constants=5471 typedefs=125 exports=303159 resolved=161630 repeated_declaration_claims=37849
+4c23e71bea7be44e40fd912d348835bb2c04ecc241645f0a9340969c8afc6610  pruned.50
+verified 1435961670 bytes, 169520646 lines, 383913 types, 81847953 terms, 43644422 infs, 43644356 thms, 115 typedefs
+C 47.49 8243244
+build/diagnose-goals --stream --expect 0 header-only.50 pruned.50
+proof or appendix rejected after 26824639 claims
+diagnosis: at claim 26824640, binder projection needs 16625 frames (stack limit 1024)
+try make holtrace-goals-large and build/holtrace-goals-large with the same arguments
+Command exited with non-zero status 100
+wall=20.67 rss=7185136
+exit 100
+build/holtrace-goals-large --stream --expect 0 header-only.50 pruned.50
+accepted 0 requests
+wall=30.22 rss=9482484
+exit 0
+
+Raw trace measurements. Each directory provides the pruned.50 above.
+
+python3 benchmark/atg-binder.py beal-kept.50 23010065
+claim 23010065, 49925267 term slots
+digits 16610, value 10^5000
+one-based slots b'b2' 16577173, b'BIT0' 49429, both mod 32 = 21
+frames on this path: 13 + 1 + 16608 + 1 = 16623
+
+python3 benchmark/atg-binder.py flt-beal.50 23386221
+claim 23386221, 50761992 term slots
+digits 2027, value 10^610
+one-based slots b'c' 106609, b'BIT0' 49393, both mod 32 = 17
+frames on this path: 10 + 1 + 2026 + 1 = 2038
+
+python3 benchmark/atg-binder.py Beal/pruned.50 25290612
+claim 25290612, 50567139 term slots
+digits 16610, value 10^5000
+one-based slots b'b1' 16717294, b'BIT0' 51886, both mod 32 = 14
+frames on this path: 21 + 1 + 16608 + 1 = 16631
+
+python3 benchmark/atg-binder.py ABC/pruned.50 19159158
+claim 19159158, 39042188 term slots
+digits 16610, value 10^5000
+one-based slots b'b2' 15335147, b'_0' 46475, both mod 32 = 11
+frames on this path: 13 + 1 + 16610 + 1 = 16625
+
+python3 benchmark/atg-binder.py RH/pruned.50 26007571
+claim 26007571, 51601555 term slots
+digits 16610, value 10^5000
+one-based slots b'b' 72797, b'BIT0' 51645, both mod 32 = 29
+frames on this path: 14 + 1 + 16608 + 1 = 16624
+
+python3 benchmark/atg-binder.py RH-end/pruned.50 26824640
+claim 26824640, 52586467 term slots
+digits 16610, value 10^5000
+one-based slots b'b2' 17519910, b'BIT1' 51910, both mod 32 = 6
+frames on this path: 13 + 1 + 16610 + 1 = 16625

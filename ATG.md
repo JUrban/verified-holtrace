@@ -16,6 +16,28 @@ The published image has 1,024 frames. The self-check image has 8,192.
 Both reject safely. The new image with 65,536 frames accepts. The visit
 limits are unchanged.
 
+### Why is the path so deep?
+
+The proof contains [the number `10 EXP 5000`](https://github.com/hol-light-family/ATG/blob/2d23aa93afd961ca44e1eeb23c82df4419a9e749/Tensor/tr_tensor_diagonal_scale.ml#L42).
+Written as a HOL numeral, it contains **16,610 nested applications** of
+`BIT0` and `BIT1`. The bound variable `b2` and the opaque constant
+`BIT0` have different term IDs, 16,577,173 and 49,429. Both leave
+remainder 21 on division by 32. The [summary](src/project.S) therefore
+cannot rule out `b2` inside the numeral. The checker descends all the
+way to the last `BIT0` on that path. It still compares the full IDs.
+
+The peak consists of 13 frames above the numeral, one for `NUMERAL`,
+16,608 digit applications and one for the final `BIT0`. Memoising
+repeated visits would still leave this single path to traverse. The
+[raw trace measurement](benchmark/atg-binder.py) reconstructs the
+integer and counts these frames independently of the launcher. Its
+slot arithmetic assumes that the prefix has one named ID per term
+slot, as observed here. Run it on the declaration-retaining file.
+
+```sh
+python3 benchmark/atg-binder.py beal-kept.50 23010065
+```
+
 ## Which command should I use?
 
 For either pruning policy, start here from a checkout on x86-64 Linux
@@ -75,7 +97,9 @@ On the ordinary file `build/check` itself stops at line 55,294,357
 because an `A` record has no corresponding `t` before `D`. Changing its
 stack alone cannot fix that. The streaming engine gets further. The
 first stack rejection can move because pruning changes both the steps
-retained and the IDs used for the free-variable summary. All times are
+retained and the IDs used for the free-variable summary. On the ordinary
+file the first such path goes into [`10 EXP 610`](https://github.com/hol-light-family/ATG/blob/2d23aa93afd961ca44e1eeb23c82df4419a9e749/Tensor/tr_tensor_diagonal_host_simulate.ml#L225).
+The variable `c` and `BIT0` both set bit 17. All times are
 single runs with other work on the host. They are useful for estimating
 the cost of a check. See [RESULTS](RESULTS.md) for controlled comparisons
 on the earlier certificates.
@@ -137,3 +161,26 @@ build/check-large --expect 1 build/fermat-goals-kept.50 beal-kept.50
 script](benchmark/atg-check.sh) supplies a header-only goals file and
 requires zero requests. It exercises proof checking without asserting
 an independent interpretation of the named statement or its definitions.
+
+## What happened on other ATG traces?
+
+Each row is one ordinary pruning of a joined trace. Both Bernstein's
+verifier and the large streaming checker accepted the whole file.
+The claim number and frame count refer to the first rejection by the
+original streaming engine. Times are for the large streaming checker.
+
+| Trace | Claims checked | Rejected at claim | Frames needed | Large build |
+|---|---:|---:|---:|---:|
+| Beal, 62 segments | 38,329,313 | 25,290,612 | 16,631 | 33.84 s |
+| ABC | 28,334,823 | 19,159,158 | 16,625 | 18.68 s |
+| RH through segment 55 | 35,051,182 | 26,007,571 | 16,624 | 24.30 s |
+| RH through segment 67 | 43,644,356 | 26,824,640 | 16,625 | 30.22 s |
+
+All four paths reach into the same numeral, 10⁵⁰⁰⁰. The
+[run log](benchmark/atg.txt) gives the paths, inputs and hashes.
+These runs used the original exports with a final theorem label added
+on a copy after the OCaml driver failed to parse the name. The
+[corrected driver](scripts/atg-trace.sh) loads HOL syntax first.
+The RH session proves the same statement twice. We labelled it at
+each occurrence and joined up to that segment. The script runs the
+whole session.
