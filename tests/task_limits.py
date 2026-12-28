@@ -55,7 +55,8 @@ def run(directory):
 
     for name, capacity in [("check", 1024), ("check-deep", 8192), ("check-long", 8192)]:
         check(name, binder(capacity))
-        check(name, binder(capacity+1), f"needs {capacity+1} frames (stack limit {capacity})")
+        hint = [] if name == "check-long" else ["build/check-large"]
+        check(name, binder(capacity+1), f"needs {capacity+1} frames (stack limit {capacity})", *hint)
         check(name, repeated(4, "T")[:-3]+"t0\n", "inspect inference/claim 2")
     check("check-deep", binder(1025))
     for n, rule, peak, visits, limit in [

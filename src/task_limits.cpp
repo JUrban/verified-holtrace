@@ -94,6 +94,8 @@ void explain(const ht_inst &s,U tag,const uint8_t *data,size_t size,
     auto &p=s.projection;
     auto report=[&](const char *what,Work w,U pending,U visits) {
         if (w.peak<=pending && w.visits<=visits) return false;
+        result.retry_large = w.peak>pending && w.peak<=pending/frames*65536 &&
+                             w.visits<=visits;
         char budget[64]="";
         if (visits!=UINT64_MAX)
             std::snprintf(budget,sizeof budget,", limit %lu",visits);
@@ -151,10 +153,12 @@ void explain(const ht_inst &s,U tag,const uint8_t *data,size_t size,
                 !p.fuel ? "visit budget" : "store");
         } else if (n.tag==3) {
             Work w=Walk(s,'P',1u<<(n.a%32)).count(projected(n.b));
-            if (w.peak>frames)
+            if (w.peak>frames) {
+                result.retry_large = w.peak<=65536;
                 std::snprintf(result.diagnosis,sizeof result.diagnosis,
                     "at claim %lu, binder projection needs %lu frames (stack limit %lu)",
                     r.nthms+1,w.peak,frames);
+            }
         }
         return;
     }

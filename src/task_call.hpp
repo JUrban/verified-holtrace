@@ -153,6 +153,12 @@ static int check(View trace,const Rows &rows,const Review &review,bool huge,bool
         Formula(rows[0],arity).print(cout);
     } else if (status==100 && result.required!=UINT64_MAX) {
         diagnose(trace,rows,review,result);
+#if defined(HT_TASK_LIMITS) && !defined(HT_LONG_WALK)
+        if (result.retry_large)
+            cerr<<(announce ? "try make task-checker-large and build/holtrace-task-large"
+                            : "try make goals-checker-large and build/check-large")
+                <<" with the same arguments\n";
+#endif
     }
     return status;
 }

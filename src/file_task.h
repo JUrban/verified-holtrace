@@ -13,6 +13,7 @@ struct file_result {
     uint64_t claims, required;
 #ifdef HT_TASK_LIMITS
     char diagnosis[320];
+    int retry_large;
 #endif
 };
 
