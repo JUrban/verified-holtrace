@@ -137,6 +137,7 @@ def main():
     mode.add_argument("--thp", action="store_true", help="ask Linux for huge pages in the launcher")
     mode.add_argument("--multi", action="store_true")
     parser.add_argument("--fused", action="store_true", help="fuse application declaration steps")
+    parser.add_argument("--long-walk", action="store_true", help="deep build without T/S/F visit cutoffs")
     parser.add_argument("--deep", action="store_true", help="use a 384 KiB work stack")
     parser.add_argument("--framer-task", action="store_true", help="prove and emit the framer task")
     parser.add_argument("--requests", action="store_true", help="prove the raw-file streaming checker")
@@ -146,6 +147,10 @@ def main():
     parser.add_argument("--intro", action="store_true", help="prove the separate pruned-declaration engine")
     parser.add_argument("--sheet", action="store_true", help="prove the streaming declaration scan and combined checker")
     args = parser.parse_args()
+    if args.long_walk:
+        args.deep = True
+        if args.framer_task:
+            parser.error("--long-walk has no framer task")
     if args.prepare:
         if not args.checker:
             parser.error("--prepare needs --checker")
@@ -233,6 +238,8 @@ def main():
     if args.deep:
         import deep
         deep.specialize(root)
+        if args.long_walk:
+            deep.long_walk(root)
     if args.thp:
         once(root/"Makefile", "-DHT_WIDE -o $@ src/typed_launch.c",
              "-DHT_WIDE -DHT_THP -o $@ src/typed_launch.c")
@@ -278,7 +285,7 @@ def main():
             if args.late:
                 target = "typed-quartet" if args.quartet else "typed-marker" if args.marker else "typed-refs" if args.refs else "typed-late"
             if args.checker:
-                target = "typed-deep" if args.deep else "typed-fused" if args.fused else "typed-combined"
+                target = "typed-long" if args.long_walk else "typed-deep" if args.deep else "typed-fused" if args.fused else "typed-combined"
             count = 14
             pair = (out/"near.bin").read_bytes()
             if len(pair) != 115 or core.count(pair) != 3:
@@ -311,7 +318,7 @@ def main():
             if args.checker:
                 subprocess.run(["make", "link-checker"], cwd=root, check=True)
                 test_linked("verified-holtrace")
-                dest = "checker-deep" if args.deep else "checker-fused" if args.fused else "verified-holtrace"
+                dest = "checker-long" if args.long_walk else "checker-deep" if args.deep else "checker-fused" if args.fused else "verified-holtrace"
                 for suffix in ("", ".image", ".bin"):
                     install(out/("verified-holtrace"+suffix), build/(dest+suffix))
             if args.frame and not args.late:

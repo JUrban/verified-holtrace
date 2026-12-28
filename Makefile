@@ -2383,6 +2383,12 @@ fused-checker:
 .PHONY: fused-checker prove-fused
 prove-fused:
 	python3 scripts/wide.py --checker --fused --compose
+.PHONY: long-checker prove-long
+long-checker:
+	python3 scripts/wide.py --checker --long-walk
+prove-long:
+	python3 scripts/wide.py --checker --long-walk --compose
+
 .PHONY: deep-checker prove-deep link-deep-task
 deep-checker:
 	python3 scripts/wide.py --checker --deep

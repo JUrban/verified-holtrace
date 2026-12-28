@@ -59,3 +59,34 @@ def specialize(root):
         for n in (6200, 7000, 7001):
             new = new.replace(f"[{n}]", f"[{n+(SCALE-1)*6144}]")
         p.write_text(new)
+
+
+def long_walk(root):
+    """Keep the nonzero counter invariant in the structurally proved walks.
+
+    Use a three-byte register move to preserve instruction offsets and
+    proof step numbers. The proof still has to cover the zero branch for
+    arbitrary intermediate states. No changes to the fuel-inductive loops.
+    """
+    for name, count in (("tmatch", 2), ("smatch", 1), ("visit", 1)):
+        for path, before, after in (
+            (root/"src"/(name+".S"), "dec %rbp", "mov %rbp,%rbp"),
+            (root/"proof"/(name+".ml"), "0x48;0xff;0xcd", "0x48;0x89;0xed"),
+        ):
+            s = path.read_text()
+            if s.count(before) != count:
+                raise ValueError(f"unexpected decrement count in {path}")
+            path.write_text(s.replace(before, after))
+
+        # In each test the last failure was the visit boundary. Leave
+        # the pending stack and negative comparison tests in place.
+        path = root/"tests"/(name+".c")
+        s = path.read_text()
+        if name == "visit":
+            before, after = "expect(x,put(2,t,t),0);", "expect(x,put(2,t,t),1);"
+        else:
+            before, after = "assert(!MATCH(t,t));", "assert(MATCH(t,t));"
+        head, sep, tail = s.rpartition(before)
+        if not sep or "assert(" in tail or "expect(" in tail:
+            raise ValueError(f"unexpected boundary test in {path}")
+        path.write_text(head + after + tail)
