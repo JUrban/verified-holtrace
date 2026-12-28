@@ -132,7 +132,8 @@ hint with its own memory bound, outside the acceptance path.
   supplies its own stack. It has 65,536 frames for binder projection.
   For ordinary pruned proofs with missing type-definition claims use
   `make holtrace-goals-large` and `build/holtrace-goals-large --stream`
-  with the two files. See [the differences between interfaces](MANY.md).
+  with the two files. See [the ATG Fermat example](ATG.md) for both
+  pruning methods and [the differences between interfaces](MANY.md).
 * For a smaller increase, use `make goals-checker-deep` and run
   `build/check-deep` with the same arguments. It uses the [self-check
   image](SELF_CHECK.md). The binder stack grows from 1,024 to 8,192

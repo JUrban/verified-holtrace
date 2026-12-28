@@ -1,0 +1,139 @@
+# Checking the ATG proofs
+
+## What stopped the new Fermat proof?
+
+The checker ran out of **binder projection frames**. To compare terms
+up to renaming bound variables, the [projection routine](src/project.S)
+[closes the body of an abstraction](src/close.S). It can skip a whole
+subterm when a 32-bit summary rules out the variable. Otherwise it can
+need a frame at every level down a long path.
+
+On the [ATG](https://github.com/hol-light-family/ATG/tree/2d23aa93afd961ca44e1eeb23c82df4419a9e749)
+proof of `BEAL_FERMAT_DIRECT` pruned with the declaration claims retained,
+claim **23,010,065** needs **16,623 frames**. This reproduces the position
+[D. J. Bernstein reported](https://hol-light.zulipchat.com/#narrow/channel/473085-Math-challenges/topic/FLT/near/655783077).
+The published image has 1,024 frames. The self-check image has 8,192.
+Both reject safely. The new image with 65,536 frames accepts. The visit
+limits are unchanged.
+
+## Which command should I use?
+
+For either pruning policy, start here from a checkout on x86-64 Linux
+with the [usual build tools](README.md#try-it-yourself) and a C++17 compiler.
+No HOL Light installation is needed for checking.
+
+```sh
+make holtrace-goals-large
+build/holtrace-goals-large --stream --expect 1 tests/fermat-goals.50 flt-beal.50
+```
+
+This checks the file against the [independently written Fermat
+statement](tests/fermat-request.ml). The goal is the same as in the
+earlier Fermat project. The proof and declaration history can differ.
+The [two-file checker](MANY.md) checks definitions when they are
+introduced, so the ordinary pruner can omit their equation claims.
+Keep `build/holtrace-goals-search` next to the executable for automatic
+search. The old release, the paper's image hash and the `holtrace-goals-v3`
+tag stay unchanged.
+
+With the declaration claims retained you can also use the built-in
+Fermat task or the earlier [C++ goals interface](GOALS.md).
+
+```sh
+make large-checker
+build/checker-large fermat beal-kept.50
+
+make goals-checker-large
+build/check-large --expect 1 goals-kept.50 beal-kept.50
+```
+
+The latter command needs the declaration claims in **both** files.
+For a saved `.task` use `make task-checker-large` and
+`build/holtrace-task-large check --task X.task beal-kept.50`.
+
+## Why are there two claim numbers?
+
+The counts in [Bernstein's timing post](https://hol-light.zulipchat.com/#narrow/channel/473085-Math-challenges/topic/FLT/near/655765960)
+match our ordinary pruning run in all seven fields. The failure position
+in his later message matches our second run. We regenerated the exports.
+A matching count alone cannot establish byte identity with someone
+else's file. Use `sha256sum` and the [run log](benchmark/atg.txt) to
+identify a local copy.
+
+| Continuous export | Ordinary `holtrace-prune` | `scripts/task-prune.py` |
+|---|---:|---:|
+| Bytes | 1,115,839,118 | 1,116,017,710 |
+| Claims | 31,743,040 | 31,745,031 |
+| Type definitions | 99 | 103 |
+| First stack rejection observed | 23,386,221 (streaming) | 23,010,065 (`build/check`) |
+| Required binder frames there | 2,038 | 16,623 |
+| `build/holtrace-goals-large` with a separate goal | 30.94 s | 31.09 s |
+| `build/check-large` with a separate goal | Unsupported | 30.47 s |
+| Accepted with the built-in goal | Unsupported | 20.27 s (`build/checker-large`) |
+
+On the ordinary file `build/check` itself stops at line 55,294,357
+because an `A` record has no corresponding `t` before `D`. Changing its
+stack alone cannot fix that. The streaming engine gets further. The
+first stack rejection can move because pruning changes both the steps
+retained and the IDs used for the free-variable summary. All times are
+single runs with other work on the host. They are useful for estimating
+the cost of a check. See [RESULTS](RESULTS.md) for controlled comparisons
+on the earlier certificates.
+
+## Can I diagnose a rejection?
+
+```sh
+make diagnose-goals
+build/diagnose-goals --stream --expect 1 tests/fermat-goals.50 flt-beal.50
+```
+
+This diagnostic build has the ordinary **1,024-frame** streaming engine
+and is expected to reject the example. It adds [post-rejection
+diagnostics](src/task_limits.cpp) to the launcher. `build/check` and
+the task launchers include them by default. A diagnostic can report
+a stack or visit limit even when another check would also fail.
+It counts work on the shared graph after rejection. It cannot turn a
+failure into success.
+
+Each large launcher [supplies](src/startcall.S) a [private
+stack](src/scale_call.S) for one checker call. A 4 MiB reservation
+includes the 3 MiB work area. `make test-large-stack` exercises the
+boundary on a 512 KiB process stack. A long path can remain long even
+if repeated visits to the same subterm are cached. The [separate long
+walk experiment](GOALS.md#can-i-retry-a-large-proof) addresses visit
+limits in three other routines. Neither approach gives a completeness
+theorem. Rejection can still mean insufficient resources or a file
+outside the supported profile.
+
+## How can I reproduce the traces?
+
+Use the [proof build environment](REPRODUCE.md) with OCaml 4.14.1.
+Allow hours, tens of gigabytes of disk space and substantial RAM.
+The continuous export reached about 57 GiB here. The cut export uses
+far less memory during generation. The [script](scripts/atg-trace.sh)
+pins ATG and HOL Light, uses ATG's plain-kernel tracer, joins cut
+exports when needed, prunes one named theorem and runs Bernstein's
+verifier. Set `work` below to the printed work directory.
+
+```sh
+make setup
+scripts/atg-trace.sh Beal
+make diagnose-goals holtrace-goals-large
+benchmark/atg-check.sh Beal "$work/pruned.50"
+```
+
+To keep the declaration claims from the same continuous export, run
+
+```sh
+python3 scripts/task-prune.py "$work/full.50" BEAL_FERMAT_DIRECT -o beal-kept.50
+scripts/fermat-request.sh --keep-claims
+make goals-checker-large
+build/check-large --expect 1 build/fermat-goals-kept.50 beal-kept.50
+```
+
+`Beal-cuts` uses the same statement with segments joined before pruning.
+`ABC`, `RH` and `H10` select `ABC_ABC`, `RH_MAIN_RIEMANN_HYPOTHESIS` and
+`H10Q_NOT_DELTA1`. For these additional workloads the [comparison
+script](benchmark/atg-check.sh) supplies a header-only goals file and
+requires zero requests. It exercises proof checking without asserting
+an independent interpretation of the named statement or its definitions.

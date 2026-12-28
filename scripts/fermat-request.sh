@@ -11,8 +11,10 @@ if [[ $# == 1 && $1 == --with-arithmetic ]]; then
     names+=(REQUEST_EXP_ADD REQUEST_MULT_ASSOC REQUEST_DISTRIB REQUEST_LE_ANTISYM
             REQUEST_LE_REFL REQUEST_ADD_ASSOC REQUEST_ADD_SYM)
     out=fermat-arithmetic.50
+elif [[ $# == 1 && $1 == --keep-claims ]]; then
+    out=fermat-goals-kept.50
 elif (( $# )); then
-    echo "usage: $0 [--with-arithmetic]" >&2
+    echo "usage: $0 [--with-arithmetic|--keep-claims]" >&2
     exit 1
 fi
 work=$(mktemp -d "$base/request-flt.XXXXXXXX")
@@ -30,7 +32,11 @@ if grep -aE '(^|# *)(Error|Exception)(:| in)|Parse error|Unbound (value|module)'
     exit 1
 fi
 test "$(tail -1 holtrace-*.50)" = '/!REQUEST_FLT'
-"$base/holtrace-20261122/holtrace-prune" "${names[@]}" <holtrace-*.50 >goals.50
+if [[ $out == fermat-goals-kept.50 ]]; then
+    (cd "$base/.." && python3 scripts/task-prune.py "$work"/holtrace-*.50 REQUEST_FLT -o "$work/goals.50")
+else
+    "$base/holtrace-20261122/holtrace-prune" "${names[@]}" <holtrace-*.50 >goals.50
+fi
 mv goals.50 "$base/$out"
 cd "$base"
 sha256sum "$out"
