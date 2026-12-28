@@ -1,4 +1,4 @@
-"""Specialize the shared 48 KiB work stack to 384 KiB or 3 MiB for deep terms.
+"""Specialize the shared 48 KiB work stack for deep terms.
 
 Apply inside the combined checker's private build directory. The stack
 also holds arrays of word pairs or words in the iterative matchers.
@@ -6,7 +6,22 @@ The instruction lengths and the visit budgets stay the same.
 """
 import re
 
+# stack_profile.py specializes these two settings in a private copy.
+LARGE_FRAMES = 65536
+LONG_PROFILE = False
+
+
+def frame_scale(frames):
+    # Keep the fixed entry witness in goals_example.ml disjoint from
+    # the vectors below 0x450000. A frame consumes 48 bytes.
+    if frames % 1024 or not 1024 <= frames <= 2097152:
+        raise ValueError("use a multiple of 1024 frames from 1024 through 2097152")
+    return frames // 1024
+
+
 def specialize(root, scale=8):
+    if scale == 1:
+        return
     OFFSET = (scale - 1) * 49152
     # Complete frame sizes include saved registers and local variables.
     FRAME = (49152,49160,49168,49176,49192,49200,49208,49216,49224,49232,

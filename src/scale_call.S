@@ -11,7 +11,10 @@ ht_scale_call:
     /* As in startcall.S, supply a private stack for this one call. */
     .pushsection .bss
     .balign 4096
-    .skip 4194304
+#ifndef HT_STACK_BYTES
+#define HT_STACK_BYTES 4194304
+#endif
+    .skip HT_STACK_BYTES
 .Lwork_end:
     .popsection
     mov r11, rsp

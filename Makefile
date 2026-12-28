@@ -2405,6 +2405,14 @@ prove-large:
 prove-goals-large:
 	python3 scripts/wide.py --checker --large-stack --compose --sheet
 
+# Independent specializations never overwrite the released engines.
+.PHONY: prove-goals-profile
+FRAMES ?= 65536
+LONG_WALK ?= 0
+prove-goals-profile: checker
+	python3 scripts/intro.py
+	python3 scripts/stack_profile.py $(FRAMES) $(if $(filter 1,$(LONG_WALK)),--long-walk)
+
 .PHONY: long-checker prove-long
 long-checker:
 	python3 scripts/wide.py --checker --long-walk

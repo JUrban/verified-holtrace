@@ -243,12 +243,13 @@ def main():
         fused.specialize(root)
     if args.deep:
         import deep
-        deep.specialize(root, 64 if args.large_stack else 8)
-        if args.long_walk:
+        deep.specialize(root, deep.frame_scale(deep.LARGE_FRAMES) if args.large_stack else 8)
+        if args.long_walk or (args.large_stack and deep.LONG_PROFILE):
             deep.long_walk(root)
         if args.large_stack:
+            stack = 48 * deep.LARGE_FRAMES + 2**20
             once(root/"Makefile", "-o build/verified-holtrace src/typed_launch.c",
-                 "-DHT_LARGE_STACK -o build/verified-holtrace src/typed_launch.c")
+                 f"-DHT_LARGE_STACK -DHT_STACK_BYTES={stack} -o build/verified-holtrace src/typed_launch.c")
     if args.thp:
         once(root/"Makefile", "-DHT_WIDE -o $@ src/typed_launch.c",
              "-DHT_WIDE -DHT_THP -o $@ src/typed_launch.c")
