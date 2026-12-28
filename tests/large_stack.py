@@ -20,6 +20,12 @@ with tempfile.TemporaryDirectory() as tmp:
     proof = Path(tmp)/"proof.50"
     for depth in (16625, 65536, 65537):
         text = binder(depth)
+        proof.write_text(text)
+        r = subprocess.run(["build/diagnose-goals", "--stream", "--expect", "0", goals, proof],
+                           capture_output=True, text=True, timeout=30)
+        assert r.returncode == 100 and not r.stdout, r
+        assert f"needs {depth} frames (stack limit 1024)" in r.stderr, r
+        assert ("try make holtrace-goals-large" in r.stderr) == (depth <= 65536), r
         for wrong in (False, True):
             proof.write_text(text[:-3]+"t0\n" if wrong else text)
             for cmd in (["build/check-large"], ["build/holtrace-goals-large", "--stream"]):

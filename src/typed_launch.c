@@ -177,10 +177,6 @@ static int hints(struct context *ctx, const uint8_t *p, const uint8_t *end) {
 }
 
 #define VECTOR(x) ((struct vector){x,sizeof(x)/sizeof(*x)})
-#ifdef HT_TASK_LIMITS
-extern void ht_report_limit(const struct ht_inst *, uint64_t, const uint8_t *,
-                            size_t, const struct ht_pin *, struct file_result *);
-#endif
 #ifdef HT_FILE_TASK
 const struct vector ht_standard[3]={VECTOR(ht_eta),VECTOR(ht_select),VECTOR(ht_infinity)};
 

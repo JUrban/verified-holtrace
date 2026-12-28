@@ -17,6 +17,13 @@ struct file_result {
 #endif
 };
 
+#ifdef HT_TASK_LIMITS
+struct ht_inst;
+struct ht_pin;
+extern void ht_report_limit(const struct ht_inst *, uint64_t, const uint8_t *,
+                            size_t, const struct ht_pin *, struct file_result *);
+#endif
+
 int ht_file_check(const uint8_t *data, size_t size, int huge,
                   struct vector goal, const struct vector *pins, size_t count,
                   const char *const *absent, struct file_result *result);

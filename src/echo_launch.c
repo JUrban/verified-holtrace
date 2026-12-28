@@ -229,7 +229,7 @@ int main(int argc, char **argv) {
     front.proof_length=bs.len;
     front.avx=__builtin_cpu_supports("avx") && !getenv("HT_SCALAR");
 #endif
-    struct file_result result={0,0};
+    struct file_result result={0};
 #ifdef HT_RESERVE
     int status=arena_check(file,bs.len+size,huge,rows,count,&result);
 #else
@@ -240,8 +240,18 @@ int main(int argc, char **argv) {
     if (status || answer.accepted!=1 || !answer.code) {
         if (result.claims)
             fprintf(stderr,"proof or appendix rejected after %" PRIu64 " claims\n",result.claims);
-        else if (explain) diagnose(front.files,front.count,arena,arena+bytes,program,ticks);
-        else fprintf(stderr,"rejected before the first proof claim (try --diagnose)\n");
+#ifdef HT_TASK_LIMITS
+        if (result.diagnosis[0]) {
+            fprintf(stderr,"diagnosis: %s\n",result.diagnosis);
+            if (result.retry_large)
+                fputs("try make holtrace-goals-large and build/holtrace-goals-large with the same arguments\n",stderr);
+            return status ? status : 100;
+        }
+#endif
+        if (!result.claims) {
+            if (explain) diagnose(front.files,front.count,arena,arena+bytes,program,ticks);
+            else fprintf(stderr,"rejected before the first proof claim (try --diagnose)\n");
+        }
         return status ? status : 100;
     }
     return report(answer.code,expect,expected);

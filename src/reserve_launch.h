@@ -98,5 +98,16 @@ static int arena_check(const uint8_t *file, size_t length, int huge,
     answer=ht_scale_call(file,length,base,&front,&d);
     memcpy(&result->claims,base+176,8);
     memcpy(&result->required,base+504,8);
+#ifdef HT_TASK_LIMITS
+    /* Optional diagnostic executable only. This branch cannot accept. */
+    if (answer.accepted!=1) {
+        uint64_t tag, remaining;
+        memcpy(&tag,base+HT_LAST_TAG,8);
+        memcpy(&remaining,base+HT_REMAINING,8);
+        const struct ht_pin *next=remaining && remaining<=d.count ?
+            d.names+(d.count-remaining) : NULL;
+        ht_report_limit((const struct ht_inst *)base,tag,file,length,next,result);
+    }
+#endif
     return answer.accepted==1 ? 0 : 100;
 }
