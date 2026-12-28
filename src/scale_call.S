@@ -7,6 +7,17 @@
 .global ht_scale_call
 .type ht_scale_call,@function
 ht_scale_call:
+#ifdef HT_LARGE_STACK
+    /* As in startcall.S, supply a private stack for this one call. */
+    .pushsection .bss
+    .balign 4096
+    .skip 4194304
+.Lwork_end:
+    .popsection
+    mov r11, rsp
+    lea rsp, [rip + .Lwork_end]
+    push r11
+#endif
     push rbp
     push rbx
     push r12
@@ -39,6 +50,9 @@ ht_scale_call:
     pop r12
     pop rbx
     pop rbp
+#ifdef HT_LARGE_STACK
+    mov rsp, [rsp]
+#endif
     ret
 .size ht_scale_call,.-ht_scale_call
 
@@ -71,7 +85,9 @@ ht_scale_relay:
 .global ht_class_data
 .type ht_class_data,@object
 ht_class_data:
-#ifdef HT_INTRO
+#ifdef HT_LARGE_STACK
+    .incbin "build/intro-large.image"
+#elif defined(HT_INTRO)
     .incbin "build/intro.image"
 #else
     .incbin "build/verified-holtrace.image"

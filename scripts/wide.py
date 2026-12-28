@@ -246,6 +246,9 @@ def main():
         deep.specialize(root, 64 if args.large_stack else 8)
         if args.long_walk:
             deep.long_walk(root)
+        if args.large_stack:
+            once(root/"Makefile", "-o build/verified-holtrace src/typed_launch.c",
+                 "-DHT_LARGE_STACK -o build/verified-holtrace src/typed_launch.c")
     if args.thp:
         once(root/"Makefile", "-DHT_WIDE -o $@ src/typed_launch.c",
              "-DHT_WIDE -DHT_THP -o $@ src/typed_launch.c")

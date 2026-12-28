@@ -252,7 +252,8 @@ clean:
 	rm -f build/{scale-launch.o,scale-memory.o,scale-call.o,scale_relay.o,scale_relay.bin}
 	rm -f build/{requests-arena,reserve-launch.o,reserve-call.o,reserve.o,reserve.bin}
 	rm -f build/{holtrace-goals,holtrace-goals-legacy,holtrace-goals-intro,test-sheet-scan,deck.o,sheet*.o,goals-launch.o,goals-call.o,reserve-test}
-	rm -f build/{check-deep,check-long,checker-long}{,.image,.bin}
+	rm -f build/holtrace-goals-large build/intro-large.{image,bin}
+	rm -f build/{check-deep,check-long,checker-long,checker-large,check-large}{,.image,.bin}
 	rm -f build/{checker-deep{,.image,.bin},check-framer-deep{,.image,.bin},check-framer.bin,deep-framer.tokens,framer.sexp,depth,deep-include/framer-goal.h}
 	rm -f build/{archive,archive.image,shorten,sequents,redirect,blocks,shortening-fermat.json}
 	rm -f build/{framer.tokens,framer-goal.h,check-framer,check-framer.image,proof-counts.json}
@@ -2272,13 +2273,15 @@ link-checker: build/startup.bin build/digits.bin build/short.bin build/typed-goa
 	tail -c +641 build/verified-holtrace.image >build/verified-holtrace.bin
 	cmp build/typed.bin build/verified-holtrace.bin
 # Optional file-based task launcher. Reuse the published image verbatim.
-.PHONY: task-checker task-checker-deep link-task-checker test-task-checker goals-checker goals-checker-deep goals-checker-long test-task-limits test-goals-checker
+.PHONY: task-checker task-checker-deep link-task-checker test-task-checker goals-checker goals-checker-deep goals-checker-long goals-checker-large test-task-limits test-goals-checker
 goals-checker: checker
 	$(MAKE) link-task-checker TASK_BIN=build/check TASK_SOURCE=src/check_goals.cpp
 goals-checker-deep: deep-checker
 	$(MAKE) link-task-checker TASK_CORE=build/checker-deep TASK_BIN=build/check-deep TASK_SOURCE=src/check_goals.cpp TASK_SHA=f07f130415120878937e38c1dde33c5f4f29f7956b6c633ca33ad3d466775b99
 goals-checker-long: long-checker
 	$(MAKE) link-task-checker TASK_CORE=build/checker-long TASK_BIN=build/check-long TASK_SOURCE=src/check_goals.cpp TASK_SHA=3411f9336e395fa3fcac22cf52b948648c4bdcab50029f87dd03e096ce7258e1
+goals-checker-large: large-checker
+	$(MAKE) link-task-checker TASK_CORE=build/checker-large TASK_BIN=build/check-large TASK_SOURCE=src/check_goals.cpp TASK_SHA=ef71d550ebcf61bcb249d5015b0b6bb0dfa4b6ce7c96dc486daa2685a866ee35
 test-task-limits: goals-checker goals-checker-deep goals-checker-long
 	python3 tests/task_limits.py
 test-goals-checker: goals-checker
@@ -2291,10 +2294,11 @@ TASK_CORE = build/verified-holtrace
 TASK_BIN = build/holtrace-task
 TASK_SOURCE = src/file_task.cpp
 TASK_SHA = a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f
-TASK_LIMITS = -DHT_TASK_FRAMES=$(if $(filter build/checker-deep build/checker-long,$(TASK_CORE)),8192,1024) $(if $(filter build/checker-long,$(TASK_CORE)),-DHT_LONG_WALK)
+TASK_FRAMES = $(if $(filter build/checker-large,$(TASK_CORE)),65536,$(if $(filter build/checker-deep build/checker-long,$(TASK_CORE)),8192,1024))
+TASK_LIMITS = -DHT_TASK_FRAMES=$(TASK_FRAMES) $(if $(filter build/checker-long,$(TASK_CORE)),-DHT_LONG_WALK)
 link-task-checker: build/startup.bin build/digits.bin build/short.bin build/typed-goals.h
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_WIDE -DHT_STARTUP -DHT_HINT_SCAN -DHT_ADAPT -DHT_PAGE_OPTION -DHT_FILE_TASK -DHT_TASK_LIMITS -c src/typed_launch.c -o $(TASK_BIN)-launch.o
-	$(CC) -DHT_START_CORE='"$(TASK_CORE).bin"' -c src/startcall.S -o $(TASK_BIN)-call.o
+	$(CC) $(if $(filter build/checker-large,$(TASK_CORE)),-DHT_LARGE_STACK) -DHT_START_CORE='"$(TASK_CORE).bin"' -c src/startcall.S -o $(TASK_BIN)-call.o
 	$(CXX) $(CFLAGS) -std=c++17 -DHT_TASK_LIMITS $(TASK_LIMITS) $(TASK_SOURCE) src/task_limits.cpp $(TASK_BIN)-launch.o $(TASK_BIN)-call.o -o $(TASK_BIN)
 	objcopy -O binary -j .ht_start $(TASK_BIN) $(TASK_BIN).image
 	cmp $(TASK_CORE).image $(TASK_BIN).image
@@ -2727,13 +2731,28 @@ build/sheet-runtime.o: src/sheet_runtime.S src/requests.S src/sheet.S src/deck.S
 	$(CC) -DHT_SHEET -c $< -o $@
 build/sheet-diagnostic.o: src/requests.S | build
 	$(CC) -DHT_SHEET -DRQ_DIAGNOSTIC -c $< -o $@
-link-holtrace-goals: build/deck.o build/sheet.o build/sheet-rq.o build/sheet-runtime.o build/sheet-diagnostic.o build/scale_relay.bin build/reserve.bin build/typed-goals.h build/anchors.h
-	python3 scripts/intro.py
-	$(CC) -DHT_RESERVE -DHT_INTRO -DHT_SHEET -c src/scale_call.S -o build/sheet-call.o
-	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_RESERVE -DHT_GOALS -DHT_INTRO -DHT_SHEET -c src/echo_launch.c -o build/sheet-launch.o
+# The large-stack variant shares the search executable and all front-end
+# objects. Its private work stack belongs to the single-call adapter.
+.PHONY: holtrace-goals-large link-holtrace-goals-large
+holtrace-goals-large: large-checker
+	$(MAKE) link-holtrace-goals-large
+link-holtrace-goals-large: SHEET_LARGE = -DHT_LARGE_STACK
+link-holtrace-goals-large: SHEET_SUFFIX = -large
+link-holtrace-goals-large: SHEET_OPTION = --large
+link-holtrace-goals-large link-holtrace-goals: build/deck.o build/sheet.o build/sheet-rq.o build/sheet-runtime.o build/sheet-diagnostic.o build/scale_relay.bin build/reserve.bin build/typed-goals.h build/anchors.h link-holtrace-goals-search
+	python3 scripts/intro.py $(SHEET_OPTION)
+	$(CC) -DHT_RESERVE -DHT_INTRO -DHT_SHEET $(SHEET_LARGE) -c src/scale_call.S -o build/sheet$(SHEET_SUFFIX)-call.o
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_RESERVE -DHT_GOALS -DHT_INTRO -DHT_SHEET -c src/echo_launch.c -o build/sheet$(SHEET_SUFFIX)-launch.o
+	$(CC) $(CFLAGS) build/sheet$(SHEET_SUFFIX)-launch.o build/sheet$(SHEET_SUFFIX)-call.o build/sheet-runtime.o build/sheet-diagnostic.o -o build/holtrace-goals$(SHEET_SUFFIX)
+	python3 scripts/check-requests-image.py --goals$(SHEET_SUFFIX)
+.PHONY: link-holtrace-goals-search test-large-stack
+link-holtrace-goals-search: build/typed-goals.h build/anchors.h
 	$(CC) $(CFLAGS) -Ibuild -c src/echo_search.c -o build/sheet-search.o
 	$(CXX) $(CFLAGS) -std=c++17 -Ibuild -DHT_GOALS -DHT_INTRO -DHT_SHEET src/echo_propose.cpp build/sheet-search.o -o build/holtrace-goals-search
-	$(CC) $(CFLAGS) build/sheet-launch.o build/sheet-call.o build/sheet-runtime.o build/sheet-diagnostic.o -o build/holtrace-goals
+test-large-stack: goals-checker-large holtrace-goals-large
+	python3 tests/goals.py --binary build/check-large
+	python3 tests/goal-intro.py --goals --large
+	python3 tests/large_stack.py
 test-holtrace-goals: holtrace-goals build/reserve-test test-sheet-scan
 	python3 scripts/check-requests-image.py --goals
 	build/reserve-test

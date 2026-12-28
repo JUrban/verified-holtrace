@@ -8,6 +8,8 @@ import tempfile
 
 root = Path(__file__).resolve().parents[1]
 exe = root/"build"/("holtrace-goals" if "--goals" in sys.argv else "holtrace-goals-intro")
+if "--large" in sys.argv:
+    exe = root/"build"/"holtrace-goals-large"
 header = b"HOLTrace 1\n"
 
 

@@ -3,21 +3,23 @@
 
 from hashlib import sha256
 from pathlib import Path
+from intro import BASE, IMAGE, LARGE_BASE, LARGE_IMAGE
 import re
 import struct
 import subprocess
 import sys
 
 root = Path(__file__).resolve().parents[1]
-sheet = sys.argv[1:2] == ["--goals"]
+large = sys.argv[1:2] == ["--goals-large"]
+sheet = large or sys.argv[1:2] == ["--goals"]
 legacy = sys.argv[1:2] == ["--legacy"]
-intro = sys.argv[1:2] in (["--intro"], ["--goals"])
+intro = sheet or sys.argv[1:2] == ["--intro"]
 goals = intro or legacy
 arena = goals or sys.argv[1:2] == ["--arena"]
 echo = arena or sys.argv[1:2] == ["--many"]
 scale = echo or sys.argv[1:2] == ["--scale"]
 args = sys.argv[2:] if scale else sys.argv[1:]
-default = ("holtrace-goals-legacy" if legacy else "holtrace-goals-intro" if "--intro" in sys.argv else "holtrace-goals" if goals else "requests-arena" if arena else
+default = ("holtrace-goals-large" if large else "holtrace-goals-legacy" if legacy else "holtrace-goals-intro" if "--intro" in sys.argv else "holtrace-goals" if goals else "requests-arena" if arena else
            "requests-many" if echo else "requests-large" if scale else "requests")
 exe = Path(args[0]) if args else root / "build" / default
 
@@ -103,12 +105,14 @@ if scale:
     if relay != bytes(int(x, 16) for x in re.findall(r"0x[0-9a-f]{2}", literal)):
         raise SystemExit("scale_relay.o differs from the HOL byte literal")
     ip = check("ht_scale_relay", ".ht_scale", relay)
-    image = (root / "build" / "verified-holtrace.image").read_bytes()
-    if sha256(image).hexdigest() != "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f":
+    source = "checker-large" if large else "verified-holtrace"
+    image = (root / "build" / (source + ".image")).read_bytes()
+    if sha256(image).hexdigest() != (LARGE_BASE if large else BASE):
         raise SystemExit("changed streaming engine")
     if intro:
-        image = (root / "build" / "intro.image").read_bytes()
-        if sha256(image).hexdigest() != "f2b41c2d5838a168b634357fe2705e5e4c5ae2e062ed1cbbe440de0367a5f72e":
+        source = "intro-large" if large else "intro"
+        image = (root / "build" / (source + ".image")).read_bytes()
+        if sha256(image).hexdigest() != (LARGE_IMAGE if large else IMAGE):
             raise SystemExit("changed declaration engine")
     if check("ht_class_data", ".ht_scale", image) != ip + 64:
         raise SystemExit("unexpected jump target")

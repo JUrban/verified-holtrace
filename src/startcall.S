@@ -4,6 +4,18 @@
 .global ht_cached
 .type ht_cached,@function
 ht_cached:
+#ifdef HT_LARGE_STACK
+    /* One call per process. Keep the 3 MiB checker workspace off the
+       process stack, with room for saved registers, calls and signals. */
+    .pushsection .bss
+    .balign 4096
+    .skip 4194304
+.Lwork_end:
+    .popsection
+    mov %rsp,%r11
+    lea .Lwork_end(%rip),%rsp
+    push %r11
+#endif
     push %rbp
     push %r14
     push %r15
@@ -11,6 +23,9 @@ ht_cached:
     pop %r15
     pop %r14
     pop %rbp
+#ifdef HT_LARGE_STACK
+    mov (%rsp),%rsp
+#endif
     ret
 .size ht_cached, .-ht_cached
 
