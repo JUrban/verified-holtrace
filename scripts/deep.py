@@ -10,7 +10,7 @@ def specialize(root, scale=8):
     OFFSET = (scale - 1) * 49152
     # Complete frame sizes include saved registers and local variables.
     FRAME = (49152,49160,49168,49176,49192,49200,49208,49216,49224,49232,
-             49528,49536,49544,49688)
+             49528,49536,49544,49688,49696)
     SIZES = {n: n+OFFSET for n in FRAME}
     SIZES.update({n: scale*n for n in (1024, 3072, 6144, 24576)})
     SIZES.update({3071: scale*3072-1, 6145: scale*6144+1})
