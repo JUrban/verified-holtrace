@@ -135,7 +135,8 @@ hint with its own memory bound, outside the acceptance path.
   24,576. The visit limits stay the same.
 * For a visit limit in `T`, `S` or `F`, try `make goals-checker-long`
   and `timeout 5m build/check-long goals.50 allegedproof.50` on a known
-  input. This experimental build uses the same larger stack and removes
+  input. The [separately proved build](benchmark/prove-long.txt) uses
+  the same larger stack and removes
   those three visit limits. Its traversals still unfold shared nodes.
   A tiny input can take exponential time. The ordinary launcher never
   retries it automatically. A timeout gives no verdict.
@@ -143,6 +144,14 @@ hint with its own memory bound, outside the acceptance path.
   checking a definition or the other [format and resource
   limits](TASKS.md#why-did-a-check-fail). All use the same C++ goals
   adapter. `make test-task-limits` exercises the boundaries.
+
+`make prove-long` replays `HT_START_TASK_MACHINE` on the long image.
+Relative to the deep image, [four instructions](scripts/deep.py) that
+decrement a visit counter become same-length register moves. Each
+counter stays nonzero. The proofs of termination for those loops
+already follow the structure of the inputs. The theorem covers the
+task and augmented file supplied by the adapter. For a theorem on
+the two original files see [the separate goals program](MANY.md).
 
 ## What do I put in the files?
 
