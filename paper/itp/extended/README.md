@@ -29,7 +29,7 @@ checker, and follows one record through every layer. Every `file:line`
 reference in it links to revision
 [`c51d02a`](https://github.com/JUrban/verified-holtrace/tree/c51d02a5ff7450970011f755d38aeca809b6ab46).
 Appendix D links to [`aa53c4e`](https://github.com/JUrban/verified-holtrace/tree/aa53c4e32be014639aae547dd1aa7fee75be278d)
-and Appendix E to [`138acc6`](https://github.com/JUrban/verified-holtrace/tree/138acc6d6ac105af20cdcab8fb96870e7150dd67).
+and Appendix E to [`732ce8a`](https://github.com/JUrban/verified-holtrace/tree/732ce8a2c201c6e8635ffe60560e31d212502838).
 
 ## Build
 
