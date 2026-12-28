@@ -1,4 +1,4 @@
-"""Specialize the shared 48 KiB work stack to 384 KiB for deep terms.
+"""Specialize the shared 48 KiB work stack to 384 KiB or 3 MiB for deep terms.
 
 Apply inside the combined checker's private build directory. The stack
 also holds arrays of word pairs or words in the iterative matchers.
@@ -6,18 +6,16 @@ The instruction lengths and the visit budgets stay the same.
 """
 import re
 
-SCALE = 8
-OFFSET = (SCALE - 1) * 49152
-# Complete frame sizes include saved registers and local variables.
-FRAME = (49152,49160,49168,49176,49192,49200,49208,49216,49224,49232,
-         49528,49536,49544,49688)
-SIZES = {n: n+OFFSET for n in FRAME}
-SIZES.update({n: SCALE*n for n in (1024, 3072, 6144, 24576)})
-SIZES.update({3071: SCALE*3072-1, 6145: SCALE*6144+1})
-DECIMAL = re.compile(r"\b(" + "|".join(map(str,SIZES)) + r")\b")
+def specialize(root, scale=8):
+    OFFSET = (scale - 1) * 49152
+    # Complete frame sizes include saved registers and local variables.
+    FRAME = (49152,49160,49168,49176,49192,49200,49208,49216,49224,49232,
+             49528,49536,49544,49688)
+    SIZES = {n: n+OFFSET for n in FRAME}
+    SIZES.update({n: scale*n for n in (1024, 3072, 6144, 24576)})
+    SIZES.update({3071: scale*3072-1, 6145: scale*6144+1})
+    DECIMAL = re.compile(r"\b(" + "|".join(map(str,SIZES)) + r")\b")
 
-
-def specialize(root):
     def adjust(s):
         return DECIMAL.sub(lambda m: str(SIZES[int(m[0])]), s)
 
@@ -38,7 +36,7 @@ def specialize(root):
         old = p.read_text()
         new = adjust(old)
         if p.name in ("close_join.ml", "mask_join.ml"):
-            new = new.replace("size <= 65536", f"size <= {65536*SCALE}")
+            new = new.replace("size <= 65536", f"size <= {65536*scale}")
         for value in expected:
             # For 1024 require the MOV R8D prefix as well.
             def octets(n):
@@ -57,7 +55,7 @@ def specialize(root):
         p = root/"tests"/name
         new = adjust(p.read_text())
         for n in (6200, 7000, 7001):
-            new = new.replace(f"[{n}]", f"[{n+(SCALE-1)*6144}]")
+            new = new.replace(f"[{n}]", f"[{n+(scale-1)*6144}]")
         p.write_text(new)
 
 

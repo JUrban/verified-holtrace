@@ -2391,6 +2391,14 @@ fused-checker:
 .PHONY: fused-checker prove-fused
 prove-fused:
 	python3 scripts/wide.py --checker --fused --compose
+.PHONY: large-checker prove-large prove-goals-large
+large-checker:
+	python3 scripts/wide.py --checker --large-stack
+prove-large:
+	python3 scripts/wide.py --checker --large-stack --compose
+prove-goals-large:
+	python3 scripts/wide.py --checker --large-stack --compose --sheet
+
 .PHONY: long-checker prove-long
 long-checker:
 	python3 scripts/wide.py --checker --long-walk

@@ -138,6 +138,7 @@ def main():
     mode.add_argument("--multi", action="store_true")
     parser.add_argument("--fused", action="store_true", help="fuse application declaration steps")
     parser.add_argument("--long-walk", action="store_true", help="deep build without T/S/F visit cutoffs")
+    parser.add_argument("--large-stack", action="store_true", help="use a 3 MiB work stack")
     parser.add_argument("--deep", action="store_true", help="use a 384 KiB work stack")
     parser.add_argument("--framer-task", action="store_true", help="prove and emit the framer task")
     parser.add_argument("--requests", action="store_true", help="prove the raw-file streaming checker")
@@ -147,6 +148,10 @@ def main():
     parser.add_argument("--intro", action="store_true", help="prove the separate pruned-declaration engine")
     parser.add_argument("--sheet", action="store_true", help="prove the streaming declaration scan and combined checker")
     args = parser.parse_args()
+    if args.large_stack:
+        args.deep = True
+        if args.long_walk or args.framer_task:
+            parser.error("--large-stack requires a separate build")
     if args.long_walk:
         args.deep = True
         if args.framer_task:
@@ -172,8 +177,9 @@ def main():
     if args.many:
         args.requests = True
     if args.requests and (not args.checker or not args.compose or args.fused or
-                          args.deep or args.framer_task or args.prepare):
-        parser.error("--requests needs --checker --compose with the published image")
+                          (args.deep and not (args.large_stack and args.sheet)) or
+                          args.framer_task or args.prepare):
+        parser.error("--requests needs --checker --compose, with --large-stack only for --sheet")
     if args.checker:
         if args.filter or args.multi or args.thp or args.prove:
             parser.error("--checker supports a standalone build, --profile or --compose")
@@ -237,7 +243,7 @@ def main():
         fused.specialize(root)
     if args.deep:
         import deep
-        deep.specialize(root)
+        deep.specialize(root, 64 if args.large_stack else 8)
         if args.long_walk:
             deep.long_walk(root)
     if args.thp:
@@ -285,7 +291,7 @@ def main():
             if args.late:
                 target = "typed-quartet" if args.quartet else "typed-marker" if args.marker else "typed-refs" if args.refs else "typed-late"
             if args.checker:
-                target = "typed-long" if args.long_walk else "typed-deep" if args.deep else "typed-fused" if args.fused else "typed-combined"
+                target = "typed-large" if args.large_stack else "typed-long" if args.long_walk else "typed-deep" if args.deep else "typed-fused" if args.fused else "typed-combined"
             count = 14
             pair = (out/"near.bin").read_bytes()
             if len(pair) != 115 or core.count(pair) != 3:
@@ -318,7 +324,7 @@ def main():
             if args.checker:
                 subprocess.run(["make", "link-checker"], cwd=root, check=True)
                 test_linked("verified-holtrace")
-                dest = "checker-long" if args.long_walk else "checker-deep" if args.deep else "checker-fused" if args.fused else "verified-holtrace"
+                dest = "checker-large" if args.large_stack else "checker-long" if args.long_walk else "checker-deep" if args.deep else "checker-fused" if args.fused else "verified-holtrace"
                 for suffix in ("", ".image", ".bin"):
                     install(out/("verified-holtrace"+suffix), build/(dest+suffix))
             if args.frame and not args.late:
@@ -368,7 +374,7 @@ def main():
                     target = "holtrace-goals" if args.goals else "requests-arena"
                 if args.intro:
                     import intro
-                    intro.prepare(root)
+                    intro.prepare(root, large=args.large_stack)
                     once(root/"scripts/prove.sh", "HT_ECHO_GATE;HT_ECHO_SOUND;HT_ECHO_BACK;HT_ECHO_MACHINE;HT_MANY_GOALS_MACHINE;HT_RESERVE_WRITE;",
                          "HT_ECHO_GATE;HT_ECHO_SOUND;HT_ECHO_BACK;HT_ECHO_MACHINE;HT_MANY_GOALS_MACHINE;"
                          "HT_INTRO_STANDARD;HT_INTRO_NAMES;HT_INTRO_SPLIT;HT_LAW_END;"
