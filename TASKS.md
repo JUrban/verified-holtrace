@@ -263,6 +263,8 @@ from the rejected machine state. Only the machine decides proof acceptance.
   remain, including 16 type arguments, the type matcher’s 2^26 visits
   and the 3,072-entry work list. For deeper terms, `make task-checker-deep`
   builds `build/holtrace-task-deep` with the second [proved image](SELF_CHECK.md).
+  `make task-checker-large` builds `build/holtrace-task-large` with
+  [65,536 binder frames](GOALS.md#can-i-retry-a-large-proof).
 * The file tools limit type nesting to 256. The proposer also limits tree
   expansion to 2^27 words. A small shared graph can have a very large tree.
   Proposal limits do not change the machine code.

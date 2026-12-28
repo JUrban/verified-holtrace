@@ -127,7 +127,13 @@ cost on every use. The number describes the work a successful check
 would need. A bad candidate may fail earlier. This is a best-effort
 hint with its own memory bound, outside the acceptance path.
 
-* For a stack limit, use `make goals-checker-deep` and run
+* For a stack limit on a large library proof, use `make goals-checker-large`
+  and run `build/check-large` with the same arguments. This variant
+  supplies its own stack. It has 65,536 frames for binder projection.
+  For ordinary pruned proofs with missing type-definition claims use
+  `make holtrace-goals-large` and `build/holtrace-goals-large --stream`
+  with the two files. See [the differences between interfaces](MANY.md).
+* For a smaller increase, use `make goals-checker-deep` and run
   `build/check-deep` with the same arguments. It uses the [self-check
   image](SELF_CHECK.md). The binder stack grows from 1,024 to 8,192
   frames, the substitution and free-variable stacks from 6,144 to
@@ -140,7 +146,7 @@ hint with its own memory bound, outside the acceptance path.
   those three visit limits. Its traversals still unfold shared nodes.
   A tiny input can take exponential time. The ordinary launcher never
   retries it automatically. A timeout gives no verdict.
-* Neither variant removes the projection budget, the visit limit for
+* None of these variants removes the projection budget, the visit limit for
   checking a definition or the other [format and resource
   limits](TASKS.md#why-did-a-check-fail). All use the same C++ goals
   adapter. `make test-task-limits` exercises the boundaries.

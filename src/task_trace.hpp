@@ -305,6 +305,9 @@ public:
             } else {
                 require(View("RUBVEFPZSTCADX").find(tag)!=View::npos,"unsupported record");
                 require(!pending || pending=='C' || (unpublish && (pending=='A' || pending=='D')),
+                        pending=='A' || pending=='D' ?
+                        "overlapping inferences after A/D. If pruning omitted a claim, use "
+                        "build/holtrace-goals-large --stream or scripts/task-prune.py on the original trace." :
                         "overlapping inferences (one inference per claim)");
                 pending=tag;
                 if (tag=='C') {

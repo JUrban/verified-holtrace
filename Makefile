@@ -252,7 +252,7 @@ clean:
 	rm -f build/{scale-launch.o,scale-memory.o,scale-call.o,scale_relay.o,scale_relay.bin}
 	rm -f build/{requests-arena,reserve-launch.o,reserve-call.o,reserve.o,reserve.bin}
 	rm -f build/{holtrace-goals,holtrace-goals-legacy,holtrace-goals-intro,test-sheet-scan,deck.o,sheet*.o,goals-launch.o,goals-call.o,reserve-test}
-	rm -f build/holtrace-goals-large build/intro-large.{image,bin}
+	rm -f build/holtrace-goals-large build/intro-large.{image,bin} build/holtrace-task-large{,.image,.bin}
 	rm -f build/{check-deep,check-long,checker-long,checker-large,check-large}{,.image,.bin}
 	rm -f build/{checker-deep{,.image,.bin},check-framer-deep{,.image,.bin},check-framer.bin,deep-framer.tokens,framer.sexp,depth,deep-include/framer-goal.h}
 	rm -f build/{archive,archive.image,shorten,sequents,redirect,blocks,shortening-fermat.json}
@@ -2273,7 +2273,7 @@ link-checker: build/startup.bin build/digits.bin build/short.bin build/typed-goa
 	tail -c +641 build/verified-holtrace.image >build/verified-holtrace.bin
 	cmp build/typed.bin build/verified-holtrace.bin
 # Optional file-based task launcher. Reuse the published image verbatim.
-.PHONY: task-checker task-checker-deep link-task-checker test-task-checker goals-checker goals-checker-deep goals-checker-long goals-checker-large test-task-limits test-goals-checker
+.PHONY: task-checker task-checker-deep task-checker-large link-task-checker test-task-checker goals-checker goals-checker-deep goals-checker-long goals-checker-large test-task-limits test-goals-checker
 goals-checker: checker
 	$(MAKE) link-task-checker TASK_BIN=build/check TASK_SOURCE=src/check_goals.cpp
 goals-checker-deep: deep-checker
@@ -2288,6 +2288,8 @@ test-goals-checker: goals-checker
 	python3 tests/goals.py
 task-checker: checker
 	$(MAKE) link-task-checker
+task-checker-large: large-checker
+	$(MAKE) link-task-checker TASK_CORE=build/checker-large TASK_BIN=build/holtrace-task-large TASK_SHA=ef71d550ebcf61bcb249d5015b0b6bb0dfa4b6ce7c96dc486daa2685a866ee35
 task-checker-deep: deep-checker
 	$(MAKE) link-task-checker TASK_CORE=build/checker-deep TASK_BIN=build/holtrace-task-deep TASK_SHA=f07f130415120878937e38c1dde33c5f4f29f7956b6c633ca33ad3d466775b99
 TASK_CORE = build/verified-holtrace
@@ -2749,7 +2751,7 @@ link-holtrace-goals-large link-holtrace-goals: build/deck.o build/sheet.o build/
 link-holtrace-goals-search: build/typed-goals.h build/anchors.h
 	$(CC) $(CFLAGS) -Ibuild -c src/echo_search.c -o build/sheet-search.o
 	$(CXX) $(CFLAGS) -std=c++17 -Ibuild -DHT_GOALS -DHT_INTRO -DHT_SHEET src/echo_propose.cpp build/sheet-search.o -o build/holtrace-goals-search
-test-large-stack: goals-checker-large holtrace-goals-large
+test-large-stack: goals-checker-large holtrace-goals-large task-checker-large
 	python3 tests/goals.py --binary build/check-large
 	python3 tests/goal-intro.py --goals --large
 	python3 tests/large_stack.py
