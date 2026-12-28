@@ -236,3 +236,30 @@ claim 26824640, 52586467 term slots
 digits 16610, value 10^5000
 one-based slots b'b2' 17519910, b'BIT1' 51910, both mod 32 = 6
 frames on this path: 13 + 1 + 16610 + 1 = 16625
+
+H10Q_NOT_DELTA1, final segment 72
+H10/seg.0072.50 H10Q_NOT_DELTA1 f20e057c6eab0427efc69022aee5ef9f482792bb5e16dbf72ef5e39ba0afc3ad
+/!H10Q_NOT_DELTA1
+
+H10, ordinary pruning
+types=837967 terms=234126613 claims=129138533 axioms=3 constants=5043 typedefs=102 exports=257624 resolved=170986 repeated_declaration_claims=34847
+777f21216963213ed21504088011976b1b6587927b92b22dea1ec14418ff7780  pruned.50
+verified 1599924646 bytes, 188720402 lines, 340292 types, 92716307 terms, 47831926 infs, 47831875 thms, 94 typedefs
+C 50.52 9454636
+build/diagnose-goals --stream --expect 0 header-only.50 pruned.50
+proof or appendix rejected after 24001369 claims
+diagnosis: at claim 24001370, binder projection needs 16621 frames (stack limit 1024)
+try make holtrace-goals-large and build/holtrace-goals-large with the same arguments
+Command exited with non-zero status 100
+wall=18.89 rss=7070468
+exit 100
+build/holtrace-goals-large --stream --expect 0 header-only.50 pruned.50
+accepted 0 requests
+wall=31.90 rss=10457284
+exit 0
+
+python3 benchmark/atg-binder.py H10/pruned.50 24001370
+claim 24001370, 48302690 term slots
+digits 16610, value 10^5000
+one-based slots b'c2' 278729, b'_0' 47689, both mod 32 = 9
+frames on this path: 9 + 1 + 16610 + 1 = 16621

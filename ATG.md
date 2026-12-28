@@ -129,6 +129,23 @@ limits in three other routines. Neither approach gives a completeness
 theorem. Rejection can still mean insufficient resources or a file
 outside the supported profile.
 
+## Does the proof cover the larger stack?
+
+Yes. The [clean replay log](benchmark/prove-large.txt) gives the
+revisions, checker hashes and theorem statements. We rebuilt each
+variant from a fresh archive with a new HOL Light process, then
+compared the images with a separate build of the launchers.
+
+| Command | Theorem | Coverage |
+|---|---|---|
+| `make prove-goals-large` | `HT_GOALS_CHECKER` | The [two-file call](MANY.md) made by `build/holtrace-goals-large`, including the streaming engine |
+| `make prove-large` | `HT_START_TASK_MACHINE` | The [task call](TASKS.md) in `build/checker-large`, `build/check-large` and `build/holtrace-task-large` |
+
+As before, the launcher must supply the memory, stack and inputs
+required by the call. The C++ translation in `build/check-large` and
+the post-rejection diagnostics are outside these theorems. Use the
+two-file call for the theorem about the bytes of the goals file.
+
 ## How can I reproduce the traces?
 
 Use the [proof build environment](REPRODUCE.md) with OCaml 4.14.1.
@@ -175,8 +192,9 @@ original streaming engine. Times are for the large streaming checker.
 | ABC | 28,334,823 | 19,159,158 | 16,625 | 18.68 s |
 | RH through segment 55 | 35,051,182 | 26,007,571 | 16,624 | 24.30 s |
 | RH through segment 67 | 43,644,356 | 26,824,640 | 16,625 | 30.22 s |
+| H10 | 47,831,875 | 24,001,370 | 16,621 | 31.90 s |
 
-All four paths reach into the same numeral, 10⁵⁰⁰⁰. The
+All five paths reach into the same numeral, 10⁵⁰⁰⁰. The
 [run log](benchmark/atg.txt) gives the paths, inputs and hashes.
 These runs used the original exports with a final theorem label added
 on a copy after the OCaml driver failed to parse the name. The
