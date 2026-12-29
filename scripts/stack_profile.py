@@ -78,6 +78,16 @@ def scale_visits(root, shift):
         once(root/f"tests/{unit}.c", test, test.replace(str(n), str(n+shift)))
 
 
+def size_boundary_cases(root, frames, shift, long_walk):
+    # The pending-sibling test is a spine with two visits per level
+    # plus a final leaf. With a very large work stack the visit counter
+    # can run out first. Exercise the nearer boundary and the next node.
+    if not long_walk and 12 * frames + 1 > 1 << (24 + shift):
+        depth = (1 << (23 + shift)) - 1
+        for name in ("smatch", "visit"):
+            once(root/f"tests/{name}.c", "6144", str(depth))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("frames", type=int)
@@ -102,6 +112,7 @@ def main():
         (out/entry).symlink_to(build/entry)
     shutil.copytree(build/"s2n-bignum", out/"s2n-bignum", symlinks=True)
     once(root/"scripts/deep.py", "LARGE_FRAMES = 65536", f"LARGE_FRAMES = {frames}")
+    size_boundary_cases(root, frames, args.visit_shift, args.long_walk)
     if args.visit_shift:
         scale_visits(root, args.visit_shift)
     if args.long_walk:
