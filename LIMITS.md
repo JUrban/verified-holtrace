@@ -22,10 +22,17 @@ limit need not help with the other.
 | Six visit counters in that engine | `VISIT_SHIFT=k` at build time | Multiply each initial budget by 2^k |
 | Three of those counters | `LONG_WALK=1` at build time | Remove the visit cutoff for type instantiation, term substitution and the free-variable test |
 
-Use `--diagnose` for reader failures. [The separate diagnostic](ATG.md#can-i-diagnose-a-rejection)
-reconstructs the stack or visit demand **of the small engine** after a
-rejection. Take care when interpreting a report of more than 1,024 frames.
-The default can already handle much deeper terms. Exit 100 is inconclusive.
+Use `--diagnose` for reader failures. After a streaming rejection,
+[the separate diagnostic](ATG.md#can-i-diagnose-a-rejection) can report the
+failing claim and the stack or visit limit of the default engine.
+
+```sh
+make diagnose-goals
+build/diagnose-goals --stream --expect 1 goals.50 proof.50
+```
+
+`make diagnose-goals-small` keeps the 1,024-frame diagnostic available
+as `build/diagnose-goals-small`. Exit 100 is inconclusive.
 
 ## Can I make a bigger checker?
 

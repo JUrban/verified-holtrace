@@ -168,9 +168,12 @@ make diagnose-goals
 build/diagnose-goals --stream --expect 1 tests/fermat-goals.50 flt-beal.50
 ```
 
-This diagnostic build has the ordinary **1,024-frame** streaming engine
-and is expected to reject the example. It adds [post-rejection
-diagnostics](src/task_limits.cpp) to the launcher. `build/check` and
+This diagnostic build has the same **65,536-frame** streaming engine as
+`build/holtrace-goals` and accepts this example. For a rejection, it
+tries to [reconstruct the demand](src/task_limits.cpp) at the failing
+claim. To reproduce the earlier failure, use `make diagnose-goals-small`
+and `build/diagnose-goals-small` with the same arguments. That version
+reports 2,038 required frames against a limit of 1,024. `build/check` and
 the task launchers include them by default. A diagnostic can report
 a stack or visit limit even when another check would also fail.
 It counts work on the shared graph after rejection. It cannot turn a
@@ -216,7 +219,7 @@ verifier. Set `work` below to the printed work directory.
 ```sh
 make setup
 scripts/atg-trace.sh Beal
-make diagnose-goals holtrace-goals-large
+make diagnose-goals-small holtrace-goals-large
 benchmark/atg-check.sh Beal "$work/pruned.50"
 ```
 

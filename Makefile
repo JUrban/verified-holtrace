@@ -252,7 +252,7 @@ clean:
 	rm -f build/{scale-launch.o,scale-memory.o,scale-call.o,scale_relay.o,scale_relay.bin}
 	rm -f build/{requests-arena,reserve-launch.o,reserve-call.o,reserve.o,reserve.bin}
 	rm -f build/{holtrace-goals,holtrace-goals-legacy,holtrace-goals-intro,test-sheet-scan,deck.o,sheet*.o,goals-launch.o,goals-call.o,reserve-test}
-	rm -f build/diagnose-goals build/holtrace-goals-{small,large} build/intro-large.{image,bin} build/holtrace-task-large{,.image,.bin}
+	rm -f build/diagnose-goals build/diagnose-goals-small build/holtrace-goals-{small,large} build/intro-large.{image,bin} build/holtrace-task-large{,.image,.bin}
 	rm -f build/{check-deep,check-long,checker-long,checker-large,check-large}{,.image,.bin}
 	rm -f build/{checker-deep{,.image,.bin},check-framer-deep{,.image,.bin},check-framer.bin,deep-framer.tokens,framer.sexp,depth,deep-include/framer-goal.h}
 	rm -f build/{archive,archive.image,shorten,sequents,redirect,blocks,shortening-fermat.json}
@@ -2763,18 +2763,23 @@ link-holtrace-goals-large link-holtrace-goals-small: build/deck.o build/sheet.o 
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_RESERVE -DHT_GOALS -DHT_INTRO -DHT_SHEET -c src/echo_launch.c -o build/sheet$(SHEET_SUFFIX)-launch.o
 	$(CC) $(CFLAGS) build/sheet$(SHEET_SUFFIX)-launch.o build/sheet$(SHEET_SUFFIX)-call.o build/sheet-runtime.o build/sheet-diagnostic.o -o build/holtrace-goals$(SHEET_SUFFIX)
 	python3 scripts/check-requests-image.py --goals$(SHEET_SUFFIX)
-.PHONY: diagnose-goals link-diagnose-goals
-diagnose-goals: holtrace-goals-small
-	$(MAKE) link-diagnose-goals
-link-diagnose-goals:
-	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_RESERVE -DHT_GOALS -DHT_INTRO -DHT_SHEET -DHT_TASK_LIMITS -c src/echo_launch.c -o build/sheet-limits.o
-	$(CXX) $(CFLAGS) -std=c++17 -DHT_TASK_LIMITS -DHT_TASK_FRAMES=1024 src/task_limits.cpp build/sheet-limits.o build/sheet-small-call.o build/sheet-runtime.o build/sheet-diagnostic.o -o build/diagnose-goals
-	python3 scripts/check-requests-image.py --goals-small build/diagnose-goals
+.PHONY: diagnose-goals diagnose-goals-small
+diagnose-goals: holtrace-goals
+diagnose-goals-small: holtrace-goals-small
+# Attach the explanation to the very same call object as the selected checker.
+diagnose-goals: DIAG_STACK = large
+diagnose-goals: DIAG_FRAMES = 65536
+diagnose-goals-small: DIAG_STACK = small
+diagnose-goals-small: DIAG_FRAMES = 1024
+diagnose-goals diagnose-goals-small:
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_RESERVE -DHT_GOALS -DHT_INTRO -DHT_SHEET -DHT_TASK_LIMITS -c src/echo_launch.c -o build/sheet-$(DIAG_STACK)-limits.o
+	$(CXX) $(CFLAGS) -std=c++17 -DHT_TASK_LIMITS -DHT_TASK_FRAMES=$(DIAG_FRAMES) src/task_limits.cpp build/sheet-$(DIAG_STACK)-limits.o build/sheet-$(DIAG_STACK)-call.o build/sheet-runtime.o build/sheet-diagnostic.o -o build/$@
+	python3 scripts/check-requests-image.py --goals-$(DIAG_STACK) build/$@
 .PHONY: link-holtrace-goals-search test-large-stack
 link-holtrace-goals-search: build/typed-goals.h build/anchors.h
 	$(CC) $(CFLAGS) -Ibuild -c src/echo_search.c -o build/sheet-search.o
 	$(CXX) $(CFLAGS) -std=c++17 -Ibuild -DHT_GOALS -DHT_INTRO -DHT_SHEET src/echo_propose.cpp build/sheet-search.o -o build/holtrace-goals-search
-test-large-stack: goals-checker-large holtrace-goals-large task-checker-large diagnose-goals
+test-large-stack: goals-checker-large task-checker-large diagnose-goals diagnose-goals-small
 	python3 tests/goals.py --binary build/check-large
 	python3 tests/goal-intro.py --goals --large
 	python3 tests/large_stack.py
