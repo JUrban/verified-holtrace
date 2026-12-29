@@ -6,6 +6,7 @@ locally under its own name only after the combined proof and image checks.
 from hashlib import sha256
 from pathlib import Path
 import argparse
+import re
 import resource
 import shutil
 import subprocess
@@ -16,7 +17,7 @@ import intro
 from wide import once, install
 
 
-def expected(image, frames, long_walk):
+def expected(image, frames, long_walk, visit_shift=0):
     """Predict the image from the pinned small build, independently of assembly."""
     buf = bytearray(image)
     scale = deep.frame_scale(frames)
@@ -36,6 +37,11 @@ def expected(image, frames, long_walk):
             if int.from_bytes(buf[i:i+4], "little", signed=True) != old:
                 raise ValueError(f"unexpected stack operand at {i}")
             buf[i:i+4] = new.to_bytes(4, "little", signed=True)
+    for i in (7874, 9344, 10530, 18159, 18951, 19931, 24038, 24205):
+        bound = 1 << (26 if i == 9344 else 24)
+        if buf[i-1:i+4] != b"\xbd" + bound.to_bytes(4, "little"):
+            raise ValueError(f"unexpected initial visit budget at {i}")
+        buf[i:i+4] = (bound << visit_shift).to_bytes(4, "little")
     if long_walk:
         for i in (7903, 9357, 9710, 10543):
             if buf[i:i+3] != b"\x48\xff\xcd":
@@ -44,14 +50,45 @@ def expected(image, frames, long_walk):
     return bytes(buf)
 
 
+def scale_visits(root, shift):
+    """Scale the six 32-bit visit operands, including duplicated callees."""
+    for unit, source in [("tmatch", "tmatch"), ("smatch", "smatch"),
+                         ("visit", "visit"), ("seal", "auxiliary_bytes"),
+                         ("mention", "mention_code"), ("scheme", "scheme")]:
+        bound = 1 << (26 if unit == "tmatch" else 24)
+        new = bound << shift
+        once(root/f"src/{unit}.S", f"mov ${bound},%ebp", f"mov ${new},%ebp")
+        # The proof checks a literal instruction encoding against the ELF.
+        path = root/f"proof/{source}.ml"
+        pattern = r"0xbd;\s*0x00;\s*0x00;\s*0x00;\s*0x%02x" % (bound >> 24)
+        text, count = re.subn(pattern, lambda m: m[0][:-2] + f"{new >> 24:02x}",
+                              path.read_text())
+        if count != 1:
+            raise ValueError(f"unexpected visit literal count in {path}")
+        path.write_text(text)
+    # The other three walks are proved structurally, for any initial fuel.
+    for name in ("seal_decode", "seal_return", "mention", "mention_code", "scheme_return"):
+        path = root/f"proof/{name}.ml"
+        body = path.read_text()
+        if body.count("16777216") != (2 if name == "scheme_return" else 1):
+            raise ValueError(f"unexpected visit parameter count in {path}")
+        path.write_text(body.replace("16777216", str(1 << (24+shift))))
+    for unit, test, n in [("tmatch", "i < 24;", 24), ("smatch", "i < 23;", 23),
+                          ("visit", "i<23;", 23)]:
+        once(root/f"tests/{unit}.c", test, test.replace(str(n), str(n+shift)))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("frames", type=int)
     parser.add_argument("--long-walk", action="store_true")
+    parser.add_argument("--visit-shift", type=int, choices=range(6), default=0)
     args = parser.parse_args()
     frames = args.frames
     deep.frame_scale(frames)
     label = str(frames) + ("-long" if args.long_walk else "")
+    if args.visit_shift:
+        label += f"-v{args.visit_shift}"
     base = Path(__file__).resolve().parents[1]
     build = base / "build"
     root = Path(tempfile.mkdtemp(prefix=f"profile-{label}-", dir=build))
@@ -65,6 +102,8 @@ def main():
         (out/entry).symlink_to(build/entry)
     shutil.copytree(build/"s2n-bignum", out/"s2n-bignum", symlinks=True)
     once(root/"scripts/deep.py", "LARGE_FRAMES = 65536", f"LARGE_FRAMES = {frames}")
+    if args.visit_shift:
+        scale_visits(root, args.visit_shift)
     if args.long_walk:
         once(root/"scripts/deep.py", "LONG_PROFILE = False", "LONG_PROFILE = True")
     for name, old, large in (("verified-holtrace", intro.BASE, intro.LARGE_BASE),
@@ -72,7 +111,7 @@ def main():
         image = (build/(name+".image")).read_bytes()
         if sha256(image).hexdigest() != old:
             raise ValueError(f"wrong reference {name}")
-        digest = sha256(expected(image, frames, args.long_walk)).hexdigest()
+        digest = sha256(expected(image, frames, args.long_walk, args.visit_shift)).hexdigest()
         once(root/"scripts/intro.py", large, digest)
         print(f"{name} expected SHA-256 {digest}", flush=True)
 
@@ -90,7 +129,8 @@ def main():
     if (out/"intro-large.image").read_bytes() != (subtree/"build/intro.image").read_bytes():
         raise ValueError("launcher image differs from proof input")
     subprocess.run(["python3", "tests/goals-profile.py", "build/holtrace-goals-large",
-                    str(frames), *(["--long-walk"] if args.long_walk else [])],
+                    str(frames), "--visit-shift", str(args.visit_shift),
+                    *(["--long-walk"] if args.long_walk else [])],
                    cwd=root, check=True)
     dest = build/("holtrace-goals-"+label)
     install(out/"holtrace-goals-search", build/"holtrace-goals-search")

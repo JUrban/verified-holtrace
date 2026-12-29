@@ -19,6 +19,7 @@ def main():
     parser.add_argument("binary")
     parser.add_argument("frames", type=int)
     parser.add_argument("--long-walk", action="store_true")
+    parser.add_argument("--visit-shift", type=int, choices=range(6), default=0)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         goals = Path(tmp)/"empty.50"
@@ -38,6 +39,7 @@ def main():
         check(binder(args.frames+1), False)
         print(f"PASS: {args.frames} binder frames, reject next frame and false conclusion")
         for rule, n in [("T", 24), ("S", 23), ("F", 23), ("C", 22)]:
+            n += args.visit_shift
             check(repeated(n-1, rule), True)
             extended = args.long_walk and rule != "C"
             check(repeated(n, rule), extended)
