@@ -2420,15 +2420,17 @@ FRAMES ?= 65536
 VISIT_SHIFT ?= 0
 LONG_WALK ?= 0
 LONG_CLOSE ?= 0
+LONG_DECL ?= 0
 .PHONY: holtrace-goals-retry
 holtrace-goals-retry: checker
 	python3 scripts/intro.py
-	python3 scripts/stack_profile.py 2097152 --long-walk --long-close --retry
+	python3 scripts/stack_profile.py 2097152 --long-walk --long-close --long-decl --retry
 prove-goals-profile: checker
 	@test "$(LONG_WALK)" = 0 || test "$(LONG_WALK)" = 1 || { echo 'LONG_WALK must be 0 or 1' >&2; exit 2; }
 	python3 scripts/intro.py
 	@test "$(LONG_CLOSE)" = 0 || test "$(LONG_CLOSE)" = 1 || { echo 'LONG_CLOSE must be 0 or 1' >&2; exit 2; }
-	python3 scripts/stack_profile.py "$(FRAMES)" --visit-shift "$(VISIT_SHIFT)" $(if $(filter 1,$(LONG_WALK)),--long-walk) $(if $(filter 1,$(LONG_CLOSE)),--long-close)
+	@test "$(LONG_DECL)" = 0 || test "$(LONG_DECL)" = 1 || { echo 'LONG_DECL must be 0 or 1' >&2; exit 2; }
+	python3 scripts/stack_profile.py "$(FRAMES)" --visit-shift "$(VISIT_SHIFT)" $(if $(filter 1,$(LONG_WALK)),--long-walk) $(if $(filter 1,$(LONG_CLOSE)),--long-close) $(if $(filter 1,$(LONG_DECL)),--long-decl)
 
 .PHONY: long-checker prove-long
 long-checker:
