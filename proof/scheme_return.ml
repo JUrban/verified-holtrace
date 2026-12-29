@@ -75,10 +75,10 @@ let HT_POLY_BODY = prove
     DISJ2_TAC THEN REWRITE_TAC[ht_guarded_instance] THEN
     EXISTS_TAC `[]:(type#type)list` THEN REWRITE_TAC[HT_TYPE_SUBST_ID;ALL] THEN
     RULE_ASSUM_TAC (REWRITE_RULE[ht_poly_site;ht_codes]) THEN ASM_MESON_TAC[];ALL_TAC] THEN
-  let pair = REWRITE_RULE[ht_poly_pair] (SPECL (ht_poly_params @ [`16777216`]) HT_POLY_PAIRS) in
+  let pair = REWRITE_RULE[ht_poly_pair] (SPECL (ht_poly_params @ [`ht_type_work l`;`word 16777216:int64`]) HT_POLY_PAIRS) in
   MP_TAC(SPECL [`[]:(type#type)list`;`[]:(type#type)list`;`a:int64`;`b:int64`;`l:type`;`r:type`] pair) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL
-   [ASM_REWRITE_TAC[ht_poly_state;ht_poly_go;LENGTH;LE_0;ht_poly_pairs] THEN
+   [ASM_REWRITE_TAC[ht_poly_state;ht_poly_go;LENGTH;LE_0;ht_poly_pairs;ht_scheme_work;ADD_CLAUSES;LE_REFL] THEN
     MATCH_MP_TAC HT_POLY_ADVANCE THEN EXISTS_TAC `s:x86state` THEN ASM_REWRITE_TAC[];
     ht_poly_lift `t:x86state` THEN REWRITE_TAC[APPEND;HT_POLY_ROOT;ht_guarded_instance]]);;
 

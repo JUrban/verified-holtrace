@@ -1,5 +1,5 @@
-(* The visit bound is an execution counter. Success, under any bound,
-   discharges every pending job. *)
+(* Spend one unit of logical work on the current job before dispatch.
+   The auxiliary scope marker on an abstraction gets its own unit. *)
 needs "../../proof/seal_branch.ml";;
 
 let HT_SEAL_KEYS = prove
@@ -16,8 +16,9 @@ let HT_SEAL_THREE = prove
   CONV_TAC WORD_REDUCE_CONV);;
 
 let ht_seal_fetch_spec =
- `!pc stack nb tb mb names types nodes fuel marks todo k i j.
-    ht_seal_visit pc stack nb tb mb names types nodes fuel /\
+ `!pc stack nb tb mb names types nodes fuel bound marks todo k i j.
+    ht_seal_visit pc stack nb tb mb names types nodes fuel bound /\
+    ht_jobs_work (CONS j todo) - 1 <= bound /\
     ht_seal_ref types nodes k i j /\ ~(k = word 3) ==>
     ensures x86
      (\s. ht_seal_state pc stack nb tb mb names types nodes marks todo s /\
@@ -45,19 +46,24 @@ let HT_SEAL_FETCH = prove
     ht_seal_fetch `word 2:int64` false HT_SEAL_TY2]);;
 
 let ht_seal_step_spec =
- `!pc stack nb tb mb names types nodes fuel.
-   (~(fuel = word 0) ==> ht_seal_visit pc stack nb tb mb names types nodes (word_sub fuel (word 1))) ==>
-   ht_seal_visit pc stack nb tb mb names types nodes fuel`;;
+ `!pc stack nb tb mb names types nodes bound.
+    (!k. k < bound ==> !rb. ht_seal_visit pc stack nb tb mb names types nodes rb k)
+    ==> !fuel. ht_seal_visit pc stack nb tb mb names types nodes fuel bound`;;
 
 let HT_SEAL_STEP = prove
  (ht_seal_step_spec,
-  REPEAT GEN_TAC THEN DISCH_THEN(LABEL_TAC "prev") THEN GEN_REWRITE_TAC I [ht_seal_visit] THEN
+  REPEAT GEN_TAC THEN DISCH_THEN(LABEL_TAC "prev") THEN GEN_TAC THEN GEN_REWRITE_TAC I [ht_seal_visit] THEN
   REPEAT GEN_TAC THEN DISCH_TAC THEN ht_seal_start THEN
   RULE_ASSUM_TAC (REWRITE_RULE[ht_seal_next]) THEN
   ASM_CASES_TAC `fuel:int64 = word 0` THENL
    [HT_CHAIN_TAC(SPEC `pc:num` HT_SEAL_ZERO) THENL [ASM_REWRITE_TAC[];ALL_TAC] THEN
     ht_seal_ro_step `s:x86state` `t:x86state` THEN ht_seal_bad;ALL_TAC] THEN
-  REMOVE_THEN "prev" (fun ih -> FIRST_ASSUM (ASSUME_TAC o MP ih)) THEN
+  SUBGOAL_THEN `ht_jobs_work todo <= bound - 1 /\ 0 < bound` STRIP_ASSUME_TAC THENL
+   [MP_TAC(SPEC `j:ht_seal_job` HT_JOB_WORK_POS) THEN
+    RULE_ASSUM_TAC (REWRITE_RULE[ht_jobs_work]) THEN ASM_ARITH_TAC;ALL_TAC] THEN
+  REMOVE_THEN "prev" (fun ih -> ASSUME_TAC(SPEC `ht_decl_after fuel`
+    (MP (SPEC `bound - 1` ih) (MATCH_MP (ARITH_RULE `0 < n ==> n - 1 < n`)
+      (ASSUME `0 < bound`))))) THEN
   MP_TAC(SPECL [`pc:num`;`k:int64`;`fuel:int64`] HT_SEAL_TICK) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL
    [ASM_REWRITE_TAC[];ALL_TAC] THEN
@@ -72,14 +78,13 @@ let HT_SEAL_STEP = prove
     UNDISCH_TAC `ht_seal_ref types nodes k i j` THEN
     STRUCT_CASES_TAC (ISPEC `j:ht_seal_job` (cases "ht_seal_job")) THEN
     ASM_REWRITE_TAC[ht_seal_ref;HT_SEAL_TERMS] THEN CONV_TAC WORD_REDUCE_CONV;
-    MP_TAC(SPECL (ht_seal_params @ [`word_sub (fuel:int64) (word 1)`] @ ht_seal_lists @
+    MP_TAC(SPECL (ht_seal_params @ [`ht_decl_after fuel`;`bound - 1`] @ ht_seal_lists @
        [`k:int64`;`i:int64`;`j:ht_seal_job`]) HT_SEAL_FETCH) THEN
-    ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL
+    ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC;DISCH_THEN HT_CHAIN_TAC] THENL
      [ASM_REWRITE_TAC[];ht_seal_lift `t:x86state`]]);;
 
 let HT_SEAL_VISITS = prove
- (`!pc stack nb tb mb names types nodes n.
-      ht_seal_visit pc stack nb tb mb names types nodes (word n)`,
-  REPEAT GEN_TAC THEN SPEC_TAC(`n:num`,`n:num`) THEN INDUCT_TAC THEN
-  MATCH_MP_TAC HT_SEAL_STEP THEN ASM_REWRITE_TAC[ADD1;WORD_RULE
-    `word_sub (word(n + 1)) (word 1):int64 = word n`]);;
+ (`!pc stack nb tb mb names types nodes bound fuel.
+      ht_seal_visit pc stack nb tb mb names types nodes fuel bound`,
+  MAP_EVERY X_GEN_TAC ht_seal_params THEN MATCH_MP_TAC num_WF THEN
+  MATCH_ACCEPT_TAC (SPECL ht_seal_params HT_SEAL_STEP));;

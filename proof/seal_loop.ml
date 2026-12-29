@@ -7,18 +7,18 @@ let ht_seal_post = new_definition
     read RIP t = word(pc+408) \/ read RIP t = word(pc+411) /\ prop`;;
 
 let ht_seal_done = new_definition
- `ht_seal_done pc stack nb tb mb names types nodes fuel <=>
+ `ht_seal_done pc stack nb tb mb names types nodes fuel bound <=>
     !marks todo. ensures x86
      (\s. ht_seal_state pc stack nb tb mb names types nodes marks todo s /\
-          read RBP s = fuel /\ read RIP s = word(pc+384))
+          ht_jobs_work todo <= bound /\ read RBP s = fuel /\ read RIP s = word(pc+384))
      (ht_seal_post pc (ht_seal_ok marks todo)) (ht_poly_keep stack)`;;
 
 let ht_seal_visit = new_definition
- `ht_seal_visit pc stack nb tb mb names types nodes fuel <=>
+ `ht_seal_visit pc stack nb tb mb names types nodes fuel bound <=>
     !marks todo k i j. ht_seal_ref types nodes k i j ==>
     ensures x86
      (\s. ht_seal_state pc stack nb tb mb names types nodes marks todo s /\
-          read RBP s = fuel /\ ht_seal_next pc k i s)
+          ht_jobs_work (CONS j todo) <= bound /\ read RBP s = fuel /\ ht_seal_next pc k i s)
      (ht_seal_post pc (ht_seal_ok marks (CONS j todo))) (ht_poly_keep stack)`;;
 
 let HT_SEAL_LIFT = prove
@@ -55,9 +55,9 @@ let ht_seal_bad =
   MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN ASM_REWRITE_TAC[ht_seal_post];;
 
 let ht_seal_done_spec =
- `!pc stack nb tb mb names types nodes fuel.
-    ht_seal_visit pc stack nb tb mb names types nodes fuel ==>
-    ht_seal_done pc stack nb tb mb names types nodes fuel`;;
+ `!pc stack nb tb mb names types nodes fuel bound.
+    ht_seal_visit pc stack nb tb mb names types nodes fuel bound ==>
+    ht_seal_done pc stack nb tb mb names types nodes fuel bound`;;
 
 let HT_SEAL_DONE = prove
  (ht_seal_done_spec,

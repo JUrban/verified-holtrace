@@ -2,11 +2,16 @@
    check only for a variable whose name is in the user namespace. *)
 needs "../../proof/seal_checks.ml";;
 
-let ht_seal_args = ht_seal_params @ [`fuel:int64`] @ ht_seal_lists;;
+let ht_seal_args = ht_seal_params @ [`fuel:int64`;`bound:num`] @ ht_seal_lists;;
+
+let ht_seal_work_tac =
+  let work = [ht_jobs_work;ht_job_work;ht_term_work;ht_type_work] in
+  RULE_ASSUM_TAC (REWRITE_RULE work) THEN REWRITE_TAC work THEN ASM_ARITH_TAC;;
 
 let ht_seal_atom_spec =
- `!pc stack nb tb mb names types nodes fuel marks todo x ty.
-    ht_seal_visit pc stack nb tb mb names types nodes fuel /\
+ `!pc stack nb tb mb names types nodes fuel bound marks todo x ty.
+    ht_seal_visit pc stack nb tb mb names types nodes fuel bound /\
+    ht_jobs_work (CONS (HCover ty) todo) <= bound /\
     types (val (ht_lo31 x)) ty ==>
     ensures x86
      (\s. ht_seal_state pc stack nb tb mb names types nodes marks todo s /\
@@ -26,8 +31,9 @@ let HT_SEAL_ATOM = prove
    [ASM_REWRITE_TAC[];ht_seal_lift `t:x86state`]);;
 
 let ht_seal_var_spec =
- `!pc stack nb tb mb names types nodes fuel marks todo i x v ty.
-    ht_seal_visit pc stack nb tb mb names types nodes fuel /\
+ `!pc stack nb tb mb names types nodes fuel bound marks todo i x v ty.
+    ht_seal_visit pc stack nb tb mb names types nodes fuel bound /\
+    ht_jobs_work (CONS (HCover ty) todo) <= bound /\
     nodes (val i) (Var v ty) /\ names (val(word_ushr x 31)) v /\ types (val(ht_lo31 x)) ty ==>
     ensures x86
      (\s. ht_seal_state pc stack nb tb mb names types nodes marks todo s /\
@@ -38,7 +44,8 @@ let ht_seal_var_spec =
 let HT_SEAL_VAR = prove
  (ht_seal_var_spec,
   REPEAT GEN_TAC THEN STRIP_TAC THEN ht_seal_start THEN
-  MP_TAC(SPECL (ht_seal_args @ [`i:int64`;`x:int64`;`v:string`;`ty:type`]) HT_SEAL_BOUND) THEN
+  MP_TAC(SPECL (ht_seal_params @ [`fuel:int64`] @ ht_seal_lists @
+    [`i:int64`;`x:int64`;`v:string`;`ty:type`]) HT_SEAL_BOUND) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[];DISCH_THEN HT_CHAIN_TAC] THENL
    [ASM_REWRITE_TAC[];ALL_TAC] THEN
   X_GEN_TAC `t:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 MP_TAC STRIP_ASSUME_TAC) THEN
@@ -58,13 +65,15 @@ let ht_seal_dispatch th =
 
 let ht_seal_route th args =
   MP_TAC(SPECL (ht_seal_args @ args) th) THEN
-  ANTS_TAC THENL [ASM_REWRITE_TAC[ht_seal_ref;VAL_WORD;DIMINDEX_64;ARITH;ADD_CLAUSES] THEN CONV_TAC NUM_REDUCE_CONV;
+  ANTS_TAC THENL [ASM_REWRITE_TAC[ht_seal_ref;VAL_WORD;DIMINDEX_64;ARITH;ADD_CLAUSES] THEN
+    CONV_TAC NUM_REDUCE_CONV THEN ht_seal_work_tac;
     DISCH_THEN HT_CHAIN_TAC THENL
    [ASM_REWRITE_TAC[];ht_seal_lift `t:x86state` THEN ASM_REWRITE_TAC[HT_SEAL_TERMS;HT_SEAL_TYPES]]];;
 
 let ht_seal_tm_step_spec =
- `!pc stack nb tb mb names types nodes fuel marks todo i x tm.
-    ht_seal_visit pc stack nb tb mb names types nodes fuel /\
+ `!pc stack nb tb mb names types nodes fuel bound marks todo i x tm.
+    ht_seal_visit pc stack nb tb mb names types nodes fuel bound /\
+    ht_jobs_work (CONS (HInspect tm) todo) - 1 <= bound /\
     nodes (val i) tm /\ ht_key names types nodes x tm ==>
     ensures x86
      (\s. ht_seal_state pc stack nb tb mb names types nodes marks todo s /\
@@ -100,7 +109,7 @@ let ht_seal_type_branch gather =
     branch `0` THEN
     FIRST_ASSUM (fun h -> HT_CHAIN_TAC (SPECL ht_seal_lists
          (REWRITE_RULE[ht_seal_done] (MATCH_MP HT_SEAL_DONE h)))) THENL
-     [ASM_REWRITE_TAC[];ht_seal_lift `t:x86state` THEN REWRITE_TAC[HT_SEAL_TYPES]] in
+     [ASM_REWRITE_TAC[] THEN ht_seal_work_tac;ht_seal_lift `t:x86state` THEN REWRITE_TAC[HT_SEAL_TYPES]] in
   REPEAT GEN_TAC THEN STRUCT_CASES_TAC (ISPEC `ty:type` (cases "type")) THEN
   STRIP_TAC THEN FIRST_ASSUM (STRIP_ASSUME_TAC o REWRITE_RULE[ht_tyshape] o MATCH_MP HT_TM_TYFIELDS) THEN
   FIRST_ASSUM (ASSUME_TAC o MATCH_MP HT_SEAL_DONE) THEN ht_seal_start THENL
@@ -112,8 +121,9 @@ let ht_seal_type_branch gather =
       [k;`x:int64`;mk_comb(job,`a0:type`);mk_comb(job,`a1:type`)]];;
 
 let ht_seal_ty1_spec =
- `!pc stack nb tb mb names types nodes fuel marks todo i x ty.
-    ht_seal_visit pc stack nb tb mb names types nodes fuel /\
+ `!pc stack nb tb mb names types nodes fuel bound marks todo i x ty.
+    ht_seal_visit pc stack nb tb mb names types nodes fuel bound /\
+    ht_jobs_work (CONS (HCover ty) todo) - 1 <= bound /\
     types (val i) ty /\ ht_tykey names types x ty ==>
     ensures x86
      (\s. ht_seal_state pc stack nb tb mb names types nodes marks todo s /\
@@ -125,8 +135,9 @@ let ht_seal_ty1_spec =
 let HT_SEAL_TY1 = prove (ht_seal_ty1_spec,ht_seal_type_branch false);;
 
 let ht_seal_ty2_spec =
- `!pc stack nb tb mb names types nodes fuel marks todo i x ty.
-    ht_seal_visit pc stack nb tb mb names types nodes fuel /\
+ `!pc stack nb tb mb names types nodes fuel bound marks todo i x ty.
+    ht_seal_visit pc stack nb tb mb names types nodes fuel bound /\
+    ht_jobs_work (CONS (HGather ty) todo) - 1 <= bound /\
     types (val i) ty /\ ht_tykey names types x ty ==>
     ensures x86
      (\s. ht_seal_state pc stack nb tb mb names types nodes marks todo s /\

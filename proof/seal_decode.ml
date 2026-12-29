@@ -17,8 +17,8 @@ let HT_SEAL_TICK = prove
      (\s. bytes_loaded s (word pc) ht_seal_mc /\ read RIP s = word(pc+33) /\
           read R9 s = k /\ read RBP s = fuel)
      (\s. read RIP s = word(pc + (if k = word 3 then 384 else 55)) /\
-          read RBP s = word_sub fuel (word 1)) ht_seal_tick`,
-  REPEAT GEN_TAC THEN REWRITE_TAC[ht_seal_tick;SOME_FLAGS] THEN DISCH_TAC THEN
+          read RBP s = ht_decl_after fuel) ht_seal_tick`,
+  REPEAT GEN_TAC THEN REWRITE_TAC[ht_decl_after;ht_seal_tick;SOME_FLAGS] THEN DISCH_TAC THEN
   ENSURES_INIT_TAC "s0" THEN X86_STEPS_TAC HT_SEAL_EXEC [1] THEN
   RULE_ASSUM_TAC (REWRITE_RULE[VAL_EQ_0;ASSUME `~(fuel:int64 = word 0)`]) THEN
   X86_STEPS_TAC HT_SEAL_EXEC (2--4) THEN ht_seal_branch `k:int64 = word 3` 5 THEN

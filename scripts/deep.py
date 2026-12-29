@@ -79,7 +79,7 @@ def long_walk(root):
 
     Use a three-byte register move to preserve instruction offsets and
     proof step numbers. The proof still has to cover the zero branch for
-    arbitrary intermediate states. No changes to the fuel-inductive loops.
+    arbitrary intermediate states. Declaration walks have a separate option.
     """
     for name, count in (("tmatch", 2), ("smatch", 1), ("visit", 1)):
         for path, before, after in (

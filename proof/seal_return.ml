@@ -45,11 +45,12 @@ let HT_SEAL_ANY_BODY = prove
   UNDISCH_THEN `read (memory :> bytes64 (ht_visit_area stack)) t = tm`
     (ASSUME_TAC o REWRITE_RULE[READ_COMPONENT_COMPOSE]) THEN
   STRIP_ASSUME_TAC(REWRITE_RULE[ht_poly_keep] (ASSUME `ht_poly_keep stack s t`)) THEN
-  let visit = REWRITE_RULE[ht_seal_visit] (SPECL (ht_seal_params @ [`16777216`]) HT_SEAL_VISITS) in
+  let visit = REWRITE_RULE[ht_seal_visit] (SPECL (ht_seal_params @
+    [`ht_jobs_work [HGather scheme;HInspect rhs]`;`word 16777216:int64`]) HT_SEAL_VISITS) in
   MP_TAC(SPECL [`[]:ht_seal_job list`;`[HInspect rhs]`;`word 2:int64`;`ty:int64`;
                 `HGather scheme`] visit) THEN
   ANTS_TAC THENL [ASM_REWRITE_TAC[ht_seal_ref];DISCH_THEN HT_CHAIN_TAC] THENL
-   [ASM_REWRITE_TAC[ht_seal_state;LENGTH;HT_SEAL_STORE;ARITH;ht_cell;WORD_ADD_0;ht_seal_ref] THEN
+   [ASM_REWRITE_TAC[ht_seal_state;LENGTH;HT_SEAL_STORE;ARITH;LE_REFL;ht_cell;WORD_ADD_0;ht_seal_ref] THEN
     MATCH_MP_TAC HT_SEAL_ADVANCE THEN EXISTS_TAC `s:x86state` THEN ASM_REWRITE_TAC[];
     ht_seal_lift `t:x86state` THEN REWRITE_TAC[HT_SEAL_GATHER]]);;
 

@@ -21,12 +21,13 @@ let HT_MN_BODY = prove
   X_GEN_TAC `t:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 STRIP_ASSUME_TAC
     (STRIP_ASSUME_TAC o MATCH_MP HT_MN_START_KEEP)) THEN ht_poly_static `s:x86state` `t:x86state` THEN
   let visit = REWRITE_RULE[ht_mn_visit]
-    (SPECL (ht_seal_params @ [`x:string`;`MEM x (ht_tmvars p)`;`q:int64`;`16777216`]) HT_MN_VISITS) in
-  MP_TAC(SPECL [`[]:ht_seal_job list`;`word 0:int64`;`tm:int64`] visit) THEN
+    (SPECL (ht_seal_params @ [`x:string`;`MEM x (ht_tmvars p)`;`q:int64`;
+      `ht_jobs_work [HInspect p]`;`word 16777216:int64`]) HT_MN_VISITS) in
+  MP_TAC(SPECL [`[]:ht_seal_job list`;`word 0:int64`;`tm:int64`;`HInspect p`] visit) THEN
   ANTS_TAC THENL
-   [REWRITE_TAC[ht_mn_task] THEN EXISTS_TAC `HInspect p` THEN ASM_REWRITE_TAC[ht_seal_ref;ht_mn_allow];
+   [ASM_REWRITE_TAC[ht_mn_task;ht_seal_ref;ht_mn_allow];
     DISCH_THEN HT_CHAIN_TAC] THENL
-   [ASM_REWRITE_TAC[ht_mn_state;LENGTH;HT_SEAL_STORE;ARITH;ALL] THEN
+   [ASM_REWRITE_TAC[ht_mn_state;LENGTH;HT_SEAL_STORE;ARITH;ALL;LE_REFL] THEN
     MATCH_MP_TAC HT_MN_ADVANCE THEN EXISTS_TAC `s:x86state` THEN ASM_REWRITE_TAC[];
     ht_mn_lift]);;
 

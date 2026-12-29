@@ -252,7 +252,7 @@ clean:
 	rm -f build/{scale-launch.o,scale-memory.o,scale-call.o,scale_relay.o,scale_relay.bin}
 	rm -f build/{requests-arena,reserve-launch.o,reserve-call.o,reserve.o,reserve.bin}
 	rm -f build/{holtrace-goals,holtrace-goals-legacy,holtrace-goals-intro,test-sheet-scan,deck.o,sheet*.o,goals-launch.o,goals-call.o,reserve-test}
-	rm -f build/diagnose-goals build/diagnose-goals-small build/holtrace-goals-{small,large} build/intro-large.{image,bin} build/holtrace-task-large{,.image,.bin}
+	rm -f build/diagnose-goals build/diagnose-goals-small build/holtrace-goals-retry build/holtrace-goals-{small,large} build/intro-large.{image,bin} build/holtrace-task-large{,.image,.bin}
 	rm -f build/{check-deep,check-long,checker-long,checker-large,check-large}{,.image,.bin}
 	rm -f build/{checker-deep{,.image,.bin},check-framer-deep{,.image,.bin},check-framer.bin,deep-framer.tokens,framer.sexp,depth,deep-include/framer-goal.h}
 	rm -f build/{archive,archive.image,shorten,sequents,redirect,blocks,shortening-fermat.json}
@@ -2409,13 +2409,28 @@ prove-goals-large:
 .PHONY: prove-goals-profile prove-variable-mask
 prove-variable-mask: audit build/fast.o build/intern.o
 	scripts/prove.sh variable-mask
+.PHONY: prove-variable-leaf prove-work-order
+build/variable_leaf.o: src/variable_leaf.S | build
+	$(CC) -c $< -o $@
+prove-variable-leaf: check audit build/variable_leaf.o
+	scripts/prove.sh variable-leaf
+prove-work-order: audit
+	scripts/prove.sh work-order
 FRAMES ?= 65536
 VISIT_SHIFT ?= 0
 LONG_WALK ?= 0
+LONG_CLOSE ?= 0
+LONG_DECL ?= 0
+.PHONY: holtrace-goals-retry
+holtrace-goals-retry: checker
+	python3 scripts/intro.py
+	python3 scripts/stack_profile.py 2097152 --long-walk --long-close --long-decl --retry
 prove-goals-profile: checker
 	@test "$(LONG_WALK)" = 0 || test "$(LONG_WALK)" = 1 || { echo 'LONG_WALK must be 0 or 1' >&2; exit 2; }
 	python3 scripts/intro.py
-	python3 scripts/stack_profile.py "$(FRAMES)" --visit-shift "$(VISIT_SHIFT)" $(if $(filter 1,$(LONG_WALK)),--long-walk)
+	@test "$(LONG_CLOSE)" = 0 || test "$(LONG_CLOSE)" = 1 || { echo 'LONG_CLOSE must be 0 or 1' >&2; exit 2; }
+	@test "$(LONG_DECL)" = 0 || test "$(LONG_DECL)" = 1 || { echo 'LONG_DECL must be 0 or 1' >&2; exit 2; }
+	python3 scripts/stack_profile.py "$(FRAMES)" --visit-shift "$(VISIT_SHIFT)" $(if $(filter 1,$(LONG_WALK)),--long-walk) $(if $(filter 1,$(LONG_CLOSE)),--long-close) $(if $(filter 1,$(LONG_DECL)),--long-decl)
 
 .PHONY: long-checker prove-long
 long-checker:

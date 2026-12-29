@@ -1,23 +1,25 @@
 (* The loop stops at one of two return blocks. At the positive exit
    there is a simultaneous substitution for the whole work list. *)
 needs "../../proof/scheme_logic.ml";;
+needs "../../proof/work_order.ml";;
 
 let ht_poly_post = new_definition
  `ht_poly_post pc prop t <=>
     read RIP t = word(pc+291) \/ read RIP t = word(pc+294) /\ prop`;;
 
 let ht_poly_done = new_definition
- `ht_poly_done pc stack tb names types fuel <=>
+ `ht_poly_done pc stack tb names types fuel bound <=>
     !il pending. ensures x86
      (\s. ht_poly_state pc stack tb names types il pending s /\
-          read RBP s = fuel /\ read RIP s = word(pc+261))
+          ht_scheme_work pending <= bound /\ read RBP s = fuel /\ read RIP s = word(pc+261))
      (ht_poly_post pc (ht_poly_sat il pending)) (ht_poly_keep stack)`;;
 
 let ht_poly_pair = new_definition
- `ht_poly_pair pc stack tb names types fuel <=>
+ `ht_poly_pair pc stack tb names types fuel bound <=>
     !il pending a b l r. types (val a) l /\ types (val b) r ==>
     ensures x86
      (\s. ht_poly_state pc stack tb names types il pending s /\
+          ht_scheme_work pending + ht_type_work l <= bound /\
           read RBP s = fuel /\ ht_poly_go pc 27 a b s)
      (ht_poly_post pc (ht_poly_sat il (APPEND pending [(r,l)]))) (ht_poly_keep stack)`;;
 
@@ -58,8 +60,8 @@ let ht_poly_bad =
   MATCH_MP_TAC (CONJUNCT1(SPEC_ALL eventually_RULES)) THEN ASM_REWRITE_TAC[ht_poly_post];;
 
 let ht_poly_done_spec =
- `!pc stack tb names types fuel.
-    ht_poly_pair pc stack tb names types fuel ==> ht_poly_done pc stack tb names types fuel`;;
+ `!pc stack tb names types fuel bound.
+    ht_poly_pair pc stack tb names types fuel bound ==> ht_poly_done pc stack tb names types fuel bound`;;
 
 let HT_POLY_DONE = prove
  (ht_poly_done_spec,
@@ -75,7 +77,8 @@ let HT_POLY_DONE = prove
     ALL_TAC] THEN
   REWRITE_TAC[ensures] THEN X_GEN_TAC `s:x86state` THEN STRIP_TAC THEN
   ht_poly_facts (hd ht_poly_lists) `APPEND (rest:(type#type)list) [(y,x)]` `s:x86state` THEN
-  RULE_ASSUM_TAC (REWRITE_RULE[HT_POLY_SNOC;LENGTH_APPEND;LENGTH;ADD_CLAUSES;FST;SND]) THEN
+  RULE_ASSUM_TAC (REWRITE_RULE[HT_POLY_SNOC;HT_SCHEME_WORK_APPEND;ht_scheme_work;LENGTH_APPEND;LENGTH;
+     ADD_CLAUSES;FST;SND]) THEN
   let i = `read (bytes64 (ht_cell (ht_visit_area stack) (LENGTH (rest:(type#type)list)))) (read memory s)` in
   MP_TAC(SPECL [`pc:num`;`ht_visit_area stack`;`LENGTH(rest:(type#type)list)`;i] HT_POLY_POP) THEN
   ANTS_TAC THENL [ASM_ARITH_TAC;DISCH_THEN HT_CHAIN_TAC] THENL
