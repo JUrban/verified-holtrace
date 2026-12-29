@@ -1,7 +1,7 @@
 """Build a separate two-file checker with its own HOL Light replay.
 
-All source substitutions are in a fresh directory. A profile is published
-locally under its own name only after the combined proof and image checks.
+All source substitutions are in a fresh directory. A custom build requires
+a full replay. The one fixed retry build uses a pinned image digest.
 """
 from hashlib import sha256
 from pathlib import Path
@@ -15,6 +15,9 @@ import tempfile
 import deep
 import intro
 from wide import once, install
+
+
+RETRY_IMAGE = "8d73d1fa1aff5afde74d9e0d09ce34eaa42032e623ffb737f87a038f4c4a990a"
 
 
 def expected(image, frames, long_walk, visit_shift=0, long_close=False):
@@ -122,6 +125,7 @@ def main():
     parser.add_argument("frames", type=int)
     parser.add_argument("--long-walk", action="store_true")
     parser.add_argument("--long-close", action="store_true")
+    parser.add_argument("--retry", action="store_true", help="build only the pinned retry version without HOL Light")
     parser.add_argument("--visit-shift", type=int, choices=range(6), default=0)
     args = parser.parse_args()
     frames = args.frames
@@ -131,6 +135,10 @@ def main():
         label += "-close"
     if args.visit_shift:
         label += f"-v{args.visit_shift}"
+    if args.retry:
+        if label != "2097152-long-close":
+            parser.error("--retry requires 2097152 --long-walk --long-close without a visit shift")
+        label = "retry"
     base = Path(__file__).resolve().parents[1]
     build = base / "build"
     root = Path(tempfile.mkdtemp(prefix=f"profile-{label}-", dir=build))
@@ -140,9 +148,10 @@ def main():
     shutil.copy(base/"Makefile", root)
     out = root/"build"
     out.mkdir()
-    for entry in ("local", "hol-light", "holtrace-20261122"):
-        (out/entry).symlink_to(build/entry)
-    shutil.copytree(build/"s2n-bignum", out/"s2n-bignum", symlinks=True)
+    if not args.retry:
+        for entry in ("local", "hol-light", "holtrace-20261122"):
+            (out/entry).symlink_to(build/entry)
+        shutil.copytree(build/"s2n-bignum", out/"s2n-bignum", symlinks=True)
     once(root/"scripts/deep.py", "LARGE_FRAMES = 65536", f"LARGE_FRAMES = {frames}")
     if args.long_close:
         remove_close_budget(root)
@@ -166,24 +175,29 @@ def main():
     soft, hard = resource.getrlimit(resource.RLIMIT_STACK)
     if soft != resource.RLIM_INFINITY and soft < reserve + 2**20:
         resource.setrlimit(resource.RLIMIT_STACK, (reserve + 2**20, hard))
-    subprocess.run(["make", "prove-goals-large"], cwd=root, check=True)
+    target = "large-checker" if args.retry else "prove-goals-large"
+    subprocess.run(["make", target], cwd=root, check=True)
     subtree, = out.glob("wide28-*")
     subprocess.run(["make", "link-holtrace-goals-large",
                     f"SHEET_LARGE=-DHT_LARGE_STACK -DHT_STACK_BYTES={reserve}"],
                    cwd=root, check=True)
-    if (out/"intro-large.image").read_bytes() != (subtree/"build/intro.image").read_bytes():
+    engine = (out/"intro-large.image").read_bytes()
+    if args.retry:
+        if sha256(engine).hexdigest() != RETRY_IMAGE:
+            raise ValueError("unexpected retry engine")
+    elif engine != (subtree/"build/intro.image").read_bytes():
         raise ValueError("launcher image differs from proof input")
     subprocess.run(["python3", "tests/goals-profile.py", "build/holtrace-goals-large",
                     str(frames), "--visit-shift", str(args.visit_shift),
                     *(["--long-walk"] if args.long_walk else [])],
                    cwd=root, check=True)
-    subprocess.run(["python3", "tests/close-profile.py", subtree/"build",
+    subprocess.run(["python3", "tests/close-profile.py", subtree/"build", "--image", out/"intro-large.image",
                     *(["--long-close"] if args.long_close else [])],
                    cwd=root, check=True)
     dest = build/("holtrace-goals-"+label)
     install(out/"holtrace-goals-search", build/"holtrace-goals-search")
     install(out/"holtrace-goals-large", dest)
-    print("Proved profile", dest, flush=True)
+    print("Pinned retry build" if args.retry else "Proved profile", dest, flush=True)
 
 
 if __name__ == "__main__":

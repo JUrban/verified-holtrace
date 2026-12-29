@@ -10,6 +10,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="directory with the replay's mask_close.o and intro.image")
     parser.add_argument("--long-close", action="store_true")
+    parser.add_argument("--image", type=Path, help="override path to intro.image")
     args = parser.parse_args()
     base = args.directory
     obj = base/"mask_close.o"
@@ -17,7 +18,7 @@ def main():
         code = Path(work)/"close.bin"
         lib = Path(work)/"close.so"
         subprocess.run(["objcopy", "-O", "binary", "-j", ".text", obj, code], check=True)
-        if (base/"intro.image").read_bytes().count(code.read_bytes()) != 1:
+        if (args.image or base/"intro.image").read_bytes().count(code.read_bytes()) != 1:
             raise RuntimeError("close routine does not match the streaming image")
         subprocess.run(["cc", "-shared", obj, "-o", lib], check=True)
         close = c.CDLL(str(lib)).ht_close_code
