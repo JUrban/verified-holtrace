@@ -1,0 +1,104 @@
+Default and retry, x86-64 Linux. 2026-12-29 UTC.
+git archive 2e4e272a13cc540a556000251dd1ffbcd292048f
+make holtrace-goals-retry holtrace-goals from a fresh archive with no HOL installation in the tree.
+The paper image hash below is from the same build. Both retry binaries
+(the launcher with embedded code and the companion) were identical to
+the earlier native test in goals-structural.txt.
+
+The following five streaming checks complete the seven ATG files. See
+atg.txt for provenance. Only Beal/pruned.50 requests the Fermat statement
+here. Four files were run against a header alone. The paired series on
+beal-kept.50 and fermat-sparse.50 both request the Fermat statement.
+We used CPU 41 throughout. Other jobs, including proofs, shared the host.
+These measurements include search. Each paired series uses four
+alternating pairs with the default first in the first pair. In each pair we divide retry
+time by default time, then take the median of those four ratios. A value below 1 favors retry.
+
+taskset -c 41 /usr/bin/time -f 'real=%e user=%U sys=%S peak_kib=%M' timeout 5m build/PROGRAM --stream --expect COUNT GOALS PROOF
+Paired series use --expect 1 tests/fermat-goals.50.
+
+362882d475ed3b842127ae7e9bca2e71b4a2dfcd2d7c0408e66bcf55cff9047b  tests/fermat-goals.50
+945ec0a6620f1a249b8b11d38f9a90d6251c61fea72fb2ca66efbc4735177c34  build/atg/empty.50
+
+Tue Dec 29 01:39:15 UTC 2026
+a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f  build/verified-holtrace.image
+Both binaries match the earlier native retry test.
+Tue Dec 29 01:40:07 UTC 2026
+91a3cef1f665d7f761f033ffeb9feb4d0bb0ed62482f0d949b7d0e0926427e1f  build/atg/Beal/pruned.50
+--expect 1 tests/fermat-goals.50
+accepted 1 requests
+real=34.97 user=27.76 sys=7.20 peak_kib=8726260
+f49afa5f7a1b7a146efcebbac514edff7e19ff08552d42b01d999b36e5fb8b4e  build/atg/ABC/pruned.50
+--expect 0 build/atg/empty.50
+accepted 0 requests
+real=19.96 user=15.34 sys=4.61 peak_kib=6335684
+a0eee805f8a50a27d40523ca58581fc35cb0a5c436c14fcb2c7b2eee9eb380dd  build/atg/RH/pruned.50
+--expect 0 build/atg/empty.50
+accepted 0 requests
+real=25.92 user=19.71 sys=6.21 peak_kib=7775552
+4c23e71bea7be44e40fd912d348835bb2c04ecc241645f0a9340969c8afc6610  build/atg/RH-end/pruned.50
+--expect 0 build/atg/empty.50
+accepted 0 requests
+real=33.18 user=25.55 sys=7.60 peak_kib=9482480
+777f21216963213ed21504088011976b1b6587927b92b22dea1ec14418ff7780  build/atg/H10/pruned.50
+--expect 0 build/atg/empty.50
+accepted 0 requests
+real=38.83 user=29.48 sys=9.33 peak_kib=10457280
+Tue Dec 29 01:43:01 UTC 2026
+75bcf1ae304cc036d8dde3843247a93058c4cd2b6be1dcaa15c5edec4ac3cead  build/atg/beal-kept.50
+holtrace-goals
+accepted 1 requests
+real=36.00 user=28.11 sys=7.78 peak_kib=8069416
+holtrace-goals-retry
+accepted 1 requests
+real=33.28 user=25.93 sys=7.35 peak_kib=8069440
+holtrace-goals-retry
+accepted 1 requests
+real=33.51 user=25.98 sys=7.52 peak_kib=8069472
+holtrace-goals
+accepted 1 requests
+real=35.81 user=27.33 sys=8.23 peak_kib=8069440
+holtrace-goals
+accepted 1 requests
+real=34.92 user=26.56 sys=8.34 peak_kib=8069452
+holtrace-goals-retry
+accepted 1 requests
+real=36.44 user=27.77 sys=8.65 peak_kib=8069436
+holtrace-goals-retry
+accepted 1 requests
+real=35.81 user=27.40 sys=8.38 peak_kib=8069472
+holtrace-goals
+accepted 1 requests
+real=33.70 user=25.95 sys=7.74 peak_kib=8069468
+Tue Dec 29 01:47:44 UTC 2026
+edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac  build/fermat-sparse.50
+holtrace-goals
+accepted 1 requests
+real=74.47 user=57.87 sys=16.57 peak_kib=13991128
+holtrace-goals-retry
+accepted 1 requests
+real=77.55 user=60.27 sys=17.24 peak_kib=13991084
+holtrace-goals-retry
+accepted 1 requests
+real=69.96 user=54.67 sys=15.25 peak_kib=13991132
+holtrace-goals
+accepted 1 requests
+real=71.97 user=56.32 sys=15.61 peak_kib=13991084
+holtrace-goals
+accepted 1 requests
+real=74.37 user=58.71 sys=15.59 peak_kib=13991144
+holtrace-goals-retry
+accepted 1 requests
+real=70.91 user=55.46 sys=15.37 peak_kib=13991140
+holtrace-goals-retry
+accepted 1 requests
+real=73.50 user=57.64 sys=15.83 peak_kib=13991116
+holtrace-goals
+accepted 1 requests
+real=72.68 user=57.47 sys=15.15 peak_kib=13991116
+Tue Dec 29 01:57:44 UTC 2026
+
+build/atg/beal-kept.50 medians default 35.365 s, retry 34.660 s
+Ratios 0.92444, 0.93577, 1.04353, 1.06261, paired median 0.98965
+build/fermat-sparse.50 medians default 73.525 s, retry 72.205 s
+Ratios 1.04136, 0.97207, 0.95348, 1.01128, paired median 0.99168

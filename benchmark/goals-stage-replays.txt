@@ -1,0 +1,174 @@
+Three intermediate specializations with 2097152 frames, Linux x86-64, 2026-12-29 UTC
+
+These are historical runs. The final retry target in goals-structural.txt
+also removes the three declaration cutoffs. The last build here still
+rejects C22. Reproduce the intermediate versions at the revisions given.
+
+Fresh git archives. HOL Light with no checkpoints and the dependencies in
+prove-holtrace-goals-v4.txt. Proof jobs ran concurrently. Each archive
+had its own copy of s2n-bignum. Each replay ran through the entry witness
+and the 162-theorem audit. Each of the 162 statements and 173 selected
+definitions was also compared with v3 as in prove-holtrace-goals-v4.txt.
+Among that selection, only ht_arena_external changed, with a larger
+stack in the streaming call. Code and proofs at lower levels change too.
+Each profile used the same seven other verified components as v4.
+The output below includes the actual linked and compared engine hash
+and the native boundary tests from each build.
+
+The default v4 stack remains at 65536 frames. In the last run LONG_CLOSE
+removes the shared projection budget. LONG_WALK also removes the visit
+cutoff on T, S and F. Three declaration budgets remain.
+
+git archive ca6f7b9d57b1f541ee26ec8e656e2efab61a8aaf
+Command being timed: "taskset -c 26-27 make prove-goals-profile FRAMES=2097152"
+User time (seconds): 3677.33
+System time (seconds): 15.03
+Elapsed (wall clock) time (h:mm:ss or m:ss): 1:03:13
+Maximum resident set size (kbytes): 1832756
+Exit status: 0
+HOLTRACE_GOALS_CHECKED
+holtrace-goals-2097152
+ht_class_data SHA-256 851790527add0cae3f051b8c915dc17b50d49ee24bb1740e3acd4df1f38cd777
+PASS: 2097152 binder frames, reject next frame and false conclusion
+PASS: T visit boundary, larger example rejected
+PASS: S visit boundary, larger example rejected
+PASS: F visit boundary, larger example rejected
+PASS: C visit boundary, larger example rejected
+
+Additional test of this exact mask_close.o, also located inside intro.image
+frames=16 initial=0 final=0 result=0
+frames=16 initial=65534 final=0 result=0
+frames=16 initial=65535 final=0 result=16
+frames=15 initial=65535 final=65520 result=0
+
+git archive 3f7791640a7135295dabab6104f807b0695ab13d
+Command being timed: "taskset -c 42-43 make prove-goals-profile FRAMES=2097152 LONG_WALK=1"
+User time (seconds): 3530.60
+System time (seconds): 13.36
+Elapsed (wall clock) time (h:mm:ss or m:ss): 1:00:15
+Maximum resident set size (kbytes): 1841508
+Exit status: 0
+HOLTRACE_GOALS_CHECKED
+holtrace-goals-2097152-long
+ht_class_data SHA-256 7914d07dea12f726679157b40139492adca43bcdd6d7be8aa52645649a727efb
+PASS: 2097152 binder frames, reject next frame and false conclusion
+PASS: T visit boundary, larger example accepted
+PASS: S visit boundary, larger example accepted
+PASS: F visit boundary, larger example accepted
+PASS: C visit boundary, larger example rejected
+
+Additional test of this exact mask_close.o, also located inside intro.image
+frames=16 initial=0 final=0 result=0
+frames=16 initial=65534 final=0 result=0
+frames=16 initial=65535 final=0 result=16
+frames=15 initial=65535 final=65520 result=0
+
+git archive 336e75bb0c77c34035efb1656629f7c46ca4c85c
+Command being timed: "taskset -c 44-45 make prove-goals-profile FRAMES=2097152 LONG_WALK=1 LONG_CLOSE=1"
+User time (seconds): 3513.99
+System time (seconds): 13.54
+Elapsed (wall clock) time (h:mm:ss or m:ss): 59:51.88
+Maximum resident set size (kbytes): 1833236
+Exit status: 0
+HOLTRACE_GOALS_CHECKED
+holtrace-goals-2097152-long-close
+ht_class_data SHA-256 8d73d1fa1aff5afde74d9e0d09ce34eaa42032e623ffb737f87a038f4c4a990a
+PASS: 2097152 binder frames, reject next frame and false conclusion
+PASS: T visit boundary, larger example accepted
+PASS: S visit boundary, larger example accepted
+PASS: F visit boundary, larger example accepted
+PASS: C visit boundary, larger example rejected
+
+Additional test of this exact mask_close.o, also located inside intro.image
+frames=16 initial=0 final=0 result=16
+frames=16 initial=65534 final=65534 result=16
+frames=16 initial=65535 final=65535 result=16
+frames=15 initial=65535 final=65535 result=0
+
+val HT_GOALS_FLAT_MACHINE : thm =
+  |- forall stream pc r ra gs files.
+         hoare x86 (ht_goals_flat stream pc r ra gs files)
+         (ht_goals_return stream r ra gs)
+
+val ht_arena_external : thm =
+  |- forall pc a bs ptr ws axs root pins vr vectors ctx stack.
+         ht_arena_external pc stack a bs ctx ptr ws root pins axs vr vectors <=>
+         (let space =
+              [ctx,60 * 2 EXP 30; word_sub stack (word 100663832),100663840] in
+          LENGTH bs < 2 EXP 64 - 1 /\
+          LENGTH ws < 2 EXP 64 /\
+          LENGTH pins < 2 EXP 64 /\
+          ALL ht_pin_bounds pins /\
+          ALL ht_td_empty_row pins /\
+          ALL (\v. LENGTH (SND v) < 2 EXP 64) vectors /\
+          PAIRWISE nonoverlapping space /\
+          ALLPAIRS nonoverlapping
+          [word_sub (word pc) (word 515),26621; a,LENGTH bs;
+           ptr,2 * LENGTH ws]
+          space /\
+          (forall k.
+               k < 3
+               ==> LENGTH (SND (axs k)) < 2 EXP 64 /\
+                   ALL
+                   (nonoverlapping (FST (axs k),2 * LENGTH (SND (axs k))))
+                   space) /\
+          ht_pins_clear root pins space /\
+          ht_td_vector_clear vr vectors space)
+
+Standalone native reproduction from a fresh archive of 7e40914018b392206657c4a75f64396a40e8b14c
+without HOL Light. Same engine as the last replay. The target name
+at that revision was holtrace-goals-retry.
+Tests from the build and separate streamed coin tests with --expect 2
+and --expect 1, three larger shared examples, C22, then both continuous
+ATG Fermat prunings in automatic mode. See work-budgets.txt for inputs
+to the sharing test and atg.txt for the two Fermat input hashes.
+ATG used --expect 1 tests/fermat-goals.50. Timings are illustrative
+only as the host was busy.
+
+make holtrace-goals-retry
+PASS: 2097152 binder frames, reject next frame and false conclusion
+PASS: T visit boundary, larger example accepted
+PASS: S visit boundary, larger example accepted
+PASS: F visit boundary, larger example accepted
+PASS: C visit boundary, larger example rejected
+frames=16 initial=0 final=0 result=16
+frames=16 initial=65534 final=65534 result=16
+frames=16 initial=65535 final=65535 result=16
+frames=15 initial=65535 final=65535 result=0
+
+8d73d1fa1aff5afde74d9e0d09ce34eaa42032e623ffb737f87a038f4c4a990a  intro.image
+rq_check  940 bytes  sha256 c8cf3bfeca39f6149e6882ae5832185a6108bdfb88d38ba09b83ea6b2fbed5c7
+ht_sheet_start  183 bytes  sha256 dcff118657927956fcdb54b0e858d52b7f490b8dda7d769c9d31a1e84acdda03
+ht_deck_start  173 bytes  sha256 a586423b27b6ccba724b615e6937e94f00ac43c632ef0747205f31458606a79e
+general_program  78200 bytes  sha256 4531c5a3ad48b1a3ab913e4ad907a489e285ceb9347220b4c4dca3fc2667e511
+program  78200 bytes  sha256 966805fbb778ad57182827c6f4c8f2c247f4a5b30bb7a802530381e657854d6c
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 8d73d1fa1aff5afde74d9e0d09ce34eaa42032e623ffb737f87a038f4c4a990a
+ht_reserve  920 bytes  sha256 d42c65021d50916abc0bfdad2fbc55d10881138ea7e854a9b13ed9aca6ae34af
+Tue Dec 29 01:13:10 UTC 2026
+accepted 2 requests
+expected 1 requests, checked 2
+build/shared/S24.50
+accepted 0 requests
+real=0.21 user=0.20 sys=0.00 peak_kib=3680
+exit 0
+build/shared/F24.50
+accepted 0 requests
+real=0.13 user=0.13 sys=0.00 peak_kib=3720
+exit 0
+build/shared/T27.50
+accepted 0 requests
+real=2.79 user=2.79 sys=0.00 peak_kib=3704
+exit 0
+build/shared/C22.50
+proof or appendix rejected after 1 claims
+Command exited with non-zero status 100
+real=0.05 user=0.05 sys=0.00 peak_kib=3720
+exit 100
+flt-beal.50
+accepted 1 requests
+real=37.91 user=29.87 sys=8.02 peak_kib=8054264
+beal-kept.50
+accepted 1 requests
+real=45.39 user=35.90 sys=9.44 peak_kib=8069428
+Tue Dec 29 01:14:37 UTC 2026

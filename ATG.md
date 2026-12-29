@@ -54,9 +54,14 @@ The [HOL Light proof](proof/variable_mask.ml) covers this reasoning.
 `HT_VCLOSE` and `HT_VREPLACE_SUBST` show that testing at every node
 preserves the results of closing and of permitted substitution. The
 [experimental assembly](benchmark/constant-mask.py) reads the first
-byte of the qualified name to distinguish constants at a leaf. It still
-needs a machine proof relating those reads and the stored summaries to
-the new definitions. **The verified checker keeps the original filter.**
+byte of the qualified name to distinguish constants at a leaf. The
+[40-byte routine](src/variable_leaf.S) now has its own [machine
+proof](proof/variable_leaf.ml). From the stored graphs and a qualified
+name, `HT_VARIABLE_LEAF` proves the exact mask returned by the routine.
+The [replay](benchmark/work-orders.txt) checks the literal code against
+the assembled object. We still have to establish those preconditions at
+the calls and preserve the new summaries through projection and substitution.
+**Both verified builds keep the original filter.**
 
 The experiment passed [all seven ATG files](benchmark/constant-mask.txt)
 even with the old 1,024-frame stack. Three runs requested the independent
@@ -82,6 +87,7 @@ needed only for the first command, use
 
 ```sh
 make prove-variable-mask
+make prove-variable-leaf
 make holtrace-goals holtrace-goals-small
 python3 benchmark/constant-mask.py --small --expect 1 tests/fermat-goals.50 flt-beal.50
 python3 benchmark/constant-mask.py --pairs 4 --expect 1 tests/fermat-goals.50 beal-kept.50

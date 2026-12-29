@@ -634,7 +634,10 @@ set in a separate proof build. `make holtrace-goals-small` builds the earlier
 a stack or traversal limit in the default streaming engine, use
 `make diagnose-goals` and `build/diagnose-goals` with the same arguments.
 For the smaller build, use `make diagnose-goals-small` and
-`build/diagnose-goals-small`.
+`build/diagnose-goals-small`. A [separate retry
+build](LIMITS.md#can-i-retry-without-the-visit-limits) on `main` has
+2,097,152 frames and removes the six visit limits and the projection
+budget. The diagnostic targets the default engine.
 
 | Mode | Automatic choice | Scope |
 |---|---|---|

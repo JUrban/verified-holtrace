@@ -1,0 +1,240 @@
+Structural termination of the three declaration walks, x86-64 Linux, 2026-12-29 UTC.
+
+Source revision 2e4e272a13cc540a556000251dd1ffbcd292048f for both replays.
+Two fresh git archives with private copies of s2n-bignum. See
+prove-holtrace-goals-v4.txt for dependencies and the procedure comparing
+162 theorem statements and 173 definitions with v3. In both runs the
+only change in that selection is the size and offset of the streaming
+work area in ht_arena_external. Lower-level proofs do change.
+No checkpoints. Concurrent jobs shared this host.
+
+The first run retains the v4 counters and reproduces all eight v4
+components with the new proofs. The second keeps the register positive
+in all six walks and skips the projection budget. It has a larger work
+area and the same seven other components. Neither run changes the
+reader or its instruction budget.
+
+The two files installed by the proof build matched those from
+make holtrace-goals-retry byte for byte on this host. Their local
+SHA-256 digests include unverified code. The ht_class_data hashes
+below identify the proved engines across toolchains.
+
+c478bcd7b098556d78719415a8f36c5daee7a39a4f267df2b8370a3838e75b8e  build/holtrace-goals-retry
+71eabc50b68fd4c087ae6f71e8ce50e5f6e66d1d47dd69ec5d56df972b225e69  build/holtrace-goals-search
+
+Command being timed: "taskset -c 34-35 make prove-holtrace-goals"
+User time (seconds): 3442.98
+System time (seconds): 9.23
+Elapsed (wall clock) time (h:mm:ss or m:ss): 57:47.01
+Maximum resident set size (kbytes): 1820124
+Exit status: 0
+HOLTRACE_GOALS_CHECKED
+ht_class_data SHA-256 1563c22318eb7b7a5abf77a304d3e5743e5b3fac7aa5ed34406e9616ff4e08db
+
+val ht_decl_after : thm =
+  |- forall fuel. ht_decl_after fuel = word_sub fuel (word 1)
+
+Command being timed: "taskset -c 36-37 make prove-goals-profile FRAMES=2097152 LONG_WALK=1 LONG_CLOSE=1 LONG_DECL=1"
+User time (seconds): 3425.89
+System time (seconds): 15.51
+Elapsed (wall clock) time (h:mm:ss or m:ss): 58:05.45
+Maximum resident set size (kbytes): 1814280
+Exit status: 0
+HOLTRACE_GOALS_CHECKED
+ht_class_data SHA-256 dd507b92a0c4a07fb147183ae8fd5c32eeafa57ecd45ea34203428811e9cdc70
+
+PASS: 2097152 binder frames, reject next frame and false conclusion
+PASS: T visit boundary, larger example accepted
+PASS: S visit boundary, larger example accepted
+PASS: F visit boundary, larger example accepted
+PASS: C visit boundary, larger example accepted
+frames=16 initial=0 final=0 result=16
+frames=16 initial=65534 final=65534 result=16
+frames=16 initial=65535 final=65535 result=16
+frames=15 initial=65535 final=65535 result=0
+PASS: seal, mention, scheme, larger examples accepted and late mismatches rejected
+
+Selected output from the second replay
+
+val ht_decl_after : thm = |- forall fuel. ht_decl_after fuel = fuel
+
+val HT_POLY_PAIRS : thm =
+  |- forall pc stack tb names types bound fuel.
+         ht_poly_pair pc stack tb names types fuel bound
+
+val HT_SEAL_VISITS : thm =
+  |- forall pc stack nb tb mb names types nodes bound fuel.
+         ht_seal_visit pc stack nb tb mb names types nodes fuel bound
+
+val HT_MN_VISITS : thm =
+  |- forall pc stack nb tb mb names types nodes x prop q bound fuel.
+         ht_mn_visit pc stack nb tb mb names types nodes x prop q fuel bound
+
+val HT_SCHEME_SUBROUTINE : thm =
+  |- forall pc stack tb names types a b l r ra.
+         types (val a) l /\ types (val b) r
+         ==> ensures x86
+             (\s.
+                  ht_poly_site pc stack tb names types s /\
+                  read RIP s = word pc /\
+                  read RSP s = stack /\
+                  read (memory :> bytes64 stack) s = ra /\
+                  read RDI s = tb /\
+                  read RSI s = a /\
+                  read RDX s = b)
+             (\s.
+                  read RIP s = ra /\
+                  read RSP s = word_add stack (word 8) /\
+                  (read RAX s = word 0 \/
+                   read RAX s = word 1 /\ ht_guarded_instance l r))
+             (ht_visit_post stack)
+
+val HT_SEAL_SUBROUTINE : thm =
+  |- forall pc stack nb tb mb names types nodes ty tm rhs ra.
+         types (val ty) (typeof rhs) /\ nodes (val tm) rhs
+         ==> ensures x86
+             (\s.
+                  ht_seal_site pc stack nb tb mb names types nodes s /\
+                  read RIP s = word pc /\
+                  read RSP s = stack /\
+                  read (memory :> bytes64 stack) s = ra /\
+                  read RDI s = tb /\
+                  read RSI s = mb /\
+                  read RDX s = nb /\
+                  read RCX s = ty /\
+                  read R8 s = tm)
+             (\s.
+                  read RIP s = ra /\
+                  read RSP s = word_add stack (word 8) /\
+                  (read RAX s = word 0 \/
+                   read RAX s = word 1 /\
+                   ht_sealed rhs [] /\
+                   ALL (\x. MEM x (ht_tyvars (typeof rhs))) (ht_tmvars rhs)))
+             (ht_visit_post stack)
+
+val HT_MENTION_MACHINE : thm =
+  |- forall pc stack nb tb mb names types nodes x q tm p ra.
+         types (val q) (Tyvar x) /\ nodes (val tm) p
+         ==> ensures x86
+             (\s.
+                  ht_mn_site pc stack nb tb mb names types nodes s /\
+                  read RIP s = word pc /\
+                  read RSP s = stack /\
+                  read (memory :> bytes64 stack) s = ra /\
+                  read RDI s = tb /\
+                  read RSI s = mb /\
+                  read RDX s = q /\
+                  read R8 s = tm)
+             (\s.
+                  read RIP s = ra /\
+                  read RSP s = word_add stack (word 8) /\
+                  (read RAX s = word 0 \/
+                   read RAX s = word 1 /\ MEM x (ht_tmvars p)))
+             (ht_visit_post stack)
+
+val HT_GOALS_FLAT_MACHINE : thm =
+  |- forall stream pc r ra gs files.
+         hoare x86 (ht_goals_flat stream pc r ra gs files)
+         (ht_goals_return stream r ra gs)
+
+val ht_arena_external : thm =
+  |- forall pc a bs ptr ws axs root pins vr vectors ctx stack.
+         ht_arena_external pc stack a bs ctx ptr ws root pins axs vr vectors <=>
+         (let space =
+              [ctx,60 * 2 EXP 30; word_sub stack (word 100663832),100663840] in
+          LENGTH bs < 2 EXP 64 - 1 /\
+          LENGTH ws < 2 EXP 64 /\
+          LENGTH pins < 2 EXP 64 /\
+          ALL ht_pin_bounds pins /\
+          ALL ht_td_empty_row pins /\
+          ALL (\v. LENGTH (SND v) < 2 EXP 64) vectors /\
+          PAIRWISE nonoverlapping space /\
+          ALLPAIRS nonoverlapping
+          [word_sub (word pc) (word 515),26621; a,LENGTH bs;
+           ptr,2 * LENGTH ws]
+          space /\
+          (forall k.
+               k < 3
+               ==> LENGTH (SND (axs k)) < 2 EXP 64 /\
+                   ALL
+                   (nonoverlapping (FST (axs k),2 * LENGTH (SND (axs k))))
+                   space) /\
+          ht_pins_clear root pins space /\
+          ht_td_vector_clear vr vectors space)
+
+Native build with make holtrace-goals-retry. The following test run
+on CPU 41 used the same engine as the second replay. It ran during
+development, before the final proof edits, on a busy machine. A clean
+native build from the revision above reproduced the entire retry
+executable and its search companion byte for byte. See goals-retry-atg.txt
+for the other five ATG runs and alternating timings.
+The times illustrate acceptance and are unsuitable for speed comparisons.
+The count test used --stream on tests/requests-coin-{goals,proof}.50.
+The four tiny inputs were generated with tests/task_limits.py repeated
+and used --stream --expect 0 with a header alone. Each was also passed
+to holtrace-verify. The two ATG Fermat prunings in atg.txt used
+--expect 1 tests/fermat-goals.50 with automatic mode selection.
+
+Tue Dec 29 01:27:55 UTC 2026
+accepted 2 requests
+expected 1 requests, checked 2
+wrong count exit 100
+S24.50
+verified 322 bytes, 58 lines, 3 types, 50 terms, 2 infs, 2 thms, 0 typedefs
+holtrace-verify exit 0
+accepted 0 requests
+real=0.23 user=0.23 sys=0.00 peak_kib=3692
+F24.50
+verified 364 bytes, 65 lines, 5 types, 55 terms, 2 infs, 2 thms, 0 typedefs
+holtrace-verify exit 0
+accepted 0 requests
+real=0.13 user=0.13 sys=0.00 peak_kib=3680
+T27.50
+verified 352 bytes, 64 lines, 3 types, 56 terms, 2 infs, 2 thms, 0 typedefs
+holtrace-verify exit 0
+accepted 0 requests
+real=3.28 user=3.28 sys=0.00 peak_kib=2808
+C22.50
+verified 401 bytes, 72 lines, 5 types, 62 terms, 2 infs, 2 thms, 0 typedefs
+holtrace-verify exit 0
+accepted 0 requests
+real=0.08 user=0.07 sys=0.00 peak_kib=3692
+flt-beal.50
+accepted 1 requests
+real=43.31 user=34.27 sys=9.02 peak_kib=8054212
+beal-kept.50
+accepted 1 requests
+real=44.62 user=35.61 sys=8.97 peak_kib=8069452
+Tue Dec 29 01:29:43 UTC 2026
+
+Additional native GDB audit in the clean archive above, after
+make holtrace-goals-retry. This runs the v4 audit on the exact linked
+retry executable, with 48 * 2097152 + 536 bytes below the return word.
+The two sed replacements affect only the audit scripts in the private
+copy. The streaming call's interval includes the return word too.
+Start with just one retry build directory in a fresh checkout.
+
+cmp build/holtrace-goals-retry build/profile-retry-*/build/holtrace-goals-large
+(
+  cd build/profile-retry-*
+  ln -s holtrace-goals-large build/holtrace-goals
+  sed -i 's/3146264/100663832/g' tests/goals-entry.py tests/entry.py
+  sha256sum build/intro-large.image
+  python3 tests/goals-entry.py
+)
+
+dd507b92a0c4a07fb147183ae8fd5c32eeafa57ecd45ea34203428811e9cdc70  build/intro-large.image
+VM_CHECKED src/intro_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+MAPPING_CHECKED 64424509440 bytes, 100663840 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 9 names
+BRIDGE_CHECKED 1057 proof bytes, 183 appendix bytes, 13 vectors
+FLAT_CHECKED 1057 goal bytes, 1057 proof bytes, 1297 writable prologue bytes
+DECK_CHECKED 15 poisoned descriptors and count, AVX 1
+SHEET_CHECKED 48 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/sheet.inc 16 descriptors, direct file count 1
+GOALS_PASS 1176754 ticks, 999056 pair bytes, 0.014 s
+ENTRY_CHECKED 1240 bytes, 9 manifest rows, 44 disjoint regions
+RETURN_CHECKED stream count+1=3
+accepted 2 requests

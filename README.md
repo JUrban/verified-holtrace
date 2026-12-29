@@ -151,6 +151,11 @@ instruction tables with v3. The default now has **65,536 frames** and
 checks [both ATG Fermat files](ATG.md) with the command above. You can
 [change the stack and traversal budgets](LIMITS.md) in a separate proof build.
 
+On `main` after v4, `make holtrace-goals-retry` builds a [second
+checker](LIMITS.md#can-i-retry-without-the-visit-limits) with a 96 MiB
+work area and no streaming visit or projection cutoff. Use a timeout
+on shared proofs. A tiny file can require exponential work.
+
 **The same command accepts [ordinarily pruned proofs](MANY.md#can-i-use-the-ordinary-pruner-on-the-proof).**
 It checks definitions even when `holtrace-prune` dropped their equation claims.
 For example, the following proof introduces a new type and omits its

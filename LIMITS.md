@@ -21,6 +21,8 @@ limit need not help with the other.
 | Work stack in the streaming engine | `FRAMES=F` at build time | Binder depth and the space for pending work in the other traversals |
 | Six visit counters in that engine | `VISIT_SHIFT=k` at build time | Multiply each initial budget by 2^k |
 | Three of those counters | `LONG_WALK=1` at build time | Remove the visit cutoff for type instantiation, term substitution and the free-variable test |
+| The other three | `LONG_DECL=1` at build time | Remove the cutoff for seal, mention and scheme |
+| Projection budget | `LONG_CLOSE=1` at build time | Remove the shared budget for closing binders |
 
 Use `--diagnose` for reader failures. After a streaming rejection,
 [the separate diagnostic](ATG.md#can-i-diagnose-a-rejection) can report the
@@ -35,6 +37,52 @@ The [diagnostic log](benchmark/goals-diagnostic.txt) shows both programs
 on ATG and the messages for five synthetic failures.
 `make diagnose-goals-small` keeps the 1,024-frame diagnostic available
 as `build/diagnose-goals-small`. Exit 100 is inconclusive.
+
+## Can I retry without the visit limits?
+
+Yes. On `main` after v4, a second checker is available without a HOL
+Light installation. Use it on inputs you trust to finish, with a timeout
+of your choice. Keep `holtrace-goals-search` next to the executable.
+
+```sh
+make holtrace-goals-retry
+timeout 5m build/holtrace-goals-retry --stream --expect 1 goals.50 proof.50
+```
+
+This build proves the same [two-file conclusion](MANY.md#what-should-i-read-in-the-proof)
+for a different streaming engine. Its 96 MiB work area holds 2,097,152
+binder frames. All six walks can continue past the old visit limits.
+Closing a binder has no projection budget. Frame and table
+bounds still apply. The reader retains `--mib` and `--ticks`. In automatic
+mode, small proofs can go through the general reader. Use `--stream` to
+select the changed engine on such proofs.
+
+The [replay and tests](benchmark/goals-structural.txt) cover a wrong
+conclusion, a request for one frame too many, graphs that need more visits
+than the old limits, and mismatches after the old cutoff. The build
+checks the 26,621-byte engine against its recorded digest. Its boundary
+tests need a process stack hard limit of at least 98 MiB or unlimited.
+The launcher uses a separate work area at run time.
+
+To replay the proof with the [HOL Light dependencies](REPRODUCE.md#build-and-prove-the-checker), run
+
+```sh
+make setup
+make prove-goals-profile FRAMES=2097152 LONG_WALK=1 LONG_CLOSE=1 LONG_DECL=1
+```
+
+The proof target installs `build/holtrace-goals-2097152-long-close-decl`.
+In the streaming [call contract](ENTRY.md) the checker needs 100,663,832
+bytes below the return word, plus the eight bytes of the word itself.
+The [GDB audit](benchmark/goals-structural.txt) checks that interval on
+a test run. The default does not retry automatically. Neither a timeout nor exit 100 contradicts the goal.
+
+The retry checker passed [all seven ATG files](benchmark/goals-retry-atg.txt)
+including three checks of the Fermat statement and four inference-only
+runs. We also timed four alternating pairs on each of two inputs.
+The median within-pair wall-time ratio of retry to default was 0.990 on
+`beal-kept.50` and 0.992 on `fermat-sparse.50`. Each build won some
+pairs. These runs include search and shared the host with proof jobs.
 
 ## Can I make a bigger checker?
 
@@ -62,7 +110,7 @@ timeout 5m build/holtrace-goals-131072-long --stream --expect 1 goals.50 proof.5
 
 The timeout is an example of a local time policy. The checker can take
 impractically long on a small file when the three cutoffs are removed.
-The default never retries automatically. A timeout gives no verdict.
+A timeout gives no verdict.
 
 * `FRAMES` defaults to 65,536. The [generator](scripts/deep.py) takes
   multiples of 1,024 from 1,024 to 2,097,152. This keeps the private
@@ -74,13 +122,19 @@ The default never retries automatically. A timeout gives no verdict.
   three declaration walks in [seal](src/seal.S), [mention](src/mention.S)
   and [scheme](src/scheme.S) start at 2^24 each.
 * With `LONG_WALK=1`, the first three walks still terminate by induction
-  on the terms. The three declaration walks retain their counters.
-  `VISIT_SHIFT` still scales those. The [boundary tests](tests/goals-profile.py)
+  on the terms. The [boundary tests](tests/goals-profile.py)
   include a bad conclusion and run with a 512 KiB process stack.
+* `LONG_DECL=1` removes the effective cutoffs in the three declaration
+  walks. [Tests of the linked routines](tests/declaration-profile.py) cover
+  both sides of each cutoff and late mismatches. `VISIT_SHIFT` still scales
+  any enabled visit counters.
+* `LONG_CLOSE=1` removes the separate [projection budget](src/reserve.S)
+  of 64 times the selected node capacity. It leaves the frame check in
+  place. See the [direct test](tests/close-profile.py).
 
 The [build script](scripts/stack_profile.py) predicts the image from
-the small engine by changing the instruction operands and, for the long
-walk, replacing the decrements. It checks the resulting image against
+the small engine by changing the instruction operands and replacing
+the selected budget operations. It checks the resulting image against
 the build used in the proof. A successful replay proves the call theorem
 for that concrete build. Each new choice of parameters needs its own replay.
 
@@ -98,30 +152,69 @@ through a well-formed term graph. Other walks also hold pending siblings,
 type arguments, binder markers or type assignments. Each needs its own
 bound and all the blocks must fit the [entry layout](ENTRY.md).
 
-## Why keep any limits?
+## Why do the walks still terminate?
+
+A clock in the proof can be an arbitrarily large natural number.
+The checker never has to compute it. For each of the three declaration
+walks the [work measure](proof/work_order.ml) counts nodes in the
+**unfolded** trees of the current and pending jobs. Visiting an
+arrow type replaces it by its domain and codomain. Both may
+point to the very same stored node. Counting both copies still gives
+a decrease of one.
+
+* [Scheme](proof/scheme_pair.ml) counts the pending pattern types. The
+  separate assignment list need not shrink.
+* [Seal](proof/seal_visit.ml) also counts types under leaves, the binder
+  of an abstraction and the marker for leaving its scope.
+* [Mention](proof/mention_loop.ml) keeps the connection between an ID
+  and its term or type through each push and pop. Finding the requested
+  type variable can end the walk early.
+
+The [build script](scripts/stack_profile.py) keeps instruction offsets
+stable by replacing the decrements with a compare or a register move.
+The machine proofs track the value in `RBP` separately from the work
+measure. The retry engine keeps this register at its initial positive
+value, so the old exhaustion branch cannot fire. In projection, the code
+jumps over the budget operations.
+The proof of [close](proof/close.ml) uses remaining stack depth.
+Every call descending to a child has one fewer frame. This explains why
+the stack check is still there.
+
+## Why keep limits in the default?
 
 One extra level of sharing can double the work. In a
 [small experiment](benchmark/work-budgets.txt), a 352-byte input with
 two inferences led to about 805 million visits for a single type
 instantiation according to the diagnostic. Bernstein’s C verifier
-accepted all five sizes of this example. The 131,072-frame long-walk build accepted it in 5.51 s.
+accepted all five sizes of this example. The 131,072-frame long-walk
+build accepted the largest in 5.51 s.
 The diagnostic reached its visit cutoff after 0.47 s. These counters
 restart on each comparison, so they give no deadline for a whole file.
 They bound the number of visits in any one comparison. Use a process
 timeout as well for unfamiliar certificates.
 
-The current instructions encode sizes directly. The proofs use them
-both to bound writes and to show that some loops terminate. A single
+The current instructions encode sizes directly. The proofs use the stack
+and table bounds to show that writes stay within the allocated areas. A single
 image with a run-time parameter would have to read that value, relate
 it to the caller's memory and preserve the relation throughout the call.
 Changing a loader allocation alone leaves the old instructions in place.
 
-Even the long-walk build has a separate [projection budget](src/reserve.S)
-of 64 times the selected node capacity, [finite tables and input
-restrictions](MANY.md#which-files-fit). Soundness says what follows
-when the checker accepts. There is no completeness theorem guaranteeing
-acceptance of every valid trace given enough RAM.
-
 The alternative [variable-only summary](ATG.md#can-we-skip-numerals-entirely)
-avoids the path that triggered this particular failure. Its machine code
-is experimental. The default engine keeps the existing summary.
+avoids the path that triggered the ATG stack failures. Its
+[leaf routine](proof/variable_leaf.ml) has a machine proof.
+The full optimization is experimental. Both engines keep the original summary.
+
+## Does rejection now mean the proof is wrong?
+
+No. In [`ht_goals_return`](proof/goals_machine.ml), a zero in `RAX`
+requires no explanation. Exit 100 can also come from the launcher,
+for example when the checked count differs from `--expect`. The
+[diagnostic](ATG.md#can-i-diagnose-a-rejection) can help decide whether
+to retry. It is outside the proof.
+
+A distinct “gave up” result for capacity failures would require tracking
+those failures through the engine and reader. Even then a failed proposal
+could miss a valid proof. Completeness would require stating which
+[files](MANY.md#which-files-fit) and hints qualify, proving that enough
+space suffices for the calls, and showing how to obtain suitable hints.
+There is no such guarantee today.

@@ -1,0 +1,185 @@
+Standalone HOL Light replays on x86-64 Linux, 2026-12-29 UTC.
+Two fresh source trees from git archive 02ec9a2b8df7abe435e4764d1e760070f0145c76
+with the dependencies in prove-holtrace-goals-v4.txt and private copies of
+s2n-bignum. No checkpoints. Concurrent proof jobs. Each target runs
+check_axioms() and checks for free variables and hypotheses on the
+theorems listed in scripts/prove.sh. Selected output follows.
+
+The first run proves the decrease of abstract work lists. A separate
+machine proof is required for the assembly loops. The second verifies
+one experimental leaf routine. The calling invariant of the experimental
+checker remains open.
+
+Command being timed: "taskset -c 36-37 make prove-work-order"
+User time (seconds): 365.99
+System time (seconds): 0.94
+Elapsed (wall clock) time (h:mm:ss or m:ss): 6:17.92
+Maximum resident set size (kbytes): 627548
+Exit status: 0
+WORK_ORDER_CHECKED
+
+val ht_type_work : thm =
+  |- ht_type_work Bool = 1 /\
+     ht_type_work Ind = 1 /\
+     ht_type_work (Tyvar x) = 1 /\
+     ht_type_work (Fun a b) = 1 + ht_type_work a + ht_type_work b
+
+val ht_term_work : thm =
+  |- ht_term_work (Var n ty) = 1 + ht_type_work ty /\
+     ht_term_work (Equal ty) = 1 + ht_type_work ty /\
+     ht_term_work (Select ty) = 1 + ht_type_work ty /\
+     ht_term_work (Comb f x) = 1 + ht_term_work f + ht_term_work x /\
+     ht_term_work (Abs n ty t) = 3 + ht_type_work ty + ht_term_work t
+
+val ht_job_work : thm =
+  |- ht_job_work (HInspect tm) = ht_term_work tm /\
+     ht_job_work (HCover ty) = ht_type_work ty /\
+     ht_job_work (HGather ty) = ht_type_work ty /\
+     ht_job_work (HScope v) = 1
+
+val ht_jobs_work : thm =
+  |- ht_jobs_work [] = 0 /\
+     ht_jobs_work (CONS h t) = ht_job_work h + ht_jobs_work t
+
+val ht_jobs_next : thm =
+  |- forall current next.
+         ht_jobs_next next current <=>
+         (exists j js. current = CONS j js /\ next = js) \/
+         (exists a b js.
+              current = CONS (HGather (Fun a b)) js /\
+              next = CONS (HGather b) (CONS (HGather a) js)) \/
+         (exists a b js.
+              current = CONS (HCover (Fun a b)) js /\
+              next = CONS (HCover b) (CONS (HCover a) js)) \/
+         (exists tm ty js.
+              current = CONS (HInspect tm) js /\
+              ((exists n. tm = Var n ty) \/ tm = Equal ty \/ tm = Select ty) /\
+              next = CONS (HCover ty) js) \/
+         (exists f x js.
+              current = CONS (HInspect (Comb f x)) js /\
+              next = CONS (HInspect x) (CONS (HInspect f) js)) \/
+         (exists n ty t js.
+              current = CONS (HInspect (Abs n ty t)) js /\
+              (next =
+               CONS (HInspect (Var n ty))
+               (CONS (HInspect t) (CONS (HScope (Var n ty)) js)) \/
+               next = CONS (HInspect t) (CONS (HInspect (Var n ty)) js)))
+
+val HT_JOBS_DECREASE : thm =
+  |- forall next current.
+         ht_jobs_next next current
+         ==> ht_jobs_work next < ht_jobs_work current
+
+val HT_JOBS_WF : thm = |- WF ht_jobs_next
+
+val ht_scheme_work : thm =
+  |- ht_scheme_work [] = 0 /\
+     ht_scheme_work (CONS h t) = ht_type_work (SND h) + ht_scheme_work t
+
+val ht_scheme_next : thm =
+  |- forall current next.
+         ht_scheme_next next current <=>
+         (exists p a b. current = APPEND p [a,b] /\ next = p) \/
+         (exists p a b c d.
+              current = APPEND p [Fun a b,Fun c d] /\
+              (next = APPEND p [a,c; b,d] \/ next = APPEND p [b,d; a,c]))
+
+val HT_SCHEME_DECREASE : thm =
+  |- forall next current.
+         ht_scheme_next next current
+         ==> ht_scheme_work next < ht_scheme_work current
+
+val HT_SCHEME_WF : thm = |- WF ht_scheme_next
+
+Command being timed: "taskset -c 34-35 make prove-variable-leaf"
+User time (seconds): 1114.34
+System time (seconds): 7.88
+Elapsed (wall clock) time (h:mm:ss or m:ss): 18:48.63
+Maximum resident set size (kbytes): 829264
+Exit status: 0
+VARIABLE_LEAF_CHECKED
+
+.text 40 bytes, SHA-256 3434b8e3da0597107971836b74e91a709815ffa58a8caa0d15bd56a8e6d3b12a
+4889d848c1e004498b040148c1e81f48c1e0044c8b9728ffffff31d241807c02f06374030fabcac3
+
+val ht_variable_leaf_mc : thm =
+  |- ht_variable_leaf_mc =
+     [word 72; word 137; word 216; word 72; word 193; word 224; word 4;
+      word 73; word 139; word 4; word 1; word 72; word 193; word 232;
+      word 31; word 72; word 193; word 224; word 4; word 76; word 139;
+      word 151; word 40; word 255; word 255; word 255; word 49; word 210;
+      word 65; word 128; word 124; word 2; word 240; word 99; word 116;
+      word 3; word 15; word 171; word 202; word 195]
+
+val ht_leaf_value : thm =
+  |- forall w i.
+         ht_leaf_value i w =
+         (if word_zx w = word 99
+          then word 0
+          else word_shl (word 1) (val i MOD 32))
+
+val ht_leaf_frame : thm =
+  |- ht_leaf_frame =
+     MAYCHANGE [RIP; RSP; RAX; RDX; R10] ,,
+     MAYCHANGE SOME_FLAGS ,,
+     MAYCHANGE [events]
+
+val HT_VARIABLE_LEAF_RAW : thm =
+  |- forall pc stack ra ctx mb nb i k w.
+         ensures x86
+         (\s.
+              bytes_loaded s (word pc) ht_variable_leaf_mc /\
+              read RIP s = word pc /\
+              read RSP s = stack /\
+              read (memory :> bytes64 stack) s = ra /\
+              read RDI s = word_add ctx (word 216) /\
+              read R9 s = mb /\
+              read RCX s = i /\
+              read RBX s = word_sub i (word 1) /\
+              read (memory :> bytes64 ctx) s = nb /\
+              read (memory :> bytes64 (ht_key_addr mb i)) s = k /\
+              read (memory :> bytes64 (ht_key_addr nb (word_ushr k 31))) s =
+              w)
+         (\s.
+              read RIP s = ra /\
+              read RSP s = word_add stack (word 8) /\
+              read RDX s = word_zx (ht_leaf_value i w))
+         ht_leaf_frame
+
+val HT_LEAF_HEAD : thm =
+  |- forall names w c cs.
+         ht_namekey names w (CONS c cs) ==> word_zx w = word (ht_ascii c)
+
+val HT_LEAF_MASK : thm =
+  |- forall names nodes i n x ty w m.
+         ht_codes nodes /\
+         nodes (val i) (Var n ty) /\
+         ht_namekey names w n /\
+         (n = ht_user x \/ n = ht_const x)
+         ==> ht_leaf_value i w =
+             ht_variable_mask m (ht_named_id nodes)
+             (ht_localize (Var n ty) [])
+
+val HT_VARIABLE_LEAF : thm =
+  |- forall pc stack ra ctx mb nb tb i names types nodes n x ty m.
+         nodes (val i) (Var n ty) /\ (n = ht_user x \/ n = ht_const x)
+         ==> ensures x86
+             (\s.
+                  bytes_loaded s (word pc) ht_variable_leaf_mc /\
+                  read RIP s = word pc /\
+                  read RSP s = stack /\
+                  read (memory :> bytes64 stack) s = ra /\
+                  read RDI s = word_add ctx (word 216) /\
+                  read R9 s = mb /\
+                  read RCX s = i /\
+                  read RBX s = word_sub i (word 1) /\
+                  read (memory :> bytes64 ctx) s = nb /\
+                  ht_goal_graph nb tb mb names types nodes s)
+             (\s.
+                  read RIP s = ra /\
+                  read RSP s = word_add stack (word 8) /\
+                  read RDX s =
+                  word_zx
+                  (ht_variable_mask m (ht_named_id nodes)
+                  (ht_localize (Var n ty) [])))
+             ht_leaf_frame

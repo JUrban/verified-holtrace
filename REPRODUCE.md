@@ -267,7 +267,15 @@ to check regeneration from the buildable sources in that checkout.
 For the 1,024-frame build use `make holtrace-goals-small` and
 `make prove-holtrace-goals-small`. The [v3 replay](benchmark/prove-holtrace-goals-v3.txt)
 at `cc3bca6` took 1 h 1 min 4 s. For different stack and traversal
-limits see [building a specialized checker](LIMITS.md).
+limits see [building a specialized checker](LIMITS.md). The [separate
+retry build](LIMITS.md#can-i-retry-without-the-visit-limits) uses the
+same proof targets in a private tree. [Three intermediate
+replays](benchmark/goals-stage-replays.txt) isolate the stack, T/S/F and
+projection changes. The [two clean replays](benchmark/goals-structural.txt)
+at `2e4e272` took 57 min 47 s for the v4 bytes and 58 min 5 s for the
+retry version with all three declaration cutoffs removed. The native
+retry executable and companion matched those installed by the proof build
+byte for byte on this host.
 
 The [v2 clean replay at `0c034e8`](benchmark/prove-holtrace-goals-flat.txt)
 finished with `HOLTRACE_GOALS_CHECKED` in 57 min 26 s.
