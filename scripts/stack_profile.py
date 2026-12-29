@@ -177,6 +177,9 @@ def main():
                     str(frames), "--visit-shift", str(args.visit_shift),
                     *(["--long-walk"] if args.long_walk else [])],
                    cwd=root, check=True)
+    subprocess.run(["python3", "tests/close-profile.py", subtree/"build",
+                    *(["--long-close"] if args.long_close else [])],
+                   cwd=root, check=True)
     dest = build/("holtrace-goals-"+label)
     install(out/"holtrace-goals-search", build/"holtrace-goals-search")
     install(out/"holtrace-goals-large", dest)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure a proposed change to projection. No theorem covers this experiment.
+"""Measure a change to projection. Only the leaf routine has a machine proof.
 
 Build both normal images with make holtrace-goals holtrace-goals-small.
 Run on known benchmark inputs only. The temporary binary is never installed.
@@ -77,7 +77,7 @@ def main():
     with tempfile.TemporaryDirectory(dir=root/"build") as tmp:
         variant = build(Path(tmp), args.small)
         baseline = Path("build/holtrace-goals-" + ("small" if args.small else "large"))
-        print("Experimental mask, no machine proof. Frames", 1024 if args.small else 65536,
+        print("Experimental mask, no whole-checker proof. Frames", 1024 if args.small else 65536,
               "Proof", proof.name, flush=True)
         for i in range(args.pairs or 1):
             order = [baseline, variant] if args.pairs else [variant]
