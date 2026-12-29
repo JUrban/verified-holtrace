@@ -16,6 +16,18 @@ if [[ $1 == machine || $1 == exports || $1 == specified || $1 == outer || $1 == 
     cd s2n-bignum
 fi
 case $1 in
+  variable-leaf)
+    cd s2n-bignum
+    file=../../proof/variable_leaf.ml
+    audit='check_axioms(); if List.exists (fun th -> hyp th <> [] || frees(concl th) <> []) [HT_VARIABLE_LEAF_RAW;HT_LEAF_MASK;HT_VARIABLE_LEAF;HT_VCLOSE;HT_VREPLACE_SUBST] then failwith "open leaf theorem" else print_endline "VARIABLE_LEAF_CHECKED";;'
+    marker=VARIABLE_LEAF_CHECKED
+    ;;
+  work-order)
+    cd s2n-bignum
+    file=../../proof/work_order.ml
+    audit='check_axioms(); if List.exists (fun th -> hyp th <> [] || frees(concl th) <> []) [HT_JOBS_DECREASE;HT_JOBS_WF;HT_SCHEME_DECREASE;HT_SCHEME_WF] then failwith "open work theorem" else print_endline "WORK_ORDER_CHECKED";;'
+    marker=WORK_ORDER_CHECKED
+    ;;
   variable-mask)
     cd s2n-bignum
     file=../../proof/variable_mask.ml

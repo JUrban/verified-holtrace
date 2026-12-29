@@ -2409,6 +2409,13 @@ prove-goals-large:
 .PHONY: prove-goals-profile prove-variable-mask
 prove-variable-mask: audit build/fast.o build/intern.o
 	scripts/prove.sh variable-mask
+.PHONY: prove-variable-leaf prove-work-order
+build/variable_leaf.o: src/variable_leaf.S | build
+	$(CC) -c $< -o $@
+prove-variable-leaf: check audit build/variable_leaf.o
+	scripts/prove.sh variable-leaf
+prove-work-order: audit
+	scripts/prove.sh work-order
 FRAMES ?= 65536
 VISIT_SHIFT ?= 0
 LONG_WALK ?= 0

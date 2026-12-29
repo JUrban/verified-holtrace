@@ -39,29 +39,26 @@ def build(work, small):
     .incbin "{source}",{leaf+5}''')
     adapter += """
 .section .ht_scale,"ax",@progbits
-.Luser_mask:
-    mov rax,rbx
-    shl rax,4
-    mov rax,[r9+rax]
-    shr rax,31
-    shl rax,4
-    mov r10,[rdi-216]
-    xor edx,edx
-    cmp byte ptr [r10+rax-16],99
-    je .Lconstant_mask
-    bts edx,ecx
-.Lconstant_mask:
-    ret
+#define HT_LEAF_INLINE
+#include "variable_leaf.S"
 """
     src = work/"mask.S"
     src.write_text(adapter)
     exe = work/"unverified-mask"
     (work/"holtrace-goals-search").symlink_to(root/"build/holtrace-goals-search")
-    subprocess.run(["cc", "-DHT_RESERVE", "-DHT_INTRO", "-DHT_SHEET",
+    subprocess.run(["cc", "-Isrc", "-DHT_RESERVE", "-DHT_INTRO", "-DHT_SHEET",
                     *([] if small else ["-DHT_LARGE_STACK"]), src,
                     f"build/sheet-{'small' if small else 'large'}-launch.o",
                     "build/sheet-runtime.o", "build/sheet-diagnostic.o", "-o", exe],
                    check=True)
+    # Check that the isolated routine covered by HT_VARIABLE_LEAF really
+    # occupies the end of this section in the experiment.
+    section = work/"scale.bin"
+    subprocess.run(["objcopy", "-O", "binary", "-j", ".ht_scale", exe, section], check=True)
+    leaf_code = bytes.fromhex("4889d848c1e004498b040148c1e81f48c1e0044c8b9728ffffff"
+                              "31d241807c02f06374030fabcac3")
+    if not section.read_bytes().endswith(leaf_code):
+        raise ValueError("unexpected variable leaf code")
     return exe
 
 
