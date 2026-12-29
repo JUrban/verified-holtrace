@@ -1,0 +1,153 @@
+"""Build a separate two-file checker with its own HOL Light replay.
+
+All source substitutions are in a fresh directory. A profile is published
+locally under its own name only after the combined proof and image checks.
+"""
+from hashlib import sha256
+from pathlib import Path
+import argparse
+import re
+import resource
+import shutil
+import subprocess
+import tempfile
+
+import deep
+import intro
+from wide import once, install
+
+
+def expected(image, frames, long_walk, visit_shift=0):
+    """Predict the image from the pinned small build, independently of assembly."""
+    buf = bytearray(image)
+    scale = deep.frame_scale(frames)
+    # Offsets include the character tables. All stack operands are imm32.
+    slots = {
+        -49152: [7475, 7866, 9336, 10522, 18149, 18926, 19921, 24027, 24180],
+        -24576: [18318, 20090],
+        24576: [19057, 19088, 24311, 24342],
+        3071: [19191, 24445],
+        3072: [18245, 18357, 19043, 19256, 20017, 20129, 24120, 24297, 24510],
+        6144: [7639, 7970, 9561, 9633, 9786, 10656],
+        1024: [8210],
+    }
+    for old, positions in slots.items():
+        new = 3072 * scale - 1 if old == 3071 else old * scale
+        for i in positions:
+            if int.from_bytes(buf[i:i+4], "little", signed=True) != old:
+                raise ValueError(f"unexpected stack operand at {i}")
+            buf[i:i+4] = new.to_bytes(4, "little", signed=True)
+    for i in (7874, 9344, 10530, 18159, 18951, 19931, 24038, 24205):
+        bound = 1 << (26 if i == 9344 else 24)
+        if buf[i-1:i+4] != b"\xbd" + bound.to_bytes(4, "little"):
+            raise ValueError(f"unexpected initial visit budget at {i}")
+        buf[i:i+4] = (bound << visit_shift).to_bytes(4, "little")
+    if long_walk:
+        for i in (7903, 9357, 9710, 10543):
+            if buf[i:i+3] != b"\x48\xff\xcd":
+                raise ValueError(f"unexpected visit operand at {i}")
+            buf[i:i+3] = b"\x48\x89\xed"
+    return bytes(buf)
+
+
+def scale_visits(root, shift):
+    """Scale the six 32-bit visit operands, including duplicated callees."""
+    for unit, source in [("tmatch", "tmatch"), ("smatch", "smatch"),
+                         ("visit", "visit"), ("seal", "auxiliary_bytes"),
+                         ("mention", "mention_code"), ("scheme", "scheme")]:
+        bound = 1 << (26 if unit == "tmatch" else 24)
+        new = bound << shift
+        once(root/f"src/{unit}.S", f"mov ${bound},%ebp", f"mov ${new},%ebp")
+        # The proof checks a literal instruction encoding against the ELF.
+        path = root/f"proof/{source}.ml"
+        pattern = r"0xbd;\s*0x00;\s*0x00;\s*0x00;\s*0x%02x" % (bound >> 24)
+        text, count = re.subn(pattern, lambda m: m[0][:-2] + f"{new >> 24:02x}",
+                              path.read_text())
+        if count != 1:
+            raise ValueError(f"unexpected visit literal count in {path}")
+        path.write_text(text)
+    # The other three walks are proved structurally, for any initial fuel.
+    for name in ("seal_decode", "seal_return", "mention", "mention_code", "scheme_return"):
+        path = root/f"proof/{name}.ml"
+        body = path.read_text()
+        if body.count("16777216") != (2 if name == "scheme_return" else 1):
+            raise ValueError(f"unexpected visit parameter count in {path}")
+        path.write_text(body.replace("16777216", str(1 << (24+shift))))
+    for unit, test, n in [("tmatch", "i < 24;", 24), ("smatch", "i < 23;", 23),
+                          ("visit", "i<23;", 23)]:
+        once(root/f"tests/{unit}.c", test, test.replace(str(n), str(n+shift)))
+
+
+def size_boundary_cases(root, frames, shift, long_walk):
+    # The pending-sibling test is a spine with two visits per level
+    # plus a final leaf. With a very large work stack the visit counter
+    # can run out first. Exercise the nearer boundary and the next node.
+    if not long_walk and 12 * frames + 1 > 1 << (24 + shift):
+        depth = (1 << (23 + shift)) - 1
+        for name in ("smatch", "visit"):
+            once(root/f"tests/{name}.c", "6144", str(depth))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("frames", type=int)
+    parser.add_argument("--long-walk", action="store_true")
+    parser.add_argument("--visit-shift", type=int, choices=range(6), default=0)
+    args = parser.parse_args()
+    frames = args.frames
+    deep.frame_scale(frames)
+    label = str(frames) + ("-long" if args.long_walk else "")
+    if args.visit_shift:
+        label += f"-v{args.visit_shift}"
+    base = Path(__file__).resolve().parents[1]
+    build = base / "build"
+    root = Path(tempfile.mkdtemp(prefix=f"profile-{label}-", dir=build))
+    print("Profile work directory", root, flush=True)
+    for name in ("src", "tests", "proof", "scripts", "benchmark"):
+        shutil.copytree(base/name, root/name, ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copy(base/"Makefile", root)
+    out = root/"build"
+    out.mkdir()
+    for entry in ("local", "hol-light", "holtrace-20261122"):
+        (out/entry).symlink_to(build/entry)
+    shutil.copytree(build/"s2n-bignum", out/"s2n-bignum", symlinks=True)
+    once(root/"scripts/deep.py", "LARGE_FRAMES = 65536", f"LARGE_FRAMES = {frames}")
+    size_boundary_cases(root, frames, args.visit_shift, args.long_walk)
+    if args.visit_shift:
+        scale_visits(root, args.visit_shift)
+    if args.long_walk:
+        once(root/"scripts/deep.py", "LONG_PROFILE = False", "LONG_PROFILE = True")
+    for name, old, large in (("verified-holtrace", intro.BASE, intro.LARGE_BASE),
+                             ("intro", intro.IMAGE, intro.LARGE_IMAGE)):
+        image = (build/(name+".image")).read_bytes()
+        if sha256(image).hexdigest() != old:
+            raise ValueError(f"wrong reference {name}")
+        digest = sha256(expected(image, frames, args.long_walk, args.visit_shift)).hexdigest()
+        once(root/"scripts/intro.py", large, digest)
+        print(f"{name} expected SHA-256 {digest}", flush=True)
+
+    # The synthetic unit tests call the individual assembly routines
+    # directly. The resulting executable uses its own private stack.
+    reserve = frames * 48 + 2**20
+    soft, hard = resource.getrlimit(resource.RLIMIT_STACK)
+    if soft != resource.RLIM_INFINITY and soft < reserve + 2**20:
+        resource.setrlimit(resource.RLIMIT_STACK, (reserve + 2**20, hard))
+    subprocess.run(["make", "prove-goals-large"], cwd=root, check=True)
+    subtree, = out.glob("wide28-*")
+    subprocess.run(["make", "link-holtrace-goals-large",
+                    f"SHEET_LARGE=-DHT_LARGE_STACK -DHT_STACK_BYTES={reserve}"],
+                   cwd=root, check=True)
+    if (out/"intro-large.image").read_bytes() != (subtree/"build/intro.image").read_bytes():
+        raise ValueError("launcher image differs from proof input")
+    subprocess.run(["python3", "tests/goals-profile.py", "build/holtrace-goals-large",
+                    str(frames), "--visit-shift", str(args.visit_shift),
+                    *(["--long-walk"] if args.long_walk else [])],
+                   cwd=root, check=True)
+    dest = build/("holtrace-goals-"+label)
+    install(out/"holtrace-goals-search", build/"holtrace-goals-search")
+    install(out/"holtrace-goals-large", dest)
+    print("Proved profile", dest, flush=True)
+
+
+if __name__ == "__main__":
+    main()

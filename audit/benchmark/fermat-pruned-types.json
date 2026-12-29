@@ -1,0 +1,39 @@
+{
+  "applications": {
+    "1": 1,
+    "arch_dir_complex": 1,
+    "cart": 2654,
+    "finite_image": 3,
+    "finite_sum": 110,
+    "frag": 142,
+    "group": 1588,
+    "hreal": 1,
+    "ind": 1,
+    "int": 1,
+    "list": 379,
+    "matroid": 8,
+    "measure_space": 170,
+    "metric": 55,
+    "nadd": 1,
+    "net": 279,
+    "num": 1,
+    "option": 50,
+    "prod": 14158,
+    "real": 1,
+    "recspace": 5,
+    "ring": 1101,
+    "sum": 41,
+    "topology": 505,
+    "tybit0": 4,
+    "tybit1": 2
+  },
+  "dictionary_nodes": 608044,
+  "distinct_surface": 568791,
+  "records": {
+    "A": 25,
+    "a": 5235,
+    "b": 563556
+  },
+  "type_rows_sha256": "43601cc9424151a6d7f0edcda4d5b353223cafcc04aa635da82fe1974a0f9bf7",
+  "wire_slots": 568791
+}

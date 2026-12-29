@@ -1,0 +1,88 @@
+Effect of inferred type-variable names on the two-file Fermat check
+
+Source revision d11a480a93a17950bcc7d9376747c73213ec1588
+Inputs are the Fermat pair in benchmark/goals-names.json, with the same hashes.
+The normal build accepts with all 26 exact pins and no override. The
+diagnostic variant below requires identical spelling of inferred type
+variables even for unpinned declarations. It uses the override to list
+every difference in one pass. Both launchers use the published image.
+
+Reproduction from the repository root with the input files in build/
+
+set -e
+make goals-checker
+d=$(mktemp -d build/goal-types.XXXXXXXX)
+cp --reflink=auto -L build/flt.50 "$d/fermat-goals.50"
+printf 'X@\nt@\n' >>"$d/fermat-goals.50"
+cp src/check_goals.cpp "$d/"
+sed 's/if (!invented(x) || !invented(y))/if (x!=y || !invented(x) || !invented(y))/' src/goals.hpp >"$d/goals.hpp"
+g++ -O3 -std=c++17 -Isrc "$d/check_goals.cpp" build/check-launch.o build/check-call.o -o "$d/check"
+objcopy -O binary -j .ht_start "$d/check" "$d/image"
+cmp "$d/image" build/verified-holtrace.image
+build/check --expect 1 --huge-pages --save-suffix "$d/normal" "$d/fermat-goals.50" build/fermat-sparse.50
+"$d/check" --expect 1 --huge-pages --allow-unrelated-differences --save-suffix "$d/literal" "$d/fermat-goals.50" build/fermat-sparse.50 2>"$d/conflicts"
+cmp "$d/normal" "$d/literal"
+wc -l <"$d/conflicts"
+cut -d'"' -f2 "$d/conflicts"
+
+Number and names of shared constants reported by the diagnostic variant
+59
+++
+COUNT
+DELETE1
+ENR
+PERMUTED
+absolutely_integrable_on
+barycentre
+contractible
+cproduct
+differentiable
+differentiable_on
+division_of
+edge_of
+exposed_face_of
+extreme_point_of
+face_of
+facet_of
+fine
+frechet_derivative
+gauge
+has_derivative
+has_integral
+has_integral_compact_interval
+has_measure
+has_vector_derivative
+homotopic_loops
+homotopic_paths
+integrable_on
+integral
+jacobian
+lifted
+linepath
+lnorm
+measurable
+measure
+negligible
+orthonormal_system
+path_component
+path_connected
+piecewise_differentiable_on
+poly_0
+poly_1
+poly_vars
+polyhedron
+polytope
+real_continuous
+retract_of
+ring_localequiv
+ring_polynomial
+ring_pow
+ring_powerseries
+ring_sub
+simplex
+simplicial_complex
+slice
+subpath
+tagged_division_of
+tagged_partial_division_of
+trivial_ring

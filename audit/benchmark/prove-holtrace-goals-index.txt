@@ -1,0 +1,529 @@
+holtrace-goals, clean HOL Light replay on x86-64 Linux, 2026-12-23 UTC
+=====================================================================
+
+git archive 23b4d670d3273e6c702b8fea8535305d482c2267
+HOL Light 18bf208633d206f69a63d7691630ed5ade0626fb
+s2n-bignum 662afc22c16f59e8c75d58b126958dc07be496a3
+Zarith 667d742948914aa1f80d5ad5abb98bc412335e51
+
+A fresh process replayed the proofs from the base logic in a new
+source directory, with existing proof dependencies and a private copy
+of s2n-bignum. No checkpoints were used in this run. Other jobs shared
+the host. The timing includes construction of the specialized build.
+
+/usr/bin/time -v taskset -c 24-25 make prove-holtrace-goals
+User time (seconds): 3506.18
+System time (seconds): 11.70
+Elapsed (wall clock) time (h:mm:ss or m:ss): 58:37.62
+Maximum resident set size (kbytes): 1810516
+Exit status: 0
+HOLTRACE_GOALS_CHECKED
+
+The closing audit ran ht_check_start() and check_axioms() and checked
+for hypotheses and free variables in all 17 request theorems plus the
+62 theorems below. All 79 printed theorem statements and the 74 listed
+definitions matched the incremental replay after removing terminal colors.
+The printed statements of HT_GOALS_CHECKER, ht_requests_proved,
+ht_same_language, ht_definitions_agree, ht_goals_entry, ht_goals_return
+and HT_REQUESTS_MACHINE_HISTORY also matched the clean replay at
+955329af2e87681e2e2690aeff033c94c38a2f2c.
+The comparison is a regression check. The kernel checked the fresh run.
+
+HT_START_TASK_MACHINE
+HT_ECHO_PROGRAM
+RQ_RUNTIME
+HT_ECHO_FRONT
+HT_PROBE_SCAN
+HT_PROBE_IDENTIFIES
+HT_PROBE_INCLUSION
+HT_OP_DERIVES
+HT_OP_THEORY
+HT_MOVE_PERM
+HT_MOVE_TYPE
+HT_MOVE_DECLARE
+HT_MOVE_POLICY
+HT_MOVE_STANDARD
+HT_MOVE_AGREE
+HT_MOVE_THEORY
+HT_MOVE_PROOF
+HT_MOVE_LANGUAGE
+HT_REBIND_PROOF
+HT_REBIND_THEORY
+HT_BINDER_TRANSPORT
+HT_UNBLOCK_PUSH
+HT_BLOCK_RECORD
+HT_BLOCK_STEP
+HT_BLOCK_READER
+HT_BLOCK_CUT
+HT_BLOCK_NEXT
+HT_BLOCK_INITIAL
+HT_ECHO_BLOCK_START
+HT_BINDER_HISTORY
+HT_BINDER_REQUESTS
+HT_SPELL
+HT_ECHO_GATE
+HT_ECHO_SOUND
+HT_ECHO_BACK
+HT_ECHO_MACHINE
+HT_MANY_GOALS_MACHINE
+HT_RESERVE_WRITE
+HT_RESERVE_SETUP
+HT_RESERVE_FRAME
+HT_RESERVE_STORE
+HT_RESERVE_SAME
+HT_RESERVE_BACK
+HT_RESERVE_RELAY
+HT_RESERVE_RUN
+HT_ARENA_MACHINE
+HT_ARENA_GOALS_MACHINE
+HT_ARENA_VM
+HT_ARENA_EMPTY
+HT_ARENA_SITE
+HT_ARENA_ENTRY
+HT_ARENA_ENTRY_MACHINE
+HT_ARENA_BOUNDS
+HT_ARENA_SPACE
+HT_ARENA_EXTERNAL
+HT_MAP_CLEAR
+HT_MAPPED_ENTRY
+RQ_PROGRAM
+HT_GOALS_MACHINE
+HT_REQUESTS_MACHINE_HISTORY
+HT_GENERAL_GOALS
+HT_GOALS_CHECKER
+
+ht_requests_proved
+ht_echo_result
+ht_echo_return
+ht_echo_call
+ht_echo_entry
+ht_scale_layout
+ht_scale_guard
+ht_echo_gate
+ht_echo_test
+ht_echo_guard
+ht_reserve_cap
+ht_reserve_changes
+ht_reserve_args
+ht_reserve_fields
+ht_reserve_layout
+ht_reserve_pool
+ht_reserve_space
+ht_reserve_store
+ht_reserve_empty
+ht_reserve_site
+ht_arena_call
+ht_arena_blocks
+ht_arena_vm_writes
+ht_arena_clear
+ht_arena_initial
+ht_arena_entry
+ht_goals_entry
+ht_goals_return
+ht_binder_match
+ht_body
+ht_set_body
+ht_rebinding
+ht_user_binders
+ht_familiar
+ht_binder_requests
+ht_spell
+ht_spell_list
+ht_pick_body
+ht_suggest_body
+ht_spell_choose
+ht_blocks
+ht_unblock
+ht_block_at
+ht_push_slot
+ht_block_record
+ht_flat_state
+ht_block_fold
+ht_block_cut
+ht_block_pass
+ht_block_range
+ht_echo_blocks
+ht_reader_mark
+ht_mapped_entry
+ht_mapped_initial
+ht_vm_external
+ht_arena_external
+ht_probe_guard
+ht_probe_entry
+ht_probe
+ht_probe_tail
+ht_probe_head
+ht_probe_anchors
+ht_move_type
+ht_move_term
+ht_move_entry
+ht_op_type
+ht_op_term
+ht_op_view
+ht_op_entry
+ht_op_perm
+ht_goals_swaps
+ht_swap_cons
+ht_op_tsub
+ht_op_sub
+
+Native image comparison
+-----------------------
+
+A second fresh archive at the same revision built the native program.
+The objects requests.o, scale_relay.o, reserve.o and the 26,621-byte engine
+were byte-identical between the native build and the clean replay.
+The linked comparison also checked the call displacement, fall-through
+and jump target. The hash of the launcher itself is build-specific.
+
+python3 scripts/check-requests-image.py --goals
+rq_check  940 bytes  sha256 a786f3353a825b40d08643c1fe120c92282298411198ca0caf58875d25729cb4
+general_program  75736 bytes  sha256 5c38d0c1f4d930c08d137c7b12947481ab22491508e6f3f8a94d7b51a287d371
+program  75736 bytes  sha256 cec4640e7e0373a896e40b7b2d05bcce42d1ad7cef63b7fe50aeef4c8a53224b
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f
+ht_reserve  920 bytes  sha256 d42c65021d50916abc0bfdad2fbc55d10881138ea7e854a9b13ed9aca6ae34af
+
+d76dfb0961e65d8c69afb308613acb8e70d763eab13da2d1202598eab0cb50f0  build/holtrace-goals
+
+Selected HOL Light output
+-------------------------
+
+val HT_GOALS_CHECKER : thm =
+  |- forall stream pc r ra gs files.
+         hoare x86 (ht_goals_entry stream pc r ra gs files)
+         (ht_goals_return stream r ra gs)
+
+val ht_goals_entry : thm =
+  |- forall stream pc gs files s r ra.
+         ht_goals_entry stream pc r ra gs files s <=>
+         (if stream
+          then exists ip bs.
+                   files = [bs] /\ ht_mapped_entry pc ip r ra gs bs s
+          else exists l d t f n.
+                   ht_request_call pc r l d t f n gs files s /\
+                   rq_get (read memory s) (r + 16) = ra)
+
+val ht_goals_return : thm =
+  |- forall ra r stream u gs.
+         ht_goals_return stream r ra gs u <=>
+         read RIP u = ra /\
+         read RSP u =
+         (if stream then word_add (word (r + 24)) (word 8) else word (r + 24)) /\
+         (read RAX u = word 0 \/
+          (exists n.
+               val (if stream then read R12 u else read RAX u) = n + 1 /\
+               ht_requests_proved (MAP val gs) n))
+
+val ht_requests_proved : thm =
+  |- forall count gs.
+         ht_requests_proved gs count <=>
+         ht_request_positions gs HAS_SIZE count /\
+         (exists src ds.
+              ht_same_language gs count src ds /\
+              ht_ptheory (IMAGE ht_decode_tm ht_flt_policy)
+              (MAP ht_translate ds) /\
+              (forall p.
+                   ht_nonstandard gs p
+                   ==> ht_in_language (ht_shared src ds) p /\
+                       ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                       (MAP ht_translate ds)
+                       {}
+                       (ht_to_view p)))
+
+val HT_ARENA_ENTRY_MACHINE : thm =
+  |- forall pc ip r ra gs bs.
+         hoare x86 (ht_arena_entry pc ip r ra gs bs)
+         (ht_echo_return r ra gs bs)
+
+val HT_ARENA_BOUNDS : thm =
+  |- forall ctx cap.
+         cap < 2 EXP 29
+         ==> PAIRWISE nonoverlapping (ht_arena_blocks ctx cap) /\
+             ALL (\r. contained r (ctx,60 * 2 EXP 30))
+             (ht_arena_blocks ctx cap)
+
+val ht_mapped_entry : thm =
+  |- forall pc gs s ra ip r bs.
+         ht_mapped_entry pc ip r ra gs bs s <=>
+         (exists extra l d t f n a ctx cfg ptr ws root pins axs vr vectors.
+              rq_native_entry pc r l d t f n gs
+              (CONS (ht_echo_edge bs extra)
+              (ht_scale_files (read memory s) ptr ws axs vectors))
+              s /\
+              ht_echo_image (rq_decode_row (word t) (read memory s)) /\
+              read RBX s = a /\
+              read R12 s = word (LENGTH (APPEND bs extra)) /\
+              read R13 s = ctx /\
+              read RBP s = cfg /\
+              rq_get (read memory s) (r + 16) = word ip /\
+              ht_mapped_initial ip r l d s a (APPEND bs extra) ctx cfg ra ptr
+              ws
+              root
+              pins
+              axs
+              vr
+              vectors /\
+              ht_arena_external ((ip + 920) + 579) (word (r + 24)) a
+              (APPEND bs extra)
+              ctx
+              ptr
+              ws
+              root
+              pins
+              axs
+              vr
+              vectors)
+
+val ht_arena_external : thm =
+  |- forall pc a bs ptr ws axs root pins vr vectors ctx stack.
+         ht_arena_external pc stack a bs ctx ptr ws root pins axs vr vectors <=>
+         (let space = [ctx,60 * 2 EXP 30; word_sub stack (word 49688),49696] in
+          LENGTH bs < 2 EXP 64 - 1 /\
+          LENGTH ws < 2 EXP 64 /\
+          LENGTH pins < 2 EXP 64 /\
+          ALL ht_pin_bounds pins /\
+          ALL ht_td_empty_row pins /\
+          ALL (\v. LENGTH (SND v) < 2 EXP 64) vectors /\
+          PAIRWISE nonoverlapping space /\
+          ALLPAIRS nonoverlapping
+          [word_sub (word pc) (word 515),26621; a,LENGTH bs;
+           ptr,2 * LENGTH ws]
+          space /\
+          (forall k.
+               k < 3
+               ==> LENGTH (SND (axs k)) < 2 EXP 64 /\
+                   ALL
+                   (nonoverlapping (FST (axs k),2 * LENGTH (SND (axs k))))
+                   space) /\
+          ht_pins_clear root pins space /\
+          ht_td_vector_clear vr vectors space)
+
+val ht_vm_external : thm =
+  |- forall pc stack a bs ptr ws axs root pins vr vectors ctx l d r.
+         ht_vm_external pc stack a bs ctx ptr ws root pins axs vr vectors l d
+         r <=>
+         (let vm = ht_arena_vm_writes l d r in
+          let both = CONS (ctx,512) vm in
+          ALLPAIRS nonoverlapping
+          [ctx,60 * 2 EXP 30; word_sub (word pc) (word 515),26621; stack,8;
+           a,LENGTH bs; ptr,2 * LENGTH ws]
+          vm /\
+          (forall k.
+               k < 3
+               ==> ALL
+                   (nonoverlapping (FST (axs k),2 * LENGTH (SND (axs k))))
+                   vm) /\
+          ht_pins_clear root pins both /\
+          ht_td_vector_clear vr vectors both)
+
+val HT_ARENA_EXTERNAL : thm =
+  |- forall pc stack a bs ctx cap ptr ws root pins axs vr vectors.
+         cap < 2 EXP 29 /\
+         ht_arena_external pc stack a bs ctx ptr ws root pins axs vr vectors
+         ==> ht_reserve_space pc stack a bs ctx cap ptr ws root pins axs vr
+             vectors
+
+val HT_MAPPED_ENTRY : thm =
+  |- forall pc ip r ra gs bs s.
+         ht_mapped_entry pc ip r ra gs bs s
+         ==> ht_arena_entry pc ip r ra gs bs s
+
+val ht_probe_guard : thm =
+  |- forall g lines src plan.
+         ht_probe_guard lines src g plan <=>
+         ht_wt g /\
+         typeof g = Bool /\
+         ht_closed_rhs g /\
+         ALL (\d. ht_anchor_named d \/ ht_probe_entry lines d) plan /\
+         ALL (\d. MEM d plan) src /\
+         ALL (\n. MEM n (MAP FST (ht_symbols plan))) ht_axiom_names /\
+         ht_standard_meanings plan /\
+         LENGTH plan < 2 EXP 64
+
+val ht_probe_entry : thm =
+  |- (ht_probe_entry lines (HDefine n t) <=> false) /\
+     (ht_probe_entry lines (HSubset n k a r vs p) <=>
+      ~(n = "bool") /\
+      ~(n = "fun") /\
+      ~(n = "ind") /\
+      ~(r = "") /\
+      ~(r = "=") /\
+      ~(r = "@") /\
+      ht_probe lines n r)
+
+val HT_PROBE_IDENTIFIES : thm =
+  |- forall lines policy st ds hp d e.
+         ht_signature ds /\
+         ALL ht_echo_syntax lines /\
+         ht_full_fold policy lines st = SOME (ds,hp) /\
+         MEM d ds /\
+         ht_probe_entry lines e /\
+         ht_anchor_words d = ht_anchor_words e
+         ==> d = e
+
+val HT_PROBE_INCLUSION : thm =
+  |- forall ys src g plan ds lines policy st hp.
+         ht_probe_guard ys src g plan /\
+         ht_probe_anchors ds plan /\
+         ht_signature ds /\
+         ALL ht_echo_syntax ys /\
+         ht_full_fold policy (APPEND lines ys) st = SOME (ds,hp)
+         ==> ht_retains ds plan /\ ht_retains ds src
+
+val ht_goals_swaps : thm =
+  |- ht_goals_swaps [] = [] /\
+     ht_goals_swaps (CONS l ls) =
+     (if ~(l = []) /\ HD l = 97 /\ ~(TL l = []) /\ HD (TL l) = 37
+      then let r =
+               ht_bind (ht_read_mag (TL (TL l)))
+               (\p.
+                    if SND p = []
+                    then NONE
+                    else ht_bind (ht_read_mag (TL (SND p)))
+                         (\q. SOME (FST p,FST q))) in
+           ht_swap_cons r (ht_goals_swaps ls)
+      else [])
+
+val ht_echo_result : thm =
+  |- forall bs n gs.
+         ht_echo_result gs bs n <=>
+         ht_request_positions gs HAS_SIZE n /\
+         (exists src ds lines vs f.
+              ht_rebinding ds f /\
+              ht_swaps vs 0 = 0 /\
+              ht_echo_well_formed bs ds lines /\
+              ht_same_language gs n src
+              (MAP (ht_move_entry (REVERSE vs)) (MAP f ds)) /\
+              ht_ptheory (IMAGE ht_decode_tm ht_flt_policy)
+              (MAP ht_translate
+              (MAP (ht_move_entry (REVERSE vs)) (MAP f ds))) /\
+              (forall p.
+                   ht_nonstandard gs p
+                   ==> (exists q t.
+                            ht_has_claim ht_flt_policy lines ht_full_initial
+                            ([],q) /\
+                            ACONV q t /\
+                            ht_discharge (ht_move_term vs p) t) /\
+                       ht_in_language
+                       (ht_shared src
+                       (MAP (ht_move_entry (REVERSE vs)) (MAP f ds)))
+                       p /\
+                       ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                       (MAP ht_translate
+                       (MAP (ht_move_entry (REVERSE vs)) (MAP f ds)))
+                       {}
+                       (ht_to_view p)) /\
+              (forall h p.
+                   ht_has_claim ht_flt_policy lines ht_full_initial (h,p)
+                   ==> ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                       (MAP ht_translate ds)
+                       (IMAGE ht_to_view (set_of_list h))
+                       (ht_to_view p)))
+
+val ht_move_entry : thm =
+  |- ht_move_entry vs (HDefine n t) = HDefine n (ht_move_term vs t) /\
+     ht_move_entry vs (HSubset n k a r xs p) =
+     HSubset n (ht_swaps vs k) a r xs (ht_move_term vs p)
+
+val ht_op_perm : thm =
+  |- forall f.
+         ht_op_perm f <=>
+         f 0 = 0 /\
+         (forall i j. f i = f j <=> i = j) /\
+         (forall j. exists i. f i = j)
+
+val HT_OP_DERIVES : thm =
+  |- forall f axioms.
+         ht_op_perm f /\ (forall p. axioms p ==> axioms (ht_op_term f p))
+         ==> (forall es h t.
+                  ht_pderives axioms es h t
+                  ==> ht_pderives axioms (MAP (ht_op_entry f) es)
+                      (IMAGE (ht_op_view f) h)
+                      (ht_op_view f t))
+
+val HT_OP_THEORY : thm =
+  |- forall f axioms.
+         ht_op_perm f /\ (forall p. axioms p ==> axioms (ht_op_term f p))
+         ==> (forall es.
+                  ht_ptheory axioms es
+                  ==> ht_ptheory axioms (MAP (ht_op_entry f) es))
+
+val HT_MOVE_LANGUAGE : thm =
+  |- forall gs src qs ds vs.
+         ht_read_spec gs = SOME (src,qs) /\
+         ht_swaps vs 0 = 0 /\
+         ht_standard_meanings src /\
+         ht_standard_meanings ds /\
+         ht_signature ds /\
+         ht_retains ds (MAP (ht_move_entry vs) src)
+         ==> ht_same_language gs (LENGTH qs) src
+             (MAP (ht_move_entry (REVERSE vs)) ds) /\
+             ht_shared src (MAP (ht_move_entry (REVERSE vs)) ds) = src
+
+val HT_MOVE_PROOF : thm =
+  |- forall vs ds src p.
+         ht_swaps vs 0 = 0 /\
+         ht_signature ds /\
+         ht_in_language src p /\
+         ht_pderives (IMAGE ht_decode_tm ht_flt_policy) (MAP ht_translate ds)
+         {}
+         (ht_to_view (ht_move_term vs p))
+         ==> ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+             (MAP ht_translate (MAP (ht_move_entry (REVERSE vs)) ds))
+             {}
+             (ht_to_view p)
+
+val ht_binder_match : thm =
+  |- forall d e.
+         ht_binder_match d e <=>
+         ht_set_body d (ht_body e) = e /\
+         ht_localize (ht_body d) [] = ht_localize (ht_body e) []
+
+val ht_rebinding : thm =
+  |- forall ds f.
+         ht_rebinding ds f <=>
+         (forall d.
+              MEM d ds
+              ==> ht_binder_match d (f d) /\ ht_user_binders (ht_body (f d)))
+
+val HT_REBIND_PROOF : thm =
+  |- forall policy ds h p.
+         ht_xproof policy ds h p
+         ==> (forall f.
+                  ht_rebinding ds f ==> ht_xproof policy (MAP f ds) h p)
+
+val HT_REBIND_THEORY : thm =
+  |- forall policy f ds.
+         ht_theory policy ds /\ ht_rebinding ds f
+         ==> ht_theory policy (MAP f ds)
+
+val HT_BINDER_TRANSPORT : thm =
+  |- forall gs src qs ds vs g.
+         ht_read_spec gs = SOME (src,qs) /\
+         ht_swaps vs 0 = 0 /\
+         ht_standard_meanings src /\
+         ht_standard_meanings ds /\
+         ht_theory ht_flt_policy ds /\
+         (forall d. ht_binder_match d (g d)) /\
+         ht_retains ds (MAP g (MAP (ht_move_entry vs) src))
+         ==> (exists f.
+                  ht_rebinding ds f /\
+                  ht_signature (MAP f ds) /\
+                  ht_theory ht_flt_policy (MAP f ds) /\
+                  ht_in_language (MAP f ds) = ht_in_language ds /\
+                  ht_same_language gs (LENGTH qs) src
+                  (MAP (ht_move_entry (REVERSE vs)) (MAP f ds)) /\
+                  ht_shared src (MAP (ht_move_entry (REVERSE vs)) (MAP f ds)) =
+                  src)
+
+val HT_UNBLOCK_PUSH : thm =
+  |- forall x a. ht_unblock (ht_push_slot x a) = CONS x (ht_unblock a)
+
+val HT_BLOCK_READER : thm =
+  |- forall gs.
+         ht_read_spec gs =
+         ht_bind (ht_read_lines gs)
+         (\ls.
+              ht_block_fold ls
+              ([],(0,0,[],[]),(0,0,[],[]),(0,0,[],[]),[],HIdle))

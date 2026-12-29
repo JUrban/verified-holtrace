@@ -1,0 +1,27 @@
+{
+  "program": "replay-compare",
+  "theorem": "HT_START_TASK_MACHINE",
+  "file": "build/self/machine-pruned.50",
+  "sha256": "a92ca7c7cf3dbb0d32342ac573323c9e276e5eb64977ba1f7dbb51d153299773",
+  "cpu": 27,
+  "goal_sha256": "8c29c94d22bc6a58006139b1fe6f4122a46d71afad087900c5b36f9ec62c644d",
+  "claims": 14081173,
+  "ocamlopt": "4.14.1",
+  "fusion_sha256": "0ec2be14541a9a20ebc1751237d92a573d48d34a97c77cbd4acc14dba7237488",
+  "upstream_restore_sha256": "7859295c5b4961cd6f8931aa20bbb628b1364aafdc683a0b3b893f0476658b57",
+  "replay_cpu_s": 82.36471,
+  "wall_s": 91.63,
+  "user_s": 88.5,
+  "sys_s": 3.08,
+  "rss_kib": 4242020,
+  "totals": [
+    "types: 73271",
+    "terms: 26705990",
+    "theorems: 14081173",
+    "inferences: 14081189",
+    "axioms: 3 = matching 3 + creating 0",
+    "typedefs: 59 = matching 19 + creating 40",
+    "constants: 3292 = matching 196 + creating 3096",
+    "named thms: 1 = matching 0 + creating 1"
+  ]
+}

@@ -1,0 +1,538 @@
+Native checks of holtrace-goals on x86-64 Linux, 2026-12-24 UTC
+
+git archive 6dd658b23f5661f5de7402215c2b38bdb4f7815e
+The build used no HOL Light proof outputs. The independent clean build
+and the development build used the same executable for the tests below.
+SHA-256 d0ce55c423006c59c9405cb37c2c2e1d7105647c0c7bccd89345a0cff6af18e6
+
+make test-holtrace-goals test-holtrace-goals-entry test-holtrace-goals-intro test-holtrace-goals-intro-entry test-holtrace-goals-legacy test-holtrace-goals-legacy-entry
+Exit status 0. Output from the default checker follows. The earlier
+builds passed their respective tests in the same make invocation.
+
+python3 scripts/check-requests-image.py --goals
+rq_check  940 bytes  sha256 c8cf3bfeca39f6149e6882ae5832185a6108bdfb88d38ba09b83ea6b2fbed5c7
+ht_sheet_start  183 bytes  sha256 dcff118657927956fcdb54b0e858d52b7f490b8dda7d769c9d31a1e84acdda03
+ht_deck_start  173 bytes  sha256 a586423b27b6ccba724b615e6937e94f00ac43c632ef0747205f31458606a79e
+general_program  78200 bytes  sha256 4531c5a3ad48b1a3ab913e4ad907a489e285ceb9347220b4c4dca3fc2667e511
+program  78200 bytes  sha256 966805fbb778ad57182827c6f4c8f2c247f4a5b30bb7a802530381e657854d6c
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 f2b41c2d5838a168b634357fe2705e5e4c5ae2e062ed1cbbe440de0367a5f72e
+ht_reserve  920 bytes  sha256 d42c65021d50916abc0bfdad2fbc55d10881138ea7e854a9b13ed9aca6ae34af
+build/reserve-test
+arena builder: all 64 words, both ends of all five size ranges, guard pages
+python3 tests/requests.py --goals
+header 0
+two 2
+missing rejected
+postulate-as-proof rejected
+unterminated-X rejected
+open-type-renaming 1
+free-name rejected
+assumption rejected
+alpha 1
+S-capture 1
+T-capture 1
+S-hypotheses 0
+T-hypotheses 0
+linked-duplicates 2
+forward-import rejected
+self-import rejected
+missing-import rejected
+extra-inference rejected
+omitted-C 1
+basis-alpha 0
+basis-wrong-name rejected
+shared-binder 0
+axiom-shadow rejected
+pruned-subset 1
+earlier-type 1
+counter-renaming 1
+conflicting-type rejected
+assumed-witness rejected
+bad-witness rejected
+empty rejected
+no-fuel rejected
+limited-fuel rejected
+arena-exhaustion rejected
+mono-exists 1
+mono-changed-free-predicate rejected
+mono-cannot-use-request rejected
+mono-last-inference-missing rejected
+coin-two 2
+coin-missing-one rejected
+coin-cannot-use-requests rejected
+coin-import-witness 2
+coin-missing-witness rejected
+coin-forward-witness rejected
+python3 tests/requests-many.py --goals
+distinct earlier goals in reverse order 2
+saved hints 2
+reuse both answers 4
+count mismatch rejected
+one middle claim 1
+no requests 0
+no requests and unused witnesses 0
+absent answer rejected
+missing witness with supplied hints rejected
+open proof claim rejected
+different proof claim rejected
+out of range claim rejected
+malformed hint envelope rejected
+wrong count of hint rows rejected
+bad comparison vector rejected
+bad pin rejected
+extra unanswered X rejected
+conflicting definition rejected
+binder with original hints rejected
+binder with new hints 2
+binder with saved hints 2
+truncated proof rejected
+unfinished inference rejected
+incorrect later inference rejected
+VM time rejected
+VM space rejected
+introduced axiom rejected
+invented proof rejected
+type substitution rejected
+nonempty substitution rejected
+facts after final reflexivity rejected
+absolute type reference rejected
+absolute term reference rejected
+hypothesis in answer rejected
+python3 tests/goal-route.py
+short 2 requests
+wrong count exit 100
+linked proofs 2 requests
+cannot stream links exit 111
+conflicting routes exit 111
+cannot use hints in general mode exit 111
+absent basis symbols 2 requests
+same inputs, general 0 requests
+same inputs, stream 0 requests
+renamed basis binders 0 requests
+changed basis meaning exit 100
+renamed shared foo 0 requests
+renamed shared foo 0 requests
+inner binder captures p exit 100
+capture with good hints exit 100
+second projection by itself 0 requests
+hints select stream 0 requests
+no fallback on malformed hints exit 100
+automatic stream 0 requests
+bad later axiom exit 100
+htcoin 2 requests
+htcoin from saved hints 2 requests
+missing type probe exit 100
+wrong representation symbol exit 100
+wrong operator in proof exit 100
+parameterised box 1 requests
+renamed subset predicate general 1 requests
+renamed subset predicate 1 requests
+renamed subset from hints 1 requests
+zero requests still pin box 0 requests
+both operators are legitimate 0 requests
+wrong owner of box exit 100
+box shifted past bag 1 requests
+shifted box from hints 1 requests
+identity exit 100
+wrong target exit 100
+move ind exit 100
+wrong owner after shift exit 100
+three operators rotated 1 requests
+wrong swap order exit 100
+block boundaries in goals 0 requests
+block boundaries in proof 0 requests
+neighbouring proof claim exit 100
+neighbouring goals claim exit 100
+export 0 of 1 1 requests
+export 1 of 1 exit 100
+export 0 of 2 1 requests
+export 1 of 2 1 requests
+export 2 of 2 exit 100
+export 0 of 3 1 requests
+export 1 of 3 1 requests
+export 2 of 3 1 requests
+export 3 of 3 exit 100
+export 0 of 7 1 requests
+export 3 of 7 1 requests
+export 6 of 7 1 requests
+export 7 of 7 exit 100
+export 0 of 31 1 requests
+export 15 of 31 1 requests
+export 30 of 31 1 requests
+export 31 of 31 exit 100
+export 0 of 63 1 requests
+export 31 of 63 1 requests
+export 62 of 63 1 requests
+export 63 of 63 exit 100
+export 0 of 64 1 requests
+export 32 of 64 1 requests
+export 63 of 64 1 requests
+export 64 of 64 exit 100
+export 0 of 65 1 requests
+export 32 of 65 1 requests
+export 64 of 65 1 requests
+export 65 of 65 exit 100
+export 0 of 126 1 requests
+export 63 of 126 1 requests
+export 125 of 126 1 requests
+export 126 of 126 exit 100
+export 0 of 127 1 requests
+export 63 of 127 1 requests
+export 126 of 127 1 requests
+export 127 of 127 exit 100
+export 0 of 128 1 requests
+export 64 of 128 1 requests
+export 127 of 128 1 requests
+export 128 of 128 exit 100
+export 0 of 129 1 requests
+export 64 of 129 1 requests
+export 128 of 129 1 requests
+export 129 of 129 exit 100
+python3 tests/goal-intro.py --goals
+no declarations 0
+unused standard symbols absent 0
+C without t 1
+extra unrelated symbol 0
+missing required T rejected
+missing required F rejected
+missing required ONE_ONE rejected
+missing required ONTO rejected
+changed axiom meaning rejected
+renamed standard binder 0
+stock MONO_EXISTS 1
+unpublished first projection 0
+unpublished second projection 0
+bound name in unpublished C 0
+changed C after valid comparison rejected
+changed specification rejected
+stale hint for absent C rejected
+an inference still needs its t rejected
+stock subset without either law 1
+saved subset 1
+unpublished D 1
+unknown companion rejected
+copy after companion rejected
+wrong witness rejected
+changed representation rejected
+stock coin, reverse order 2
+stock coin from saved hints 2
+late false claim rejected
+unused constant in goals 0
+unused constant in goals (supplied hints) 0
+unused standard declaration in goals 0
+unused standard declaration in goals (supplied hints) 0
+unused type in goals 0
+unused type in goals (supplied hints) 0
+needed type missing rejected
+needed type missing (supplied hints) rejected
+needed constant missing rejected
+needed constant missing (supplied hints) rejected
+unused shared C disagrees rejected
+unused shared C disagrees (supplied hints) rejected
+same operator slot, disjoint names 0
+same operator slot, disjoint names (supplied hints) 0
+type name alone clashes rejected
+type name alone clashes (supplied hints) rejected
+abstraction name alone clashes rejected
+abstraction name alone clashes (supplied hints) rejected
+representation name alone clashes rejected
+representation name alone clashes (supplied hints) rejected
+type name is a different namespace 0
+type name is a different namespace (supplied hints) 0
+two answers 2
+goals-only subset before requests 2
+goals-only subset before requests (supplied hints) 2
+goals-only subset after requests 2
+goals-only subset after requests (supplied hints) 2
+goals-only C after requests 2
+goals-only C after requests (supplied hints) 2
+long negative C index 0
+long negative C index (supplied hints) 0
+python3 tests/goals-entry.py
+VM_CHECKED src/intro_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+DECK_CHECKED 15 poisoned descriptors and count, AVX 1
+SHEET_CHECKED 48 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/sheet.inc 16 descriptors, direct file count 1
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 9 names
+BRIDGE_CHECKED 1057 proof bytes, 183 appendix bytes, 13 vectors
+GOALS_PASS 1176754 ticks, 999056 pair bytes, 0.024 s
+ENTRY_CHECKED 1240 bytes, 9 manifest rows, 44 disjoint regions
+RETURN_CHECKED stream count+1=3
+accepted 2 requests
+
+Additional checks in the clean native build, each on CPU 36 with exit status 0.
+
+taskset -c 36 env HT_SCALAR=1 python3 tests/goal-intro.py --goals
+no declarations 0
+unused standard symbols absent 0
+C without t 1
+extra unrelated symbol 0
+missing required T rejected
+missing required F rejected
+missing required ONE_ONE rejected
+missing required ONTO rejected
+changed axiom meaning rejected
+renamed standard binder 0
+stock MONO_EXISTS 1
+unpublished first projection 0
+unpublished second projection 0
+bound name in unpublished C 0
+changed C after valid comparison rejected
+changed specification rejected
+stale hint for absent C rejected
+an inference still needs its t rejected
+stock subset without either law 1
+saved subset 1
+unpublished D 1
+unknown companion rejected
+copy after companion rejected
+wrong witness rejected
+changed representation rejected
+stock coin, reverse order 2
+stock coin from saved hints 2
+late false claim rejected
+unused constant in goals 0
+unused constant in goals (supplied hints) 0
+unused standard declaration in goals 0
+unused standard declaration in goals (supplied hints) 0
+unused type in goals 0
+unused type in goals (supplied hints) 0
+needed type missing rejected
+needed type missing (supplied hints) rejected
+needed constant missing rejected
+needed constant missing (supplied hints) rejected
+unused shared C disagrees rejected
+unused shared C disagrees (supplied hints) rejected
+same operator slot, disjoint names 0
+same operator slot, disjoint names (supplied hints) 0
+type name alone clashes rejected
+type name alone clashes (supplied hints) rejected
+abstraction name alone clashes rejected
+abstraction name alone clashes (supplied hints) rejected
+representation name alone clashes rejected
+representation name alone clashes (supplied hints) rejected
+type name is a different namespace 0
+type name is a different namespace (supplied hints) 0
+two answers 2
+goals-only subset before requests 2
+goals-only subset before requests (supplied hints) 2
+goals-only subset after requests 2
+goals-only subset after requests (supplied hints) 2
+goals-only C after requests 2
+goals-only C after requests (supplied hints) 2
+long negative C index 0
+long negative C index (supplied hints) 0
+
+taskset -c 36 env HT_SCALAR=1 python3 tests/goals-entry.py
+VM_CHECKED src/intro_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+DECK_CHECKED 15 poisoned descriptors and count, AVX 0
+SHEET_CHECKED 48 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/sheet.inc 16 descriptors, direct file count 1
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 9 names
+BRIDGE_CHECKED 1057 proof bytes, 183 appendix bytes, 13 vectors
+GOALS_PASS 1176754 ticks, 999056 pair bytes, 0.010 s
+ENTRY_CHECKED 1240 bytes, 9 manifest rows, 44 disjoint regions
+RETURN_CHECKED stream count+1=3
+accepted 2 requests
+
+taskset -c 36 python3 tests/goals-entry.py --coin
+VM_CHECKED src/intro_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+DECK_CHECKED 12 poisoned descriptors and count, AVX 1
+SHEET_CHECKED 59 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/sheet.inc 13 descriptors, direct file count 1
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 7 names
+BRIDGE_CHECKED 13019 proof bytes, 805 appendix bytes, 10 vectors
+GOALS_PASS 13243674 ticks, 6812496 pair bytes, 0.079 s
+ENTRY_CHECKED 13824 bytes, 7 manifest rows, 41 disjoint regions
+RETURN_CHECKED stream count+1=3
+accepted 2 requests
+
+taskset -c 36 python3 tests/goals-entry.py --reals
+VM_CHECKED src/intro_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+DECK_CHECKED 62 poisoned descriptors and count, AVX 1
+SHEET_CHECKED 3156 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/sheet.inc 63 descriptors, direct file count 1
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 301 names
+BRIDGE_CHECKED 37503246 proof bytes, 3836 appendix bytes, 60 vectors
+GOALS_PASS 39484388 ticks, 24382384 pair bytes, 0.213 s
+ENTRY_CHECKED 37507082 bytes, 301 manifest rows, 91 disjoint regions
+RETURN_CHECKED stream count+1=10
+accepted 9 requests
+DECK_CHECKED 63 poisoned descriptors and count, AVX 1
+SHEET_CHECKED 3156 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/sheet.inc 64 descriptors, direct file count 1
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 301 names
+BRIDGE_CHECKED 37503246 proof bytes, 2936 appendix bytes, 61 vectors
+GOALS_PASS 1283044021 ticks, 475173552 pair bytes, 7.267 s
+ENTRY_CHECKED 37506182 bytes, 301 manifest rows, 92 disjoint regions
+RETURN_CHECKED stream count+1=5
+accepted 4 requests
+
+taskset -c 36 python3 tests/goals-entry.py --current
+VM_CHECKED src/intro_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+DECK_CHECKED 64 poisoned descriptors and count, AVX 1
+SHEET_CHECKED 3156 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/sheet.inc 65 descriptors, direct file count 1
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 301 names
+BRIDGE_CHECKED 37503246 proof bytes, 12400 appendix bytes, 62 vectors
+GOALS_PASS 1468331665 ticks, 555962848 pair bytes, 7.902 s
+ENTRY_CHECKED 37515646 bytes, 301 manifest rows, 93 disjoint regions
+RETURN_CHECKED stream count+1=5
+accepted 4 requests
+
+taskset -c 36 python3 tests/goals-reals.py --one
+ask-add.50 292992 eeebba978ec249103343f37ddc4df708d513693ac1d1f3099d49e334aaf24a1d
+real-add.50 654030 3cee52b284da95bdd469163026458ad9366b961e67889f55c828796d019ea8cf
+General mode
+real-add.50 ask-add.50 accepted 1 requests
+Streaming mode
+real-add.50 ask-add.50 accepted 1 requests
+real-add.50 real-requests.50 before either VM limit
+
+taskset -c 36 python3 tests/goals-reals.py --stock
+9bdfa0c15c23c4d375147a71c128681e0abb81254d8a009020063e9c6294ed64 tests/real-requests.50
+hol_lib.50 real-requests.50 accepted 4 requests
+96c2a80e050b34d34357cb69d5010d521e0c1f8f58067c73ea46082cd733e93e build/hol_lib.50
+REAL_ADD_SYM 231065
+REAL_ADD_LID 231153
+REAL_MUL_SYM 231213
+REAL_ABS_POS 270240
+Operator swaps a%6-C a%5-B a%7-D
+hol_lib.50 real-requests.50 exhausted the arena
+hol_lib.50 real-requests.50 exhausted the instruction budget
+Point REAL_ABS_POS at REAL_MUL_SYM
+hol_lib.50 real-requests.50 proof or appendix rejected
+
+taskset -c 36 python3 tests/goals-reals.py --current
+4db3a87c62ec9864bf3eacbc601077a5419423261292b8d9ea8ce4953079854c tests/real-current.50
+hol_lib.50 real-current.50 accepted 4 requests
+96c2a80e050b34d34357cb69d5010d521e0c1f8f58067c73ea46082cd733e93e build/hol_lib.50
+REAL_ADD_SYM 231065
+REAL_ADD_LID 231153
+REAL_MUL_SYM 231213
+REAL_ABS_POS 270240
+Declaration spelling suggestions 24
+Operator swaps a%6-C a%5-B a%7-D
+hol_lib.50 real-current.50 exhausted the arena
+hol_lib.50 real-current.50 exhausted the instruction budget
+Point REAL_ABS_POS at REAL_MUL_SYM
+hol_lib.50 real-current.50 proof or appendix rejected
+
+taskset -c 36 python3 tests/goals-reals.py
+b54561b66f598d4e851faf15ac565cc1f22dde9dfbe9711b01759f8b7c2a4744 tests/real-prime-goals.50
+1bc363e2c01ebe361212e648fe2b69ace87f6325e06dfb8cff50fe1de1e4ab71 tests/real-goals.50
+prime.50 real-prime-goals.50 accepted 9 requests
+dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631 build/prime.50
+WITNESS_prod 9969
+WITNESS_num 13160
+WITNESS_nadd 39932
+WITNESS_hreal 52923
+WITNESS_real 59831
+REAL_ADD_SYM 60788
+REAL_ADD_LID 60875
+REAL_MUL_SYM 60935
+REAL_ABS_POS 84361
+prime.50 real-prime-goals.50 accepted 9 requests
+Point REAL_ABS_POS at REAL_MUL_SYM
+prime.50 real-prime-goals.50 proof or appendix rejected
+hol_lib.50 real-goals.50 accepted 15 requests
+96c2a80e050b34d34357cb69d5010d521e0c1f8f58067c73ea46082cd733e93e build/hol_lib.50
+WITNESS_1 9918
+WITNESS_prod 16994
+WITNESS_num 24536
+WITNESS_recspace 146432
+WITNESS_sum 150977
+WITNESS_option 152440
+WITNESS_list 153729
+WITNESS_char 195994
+WITNESS_nadd 203257
+WITNESS_hreal 222640
+WITNESS_real 230108
+REAL_ADD_SYM 231065
+REAL_ADD_LID 231153
+REAL_MUL_SYM 231213
+REAL_ABS_POS 270240
+Use the prime numbering with hol_lib
+hol_lib.50 real-prime-goals.50 accepted 9 requests
+96c2a80e050b34d34357cb69d5010d521e0c1f8f58067c73ea46082cd733e93e build/hol_lib.50
+WITNESS_prod 16994
+WITNESS_num 24536
+WITNESS_nadd 203257
+WITNESS_hreal 222640
+WITNESS_real 230108
+REAL_ADD_SYM 231065
+REAL_ADD_LID 231153
+REAL_MUL_SYM 231213
+REAL_ABS_POS 270240
+Point real at hreal
+hol_lib.50 real-prime-goals.50 before either VM limit
+multi.50 real-goals.50 accepted 15 requests
+7d5960716543bdd12c7e2aaddbf97073527f657e8c5f9527a796b6dafc3a8710 build/multi.50
+WITNESS_1 10064
+WITNESS_prod 17944
+WITNESS_num 25578
+WITNESS_recspace 172721
+WITNESS_sum 177275
+WITNESS_option 178738
+WITNESS_list 180027
+WITNESS_char 224884
+WITNESS_nadd 232103
+WITNESS_hreal 251509
+WITNESS_real 258980
+REAL_ADD_SYM 259937
+REAL_ADD_LID 260025
+REAL_MUL_SYM 260085
+REAL_ABS_POS 299503
+
+taskset -c 36 python3 tests/goals-entry.py --fermat
+VM_CHECKED src/intro_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+DECK_CHECKED 32 poisoned descriptors and count, AVX 1
+SHEET_CHECKED 62654 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/sheet.inc 33 descriptors, direct file count 1
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 3603 names
+BRIDGE_CHECKED 2032863302 proof bytes, 1392 appendix bytes, 30 vectors
+GOALS_PASS 146419537 ticks, 62804800 pair bytes, 0.860 s
+ENTRY_CHECKED 2032864694 bytes, 3603 manifest rows, 61 disjoint regions
+RETURN_CHECKED stream count+1=3
+accepted 2 requests
+
+taskset -c 36 python3 tests/requests-many-fermat.py --goals
+--save-hints 0 accepted 2 requests
+appendix 1392 62b0a3fdef37222b2502a6fee01362220ad8237f8302828a25dbd0b68b5661e3 claims [52629112, 20]
+--hints 0 accepted 2 requests
+--hints 100 rejected before the first proof claim (try --diagnose)
+
+taskset -c 36 python3 tests/goals-arithmetic.py
+--save-hints 0 accepted 8 requests
+appendix 2733 ed2ab43e8c850bf23c57f192a539da810278fd274d288fe623d2694aa6592e38
+REQUEST_EXP_ADD 824604
+REQUEST_MULT_ASSOC 16283
+REQUEST_DISTRIB 16185
+REQUEST_LE_ANTISYM 18286
+REQUEST_LE_REFL 18073
+REQUEST_ADD_ASSOC 14865
+REQUEST_ADD_SYM 14783
+REQUEST_FLT 52629112
+--hints 0 accepted 8 requests
+replace claim 16283 with 16185
+--hints 100 proof or appendix rejected after 52629114 claims

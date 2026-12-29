@@ -1,0 +1,30 @@
+HOLTrace 1
+b0bool
+aA
+aB
+b2 1 0fun
+b2 1 3fun
+b2 2 0fun
+b2 2 5fun
+b2 0 0fun
+b2 0 7fun
+c4=
+d1x
+e3 0 1
+e0 2 1
+c6=
+d2x
+e5 4 5
+e0 6 5
+c8=
+e7 8 3
+e0 9 7
+U3
+t3 3
+U7
+t7 7
+Z0 1
+t3 7 A
+T2 2 1
+e0 9 3
+t3 B

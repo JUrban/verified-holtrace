@@ -1,0 +1,263 @@
+{
+  "revision": "5176d834b95e29d686d29e9a4080c91d64b6d733",
+  "cpu": 18,
+  "uname": [
+    "7.0.0-44-generic",
+    "#44~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 10 20:33:11 UTC 2",
+    "x86_64"
+  ],
+  "system": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "policy": "MADV_HUGEPAGE requested throughout. Coverage not assumed. Other jobs may share the host.",
+  "files": {
+    "tests/fermat-goals.50": {
+      "bytes": 51020,
+      "sha256": "362882d475ed3b842127ae7e9bca2e71b4a2dfcd2d7c0408e66bcf55cff9047b"
+    },
+    "build/verified-holtrace.image": {
+      "bytes": 26621,
+      "sha256": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f"
+    },
+    "build/verified-holtrace": {
+      "bytes": 108456,
+      "sha256": "7d3ae287a77e731dd76a44d56dd58df601c03083788fc39b76a0db0c9251c02a"
+    },
+    "build/requests-stream": {
+      "bytes": 129472,
+      "sha256": "91b8c0bc931fa90372c82dd0c08669bb90ded684e37477e0afbae951e935f812"
+    },
+    "build/requests-large": {
+      "bytes": 231288,
+      "sha256": "e74e6eaa2d343a8acf8f3c2f026299cdf8f6bc4991f173538fc8f88b15b2f8ec"
+    }
+  },
+  "proposal": "proposed 26 pins from 52629113 claims. Review the task with show before checking. No proof checked.",
+  "proposal_command": [
+    "build/holtrace-task",
+    "propose",
+    "build/fermat-sparse.50",
+    "-o",
+    "build/sparse.task"
+  ],
+  "hints": {
+    "bytes": 17520,
+    "sha256": "be95c210e4431846b617f18d02a487e57e118dd7c2138e8f9ad21519fe2c95e6"
+  },
+  "build/fermat-sparse.50": {
+    "input": {
+      "bytes": 2032863302,
+      "sha256": "edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac"
+    },
+    "commands": {
+      "0": [
+        "build/verified-holtrace",
+        "--huge-pages",
+        "fermat",
+        "build/fermat-sparse.50"
+      ],
+      "1": [
+        "build/requests-stream",
+        "--huge-pages",
+        "--hints",
+        "build/sparse.task",
+        "tests/fermat-goals.50",
+        "build/fermat-sparse.50"
+      ],
+      "2": [
+        "build/requests-large",
+        "--huge-pages",
+        "tests/fermat-goals.50",
+        "build/fermat-sparse.50"
+      ]
+    },
+    "runs": [
+      {
+        "0": {
+          "seconds": 51.4461,
+          "user": 37.437634,
+          "system": 13.763924,
+          "rss_kib": 11881960,
+          "major": 22,
+          "minor": 44732,
+          "output": "accepted fermat statement with 26 declaration checks",
+          "exit": 0
+        },
+        "1": {
+          "seconds": 65.9912,
+          "user": 40.293097,
+          "system": 15.87222,
+          "rss_kib": 11458916,
+          "major": 388,
+          "minor": 112568,
+          "output": "accepted 1 requests",
+          "exit": 0
+        },
+        "2": {
+          "seconds": 89.0341,
+          "user": 45.348842,
+          "system": 25.24783,
+          "rss_kib": 11971120,
+          "major": 992,
+          "minor": 632120,
+          "output": "accepted 1 requests",
+          "exit": 0
+        }
+      },
+      {
+        "1": {
+          "seconds": 53.4263,
+          "user": 40.21945,
+          "system": 8.151888,
+          "rss_kib": 12331356,
+          "major": 445,
+          "minor": 86396,
+          "output": "accepted 1 requests",
+          "exit": 0
+        },
+        "2": {
+          "seconds": 50.3777,
+          "user": 43.612552,
+          "system": 6.76262,
+          "rss_kib": 12345036,
+          "major": 0,
+          "minor": 639366,
+          "output": "accepted 1 requests",
+          "exit": 0
+        },
+        "0": {
+          "seconds": 43.2511,
+          "user": 37.579245,
+          "system": 5.660735,
+          "rss_kib": 12027260,
+          "major": 1,
+          "minor": 39282,
+          "output": "accepted fermat statement with 26 declaration checks",
+          "exit": 0
+        }
+      },
+      {
+        "2": {
+          "seconds": 60.3499,
+          "user": 44.676696,
+          "system": 13.925165,
+          "rss_kib": 12304456,
+          "major": 202,
+          "minor": 643872,
+          "output": "accepted 1 requests",
+          "exit": 0
+        },
+        "0": {
+          "seconds": 49.5918,
+          "user": 39.24759,
+          "system": 10.00515,
+          "rss_kib": 12171516,
+          "major": 26,
+          "minor": 40666,
+          "output": "accepted fermat statement with 26 declaration checks",
+          "exit": 0
+        },
+        "1": {
+          "seconds": 52.4802,
+          "user": 42.361471,
+          "system": 10.106873,
+          "rss_kib": 12329976,
+          "major": 1,
+          "minor": 79878,
+          "output": "accepted 1 requests",
+          "exit": 0
+        }
+      }
+    ],
+    "medians": {
+      "0": {
+        "seconds": 49.5918,
+        "ratio": 1.0
+      },
+      "1": {
+        "seconds": 53.4263,
+        "ratio": 1.2353
+      },
+      "2": {
+        "seconds": 60.3499,
+        "ratio": 1.2169
+      }
+    }
+  },
+  "build/fermat-pruned.50": {
+    "input": {
+      "bytes": 3915837298,
+      "sha256": "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36"
+    },
+    "commands": {
+      "0": [
+        "build/verified-holtrace",
+        "--huge-pages",
+        "fermat",
+        "build/fermat-pruned.50"
+      ],
+      "1": [
+        "build/requests-stream",
+        "--huge-pages",
+        "--hints",
+        "build/sparse.task",
+        "tests/fermat-goals.50",
+        "build/fermat-pruned.50"
+      ]
+    },
+    "runs": [
+      {
+        "0": {
+          "seconds": 118.3089,
+          "user": 70.162813,
+          "system": 37.522246,
+          "rss_kib": 21907316,
+          "major": 551,
+          "minor": 482593,
+          "output": "accepted fermat statement with 26 declaration checks",
+          "exit": 0
+        },
+        "1": {
+          "seconds": 215.619,
+          "user": 75.630896,
+          "system": 137.703617,
+          "rss_kib": 21936240,
+          "major": 77,
+          "minor": 476372,
+          "output": "accepted 1 requests",
+          "exit": 0
+        }
+      },
+      {
+        "1": {
+          "seconds": 173.7531,
+          "user": 81.535466,
+          "system": 80.559221,
+          "rss_kib": 21307728,
+          "major": 494,
+          "minor": 4818766,
+          "output": "accepted 1 requests",
+          "exit": 0
+        },
+        "0": {
+          "seconds": 155.3201,
+          "user": 71.15689,
+          "system": 82.169409,
+          "rss_kib": 21507292,
+          "major": 41,
+          "minor": 2773704,
+          "output": "accepted fermat statement with 26 declaration checks",
+          "exit": 0
+        }
+      }
+    ],
+    "medians": {
+      "0": {
+        "seconds": 136.8145,
+        "ratio": 1.0
+      },
+      "1": {
+        "seconds": 194.68605,
+        "ratio": 1.4706
+      }
+    }
+  }
+}

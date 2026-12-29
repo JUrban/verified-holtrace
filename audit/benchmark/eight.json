@@ -1,0 +1,267 @@
+{
+  "cpu": 18,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "sha256": {
+    "build/eight": "502bf0ee9d209c021868cbdeadee30b5749dea06441a5a4ca9dedc4d54f834b1",
+    "build/holtrace-20261122/holtrace-verify": "89f5ba894c30aabfec4fdee70f940fbb6b2d94d1f5803225e4c3915ff60ef0b4",
+    "build/eight.bin": "ad230211e70e33a59983f85e554bc1aca3ffcda3ec9d4bdfd06d1ccc93f2e877",
+    "build/eightclasses.bin": "201f78132d1c709950194015c2cd47a0a29baa065579700f5a030cb8937b02b6",
+    "build/measure": "68d596590492ff425ea9f6d9bffb923a216a64b50b6196cacfd34e8c13d9aa4f"
+  },
+  "inputs": [
+    {
+      "case": "shared",
+      "copies": 80000,
+      "input": "shared-eight.50",
+      "bytes": 13985911,
+      "sha256": "5f7d0e9f94f045909f11077b1138e120ef78475497b648779fb0a13578758777",
+      "claims": 720000,
+      "term_slots": 960000,
+      "eight": {
+        "samples": [
+          {
+            "wall_s": 0.117250988,
+            "user_s": 0.091828,
+            "sys_s": 0.022957,
+            "rss_kib": 37676
+          },
+          {
+            "wall_s": 0.116985826,
+            "user_s": 0.090485,
+            "sys_s": 0.024129,
+            "rss_kib": 37676
+          },
+          {
+            "wall_s": 0.115999558,
+            "user_s": 0.089747,
+            "sys_s": 0.023932,
+            "rss_kib": 37676
+          },
+          {
+            "wall_s": 0.117099838,
+            "user_s": 0.093592,
+            "sys_s": 0.021133,
+            "rss_kib": 37676
+          },
+          {
+            "wall_s": 0.116721861,
+            "user_s": 0.093251,
+            "sys_s": 0.021056,
+            "rss_kib": 37676
+          }
+        ],
+        "verdict": "accepted |- (\\p:bool. p) p = p",
+        "median_s": 0.116985826,
+        "peak_kib": 37676
+      },
+      "reference": {
+        "samples": [
+          {
+            "wall_s": 0.417432519,
+            "user_s": 0.353022,
+            "sys_s": 0.062003,
+            "rss_kib": 108460
+          },
+          {
+            "wall_s": 0.416582442,
+            "user_s": 0.349135,
+            "sys_s": 0.065025,
+            "rss_kib": 108460
+          },
+          {
+            "wall_s": 0.416512896,
+            "user_s": 0.346108,
+            "sys_s": 0.068021,
+            "rss_kib": 108460
+          },
+          {
+            "wall_s": 0.417073766,
+            "user_s": 0.341539,
+            "sys_s": 0.073115,
+            "rss_kib": 108460
+          },
+          {
+            "wall_s": 0.418757583,
+            "user_s": 0.361348,
+            "sys_s": 0.055053,
+            "rss_kib": 108460
+          }
+        ],
+        "verdict": "verified 13985911 bytes, 2800001 lines, 400000 types, 960000 terms, 720000 infs, 720000 thms, 0 typedefs",
+        "median_s": 0.417073766,
+        "peak_kib": 108460
+      },
+      "reference_over_eight": 3.565164945708893
+    },
+    {
+      "case": "distinct",
+      "copies": 80000,
+      "input": "distinct-eight.50",
+      "bytes": 14393445,
+      "sha256": "a66646572e6565279b6102ee0e223194996aead763705f6756422bf22374b7f7",
+      "claims": 720000,
+      "term_slots": 960000,
+      "eight": {
+        "samples": [
+          {
+            "wall_s": 0.732137788,
+            "user_s": 0.356238,
+            "sys_s": 0.373249,
+            "rss_kib": 461484
+          },
+          {
+            "wall_s": 0.704214283,
+            "user_s": 0.299793,
+            "sys_s": 0.401722,
+            "rss_kib": 461484
+          },
+          {
+            "wall_s": 0.70400543,
+            "user_s": 0.322799,
+            "sys_s": 0.378764,
+            "rss_kib": 461484
+          },
+          {
+            "wall_s": 0.704492668,
+            "user_s": 0.33245,
+            "sys_s": 0.369389,
+            "rss_kib": 461484
+          },
+          {
+            "wall_s": 0.706348781,
+            "user_s": 0.328856,
+            "sys_s": 0.374836,
+            "rss_kib": 461484
+          }
+        ],
+        "verdict": "accepted |- (\\p:bool. p) p = p",
+        "median_s": 0.704492668,
+        "peak_kib": 461484
+      },
+      "reference": {
+        "samples": [
+          {
+            "wall_s": 0.423756928,
+            "user_s": 0.357257,
+            "sys_s": 0.064046,
+            "rss_kib": 109356
+          },
+          {
+            "wall_s": 0.423631864,
+            "user_s": 0.351982,
+            "sys_s": 0.068996,
+            "rss_kib": 109356
+          },
+          {
+            "wall_s": 0.423921463,
+            "user_s": 0.362213,
+            "sys_s": 0.059034,
+            "rss_kib": 109356
+          },
+          {
+            "wall_s": 0.425810727,
+            "user_s": 0.352325,
+            "sys_s": 0.071065,
+            "rss_kib": 109356
+          },
+          {
+            "wall_s": 0.422064731,
+            "user_s": 0.361743,
+            "sys_s": 0.057958,
+            "rss_kib": 109356
+          }
+        ],
+        "verdict": "verified 14393445 bytes, 2800001 lines, 400000 types, 960000 terms, 720000 infs, 720000 thms, 0 typedefs",
+        "median_s": 0.423756928,
+        "peak_kib": 109356
+      },
+      "reference_over_eight": 0.6015065127689874
+    },
+    {
+      "case": "nonempty",
+      "copies": 80000,
+      "input": "nonempty-eight.50",
+      "bytes": 15200011,
+      "sha256": "bc370ebd9f5e3849e0bead66089dcfe5a816511f9a4acf4ac4f7be0065618b1a",
+      "claims": 560000,
+      "term_slots": 1360000,
+      "eight": {
+        "samples": [
+          {
+            "wall_s": 0.125404635,
+            "user_s": 0.101978,
+            "sys_s": 0.020995,
+            "rss_kib": 42156
+          },
+          {
+            "wall_s": 0.125443255,
+            "user_s": 0.097067,
+            "sys_s": 0.026018,
+            "rss_kib": 42156
+          },
+          {
+            "wall_s": 0.124491631,
+            "user_s": 0.099154,
+            "sys_s": 0.023035,
+            "rss_kib": 42156
+          },
+          {
+            "wall_s": 0.125166609,
+            "user_s": 0.09463,
+            "sys_s": 0.028187,
+            "rss_kib": 42156
+          },
+          {
+            "wall_s": 0.125279567,
+            "user_s": 0.102979,
+            "sys_s": 0.019996,
+            "rss_kib": 42156
+          }
+        ],
+        "verdict": "accepted |- (\\p:bool. p) p = p",
+        "median_s": 0.125279567,
+        "peak_kib": 42156
+      },
+      "reference": {
+        "samples": [
+          {
+            "wall_s": 0.389858944,
+            "user_s": 0.296349,
+            "sys_s": 0.0908,
+            "rss_kib": 146092
+          },
+          {
+            "wall_s": 0.387838818,
+            "user_s": 0.295583,
+            "sys_s": 0.089873,
+            "rss_kib": 146092
+          },
+          {
+            "wall_s": 0.387685925,
+            "user_s": 0.292386,
+            "sys_s": 0.092805,
+            "rss_kib": 146092
+          },
+          {
+            "wall_s": 0.390622871,
+            "user_s": 0.292157,
+            "sys_s": 0.096051,
+            "rss_kib": 146092
+          },
+          {
+            "wall_s": 0.391798208,
+            "user_s": 0.296435,
+            "sys_s": 0.092823,
+            "rss_kib": 146088
+          }
+        ],
+        "verdict": "verified 15200011 bytes, 3120001 lines, 640000 types, 1360000 terms, 560000 infs, 560000 thms, 0 typedefs",
+        "median_s": 0.389858944,
+        "peak_kib": 146092
+      },
+      "reference_over_eight": 3.111911649566924
+    }
+  ]
+}

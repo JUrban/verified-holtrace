@@ -1,0 +1,43 @@
+holtrace-goals, Linux entry audit under GDB, 2026-12-23 UTC
+==========================================================
+
+git archive 3584a1b1c5c4ea8166b6a0f4c58d80fe7ed4d5c3
+GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+Linux 7.0.0-44-generic x86_64 GNU/Linux
+b437b31b1a499b62642019ca244e29cd452ad1e6c15f2a8ee3c61500394eca37  build/holtrace-goals
+edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac  build/fermat-sparse.50
+
+Fresh build from the archive. Tests of particular launches. All runs
+ended with exit status 0. No timings were taken under the debugger.
+The second command uses the two-request specification and published
+proof from MANY.md, with the launcher proposing the witnesses.
+
+make test-holtrace-goals-entry
+python3 scripts/check-requests-image.py --goals
+rq_check  940 bytes  sha256 a786f3353a825b40d08643c1fe120c92282298411198ca0caf58875d25729cb4
+general_program  75736 bytes  sha256 7f9132bfbbcfb8e1104ee890fefe8d25bee276fef79de27f877743cc908c8e2c
+program  75736 bytes  sha256 05f301e353fcaac0f5016f984254614aa30c39a0f98c02e61b43d9b37c9bd87b
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f
+ht_reserve  920 bytes  sha256 d42c65021d50916abc0bfdad2fbc55d10881138ea7e854a9b13ed9aca6ae34af
+python3 tests/goals-entry.py
+VM_CHECKED src/requests.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+VM_CHECKED src/goals.inc 15 descriptors, direct file count 1
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 9 names
+BRIDGE_CHECKED 1057 proof bytes, 183 appendix bytes, 13 vectors
+ENTRY_CHECKED 1240 bytes, 9 manifest rows, 44 disjoint regions
+RETURN_CHECKED stream count+1=3
+accepted 2 requests
+
+taskset -c 18 python3 tests/goals-entry.py --fermat
+VM_CHECKED src/requests.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+VM_CHECKED src/goals.inc 32 descriptors, direct file count 1
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 3603 names
+BRIDGE_CHECKED 2032863302 proof bytes, 817 appendix bytes, 30 vectors
+ENTRY_CHECKED 2032864119 bytes, 3603 manifest rows, 61 disjoint regions
+RETURN_CHECKED stream count+1=3
+accepted 2 requests

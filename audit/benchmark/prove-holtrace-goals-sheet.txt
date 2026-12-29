@@ -1,0 +1,584 @@
+holtrace-goals (declaration scan), clean HOL Light replay on x86-64 Linux, 2026-12-24 UTC
+
+git archive c7f2e7e14ef433afcd0faaebf9bacf79c66f8aef
+HOL Light 18bf208633d206f69a63d7691630ed5ade0626fb
+s2n-bignum 662afc22c16f59e8c75d58b126958dc07be496a3
+Zarith 667d742948914aa1f80d5ad5abb98bc412335e51
+
+A fresh process replayed the proofs from the base logic in a new source
+directory with the existing dependencies and a private copy of s2n-bignum.
+No checkpoints were used in this run. Other jobs shared the host.
+Timing includes the specialized build.
+
+/usr/bin/time -v taskset -c 24-25 make prove-holtrace-goals
+User time (seconds): 3606.48
+System time (seconds): 10.18
+Elapsed (wall clock) time (h:mm:ss or m:ss): 1:00:22
+Maximum resident set size (kbytes): 1798868
+Exit status: 0
+HOLTRACE_GOALS_CHECKED
+
+The closing audit ran ht_check_start() and check_axioms() and checked
+for hypotheses and free variables in all 17 request theorems plus
+83 more. The 100 printed theorem statements and 116 listed definitions
+matched the incremental replay after removing terminal colors and
+numbering the generated type variables in ht_before_record and
+ht_an_source in order of first occurrence within each statement.
+The same renumbering is used in the excerpts below.
+
+The printed statements of HT_GOALS_CHECKER, ht_goals_return,
+ht_requests_proved, ht_nonstandard, ht_request_positions, ht_same_language,
+ht_definitions_agree, ht_read_spec, ht_has_claim and HT_REQUESTS_MACHINE_HISTORY
+also matched the clean replay at a0a51cc. The streaming branch of ht_goals_entry
+now starts at ht_sheet_start. The caller supplies an output buffer.
+HT_SHEET_CODE constructs its contents and writes its length word.
+HT_SHEET_ALL proves coverage of both name spaces on successful checks.
+HT_SHEET_TRANSPORT recovers exactly the shared declarations in the
+theory of the conclusion. General calls still start at rq_check.
+
+A separate git archive at 92ee3407b88f03c0505a1e4c28ca6a1e101bec2d
+passed make test-holtrace-goals test-holtrace-goals-entry and both
+earlier builds' tests. The proof and native builds matched on sheet.o,
+sheet-rq.o, scale_relay.o, reserve.o, sheet.inc, intro_general.inc
+and the 26,621-byte engine. The proof build's typed-start.image and
+the native build's intro.image match the engine at ht_class_data.
+The linked components below match benchmark/holtrace-goals-sheet.txt.
+There are 9,775 streaming rows. The general table has 9,318 active
+rows and zero padding to the same length.
+
+python3 scripts/check-requests-image.py --goals
+rq_check  940 bytes  sha256 c8cf3bfeca39f6149e6882ae5832185a6108bdfb88d38ba09b83ea6b2fbed5c7
+ht_sheet_start  89 bytes  sha256 b892d007ad415509d0334089c102f7ef747b7abcf552f3c79bd1c1ad0fcc9085
+general_program  78200 bytes  sha256 4531c5a3ad48b1a3ab913e4ad907a489e285ceb9347220b4c4dca3fc2667e511
+program  78200 bytes  sha256 966805fbb778ad57182827c6f4c8f2c247f4a5b30bb7a802530381e657854d6c
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 f2b41c2d5838a168b634357fe2705e5e4c5ae2e062ed1cbbe440de0367a5f72e
+ht_reserve  920 bytes  sha256 d42c65021d50916abc0bfdad2fbc55d10881138ea7e854a9b13ed9aca6ae34af
+
+The original published image is still available via make checker.
+SHA-256 a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f
+
+Theorems compared
+HT_CHECK_GOALS
+HT_CHECK_REQUESTS
+HT_CHECK_REQUEST_HISTORY
+HT_REQUEST_COUNT
+HT_GOAL_COUNT
+HT_READ_GOALS_X
+HT_SPEC_MEM
+HT_COMPARE_NAMES
+HT_SWAPS_INJ
+HT_SWAPS_FIXED
+HT_STANDARD_MEANINGS
+HT_AXIOM_BASIS
+HT_FILE_SERIES
+HT_FILE_PASS
+HT_DISCHARGE
+HT_PROOF_INDEX
+HT_IMAGE_LINK
+HT_START_TASK_MACHINE
+HT_ECHO_PROGRAM
+RQ_RUNTIME
+HT_ECHO_FRONT
+HT_PROBE_SCAN
+HT_PROBE_IDENTIFIES
+HT_PROBE_INCLUSION
+HT_OP_DERIVES
+HT_OP_THEORY
+HT_MOVE_PERM
+HT_MOVE_TYPE
+HT_MOVE_DECLARE
+HT_MOVE_POLICY
+HT_MOVE_STANDARD
+HT_MOVE_AGREE
+HT_MOVE_THEORY
+HT_MOVE_PROOF
+HT_MOVE_LANGUAGE
+HT_REBIND_PROOF
+HT_REBIND_THEORY
+HT_BINDER_TRANSPORT
+HT_UNBLOCK_PUSH
+HT_BLOCK_RECORD
+HT_BLOCK_STEP
+HT_BLOCK_READER
+HT_BRANCH_JOIN
+HT_BRANCH_SINGLE
+HT_FOREST_MORE
+HT_FOREST_EMPTY
+HT_BLOCK_ENUM
+HT_BLOCK_PASS
+HT_BLOCK_CUT
+HT_BLOCK_NEXT
+HT_BLOCK_INITIAL
+HT_ECHO_BLOCK_START
+HT_BINDER_HISTORY
+HT_BINDER_REQUESTS
+HT_SPELL
+HT_ECHO_GATE
+HT_ECHO_SOUND
+HT_ECHO_BACK
+HT_ECHO_MACHINE
+HT_MANY_GOALS_MACHINE
+HT_INTRO_STANDARD
+HT_SHEET_MAP
+HT_SHEET_LENGTH
+HT_SHEET_LINES
+HT_SHEET_ALL
+HT_SHEET_BASIS
+HT_SHEET_TRANSPORT
+HT_SHEET_STEP
+HT_SHEET_LOOP
+HT_SHEET_CODE
+HT_SHEET_ENTRY
+HT_LAW_END
+HT_AN_FETCH_C
+HT_AN_FETCH_D
+HT_TD_MONITOR_SOURCE
+HT_RESERVE_WRITE
+HT_RESERVE_SETUP
+HT_RESERVE_FRAME
+HT_RESERVE_STORE
+HT_RESERVE_SAME
+HT_RESERVE_BACK
+HT_RESERVE_RELAY
+HT_RESERVE_RUN
+HT_ARENA_MACHINE
+HT_ARENA_GOALS_MACHINE
+HT_ARENA_VM
+HT_ARENA_EMPTY
+HT_ARENA_SITE
+HT_ARENA_ENTRY
+HT_ARENA_ENTRY_MACHINE
+HT_ARENA_BOUNDS
+HT_ARENA_SPACE
+HT_ARENA_EXTERNAL
+HT_MAP_CLEAR
+HT_MAPPED_ENTRY
+RQ_PROGRAM
+HT_GOALS_MACHINE
+HT_REQUESTS_MACHINE_HISTORY
+HT_GENERAL_GOALS
+HT_GOALS_CHECKER
+
+Definitions compared
+ht_requests_proved
+ht_echo_result
+ht_echo_return
+ht_echo_call
+ht_echo_entry
+ht_scale_layout
+ht_scale_guard
+ht_echo_gate
+ht_echo_test
+ht_echo_guard
+ht_reserve_cap
+ht_reserve_changes
+ht_reserve_args
+ht_reserve_fields
+ht_reserve_layout
+ht_reserve_pool
+ht_reserve_space
+ht_reserve_store
+ht_reserve_empty
+ht_reserve_site
+ht_arena_call
+ht_arena_blocks
+ht_arena_vm_writes
+ht_arena_clear
+ht_arena_initial
+ht_arena_entry
+ht_goals_entry
+ht_goals_return
+ht_binder_match
+ht_body
+ht_set_body
+ht_rebinding
+ht_user_binders
+ht_familiar
+ht_binder_requests
+ht_spell
+ht_spell_list
+ht_pick_body
+ht_suggest_body
+ht_spell_choose
+ht_blocks
+ht_unblock
+ht_block_at
+ht_push_slot
+ht_block_record
+ht_flat_state
+ht_block_fold
+ht_block_cut
+ht_block_pass
+ht_branch_at
+ht_branch_list
+ht_forest_list
+ht_echo_blocks
+ht_reader_mark
+ht_mapped_entry
+ht_mapped_initial
+ht_vm_external
+ht_arena_external
+ht_probe_guard
+ht_probe_entry
+ht_probe
+ht_probe_tail
+ht_probe_head
+ht_probe_anchors
+ht_move_type
+ht_move_term
+ht_move_entry
+ht_op_type
+ht_op_term
+ht_op_view
+ht_op_entry
+ht_op_perm
+ht_goals_swaps
+ht_swap_cons
+ht_op_tsub
+ht_op_sub
+ht_mapped_view
+ht_sheet_entry
+ht_sheet_take
+ht_sheet_next
+ht_sheet
+ht_sheet_gate
+ht_sheet_skip
+ht_sheet_add
+ht_sheet_names
+ht_sheet_has
+ht_sheet_cover
+ht_sheet_test
+ht_sheet_seen
+ht_sheet_row
+ht_intro_split
+ht_intro_cover
+ht_intro_basis
+ht_spell_rows
+ht_suggestions
+ht_law_tail
+ht_full_replaceable
+ht_before_record
+ht_anchor_fact
+ht_an_watch
+ht_an_source
+ht_an_reference
+ht_td_c_space
+ht_td_config
+ht_task_anchors
+ht_task_valid
+ht_task_check
+ht_task_result
+ht_same_language
+ht_definitions_agree
+ht_nonstandard
+ht_request_positions
+ht_has_claim
+ht_read_spec
+ht_full_record
+rq_branch
+
+Selected statements from the clean replay
+
+val HT_GOALS_CHECKER : thm =
+  |- forall stream pc r ra gs files.
+         hoare x86 (ht_goals_entry stream pc r ra gs files)
+         (ht_goals_return stream r ra gs)
+
+val ht_goals_entry : thm =
+  |- forall stream pc gs files s r ra.
+         ht_goals_entry stream pc r ra gs files s <=>
+         (if stream
+          then exists ip bs.
+                   files = [bs] /\ ht_sheet_entry pc ip r ra gs bs s
+          else exists l d t f n.
+                   ht_request_call pc r l d t f n gs files s /\
+                   rq_get (read memory s) (r + 16) = ra)
+
+val ht_goals_return : thm =
+  |- forall ra r stream u gs.
+         ht_goals_return stream r ra gs u <=>
+         read RIP u = ra /\
+         read RSP u =
+         (if stream then word_add (word (r + 24)) (word 8) else word (r + 24)) /\
+         (read RAX u = word 0 \/
+          (exists n.
+               val (if stream then read R12 u else read RAX u) = n + 1 /\
+               ht_requests_proved (MAP val gs) n))
+
+val ht_requests_proved : thm =
+  |- forall count gs.
+         ht_requests_proved gs count <=>
+         ht_request_positions gs HAS_SIZE count /\
+         (exists src ds.
+              ht_same_language gs count src ds /\
+              ht_ptheory (IMAGE ht_decode_tm ht_flt_policy)
+              (MAP ht_translate ds) /\
+              (forall p.
+                   ht_nonstandard gs p
+                   ==> ht_in_language (ht_shared src ds) p /\
+                       ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                       (MAP ht_translate ds)
+                       {}
+                       (ht_to_view p)))
+
+val ht_sheet_entry : thm =
+  |- forall s pc ip r ra gs bs.
+         ht_sheet_entry pc ip r ra gs bs s <=>
+         (exists a b f.
+              LENGTH bs < 2 EXP 64 /\
+              nonoverlapping (b,LENGTH bs) (a,LENGTH bs) /\
+              nonoverlapping (b,LENGTH bs) (word pc,89) /\
+              nonoverlapping (b,LENGTH bs) (word_add f (word 40),8) /\
+              nonoverlapping (word_add f (word 40),8) (word pc,89) /\
+              bytes_loaded s (word pc) ht_sheet_mc /\
+              read RIP s = word pc /\
+              read RBX s = a /\
+              read RDI s = f /\
+              read R14 s = word (LENGTH bs) /\
+              read (memory :> bytes64 (word_add f (word 32))) s = b /\
+              ht_input s a bs /\
+              (forall u buf.
+                   (MAYCHANGE [RIP; R10; R11; R14; R15; RAX] ,,
+                    MAYCHANGE SOME_FLAGS ,,
+                    MAYCHANGE [events] ,,
+                    MAYCHANGE [memory :> bytes (b,LENGTH bs)] ,,
+                    MAYCHANGE [memory :> bytes64 (word_add f (word 40))])
+                   s
+                   u /\
+                   read RIP u = word (pc + 89) /\
+                   LENGTH buf <= LENGTH bs /\
+                   read (memory :> bytes64 (word_add f (word 40))) u =
+                   word (LENGTH buf) /\
+                   ht_input u b buf
+                   ==> ht_mapped_view (pc + 89) ip r ra gs bs buf u))
+
+val ht_mapped_view : thm =
+  |- forall pc gs buf s ra ip r bs.
+         ht_mapped_view pc ip r ra gs bs buf s <=>
+         (exists extra l d t f n a ctx cfg ptr ws root pins axs vr vectors.
+              rq_native_entry pc r l d t f n gs
+              (CONS (ht_echo_edge bs extra)
+              (CONS buf (ht_scale_files (read memory s) ptr ws axs vectors)))
+              s /\
+              ht_echo_image (rq_decode_row (word t) (read memory s)) /\
+              read RBX s = a /\
+              read R12 s = word (LENGTH (APPEND bs extra)) /\
+              read R13 s = ctx /\
+              read RBP s = cfg /\
+              rq_get (read memory s) (r + 16) = word ip /\
+              ht_mapped_initial ip r l d s a (APPEND bs extra) ctx cfg ra ptr
+              ws
+              root
+              pins
+              axs
+              vr
+              vectors /\
+              ht_arena_external ((ip + 920) + 579) (word (r + 24)) a
+              (APPEND bs extra)
+              ctx
+              ptr
+              ws
+              root
+              pins
+              axs
+              vr
+              vectors)
+
+val ht_sheet : thm =
+  |- ht_sheet f m [] = [] /\
+     ht_sheet f m (CONS h t) =
+     (let rest = ht_sheet f (ht_sheet_next m (f h)) t in
+      if ht_sheet_take m (f h) then CONS h rest else rest)
+
+val ht_sheet_gate : thm =
+  |- forall gs files.
+         ht_sheet_gate gs files =
+         ht_bind (ht_read_spec gs)
+         (\r.
+              if files = [] \/ HD files = [] \/ ~(HD (HD files) = 10)
+              then NONE
+              else ht_bind (ht_lines (TL (HD files)))
+                   (\ls.
+                        ht_bind (ht_lines (HD (TL files)))
+                        (\rows.
+                             ht_bind (ht_sheet_names rows)
+                             (\names.
+                                  let vs = ht_goals_swaps ls in
+                                  let kept =
+                                      FILTER (ht_sheet_has names) (FST r) in
+                                  let src = MAP (ht_move_entry vs) kept in
+                                  ht_bind (ht_echo_rows ls src [] [] false)
+                                  (\ps.
+                                       ht_sheet_test (FST r) kept src (SND r)
+                                       ps
+                                       (MAP (\bs. ht_scale_unpack bs 256)
+                                       (TL (TL files)))
+                                       ls
+                                       vs
+                                       names)))))
+
+val ht_sheet_test : thm =
+  |- forall (names:((char)list)list#?1333135) orig kept vs qs ls src ps words.
+         (ht_sheet_test:(ht_entry)list->(ht_entry)list->(ht_entry)list->(term)list->(term)list->((num)list)list->((num)list)list->(num#num)list->((char)list)list#?1333135->(num)option)
+         orig
+         kept
+         src
+         qs
+         ps
+         words
+         ls
+         vs
+         (names:((char)list)list#?1333135) =
+         (let ws = TL (TL (TL (TL words))) in
+          let terms =
+              (if MEM [97; 35] ls
+               then ht_suggestions
+                    (ht_echo_rows (ht_spell_rows ls) src [] [] false)
+               else ps) in
+          let picked = MAP (ht_spell ws terms) src in
+          let candidates =
+              MAP (\d. ht_anchor_words d,d)
+              (APPEND picked (MAP (ht_spell ws terms) ht_axiom_basis)) in
+          let plan = REVERSE (MAP (ht_spell_choose candidates) ws) in
+          if ht_probe_guard ls picked ht_echo_goal plan /\
+             (ht_sheet_cover:(ht_entry)list->((char)list)list#?1333135->bool)
+             plan
+             (names:((char)list)list#?1333135) /\
+             words = ht_scale_vectors ht_echo_goal plan /\
+             ht_swaps vs 0 = 0 /\
+             ht_standard_meanings orig /\
+             ht_signature kept /\
+             ALL
+             (\p.
+                  ht_in_language kept p /\
+                  (let t = ht_move_term vs p in
+                   ht_in_language picked t /\ EX (ht_discharge t) ps))
+             qs
+          then SOME (LENGTH qs)
+          else NONE)
+
+val ht_sheet_has : thm =
+  |- (ht_sheet_has ns (HDefine n t) <=> MEM n (FST ns)) /\
+     (ht_sheet_has ns (HSubset name k a r vs p) <=>
+      MEM name (SND ns) \/ MEM a (FST ns) \/ MEM r (FST ns))
+
+val ht_sheet_names : thm =
+  |- ht_sheet_names [] = SOME ([],[]) /\
+     ht_sheet_names (CONS l ls) =
+     ht_bind (ht_sheet_names ls) (ht_sheet_add l)
+
+val HT_SHEET_CODE : thm =
+  |- forall bs a b f pc.
+         LENGTH bs < 2 EXP 64 /\
+         nonoverlapping (b,LENGTH bs) (a,LENGTH bs) /\
+         nonoverlapping (b,LENGTH bs) (word pc,89) /\
+         nonoverlapping (b,LENGTH bs) (word_add f (word 40),8) /\
+         nonoverlapping (word_add f (word 40),8) (word pc,89)
+         ==> ensures x86
+             (\s.
+                  bytes_loaded s (word pc) ht_sheet_mc /\
+                  read RIP s = word pc /\
+                  read RBX s = a /\
+                  read RDI s = f /\
+                  read R14 s = word (LENGTH bs) /\
+                  read (memory :> bytes64 (word_add f (word 32))) s = b /\
+                  ht_input s a bs)
+             (\s.
+                  read RIP s = word (pc + 89) /\
+                  read (memory :> bytes64 (word_add f (word 40))) s =
+                  word (LENGTH (ht_sheet val 2 bs)) /\
+                  ht_input s b (ht_sheet val 2 bs))
+             (MAYCHANGE [RIP; R10; R11; R14; R15; RAX] ,,
+              MAYCHANGE SOME_FLAGS ,,
+              MAYCHANGE [events] ,,
+              MAYCHANGE [memory :> bytes (b,LENGTH bs)] ,,
+              MAYCHANGE [memory :> bytes64 (word_add f (word 40))])
+
+val HT_SHEET_ALL : thm =
+  |- forall ls policy ys bs ds hp rows ns.
+         ht_read_lines bs = SOME ls /\
+         ht_lines (ht_sheet I 2 bs) = SOME rows /\
+         ht_sheet_names rows = SOME ns /\
+         ALL ht_echo_syntax ys /\
+         ht_full_fold policy (APPEND ls ys) ht_full_initial = SOME (ds,hp)
+         ==> (forall d. MEM d ds ==> ht_sheet_seen ns d)
+
+val HT_SHEET_TRANSPORT : thm =
+  |- forall gs src qs ds vs g ns kept.
+         kept = FILTER (ht_sheet_has ns) src /\
+         ht_signature kept /\
+         (forall d. MEM d ds ==> ht_sheet_seen ns d) /\
+         ht_read_spec gs = SOME (src,qs) /\
+         ht_swaps vs 0 = 0 /\
+         ht_standard_meanings src /\
+         ht_standard_meanings ds /\
+         ht_theory ht_flt_policy ds /\
+         (forall d. ht_binder_match d (g d)) /\
+         ht_retains ds (MAP g (MAP (ht_move_entry vs) kept))
+         ==> (exists f.
+                  ht_rebinding ds f /\
+                  ht_signature (MAP f ds) /\
+                  ht_theory ht_flt_policy (MAP f ds) /\
+                  ht_in_language (MAP f ds) = ht_in_language ds /\
+                  ht_same_language gs (LENGTH qs) src
+                  (MAP (ht_move_entry (REVERSE vs)) (MAP f ds)) /\
+                  ht_shared src (MAP (ht_move_entry (REVERSE vs)) (MAP f ds)) =
+                  kept)
+
+val ht_echo_result : thm =
+  |- forall bs n gs.
+         ht_echo_result gs bs n <=>
+         ht_request_positions gs HAS_SIZE n /\
+         (exists src ds lines vs f.
+              ht_rebinding ds f /\
+              ht_swaps vs 0 = 0 /\
+              ht_echo_well_formed bs ds lines /\
+              ht_same_language gs n src
+              (MAP (ht_move_entry (REVERSE vs)) (MAP f ds)) /\
+              ht_ptheory (IMAGE ht_decode_tm ht_flt_policy)
+              (MAP ht_translate
+              (MAP (ht_move_entry (REVERSE vs)) (MAP f ds))) /\
+              (forall p.
+                   ht_nonstandard gs p
+                   ==> (exists q t.
+                            ht_has_claim ht_flt_policy lines ht_full_initial
+                            ([],q) /\
+                            ACONV q t /\
+                            ht_discharge (ht_move_term vs p) t) /\
+                       ht_in_language
+                       (ht_shared src
+                       (MAP (ht_move_entry (REVERSE vs)) (MAP f ds)))
+                       p /\
+                       ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                       (MAP ht_translate
+                       (MAP (ht_move_entry (REVERSE vs)) (MAP f ds)))
+                       {}
+                       (ht_to_view p)) /\
+              (forall h p.
+                   ht_has_claim ht_flt_policy lines ht_full_initial (h,p)
+                   ==> ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                       (MAP ht_translate ds)
+                       (IMAGE ht_to_view (set_of_list h))
+                       (ht_to_view p)))
+
+val ht_definitions_agree : thm =
+  |- forall src ds.
+         ht_definitions_agree src ds <=>
+         ht_signature (ht_shared src ds) /\
+         ht_retains src (ht_shared src ds) /\
+         (forall d e.
+              MEM d src /\ MEM e ds /\ ht_overlap d e
+              ==> (exists g.
+                       (forall x y. g x = g y ==> x = y) /\
+                       (forall x. ~ht_counter x ==> g x = x) /\
+                       ht_retype_entry g d = e))
+
+val ht_same_language : thm =
+  |- forall gs n src ds.
+         ht_same_language gs n src ds <=>
+         (exists qs. ht_read_spec gs = SOME (src,qs) /\ LENGTH qs = n) /\
+         ht_signature src /\
+         ht_standard_meanings src /\
+         ht_standard_meanings ds /\
+         ht_definitions_agree src ds

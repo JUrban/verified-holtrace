@@ -1,0 +1,265 @@
+ATG reproduction on x86-64 Linux, 2026-12-28 UTC
+Commands and scope in ATG.md. Times in seconds, peak RSS in KiB.
+Single runs with concurrent export and proof jobs. No page advice.
+Timed commands on one logical CPU. Timings are illustrative only.
+
+ATG 2d23aa93afd961ca44e1eeb23c82df4419a9e749
+HOL Light for exports c5a0d88b2d138039a37a7656c879bacaaab98c5c
+HOL Light for the independent request 18bf208633d206f69a63d7691630ed5ade0626fb
+HOLTrace 20261122, OCaml 4.14.1, ATG plain_tracer.py with the unmodified kernel
+ATG exporter script 37fa1f1, separate launchers 1af1ed1, diagnostics 5b80c65
+
+The original -init driver parsed uppercase names before HOL syntax loaded.
+The proof exports completed through the printed statements and axiom lists.
+The final label command failed. We recovered just that / record on copies
+of the completed files. For the uncut proof we used the claim matching
+the independent request. For cuts we used a hypothesis-free claim
+matching ATG's statement digest, using its seglink.py.
+No steps were added by labelling. The corrected driver reads that command
+under HOL syntax. Both modes were smoke tested by exporting and pruning TRUTH.
+As with other untrusted exports, all pruned results were checked from scratch.
+
+Continuous BEAL_FERMAT_DIRECT
+
+HOL Light reported zero hypotheses and three axioms. The export took
+3:35:38 and peaked at 60,241,040 KiB. Of 94,710,905 t records, the request
+matched 94,710,903. Label appended at EOF
+/#BEAL_FERMAT_DIRECT
+693aa5d0315fcd97e060fc22b5e6603c2d6d583e695cf9ce5011fbc00d8461d1  raw-named.50
+
+Ordinary holtrace-prune BEAL_FERMAT_DIRECT
+362882d475ed3b842127ae7e9bca2e71b4a2dfcd2d7c0408e66bcf55cff9047b  tests/fermat-goals.50
+ 138001141 1115839118 flt-beal.50
+bcc37df45344d96b5bdf464507ea330c789ba0c50bcd5e60dba657d41bebf132  flt-beal.50
+verified 1115839118 bytes, 138001141 lines, 297422 types, 74217591 terms, 31743086 infs, 31743040 thms, 99 typedefs
+C 36.69 6950316
+
+build/check --expect 0 empty.50 flt-beal.50
+check: proof line 55294357: overlapping inferences after A/D. If pruning omitted a claim, use build/holtrace-goals-large --stream or scripts/task-prune.py on the original trace.
+HT_STATS=1 build/verified-holtrace fermat flt-beal.50 (exit 100)
+required=0
+names=43977 types=168928 nodes=28013379 projected=33712728 cache=28013376 fuel_used=22954020
+tag=99 tys=158341 terms=28013379 claims=13561316 pending=0 fresh=2 ops=43 remaining=3713
+
+build/holtrace-goals --stream --expect 1 tests/fermat-goals.50 flt-beal.50
+proof or appendix rejected after 23386220 claims
+Command exited with non-zero status 100
+wall=25.08 rss=6380532
+exit 100
+Same streaming call with build/diagnose-goals and build/holtrace-goals-large
+proof or appendix rejected after 23386220 claims
+diagnosis: at claim 23386221, binder projection needs 2038 frames (stack limit 1024)
+try make holtrace-goals-large and build/holtrace-goals-large with the same arguments
+Command exited with non-zero status 100
+diagnose-goals 25.33 6382272
+exit 100
+accepted 1 requests
+holtrace-goals-large 30.94 8054248
+exit 0
+
+Repeat of the large call
+wall=30.63 rss=8054264
+exit 0
+Additional replication with benchmark/atg-check.sh, CPU shared with another load
+exit 100
+build/holtrace-goals-large --stream --expect 1
+accepted 1 requests
+seconds=59.59 peak_kib=8054212
+exit 0
+
+scripts/task-prune.py raw-named.50 BEAL_FERMAT_DIRECT -o beal-kept.50
+build/{check,check-deep,check-large} --expect 1 fermat-goals-kept.50 beal-kept.50
+50a398de51d4ffd04d619f7e65f13ff6e15611ab410ebef2765f9be0ae55542a  fermat-goals-kept.50
+Retained 6072 extra roots. Review the task and check the proof.
+75bcf1ae304cc036d8dde3843247a93058c4cd2b6be1dcaa15c5edec4ac3cead  build/atg/beal-kept.50
+verified 1116017710 bytes, 138020650 lines, 299485 types, 74231101 terms, 31745031 infs, 31745031 thms, 103 typedefs
+rejected: 23010064 claims stored, 0 pins left
+diagnosis: at claim 23010065, binder projection needs 16623 frames (stack limit 1024)
+try make goals-checker-large and build/check-large with the same arguments
+Command exited with non-zero status 100
+check wall=23.65 rss=6266948
+rejected: 23010064 claims stored, 0 pins left
+diagnosis: at claim 23010065, binder projection needs 16623 frames (stack limit 8192)
+try make goals-checker-large and build/check-large with the same arguments
+Command exited with non-zero status 100
+check-deep wall=23.70 rss=6266944
+accepted 1 goal with 26 declaration checks
+goal 1 at proof claim 31745031 "REQUEST_FLT"
+check-large wall=30.47 rss=8007860
+
+HT_STATS=1 build/{verified-holtrace,checker-deep,checker-large} fermat beal-kept.50
+required=0
+names=89020 types=242663 nodes=49925267 projected=61417516 cache=49925265 fuel_used=42048320
+tag=116 tys=229191 terms=49925267 claims=23010064 pending=70 fresh=0 ops=69 remaining=1954
+Command exited with non-zero status 100
+verified-holtrace wall=13.73 rss=5167300
+exit 100
+required=0
+names=89020 types=242663 nodes=49925267 projected=61417516 cache=49925265 fuel_used=42061103
+tag=116 tys=229191 terms=49925267 claims=23010064 pending=70 fresh=0 ops=69 remaining=1954
+Command exited with non-zero status 100
+checker-deep wall=13.93 rss=5167300
+exit 100
+accepted fermat statement with 26 declaration checks
+checker-large wall=20.27 rss=6908228
+exit 0
+
+The t record at byte offset 761084476, line 96174589, claim 23010065
+and the four records immediately before it
+FFPSKK!
+eI8 1B8U-69K73
+fI2 FPSKK#
+e0@!
+t!
+
+build/holtrace-goals-large --stream --expect 1 tests/fermat-goals.50 beal-kept.50
+accepted 1 requests
+seconds=31.09 peak_kib=8069436
+
+BEAL_FERMAT_DIRECT joined from cuts, ordinary pruning
+Beal/seg.0062.50 BEAL_FERMAT_DIRECT 4d34760c29cd17491341688dcf1252acbb6642cc930536f106009f0baee8637b
+types=745578 terms=205604933 claims=112282099 axioms=3 constants=5863 typedefs=103 exports=238220 resolved=143939 repeated_declaration_claims=35074
+91a3cef1f665d7f761f033ffeb9feb4d0bb0ed62482f0d949b7d0e0926427e1f  pruned.50
+verified 1289310047 bytes, 151907823 lines, 299365 types, 74949784 terms, 38329359 infs, 38329313 thms, 99 typedefs
+C 42.78 7306924
+build/diagnose-goals --stream --expect 1 tests/fermat-goals.50 pruned.50
+proof or appendix rejected after 25290611 claims
+diagnosis: at claim 25290612, binder projection needs 16631 frames (stack limit 1024)
+try make holtrace-goals-large and build/holtrace-goals-large with the same arguments
+build/holtrace-goals-large --stream --expect 1 tests/fermat-goals.50 pruned.50
+accepted 1 requests
+wall=33.84 rss=8726200
+exit 0
+
+benchmark/atg-check.sh ABC pruned.50
+f49afa5f7a1b7a146efcebbac514edff7e19ff08552d42b01d999b36e5fb8b4e  pruned.50
+945ec0a6620f1a249b8b11d38f9a90d6251c61fea72fb2ca66efbc4735177c34  header-only.50
+/!ABC_ABC
+verified 963297984 bytes, 113281839 lines, 270559 types, 56341581 terms, 28334874 infs, 28334823 thms, 86 typedefs
+build/diagnose-goals --stream --expect 0
+proof or appendix rejected after 19159157 claims
+diagnosis: at claim 19159158, binder projection needs 16625 frames (stack limit 1024)
+try make holtrace-goals-large and build/holtrace-goals-large with the same arguments
+Command exited with non-zero status 100
+seconds=13.68 peak_kib=5108236
+exit 100
+build/holtrace-goals-large --stream --expect 0
+accepted 0 requests
+seconds=18.68 peak_kib=6335664
+exit 0
+
+ABC_ABC with declaration claims retained, task proposed from that same proof
+scripts/task-prune.py full.50 ABC_ABC -o kept.50
+Retained 4164 extra roots. Review the task and check the proof.
+build/holtrace-task propose kept.50 -o abc.task
+proposed 160 pins from 28337057 claims. Review the task with show before checking. No proof checked.
+f2502f12bc26dec528e15fa8be6d7609133bae86f4108861e5959a12fa8e79a5  kept.50
+6c70b34d099f4eccb5c8ebacc7f71e2fafe7db33d2b355a5d07607f198fcc53b  abc.task
+build/holtrace-task-large check --task abc.task kept.50 (first two lines)
+accepted task with 160 declaration checks
+permitted axioms: eta, choice, infinity
+
+RH_MAIN_RIEMANN_HYPOTHESIS, direct proof, joined through segment 55
+RH/seg.0055.50 RH_MAIN_RIEMANN_HYPOTHESIS 9f96882f1e8ad8c62710fe7248375f76a824e5bb889fc5458a39e108632918d5
+1946698 472264 940399 rh_riemann_hypothesis
+/-1CVS3 RH_MAIN_RIEMANN_HYPOTHESIS
+types=712648 terms=186184936 claims=100922126 axioms=3 constants=5052 typedefs=123 exports=237545 resolved=131738 repeated_declaration_claims=29227
+a0eee805f8a50a27d40523ca58581fc35cb0a5c436c14fcb2c7b2eee9eb380dd  pruned.50
+verified 1178278044 bytes, 139078581 lines, 302882 types, 68673268 terms, 35051247 infs, 35051182 thms, 113 typedefs
+C 38.95 6964652
+build/diagnose-goals --stream --expect 0 header-only.50 pruned.50
+proof or appendix rejected after 26007570 claims
+diagnosis: at claim 26007571, binder projection needs 16624 frames (stack limit 1024)
+try make holtrace-goals-large and build/holtrace-goals-large with the same arguments
+Command exited with non-zero status 100
+wall=19.50 rss=6569524
+exit 100
+build/holtrace-goals-large --stream --expect 0 header-only.50 pruned.50
+accepted 0 requests
+wall=24.30 rss=7775544
+exit 0
+
+RH_MAIN_RIEMANN_HYPOTHESIS, same statement in final segment 67
+RH/seg.0067.50 RH_MAIN_RIEMANN_HYPOTHESIS 9f96882f1e8ad8c62710fe7248375f76a824e5bb889fc5458a39e108632918d5
+1542996 1162268 2197907 rh_riemann_hypothesis
+/-BJPP RH_MAIN_RIEMANN_HYPOTHESIS
+types=879369 terms=220821476 claims=122708710 axioms=3 constants=5471 typedefs=125 exports=303159 resolved=161630 repeated_declaration_claims=37849
+4c23e71bea7be44e40fd912d348835bb2c04ecc241645f0a9340969c8afc6610  pruned.50
+verified 1435961670 bytes, 169520646 lines, 383913 types, 81847953 terms, 43644422 infs, 43644356 thms, 115 typedefs
+C 47.49 8243244
+build/diagnose-goals --stream --expect 0 header-only.50 pruned.50
+proof or appendix rejected after 26824639 claims
+diagnosis: at claim 26824640, binder projection needs 16625 frames (stack limit 1024)
+try make holtrace-goals-large and build/holtrace-goals-large with the same arguments
+Command exited with non-zero status 100
+wall=20.67 rss=7185136
+exit 100
+build/holtrace-goals-large --stream --expect 0 header-only.50 pruned.50
+accepted 0 requests
+wall=30.22 rss=9482484
+exit 0
+
+Raw trace measurements. Each directory provides the pruned.50 above.
+
+python3 benchmark/atg-binder.py beal-kept.50 23010065
+claim 23010065, 49925267 term slots
+digits 16610, value 10^5000
+one-based slots b'b2' 16577173, b'BIT0' 49429, both mod 32 = 21
+frames on this path: 13 + 1 + 16608 + 1 = 16623
+
+python3 benchmark/atg-binder.py flt-beal.50 23386221
+claim 23386221, 50761992 term slots
+digits 2027, value 10^610
+one-based slots b'c' 106609, b'BIT0' 49393, both mod 32 = 17
+frames on this path: 10 + 1 + 2026 + 1 = 2038
+
+python3 benchmark/atg-binder.py Beal/pruned.50 25290612
+claim 25290612, 50567139 term slots
+digits 16610, value 10^5000
+one-based slots b'b1' 16717294, b'BIT0' 51886, both mod 32 = 14
+frames on this path: 21 + 1 + 16608 + 1 = 16631
+
+python3 benchmark/atg-binder.py ABC/pruned.50 19159158
+claim 19159158, 39042188 term slots
+digits 16610, value 10^5000
+one-based slots b'b2' 15335147, b'_0' 46475, both mod 32 = 11
+frames on this path: 13 + 1 + 16610 + 1 = 16625
+
+python3 benchmark/atg-binder.py RH/pruned.50 26007571
+claim 26007571, 51601555 term slots
+digits 16610, value 10^5000
+one-based slots b'b' 72797, b'BIT0' 51645, both mod 32 = 29
+frames on this path: 14 + 1 + 16608 + 1 = 16624
+
+python3 benchmark/atg-binder.py RH-end/pruned.50 26824640
+claim 26824640, 52586467 term slots
+digits 16610, value 10^5000
+one-based slots b'b2' 17519910, b'BIT1' 51910, both mod 32 = 6
+frames on this path: 13 + 1 + 16610 + 1 = 16625
+
+H10Q_NOT_DELTA1, final segment 72
+H10/seg.0072.50 H10Q_NOT_DELTA1 f20e057c6eab0427efc69022aee5ef9f482792bb5e16dbf72ef5e39ba0afc3ad
+/!H10Q_NOT_DELTA1
+
+H10, ordinary pruning
+types=837967 terms=234126613 claims=129138533 axioms=3 constants=5043 typedefs=102 exports=257624 resolved=170986 repeated_declaration_claims=34847
+777f21216963213ed21504088011976b1b6587927b92b22dea1ec14418ff7780  pruned.50
+verified 1599924646 bytes, 188720402 lines, 340292 types, 92716307 terms, 47831926 infs, 47831875 thms, 94 typedefs
+C 50.52 9454636
+build/diagnose-goals --stream --expect 0 header-only.50 pruned.50
+proof or appendix rejected after 24001369 claims
+diagnosis: at claim 24001370, binder projection needs 16621 frames (stack limit 1024)
+try make holtrace-goals-large and build/holtrace-goals-large with the same arguments
+Command exited with non-zero status 100
+wall=18.89 rss=7070468
+exit 100
+build/holtrace-goals-large --stream --expect 0 header-only.50 pruned.50
+accepted 0 requests
+wall=31.90 rss=10457284
+exit 0
+
+python3 benchmark/atg-binder.py H10/pruned.50 24001370
+claim 24001370, 48302690 term slots
+digits 16610, value 10^5000
+one-based slots b'c2' 278729, b'_0' 47689, both mod 32 = 9
+frames on this path: 9 + 1 + 16610 + 1 = 16621

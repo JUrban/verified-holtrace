@@ -1,0 +1,195 @@
+{
+  "source": "dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631",
+  "image": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f",
+  "sequents": {
+    "bytes": 2398513,
+    "terms": 176338,
+    "types": 597,
+    "claims": 91068,
+    "cells": 136487,
+    "E": {
+      "members": 20238,
+      "edges": 10930,
+      "in_chains": 16099,
+      "with_beta": 0,
+      "components": 5169,
+      "largest": 775
+    },
+    "EF": {
+      "members": 23546,
+      "edges": 14340,
+      "in_chains": 19785,
+      "with_beta": 0,
+      "components": 5445,
+      "largest": 775
+    },
+    "V": {
+      "members": 4943,
+      "edges": 774,
+      "in_chains": 1418,
+      "with_beta": 0,
+      "components": 644,
+      "largest": 5
+    },
+    "Bs": {
+      "members": 4189,
+      "edges": 489,
+      "in_chains": 978,
+      "with_beta": 978,
+      "components": 489,
+      "largest": 2
+    },
+    "BsV": {
+      "members": 9132,
+      "edges": 1441,
+      "in_chains": 2709,
+      "with_beta": 1196,
+      "components": 1268,
+      "largest": 5
+    },
+    "EFVBs": {
+      "members": 32678,
+      "edges": 24249,
+      "in_chains": 28663,
+      "with_beta": 2627,
+      "components": 4414,
+      "largest": 1687
+    },
+    "EFVBsP": {
+      "members": 56213,
+      "edges": 45151,
+      "in_chains": 52257,
+      "with_beta": 10958,
+      "components": 7106,
+      "largest": 1856
+    },
+    "STs": {
+      "members": 23305,
+      "edges": 216,
+      "in_chains": 432,
+      "with_beta": 0,
+      "components": 216,
+      "largest": 2
+    },
+    "distinct_types": 597,
+    "distinct_named": 176338,
+    "distinct_projected": 171701,
+    "ordered_named": {
+      "duplicates": 0,
+      "closed": 0
+    },
+    "set_named": {
+      "duplicates": 0,
+      "closed": 0
+    },
+    "set_alpha": {
+      "duplicates": 1026,
+      "closed": 987
+    }
+  },
+  "rewrites": {
+    "bytes": 2398513,
+    "terms": 176338,
+    "claims": 91068,
+    "both_refl_E": 298,
+    "either_refl_V": 195,
+    "left_refl_P": 0,
+    "replacements": 686,
+    "rules": {
+      "A": [
+        6,
+        0
+      ],
+      "B": [
+        2455,
+        0
+      ],
+      "C": [
+        82,
+        0
+      ],
+      "D": [
+        6,
+        0
+      ],
+      "E": [
+        20238,
+        665
+      ],
+      "F": [
+        3308,
+        3
+      ],
+      "P": [
+        23535,
+        8
+      ],
+      "R": [
+        4383,
+        0
+      ],
+      "S": [
+        22932,
+        6
+      ],
+      "T": [
+        373,
+        2
+      ],
+      "U": [
+        925,
+        0
+      ],
+      "V": [
+        4943,
+        2
+      ],
+      "X": [
+        3,
+        0
+      ],
+      "Z": [
+        7879,
+        0
+      ]
+    }
+  },
+  "reflexive": {
+    "sha256": "4545826f50878e440ddd356b6db72b6a3a41bb1d20203ba780788b69d3b149d3",
+    "reference": "verified 2383536 bytes, 356887 lines, 597 types, 175316 terms, 90323 infs, 90323 thms, 6 typedefs",
+    "checker": "accepted prime statement in trace context",
+    "bytes": 2383536,
+    "lines": 356887,
+    "types": 597,
+    "terms": 175316,
+    "inferences": 90323,
+    "claims": 90323,
+    "subsets": 6
+  },
+  "sharing": {
+    "redirected": 272,
+    "sha256": "93f174353492c23aab53f3047f92ed21735fa4b4dae18274cc974417b9e7ad9f",
+    "reference": "verified 2386569 bytes, 357274 lines, 597 types, 175333 terms, 90508 infs, 90508 thms, 6 typedefs",
+    "checker": "accepted prime statement in trace context",
+    "bytes": 2386569,
+    "lines": 357274,
+    "types": 597,
+    "terms": 175333,
+    "inferences": 90508,
+    "claims": 90508,
+    "subsets": 6
+  },
+  "combined": {
+    "redirected": 272,
+    "sha256": "4ebdc1d35b81b26e9dc558d085ba19b4eb14245f3d8c26994ef75be810d6e2f6",
+    "reference": "verified 2371588 bytes, 354762 lines, 597 types, 174311 terms, 89763 infs, 89763 thms, 6 typedefs",
+    "checker": "accepted prime statement in trace context",
+    "bytes": 2371588,
+    "lines": 354762,
+    "types": 597,
+    "terms": 174311,
+    "inferences": 89763,
+    "claims": 89763,
+    "subsets": 6
+  }
+}

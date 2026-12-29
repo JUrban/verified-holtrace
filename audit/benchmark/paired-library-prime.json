@@ -1,0 +1,518 @@
+{
+  "cpu": 17,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "target": "prime",
+  "checker_image": "c42697cd477d2c333d21cf851c3d968b0dcbffe0c048b8f4d9b4362c19192edc",
+  "page_advice": false,
+  "candidate_over_c": [
+    0.7698634845529508,
+    0.7592936860257082,
+    0.7500554454693376,
+    0.7696540826663517,
+    0.7723970690911274,
+    0.771461342923641,
+    0.7983086195775021,
+    0.7650082362936252,
+    0.7745968419630256,
+    0.7628873778910287,
+    0.7599200690504353,
+    0.7470585318709252,
+    0.7581283846805814,
+    0.7560871581061958,
+    0.7628844369408619,
+    0.7661816395098467,
+    0.7620149110168652,
+    0.7696934950604631,
+    0.7552703876247643,
+    0.7651706935073422,
+    0.7529094553241008,
+    0.7554230387596137,
+    0.7695797316082073,
+    0.7862465730001007,
+    0.7859599625501913
+  ],
+  "programs": [
+    {
+      "binary": "build/holtrace-20261122/holtrace-verify",
+      "sha256": "89f5ba894c30aabfec4fdee70f940fbb6b2d94d1f5803225e4c3915ff60ef0b4",
+      "image_sha256": "e96ed5f01adbe5edd791340e8ee3d161664484ccdaa49ea58775b64bb8850877",
+      "verdict": "verified 2398513 bytes, 359399 lines, 597 types, 176338 terms, 91068 infs, 91068 thms, 6 typedefs",
+      "median_s": 0.078109344,
+      "range_s": [
+        0.077271676,
+        0.079988798
+      ]
+    },
+    {
+      "binary": "build/typed-library",
+      "sha256": "9061db9ae322953fa55aa879fbdef26217427349ab58e07e3b2350f29fc97aa6",
+      "verdict": "accepted prime statement in trace context",
+      "median_s": 0.059888741,
+      "range_s": [
+        0.058409676,
+        0.061826088
+      ]
+    }
+  ],
+  "pairs": [
+    [
+      {
+        "program": 0,
+        "wall_s": 0.078941323,
+        "user_s": 0.066872,
+        "sys_s": 0.010979,
+        "rss_kib": 18860,
+        "minor_faults": 4644
+      },
+      {
+        "program": 1,
+        "wall_s": 0.060774042,
+        "user_s": 0.048666,
+        "sys_s": 0.010925,
+        "rss_kib": 23396,
+        "minor_faults": 7527
+      }
+    ],
+    [
+      {
+        "program": 1,
+        "wall_s": 0.059007401,
+        "user_s": 0.043876,
+        "sys_s": 0.01396,
+        "rss_kib": 23396,
+        "minor_faults": 7527
+      },
+      {
+        "program": 0,
+        "wall_s": 0.077713541,
+        "user_s": 0.069621,
+        "sys_s": 0.006962,
+        "rss_kib": 18856,
+        "minor_faults": 4642
+      }
+    ],
+    [
+      {
+        "program": 0,
+        "wall_s": 0.077873811,
+        "user_s": 0.066663,
+        "sys_s": 0.009949,
+        "rss_kib": 18860,
+        "minor_faults": 4644
+      },
+      {
+        "program": 1,
+        "wall_s": 0.058409676,
+        "user_s": 0.034162,
+        "sys_s": 0.023109,
+        "rss_kib": 23396,
+        "minor_faults": 7527
+      }
+    ],
+    [
+      {
+        "program": 1,
+        "wall_s": 0.060013323,
+        "user_s": 0.043916,
+        "sys_s": 0.014971,
+        "rss_kib": 23396,
+        "minor_faults": 7526
+      },
+      {
+        "program": 0,
+        "wall_s": 0.07797441,
+        "user_s": 0.067781,
+        "sys_s": 0.008971,
+        "rss_kib": 18860,
+        "minor_faults": 4644
+      }
+    ],
+    [
+      {
+        "program": 0,
+        "wall_s": 0.077780378,
+        "user_s": 0.064523,
+        "sys_s": 0.012098,
+        "rss_kib": 18860,
+        "minor_faults": 4645
+      },
+      {
+        "program": 1,
+        "wall_s": 0.060077336,
+        "user_s": 0.043938,
+        "sys_s": 0.014979,
+        "rss_kib": 23388,
+        "minor_faults": 7528
+      }
+    ],
+    [
+      {
+        "program": 1,
+        "wall_s": 0.060089789,
+        "user_s": 0.044908,
+        "sys_s": 0.013971,
+        "rss_kib": 23396,
+        "minor_faults": 7528
+      },
+      {
+        "program": 0,
+        "wall_s": 0.077890862,
+        "user_s": 0.06573,
+        "sys_s": 0.010955,
+        "rss_kib": 18860,
+        "minor_faults": 4645
+      }
+    ],
+    [
+      {
+        "program": 0,
+        "wall_s": 0.077271676,
+        "user_s": 0.068103,
+        "sys_s": 0.008012,
+        "rss_kib": 18860,
+        "minor_faults": 4643
+      },
+      {
+        "program": 1,
+        "wall_s": 0.061686645,
+        "user_s": 0.041687,
+        "sys_s": 0.018858,
+        "rss_kib": 23396,
+        "minor_faults": 7526
+      }
+    ],
+    [
+      {
+        "program": 1,
+        "wall_s": 0.059721644,
+        "user_s": 0.045396,
+        "sys_s": 0.013114,
+        "rss_kib": 23396,
+        "minor_faults": 7528
+      },
+      {
+        "program": 0,
+        "wall_s": 0.078066668,
+        "user_s": 0.066896,
+        "sys_s": 0.009984,
+        "rss_kib": 18860,
+        "minor_faults": 4645
+      }
+    ],
+    [
+      {
+        "program": 0,
+        "wall_s": 0.078682296,
+        "user_s": 0.070436,
+        "sys_s": 0.007043,
+        "rss_kib": 18860,
+        "minor_faults": 4644
+      },
+      {
+        "program": 1,
+        "wall_s": 0.060947058,
+        "user_s": 0.044571,
+        "sys_s": 0.015194,
+        "rss_kib": 23396,
+        "minor_faults": 7530
+      }
+    ],
+    [
+      {
+        "program": 1,
+        "wall_s": 0.059917402,
+        "user_s": 0.04655,
+        "sys_s": 0.012143,
+        "rss_kib": 23396,
+        "minor_faults": 7528
+      },
+      {
+        "program": 0,
+        "wall_s": 0.078540298,
+        "user_s": 0.065293,
+        "sys_s": 0.012054,
+        "rss_kib": 18860,
+        "minor_faults": 4644
+      }
+    ],
+    [
+      {
+        "program": 0,
+        "wall_s": 0.078569816,
+        "user_s": 0.066459,
+        "sys_s": 0.010911,
+        "rss_kib": 18860,
+        "minor_faults": 4644
+      },
+      {
+        "program": 1,
+        "wall_s": 0.05970678,
+        "user_s": 0.039665,
+        "sys_s": 0.018841,
+        "rss_kib": 23396,
+        "minor_faults": 7528
+      }
+    ],
+    [
+      {
+        "program": 1,
+        "wall_s": 0.059756314,
+        "user_s": 0.043437,
+        "sys_s": 0.015152,
+        "rss_kib": 23396,
+        "minor_faults": 7527
+      },
+      {
+        "program": 0,
+        "wall_s": 0.079988798,
+        "user_s": 0.071741,
+        "sys_s": 0.007073,
+        "rss_kib": 18860,
+        "minor_faults": 4644
+      }
+    ],
+    [
+      {
+        "program": 0,
+        "wall_s": 0.078621156,
+        "user_s": 0.07039,
+        "sys_s": 0.007039,
+        "rss_kib": 18860,
+        "minor_faults": 4643
+      },
+      {
+        "program": 1,
+        "wall_s": 0.05960493,
+        "user_s": 0.04456,
+        "sys_s": 0.013863,
+        "rss_kib": 23396,
+        "minor_faults": 7527
+      }
+    ],
+    [
+      {
+        "program": 1,
+        "wall_s": 0.0586515,
+        "user_s": 0.041649,
+        "sys_s": 0.015866,
+        "rss_kib": 23392,
+        "minor_faults": 7527
+      },
+      {
+        "program": 0,
+        "wall_s": 0.077572406,
+        "user_s": 0.067377,
+        "sys_s": 0.00905,
+        "rss_kib": 18860,
+        "minor_faults": 4644
+      }
+    ],
+    [
+      {
+        "program": 0,
+        "wall_s": 0.078085368,
+        "user_s": 0.067911,
+        "sys_s": 0.008988,
+        "rss_kib": 18860,
+        "minor_faults": 4645
+      },
+      {
+        "program": 1,
+        "wall_s": 0.059570112,
+        "user_s": 0.0443,
+        "sys_s": 0.014095,
+        "rss_kib": 23396,
+        "minor_faults": 7529
+      }
+    ],
+    [
+      {
+        "program": 1,
+        "wall_s": 0.060131518,
+        "user_s": 0.048793,
+        "sys_s": 0.010165,
+        "rss_kib": 23396,
+        "minor_faults": 7527
+      },
+      {
+        "program": 0,
+        "wall_s": 0.078482066,
+        "user_s": 0.06817,
+        "sys_s": 0.009157,
+        "rss_kib": 18860,
+        "minor_faults": 4644
+      }
+    ],
+    [
+      {
+        "program": 0,
+        "wall_s": 0.077531265,
+        "user_s": 0.063475,
+        "sys_s": 0.012893,
+        "rss_kib": 18860,
+        "minor_faults": 4644
+      },
+      {
+        "program": 1,
+        "wall_s": 0.05907998,
+        "user_s": 0.045858,
+        "sys_s": 0.011963,
+        "rss_kib": 23396,
+        "minor_faults": 7528
+      }
+    ],
+    [
+      {
+        "program": 1,
+        "wall_s": 0.060209854,
+        "user_s": 0.046042,
+        "sys_s": 0.013011,
+        "rss_kib": 23396,
+        "minor_faults": 7529
+      },
+      {
+        "program": 0,
+        "wall_s": 0.078225754,
+        "user_s": 0.07202,
+        "sys_s": 0.005001,
+        "rss_kib": 18860,
+        "minor_faults": 4643
+      }
+    ],
+    [
+      {
+        "program": 0,
+        "wall_s": 0.077872166,
+        "user_s": 0.068583,
+        "sys_s": 0.008068,
+        "rss_kib": 18860,
+        "minor_faults": 4644
+      },
+      {
+        "program": 1,
+        "wall_s": 0.058814541,
+        "user_s": 0.044743,
+        "sys_s": 0.012925,
+        "rss_kib": 23396,
+        "minor_faults": 7527
+      }
+    ],
+    [
+      {
+        "program": 1,
+        "wall_s": 0.059888741,
+        "user_s": 0.039815,
+        "sys_s": 0.018912,
+        "rss_kib": 23392,
+        "minor_faults": 7526
+      },
+      {
+        "program": 0,
+        "wall_s": 0.078268472,
+        "user_s": 0.065233,
+        "sys_s": 0.01186,
+        "rss_kib": 18860,
+        "minor_faults": 4644
+      }
+    ],
+    [
+      {
+        "program": 0,
+        "wall_s": 0.078105255,
+        "user_s": 0.063891,
+        "sys_s": 0.012977,
+        "rss_kib": 18860,
+        "minor_faults": 4643
+      },
+      {
+        "program": 1,
+        "wall_s": 0.058806185,
+        "user_s": 0.040758,
+        "sys_s": 0.016899,
+        "rss_kib": 23396,
+        "minor_faults": 7527
+      }
+    ],
+    [
+      {
+        "program": 1,
+        "wall_s": 0.059005598,
+        "user_s": 0.046829,
+        "sys_s": 0.010959,
+        "rss_kib": 23396,
+        "minor_faults": 7526
+      },
+      {
+        "program": 0,
+        "wall_s": 0.078109344,
+        "user_s": 0.061928,
+        "sys_s": 0.014982,
+        "rss_kib": 18860,
+        "minor_faults": 4644
+      }
+    ],
+    [
+      {
+        "program": 0,
+        "wall_s": 0.07833399,
+        "user_s": 0.069116,
+        "sys_s": 0.008013,
+        "rss_kib": 18860,
+        "minor_faults": 4645
+      },
+      {
+        "program": 1,
+        "wall_s": 0.060284251,
+        "user_s": 0.040044,
+        "sys_s": 0.01902,
+        "rss_kib": 23396,
+        "minor_faults": 7530
+      }
+    ],
+    [
+      {
+        "program": 1,
+        "wall_s": 0.061743702,
+        "user_s": 0.042679,
+        "sys_s": 0.017865,
+        "rss_kib": 23396,
+        "minor_faults": 7527
+      },
+      {
+        "program": 0,
+        "wall_s": 0.078529693,
+        "user_s": 0.067274,
+        "sys_s": 0.01004,
+        "rss_kib": 18860,
+        "minor_faults": 4645
+      }
+    ],
+    [
+      {
+        "program": 0,
+        "wall_s": 0.078663152,
+        "user_s": 0.068516,
+        "sys_s": 0.008936,
+        "rss_kib": 18860,
+        "minor_faults": 4644
+      },
+      {
+        "program": 1,
+        "wall_s": 0.061826088,
+        "user_s": 0.049712,
+        "sys_s": 0.010936,
+        "rss_kib": 23396,
+        "minor_faults": 7529
+      }
+    ]
+  ],
+  "file": "build/prime.50",
+  "size": 2398513,
+  "median_ratio": 0.7650082362936252,
+  "sha256": "dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631"
+}

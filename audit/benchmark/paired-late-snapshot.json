@@ -1,0 +1,188 @@
+{
+  "cpu": 17,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "c_variant": "reference-thp.py --snapshot",
+  "checker_image": "83db34c2f53ba4ac31f5f4c63bea1406f17d72f442d8d2e985c180b7256e4092",
+  "page_sample_delay_s": 45,
+  "candidate_over_c": [
+    0.5329068723071854,
+    0.5422642248944982,
+    0.5399086228711097,
+    0.544580516982369,
+    0.536267614144701
+  ],
+  "programs": [
+    {
+      "binary": "build/reference-snapshot/holtrace-verify",
+      "sha256": "3dc32d45ca09e32095c443ddfd8775d270bcbf37d2c7e271681158ca1525ed50",
+      "image_sha256": "9d16235f8d5d7f03758a4361c9981711e1a774644376c0a5866d7d6d283f595c",
+      "verdict": "verified 3915837298 bytes, 432453897 lines, 568791 types, 212606319 terms, 109639393 infs, 109639392 thms, 25 typedefs",
+      "median_s": 121.297157337,
+      "range_s": [
+        120.142480854,
+        123.25619172
+      ]
+    },
+    {
+      "binary": "build/typed-late-start",
+      "sha256": "f20308b04cc3bc1efd656d4543c38c0d4d861795fce10ea0fef534208299cb39",
+      "verdict": "accepted fermat statement with 26 declaration checks",
+      "median_s": 65.489381176,
+      "range_s": [
+        64.428521565,
+        65.972235433
+      ]
+    }
+  ],
+  "pairs": [
+    [
+      {
+        "program": 0,
+        "wall_s": 123.25619172,
+        "user_s": 114.627095,
+        "sys_s": 8.620631,
+        "rss_kib": 23071324,
+        "pages": {
+          "elapsed_s": 45.044642662,
+          "anonymous_kib": 11840632,
+          "anon_huge_kib": 11808768
+        },
+        "minor_faults": 239813
+      },
+      {
+        "program": 1,
+        "wall_s": 65.684071622,
+        "user_s": 61.804368,
+        "sys_s": 3.798776,
+        "rss_kib": 22064908,
+        "pages": {
+          "elapsed_s": 45.045319798,
+          "anonymous_kib": 13420860,
+          "anon_huge_kib": 13420544
+        },
+        "minor_faults": 71029
+      }
+    ],
+    [
+      {
+        "program": 1,
+        "wall_s": 65.972235433,
+        "user_s": 62.125461,
+        "sys_s": 3.764785,
+        "rss_kib": 22064916,
+        "pages": {
+          "elapsed_s": 45.045142173,
+          "anonymous_kib": 13318468,
+          "anon_huge_kib": 13318144
+        },
+        "minor_faults": 71031
+      },
+      {
+        "program": 0,
+        "wall_s": 121.660682015,
+        "user_s": 114.930981,
+        "sys_s": 6.719589,
+        "rss_kib": 23073628,
+        "pages": {
+          "elapsed_s": 45.044796249,
+          "anonymous_kib": 11840636,
+          "anon_huge_kib": 11808768
+        },
+        "minor_faults": 78308
+      }
+    ],
+    [
+      {
+        "program": 0,
+        "wall_s": 121.297157337,
+        "user_s": 115.812822,
+        "sys_s": 5.476755,
+        "rss_kib": 23073500,
+        "pages": {
+          "elapsed_s": 45.044985176,
+          "anonymous_kib": 11840632,
+          "anon_huge_kib": 11808768
+        },
+        "minor_faults": 75253
+      },
+      {
+        "program": 1,
+        "wall_s": 65.489381176,
+        "user_s": 61.637169,
+        "sys_s": 3.768643,
+        "rss_kib": 22064916,
+        "pages": {
+          "elapsed_s": 45.044724934,
+          "anonymous_kib": 13435204,
+          "anon_huge_kib": 13434880
+        },
+        "minor_faults": 71030
+      }
+    ],
+    [
+      {
+        "program": 1,
+        "wall_s": 65.45871896,
+        "user_s": 61.621376,
+        "sys_s": 3.752596,
+        "rss_kib": 22064916,
+        "pages": {
+          "elapsed_s": 45.045369756,
+          "anonymous_kib": 13451588,
+          "anon_huge_kib": 13451264
+        },
+        "minor_faults": 71031
+      },
+      {
+        "program": 0,
+        "wall_s": 120.200258582,
+        "user_s": 114.57315,
+        "sys_s": 5.614517,
+        "rss_kib": 23073752,
+        "pages": {
+          "elapsed_s": 45.045402605,
+          "anonymous_kib": 11840632,
+          "anon_huge_kib": 11808768
+        },
+        "minor_faults": 74735
+      }
+    ],
+    [
+      {
+        "program": 0,
+        "wall_s": 120.142480854,
+        "user_s": 114.395774,
+        "sys_s": 5.731437,
+        "rss_kib": 23073500,
+        "pages": {
+          "elapsed_s": 45.045019949,
+          "anonymous_kib": 11840632,
+          "anon_huge_kib": 11808768
+        },
+        "minor_faults": 72705
+      },
+      {
+        "program": 1,
+        "wall_s": 64.428521565,
+        "user_s": 60.610126,
+        "sys_s": 3.735638,
+        "rss_kib": 22064908,
+        "pages": {
+          "elapsed_s": 45.045430038,
+          "anonymous_kib": 13683004,
+          "anon_huge_kib": 13682688
+        },
+        "minor_faults": 71028
+      }
+    ]
+  ],
+  "file": "build/fermat-pruned.50",
+  "size": 3915837298,
+  "median_ratio": 0.5399086228711097,
+  "sha256": "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36"
+}

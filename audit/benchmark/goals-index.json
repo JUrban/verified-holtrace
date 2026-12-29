@@ -1,0 +1,118 @@
+{
+  "cpu": 18,
+  "executable_sha256": {
+    "previous": "b80d18ffacd7e9e18fe3f84a1611bc3b351961d4e0db84a8f632d514dd6dea99",
+    "indexed": "d76dfb0961e65d8c69afb308613acb8e70d763eab13da2d1202598eab0cb50f0"
+  },
+  "input_sha256": {
+    "build/hol_lib.50": "96c2a80e050b34d34357cb69d5010d521e0c1f8f58067c73ea46082cd733e93e",
+    "tests/real-requests.50": "9bdfa0c15c23c4d375147a71c128681e0abb81254d8a009020063e9c6294ed64",
+    "tests/real-current.50": "4db3a87c62ec9864bf3eacbc601077a5419423261292b8d9ea8ce4953079854c"
+  },
+  "real-requests.50": {
+    "pairs": [
+      [
+        {
+          "program": "previous",
+          "wall_s": 70.569467135,
+          "user_s": 68.979356,
+          "system_s": 1.587962,
+          "rss_KiB": 2166060
+        },
+        {
+          "program": "indexed",
+          "wall_s": 8.718605846,
+          "user_s": 8.135291,
+          "system_s": 0.5829489999999999,
+          "rss_KiB": 821312
+        }
+      ],
+      [
+        {
+          "program": "indexed",
+          "wall_s": 8.527888115,
+          "user_s": 7.974146,
+          "system_s": 0.55294,
+          "rss_KiB": 821348
+        },
+        {
+          "program": "previous",
+          "wall_s": 71.085052598,
+          "user_s": 69.49144,
+          "system_s": 1.591964,
+          "rss_KiB": 2166532
+        }
+      ],
+      [
+        {
+          "program": "previous",
+          "wall_s": 71.218378675,
+          "user_s": 69.65682,
+          "system_s": 1.5528170000000001,
+          "rss_KiB": 2166184
+        },
+        {
+          "program": "indexed",
+          "wall_s": 8.331761196,
+          "user_s": 7.774832,
+          "system_s": 0.554916,
+          "rss_KiB": 821612
+        }
+      ],
+      [
+        {
+          "program": "indexed",
+          "wall_s": 8.59710108,
+          "user_s": 7.97784,
+          "system_s": 0.616833,
+          "rss_KiB": 821244
+        },
+        {
+          "program": "previous",
+          "wall_s": 74.078590538,
+          "user_s": 72.407966,
+          "system_s": 1.6322999999999999,
+          "rss_KiB": 2166164
+        }
+      ]
+    ],
+    "median_speedup": 8.441708342570214,
+    "median_s": {
+      "previous": 71.1517156365,
+      "indexed": 8.562494597499999
+    }
+  },
+  "real-current.50": {
+    "runs": [
+      {
+        "program": "indexed",
+        "wall_s": 9.606925351,
+        "user_s": 8.964419,
+        "system_s": 0.638744,
+        "rss_KiB": 899620
+      },
+      {
+        "program": "indexed",
+        "wall_s": 9.579857495,
+        "user_s": 8.958721,
+        "system_s": 0.617842,
+        "rss_KiB": 899624
+      },
+      {
+        "program": "indexed",
+        "wall_s": 9.403476514,
+        "user_s": 8.775455000000001,
+        "system_s": 0.624818,
+        "rss_KiB": 899624
+      },
+      {
+        "program": "indexed",
+        "wall_s": 9.511761092,
+        "user_s": 8.919136,
+        "system_s": 0.58981,
+        "rss_KiB": 899260
+      }
+    ],
+    "median_s": 9.5458092935
+  }
+}

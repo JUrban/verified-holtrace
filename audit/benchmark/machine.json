@@ -1,0 +1,67 @@
+{
+  "cpu": 20,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "theorem": "HT_START_TASK_MACHINE",
+  "file": "build/self/machine-pruned.50",
+  "source": "99708fa5aa62e0109920fb1a19e24698c1e9e616656f33633205f3713feed9ff",
+  "depth": {
+    "bytes": 482293734,
+    "terms": 26705413,
+    "claims": 14081016,
+    "term_depth": 6978,
+    "body_depth": 6971,
+    "line": 51340932,
+    "over_1024": 46
+  },
+  "task": {
+    "pins": 1814,
+    "constants": 1763,
+    "subsets": 51,
+    "declarations": 3959,
+    "by_origin": {
+      "hol-light": 274,
+      "s2n-bignum": 997,
+      "proof": 383,
+      "build": 160
+    },
+    "manifest_sha256": "0d6d52e9537d16450d34da995c3b8ab2da36e62ffdf8707aeca5af7a65a1e9d9",
+    "task_sha256": "133573c2fc5ec523938b845be60c7449a54b01251637232232908c3b3ea43146",
+    "bytes": 155070688,
+    "goal_sha256": "8c29c94d22bc6a58006139b1fe6f4122a46d71afad087900c5b36f9ec62c644d",
+    "goal_words": 107767
+  },
+  "binary": "build/self/check-machine",
+  "sha256": "73107ed50a630d2c9ca809dbdfb4572496bafe40e074e03d4c33b80b48fb5481",
+  "image": "f07f130415120878937e38c1dde33c5f4f29f7956b6c633ca33ad3d466775b99",
+  "reference_sha256": "89f5ba894c30aabfec4fdee70f940fbb6b2d94d1f5803225e4c3915ff60ef0b4",
+  "reference_image": "e96ed5f01adbe5edd791340e8ee3d161664484ccdaa49ea58775b64bb8850877",
+  "reference": {
+    "verdict": "verified 482293734 bytes, 54940734 lines, 73271 types, 26705413 terms, 14081032 infs, 14081016 thms, 59 typedefs",
+    "wall_s": 16.417147493,
+    "minor_faults": 770915,
+    "user_s": 14.474511,
+    "sys_s": 1.941934,
+    "rss_kib": 3084076
+  },
+  "counts": {
+    "lines": 54940734,
+    "types": 73271,
+    "terms": 26705413,
+    "inferences": 14081032,
+    "claims": 14081016,
+    "subsets": 59
+  },
+  "checker": {
+    "verdict": "accepted machine statement with 1814 declaration checks",
+    "wall_s": 18.270358355,
+    "minor_faults": 761609,
+    "user_s": 16.473907,
+    "sys_s": 1.782206,
+    "rss_kib": 3038428
+  }
+}

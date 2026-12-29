@@ -1,0 +1,66 @@
+{
+  "cpu": 20,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "theorem": "HT_FRAME_SUBROUTINE",
+  "file": "build/self/test-framer/pinned.50",
+  "source": "ebdc7d63146e0674841bd0395bd74412f1785c7cf4eac2f0f940dd4a802d1d4e",
+  "depth": {
+    "bytes": 51256916,
+    "terms": 3096108,
+    "claims": 1729755,
+    "term_depth": 552,
+    "body_depth": 545,
+    "line": 2344851,
+    "over_1024": 0
+  },
+  "task": {
+    "pins": 1219,
+    "constants": 1181,
+    "subsets": 38,
+    "declarations": 2097,
+    "by_origin": {
+      "hol-light": 212,
+      "s2n-bignum": 1000,
+      "proof": 7
+    },
+    "manifest_sha256": "b75b1e0bbaca7128f2232c79a50b38a15b56b119fbbe47c2207049fbcc1bb6c5",
+    "task_sha256": "1d855ec34720c0321a117d6ac82bcd000b3e98583eab1cdccee0328be9d820ca",
+    "bytes": 66554226,
+    "goal_sha256": "cb5396c20a0ea816f6e407017f9397875ee5180c68fa8d7272b591df466b13bd",
+    "goal_words": 72353
+  },
+  "binary": "build/self/test-framer/std/check-machine",
+  "sha256": "b91add48a9249a730fb5970729555e02d7e8d2bd91b5275c474e9e650a1b815a",
+  "image": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f",
+  "reference_sha256": "89f5ba894c30aabfec4fdee70f940fbb6b2d94d1f5803225e4c3915ff60ef0b4",
+  "reference_image": "e96ed5f01adbe5edd791340e8ee3d161664484ccdaa49ea58775b64bb8850877",
+  "reference": {
+    "verdict": "verified 51256916 bytes, 6583058 lines, 27437 types, 3096108 terms, 1729756 infs, 1729755 thms, 47 typedefs",
+    "wall_s": 1.900522174,
+    "minor_faults": 96249,
+    "user_s": 1.665165,
+    "sys_s": 0.234882,
+    "rss_kib": 384428
+  },
+  "counts": {
+    "lines": 6583058,
+    "types": 27437,
+    "terms": 3096108,
+    "inferences": 1729756,
+    "claims": 1729755,
+    "subsets": 47
+  },
+  "checker": {
+    "verdict": "accepted machine statement with 1219 declaration checks",
+    "wall_s": 1.485518111,
+    "minor_faults": 131883,
+    "user_s": 1.207449,
+    "sys_s": 0.277873,
+    "rss_kib": 517980
+  }
+}

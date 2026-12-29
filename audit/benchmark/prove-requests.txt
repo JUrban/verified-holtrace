@@ -1,0 +1,192 @@
+Fresh HOL Light replays on 2026-12-23 UTC
+verified-holtrace 2aa8ea32b78261cc599a733c16970da0c26c8656
+HOL Light 18bf208633d206f69a63d7691630ed5ade0626fb
+No process checkpoint was restored. The source and axiom audits passed.
+Elapsed and user CPU times are in seconds. Other proof jobs shared the host.
+These are proof replay times, not timings of the published x86 image.
+
+PROOF_LOG_SUFFIX=-fresh /usr/bin/time -f "elapsed=%e cpu=%U rss_kib=%M" taskset -c 20 make prove-request-theorems
+elapsed=290.80 cpu=290.15 rss_kib=201516
+SHA-256 of local log 63a6cd205c5327030d814e19cf1abc6130df8286d082b4cfd2d3b6e5052e2254 build/request-theorems-fresh.log
+
+PROOF_LOG_SUFFIX=-all /usr/bin/time -f "elapsed=%e cpu=%U rss_kib=%M" taskset -c 26 make prove-requests
+elapsed=582.02 cpu=580.91 rss_kib=212460
+SHA-256 of local log 9b2ce739b814005202204fec4f747dc21239d80e48720f48faf4dd3ca803b506 build/requests-all.log
+
+SHA-256 of the added proof files, build scripts and example inputs
+279360341b08e34e3d0380fec54332d94dab7a6d8c72c0196240230ebc54f600  Makefile
+2e805c78cae4b5a6c08077e251f64882a88d6bea08519bd89be20355b1d0d8a3  proof/declaration_stream.ml
+86b097b6c32d02200e7615147b8076af280567ee4bdfc22c9f8a686c58e1fced  proof/proof_index.ml
+ec1bca2b3d7db3eb79682e41ffd4654ee7153cbc957e6ba68dbf86b82dd7d3bb  proof/request_compute.ml
+fa5a5d8a222179220a4ae5c3926d0d168745063d61732b2e5479227770dd702c  proof/request_count.ml
+52cf39a64e1af6fb015d7751f3f09c0dd499fe5df718d368883a3af78402e7ce  proof/request_examples.ml
+d0001408f3ddaec7db8e1c9d85b0cc967e4df5e41074a72c6ab5ce319de2dacd  proof/request_files.ml
+cf2ac98f2d5f918b965f2f61c2f3dbd79d3273a56d11bcad8a724017ead8df31  proof/request_history.ml
+19132bc7865d9e25277b44073a3f481006d13122f7c6114598a7757728f6a30d  proof/request_image.ml
+91684cde4cc4aecf0ba81806bcace1ff50795ad24ce5ed3e8e328b159f3e22c5  proof/request_match.ml
+0c579498f2db8a961371465b892812fcad09365f7c138979f35564a81a244ef7  proof/request_names.ml
+f84cbbc9765f3613136d2a6981c9e769d6815ca474420277755714c4995c801e  proof/request_reader.ml
+d677ef60715cfd92b7c72a87b135ec00b406698f385e3465f19f94c3ca7d1200  proof/request_theorems.ml
+8dc04270d1156346fcded3ad5060114660d90b196c9ed417896fd9f0101e0748  proof/two_files.ml
+33bfb3e212bf413b14faf9c8ec8e995ac3a4cbd2076d9acf8a87a1ea061f534e  scripts/check-requests.sh
+5ced19cb27a3f1c9418e4649826d18389bffdc07b7c10cb8b41fc791599a3b31  scripts/prove.sh
+e893e2ec00659e9e3b769b477617b0d63c4068397039314415abe2fda98cc22e  tests/alpha.50
+c5b8a5bcc1fa1368326a1d371630afe2f3da844dd9962e4e9019778342fc6264  tests/collapse.50
+bc2f441816c50f01391000c5b180918229a780dcef0fbd35edc74b9d5e528240  tests/goals.50
+9b97027c05298f1d1940c60fd237c30829fba776f3651c6dc3936fbfd771cfd0  tests/omitted.50
+b46a853518712a59db03fb1a60dc70f92f67a57a92e02cd0d19bf83b7d93ed8a  tests/pack-goals.50
+9a207f47006ae96a45858079e7ea8f3c90ffb4334fea98203fada621c43ad8cc  tests/pack-pruned.50
+2077e54ff44a2c3ce45fdbc8cda6b44ed55b77461701a37c0c2dee805c0696ee  tests/request-first.50
+cde3ca6545a65b9b90d96efbc713c28dac84e080cfebccfd440135316b04395c  tests/request-goals.50
+f696ec803dd662979b668bd11a81ea0f83ef3ee4a24cf592d7fc0a0f183aae82  tests/request-next.50
+b45793d0551e06b27e4bee89de85004ca3bde8340c56c3a89a131cc020f02a68  tests/scapture.50
+91e957fca3bae046717dba50f57d041fa2af3798fa169b207c322f006e921b90  tests/tcapture.50
+0a9bef5951b430d4f12116ce14fb0df78dfd7a0b2d096e0fafe4a16e39b71f20  tests/tcollapse.50
+132d35b67869503fe43bb521559feb0e7e5069a9a9d7b839368bb4c2e4bd1ae8  tests/truth.50
+
+Selected theorem output, with terminal colors removed
+val HT_CHECK_GOALS : thm =
+  |- forall gs bs n.
+         ht_check_goals gs bs = SOME n
+         ==> (exists src ds.
+                  ht_same_language gs n src ds /\
+                  ht_ptheory (IMAGE ht_decode_tm ht_flt_policy)
+                  (MAP ht_translate ds) /\
+                  (forall p.
+                       ht_nonstandard gs p
+                       ==> ht_in_language (ht_shared src ds) p /\
+                           ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                           (MAP ht_translate ds)
+                           {}
+                           (ht_to_view p)))
+val HT_CHECK_REQUESTS : thm =
+  |- forall gs files n.
+         ht_check_requests gs files = SOME n
+         ==> (exists src ds.
+                  ht_same_language gs n src ds /\
+                  ht_ptheory (IMAGE ht_decode_tm ht_flt_policy)
+                  (MAP ht_translate ds) /\
+                  (forall p.
+                       ht_nonstandard gs p
+                       ==> ht_in_language (ht_shared src ds) p /\
+                           ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                           (MAP ht_translate ds)
+                           {}
+                           (ht_to_view p)))
+val HT_CHECK_REQUEST_HISTORY : thm =
+  |- forall gs files n.
+         ht_check_requests gs files = SOME n
+         ==> (exists src ds.
+                  ht_same_language gs n src ds /\
+                  ht_ptheory (IMAGE ht_decode_tm ht_flt_policy)
+                  (MAP ht_translate ds) /\
+                  (forall h p.
+                       ht_series_claim src files [] [] (h,p)
+                       ==> ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                           (MAP ht_translate ds)
+                           (IMAGE ht_to_view (set_of_list h))
+                           (ht_to_view p)) /\
+                  (forall p.
+                       ht_nonstandard gs p
+                       ==> (exists q.
+                                ht_series_claim src files [] [] ([],q) /\
+                                ht_discharge p q) /\
+                           ht_in_language (ht_shared src ds) p /\
+                           ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                           (MAP ht_translate ds)
+                           {}
+                           (ht_to_view p)))
+val HT_GOAL_COUNT : thm =
+  |- forall gs bs n.
+         ht_check_goals gs bs = SOME n ==> ht_request_positions gs HAS_SIZE n
+val HT_REQUEST_COUNT : thm =
+  |- forall gs files n.
+         ht_check_requests gs files = SOME n
+         ==> ht_request_positions gs HAS_SIZE n
+val HT_READ_GOALS_X : thm =
+  |- forall gs ds qs pre args rest.
+         ht_read_spec gs = SOME (ds,qs) /\
+         ht_read_lines gs = SOME (APPEND pre (CONS (CONS 88 args) rest))
+         ==> (exists s p.
+                  ht_spec_prefix pre ht_full_initial = SOME s /\
+                  ht_full_axiom (FST (SND (SND s))) args = SOME p /\
+                  (ht_flt_policy p \/ MEM p qs))
+val HT_SPEC_MEM : thm =
+  |- forall gs src qs.
+         ht_read_spec gs = SOME (src,qs)
+         ==> (forall p. MEM p qs <=> ht_nonstandard gs p)
+val HT_COMPARE_NAMES : thm =
+  |- forall src ds. ht_compare_names src ds ==> ht_definitions_agree src ds
+val HT_AXIOM_BASIS : thm =
+  |- LENGTH ht_axiom_basis = 9 /\
+     ht_signature ht_axiom_basis /\
+     ALL (ht_in_language ht_axiom_basis) ht_flt_axioms
+val HT_IMAGE_LINK : thm =
+  |- forall gs bs ds h q n.
+         ht_full_check ht_flt_policy bs = SOME (ds,h,q) /\
+         ht_image_link gs bs = SOME n
+         ==> (exists src.
+                  ht_same_language gs n src ds /\
+                  ht_ptheory (IMAGE ht_decode_tm ht_flt_policy)
+                  (MAP ht_translate ds) /\
+                  (forall p.
+                       ht_nonstandard gs p
+                       ==> ht_in_language (ht_shared src ds) p /\
+                           ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                           (MAP ht_translate ds)
+                           {}
+                           (ht_to_view p)))
+
+Closed reductions and final audit marker from make prove-requests
+REQUEST_TEST header SOME 0
+REQUEST_TEST two SOME 2
+REQUEST_TEST missing NONE
+REQUEST_TEST postulate-as-proof NONE
+REQUEST_TEST unterminated-X NONE
+REQUEST_TEST open-type-renaming SOME 1
+REQUEST_TEST free-name NONE
+REQUEST_TEST assumption NONE
+REQUEST_TEST alpha SOME 1
+REQUEST_TEST S-capture SOME 1
+REQUEST_TEST T-capture SOME 1
+REQUEST_TEST S-hypotheses SOME 0
+REQUEST_TEST T-hypotheses SOME 0
+REQUEST_TEST linked-duplicates SOME 2
+REQUEST_TEST forward-import NONE
+REQUEST_TEST self-import NONE
+REQUEST_TEST missing-import NONE
+REQUEST_TEST extra-inference NONE
+REQUEST_TEST omitted-C SOME 1
+REQUEST_TEST conflicting-shared NONE
+REQUEST_TEST axiom-shadow NONE
+REQUEST_TEST pruned-subset SOME 1
+REQUEST_TEST earlier-type SOME 1
+REQUEST_TEST counter-renaming SOME 1
+REQUEST_TEST conflicting-type NONE
+REQUEST_TEST assumed-witness NONE
+REQUEST_TEST bad-witness NONE
+# REQUESTS_CHECKED
+
+Standalone command checks. The command and its HOL dependencies are unchanged
+between the e33013f tree and the replay revision above.
+
+scripts/check-requests.sh --expect 1 tests/pack-goals.50 tests/pack-pruned.50
+REQUESTS_PROVED 1
+exit 0
+
+scripts/check-requests.sh --expect 2 tests/request-goals.50 tests/request-first.50 tests/request-next.50
+REQUESTS_PROVED 2
+exit 0
+
+scripts/check-requests.sh --expect 2 tests/request-goals.50 tests/request-next.50 tests/request-first.50
+REQUESTS_REJECTED
+exit 100
+
+scripts/check-requests.sh --expect 1 tests/goals.50 tests/truth.50
+REQUESTS_PROVED 2
+exit 2
+
+Rebuilt make test-goals-checker test-task-checker. Both suites passed.
+Image checks after rebuilding
+build/verified-holtrace .ht_start  26621 bytes  SHA-256 a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f
+build/check .ht_start  26621 bytes  SHA-256 a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f

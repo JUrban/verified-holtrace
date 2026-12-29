@@ -1,0 +1,35 @@
+{
+    "trace": "build/self/machine-pruned.50",
+    "sha256": "a92ca7c7cf3dbb0d32342ac573323c9e276e5eb64977ba1f7dbb51d153299773",
+    "cpu": 28,
+    "heap_mib": 24576,
+    "stack_mib": 128,
+    "startup_s": 11.25574,
+    "replay_s": 397.160821,
+    "wall_s": 410.54096,
+    "user_s": 387.176535,
+    "system_s": 22.836996,
+    "peak_kib": 25187632,
+    "lines": 54941625,
+    "theorems": 14081173,
+    "order_only": 68771,
+    "other_hyp_changes": 0,
+    "conclusion_alpha": 0,
+    "goal_sha256": "8c29c94d22bc6a58006139b1fe6f4122a46d71afad087900c5b36f9ec62c644d",
+    "exported_sha256": "a7bf7e1743917b8c8664e83a5605a894e37bc85f66ba526c33abc0056d6457d5",
+    "cake_sha256": "ab010d4e78b14a8915e9764ea8098a7c36f9dc2755e6018caeb77b1861acb934",
+    "abbreviations": {
+        "max_expanded_claim_nodes": 9857505886398622727305,
+        "peak_line": 12880525,
+        "abbreviated_claims": 122256,
+        "cuts": 682,
+        "first_line": 12389713,
+        "exit_lines": [
+            12880595,
+            12880630
+        ],
+        "folded": 1364,
+        "closed": 2,
+        "plan_sha256": "945e763f3f4d1681a1ff1f24a0378c3eb34803819e239693e347b3f4e39a2a80"
+    }
+}

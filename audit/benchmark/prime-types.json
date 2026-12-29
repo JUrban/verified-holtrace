@@ -1,0 +1,20 @@
+{
+  "applications": {
+    "hreal": 1,
+    "ind": 1,
+    "int": 1,
+    "nadd": 1,
+    "num": 1,
+    "prod": 9,
+    "real": 1
+  },
+  "dictionary_nodes": 625,
+  "distinct_surface": 597,
+  "records": {
+    "A": 6,
+    "a": 6,
+    "b": 591
+  },
+  "type_rows_sha256": "b6ba6bf17d2b5e4e2cadf83ec2b4ad262343015284164d4fca9ce6c935b30b69",
+  "wire_slots": 597
+}

@@ -1,0 +1,342 @@
+holtrace-goals, clean HOL Light replay on x86-64 Linux, 2026-12-23 UTC
+=====================================================================
+
+git archive fc0afb4c4ddfc5b83b8b97cb96ebf296e3607aae
+HOL Light 18bf208633d206f69a63d7691630ed5ade0626fb
+s2n-bignum 662afc22c16f59e8c75d58b126958dc07be496a3
+Zarith 667d742948914aa1f80d5ad5abb98bc412335e51
+
+A fresh process replayed the proofs from the base logic in a new
+source directory, with existing proof dependencies and a private copy
+of s2n-bignum. No checkpoints were used in this run. Other jobs shared
+the host. The timing includes construction of the specialized build.
+
+/usr/bin/time -v taskset -c 24-25 make prove-holtrace-goals
+User time (seconds): 3117.01
+System time (seconds): 7.86
+Elapsed (wall clock) time (h:mm:ss or m:ss): 52:08.46
+Maximum resident set size (kbytes): 1805872
+Exit status: 0
+HOLTRACE_GOALS_CHECKED
+
+The closing audit ran ht_check_start() and check_axioms() and checked
+for hypotheses and free variables in the 17 theorems listed in
+proof/request_theorems.ml and the 37 theorems below. All 54 printed
+theorem statements and the 40 listed
+definitions matched the incremental replay after removing terminal colors.
+The comparison is a regression check. The kernel checked the fresh run.
+
+HT_START_TASK_MACHINE
+HT_ECHO_PROGRAM
+RQ_RUNTIME
+HT_ECHO_FRONT
+HT_PROBE_SCAN
+HT_PROBE_IDENTIFIES
+HT_PROBE_INCLUSION
+HT_ECHO_GATE
+HT_ECHO_SOUND
+HT_ECHO_BACK
+HT_ECHO_MACHINE
+HT_MANY_GOALS_MACHINE
+HT_RESERVE_WRITE
+HT_RESERVE_SETUP
+HT_RESERVE_FRAME
+HT_RESERVE_STORE
+HT_RESERVE_SAME
+HT_RESERVE_BACK
+HT_RESERVE_RELAY
+HT_RESERVE_RUN
+HT_ARENA_MACHINE
+HT_ARENA_GOALS_MACHINE
+HT_ARENA_VM
+HT_ARENA_EMPTY
+HT_ARENA_SITE
+HT_ARENA_ENTRY
+HT_ARENA_ENTRY_MACHINE
+HT_ARENA_BOUNDS
+HT_ARENA_SPACE
+HT_ARENA_EXTERNAL
+HT_MAP_CLEAR
+HT_MAPPED_ENTRY
+RQ_PROGRAM
+HT_GOALS_MACHINE
+HT_REQUESTS_MACHINE_HISTORY
+HT_GENERAL_GOALS
+HT_GOALS_CHECKER
+
+ht_requests_proved
+ht_echo_result
+ht_echo_return
+ht_echo_call
+ht_echo_entry
+ht_scale_layout
+ht_scale_guard
+ht_echo_gate
+ht_echo_test
+ht_echo_guard
+ht_reserve_cap
+ht_reserve_changes
+ht_reserve_args
+ht_reserve_fields
+ht_reserve_layout
+ht_reserve_pool
+ht_reserve_space
+ht_reserve_store
+ht_reserve_empty
+ht_reserve_site
+ht_arena_call
+ht_arena_blocks
+ht_arena_vm_writes
+ht_arena_clear
+ht_arena_initial
+ht_arena_entry
+ht_goals_entry
+ht_goals_return
+ht_basis_suggestion
+ht_goals_candidates
+ht_mapped_entry
+ht_mapped_initial
+ht_vm_external
+ht_arena_external
+ht_probe_guard
+ht_probe_entry
+ht_probe
+ht_probe_tail
+ht_probe_head
+ht_probe_anchors
+
+Native image comparison
+-----------------------
+
+A second fresh archive at the same revision built the native program.
+The instruction tables src/requests.inc and src/goals.inc, the objects
+requests.o, scale_relay.o and reserve.o, and the 26,621-byte engine
+were byte-identical between the native build and the clean replay.
+The linked comparison also checked the call displacement, fall-through
+and jump target. The hash of the launcher itself is build-specific.
+
+python3 scripts/check-requests-image.py --goals
+rq_check  940 bytes  sha256 a786f3353a825b40d08643c1fe120c92282298411198ca0caf58875d25729cb4
+general_program  75736 bytes  sha256 7f9132bfbbcfb8e1104ee890fefe8d25bee276fef79de27f877743cc908c8e2c
+program  75736 bytes  sha256 de325f8bdeb1e8caf401df88f24486f4d2f1918c848aa41b901177fb60543dbf
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f
+ht_reserve  920 bytes  sha256 d42c65021d50916abc0bfdad2fbc55d10881138ea7e854a9b13ed9aca6ae34af
+
+3eba5f447b653b6c1adf30b5b556e9e9a362323a1a47c12962b1759ead7037f1  build/holtrace-goals
+
+Selected HOL Light output
+-------------------------
+
+val HT_GOALS_CHECKER : thm =
+  |- forall stream pc r ra gs files.
+         hoare x86 (ht_goals_entry stream pc r ra gs files)
+         (ht_goals_return stream r ra gs)
+
+val ht_goals_entry : thm =
+  |- forall stream pc gs files s r ra.
+         ht_goals_entry stream pc r ra gs files s <=>
+         (if stream
+          then exists ip bs.
+                   files = [bs] /\ ht_mapped_entry pc ip r ra gs bs s
+          else exists l d t f n.
+                   ht_request_call pc r l d t f n gs files s /\
+                   rq_get (read memory s) (r + 16) = ra)
+
+val ht_goals_return : thm =
+  |- forall ra r stream u gs.
+         ht_goals_return stream r ra gs u <=>
+         read RIP u = ra /\
+         read RSP u =
+         (if stream then word_add (word (r + 24)) (word 8) else word (r + 24)) /\
+         (read RAX u = word 0 \/
+          (exists n.
+               val (if stream then read R12 u else read RAX u) = n + 1 /\
+               ht_requests_proved (MAP val gs) n))
+
+val ht_requests_proved : thm =
+  |- forall count gs.
+         ht_requests_proved gs count <=>
+         ht_request_positions gs HAS_SIZE count /\
+         (exists src ds.
+              ht_same_language gs count src ds /\
+              ht_ptheory (IMAGE ht_decode_tm ht_flt_policy)
+              (MAP ht_translate ds) /\
+              (forall p.
+                   ht_nonstandard gs p
+                   ==> ht_in_language (ht_shared src ds) p /\
+                       ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                       (MAP ht_translate ds)
+                       {}
+                       (ht_to_view p)))
+
+val HT_ARENA_ENTRY_MACHINE : thm =
+  |- forall pc ip r ra gs bs.
+         hoare x86 (ht_arena_entry pc ip r ra gs bs)
+         (ht_echo_return r ra gs bs)
+
+val HT_ARENA_BOUNDS : thm =
+  |- forall ctx cap.
+         cap < 2 EXP 29
+         ==> PAIRWISE nonoverlapping (ht_arena_blocks ctx cap) /\
+             ALL (\r. contained r (ctx,60 * 2 EXP 30))
+             (ht_arena_blocks ctx cap)
+
+val ht_mapped_entry : thm =
+  |- forall pc gs s ra ip r bs.
+         ht_mapped_entry pc ip r ra gs bs s <=>
+         (exists extra l d t f n a ctx cfg ptr ws root pins axs vr vectors.
+              rq_native_entry pc r l d t f n gs
+              (CONS (ht_echo_edge bs extra)
+              (ht_scale_files (read memory s) ptr ws axs vectors))
+              s /\
+              ht_echo_image (rq_decode_row (word t) (read memory s)) /\
+              read RBX s = a /\
+              read R12 s = word (LENGTH (APPEND bs extra)) /\
+              read R13 s = ctx /\
+              read RBP s = cfg /\
+              rq_get (read memory s) (r + 16) = word ip /\
+              ht_mapped_initial ip r l d s a (APPEND bs extra) ctx cfg ra ptr
+              ws
+              root
+              pins
+              axs
+              vr
+              vectors /\
+              ht_arena_external ((ip + 920) + 579) (word (r + 24)) a
+              (APPEND bs extra)
+              ctx
+              ptr
+              ws
+              root
+              pins
+              axs
+              vr
+              vectors)
+
+val ht_arena_external : thm =
+  |- forall pc a bs ptr ws axs root pins vr vectors ctx stack.
+         ht_arena_external pc stack a bs ctx ptr ws root pins axs vr vectors <=>
+         (let space = [ctx,60 * 2 EXP 30; word_sub stack (word 49688),49696] in
+          LENGTH bs < 2 EXP 64 - 1 /\
+          LENGTH ws < 2 EXP 64 /\
+          LENGTH pins < 2 EXP 64 /\
+          ALL ht_pin_bounds pins /\
+          ALL ht_td_empty_row pins /\
+          ALL (\v. LENGTH (SND v) < 2 EXP 64) vectors /\
+          PAIRWISE nonoverlapping space /\
+          ALLPAIRS nonoverlapping
+          [word_sub (word pc) (word 515),26621; a,LENGTH bs;
+           ptr,2 * LENGTH ws]
+          space /\
+          (forall k.
+               k < 3
+               ==> LENGTH (SND (axs k)) < 2 EXP 64 /\
+                   ALL
+                   (nonoverlapping (FST (axs k),2 * LENGTH (SND (axs k))))
+                   space) /\
+          ht_pins_clear root pins space /\
+          ht_td_vector_clear vr vectors space)
+
+val ht_vm_external : thm =
+  |- forall pc stack a bs ptr ws axs root pins vr vectors ctx l d r.
+         ht_vm_external pc stack a bs ctx ptr ws root pins axs vr vectors l d
+         r <=>
+         (let vm = ht_arena_vm_writes l d r in
+          let both = CONS (ctx,512) vm in
+          ALLPAIRS nonoverlapping
+          [ctx,60 * 2 EXP 30; word_sub (word pc) (word 515),26621; stack,8;
+           a,LENGTH bs; ptr,2 * LENGTH ws]
+          vm /\
+          (forall k.
+               k < 3
+               ==> ALL
+                   (nonoverlapping (FST (axs k),2 * LENGTH (SND (axs k))))
+                   vm) /\
+          ht_pins_clear root pins both /\
+          ht_td_vector_clear vr vectors both)
+
+val HT_ARENA_EXTERNAL : thm =
+  |- forall pc stack a bs ctx cap ptr ws root pins axs vr vectors.
+         cap < 2 EXP 29 /\
+         ht_arena_external pc stack a bs ctx ptr ws root pins axs vr vectors
+         ==> ht_reserve_space pc stack a bs ctx cap ptr ws root pins axs vr
+             vectors
+
+val HT_MAPPED_ENTRY : thm =
+  |- forall pc ip r ra gs bs s.
+         ht_mapped_entry pc ip r ra gs bs s
+         ==> ht_arena_entry pc ip r ra gs bs s
+
+val ht_probe_guard : thm =
+  |- forall g lines src plan.
+         ht_probe_guard lines src g plan <=>
+         ht_wt g /\
+         typeof g = Bool /\
+         ht_closed_rhs g /\
+         ALL (\d. ht_anchor_named d \/ ht_probe_entry lines d) plan /\
+         ALL (\d. MEM d plan) src /\
+         ALL (\n. MEM n (MAP FST (ht_symbols plan))) ht_axiom_names /\
+         ht_standard_meanings plan /\
+         LENGTH plan < 2 EXP 64
+
+val ht_probe_entry : thm =
+  |- (ht_probe_entry lines (HDefine n t) <=> false) /\
+     (ht_probe_entry lines (HSubset n k a r vs p) <=>
+      ~(n = "bool") /\
+      ~(n = "fun") /\
+      ~(n = "ind") /\
+      ~(r = "") /\
+      ~(r = "=") /\
+      ~(r = "@") /\
+      ht_probe lines n r)
+
+val HT_PROBE_IDENTIFIES : thm =
+  |- forall lines policy st ds hp d e.
+         ht_signature ds /\
+         ALL ht_echo_syntax lines /\
+         ht_full_fold policy lines st = SOME (ds,hp) /\
+         MEM d ds /\
+         ht_probe_entry lines e /\
+         ht_anchor_words d = ht_anchor_words e
+         ==> d = e
+
+val HT_PROBE_INCLUSION : thm =
+  |- forall ys src g plan ds lines policy st hp.
+         ht_probe_guard ys src g plan /\
+         ht_probe_anchors ds plan /\
+         ht_signature ds /\
+         ALL ht_echo_syntax ys /\
+         ht_full_fold policy (APPEND lines ys) st = SOME (ds,hp)
+         ==> ht_retains ds plan /\ ht_retains ds src
+
+Earlier streaming program, clean control replay
+----------------------------------------------
+
+A separate fresh archive at the same revision replayed the older
+requests-arena program with the shared proof changes, without checkpoints.
+
+/usr/bin/time -v taskset -c 26-27 make prove-requests-arena
+User time (seconds): 2969.41
+System time (seconds): 8.77
+Elapsed (wall clock) time (h:mm:ss or m:ss): 49:41.19
+Maximum resident set size (kbytes): 1750344
+Exit status: 0
+ARENA_GOALS_CHECKED
+
+All 35 printed theorem statements in that target's closing audit, including
+HT_ARENA_GOALS_MACHINE, and the definitions of ht_echo_gate and ht_echo_test
+matched the clean replay at fa89f323040692921a966f44b9f92478b9e4c61c.
+This compares the statements and these two definitions only. The shared
+proof now factors out a more general check for user-defined types.
+
+The original src/echo.inc, requests.o, scale_relay.o, reserve.o and
+the published engine matched that earlier build and the native build
+at fc0afb4 byte for byte.
+
+python3 scripts/check-requests-image.py --arena
+rq_check  940 bytes  sha256 a786f3353a825b40d08643c1fe120c92282298411198ca0caf58875d25729cb4
+program  75736 bytes  sha256 b926c86ea01f28beeaf6386d23435b783f5b29dce3a50eb00babe73ae8109ddd
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f
+ht_reserve  920 bytes  sha256 d42c65021d50916abc0bfdad2fbc55d10881138ea7e854a9b13ed9aca6ae34af

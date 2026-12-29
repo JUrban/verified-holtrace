@@ -1,0 +1,307 @@
+PASS register [6,ADD (% ecx) (Imm32 (word 512))]
+PASS register [3,ADD (% eax) (% r9d)]
+PASS register [7,ADD (% rdi) (Imm32 (word 216))]
+PASS register [4,ADD (% r8) (Imm8 (word 48))]
+PASS register [3,ADD (% rcx) (% r9)]
+PASS register [7,AND (% r9d) (Imm32 (word 1023))]
+PASS register [2,AND (% eax) (% edx)]
+PASS register [7,AND (% rcx) (Imm32 (word 2147483647))]
+PASS register [3,BT (% eax) (% edx)]
+PASS register [5,BT (% rax) (Imm8 (word 0))]
+PASS register [5,BT (% rbx) (Imm8 (word 31))]
+PASS register [5,BT (% r9) (Imm8 (word 62))]
+PASS register [4,BTS (% edx) (Imm8 (word 31))]
+PASS register [4,BTS (% r9d) (% ecx)]
+PASS register [4,BTS (% r8d) (% eax)]
+PASS register [5,BTS (% rsi) (Imm8 (word 32))]
+PASS register [5,BTS (% rbx) (Imm8 (word 32))]
+PASS register [5,BTS (% r11) (Imm8 (word 62))]
+PASS register [4,CMOV Condition_B (% eax) (% r9d)]
+PASS register [4,CMOV Condition_B (% rax) (% r8)]
+PASS register [4,CMOV Condition_NZ (% rsi) (% rax)]
+PASS register [3,CMP (% edx) (Imm8 (word 32))]
+PASS register [3,CMP (% eax) (% r9d)]
+PASS register [6,CMP (% rax) (Imm32 (word 23491950))]
+PASS register [4,CMP (% rbp) (Imm8 (word 1))]
+PASS register [3,CMP (% rsi) (% rcx)]
+PASS register [3,CMP (% al) (% r11b)]
+PASS register [3,DEC (% r9)]
+PASS register [3,IMUL3 (% ecx) (% eax,Imm8 (word 7))]
+PASS register [7,IMUL3 (% r9) (% rcx,Imm32 (word 1640218673))]
+PASS register [3,INC (% rdi)]
+PASS register [4,LEA (% r9d) (%%% (rcx,0,rcx))]
+PASS register [7,LEA (% rax) (%% (rax,512))]
+PASS register [5,MOV (% eax) (Imm32 (word 2))]
+PASS register [2,MOV (% eax) (% esi)]
+PASS register [7,MOV (% rax) (Imm32 (word 1))]
+PASS register [3,MOV (% r10) (% r8)]
+PASS register [10,MOV (% rax) (Imm64 (word 12884901892))]
+PASS register [5,MOVQ (% r14) (%_% xmm0)]
+PASS register [5,MOVQ (%_% xmm0) (% r15)]
+PASS register [3,MOVZX (% ecx) (% cl)]
+PASS register [1,NOP]
+PASS register [3,NOT (% rax)]
+PASS register [3,OR (% r9) (% rdx)]
+PASS register [2,SHL (% edx) (% cl)]
+PASS register [4,SHL (% r9) (Imm8 (word 32))]
+PASS register [2,SHR (% eax) (Imm8 (word 1))]
+PASS register [3,SHR (% rcx) (Imm8 (word 1))]
+PASS register [4,SHR (% rax) (Imm8 (word 30))]
+PASS register [7,SUB (% rdi) (Imm32 (word 216))]
+PASS register [4,SUB (% rax) (Imm8 (word 11))]
+PASS register [3,SUB (% rdi) (% rsi)]
+PASS register [2,TEST (% eax) (% eax)]
+PASS register [3,TEST (% r9) (% r9)]
+PASS register [2,XOR (% eax) (% eax)]
+PASS memory [6,ADD (Memop Quadword (%% (rsp,32))) (Imm8 (word 48))]
+PASS memory [5,ADD (% r9) (Memop Quadword (%% (rsp,32)))]
+PASS memory [6,CMOV Condition_Z (% rcx) (Memop Quadword (%% (rsp,32)))]
+PASS memory [7,CMP (Memop Word (%% (rsp,32))) (Imm16 (word 12576))]
+PASS memory [6,CMP (Memop Quadword (%% (rsp,32))) (Imm8 (word 0))]
+PASS memory [5,CMP (Memop Quadword (%% (rsp,32))) (% rbp)]
+PASS memory [5,CMP (Memop Byte (%% (rsp,32))) (Imm8 (word 10))]
+PASS memory [4,CMP (Memop Byte (%% (rsp,32))) (% cl)]
+PASS memory [4,CMP (% eax) (Memop Doubleword (%% (rsp,32)))]
+PASS memory [5,CMP (% r9) (Memop Quadword (%% (rsp,32)))]
+PASS memory [5,CMP (% r15b) (Memop Byte (%% (rsp,32)))]
+PASS memory [5,DEC (Memop Quadword (%% (rsp,32)))]
+PASS memory [5,MOV (Memop Doubleword (%% (rsp,32))) (% r9d)]
+PASS memory [9,MOV (Memop Quadword (%% (rsp,32))) (Imm32 (word 3))]
+PASS memory [5,MOV (Memop Quadword (%% (rsp,32))) (% rax)]
+PASS memory [5,MOV (% r9d) (Memop Doubleword (%% (rsp,32)))]
+PASS memory [5,MOV (% rcx) (Memop Quadword (%% (rsp,32)))]
+PASS memory [6,MOVZX (% r10d) (Memop Word (%% (rsp,32)))]
+PASS memory [5,MOVZX (% ecx) (Memop Byte (%% (rsp,32)))]
+PASS memory [6,MOVZX (% rcx) (Memop Byte (%% (rsp,32)))]
+PASS memory [4,OR (% edx) (Memop Doubleword (%% (rsp,32)))]
+PASS memory [6,SUB (Memop Quadword (%% (rsp,32))) (Imm8 (word 2))]
+PASS memory [5,TEST (Memop Doubleword (%% (rsp,32))) (% r8d)]
+PASS branch [2,JUMP Condition_O (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [2,JUMP Condition_NO (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [2,JUMP Condition_B (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [2,JUMP Condition_NB (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [2,JUMP Condition_Z (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [2,JUMP Condition_NZ (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [2,JUMP Condition_BE (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [2,JUMP Condition_NBE (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [2,JUMP Condition_S (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [2,JUMP Condition_NS (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [2,JUMP Condition_P (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [2,JUMP Condition_NP (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [2,JUMP Condition_L (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [2,JUMP Condition_NL (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [2,JUMP Condition_LE (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [2,JUMP Condition_NLE (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [6,JUMP Condition_O (Imm32 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [6,JUMP Condition_NO (Imm32 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [6,JUMP Condition_B (Imm32 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [6,JUMP Condition_NB (Imm32 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [6,JUMP Condition_Z (Imm32 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [6,JUMP Condition_NZ (Imm32 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [6,JUMP Condition_BE (Imm32 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [6,JUMP Condition_NBE (Imm32 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [6,JUMP Condition_S (Imm32 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [6,JUMP Condition_NS (Imm32 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [6,JUMP Condition_P (Imm32 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [6,JUMP Condition_NP (Imm32 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [6,JUMP Condition_L (Imm32 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [6,JUMP Condition_NL (Imm32 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [6,JUMP Condition_LE (Imm32 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [6,JUMP Condition_NLE (Imm32 (word 7)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 6)); 5,MOV (% eax) (Imm32 (word 2));
+ 1,NOP]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 9)); 2,JUMP Condition_O (Imm8 (word 247));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 9)); 2,JUMP Condition_NO (Imm8 (word 247));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 9)); 2,JUMP Condition_B (Imm8 (word 247));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 9)); 2,JUMP Condition_NB (Imm8 (word 247));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 9)); 2,JUMP Condition_Z (Imm8 (word 247));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 9)); 2,JUMP Condition_NZ (Imm8 (word 247));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 9)); 2,JUMP Condition_BE (Imm8 (word 247));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 9));
+ 2,JUMP Condition_NBE (Imm8 (word 247)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 9)); 2,JUMP Condition_S (Imm8 (word 247));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 9)); 2,JUMP Condition_NS (Imm8 (word 247));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 9)); 2,JUMP Condition_P (Imm8 (word 247));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 9)); 2,JUMP Condition_NP (Imm8 (word 247));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 9)); 2,JUMP Condition_L (Imm8 (word 247));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 9)); 2,JUMP Condition_NL (Imm8 (word 247));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 9)); 2,JUMP Condition_LE (Imm8 (word 247));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 9));
+ 2,JUMP Condition_NLE (Imm8 (word 247)); 5,MOV (% eax) (Imm32 (word 1));
+ 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 13));
+ 6,JUMP Condition_O (Imm32 (word 4294967283));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 13));
+ 6,JUMP Condition_NO (Imm32 (word 4294967283));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 13));
+ 6,JUMP Condition_B (Imm32 (word 4294967283));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 13));
+ 6,JUMP Condition_NB (Imm32 (word 4294967283));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 13));
+ 6,JUMP Condition_Z (Imm32 (word 4294967283));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 13));
+ 6,JUMP Condition_NZ (Imm32 (word 4294967283));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 13));
+ 6,JUMP Condition_BE (Imm32 (word 4294967283));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 13));
+ 6,JUMP Condition_NBE (Imm32 (word 4294967283));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 13));
+ 6,JUMP Condition_S (Imm32 (word 4294967283));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 13));
+ 6,JUMP Condition_NS (Imm32 (word 4294967283));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 13));
+ 6,JUMP Condition_P (Imm32 (word 4294967283));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 13));
+ 6,JUMP Condition_NP (Imm32 (word 4294967283));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 13));
+ 6,JUMP Condition_L (Imm32 (word 4294967283));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 13));
+ 6,JUMP Condition_NL (Imm32 (word 4294967283));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 13));
+ 6,JUMP Condition_LE (Imm32 (word 4294967283));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 7)); 5,MOV (% eax) (Imm32 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 13));
+ 6,JUMP Condition_NLE (Imm32 (word 4294967283));
+ 5,MOV (% eax) (Imm32 (word 1)); 2,JUMP Unconditional (Imm8 (word 0))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 5)); 5,MOV (% eax) (Imm32 (word 1));
+ 5,MOV (% eax) (Imm32 (word 2))]
+PASS branch [5,JUMP Unconditional (Imm32 (word 5)); 5,MOV (% eax) (Imm32 (word 1));
+ 5,MOV (% eax) (Imm32 (word 2))]
+PASS branch [2,JUMP Unconditional (Imm8 (word 2)); 2,JUMP Unconditional (Imm8 (word 2));
+ 2,JUMP Unconditional (Imm8 (word 252))]
+PASS branch [5,JUMP Unconditional (Imm32 (word 5));
+ 5,JUMP Unconditional (Imm32 (word 5));
+ 5,JUMP Unconditional (Imm32 (word 4294967286))]
+PASS stack [5,LEA (% rsp) (%% (rsp,16)); 1,PUSH (% rdx);
+ 5,LEA (% rsp) (%% (rsp,18446744073709551608))]
+PASS stack [5,LEA (% rsp) (%% (rsp,16)); 1,POP (% rax);
+ 5,LEA (% rsp) (%% (rsp,18446744073709551592))]
+PASS call [5,LEA (% rsp) (%% (rsp,16)); 5,CALL (Imm32 (word 27));
+ 7,LEA (% rax) (Riprel (word 1584134666));
+ 5,SUB (% rax) (Memop Quadword (%% (rsp,18446744073709551608)));
+ 5,MOV (Memop Quadword (%% (rsp,18446744073709551608))) (% rax);
+ 3,CMP (% rax) (% rax); 5,LEA (% rsp) (%% (rsp,18446744073709551600));
+ 2,JUMP Unconditional (Imm8 (word 1)); 1,RET]

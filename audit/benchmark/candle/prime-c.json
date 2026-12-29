@@ -1,0 +1,56 @@
+{
+  "cpu": 17,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "binary": "build/holtrace-20261122/holtrace-verify",
+  "sha256": "89f5ba894c30aabfec4fdee70f940fbb6b2d94d1f5803225e4c3915ff60ef0b4",
+  "inputs": [
+    {
+      "file": "build/prime.50",
+      "size": 2398513,
+      "sha256": "dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631",
+      "verdict": "verified 2398513 bytes, 359399 lines, 597 types, 176338 terms, 91068 infs, 91068 thms, 6 typedefs",
+      "samples": [
+        {
+          "wall_s": 0.079218817,
+          "user_s": 0.062987,
+          "sys_s": 0.014996,
+          "rss_kib": 18860
+        },
+        {
+          "wall_s": 0.077521664,
+          "user_s": 0.064415,
+          "sys_s": 0.011892,
+          "rss_kib": 18860
+        },
+        {
+          "wall_s": 0.077241414,
+          "user_s": 0.068017,
+          "sys_s": 0.008002,
+          "rss_kib": 18860
+        },
+        {
+          "wall_s": 0.078639462,
+          "user_s": 0.0665,
+          "sys_s": 0.010918,
+          "rss_kib": 18860
+        },
+        {
+          "wall_s": 0.080262827,
+          "user_s": 0.06398,
+          "sys_s": 0.014995,
+          "rss_kib": 18860
+        }
+      ],
+      "median_s": 0.078639462,
+      "range_s": [
+        0.077241414,
+        0.080262827
+      ]
+    }
+  ]
+}

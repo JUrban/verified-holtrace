@@ -1,0 +1,24 @@
+{
+  "bytes": 900601949,
+  "input_sha256": "cb23712f261dbe8d915d6b779d775ed221d26f5feaa91edb3bf9a00d26d06230",
+  "cpu": 18,
+  "binary_sha256": "1f6c28df5521152a7e4e7f78c2343e652a742a59dd197b293d3ea805d5cbd8c8",
+  "good": {
+    "status": 0,
+    "user_s": 2.87495,
+    "system_s": 1.371976,
+    "rss_kib": 1885228
+  },
+  "bad": {
+    "status": 100,
+    "user_s": 2.934315,
+    "system_s": 1.2837,
+    "rss_kib": 1885228
+  },
+  "oversized": {
+    "status": 111,
+    "user_s": 0.0,
+    "system_s": 0.860694,
+    "rss_kib": 1049260
+  }
+}

@@ -1,0 +1,78 @@
+Independent HOL Light exports for the raw-file checker, 2026-12-23 UTC
+======================================================================
+
+verified-holtrace fa67bb3dd24116cb6f0c3e98c5e52737c98a8bda
+HOL Light 18bf208633d206f69a63d7691630ed5ade0626fb
+HOLTrace 20261122
+rq_check SHA-256 a786f3353a825b40d08643c1fe120c92282298411198ca0caf58875d25729cb4
+program  SHA-256 7f9132bfbbcfb8e1104ee890fefe8d25bee276fef79de27f877743cc908c8e2c
+
+Each goals script and its proof ran in separate HOL Light processes.
+Only the goals scripts use CHEAT_TAC. Each reported time covers one
+native check including startup. Other jobs shared the host. The helper
+scripts also produce other files which the new checker does not use.
+
+Setup on x86-64 Linux
+scripts/setup.sh proof
+make reference requests
+prune=build/holtrace-20261122/holtrace-prune
+dir=build/task-example
+
+Two goals about a new type
+--------------------------
+scripts/task-example.sh --multi
+for side in goals proof; do
+  "$prune" COIN_INJECTIVE COIN_EVAL <"$dir/coin-$side.50" >"build/coin-$side.50"
+  cmp "build/coin-$side.50" "tests/requests-coin-$side.50"
+done
+taskset -c 25 /usr/bin/time -f 'elapsed=%e cpu=%U rss_kib=%M' \
+  build/requests --mib 64 build/coin-goals.50 build/coin-proof.50
+
+4727b6f9802695acf608f3292c9c018667ed2989434b9e4216234c94ab1aae84  build/task-example/coin-goals.50
+8e8732052afa0f22fcf9db7571b5802c3c83ca23db33ac67585e693d5eb043f7  build/task-example/coin-proof.50
+29a45a4d9db86b3814ad8988d24f8c7fd26e48bba04561383cb43caee4e22fb0  build/coin-goals.50
+d45c454a9dc9f21fa86a36833dd7536da9ba157f58393a47d0827500dd097c91  build/coin-proof.50
+
+goals 10795 bytes, 491 claims, 4 X including two standard axioms
+proof 13019 bytes, 589 claims, 2 X
+accepted 2 requests
+elapsed=0.56 cpu=0.54 rss_kib=19756
+
+Importing the nonemptiness witness for htcoin
+--------------------------------------------
+The following commands also passed in a fresh archive of
+6402a2666258c71f4e434724751a3b99f3a4b9b4 with a byte-identical executable.
+
+file=tests/requests-coin-proof.50
+sed '/^A/,$d' "$file" >build/witness.50
+sed '2088s/^P!%$/X#/' "$file" |
+  "$prune" COIN_EVAL COIN_INJECTIVE >build/import.50
+build/requests --mib 64 tests/requests-coin-goals.50 build/witness.50 build/import.50
+
+496320512029ab5a5f7621106c4dc40ce7fc6bf4b14718c21f62220f381b882e  build/witness.50
+af6ea8497f884644f8c8bed939995404331f38b014d3041d4a11d06d44483a08  build/import.50
+
+witness 11360 bytes, 527 claims, 2 X
+import   7393 bytes, 339 claims, 1 X
+accepted 2 requests
+Both omitting the first proof and reversing the two proofs gave exit 100.
+
+An arithmetic goal with a pruned natural number type
+----------------------------------------------------
+scripts/task-example.sh --goals
+"$prune" REQUEST <"$dir/goals.50" >build/plus-goals.50
+taskset -c 18 /usr/bin/time -f 'elapsed=%e cpu=%U rss_kib=%M' \
+  build/requests build/plus-goals.50 "$dir/pruned.50"
+
+067f65d29ae42ef1253299b6bb5aff5a62bfacc072d38708ea29abb794f52ede  build/task-example/goals.50
+4b993e9a60bf9d1e50b62cdf688214edf76f91964860f919e367c2fad3b4bd82  build/task-example/raw.50
+e38725b566ee96e6e515b4b3953ac22f9c92d4d845241262e247244a59a61a2b  build/plus-goals.50
+c5466d38168f54ae2fabfd928c430f74fde1287a3fba3a5c831d9d296174c593  build/task-example/pruned.50
+
+goals 28059 bytes, 1194 claims, 1 X
+proof 199799 bytes, 8460 claims, 3 X
+accepted 1 requests
+elapsed=39.49 cpu=38.71 rss_kib=776912
+
+The timed run used existing exports. A fresh export and stock prune
+of the same scripts reproduced both timed files byte for byte.

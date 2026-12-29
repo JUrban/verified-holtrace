@@ -1,0 +1,30 @@
+Fresh HOL Light replay of proof/goals.ml on 2026-12-22 UTC
+verified-holtrace fd191436dd3e39ac9cafd0d8d04d51f9c386ee32
+HOL Light 18bf208633d206f69a63d7691630ed5ade0626fb
+PROOF_LOG_SUFFIX=-fresh /usr/bin/time -f "elapsed=%e cpu=%U rss_kib=%M" taskset -c 20 make prove-goals
+Elapsed and user CPU times are in seconds. No checkpoint was restored.
+elapsed=150.09 cpu=149.79 rss_kib=190284
+
+SHA-256 of inputs and the full local replay log
+77149db4b3b13afe90b2a5c796647bbff5333840b28636587cd559cbed344e59  proof/goals.ml
+0a96a3bc2eeda144d6dc37c993d49436ed264f4be9d66df6695a45d6391d4dee  scripts/prove.sh
+af70be008bc72590b43e1b2cc76ff582cd13a1ce70aafd4cc3ce35ca3d972789  build/goals-fresh.log
+
+Final theorem output and audit marker, with terminal colors removed
+val HT_FULL_EVERY_CLAIM : thm =
+  |- forall policy bs ds h p lines k q.
+         ht_full_check policy bs = SOME (ds,h,p) /\
+         ht_read_lines bs = SOME lines /\
+         ht_has_claim policy lines ht_full_initial (k,q)
+         ==> ht_xproof policy ds k q /\
+             ht_pderives (IMAGE ht_decode_tm policy) (MAP ht_translate ds)
+             (IMAGE ht_to_view (set_of_list k))
+             (ht_to_view q)
+val HT_GOAL_PAIR : thm =
+  |- forall p q.
+         (\f. f p q) = (\f. f ((\x. x) = (\x. x)) ((\x. x) = (\x. x))) <=>
+         p /\ q
+val HT_GOAL_ABS : thm =
+  |- forall g. (\x. g x) = (\x. (\p. p) = (\p. p)) <=> (forall x. g x)
+val it : unit = ()
+# GOALS_CHECKED

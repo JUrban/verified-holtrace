@@ -1,0 +1,168 @@
+{
+  "cpu": 18,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "programs": [
+    {
+      "binary": "build/typed-late-start",
+      "sha256": "f20308b04cc3bc1efd656d4543c38c0d4d861795fce10ea0fef534208299cb39",
+      "image": "83db34c2f53ba4ac31f5f4c63bea1406f17d72f442d8d2e985c180b7256e4092",
+      "verdict": "accepted anchors statement with 26 declaration checks"
+    },
+    {
+      "binary": "build/bucket-28-7",
+      "sha256": "a237da9409fe0ad89d1a3362ca3e679de665b2cdfeac403421ba9c597d39df94",
+      "image": "4ad091256f0b549347109500811a7cdab16118b9def9e1b6e5a7e63721e17b11",
+      "verdict": "accepted anchors statement with 26 declaration checks"
+    },
+    {
+      "binary": "build/bucket-28-12",
+      "sha256": "cea465935d10b177774def77bbb1cfa1d621cc929d3e5a07264efd784cc77252",
+      "image": "bc20ced2ceed1d470cbf41f84e9a75af8ae94349b7b69774480e9c58dd8fa4aa",
+      "verdict": "accepted anchors statement with 26 declaration checks"
+    },
+    {
+      "binary": "build/bucket-28-15",
+      "sha256": "119686118fa8babebf8bf70cddb809f5352e948cb76dd79ea1d6f6a2b61cf784",
+      "image": "4ccceca396da430830fb49e3c17f3992a88ac814a9a79d96edc04f2c8e3c64f9",
+      "verdict": "accepted anchors statement with 26 declaration checks"
+    }
+  ],
+  "samples": [
+    {
+      "program": 0,
+      "wall_s": 2.15387685,
+      "minor_faults": 2766,
+      "user_s": 1.958664,
+      "sys_s": 0.194966,
+      "rss_kib": 1071976
+    },
+    {
+      "program": 1,
+      "wall_s": 2.133324543,
+      "minor_faults": 2764,
+      "user_s": 1.931898,
+      "sys_s": 0.200989,
+      "rss_kib": 1071976
+    },
+    {
+      "program": 2,
+      "wall_s": 2.186504983,
+      "minor_faults": 2765,
+      "user_s": 1.990351,
+      "sys_s": 0.195936,
+      "rss_kib": 1071976
+    },
+    {
+      "program": 3,
+      "wall_s": 2.293925002,
+      "minor_faults": 2766,
+      "user_s": 2.104731,
+      "sys_s": 0.188975,
+      "rss_kib": 1071952
+    },
+    {
+      "program": 1,
+      "wall_s": 2.13512988,
+      "minor_faults": 2765,
+      "user_s": 1.954932,
+      "sys_s": 0.179993,
+      "rss_kib": 1071976
+    },
+    {
+      "program": 2,
+      "wall_s": 2.185291672,
+      "minor_faults": 2765,
+      "user_s": 1.995065,
+      "sys_s": 0.190006,
+      "rss_kib": 1071976
+    },
+    {
+      "program": 3,
+      "wall_s": 2.294863594,
+      "minor_faults": 2766,
+      "user_s": 2.105681,
+      "sys_s": 0.188971,
+      "rss_kib": 1071980
+    },
+    {
+      "program": 0,
+      "wall_s": 2.148509358,
+      "minor_faults": 2767,
+      "user_s": 1.970269,
+      "sys_s": 0.178024,
+      "rss_kib": 1071984
+    },
+    {
+      "program": 2,
+      "wall_s": 2.1860765,
+      "minor_faults": 2765,
+      "user_s": 1.999797,
+      "sys_s": 0.186074,
+      "rss_kib": 1071976
+    },
+    {
+      "program": 3,
+      "wall_s": 2.330817296,
+      "minor_faults": 2765,
+      "user_s": 2.142647,
+      "sys_s": 0.187969,
+      "rss_kib": 1071976
+    },
+    {
+      "program": 0,
+      "wall_s": 2.171314763,
+      "minor_faults": 2766,
+      "user_s": 1.981101,
+      "sys_s": 0.190009,
+      "rss_kib": 1071980
+    },
+    {
+      "program": 1,
+      "wall_s": 2.143045908,
+      "minor_faults": 2767,
+      "user_s": 1.959857,
+      "sys_s": 0.182986,
+      "rss_kib": 1071968
+    },
+    {
+      "program": 3,
+      "wall_s": 2.316158202,
+      "minor_faults": 2765,
+      "user_s": 2.126949,
+      "sys_s": 0.188995,
+      "rss_kib": 1071976
+    },
+    {
+      "program": 0,
+      "wall_s": 2.171890825,
+      "minor_faults": 2764,
+      "user_s": 1.97171,
+      "sys_s": 0.19997,
+      "rss_kib": 1071976
+    },
+    {
+      "program": 1,
+      "wall_s": 2.143170114,
+      "minor_faults": 2765,
+      "user_s": 1.958964,
+      "sys_s": 0.183996,
+      "rss_kib": 1071976
+    },
+    {
+      "program": 2,
+      "wall_s": 2.219891753,
+      "minor_faults": 2765,
+      "user_s": 2.019596,
+      "sys_s": 0.200059,
+      "rss_kib": 1071976
+    }
+  ],
+  "trace": "build/anchor-128.50",
+  "sha256": "89b5d0326dfb6c3429ba00c12de16c7057b4ea2f7699426c72faf1ab845aeb32",
+  "size": 134217708
+}

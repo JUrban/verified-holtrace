@@ -1,0 +1,4 @@
+["Comb",
+  ["Comb", ["Equal", "bool"],
+    ["Comb", ["Abs", "p", "bool", ["Var", "p", "bool"]], ["Var", "p", "bool"]]],
+  ["Var", "p", "bool"]]

@@ -1,0 +1,270 @@
+{
+  "build/first-pruned.50": {
+    "/": {
+      "lines": 18413,
+      "short": 18413,
+      "negative": 0,
+      "absolute": 0
+    },
+    "A": {
+      "lines": 25,
+      "short": 28,
+      "negative": 37,
+      "absolute": 10
+    },
+    "B": {
+      "lines": 181656,
+      "short": 157785,
+      "negative": 23870,
+      "absolute": 1
+    },
+    "C": {
+      "lines": 610,
+      "short": 604,
+      "negative": 6,
+      "absolute": 0
+    },
+    "D": {
+      "lines": 25,
+      "short": 25,
+      "negative": 0,
+      "absolute": 0
+    },
+    "E": {
+      "lines": 1388806,
+      "short": 1578012,
+      "negative": 430346,
+      "absolute": 769254
+    },
+    "F": {
+      "lines": 292444,
+      "short": 287487,
+      "negative": 81081,
+      "absolute": 216320
+    },
+    "P": {
+      "lines": 1704086,
+      "short": 2937167,
+      "negative": 391678,
+      "absolute": 79327
+    },
+    "R": {
+      "lines": 246696,
+      "short": 86470,
+      "negative": 145697,
+      "absolute": 14529
+    },
+    "S": {
+      "lines": 1685456,
+      "short": 670220,
+      "negative": 1927616,
+      "absolute": 5011824
+    },
+    "T": {
+      "lines": 45928,
+      "short": 12932,
+      "negative": 33763,
+      "absolute": 119227
+    },
+    "U": {
+      "lines": 116430,
+      "short": 65725,
+      "negative": 43484,
+      "absolute": 7221
+    },
+    "V": {
+      "lines": 385850,
+      "short": 610729,
+      "negative": 96077,
+      "absolute": 64894
+    },
+    "X": {
+      "lines": 3,
+      "short": 3,
+      "negative": 0,
+      "absolute": 0
+    },
+    "Z": {
+      "lines": 691911,
+      "short": 1107443,
+      "negative": 230665,
+      "absolute": 45714
+    },
+    "a": {
+      "lines": 2482,
+      "short": 0,
+      "negative": 0,
+      "absolute": 0
+    },
+    "b": {
+      "lines": 69951,
+      "short": 70824,
+      "negative": 29561,
+      "absolute": 38886
+    },
+    "c": {
+      "lines": 47542,
+      "short": 43445,
+      "negative": 3098,
+      "absolute": 999
+    },
+    "d": {
+      "lines": 46870,
+      "short": 18784,
+      "negative": 20001,
+      "absolute": 8085
+    },
+    "e": {
+      "lines": 12147554,
+      "short": 11326109,
+      "negative": 6345766,
+      "absolute": 18770787
+    },
+    "f": {
+      "lines": 610083,
+      "short": 589696,
+      "negative": 323505,
+      "absolute": 917048
+    },
+    "t": {
+      "lines": 6739925,
+      "short": 6096479,
+      "negative": 5118670,
+      "absolute": 1362952
+    }
+  },
+  "build/multi.50": {
+    "/": {
+      "lines": 20654,
+      "short": 20654,
+      "negative": 0,
+      "absolute": 0
+    },
+    "A": {
+      "lines": 26,
+      "short": 29,
+      "negative": 38,
+      "absolute": 11
+    },
+    "B": {
+      "lines": 666673,
+      "short": 517872,
+      "negative": 148801,
+      "absolute": 0
+    },
+    "C": {
+      "lines": 837,
+      "short": 829,
+      "negative": 8,
+      "absolute": 0
+    },
+    "D": {
+      "lines": 26,
+      "short": 26,
+      "negative": 0,
+      "absolute": 0
+    },
+    "E": {
+      "lines": 6494599,
+      "short": 7396832,
+      "negative": 1958828,
+      "absolute": 3633538
+    },
+    "F": {
+      "lines": 1428279,
+      "short": 1384156,
+      "negative": 477784,
+      "absolute": 994618
+    },
+    "P": {
+      "lines": 6839037,
+      "short": 11869456,
+      "negative": 1515874,
+      "absolute": 292744
+    },
+    "R": {
+      "lines": 942088,
+      "short": 382342,
+      "negative": 544970,
+      "absolute": 14776
+    },
+    "S": {
+      "lines": 6933831,
+      "short": 2412610,
+      "negative": 9802683,
+      "absolute": 21999710
+    },
+    "T": {
+      "lines": 164969,
+      "short": 60718,
+      "negative": 118366,
+      "absolute": 416439
+    },
+    "U": {
+      "lines": 179893,
+      "short": 103461,
+      "negative": 71448,
+      "absolute": 4984
+    },
+    "V": {
+      "lines": 1698951,
+      "short": 2744040,
+      "negative": 535530,
+      "absolute": 118332
+    },
+    "X": {
+      "lines": 3,
+      "short": 3,
+      "negative": 0,
+      "absolute": 0
+    },
+    "Z": {
+      "lines": 2736388,
+      "short": 4563969,
+      "negative": 801929,
+      "absolute": 106878
+    },
+    "a": {
+      "lines": 8350,
+      "short": 0,
+      "negative": 0,
+      "absolute": 0
+    },
+    "b": {
+      "lines": 227291,
+      "short": 238114,
+      "negative": 93869,
+      "absolute": 121138
+    },
+    "c": {
+      "lines": 149759,
+      "short": 138688,
+      "negative": 8982,
+      "absolute": 2089
+    },
+    "d": {
+      "lines": 303266,
+      "short": 63939,
+      "negative": 78853,
+      "absolute": 160474
+    },
+    "e": {
+      "lines": 54642437,
+      "short": 51260023,
+      "negative": 30071292,
+      "absolute": 82595996
+    },
+    "f": {
+      "lines": 2627300,
+      "short": 2538589,
+      "negative": 1612497,
+      "absolute": 3730814
+    },
+    "t": {
+      "lines": 28085600,
+      "short": 24293950,
+      "negative": 21020076,
+      "absolute": 5060828
+    }
+  }
+}

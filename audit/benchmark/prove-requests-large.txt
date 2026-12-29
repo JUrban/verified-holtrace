@@ -1,0 +1,213 @@
+Raw goals and streamed proof, x86-64, 2026-12-23 UTC
+===================================================
+
+Clean proof from git archive b752987b717df31729aa0aefc2aa408c2d8779b3
+HOL Light 18bf208633d206f69a63d7691630ed5ade0626fb
+s2n-bignum 662afc22c16f59e8c75d58b126958dc07be496a3
+Zarith 667d742948914aa1f80d5ad5abb98bc412335e51
+
+A new source directory used existing dependencies from scripts/setup.sh
+proof. A fresh HOL Light process loaded the entire startup proof and both
+readers without a checkpoint. Other jobs shared the host. DMTCP was used
+in development. The command includes building the specialized engine.
+
+taskset -c 14-15 /usr/bin/time -v make prove-requests-large
+User time (seconds): 3288.02
+System time (seconds): 10.76
+Elapsed (wall clock) time (h:mm:ss or m:ss): 55:50.01
+Maximum resident set size (kbytes): 1660504
+Exit status: 0
+STREAM_GOALS_CHECKED
+
+The closing audit ran ht_check_start(), check_axioms() and checked that
+all 17 request theorems and these 13 additional theorems had no hypotheses
+or free variables. See scripts/prove.sh at the revision above.
+
+HT_START_TASK_MACHINE
+HT_SCALE_PROGRAM
+RQ_RUNTIME
+HT_SCALE_FRONT
+HT_SCALE_VIEWS
+HT_SCALE_AFTER
+HT_SCALE_BRIDGE
+HT_SCALE_LAYOUT
+HT_SCALE_START
+HT_FULL_WITNESS
+HT_SCALE_SOUND
+HT_SCALE_MACHINE
+HT_STREAM_GOALS_MACHINE
+
+The statements of these 13 theorems and the seven definitions below
+agreed in the clean log, an incremental replay and an ordinary development
+session after stripping terminal colours. In the latter session we
+reloaded the corrected scale_layout.ml and scale_machine.ml after the
+initial development versions failed. Only the git archive run above is
+reported as a clean replay.
+
+ht_requests_proved
+ht_scale_result
+ht_scale_return
+ht_scale_call
+ht_scale_entry
+ht_scale_layout
+ht_scale_guard
+
+Native comparisons
+------------------
+
+Another fresh source archive at the proof revision ran
+
+    make test-requests-large test-goals-checker test-requests
+
+The two objects requests.o and scale_relay.o and the 26,621-byte image
+were byte-identical between this build and the clean proof. The linked
+image checks ran on requests-stream and requests-large. Both agreed on
+
+rq_check  940 bytes  sha256 a786f3353a825b40d08643c1fe120c92282298411198ca0caf58875d25729cb4
+program  75736 bytes  sha256 b41a4bd7cb1f243de43b57d221b2564a3c69329f841a726fcda8af670664bc57
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f
+
+The comparison checks the call immediately preceding the continuation
+and the distance from the continuation to the image as well as the bytes.
+An archive of 5176d834b95e29d686d29e9a4080c91d64b6d733 also ran
+make requests-large with the same four results when compared by
+scripts/check-requests-image.py --scale from the proof revision.
+The earlier revision predates the optional rejection diagnostics.
+The three executable hashes matched benchmark/requests-large-huge.json
+for that earlier archive and benchmark/requests-large-base.json for the
+proof revision. Tests on the published certificate are recorded separately
+in benchmark/requests-large-cases.txt.
+
+Streaming regressions
+---------------------
+
+automatic 1
+shared words 1
+two positions 2
+incorrect goal rejected
+unanswered request rejected
+wrong proof rejected
+changed inference rejected
+changed source binder rejected
+changed proof binder rejected
+bad final byte rejected
+goal vector rejected
+pin vector rejected
+missing pin rejected
+shuffled pins rejected
+truncated hints rejected
+malformed hint length rejected
+trailing hints rejected
+empty spec rejected
+missing request rejected
+bad header rejected
+empty proof rejected
+preflight rejected
+Fermat with unrelated proof rejected
+false axiom vector 0 rejected
+false axiom vector 1 rejected
+false axiom vector 2 rejected
+small checker reference 1
+small zero requests 0
+ticks requests-stream rejected
+arena requests-stream rejected
+bad input requests-stream rejected
+ticks requests rejected
+arena requests rejected
+bad input requests rejected
+
+Selected output of the clean HOL Light replay
+----------------------------------------------
+
+val HT_STREAM_GOALS_MACHINE : thm =
+  |- forall pc ip r ra gs bs.
+         hoare x86 (ht_scale_call pc ip r ra gs bs)
+         (\u.
+              read RIP u = ra /\
+              read RSP u = word_add (word (r + 24)) (word 8) /\
+              (read RAX u = word 0 \/
+               read RAX u = word 1 /\
+               (exists n.
+                    val (read R12 u) = n + 1 /\
+                    ht_requests_proved (MAP val gs) n)))
+
+val ht_requests_proved : thm =
+  |- forall count gs.
+         ht_requests_proved gs count <=>
+         ht_request_positions gs HAS_SIZE count /\
+         (exists src ds.
+              ht_same_language gs count src ds /\
+              ht_ptheory (IMAGE ht_decode_tm ht_flt_policy)
+              (MAP ht_translate ds) /\
+              (forall p.
+                   ht_nonstandard gs p
+                   ==> ht_in_language (ht_shared src ds) p /\
+                       ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                       (MAP ht_translate ds)
+                       {}
+                       (ht_to_view p)))
+
+val HT_SCALE_MACHINE : thm =
+  |- forall pc ip r ra gs bs.
+         hoare x86 (ht_scale_call pc ip r ra gs bs)
+         (ht_scale_return r ra gs bs)
+
+val ht_scale_return : thm =
+  |- forall ra r u gs bs.
+         ht_scale_return r ra gs bs u <=>
+         read RIP u = ra /\
+         read RSP u = word_add (word (r + 24)) (word 8) /\
+         (read RAX u = word 0 \/
+          read RAX u = word 1 /\
+          (exists n.
+               val (read R12 u) = n + 1 /\
+               ht_scale_result (MAP val gs) (MAP val bs) n))
+
+val ht_scale_result : thm =
+  |- forall n gs bs.
+         ht_scale_result gs bs n <=>
+         ht_request_positions gs HAS_SIZE n /\
+         (exists src ds g.
+              ht_same_language gs n src ds /\
+              ht_full_check ht_flt_policy bs = SOME (ds,[],g) /\
+              (exists lines.
+                   ht_read_lines bs = SOME lines /\
+                   ht_has_claim ht_flt_policy lines ht_full_initial ([],g)) /\
+              ht_ptheory (IMAGE ht_decode_tm ht_flt_policy)
+              (MAP ht_translate ds) /\
+              (forall p.
+                   ht_nonstandard gs p
+                   ==> ht_discharge p g /\
+                       ht_in_language (ht_shared src ds) p /\
+                       ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                       (MAP ht_translate ds)
+                       {}
+                       (ht_to_view p)) /\
+              (forall lines k q.
+                   ht_read_lines bs = SOME lines /\
+                   ht_has_claim ht_flt_policy lines ht_full_initial (k,q)
+                   ==> ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                       (MAP ht_translate ds)
+                       (IMAGE ht_to_view (set_of_list k))
+                       (ht_to_view q)))
+
+val HT_FULL_WITNESS : thm =
+  |- forall policy bs ds hp.
+         ht_full_check policy bs = SOME (ds,hp)
+         ==> (exists lines.
+                  ht_read_lines bs = SOME lines /\
+                  ht_has_claim policy lines ht_full_initial hp)
+
+val ht_scale_guard : thm =
+  |- forall g qs src plan.
+         ht_scale_guard src qs g plan <=>
+         ht_wt g /\
+         typeof g = Bool /\
+         ht_closed_rhs g /\
+         ALL (\p. ht_in_language src p /\ ht_discharge p g) qs /\
+         ALL ht_anchor_named plan /\
+         ALL (\d. MEM d plan) src /\
+         ALL (\n. MEM n (MAP FST (ht_symbols plan))) ht_axiom_names /\
+         ht_standard_meanings plan /\
+         LENGTH plan < 2 EXP 64

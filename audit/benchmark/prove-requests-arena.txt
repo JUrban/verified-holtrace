@@ -1,0 +1,133 @@
+requests-arena, clean HOL Light replay on x86-64 Linux, 2026-12-23 UTC
+=====================================================================
+
+git archive fa89f323040692921a966f44b9f92478b9e4c61c
+HOL Light 18bf208633d206f69a63d7691630ed5ade0626fb
+s2n-bignum 662afc22c16f59e8c75d58b126958dc07be496a3
+Zarith 667d742948914aa1f80d5ad5abb98bc412335e51
+
+A fresh process replayed the proofs from the base logic in a new
+source directory, with existing proof dependencies and a private copy
+of s2n-bignum. No checkpoints were used in this run. Other jobs shared
+the host. The timing includes construction of the specialized build.
+
+/usr/bin/time -v taskset -c 20-21 make prove-requests-arena
+User time (seconds): 3302.69
+System time (seconds): 11.23
+Elapsed (wall clock) time (h:mm:ss or m:ss): 55:39.72
+Maximum resident set size (kbytes): 1729716
+Exit status: 0
+ARENA_GOALS_CHECKED
+
+The closing audit ran ht_check_start() and check_axioms() and checked
+for hypotheses and free variables in all 17 request theorems plus the
+18 theorems below. All 35 printed theorem statements and the 21 listed
+definitions matched the incremental replay after removing terminal colors.
+The comparison is a regression check. The kernel checked the fresh run.
+
+HT_START_TASK_MACHINE
+HT_ECHO_PROGRAM
+RQ_RUNTIME
+HT_ECHO_FRONT
+HT_ECHO_SOUND
+HT_ECHO_BACK
+HT_ECHO_MACHINE
+HT_MANY_GOALS_MACHINE
+HT_RESERVE_WRITE
+HT_RESERVE_SETUP
+HT_RESERVE_FRAME
+HT_RESERVE_STORE
+HT_RESERVE_SAME
+HT_RESERVE_BACK
+HT_RESERVE_RELAY
+HT_RESERVE_RUN
+HT_ARENA_MACHINE
+HT_ARENA_GOALS_MACHINE
+
+ht_requests_proved
+ht_echo_result
+ht_echo_return
+ht_echo_call
+ht_echo_entry
+ht_scale_layout
+ht_scale_guard
+ht_echo_gate
+ht_echo_test
+ht_echo_guard
+ht_reserve_cap
+ht_reserve_changes
+ht_reserve_args
+ht_reserve_fields
+ht_reserve_layout
+ht_reserve_pool
+ht_reserve_space
+ht_reserve_store
+ht_reserve_empty
+ht_reserve_site
+ht_arena_call
+
+Native image comparison
+-----------------------
+
+A second fresh archive at the same revision built the native program.
+The objects requests.o, scale_relay.o, reserve.o and the 26,621-byte engine
+were byte-identical between the native build and the clean replay.
+The linked comparison also checked the call displacement, fall-through
+and jump target. The hash of the launcher itself is build-specific.
+
+python3 scripts/check-requests-image.py --arena
+rq_check  940 bytes  sha256 a786f3353a825b40d08643c1fe120c92282298411198ca0caf58875d25729cb4
+program  75736 bytes  sha256 b926c86ea01f28beeaf6386d23435b783f5b29dce3a50eb00babe73ae8109ddd
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f
+ht_reserve  920 bytes  sha256 d42c65021d50916abc0bfdad2fbc55d10881138ea7e854a9b13ed9aca6ae34af
+
+204836e775f693b8ca8a98e6e921846960112f3361467c1e305a59896638d145  build/requests-arena
+
+Selected HOL Light output
+-------------------------
+
+val HT_ARENA_GOALS_MACHINE : thm =
+  |- forall pc ip r ra gs bs.
+         hoare x86 (ht_arena_call pc ip r ra gs bs)
+         (\u.
+              read RIP u = ra /\
+              read RSP u = word_add (word (r + 24)) (word 8) /\
+              (read RAX u = word 0 \/
+               read RAX u = word 1 /\
+               (exists n.
+                    val (read R12 u) = n + 1 /\
+                    ht_requests_proved (MAP val gs) n)))
+
+val HT_RESERVE_SETUP : thm =
+  |- forall pc ctx cfg size ptr ws root pins axs vr vectors.
+         nonoverlapping (ctx,512) (word pc,920) /\
+         nonoverlapping (ctx,512) (cfg,96)
+         ==> ensures x86
+             (\s.
+                  bytes_loaded s (word pc) ht_reserve_mc /\
+                  read RIP s = word pc /\
+                  read R13 s = ctx /\
+                  read RBP s = cfg /\
+                  read R12 s = size /\
+                  ht_reserve_args cfg ptr ws root pins axs vr vectors s)
+             (\s.
+                  read RIP s = word (pc + 920) /\
+                  ht_reserve_fields ctx (ht_reserve_cap size) ptr ws root
+                  pins
+                  axs
+                  vr
+                  vectors
+                  s)
+             (ht_reserve_changes ctx)
+
+val ht_reserve_cap : thm =
+  |- forall size.
+         ht_reserve_cap size =
+         (if 2147483647 < val size
+          then 536870911
+          else if 268435456 < val size
+               then 402653183
+               else if 4194304 < val size
+                    then 285212671
+                    else if 65536 < val size then 268697599 else 268439551)

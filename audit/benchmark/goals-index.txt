@@ -1,0 +1,176 @@
+Time and storage for the goals pass on four theorems about the reals
+====================================================================
+
+Checker and proofs  23b4d670d3273e6c702b8fea8535305d482c2267
+Tests and profiling c13f9126aa44b03c42af591fd0d20242126d6079
+x86-64 Linux, 2026-12-23 UTC
+1f4a7436e8b35562c57696637a4cc8f00c413bd3e81369021066d33c44f3671f  src/goals.inc
+
+Reproduction from the tests revision
+
+make reference holtrace-goals
+taskset -c 18 python3 tests/goals-entry.py --reals
+taskset -c 18 python3 tests/goals-entry.py --current
+taskset -c 21 python3 benchmark/goals-vm.py
+
+Use available CPUs. GDB with Python support is needed for the entry
+audits. The first file asks the proof to supply five type witnesses.
+The next two contain proofs of the witnesses, pruned by the standard
+tools in separate HOL Light sessions. All three use the same hol_lib.50.
+The tests revision changes no checker or proof code.
+
+The entry audit checks the tables and original bytes in the unmodified
+executable. GOALS_PASS measures the interval from the entry of rq_check
+to its return to ht_reserve. The R9 difference counts VM instructions.
+Pair bytes measure growth of the allocation pointer RDI and exclude
+the operand stack, the proof engine and the untrusted launcher.
+The time includes debugger overhead. Other jobs shared the machine.
+See goals-index.json for timing the whole process outside the debugger.
+
+VM_CHECKED src/general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+VM_CHECKED src/goals.inc 62 descriptors, direct file count 1
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 301 names
+BRIDGE_CHECKED 37503246 proof bytes, 2370 appendix bytes, 60 vectors
+GOALS_PASS 36094442 ticks, 22750128 pair bytes, 0.191 s
+ENTRY_CHECKED 37505616 bytes, 301 manifest rows, 91 disjoint regions
+RETURN_CHECKED stream count+1=10
+accepted 9 requests
+VM_CHECKED src/goals.inc 63 descriptors, direct file count 1
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 301 names
+BRIDGE_CHECKED 37503246 proof bytes, 1471 appendix bytes, 61 vectors
+GOALS_PASS 1347468428 ticks, 472805232 pair bytes, 7.039 s
+ENTRY_CHECKED 37504717 bytes, 301 manifest rows, 92 disjoint regions
+RETURN_CHECKED stream count+1=5
+accepted 4 requests
+VM_CHECKED src/general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+VM_CHECKED src/goals.inc 64 descriptors, direct file count 1
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 301 names
+BRIDGE_CHECKED 37503246 proof bytes, 9688 appendix bytes, 62 vectors
+GOALS_PASS 1542779345 ticks, 552138352 pair bytes, 8.877 s
+ENTRY_CHECKED 37512934 bytes, 301 manifest rows, 93 disjoint regions
+RETURN_CHECKED stream count+1=5
+accepted 4 requests
+
+The separate profile below uses an unverified instrumented copy. As in
+goals-vm.txt, each VM procedure is charged for its own instructions,
+excluding its callees. The totals including HALT match R9 above.
+The length and lookup subtotal covers the specialized LENGTH, EL,
+ht_block_at and ht_blocks procedures for terms and theorem bodies and
+ordinary EL on those two list types. This includes any other calls to
+the same list EL procedures. It excludes inputs of type type list,
+construction of the blocks, and the cost of the called primitive
+instructions in CPU cycles. Percentages describe VM instructions only.
+
+To recover the procedure names, use this HOL Light phrase after loading
+proof/echo_program.ml in the private --goals tree from scripts/wide.py
+(working directory build/s2n-bignum). It checks the generated table and
+writes the procedure entry, head constant and argument types. Shared
+entry points in the selection below have unambiguous head constants.
+
+let () =
+  let src = rq_discover_with ht_echo_rules `ht_echo_gate gs files` in
+  let code,procs = rq_assemble src in
+  if rq_text code <> string_of_file "../../src/goals.inc" then failwith "table mismatch";
+  let out = open_out "proctypes.txt" in
+  List.iteri (fun i ((tm,vs),_) ->
+    Printf.fprintf out "%d %s %s\n" (fst procs.(i))
+      (try rq_name tm with Failure _ -> "-")
+      (String.map (function '\n' -> ' ' | c -> c) (String.concat " " (map (fun v -> string_of_type(type_of v)) vs)))) src;
+  close_out out;;
+
+1323 LENGTH num#num#((term)list#term)list#(((term)list#term)list)list
+1535 LENGTH num#num#(term)list#((term)list)list
+1872 ht_type_ok (ht_entry)list type
+2000 ht_wt term
+2097 ht_in_language (ht_entry)list term
+2492 EL num num#num#(term)list#((term)list)list
+2897 ht_reader_mark (ht_entry)list type
+2997 typeof term
+3120 ht_symbol_instance (ht_entry)list (char)list type
+4155 ht_block_at num#num#(term)list#((term)list)list num
+4167 EL num (term)list
+4779 EL num num#num#((term)list#term)list#(((term)list#term)list)list
+5796 ht_blocks ((term)list)list num
+5879 ht_operators (ht_entry)list
+5953 ht_bindings type type
+6203 ht_block_at num#num#((term)list#term)list#(((term)list#term)list)list num
+6213 EL num ((term)list#term)list
+6480 RACONV (term#term)list term#term
+6529 ht_symbols (ht_entry)list
+7172 ht_blocks (((term)list#term)list)list num
+
+real-prime-goals.50  36,094,442 VM instructions
+2897  ht_reader_mark             3,007,486    8.3323%
+1872  ht_type_ok                 3,001,100    8.3146%
+5953  ht_bindings                2,299,084    6.3696%
+2997  typeof                     1,530,847    4.2412%
+3120  ht_symbol_instance         1,045,565    2.8967%
+2000  ht_wt                        718,224    1.9898%
+2097  ht_in_language               499,672    1.3843%
+4167  EL term list                 236,346    0.6548%
+4155  ht_block_at terms             35,651    0.0988%
+6529  ht_symbols                    23,165    0.0642%
+2492  EL terms                      16,983    0.0471%
+5879  ht_operators                  14,052    0.0389%
+5796  ht_blocks terms               13,804    0.0382%
+1535  LENGTH terms                   2,976    0.0082%
+6480  RACONV                         2,360    0.0065%
+6203  ht_block_at claims                85    0.0002%
+1323  LENGTH claims                     78    0.0002%
+6213  EL claim list                     50    0.0001%
+4779  EL claims                         45    0.0001%
+7172  ht_blocks claims                   0    0.0000%
+Length and lookup, terms and claims together 306,018 (0.85%)
+
+real-requests.50  1,347,468,428 VM instructions
+2997  typeof                   156,895,006   11.6437%
+1872  ht_type_ok               129,009,493    9.5742%
+2897  ht_reader_mark           128,414,408    9.5300%
+3120  ht_symbol_instance       107,890,303    8.0069%
+5953  ht_bindings               96,325,942    7.1487%
+2000  ht_wt                     79,793,237    5.9217%
+2097  ht_in_language            68,361,040    5.0733%
+6480  RACONV                    51,038,618    3.7877%
+5796  ht_blocks terms           35,407,990    2.6277%
+4167  EL term list              21,068,258    1.5635%
+7172  ht_blocks claims           8,307,456    0.6165%
+6213  EL claim list              5,201,412    0.3860%
+4155  ht_block_at terms          1,579,327    0.1172%
+2492  EL terms                     679,437    0.0504%
+6203  ht_block_at claims           456,047    0.0338%
+4779  EL claims                    200,673    0.0149%
+1535  LENGTH terms                 124,365    0.0092%
+1323  LENGTH claims                 87,432    0.0065%
+6529  ht_symbols                    25,237    0.0019%
+5879  ht_operators                  12,466    0.0009%
+Length and lookup, terms and claims together 73,112,397 (5.43%)
+
+real-current.50  1,542,779,345 VM instructions
+2997  typeof                   179,611,100   11.6420%
+1872  ht_type_ok               139,543,712    9.0450%
+2897  ht_reader_mark           133,341,020    8.6429%
+3120  ht_symbol_instance       124,370,556    8.0615%
+5953  ht_bindings              111,885,386    7.2522%
+2000  ht_wt                     90,652,327    5.8759%
+2097  ht_in_language            78,462,471    5.0858%
+6480  RACONV                    62,637,208    4.0600%
+5796  ht_blocks terms           46,529,376    3.0159%
+4167  EL term list              24,463,186    1.5857%
+7172  ht_blocks claims          10,883,942    0.7055%
+6213  EL claim list              6,039,790    0.3915%
+4155  ht_block_at terms          1,805,383    0.1170%
+2492  EL terms                     776,115    0.0503%
+6203  ht_block_at claims           525,056    0.0340%
+4779  EL claims                    230,562    0.0149%
+1535  LENGTH terms                 140,874    0.0091%
+1323  LENGTH claims                100,182    0.0065%
+6529  ht_symbols                    26,023    0.0017%
+5879  ht_operators                  16,704    0.0011%
+Length and lookup, terms and claims together 91,494,466 (5.93%)

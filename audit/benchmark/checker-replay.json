@@ -1,0 +1,25 @@
+{
+  "revision": "7f2319f4a6b1905a90886a660bea03fde4095031",
+  "command": "make prove-checker",
+  "marker": "TYPED_CHECKED",
+  "observed_bindings": [
+    "HT_START_TASK_MACHINE",
+    "HT_START_MACHINE",
+    "HT_START_PRIME_MACHINE",
+    "HT_START_JORDAN_MACHINE",
+    "HT_START_MODEL_MACHINE",
+    "HT_START_ARITH_MACHINE"
+  ],
+  "scope": "All tracked proof/*.ml at the replay revision, including other builds",
+  "files": 841,
+  "lines": 94722,
+  "time_basis": "Approximate wall interval from birth to last write of the HOL log, stat %W %Y",
+  "birth_utc": "2026-12-19T08:03:32+00:00",
+  "last_write_utc": "2026-12-19T08:48:25+00:00",
+  "interval_s": 2693,
+  "outer_log_sha256": "07132f1a8ae398ac9a9b01a7faa0e0c266f19728aea8d1e0c90f3c42c3bb4140",
+  "hol_log_sha256": "eabb2c2f2460b906ddef044d52518e0a4e0753e26d3935f25e48186c0871532c",
+  "elf_sha256": "b5c89f4575d6113d861264a63c9da70c96c9cf40976234dc8cbcf56d2f458c79",
+  "section_bytes": 26621,
+  "section_sha256": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f"
+}

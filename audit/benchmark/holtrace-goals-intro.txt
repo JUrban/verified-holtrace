@@ -1,0 +1,346 @@
+Native tests on a git archive of a46672ea3f3ddeefde56ba7bea352cba5f02152f
+No checkpoints or proof outputs used to build the executable.
+The two VM arrays in the ELF include padding to 9,467 rows.
+The same make invocation also passed test-holtrace-goals on the predecessor.
+
+make test-holtrace-goals-intro test-holtrace-goals-intro-entry
+python3 scripts/check-requests-image.py --intro
+rq_check  940 bytes  sha256 a786f3353a825b40d08643c1fe120c92282298411198ca0caf58875d25729cb4
+general_program  75736 bytes  sha256 a58b09a00b3713548a58992ed95e3b8ab6aabaa0c87059d2f358be338b36456f
+program  75736 bytes  sha256 c9c2fcde260ade43bd2ff11c84fcb45b390885026f8eaa6bf32eda1ba93a2369
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 f2b41c2d5838a168b634357fe2705e5e4c5ae2e062ed1cbbe440de0367a5f72e
+ht_reserve  920 bytes  sha256 d42c65021d50916abc0bfdad2fbc55d10881138ea7e854a9b13ed9aca6ae34af
+build/reserve-test
+arena builder: all 64 words, both ends of all five size ranges, guard pages
+python3 tests/requests.py --intro
+header 0
+two 2
+missing rejected
+postulate-as-proof rejected
+unterminated-X rejected
+open-type-renaming 1
+free-name rejected
+assumption rejected
+alpha 1
+S-capture 1
+T-capture 1
+S-hypotheses 0
+T-hypotheses 0
+linked-duplicates 2
+forward-import rejected
+self-import rejected
+missing-import rejected
+extra-inference rejected
+omitted-C 1
+basis-alpha 0
+basis-wrong-name rejected
+shared-binder 0
+axiom-shadow rejected
+pruned-subset 1
+earlier-type 1
+counter-renaming 1
+conflicting-type rejected
+assumed-witness rejected
+bad-witness rejected
+empty rejected
+no-fuel rejected
+limited-fuel rejected
+arena-exhaustion rejected
+mono-exists 1
+mono-changed-free-predicate rejected
+mono-cannot-use-request rejected
+mono-last-inference-missing rejected
+coin-two 2
+coin-missing-one rejected
+coin-cannot-use-requests rejected
+coin-import-witness 2
+coin-missing-witness rejected
+coin-forward-witness rejected
+python3 tests/requests-many.py --intro
+distinct earlier goals in reverse order 2
+saved hints 2
+reuse both answers 4
+count mismatch rejected
+one middle claim 1
+no requests 0
+no requests and unused witnesses 0
+absent answer rejected
+missing witness with supplied hints rejected
+open proof claim rejected
+different proof claim rejected
+out of range claim rejected
+malformed hint envelope rejected
+wrong count of hint rows rejected
+bad comparison vector rejected
+bad pin rejected
+extra unanswered X rejected
+conflicting definition rejected
+binder with original hints rejected
+binder with new hints 2
+binder with saved hints 2
+truncated proof rejected
+unfinished inference rejected
+incorrect later inference rejected
+VM time rejected
+VM space rejected
+introduced axiom rejected
+invented proof rejected
+type substitution rejected
+nonempty substitution rejected
+facts after final reflexivity rejected
+absolute type reference rejected
+absolute term reference rejected
+hypothesis in answer rejected
+python3 tests/goal-route.py --intro
+short 2 requests
+wrong count exit 100
+linked proofs 2 requests
+cannot stream links exit 111
+conflicting routes exit 111
+cannot use hints in general mode exit 111
+absent basis symbols 2 requests
+same inputs, general 0 requests
+same inputs, stream 0 requests
+renamed basis binders 0 requests
+changed basis meaning exit 100
+renamed shared foo 0 requests
+renamed shared foo 0 requests
+inner binder captures p exit 100
+capture with good hints exit 100
+second projection by itself 0 requests
+hints select stream 0 requests
+no fallback on malformed hints exit 100
+automatic stream 0 requests
+bad later axiom exit 100
+htcoin 2 requests
+htcoin from saved hints 2 requests
+missing type probe exit 100
+wrong representation symbol exit 100
+wrong operator in proof exit 100
+parameterised box 1 requests
+renamed subset predicate general 1 requests
+renamed subset predicate 1 requests
+renamed subset from hints 1 requests
+zero requests still pin box 0 requests
+both operators are legitimate 0 requests
+wrong owner of box exit 100
+box shifted past bag 1 requests
+shifted box from hints 1 requests
+identity exit 100
+wrong target exit 100
+move ind exit 100
+wrong owner after shift exit 100
+three operators rotated 1 requests
+wrong swap order exit 100
+block boundaries in goals 0 requests
+block boundaries in proof 0 requests
+neighbouring proof claim exit 100
+neighbouring goals claim exit 100
+export 0 of 1 1 requests
+export 1 of 1 exit 100
+export 0 of 2 1 requests
+export 1 of 2 1 requests
+export 2 of 2 exit 100
+export 0 of 3 1 requests
+export 1 of 3 1 requests
+export 2 of 3 1 requests
+export 3 of 3 exit 100
+export 0 of 7 1 requests
+export 3 of 7 1 requests
+export 6 of 7 1 requests
+export 7 of 7 exit 100
+export 0 of 31 1 requests
+export 15 of 31 1 requests
+export 30 of 31 1 requests
+export 31 of 31 exit 100
+export 0 of 63 1 requests
+export 31 of 63 1 requests
+export 62 of 63 1 requests
+export 63 of 63 exit 100
+export 0 of 64 1 requests
+export 32 of 64 1 requests
+export 63 of 64 1 requests
+export 64 of 64 exit 100
+export 0 of 65 1 requests
+export 32 of 65 1 requests
+export 64 of 65 1 requests
+export 65 of 65 exit 100
+export 0 of 126 1 requests
+export 63 of 126 1 requests
+export 125 of 126 1 requests
+export 126 of 126 exit 100
+export 0 of 127 1 requests
+export 63 of 127 1 requests
+export 126 of 127 1 requests
+export 127 of 127 exit 100
+export 0 of 128 1 requests
+export 64 of 128 1 requests
+export 127 of 128 1 requests
+export 128 of 128 exit 100
+export 0 of 129 1 requests
+export 64 of 129 1 requests
+export 128 of 129 1 requests
+export 129 of 129 exit 100
+python3 tests/goal-intro.py
+no declarations 0
+unused standard symbols absent 0
+C without t 1
+extra unrelated symbol 0
+missing required T rejected
+missing required F rejected
+missing required ONE_ONE rejected
+missing required ONTO rejected
+changed axiom meaning rejected
+renamed standard binder 0
+stock MONO_EXISTS 1
+unpublished first projection 0
+unpublished second projection 0
+bound name in unpublished C 0
+changed C after valid comparison rejected
+changed specification rejected
+missing C rejected
+an inference still needs its t rejected
+stock subset without either law 1
+saved subset 1
+unpublished D 1
+unknown companion rejected
+copy after companion rejected
+wrong witness rejected
+changed representation rejected
+stock coin, reverse order 2
+stock coin from saved hints 2
+late false claim rejected
+python3 tests/goals-entry.py --intro --coin
+VM_CHECKED src/intro_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+VM_CHECKED src/intro.inc 20 descriptors, direct file count 1
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 7 names
+BRIDGE_CHECKED 13019 proof bytes, 805 appendix bytes, 10 vectors
+GOALS_PASS 13209188 ticks, 6793536 pair bytes, 0.134 s
+ENTRY_CHECKED 13824 bytes, 7 manifest rows, 41 disjoint regions
+RETURN_CHECKED stream count+1=3
+accepted 2 requests
+
+python3 tests/goals-entry.py --intro --reals
+VM_CHECKED src/intro_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+VM_CHECKED src/intro.inc 364 descriptors, direct file count 1
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 301 names
+BRIDGE_CHECKED 37503246 proof bytes, 3836 appendix bytes, 60 vectors
+GOALS_PASS 36648259 ticks, 23219584 pair bytes, 0.206 s
+ENTRY_CHECKED 37507082 bytes, 301 manifest rows, 91 disjoint regions
+RETURN_CHECKED stream count+1=10
+accepted 9 requests
+VM_CHECKED src/intro.inc 365 descriptors, direct file count 1
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 301 names
+BRIDGE_CHECKED 37503246 proof bytes, 2936 appendix bytes, 61 vectors
+GOALS_PASS 1280240324 ticks, 473966512 pair bytes, 6.929 s
+ENTRY_CHECKED 37506182 bytes, 301 manifest rows, 92 disjoint regions
+RETURN_CHECKED stream count+1=5
+accepted 4 requests
+
+python3 tests/goals-entry.py --intro --current
+VM_CHECKED src/intro_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+VM_CHECKED src/intro.inc 366 descriptors, direct file count 1
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 301 names
+BRIDGE_CHECKED 37503246 proof bytes, 12400 appendix bytes, 62 vectors
+GOALS_PASS 1461633403 ticks, 554832288 pair bytes, 8.037 s
+ENTRY_CHECKED 37515646 bytes, 301 manifest rows, 93 disjoint regions
+RETURN_CHECKED stream count+1=5
+accepted 4 requests
+
+python3 tests/goals-entry.py --intro --fermat
+VM_CHECKED src/intro_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+VM_CHECKED src/intro.inc 3636 descriptors, direct file count 1
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 3603 names
+BRIDGE_CHECKED 2032863302 proof bytes, 1392 appendix bytes, 30 vectors
+GOALS_PASS 140941117 ticks, 58574416 pair bytes, 0.799 s
+ENTRY_CHECKED 2032864694 bytes, 3603 manifest rows, 61 disjoint regions
+RETURN_CHECKED stream count+1=3
+accepted 2 requests
+
+Separate new and saved hint check on the same revision and proof
+python3 tests/requests-many-fermat.py --intro
+The last case replaces T in the second request with F.
+--save-hints 0 accepted 2 requests
+appendix 1392 62b0a3fdef37222b2502a6fee01362220ad8237f8302828a25dbd0b68b5661e3 claims [52629112, 20]
+--hints 0 accepted 2 requests
+--hints 100 rejected before the first proof claim (try --diagnose)
+
+Streaming runs including search, loader and both machine stages
+The stock input was produced with the 20261122 holtrace-prune.
+Applying it to the original pruned Fermat file left every byte unchanged.
+Size and SHA-256 below identify the input. Rerun from the repository root.
+For the small cases Linux wait4 peak RSS can include inherited pages
+from the Python process before exec. Other jobs were running on the host.
+
+build/holtrace-20261122/holtrace-prune FERMAT_LAST_THEOREM <build/fermat-pruned.50 >build/stock-fermat.50
+cmp build/fermat-pruned.50 build/stock-fermat.50
+taskset -c 30 python3 benchmark/goals-intro.py --stock-fermat build/stock-fermat.50 --fermat
+Linux CPU affinity [30]
+File sizes in bytes and SHA-256. One run each, hashes read before timing.
+engine 26621 f2b41c2d5838a168b634357fe2705e5e4c5ae2e062ed1cbbe440de0367a5f72e
+stream VM source 126000 b6effee1e21a94cda25cae9ca76e12be9498148ee42f6d3a2eb12bdcd2bf80e1
+
+holtrace-prune INFINITY_AX < build/hol_lib.50
+
+INFINITY_AX --stream --expect 0
+goals 11 945ec0a6620f1a249b8b11d38f9a90d6251c61fea72fb2ca66efbc4735177c34
+proof 945 e8fc9a7c8dbb64a363fc57582a472cba6f8f253d3fe752ba6b42390607c538d6
+accepted 0 requests in 0.007 s, peak RSS 17352 KiB
+
+MONO_EXISTS --stream --expect 1
+goals 559 0a4e288c3853f570ddda6abf791f59043c874f1ea0407bd001cc6d9cf8f005ce
+proof 6612 18646b22575de850c358aa7254475869ea2f5ad46c5c37b7e94d1183b6f7ecec
+accepted 1 requests in 0.007 s, peak RSS 17352 KiB
+
+PACK_REFLEXIVE --stream --expect 1
+goals 322 b46a853518712a59db03fb1a60dc70f92f67a57a92e02cd0d19bf83b7d93ed8a
+proof 173 9a207f47006ae96a45858079e7ea8f3c90ffb4334fea98203fada621c43ad8cc
+accepted 1 requests in 0.004 s, peak RSS 17352 KiB
+
+COIN_INJECTIVE COIN_EVAL --stream --expect 2
+goals 10795 29a45a4d9db86b3814ad8988d24f8c7fd26e48bba04561383cb43caee4e22fb0
+proof 13019 d45c454a9dc9f21fa86a36833dd7536da9ba157f58393a47d0827500dd097c91
+accepted 2 requests in 0.074 s, peak RSS 17352 KiB
+
+holtrace-prune ONE_OR_PRIME < build/prime.50
+
+Two early requests in ONE_OR_PRIME --stream --expect 2
+goals 143 bc2f441816c50f01391000c5b180918229a780dcef0fbd35edc74b9d5e528240
+proof 2398513 dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631
+accepted 2 requests in 0.078 s, peak RSS 24784 KiB
+
+holtrace-prune REAL_ADD_SYM REAL_ADD_LID REAL_MUL_SYM REAL_ABS_POS < build/hol_lib.50
+
+real-requests --stream --expect 4
+goals 293215 9bdfa0c15c23c4d375147a71c128681e0abb81254d8a009020063e9c6294ed64
+proof 2073080 813aedac71887eb4af56df0b7c5fb3bb4a10d4f87cff2953ed468551ff37f081
+accepted 4 requests in 7.805 s, peak RSS 484924 KiB
+
+real-current --stream --expect 4
+goals 331305 4db3a87c62ec9864bf3eacbc601077a5419423261292b8d9ea8ce4953079854c
+proof 2073080 813aedac71887eb4af56df0b7c5fb3bb4a10d4f87cff2953ed468551ff37f081
+accepted 4 requests in 7.930 s, peak RSS 563792 KiB
+
+Stock Fermat --stream --expect 1 --huge-pages
+goals 51020 362882d475ed3b842127ae7e9bca2e71b4a2dfcd2d7c0408e66bcf55cff9047b
+proof 3915837298 6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36
+accepted 1 requests in 101.995 s, peak RSS 25864040 KiB
+
+Published Fermat and T --stream --expect 2 --huge-pages
+goals 51037 b88fef57cf5e9cdb95a920ede00c50977a5fdc18a5ef45418b2337e186ea02f3
+proof 2032863302 edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac
+accepted 2 requests in 54.945 s, peak RSS 14238100 KiB

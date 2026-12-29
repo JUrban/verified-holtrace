@@ -1,0 +1,173 @@
+{
+  "cpu": [
+    32
+  ],
+  "executables": {
+    "intro": "d1b3f081589df4a176c74cd19fdd0980646443bcfe444f17349bffd0fefbd8d4",
+    "default": "d0ce55c423006c59c9405cb37c2c2e1d7105647c0c7bccd89345a0cff6af18e6"
+  },
+  "cases": {
+    "reals": {
+      "goals": "9bdfa0c15c23c4d375147a71c128681e0abb81254d8a009020063e9c6294ed64",
+      "proof": "96c2a80e050b34d34357cb69d5010d521e0c1f8f58067c73ea46082cd733e93e",
+      "bytes": 37503246,
+      "requests": 4,
+      "options": [],
+      "runs": [
+        {
+          "version": "intro",
+          "pair": 0,
+          "search": true,
+          "seconds": 19.2072,
+          "rss_kib": 822028
+        },
+        {
+          "version": "default",
+          "pair": 0,
+          "search": true,
+          "seconds": 19.2683,
+          "rss_kib": 823964
+        },
+        {
+          "version": "intro",
+          "pair": 1,
+          "search": false,
+          "seconds": 18.6817,
+          "rss_kib": 821772
+        },
+        {
+          "version": "default",
+          "pair": 1,
+          "search": false,
+          "seconds": 12.6941,
+          "rss_kib": 822740
+        },
+        {
+          "version": "default",
+          "pair": 2,
+          "search": false,
+          "seconds": 10.7439,
+          "rss_kib": 822748
+        },
+        {
+          "version": "intro",
+          "pair": 2,
+          "search": false,
+          "seconds": 10.8078,
+          "rss_kib": 821816
+        },
+        {
+          "version": "intro",
+          "pair": 3,
+          "search": false,
+          "seconds": 11.5986,
+          "rss_kib": 821800
+        },
+        {
+          "version": "default",
+          "pair": 3,
+          "search": false,
+          "seconds": 11.1169,
+          "rss_kib": 822680
+        },
+        {
+          "version": "default",
+          "pair": 4,
+          "search": false,
+          "seconds": 11.1243,
+          "rss_kib": 822708
+        },
+        {
+          "version": "intro",
+          "pair": 4,
+          "search": false,
+          "seconds": 15.3676,
+          "rss_kib": 821808
+        }
+      ],
+      "hints": "4847b595460dd65637859a1cb8471ed9d7dfb096ca6e8f55e77d1e4ee1456fd5"
+    },
+    "fermat": {
+      "goals": "b88fef57cf5e9cdb95a920ede00c50977a5fdc18a5ef45418b2337e186ea02f3",
+      "proof": "edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac",
+      "bytes": 2032863302,
+      "requests": 2,
+      "options": [
+        "--huge-pages"
+      ],
+      "runs": [
+        {
+          "version": "intro",
+          "pair": 0,
+          "search": true,
+          "seconds": 106.2464,
+          "rss_kib": 14238052
+        },
+        {
+          "version": "default",
+          "pair": 0,
+          "search": true,
+          "seconds": 113.5523,
+          "rss_kib": 14242436
+        },
+        {
+          "version": "intro",
+          "pair": 1,
+          "search": false,
+          "seconds": 88.7898,
+          "rss_kib": 14225832
+        },
+        {
+          "version": "default",
+          "pair": 1,
+          "search": false,
+          "seconds": 85.1387,
+          "rss_kib": 14230136
+        },
+        {
+          "version": "default",
+          "pair": 2,
+          "search": false,
+          "seconds": 108.0679,
+          "rss_kib": 14230168
+        },
+        {
+          "version": "intro",
+          "pair": 2,
+          "search": false,
+          "seconds": 101.1566,
+          "rss_kib": 14225828
+        },
+        {
+          "version": "intro",
+          "pair": 3,
+          "search": false,
+          "seconds": 79.0768,
+          "rss_kib": 14225788
+        },
+        {
+          "version": "default",
+          "pair": 3,
+          "search": false,
+          "seconds": 102.1754,
+          "rss_kib": 14230212
+        },
+        {
+          "version": "default",
+          "pair": 4,
+          "search": false,
+          "seconds": 97.1105,
+          "rss_kib": 14230144
+        },
+        {
+          "version": "intro",
+          "pair": 4,
+          "search": false,
+          "seconds": 100.0816,
+          "rss_kib": 14225864
+        }
+      ],
+      "hints": "176bc8fc32250fc2b064bdce8565d3b68832530c4e0c7733390a24fe93d41956"
+    }
+  }
+}

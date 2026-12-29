@@ -1,0 +1,436 @@
+Combined goals checker on x86-64 Linux, 2026-12-23 UTC
+======================================================
+
+Checker and proofs  23b4d670d3273e6c702b8fea8535305d482c2267
+Additional tests    c13f9126aa44b03c42af591fd0d20242126d6079
+
+A fresh archive of the checker revision passed make test-holtrace-goals
+test-requests-arena test-requests-many. Its holtrace-goals executable
+matched the local build byte for byte. The tests revision added checks
+at the block boundaries and an entry audit for the later HOL Light export.
+
+d76dfb0961e65d8c69afb308613acb8e70d763eab13da2d1202598eab0cb50f0  build/holtrace-goals
+16ca569ca6121f2c883b6ec79840e1d33f0da1c3d144a5025ce6534191b03e17  src/general.inc
+1f4a7436e8b35562c57696637a4cc8f00c413bd3e81369021066d33c44f3671f  src/goals.inc
+1007ff2766945412ef3f535d79593ef001ab6d83e46481b463f2672c38863dad  tests/real-requests.ml
+9bdfa0c15c23c4d375147a71c128681e0abb81254d8a009020063e9c6294ed64  tests/real-requests.50
+4db3a87c62ec9864bf3eacbc601077a5419423261292b8d9ea8ce4953079854c  tests/real-current.50
+7e6cf89f7482cfebbd405d5e87fd26e14771872c17eb3707f87fdfa02ea8c878  build/holtrace-20261122.tar.gz
+96c2a80e050b34d34357cb69d5010d521e0c1f8f58067c73ea46082cd733e93e  build/hol_lib.50
+dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631  build/prime.50
+7d5960716543bdd12c7e2aaddbf97073527f657e8c5f9527a796b6dafc3a8710  build/multi.50
+edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac  build/fermat-sparse.50
+
+Small tests and program images
+-------------------------------
+
+make test-holtrace-goals
+python3 scripts/check-requests-image.py --goals
+rq_check  940 bytes  sha256 a786f3353a825b40d08643c1fe120c92282298411198ca0caf58875d25729cb4
+general_program  75736 bytes  sha256 5c38d0c1f4d930c08d137c7b12947481ab22491508e6f3f8a94d7b51a287d371
+program  75736 bytes  sha256 cec4640e7e0373a896e40b7b2d05bcce42d1ad7cef63b7fe50aeef4c8a53224b
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f
+ht_reserve  920 bytes  sha256 d42c65021d50916abc0bfdad2fbc55d10881138ea7e854a9b13ed9aca6ae34af
+build/reserve-test
+arena builder: all 64 words, both ends of all five size ranges, guard pages
+python3 tests/requests.py --goals
+header 0
+two 2
+missing rejected
+postulate-as-proof rejected
+unterminated-X rejected
+open-type-renaming 1
+free-name rejected
+assumption rejected
+alpha 1
+S-capture 1
+T-capture 1
+S-hypotheses 0
+T-hypotheses 0
+linked-duplicates 2
+forward-import rejected
+self-import rejected
+missing-import rejected
+extra-inference rejected
+omitted-C 1
+basis-alpha 0
+basis-wrong-name rejected
+shared-binder 0
+axiom-shadow rejected
+pruned-subset 1
+earlier-type 1
+counter-renaming 1
+conflicting-type rejected
+assumed-witness rejected
+bad-witness rejected
+empty rejected
+no-fuel rejected
+limited-fuel rejected
+arena-exhaustion rejected
+mono-exists 1
+mono-changed-free-predicate rejected
+mono-cannot-use-request rejected
+mono-last-inference-missing rejected
+coin-two 2
+coin-missing-one rejected
+coin-cannot-use-requests rejected
+coin-import-witness 2
+coin-missing-witness rejected
+coin-forward-witness rejected
+python3 tests/requests-many.py --goals
+distinct earlier goals in reverse order 2
+saved hints 2
+reuse both answers 4
+count mismatch rejected
+one middle claim 1
+no requests 0
+no requests and unused witnesses 0
+absent answer rejected
+missing witness with supplied hints rejected
+open proof claim rejected
+different proof claim rejected
+out of range claim rejected
+malformed hint envelope rejected
+wrong count of hint rows rejected
+bad comparison vector rejected
+bad pin rejected
+extra unanswered X rejected
+conflicting definition rejected
+binder with original hints rejected
+binder with new hints 2
+binder with saved hints 2
+truncated proof rejected
+unfinished inference rejected
+incorrect later inference rejected
+VM time rejected
+VM space rejected
+introduced axiom rejected
+invented proof rejected
+type substitution rejected
+nonempty substitution rejected
+facts after final reflexivity rejected
+absolute type reference rejected
+absolute term reference rejected
+hypothesis in answer rejected
+python3 tests/goal-route.py
+short 2 requests
+wrong count exit 100
+linked proofs 2 requests
+cannot stream links exit 111
+conflicting routes exit 111
+cannot use hints in general mode exit 111
+no fallback for missing pins exit 100
+same inputs, general 0 requests
+same inputs, stream 0 requests
+renamed basis binders 0 requests
+changed basis meaning exit 100
+renamed shared foo 0 requests
+renamed shared foo 0 requests
+inner binder captures p exit 100
+capture with good hints exit 100
+second projection by itself 0 requests
+hints select stream 0 requests
+no fallback on malformed hints exit 100
+automatic stream 0 requests
+bad later axiom exit 100
+htcoin 2 requests
+htcoin from saved hints 2 requests
+missing type probe exit 100
+wrong representation symbol exit 100
+wrong operator in proof exit 100
+parameterised box 1 requests
+renamed subset predicate general 1 requests
+renamed subset predicate 1 requests
+renamed subset from hints 1 requests
+zero requests still pin box 0 requests
+both operators are legitimate 0 requests
+wrong owner of box exit 100
+box shifted past bag 1 requests
+shifted box from hints 1 requests
+identity exit 100
+wrong target exit 100
+move ind exit 100
+wrong owner after shift exit 100
+three operators rotated 1 requests
+wrong swap order exit 100
+block boundaries in goals 0 requests
+block boundaries in proof 0 requests
+neighbouring proof claim exit 100
+neighbouring goals claim exit 100
+
+New HOL Light export
+--------------------
+
+The original stock export at 37af947830f04a0dbd68b141b8148b63ae7c313c
+is documented in holtrace-goals-order.txt. A fresh export from
+18bf208633d206f69a63d7691630ed5ade0626fb used the same four requests,
+with install+hashtt and the standard pruner. The files compared equal.
+
+scripts/real-requests.sh --current
+cmp build/real-current.50 tests/real-current.50
+
+real-requests.50  293215 bytes  t 11806  C 52  A 5  X 7
+real-current.50  331305 bytes  t 13510  C 53  A 5  X 7
+
+The later export uses the following extra copies. Read the S records
+after the four answers in the saved appendix. The numbers below are
+one-based, counting t records in hol_lib.50. C rows are shown verbatim.
+The checker compares every chosen body modulo alpha and checks the
+proof's original equation exactly. These labels play no role in the verdict.
+
+  29093  C!*
+  27564  C!+
+  48630  C!-
+  32269  C!<=
+  27305  C!BIT1
+  27017  C!NUMERAL
+  23138  C!ONE_ONE
+  23150  C!ONTO
+  27378  C!PRE
+  24542  C!SUC
+ 197206  C!dist
+ 203210  C!is_nadd
+ 207528  C!nadd_add
+ 205195  C!nadd_eq
+ 205660  C!nadd_le
+ 208877  C!nadd_mul
+ 205429  C!nadd_of_num
+ 231755  C!real_abs
+ 225145  C!treal_add
+ 225464  C!treal_eq
+ 225333  C!treal_le
+ 225250  C!treal_mul
+ 225087  C!treal_neg
+ 225075  C!treal_of_num
+
+Library tests
+-------------
+
+make reference holtrace-goals
+
+Single runs with fresh hint paths and the small-file limits explicitly
+selected even on large goals files. The timings include search and
+writing the proposal. Other jobs shared the host. See goals-index.json
+for balanced pairs against the previous checker on hol_lib.50.
+
+/usr/bin/time -f 'elapsed %e s, max RSS %M KiB, exit %x' taskset -c 19 build/holtrace-goals --mib 1024 --ticks 10000000000 --expect 4 --save-hints build/real-requests-prime.hints tests/real-requests.50 build/prime.50
+accepted 4 requests
+elapsed 7.23 s, max RSS 485812 KiB, exit 0
+
+/usr/bin/time -f 'elapsed %e s, max RSS %M KiB, exit %x' taskset -c 19 build/holtrace-goals --mib 1024 --ticks 10000000000 --expect 4 --save-hints build/real-current-prime.hints tests/real-current.50 build/prime.50
+accepted 4 requests
+elapsed 8.25 s, max RSS 563792 KiB, exit 0
+
+/usr/bin/time -f 'elapsed %e s, max RSS %M KiB, exit %x' taskset -c 19 build/holtrace-goals --mib 1024 --ticks 10000000000 --expect 4 --save-hints build/real-requests-hol_lib.hints tests/real-requests.50 build/hol_lib.50
+accepted 4 requests
+elapsed 8.41 s, max RSS 821212 KiB, exit 0
+
+/usr/bin/time -f 'elapsed %e s, max RSS %M KiB, exit %x' taskset -c 19 build/holtrace-goals --mib 1024 --ticks 10000000000 --expect 4 --save-hints build/real-current-hol_lib.hints tests/real-current.50 build/hol_lib.50
+accepted 4 requests
+elapsed 9.35 s, max RSS 899252 KiB, exit 0
+
+/usr/bin/time -f 'elapsed %e s, max RSS %M KiB, exit %x' taskset -c 19 build/holtrace-goals --mib 1024 --ticks 10000000000 --expect 4 --save-hints build/real-requests-multi.hints tests/real-requests.50 build/multi.50
+accepted 4 requests
+elapsed 32.64 s, max RSS 7313536 KiB, exit 0
+
+/usr/bin/time -f 'elapsed %e s, max RSS %M KiB, exit %x' taskset -c 19 build/holtrace-goals --mib 1024 --ticks 10000000000 --expect 4 --save-hints build/real-current-multi.hints tests/real-current.50 build/multi.50
+accepted 4 requests
+elapsed 33.84 s, max RSS 7391712 KiB, exit 0
+
+taskset -c 21 python3 tests/goals-reals.py
+b54561b66f598d4e851faf15ac565cc1f22dde9dfbe9711b01759f8b7c2a4744 tests/real-prime-goals.50
+1bc363e2c01ebe361212e648fe2b69ace87f6325e06dfb8cff50fe1de1e4ab71 tests/real-goals.50
+prime.50 real-prime-goals.50 accepted 9 requests
+dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631 build/prime.50
+WITNESS_prod 9969
+WITNESS_num 13160
+WITNESS_nadd 39932
+WITNESS_hreal 52923
+WITNESS_real 59831
+REAL_ADD_SYM 60788
+REAL_ADD_LID 60875
+REAL_MUL_SYM 60935
+REAL_ABS_POS 84361
+prime.50 real-prime-goals.50 accepted 9 requests
+Point REAL_ABS_POS at REAL_MUL_SYM
+prime.50 real-prime-goals.50 proof or appendix rejected
+hol_lib.50 real-goals.50 accepted 15 requests
+96c2a80e050b34d34357cb69d5010d521e0c1f8f58067c73ea46082cd733e93e build/hol_lib.50
+WITNESS_1 9918
+WITNESS_prod 16994
+WITNESS_num 24536
+WITNESS_recspace 146432
+WITNESS_sum 150977
+WITNESS_option 152440
+WITNESS_list 153729
+WITNESS_char 195994
+WITNESS_nadd 203257
+WITNESS_hreal 222640
+WITNESS_real 230108
+REAL_ADD_SYM 231065
+REAL_ADD_LID 231153
+REAL_MUL_SYM 231213
+REAL_ABS_POS 270240
+Use the prime numbering with hol_lib
+hol_lib.50 real-prime-goals.50 accepted 9 requests
+96c2a80e050b34d34357cb69d5010d521e0c1f8f58067c73ea46082cd733e93e build/hol_lib.50
+WITNESS_prod 16994
+WITNESS_num 24536
+WITNESS_nadd 203257
+WITNESS_hreal 222640
+WITNESS_real 230108
+REAL_ADD_SYM 231065
+REAL_ADD_LID 231153
+REAL_MUL_SYM 231213
+REAL_ABS_POS 270240
+Point real at hreal
+hol_lib.50 real-prime-goals.50 before either VM limit
+multi.50 real-goals.50 accepted 15 requests
+7d5960716543bdd12c7e2aaddbf97073527f657e8c5f9527a796b6dafc3a8710 build/multi.50
+WITNESS_1 10064
+WITNESS_prod 17944
+WITNESS_num 25578
+WITNESS_recspace 172721
+WITNESS_sum 177275
+WITNESS_option 178738
+WITNESS_list 180027
+WITNESS_char 224884
+WITNESS_nadd 232103
+WITNESS_hreal 251509
+WITNESS_real 258980
+REAL_ADD_SYM 259937
+REAL_ADD_LID 260025
+REAL_MUL_SYM 260085
+REAL_ABS_POS 299503
+
+taskset -c 21 python3 tests/goals-reals.py --stock
+9bdfa0c15c23c4d375147a71c128681e0abb81254d8a009020063e9c6294ed64 tests/real-requests.50
+hol_lib.50 real-requests.50 accepted 4 requests
+96c2a80e050b34d34357cb69d5010d521e0c1f8f58067c73ea46082cd733e93e build/hol_lib.50
+REAL_ADD_SYM 231065
+REAL_ADD_LID 231153
+REAL_MUL_SYM 231213
+REAL_ABS_POS 270240
+Operator swaps a%6-C a%5-B a%7-D
+hol_lib.50 real-requests.50 exhausted the arena
+hol_lib.50 real-requests.50 exhausted the instruction budget
+Point REAL_ABS_POS at REAL_MUL_SYM
+hol_lib.50 real-requests.50 proof or appendix rejected
+
+taskset -c 21 python3 tests/goals-reals.py --current
+4db3a87c62ec9864bf3eacbc601077a5419423261292b8d9ea8ce4953079854c tests/real-current.50
+hol_lib.50 real-current.50 accepted 4 requests
+96c2a80e050b34d34357cb69d5010d521e0c1f8f58067c73ea46082cd733e93e build/hol_lib.50
+REAL_ADD_SYM 231065
+REAL_ADD_LID 231153
+REAL_MUL_SYM 231213
+REAL_ABS_POS 270240
+Additional declaration copies 24
+Operator swaps a%6-C a%5-B a%7-D
+hol_lib.50 real-current.50 exhausted the arena
+hol_lib.50 real-current.50 exhausted the instruction budget
+Point REAL_ABS_POS at REAL_MUL_SYM
+hol_lib.50 real-current.50 proof or appendix rejected
+
+Published proof and wrong answers
+----------------------------------
+
+taskset -c 20 python3 tests/requests-many-fermat.py --goals
+--save-hints 0 accepted 2 requests
+appendix 817 39021182e8f14f5c430fc765e763eb7b26f9791dfe3d7aeff4b84bdefefc259a claims [52629112, 20]
+--hints 0 accepted 2 requests
+--hints 100 rejected before the first proof claim (try --diagnose)
+
+taskset -c 20 python3 tests/goals-arithmetic.py
+--save-hints 0 accepted 8 requests
+appendix 2158 209de5d1e2bae8ad6d12e401292dab9b4c8c25f8d9446d1c284146cc76542cda
+REQUEST_EXP_ADD 824604
+REQUEST_MULT_ASSOC 16283
+REQUEST_DISTRIB 16185
+REQUEST_LE_ANTISYM 18286
+REQUEST_LE_REFL 18073
+REQUEST_ADD_ASSOC 14865
+REQUEST_ADD_SYM 14783
+REQUEST_FLT 52629112
+--hints 0 accepted 8 requests
+replace claim 16283 with 16185
+--hints 100 proof or appendix rejected after 52629114 claims
+
+Live entry audits
+-----------------
+
+See goals-index.txt for VM counts and profiles on the real requests.
+
+taskset -c 18 python3 tests/goals-entry.py
+VM_CHECKED src/general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+VM_CHECKED src/goals.inc 15 descriptors, direct file count 1
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 9 names
+BRIDGE_CHECKED 1057 proof bytes, 183 appendix bytes, 13 vectors
+GOALS_PASS 1118367 ticks, 964560 pair bytes, 0.008 s
+ENTRY_CHECKED 1240 bytes, 9 manifest rows, 44 disjoint regions
+RETURN_CHECKED stream count+1=3
+accepted 2 requests
+
+taskset -c 18 python3 tests/goals-entry.py --coin
+VM_CHECKED src/general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+VM_CHECKED src/goals.inc 16 descriptors, direct file count 1
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 11 names
+BRIDGE_CHECKED 13453 proof bytes, 600 appendix bytes, 14 vectors
+GOALS_PASS 13780631 ticks, 6832032 pair bytes, 0.092 s
+ENTRY_CHECKED 14053 bytes, 11 manifest rows, 45 disjoint regions
+RETURN_CHECKED stream count+1=3
+accepted 2 requests
+
+taskset -c 18 python3 tests/goals-entry.py --reals
+VM_CHECKED src/general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+VM_CHECKED src/goals.inc 62 descriptors, direct file count 1
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 301 names
+BRIDGE_CHECKED 37503246 proof bytes, 2370 appendix bytes, 60 vectors
+GOALS_PASS 36094442 ticks, 22750128 pair bytes, 0.191 s
+ENTRY_CHECKED 37505616 bytes, 301 manifest rows, 91 disjoint regions
+RETURN_CHECKED stream count+1=10
+accepted 9 requests
+VM_CHECKED src/goals.inc 63 descriptors, direct file count 1
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 301 names
+BRIDGE_CHECKED 37503246 proof bytes, 1471 appendix bytes, 61 vectors
+GOALS_PASS 1347468428 ticks, 472805232 pair bytes, 7.039 s
+ENTRY_CHECKED 37504717 bytes, 301 manifest rows, 92 disjoint regions
+RETURN_CHECKED stream count+1=5
+accepted 4 requests
+
+taskset -c 18 python3 tests/goals-entry.py --current
+VM_CHECKED src/general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+VM_CHECKED src/goals.inc 64 descriptors, direct file count 1
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 301 names
+BRIDGE_CHECKED 37503246 proof bytes, 9688 appendix bytes, 62 vectors
+GOALS_PASS 1542779345 ticks, 552138352 pair bytes, 8.877 s
+ENTRY_CHECKED 37512934 bytes, 301 manifest rows, 93 disjoint regions
+RETURN_CHECKED stream count+1=5
+accepted 4 requests
+
+taskset -c 18 python3 tests/goals-entry.py --fermat
+VM_CHECKED src/general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+VM_CHECKED src/goals.inc 32 descriptors, direct file count 1
+MAPPING_CHECKED 64424509440 bytes, 49696 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 3603 names
+BRIDGE_CHECKED 2032863302 proof bytes, 817 appendix bytes, 30 vectors
+GOALS_PASS 146132734 ticks, 57343520 pair bytes, 0.750 s
+ENTRY_CHECKED 2032864119 bytes, 3603 manifest rows, 61 disjoint regions
+RETURN_CHECKED stream count+1=3
+accepted 2 requests

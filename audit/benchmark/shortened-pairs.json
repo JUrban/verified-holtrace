@@ -1,0 +1,411 @@
+{
+  "cpu": 17,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "programs": [
+    {
+      "binary": "build/holtrace-20261122/holtrace-verify",
+      "sha256": "89f5ba894c30aabfec4fdee70f940fbb6b2d94d1f5803225e4c3915ff60ef0b4",
+      "image": "e96ed5f01adbe5edd791340e8ee3d161664484ccdaa49ea58775b64bb8850877"
+    },
+    {
+      "binary": "build/verified-holtrace",
+      "sha256": "b5c89f4575d6113d861264a63c9da70c96c9cf40976234dc8cbcf56d2f458c79",
+      "image": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f"
+    }
+  ],
+  "inputs": [
+    {
+      "file": "build/fermat-pruned.50",
+      "sha256": "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36",
+      "claims": 109639392,
+      "size": 3915837298
+    },
+    {
+      "file": "build/fermat-shortened.50",
+      "sha256": "1bc2eeeb0c72dbbd1c7be11d0c24356da3a42ae89384b3d9b8376411e4ba26d5",
+      "claims": 99098991,
+      "size": 3619267048
+    }
+  ],
+  "groups": [
+    [
+      {
+        "input": 0,
+        "program": 0,
+        "verdict": "verified 3915837298 bytes, 432453897 lines, 568791 types, 212606319 terms, 109639393 infs, 109639392 thms, 25 typedefs",
+        "wall_s": 133.278738507,
+        "user_s": 116.415676,
+        "sys_s": 16.61224,
+        "rss_kib": 23052332,
+        "pages": {
+          "elapsed_s": 45.046465949,
+          "anonymous_kib": 10978032,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5763001
+      },
+      {
+        "input": 0,
+        "program": 1,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 70.468606932,
+        "user_s": 56.999443,
+        "sys_s": 13.088724,
+        "rss_kib": 21136696,
+        "pages": {
+          "elapsed_s": 45.045493116,
+          "anonymous_kib": 12003484,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5244033
+      },
+      {
+        "input": 1,
+        "program": 1,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 70.357021686,
+        "user_s": 56.641271,
+        "sys_s": 13.328887,
+        "rss_kib": 20858088,
+        "pages": {
+          "elapsed_s": 45.044769873,
+          "anonymous_kib": 11744188,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5345109
+      },
+      {
+        "input": 1,
+        "program": 0,
+        "verdict": "verified 3619267048 bytes, 407316329 lines, 554788 types, 208563556 terms, 99098992 infs, 99098991 thms, 25 typedefs",
+        "wall_s": 128.109414697,
+        "user_s": 111.447929,
+        "sys_s": 16.383343,
+        "rss_kib": 22399148,
+        "pages": {
+          "elapsed_s": 45.044642035,
+          "anonymous_kib": 10579396,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5599866
+      }
+    ],
+    [
+      {
+        "input": 0,
+        "program": 1,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 74.354168825,
+        "user_s": 59.936666,
+        "sys_s": 13.91494,
+        "rss_kib": 21136696,
+        "pages": {
+          "elapsed_s": 45.045093188,
+          "anonymous_kib": 11246996,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5244858
+      },
+      {
+        "input": 1,
+        "program": 0,
+        "verdict": "verified 3619267048 bytes, 407316329 lines, 554788 types, 208563556 terms, 99098992 infs, 99098991 thms, 25 typedefs",
+        "wall_s": 126.846696985,
+        "user_s": 110.720678,
+        "sys_s": 15.866094,
+        "rss_kib": 22399148,
+        "pages": {
+          "elapsed_s": 45.044821884,
+          "anonymous_kib": 10579392,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5599761
+      },
+      {
+        "input": 0,
+        "program": 0,
+        "verdict": "verified 3915837298 bytes, 432453897 lines, 568791 types, 212606319 terms, 109639393 infs, 109639392 thms, 25 typedefs",
+        "wall_s": 136.464389272,
+        "user_s": 119.186065,
+        "sys_s": 17.047008,
+        "rss_kib": 23052332,
+        "pages": {
+          "elapsed_s": 45.045013543,
+          "anonymous_kib": 10913880,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5762999
+      },
+      {
+        "input": 1,
+        "program": 1,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 73.426257127,
+        "user_s": 59.418943,
+        "sys_s": 13.636609,
+        "rss_kib": 20858088,
+        "pages": {
+          "elapsed_s": 45.045515563,
+          "anonymous_kib": 11043252,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5345105
+      }
+    ],
+    [
+      {
+        "input": 1,
+        "program": 0,
+        "verdict": "verified 3619267048 bytes, 407316329 lines, 554788 types, 208563556 terms, 99098992 infs, 99098991 thms, 25 typedefs",
+        "wall_s": 127.42778085,
+        "user_s": 110.926474,
+        "sys_s": 16.284895,
+        "rss_kib": 22399148,
+        "pages": {
+          "elapsed_s": 45.045139294,
+          "anonymous_kib": 10579396,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5599762
+      },
+      {
+        "input": 1,
+        "program": 1,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 73.673436658,
+        "user_s": 60.062157,
+        "sys_s": 13.25049,
+        "rss_kib": 20858088,
+        "pages": {
+          "elapsed_s": 45.04525072,
+          "anonymous_kib": 10929792,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5345105
+      },
+      {
+        "input": 0,
+        "program": 1,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 72.773325151,
+        "user_s": 59.1344,
+        "sys_s": 13.262295,
+        "rss_kib": 21136696,
+        "pages": {
+          "elapsed_s": 45.044690121,
+          "anonymous_kib": 11533560,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5243942
+      },
+      {
+        "input": 0,
+        "program": 0,
+        "verdict": "verified 3915837298 bytes, 432453897 lines, 568791 types, 212606319 terms, 109639393 infs, 109639392 thms, 25 typedefs",
+        "wall_s": 136.995275981,
+        "user_s": 119.728054,
+        "sys_s": 17.062867,
+        "rss_kib": 23052332,
+        "pages": {
+          "elapsed_s": 45.045262333,
+          "anonymous_kib": 10813516,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5763002
+      }
+    ],
+    [
+      {
+        "input": 1,
+        "program": 1,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 76.161255275,
+        "user_s": 62.206225,
+        "sys_s": 13.600086,
+        "rss_kib": 20858088,
+        "pages": {
+          "elapsed_s": 45.044880689,
+          "anonymous_kib": 10584472,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5345187
+      },
+      {
+        "input": 0,
+        "program": 0,
+        "verdict": "verified 3915837298 bytes, 432453897 lines, 568791 types, 212606319 terms, 109639393 infs, 109639392 thms, 25 typedefs",
+        "wall_s": 136.373720345,
+        "user_s": 119.572567,
+        "sys_s": 16.573553,
+        "rss_kib": 23052332,
+        "pages": {
+          "elapsed_s": 45.045490099,
+          "anonymous_kib": 10808412,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5794481
+      },
+      {
+        "input": 1,
+        "program": 0,
+        "verdict": "verified 3619267048 bytes, 407316329 lines, 554788 types, 208563556 terms, 99098992 infs, 99098991 thms, 25 typedefs",
+        "wall_s": 128.731427161,
+        "user_s": 112.023722,
+        "sys_s": 16.457049,
+        "rss_kib": 22399144,
+        "pages": {
+          "elapsed_s": 45.044648252,
+          "anonymous_kib": 10579396,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5636683
+      },
+      {
+        "input": 0,
+        "program": 1,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 74.736442253,
+        "user_s": 60.046009,
+        "sys_s": 13.371548,
+        "rss_kib": 21135928,
+        "pages": {
+          "elapsed_s": 45.04507509,
+          "anonymous_kib": 10929152,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5244807
+      }
+    ],
+    [
+      {
+        "input": 0,
+        "program": 0,
+        "verdict": "verified 3915837298 bytes, 432453897 lines, 568791 types, 212606319 terms, 109639393 infs, 109639392 thms, 25 typedefs",
+        "wall_s": 136.018506636,
+        "user_s": 119.309793,
+        "sys_s": 16.485142,
+        "rss_kib": 23052332,
+        "pages": {
+          "elapsed_s": 45.045516031,
+          "anonymous_kib": 10976196,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5763007
+      },
+      {
+        "input": 1,
+        "program": 0,
+        "verdict": "verified 3619267048 bytes, 407316329 lines, 554788 types, 208563556 terms, 99098992 infs, 99098991 thms, 25 typedefs",
+        "wall_s": 135.098198186,
+        "user_s": 111.791765,
+        "sys_s": 18.369111,
+        "rss_kib": 22399148,
+        "pages": {
+          "elapsed_s": 45.044895367,
+          "anonymous_kib": 9696624,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5599759
+      },
+      {
+        "input": 0,
+        "program": 1,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 72.537175328,
+        "user_s": 58.978968,
+        "sys_s": 13.196874,
+        "rss_kib": 21136696,
+        "pages": {
+          "elapsed_s": 45.045581993,
+          "anonymous_kib": 11593000,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5243938
+      },
+      {
+        "input": 1,
+        "program": 1,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 73.680755058,
+        "user_s": 59.822765,
+        "sys_s": 13.507818,
+        "rss_kib": 20858088,
+        "pages": {
+          "elapsed_s": 45.04530287,
+          "anonymous_kib": 10920596,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5345117
+      }
+    ],
+    [
+      {
+        "input": 1,
+        "program": 1,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 76.572045065,
+        "user_s": 62.730627,
+        "sys_s": 13.46749,
+        "rss_kib": 20858088,
+        "pages": {
+          "elapsed_s": 45.045439507,
+          "anonymous_kib": 10539696,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5346099
+      },
+      {
+        "input": 0,
+        "program": 1,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 74.548900886,
+        "user_s": 60.656974,
+        "sys_s": 13.520434,
+        "rss_kib": 21136696,
+        "pages": {
+          "elapsed_s": 45.045267207,
+          "anonymous_kib": 11108948,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5244014
+      },
+      {
+        "input": 1,
+        "program": 0,
+        "verdict": "verified 3619267048 bytes, 407316329 lines, 554788 types, 208563556 terms, 99098992 infs, 99098991 thms, 25 typedefs",
+        "wall_s": 130.563777438,
+        "user_s": 114.02348,
+        "sys_s": 16.32109,
+        "rss_kib": 22399148,
+        "pages": {
+          "elapsed_s": 45.04525919,
+          "anonymous_kib": 10579392,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5664939
+      },
+      {
+        "input": 0,
+        "program": 0,
+        "verdict": "verified 3915837298 bytes, 432453897 lines, 568791 types, 212606319 terms, 109639393 infs, 109639392 thms, 25 typedefs",
+        "wall_s": 136.708425567,
+        "user_s": 120.316375,
+        "sys_s": 16.173378,
+        "rss_kib": 23052332,
+        "pages": {
+          "elapsed_s": 45.045329267,
+          "anonymous_kib": 10971424,
+          "anon_huge_kib": 0
+        },
+        "minor_faults": 5767466
+      }
+    ]
+  ],
+  "page_advice": false,
+  "sample_delay": 45
+}

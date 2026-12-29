@@ -1,0 +1,63 @@
+{
+  "theorem": "HT_START_TASK_MACHINE",
+  "theorem_image": "f07f130415120878937e38c1dde33c5f4f29f7956b6c633ca33ad3d466775b99",
+  "checking_image": "f07f130415120878937e38c1dde33c5f4f29f7956b6c633ca33ad3d466775b99",
+  "task": "0de5f866314af0a978a0a40085e5ddf8267a5b041c92649544d0033e0b53cba7",
+  "signature": {
+    "wall_s": 2606.98,
+    "user_s": 2601.36,
+    "sys_s": 2.78,
+    "rss_kib": 1611312,
+    "marker": "MACHINE_CHECKED",
+    "ml_files": 1190,
+    "ml_list_sha256": "ba082d49bd4c774ebe1314385e91649752ced185b8dd7337df06dfab057c19d5",
+    "theorem_source_sha256": "a06cbc6a4f02ba5a69976b5f120980803f37eae1038895c5734aecf0d1cb7b0c",
+    "log_sha256": "4f0fe628f7589f803da5edea5cd9741b2dfc60b62100591c61c7266d42e0fb11"
+  },
+  "export": {
+    "wall_s": 5764.0,
+    "user_s": 5752.83,
+    "sys_s": 7.94,
+    "rss_kib": 4291156,
+    "marker": "MACHINE_CHECKED",
+    "ml_files": 1190,
+    "ml_list_sha256": "ba082d49bd4c774ebe1314385e91649752ced185b8dd7337df06dfab057c19d5",
+    "theorem_source_sha256": "a06cbc6a4f02ba5a69976b5f120980803f37eae1038895c5734aecf0d1cb7b0c",
+    "log_sha256": "9379f48850344789845f12290b78b3d43163a0aa700f824538ab9f56f6900f75"
+  },
+  "raw": {
+    "bytes": 1001729774,
+    "terms": 57828514,
+    "claims": 30932892,
+    "term_depth": 6978,
+    "body_depth": 6971,
+    "line": 113255298,
+    "over_1024": 318
+  },
+  "raw_root": "/#HT_START_TASK_MACHINE",
+  "raw_sha256": "1cce59c92b9a299dcb43bc6a1ab7bb9762e5c480d38be3c63b54805d64437739",
+  "reference_sha256": "89f5ba894c30aabfec4fdee70f940fbb6b2d94d1f5803225e4c3915ff60ef0b4",
+  "reference": {
+    "verdict": "verified 1001729774 bytes, 119810696 lines, 116396 types, 57828514 terms, 30932892 infs, 30932892 thms, 59 typedefs",
+    "wall_s": 32.165029892,
+    "minor_faults": 1542774,
+    "user_s": 27.824229,
+    "sys_s": 4.289881,
+    "rss_kib": 6170796
+  },
+  "prune": {
+    "wall_s": 35.09,
+    "user_s": 31.45,
+    "sys_s": 3.58,
+    "rss_kib": 2360108
+  },
+  "pruned_sha256": "a92ca7c7cf3dbb0d32342ac573323c9e276e5eb64977ba1f7dbb51d153299773",
+  "entry": "ENTRY_CHECKED 482301213 bytes, 3410 manifest rows, 1848 disjoint regions",
+  "controls": [
+    "x86 vector 1225 word 3686, RIP -> RSP, rejected with 590 pins remaining",
+    "bytes vector 1798 word 1365, BIT0 -> BIT1, rejected with 17 pins remaining",
+    "goal vector 0 word 98896, RAX -> RBX, rejected with 0 pins remaining"
+  ],
+  "hol_light": "18bf208633d206f69a63d7691630ed5ade0626fb",
+  "s2n_bignum": "662afc22c16f59e8c75d58b126958dc07be496a3"
+}

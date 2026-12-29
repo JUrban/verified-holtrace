@@ -1,0 +1,717 @@
+{
+  "cpu": 18,
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "inputs": [
+    {
+      "file": "prime.50",
+      "sha256": "dc599c79208c6d90934680bfe99c1a973fcf9ab1c011af730e40251689c12631",
+      "extracted_sha256": "686b5dec3ac800c116155211a8df6e3e15bf22d8f6b7ef83e784c1f17c3f1200",
+      "modes": {
+        "named": {
+          "mode": "named",
+          "terms": 176338,
+          "claims": 91068,
+          "nodes": 176338,
+          "abstractions": 7203,
+          "naive_visits": 279312,
+          "visits": 0,
+          "skips": 0,
+          "hits": 0,
+          "probes": 59628,
+          "collisions": 59628,
+          "checked_sets": 0,
+          "deletes": 0,
+          "free_checks": 0,
+          "id_digest": "93355ab5ea1fbc0d",
+          "samples": [
+            {
+              "project_s": 0.010255,
+              "sets_s": 0.0,
+              "rss_kib": 16428
+            },
+            {
+              "project_s": 0.005611,
+              "sets_s": 0.0,
+              "rss_kib": 16428
+            },
+            {
+              "project_s": 0.005639,
+              "sets_s": 0.0,
+              "rss_kib": 16428
+            },
+            {
+              "project_s": 0.005609,
+              "sets_s": 0.0,
+              "rss_kib": 16428
+            },
+            {
+              "project_s": 0.00562,
+              "sets_s": 0.0,
+              "rss_kib": 16428
+            }
+          ],
+          "median_project_s": 0.00562,
+          "median_sets_s": 0.0
+        },
+        "naive": {
+          "mode": "naive",
+          "terms": 176338,
+          "claims": 91068,
+          "nodes": 198228,
+          "abstractions": 7203,
+          "naive_visits": 279312,
+          "visits": 279312,
+          "skips": 0,
+          "hits": 0,
+          "probes": 128638,
+          "collisions": 84692,
+          "checked_sets": 67666,
+          "deletes": 10247,
+          "free_checks": 726,
+          "id_digest": "dd969b4980a52f04",
+          "samples": [
+            {
+              "project_s": 0.00891,
+              "sets_s": 0.001533,
+              "rss_kib": 16428
+            },
+            {
+              "project_s": 0.008755,
+              "sets_s": 0.001415,
+              "rss_kib": 16428
+            },
+            {
+              "project_s": 0.008744,
+              "sets_s": 0.00143,
+              "rss_kib": 16428
+            },
+            {
+              "project_s": 0.008748,
+              "sets_s": 0.001415,
+              "rss_kib": 16428
+            },
+            {
+              "project_s": 0.008733,
+              "sets_s": 0.001423,
+              "rss_kib": 16428
+            }
+          ],
+          "median_project_s": 0.008748,
+          "median_sets_s": 0.001423
+        },
+        "memo": {
+          "mode": "memo",
+          "terms": 176338,
+          "claims": 91068,
+          "nodes": 198228,
+          "abstractions": 7203,
+          "naive_visits": 279312,
+          "visits": 131300,
+          "skips": 0,
+          "hits": 16084,
+          "probes": 92722,
+          "collisions": 78568,
+          "checked_sets": 67666,
+          "deletes": 10247,
+          "free_checks": 726,
+          "id_digest": "dd969b4980a52f04",
+          "samples": [
+            {
+              "project_s": 0.008532,
+              "sets_s": 0.001491,
+              "rss_kib": 16428
+            },
+            {
+              "project_s": 0.008553,
+              "sets_s": 0.001425,
+              "rss_kib": 16428
+            },
+            {
+              "project_s": 0.008522,
+              "sets_s": 0.001423,
+              "rss_kib": 16428
+            },
+            {
+              "project_s": 0.008513,
+              "sets_s": 0.001416,
+              "rss_kib": 16428
+            },
+            {
+              "project_s": 0.008495,
+              "sets_s": 0.001435,
+              "rss_kib": 16428
+            }
+          ],
+          "median_project_s": 0.008522,
+          "median_sets_s": 0.001425
+        },
+        "skip": {
+          "mode": "skip",
+          "terms": 176338,
+          "claims": 91068,
+          "nodes": 198228,
+          "abstractions": 7203,
+          "naive_visits": 279312,
+          "visits": 117876,
+          "skips": 45629,
+          "hits": 0,
+          "probes": 128638,
+          "collisions": 84692,
+          "checked_sets": 67666,
+          "deletes": 10247,
+          "free_checks": 726,
+          "id_digest": "dd969b4980a52f04",
+          "samples": [
+            {
+              "project_s": 0.008145,
+              "sets_s": 0.001414,
+              "rss_kib": 16428
+            },
+            {
+              "project_s": 0.007882,
+              "sets_s": 0.001488,
+              "rss_kib": 16428
+            },
+            {
+              "project_s": 0.007804,
+              "sets_s": 0.001412,
+              "rss_kib": 16428
+            },
+            {
+              "project_s": 0.007876,
+              "sets_s": 0.001415,
+              "rss_kib": 16428
+            },
+            {
+              "project_s": 0.007827,
+              "sets_s": 0.001419,
+              "rss_kib": 16428
+            }
+          ],
+          "median_project_s": 0.007876,
+          "median_sets_s": 0.001415
+        },
+        "both": {
+          "mode": "both",
+          "terms": 176338,
+          "claims": 91068,
+          "nodes": 198228,
+          "abstractions": 7203,
+          "naive_visits": 279312,
+          "visits": 69182,
+          "skips": 23850,
+          "hits": 7565,
+          "probes": 92563,
+          "collisions": 78527,
+          "checked_sets": 67666,
+          "deletes": 10247,
+          "free_checks": 726,
+          "id_digest": "dd969b4980a52f04",
+          "samples": [
+            {
+              "project_s": 0.00787,
+              "sets_s": 0.001421,
+              "rss_kib": 16428
+            },
+            {
+              "project_s": 0.007898,
+              "sets_s": 0.001421,
+              "rss_kib": 16428
+            },
+            {
+              "project_s": 0.007901,
+              "sets_s": 0.001417,
+              "rss_kib": 16428
+            },
+            {
+              "project_s": 0.007886,
+              "sets_s": 0.001429,
+              "rss_kib": 16428
+            },
+            {
+              "project_s": 0.007878,
+              "sets_s": 0.001412,
+              "rss_kib": 16428
+            }
+          ],
+          "median_project_s": 0.007886,
+          "median_sets_s": 0.001421
+        }
+      }
+    },
+    {
+      "file": "seg.0001.50",
+      "sha256": "6147c56886dc2c4e376439a2e3bc34c2627550adb8805aaf9686fbccae4e3529",
+      "extracted_sha256": "bb6299d4c22ebc614e6c536d089f8edb35ec6d00583442f39eed8fea6c932664",
+      "modes": {
+        "named": {
+          "mode": "named",
+          "terms": 20114456,
+          "claims": 11161282,
+          "nodes": 20114456,
+          "abstractions": 1023448,
+          "naive_visits": 83521002,
+          "visits": 0,
+          "skips": 0,
+          "hits": 0,
+          "probes": 6017983,
+          "collisions": 6017983,
+          "checked_sets": 0,
+          "deletes": 0,
+          "free_checks": 0,
+          "id_digest": "53953d5a580c179c",
+          "samples": [
+            {
+              "project_s": 1.729938,
+              "sets_s": 0.0,
+              "rss_kib": 932588
+            },
+            {
+              "project_s": 1.733143,
+              "sets_s": 0.0,
+              "rss_kib": 932588
+            },
+            {
+              "project_s": 1.78273,
+              "sets_s": 0.0,
+              "rss_kib": 932588
+            },
+            {
+              "project_s": 1.727904,
+              "sets_s": 0.0,
+              "rss_kib": 932588
+            },
+            {
+              "project_s": 1.790695,
+              "sets_s": 0.0,
+              "rss_kib": 932588
+            }
+          ],
+          "median_project_s": 1.733143,
+          "median_sets_s": 0.0
+        },
+        "naive": {
+          "mode": "naive",
+          "terms": 20114456,
+          "claims": 11161282,
+          "nodes": 23525484,
+          "abstractions": 1023448,
+          "naive_visits": 83521002,
+          "visits": 83521002,
+          "skips": 0,
+          "hits": 0,
+          "probes": 16992695,
+          "collisions": 9395769,
+          "checked_sets": 8435605,
+          "deletes": 1897757,
+          "free_checks": 128646,
+          "id_digest": "a7a81b6c780aa189",
+          "samples": [
+            {
+              "project_s": 2.845644,
+              "sets_s": 0.280648,
+              "rss_kib": 1073256
+            },
+            {
+              "project_s": 2.858975,
+              "sets_s": 0.283262,
+              "rss_kib": 1073260
+            },
+            {
+              "project_s": 2.90429,
+              "sets_s": 0.281378,
+              "rss_kib": 1073260
+            },
+            {
+              "project_s": 2.841355,
+              "sets_s": 0.281984,
+              "rss_kib": 1073260
+            },
+            {
+              "project_s": 2.974584,
+              "sets_s": 0.288065,
+              "rss_kib": 1073260
+            }
+          ],
+          "median_project_s": 2.858975,
+          "median_sets_s": 0.281984
+        },
+        "memo": {
+          "mode": "memo",
+          "terms": 20114456,
+          "claims": 11161282,
+          "nodes": 23525484,
+          "abstractions": 1023448,
+          "naive_visits": 83521002,
+          "visits": 27067676,
+          "skips": 0,
+          "hits": 3919557,
+          "probes": 9991032,
+          "collisions": 8425661,
+          "checked_sets": 8435605,
+          "deletes": 1897757,
+          "free_checks": 128646,
+          "id_digest": "a7a81b6c780aa189",
+          "samples": [
+            {
+              "project_s": 3.122117,
+              "sets_s": 0.280424,
+              "rss_kib": 1138664
+            },
+            {
+              "project_s": 3.218179,
+              "sets_s": 0.282167,
+              "rss_kib": 1138664
+            },
+            {
+              "project_s": 3.157032,
+              "sets_s": 0.281898,
+              "rss_kib": 1138664
+            },
+            {
+              "project_s": 3.102751,
+              "sets_s": 0.281523,
+              "rss_kib": 1138664
+            },
+            {
+              "project_s": 3.237381,
+              "sets_s": 0.285987,
+              "rss_kib": 1138664
+            }
+          ],
+          "median_project_s": 3.157032,
+          "median_sets_s": 0.281898
+        },
+        "skip": {
+          "mode": "skip",
+          "terms": 20114456,
+          "claims": 11161282,
+          "nodes": 23525484,
+          "abstractions": 1023448,
+          "naive_visits": 83521002,
+          "visits": 20489835,
+          "skips": 8222060,
+          "hits": 0,
+          "probes": 16992695,
+          "collisions": 9395769,
+          "checked_sets": 8435605,
+          "deletes": 1897757,
+          "free_checks": 128646,
+          "id_digest": "a7a81b6c780aa189",
+          "samples": [
+            {
+              "project_s": 2.495924,
+              "sets_s": 0.287275,
+              "rss_kib": 1073256
+            },
+            {
+              "project_s": 2.489277,
+              "sets_s": 0.288557,
+              "rss_kib": 1073260
+            },
+            {
+              "project_s": 2.48337,
+              "sets_s": 0.28748,
+              "rss_kib": 1073256
+            },
+            {
+              "project_s": 2.485393,
+              "sets_s": 0.287644,
+              "rss_kib": 1073252
+            },
+            {
+              "project_s": 2.539532,
+              "sets_s": 0.288117,
+              "rss_kib": 1073260
+            }
+          ],
+          "median_project_s": 2.489277,
+          "median_sets_s": 0.287644
+        },
+        "both": {
+          "mode": "both",
+          "terms": 20114456,
+          "claims": 11161282,
+          "nodes": 23525484,
+          "abstractions": 1023448,
+          "naive_visits": 83521002,
+          "visits": 10213209,
+          "skips": 3589458,
+          "hits": 1227178,
+          "probes": 9936313,
+          "collisions": 8412414,
+          "checked_sets": 8435605,
+          "deletes": 1897757,
+          "free_checks": 128646,
+          "id_digest": "a7a81b6c780aa189",
+          "samples": [
+            {
+              "project_s": 2.621119,
+              "sets_s": 0.286731,
+              "rss_kib": 1138668
+            },
+            {
+              "project_s": 2.622574,
+              "sets_s": 0.288066,
+              "rss_kib": 1138664
+            },
+            {
+              "project_s": 2.621953,
+              "sets_s": 0.287756,
+              "rss_kib": 1138668
+            },
+            {
+              "project_s": 2.670539,
+              "sets_s": 0.287947,
+              "rss_kib": 1138664
+            },
+            {
+              "project_s": 2.603445,
+              "sets_s": 0.287834,
+              "rss_kib": 1138664
+            }
+          ],
+          "median_project_s": 2.621953,
+          "median_sets_s": 0.287834
+        }
+      }
+    },
+    {
+      "file": "first-pruned.50",
+      "sha256": "989aaf962b959927b5eed1f53d8d40410d3fbaa0673643be7503284b94ac3104",
+      "extracted_sha256": "97ef42a8706a172edf789288cb48767d155af0c324f5aea172fc9aa3bb120265",
+      "modes": {
+        "named": {
+          "mode": "named",
+          "terms": 12852049,
+          "claims": 6739925,
+          "nodes": 12852049,
+          "abstractions": 610083,
+          "naive_visits": 53478804,
+          "visits": 0,
+          "skips": 0,
+          "hits": 0,
+          "probes": 4920413,
+          "collisions": 4920413,
+          "checked_sets": 0,
+          "deletes": 0,
+          "free_checks": 0,
+          "id_digest": "80a50f5e7100bee9",
+          "samples": [
+            {
+              "project_s": 1.102464,
+              "sets_s": 0.0,
+              "rss_kib": 572180
+            },
+            {
+              "project_s": 1.079582,
+              "sets_s": 0.0,
+              "rss_kib": 572184
+            },
+            {
+              "project_s": 1.131572,
+              "sets_s": 0.0,
+              "rss_kib": 572180
+            },
+            {
+              "project_s": 1.124175,
+              "sets_s": 0.0,
+              "rss_kib": 572180
+            },
+            {
+              "project_s": 1.106097,
+              "sets_s": 0.0,
+              "rss_kib": 572180
+            }
+          ],
+          "median_project_s": 1.106097,
+          "median_sets_s": 0.0
+        },
+        "naive": {
+          "mode": "naive",
+          "terms": 12852049,
+          "claims": 6739925,
+          "nodes": 15604589,
+          "abstractions": 610083,
+          "naive_visits": 53478804,
+          "visits": 53478804,
+          "skips": 0,
+          "hits": 0,
+          "probes": 13926280,
+          "collisions": 8295723,
+          "checked_sets": 5007879,
+          "deletes": 945821,
+          "free_checks": 108787,
+          "id_digest": "22332ac4884e9078",
+          "samples": [
+            {
+              "project_s": 1.94575,
+              "sets_s": 0.185062,
+              "rss_kib": 668052
+            },
+            {
+              "project_s": 1.900711,
+              "sets_s": 0.184431,
+              "rss_kib": 668056
+            },
+            {
+              "project_s": 1.96267,
+              "sets_s": 0.184645,
+              "rss_kib": 668056
+            },
+            {
+              "project_s": 1.982235,
+              "sets_s": 0.184229,
+              "rss_kib": 668052
+            },
+            {
+              "project_s": 1.943018,
+              "sets_s": 0.183753,
+              "rss_kib": 668056
+            }
+          ],
+          "median_project_s": 1.94575,
+          "median_sets_s": 0.184431
+        },
+        "memo": {
+          "mode": "memo",
+          "terms": 12852049,
+          "claims": 6739925,
+          "nodes": 15604589,
+          "abstractions": 610083,
+          "naive_visits": 53478804,
+          "visits": 17538210,
+          "skips": 0,
+          "hits": 2401316,
+          "probes": 8541915,
+          "collisions": 7456817,
+          "checked_sets": 5007879,
+          "deletes": 945821,
+          "free_checks": 108787,
+          "id_digest": "22332ac4884e9078",
+          "samples": [
+            {
+              "project_s": 2.047765,
+              "sets_s": 0.18525,
+              "rss_kib": 700308
+            },
+            {
+              "project_s": 2.016254,
+              "sets_s": 0.18494,
+              "rss_kib": 700308
+            },
+            {
+              "project_s": 2.059032,
+              "sets_s": 0.184234,
+              "rss_kib": 700312
+            },
+            {
+              "project_s": 2.070634,
+              "sets_s": 0.186379,
+              "rss_kib": 700308
+            },
+            {
+              "project_s": 2.07897,
+              "sets_s": 0.18738,
+              "rss_kib": 700312
+            }
+          ],
+          "median_project_s": 2.059032,
+          "median_sets_s": 0.18525
+        },
+        "skip": {
+          "mode": "skip",
+          "terms": 12852049,
+          "claims": 6739925,
+          "nodes": 15604589,
+          "abstractions": 610083,
+          "naive_visits": 53478804,
+          "visits": 15371438,
+          "skips": 6082789,
+          "hits": 0,
+          "probes": 13926280,
+          "collisions": 8295723,
+          "checked_sets": 5007879,
+          "deletes": 945821,
+          "free_checks": 108787,
+          "id_digest": "22332ac4884e9078",
+          "samples": [
+            {
+              "project_s": 1.713516,
+              "sets_s": 0.185025,
+              "rss_kib": 668056
+            },
+            {
+              "project_s": 1.671178,
+              "sets_s": 0.19457,
+              "rss_kib": 668052
+            },
+            {
+              "project_s": 1.679278,
+              "sets_s": 0.193696,
+              "rss_kib": 668052
+            },
+            {
+              "project_s": 1.743097,
+              "sets_s": 0.184569,
+              "rss_kib": 668052
+            },
+            {
+              "project_s": 1.815942,
+              "sets_s": 0.19614,
+              "rss_kib": 668052
+            }
+          ],
+          "median_project_s": 1.713516,
+          "median_sets_s": 0.193696
+        },
+        "both": {
+          "mode": "both",
+          "terms": 12852049,
+          "claims": 6739925,
+          "nodes": 15604589,
+          "abstractions": 610083,
+          "naive_visits": 53478804,
+          "visits": 7577882,
+          "skips": 2579827,
+          "hits": 910524,
+          "probes": 8494863,
+          "collisions": 7443782,
+          "checked_sets": 5007879,
+          "deletes": 945821,
+          "free_checks": 108787,
+          "id_digest": "22332ac4884e9078",
+          "samples": [
+            {
+              "project_s": 1.743614,
+              "sets_s": 0.184019,
+              "rss_kib": 700308
+            },
+            {
+              "project_s": 1.774357,
+              "sets_s": 0.184336,
+              "rss_kib": 700308
+            },
+            {
+              "project_s": 1.749571,
+              "sets_s": 0.18541,
+              "rss_kib": 700308
+            },
+            {
+              "project_s": 1.812232,
+              "sets_s": 0.184457,
+              "rss_kib": 700308
+            },
+            {
+              "project_s": 1.793102,
+              "sets_s": 0.183936,
+              "rss_kib": 700308
+            }
+          ],
+          "median_project_s": 1.774357,
+          "median_sets_s": 0.184336
+        }
+      }
+    }
+  ]
+}

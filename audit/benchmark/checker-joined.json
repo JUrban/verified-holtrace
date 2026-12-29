@@ -1,0 +1,29 @@
+{
+  "cpu": 13,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "binary": "build/verified-holtrace",
+  "sha256": "b5c89f4575d6113d861264a63c9da70c96c9cf40976234dc8cbcf56d2f458c79",
+  "image": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f",
+  "file": "build/joined.50",
+  "size": 6775192809,
+  "source": "cbcc78988ae79518a2a15759b0d2c2f085ea616a8126a61fa10c1a37830b0a2a",
+  "verdict": "accepted fermat statement with 26 declaration checks",
+  "huge_pages": true,
+  "sample": {
+    "wall_s": 146.135034432,
+    "user_s": 96.370717,
+    "sys_s": 45.78844,
+    "rss_kib": 34385588,
+    "pages": {
+      "elapsed_s": 65.069876378,
+      "anonymous_kib": 17556704,
+      "anon_huge_kib": 15243264
+    },
+    "minor_faults": 1706150
+  }
+}

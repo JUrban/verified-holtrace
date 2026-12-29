@@ -1,0 +1,106 @@
+Self-check launcher test on 20 December 2026
+
+Two QEMU 8.2.2 x86-64 guests, each with 7 GiB of RAM (-m 7168),
+one emulated CPU, Linux 6.8.0-31-generic, no swap, overcommit_memory=0.
+One guest per published proof, same kernel and guest setup for both.
+These are functional tests. The guest shutdown timestamps are not benchmarks.
+
+Each guest ran the self-check executables from the host with the same
+proof and task. The first launcher came from self-check-v1 (b09e4882).
+The second uses MAP_NORESERVE for large tables in both page modes.
+All four .ht_start sections have SHA-256
+f07f130415120878937e38c1dde33c5f4f29f7956b6c633ca33ad3d466775b99
+SHA-256 of the new src/typed_launch.c
+2746c2980f302a6728acf44f4152582ac380a2cef1fa26fac9d6d7fa4b086dad
+
+Commands inside each guest, in order
+
+/old machine /proof
+truncate -s $(stat -c %s /proof) /missinglf
+/current machine /missinglf
+/current --huge-pages machine /missinglf
+/current machine /proof
+
+The sparse file has no final newline. The launcher checks that after it
+maps the tables. The last process was sampled via /proc/PID/status every
+15 seconds, so the last VmHWM sample can miss the final peak.
+
+Release proof
+
+99708fa5aa62e0109920fb1a19e24698c1e9e616656f33633205f3713feed9ff  /proof
+73107ed50a630d2c9ca809dbdfb4572496bafe40e074e03d4c33b80b48fb5481  /old
+f6705760cec23229bfa897e51121aea0bc6813707856daae07b60910aef0cb30  /current
+
+Starting
+6.8.0-31-generic
+MemTotal:        7099840 kB
+SwapTotal:             0 kB
+overcommit=0
+-rwxrwxr-x    1 1001     1001     155211736 Dec 20 07:43 /current
+-rwxrwxr-x    1 1001     1001     155211600 Dec 20 07:43 /old
+-rw-rw-r--    1 1001     1001     482293734 Dec 20 07:43 /proof
+old exit=111
+malformed exit=100
+malformed-thp exit=100
+VmPeak:	  151960 kB
+VmHWM:	     256 kB
+VmPeak:	61932804 kB
+VmHWM:	  893952 kB
+VmPeak:	61932804 kB
+VmHWM:	 1191936 kB
+VmPeak:	61932804 kB
+VmHWM:	 1421568 kB
+VmPeak:	61932804 kB
+VmHWM:	 1626368 kB
+VmPeak:	61932804 kB
+VmHWM:	 1857536 kB
+VmPeak:	61932804 kB
+VmHWM:	 2145152 kB
+VmPeak:	61932804 kB
+VmHWM:	 2424832 kB
+VmPeak:	61932804 kB
+VmHWM:	 2708992 kB
+VmPeak:	61932804 kB
+VmHWM:	 3035904 kB
+accepted machine statement with 1814 declaration checks
+current exit=0
+[  147.110019] reboot: Power down
+
+Larger-stack proof
+
+a92ca7c7cf3dbb0d32342ac573323c9e276e5eb64977ba1f7dbb51d153299773  /proof
+16a193ccc7a54e1dc97d5a32b04e93629b7db622fb142a6abd8c94ab87c395dc  /old
+5cf8b4df6d0eafbc903849faf98d09a2b9d3fc30f60a2b60bc34acd933762f35  /current
+
+Starting
+6.8.0-31-generic
+MemTotal:        7099848 kB
+SwapTotal:             0 kB
+overcommit=0
+-rwxrwxr-x    1 1001     1001     155215832 Dec 20 07:43 /current
+-rwxrwxr-x    1 1001     1001     155215696 Dec 20 07:43 /old
+-rw-rw-r--    1 1001     1001     482301213 Dec 20 07:43 /proof
+old exit=111
+malformed exit=100
+malformed-thp exit=100
+VmPeak:	  151968 kB
+VmHWM:	     256 kB
+VmPeak:	61933112 kB
+VmHWM:	  910080 kB
+VmPeak:	61933112 kB
+VmHWM:	 1226240 kB
+VmPeak:	61933112 kB
+VmHWM:	 1456896 kB
+VmPeak:	61933112 kB
+VmHWM:	 1650688 kB
+VmPeak:	61933112 kB
+VmHWM:	 1863040 kB
+VmPeak:	61933112 kB
+VmHWM:	 2146816 kB
+VmPeak:	61933112 kB
+VmHWM:	 2426368 kB
+VmPeak:	61933112 kB
+VmHWM:	 2715136 kB
+accepted machine statement with 1814 declaration checks
+current exit=0
+[  146.545936] reboot: Power down

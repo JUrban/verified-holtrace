@@ -1,0 +1,195 @@
+{
+  "source": "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36",
+  "image": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f",
+  "sequents": {
+    "bytes": 3915837298,
+    "terms": 212606319,
+    "types": 568791,
+    "claims": 109639392,
+    "cells": 234489498,
+    "E": {
+      "members": 26163906,
+      "edges": 11544403,
+      "in_chains": 18206946,
+      "with_beta": 0,
+      "components": 6662543,
+      "largest": 7688
+    },
+    "EF": {
+      "members": 29022070,
+      "edges": 14879566,
+      "in_chains": 21542272,
+      "with_beta": 0,
+      "components": 6662706,
+      "largest": 7688
+    },
+    "V": {
+      "members": 10881737,
+      "edges": 1373638,
+      "in_chains": 2492206,
+      "with_beta": 0,
+      "components": 1118568,
+      "largest": 460
+    },
+    "Bs": {
+      "members": 3582842,
+      "edges": 555891,
+      "in_chains": 1111782,
+      "with_beta": 1111782,
+      "components": 555891,
+      "largest": 2
+    },
+    "BsV": {
+      "members": 14464579,
+      "edges": 2042129,
+      "in_chains": 3774731,
+      "with_beta": 1226062,
+      "components": 1732602,
+      "largest": 460
+    },
+    "EFVBs": {
+      "members": 43486649,
+      "edges": 36032248,
+      "in_chains": 39833790,
+      "with_beta": 2548652,
+      "components": 3801542,
+      "largest": 227594
+    },
+    "EFVBsP": {
+      "members": 67994786,
+      "edges": 57449015,
+      "in_chains": 63773279,
+      "with_beta": 11923092,
+      "components": 6324264,
+      "largest": 428774
+    },
+    "STs": {
+      "members": 29576826,
+      "edges": 282419,
+      "in_chains": 554377,
+      "with_beta": 0,
+      "components": 271958,
+      "largest": 26
+    },
+    "distinct_types": 568791,
+    "distinct_named": 212606319,
+    "distinct_projected": 209593468,
+    "ordered_named": {
+      "duplicates": 8157493,
+      "closed": 5537255
+    },
+    "set_named": {
+      "duplicates": 8157493,
+      "closed": 5537255
+    },
+    "set_alpha": {
+      "duplicates": 8825409,
+      "closed": 6057149
+    }
+  },
+  "rewrites": {
+    "bytes": 3915837298,
+    "terms": 212606319,
+    "claims": 109639392,
+    "both_refl_E": 216435,
+    "either_refl_V": 125465,
+    "left_refl_P": 104,
+    "replacements": 670680,
+    "rules": {
+      "A": [
+        25,
+        0
+      ],
+      "B": [
+        2313718,
+        0
+      ],
+      "C": [
+        3557,
+        0
+      ],
+      "D": [
+        25,
+        0
+      ],
+      "E": [
+        26163906,
+        623135
+      ],
+      "F": [
+        2858164,
+        29768
+      ],
+      "P": [
+        24508137,
+        11730
+      ],
+      "R": [
+        3958241,
+        0
+      ],
+      "S": [
+        29029420,
+        1863
+      ],
+      "T": [
+        547406,
+        1409
+      ],
+      "U": [
+        926542,
+        0
+      ],
+      "V": [
+        10881737,
+        2775
+      ],
+      "X": [
+        3,
+        0
+      ],
+      "Z": [
+        8448511,
+        0
+      ]
+    }
+  },
+  "reflexive": {
+    "sha256": "ac79ceb856b783727a8f85cbc6deb61547e42a4191bb1b19f755d1ded9e318d8",
+    "reference": "verified 3893204411 bytes, 429469430 lines, 558511 types, 211336998 terms, 108786960 infs, 108786959 thms, 25 typedefs",
+    "checker": "accepted fermat statement with 26 declaration checks",
+    "bytes": 3893204411,
+    "lines": 429469430,
+    "types": 558511,
+    "terms": 211336998,
+    "inferences": 108786960,
+    "claims": 108786959,
+    "subsets": 25
+  },
+  "sharing": {
+    "redirected": 42577278,
+    "sha256": "78309b6af6b71a6cde306d375934cbda6977e9b9548727c60209f40b0a05f910",
+    "reference": "verified 3638637062 bytes, 410040309 lines, 564597 types, 209803143 terms, 99836284 infs, 99836283 thms, 25 typedefs",
+    "checker": "accepted fermat statement with 26 declaration checks",
+    "bytes": 3638637062,
+    "lines": 410040309,
+    "types": 564597,
+    "terms": 209803143,
+    "inferences": 99836284,
+    "claims": 99836283,
+    "subsets": 25
+  },
+  "combined": {
+    "redirected": 41988788,
+    "sha256": "1bc2eeeb0c72dbbd1c7be11d0c24356da3a42ae89384b3d9b8376411e4ba26d5",
+    "reference": "verified 3619267048 bytes, 407316329 lines, 554788 types, 208563556 terms, 99098992 infs, 99098991 thms, 25 typedefs",
+    "checker": "accepted fermat statement with 26 declaration checks",
+    "bytes": 3619267048,
+    "lines": 407316329,
+    "types": 554788,
+    "terms": 208563556,
+    "inferences": 99098992,
+    "claims": 99098991,
+    "subsets": 25
+  }
+}

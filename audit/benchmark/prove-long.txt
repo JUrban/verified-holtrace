@@ -1,0 +1,104 @@
+Long walks, clean HOL Light replay on x86-64 Linux, 2026-12-28 UTC
+
+git archive b2f72f514fb81a8fa2d39de9f0cb2b05af933c64
+hol-light 18bf208633d206f69a63d7691630ed5ade0626fb
+s2n-bignum 662afc22c16f59e8c75d58b126958dc07be496a3
+Zarith 667d742948914aa1f80d5ad5abb98bc412335e51
+
+Fresh HOL process with existing dependencies and a private copy of
+s2n-bignum. Other jobs shared the host. Timing includes the build.
+
+Command being timed: "taskset -c 24-25 make prove-long"
+User time (seconds): 2640.88
+System time (seconds): 8.07
+Percent of CPU this job got: 100%
+Elapsed (wall clock) time (h:mm:ss or m:ss): 44:07.91
+Average shared text size (kbytes): 0
+Average unshared data size (kbytes): 0
+Average stack size (kbytes): 0
+Average total size (kbytes): 0
+Maximum resident set size (kbytes): 1641588
+Average resident set size (kbytes): 0
+Major (requiring I/O) page faults: 1
+Minor (reclaiming a frame) page faults: 1262310
+Voluntary context switches: 6932
+Involuntary context switches: 18346
+Swaps: 0
+File system inputs: 4920
+File system outputs: 108088
+Socket messages sent: 0
+Socket messages received: 0
+Signals delivered: 0
+Page size (bytes): 4096
+Exit status: 0
+
+3411f9336e395fa3fcac22cf52b948648c4bdcab50029f87dd03e096ce7258e1  build/checker-long.image
+git archive 4647cbcd9ee98d28ef5043d90c61156cd39a2fdb
+make test-join test-task-limits test-goals-checker test-task-checker
+PASS: exact imports, closed exports, last goal, repeated C and A/D, all rule operands
+PASS: file checker stack boundaries, T/S/F and C visits, wrong conclusion
+PASS: zero requests still checks the entire proof
+PASS: typed tasks, goal, C/D pins, missing dependencies, malformed vectors and diagnostics
+a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f  build/check.image
+f07f130415120878937e38c1dde33c5f4f29f7956b6c633ca33ad3d466775b99  build/check-deep.image
+3411f9336e395fa3fcac22cf52b948648c4bdcab50029f87dd03e096ce7258e1  build/check-long.image
+
+From the HOL Light log (colour escapes removed)
+val HT_START_TASK_MACHINE : thm =
+  |- forall job a bs pc stack layout cells ends room limit pool arena count lb lc lh ids ra b x y ptr ws op bijbase size root pins axs symbols nc vr vectors tybase tbl.
+         ht_start_layout job a bs pc stack layout cells ends room limit pool
+         arena
+         count
+         lb
+         lc
+         lh
+         ids
+         ptr
+         ws
+         op
+         bijbase
+         size
+         root
+         pins
+         axs
+         symbols
+         nc
+         vr
+         vectors
+         tybase
+         tbl
+         ==> hoare x86
+             (ht_start_entry job a bs pc stack layout cells ends room limit
+              pool
+              arena
+              count
+              lb
+              lc
+              lh
+              ids
+              ra
+              b
+              x
+              y
+              ptr
+              ws
+              op
+              bijbase
+              size
+              root
+              pins
+              axs
+              symbols
+              nc
+              vr
+              vectors
+              tybase
+             tbl)
+             (\s.
+                  ht_drive_return stack ra b x y (read RAX s) s /\
+                  (read RAX s = word 0 \/
+                   read RAX s = word 1 /\
+                   (exists ds.
+                        ht_task_check job (MAP val bs) = SOME ds /\
+                        ht_task_result job (MAP ht_translate ds))))
+#             TYPED_CHECKED

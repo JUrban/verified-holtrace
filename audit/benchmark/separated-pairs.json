@@ -1,0 +1,219 @@
+{
+  "cpu": 17,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "treatments": [
+    {
+      "binary": "build/verified-holtrace",
+      "elf": "b5c89f4575d6113d861264a63c9da70c96c9cf40976234dc8cbcf56d2f458c79",
+      "image": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f",
+      "path": "build/fermat-closed.50",
+      "sha256": "7368b255f8b0975009ca8ae33d538de696281ab30536ac90ead1c9f0b8c961d7",
+      "claims": 86840379
+    },
+    {
+      "binary": "build/verified-holtrace",
+      "elf": "b5c89f4575d6113d861264a63c9da70c96c9cf40976234dc8cbcf56d2f458c79",
+      "image": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f",
+      "path": "build/fermat-separated.50",
+      "sha256": "7a3081d03dac8e90c9fe500adb2be0f316b88544324a965a3ecfcd308070cba5",
+      "claims": 86840379
+    }
+  ],
+  "pairs": [
+    [
+      {
+        "treatment": 0,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 49.649512872,
+        "user_s": 46.237217,
+        "sys_s": 3.35287,
+        "rss_kib": 19458044,
+        "pages": {
+          "elapsed_s": 30.032836544,
+          "anonymous_kib": 10832188,
+          "anon_huge_kib": 10831872
+        },
+        "minor_faults": 60258
+      },
+      {
+        "treatment": 1,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 53.486056112,
+        "user_s": 46.720994,
+        "sys_s": 6.675856,
+        "rss_kib": 19305024,
+        "pages": {
+          "elapsed_s": 30.030071071,
+          "anonymous_kib": 10856760,
+          "anon_huge_kib": 10856448
+        },
+        "minor_faults": 217059
+      }
+    ],
+    [
+      {
+        "treatment": 1,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 57.315338242,
+        "user_s": 48.036591,
+        "sys_s": 3.907776,
+        "rss_kib": 19477360,
+        "pages": {
+          "elapsed_s": 30.029822836,
+          "anonymous_kib": 9201976,
+          "anon_huge_kib": 9201664
+        },
+        "minor_faults": 59881
+      },
+      {
+        "treatment": 0,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 49.758372814,
+        "user_s": 46.300072,
+        "sys_s": 3.360424,
+        "rss_kib": 19458080,
+        "pages": {
+          "elapsed_s": 30.030439807,
+          "anonymous_kib": 10850620,
+          "anon_huge_kib": 10850304
+        },
+        "minor_faults": 60260
+      }
+    ],
+    [
+      {
+        "treatment": 0,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 51.297005813,
+        "user_s": 47.845691,
+        "sys_s": 3.361205,
+        "rss_kib": 19458080,
+        "pages": {
+          "elapsed_s": 30.0298692,
+          "anonymous_kib": 10582332,
+          "anon_huge_kib": 10582016
+        },
+        "minor_faults": 60260
+      },
+      {
+        "treatment": 1,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 51.67856895,
+        "user_s": 48.151096,
+        "sys_s": 3.440292,
+        "rss_kib": 19477360,
+        "pages": {
+          "elapsed_s": 30.0297343,
+          "anonymous_kib": 10508600,
+          "anon_huge_kib": 10508288
+        },
+        "minor_faults": 60273
+      }
+    ],
+    [
+      {
+        "treatment": 1,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 50.644049547,
+        "user_s": 47.169704,
+        "sys_s": 3.38726,
+        "rss_kib": 19477364,
+        "pages": {
+          "elapsed_s": 30.030040413,
+          "anonymous_kib": 10737980,
+          "anon_huge_kib": 10737664
+        },
+        "minor_faults": 60275
+      },
+      {
+        "treatment": 0,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 50.200652407,
+        "user_s": 46.705842,
+        "sys_s": 3.408331,
+        "rss_kib": 19458040,
+        "pages": {
+          "elapsed_s": 30.029901304,
+          "anonymous_kib": 10744124,
+          "anon_huge_kib": 10743808
+        },
+        "minor_faults": 60259
+      }
+    ],
+    [
+      {
+        "treatment": 0,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 50.117288462,
+        "user_s": 46.702025,
+        "sys_s": 3.31822,
+        "rss_kib": 19458036,
+        "pages": {
+          "elapsed_s": 30.030106678,
+          "anonymous_kib": 10746168,
+          "anon_huge_kib": 10745856
+        },
+        "minor_faults": 60258
+      },
+      {
+        "treatment": 1,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 49.968997035,
+        "user_s": 46.43049,
+        "sys_s": 3.452292,
+        "rss_kib": 19477364,
+        "pages": {
+          "elapsed_s": 30.029695635,
+          "anonymous_kib": 10787132,
+          "anon_huge_kib": 10786816
+        },
+        "minor_faults": 60275
+      }
+    ],
+    [
+      {
+        "treatment": 1,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 66.523478304,
+        "user_s": 47.708863,
+        "sys_s": 18.723021,
+        "rss_kib": 19416760,
+        "pages": {
+          "elapsed_s": 30.029590814,
+          "anonymous_kib": 10703160,
+          "anon_huge_kib": 10702848
+        },
+        "minor_faults": 819956
+      },
+      {
+        "treatment": 0,
+        "verdict": "accepted fermat statement with 26 declaration checks",
+        "wall_s": 53.45172792,
+        "user_s": 47.128095,
+        "sys_s": 6.240085,
+        "rss_kib": 19457920,
+        "pages": {
+          "elapsed_s": 30.029980156,
+          "anonymous_kib": 10725688,
+          "anon_huge_kib": 10725376
+        },
+        "minor_faults": 151268
+      }
+    ]
+  ],
+  "ratios": [
+    1.0772725253093798,
+    1.1518732426449803,
+    1.0074383120603756,
+    1.008832497562087,
+    0.9970411123276864,
+    1.2445524381094693
+  ],
+  "median_ratio": 1.0430525114357334,
+  "huge_pages": true
+}

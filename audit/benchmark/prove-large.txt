@@ -1,0 +1,160 @@
+Large stacks, clean HOL Light replays on x86-64 Linux, 2026-12-28 UTC
+
+hol-light 18bf208633d206f69a63d7691630ed5ade0626fb
+s2n-bignum 662afc22c16f59e8c75d58b126958dc07be496a3
+Zarith 667d742948914aa1f80d5ad5abb98bc412335e51
+
+Each run used a fresh git archive, existing dependencies, a private
+s2n-bignum tree and a new HOL Light process. No checkpoint was used.
+Other jobs shared the host. Timing includes building the images.
+
+Typed checker, 65,536 binder frames
+git archive f196c4ac4bd2df7822a2954a2564633b5014162d
+Command being timed: "taskset -c 24-25 make prove-large"
+User time (seconds): 2690.64
+System time (seconds): 6.94
+Percent of CPU this job got: 96%
+Elapsed (wall clock) time (h:mm:ss or m:ss): 46:25.67
+Average shared text size (kbytes): 0
+Average unshared data size (kbytes): 0
+Average stack size (kbytes): 0
+Average total size (kbytes): 0
+Maximum resident set size (kbytes): 1608340
+Average resident set size (kbytes): 0
+Major (requiring I/O) page faults: 74
+Minor (reclaiming a frame) page faults: 1264927
+Voluntary context switches: 8361
+Involuntary context switches: 13566
+Swaps: 0
+File system inputs: 32536
+File system outputs: 107600
+Socket messages sent: 0
+Socket messages received: 0
+Signals delivered: 0
+Page size (bytes): 4096
+Exit status: 0
+
+ef71d550ebcf61bcb249d5015b0b6bb0dfa4b6ce7c96dc486daa2685a866ee35  build/checker-large.image
+
+val HT_START_TASK_MACHINE : thm =
+  |- forall job a bs pc stack layout cells ends room limit pool arena count lb lc lh ids ra b x y ptr ws op bijbase size root pins axs symbols nc vr vectors tybase tbl.
+         ht_start_layout job a bs pc stack layout cells ends room limit pool
+         arena
+         count
+         lb
+         lc
+         lh
+         ids
+         ptr
+         ws
+         op
+         bijbase
+         size
+         root
+         pins
+         axs
+         symbols
+         nc
+         vr
+         vectors
+         tybase
+         tbl
+         ==> hoare x86
+             (ht_start_entry job a bs pc stack layout cells ends room limit
+              pool
+              arena
+              count
+              lb
+              lc
+              lh
+              ids
+              ra
+              b
+              x
+              y
+              ptr
+              ws
+              op
+              bijbase
+              size
+              root
+              pins
+              axs
+              symbols
+              nc
+              vr
+              vectors
+              tybase
+             tbl)
+             (\s.
+                  ht_drive_return stack ra b x y (read RAX s) s /\
+                  (read RAX s = word 0 \/
+                   read RAX s = word 1 /\
+                   (exists ds.
+                        ht_task_check job (MAP val bs) = SOME ds /\
+                        ht_task_result job (MAP ht_translate ds))))
+#             TYPED_CHECKED
+
+Two-file checker, 65,536 binder frames
+An earlier attempt at f196c4a found a stale 49,696-byte bound in
+the two-file arena proof. The return address adds eight bytes to the
+frame. The proof generator now scales both bounds. The image is unchanged.
+git archive 4df2ad0537a6b9bac73d6d243f1cdd9c37caa5c5
+Command being timed: "taskset -c 26-27 make prove-goals-large"
+User time (seconds): 3247.85
+System time (seconds): 9.02
+Percent of CPU this job got: 94%
+Elapsed (wall clock) time (h:mm:ss or m:ss): 57:38.23
+Average shared text size (kbytes): 0
+Average unshared data size (kbytes): 0
+Average stack size (kbytes): 0
+Average total size (kbytes): 0
+Maximum resident set size (kbytes): 1821048
+Average resident set size (kbytes): 0
+Major (requiring I/O) page faults: 71
+Minor (reclaiming a frame) page faults: 1328464
+Voluntary context switches: 7738
+Involuntary context switches: 22289
+Swaps: 0
+File system inputs: 38720
+File system outputs: 114216
+Socket messages sent: 0
+Socket messages received: 0
+Signals delivered: 0
+Page size (bytes): 4096
+Exit status: 0
+
+1563c22318eb7b7a5abf77a304d3e5743e5b3fac7aa5ed34406e9616ff4e08db  build/intro.image
+
+val HT_GOALS_CHECKER : thm =
+  |- forall stream pc r ra gs files.
+         hoare x86 (ht_goals_entry stream pc r ra gs files)
+         (ht_goals_return stream r ra gs)
+#         HOLTRACE_GOALS_CHECKED
+
+Separate build of the launchers from a clean archive without make setup
+git archive 5b80c655c082fc0cc52138dd8b15d0fe957f715b
+make test-large-stack test-holtrace-goals test-task-limits test-task-checker test-goals-checker
+Selected results
+PASS: file checker stack boundaries, T/S/F and C visits, wrong conclusion
+PASS: large stack boundaries and false conclusions under a 512 KiB process stack
+PASS: middle, one, several, repeated, missing, malformed and illicit X
+PASS: typed tasks, goal, C/D pins, missing dependencies, malformed vectors and diagnostics
+PASS: zero requests still checks the entire proof
+
+The large images were compared byte for byte with the proof builds.
+ef71d550ebcf61bcb249d5015b0b6bb0dfa4b6ce7c96dc486daa2685a866ee35  build/checker-large.image
+ef71d550ebcf61bcb249d5015b0b6bb0dfa4b6ce7c96dc486daa2685a866ee35  build/check-large.image
+ef71d550ebcf61bcb249d5015b0b6bb0dfa4b6ce7c96dc486daa2685a866ee35  build/holtrace-task-large.image
+1563c22318eb7b7a5abf77a304d3e5743e5b3fac7aa5ed34406e9616ff4e08db  build/intro-large.image
+a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f  build/check.image
+
+python3 scripts/check-requests-image.py --goals-large
+rq_check  940 bytes  sha256 c8cf3bfeca39f6149e6882ae5832185a6108bdfb88d38ba09b83ea6b2fbed5c7
+ht_sheet_start  183 bytes  sha256 dcff118657927956fcdb54b0e858d52b7f490b8dda7d769c9d31a1e84acdda03
+ht_deck_start  173 bytes  sha256 a586423b27b6ccba724b615e6937e94f00ac43c632ef0747205f31458606a79e
+general_program  78200 bytes  sha256 4531c5a3ad48b1a3ab913e4ad907a489e285ceb9347220b4c4dca3fc2667e511
+program  78200 bytes  sha256 966805fbb778ad57182827c6f4c8f2c247f4a5b30bb7a802530381e657854d6c
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 1563c22318eb7b7a5abf77a304d3e5743e5b3fac7aa5ed34406e9616ff4e08db
+ht_reserve  920 bytes  sha256 d42c65021d50916abc0bfdad2fbc55d10881138ea7e854a9b13ed9aca6ae34af

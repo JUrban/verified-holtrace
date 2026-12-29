@@ -1,0 +1,5 @@
+Decoded the exact goal, three axioms and 1814 typed declarations. All dependencies match.
+[0,515) ht_start_data
+[515,640) ht_startup_mc
+[640,26621) ht_typed_program ht_ten_tail
+26621 bytes matched, SHA-256 a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f

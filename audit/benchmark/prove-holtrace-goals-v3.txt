@@ -1,0 +1,1239 @@
+holtrace-goals v3 (separate search with Linux seccomp), clean HOL Light replay on x86-64 Linux, 2026-12-24 UTC
+
+git archive cc3bca6db9d0f0ef8f4f59aeb81f42acc5965209
+HOL Light 18bf208633d206f69a63d7691630ed5ade0626fb
+s2n-bignum 662afc22c16f59e8c75d58b126958dc07be496a3
+Zarith 667d742948914aa1f80d5ad5abb98bc412335e51
+
+A fresh process replayed the proofs from the base logic in a new source
+directory with the existing dependencies and a private copy of s2n-bignum.
+No checkpoints were used in this run. Other jobs shared the host.
+Timing includes the specialized build.
+
+/usr/bin/time -v taskset -c 24-25 make prove-holtrace-goals
+User time (seconds): 3643.70
+System time (seconds): 11.46
+Elapsed (wall clock) time (h:mm:ss or m:ss): 1:01:04
+Maximum resident set size (kbytes): 1832808
+Exit status: 0
+HOLTRACE_GOALS_CHECKED
+
+The closing audit ran ht_check_start() and check_axioms() and checked
+for hypotheses and free variables in all 17 request theorems plus
+145 more. The 162 printed theorem statements and 173 listed definitions
+matched the v2 replay at 0c034e8 after removing terminal colors and
+numbering the generated type variables in ht_before_record and
+ht_an_source in order of first occurrence within each statement.
+The same renumbering is used in the excerpts below.
+
+The proof, generated modules and assembly also match v2 byte for byte.
+HT_GOALS_FLAT_ENTRY discharges the nested entry condition.
+HT_GOALS_FLAT_MACHINE gives the same return guarantee.
+HT_GOALS_ENTRY_EXISTS builds a state for either mode with arbitrary
+bytes within the displayed example bounds. It guarantees return, with
+no assertion that those bytes will pass or that the OS maps this layout.
+
+A separate native build of the same archive (benchmark/holtrace-goals-v3.txt)
+passed make test-holtrace-goals test-holtrace-goals-entry and both
+earlier builds' tests. The proof and native builds matched on deck.o, sheet.o,
+sheet-rq.o, scale_relay.o, reserve.o, sheet.inc, intro_general.inc
+and the 26,621-byte engine. The proof build's typed-start.image and
+the native build's intro.image match the engine at ht_class_data.
+The linked components below match benchmark/prove-holtrace-goals-flat.txt.
+There are 9,775 streaming rows. The general table has 9,318 active
+rows and zero padding to the same length.
+
+python3 scripts/check-requests-image.py --goals
+rq_check  940 bytes  sha256 c8cf3bfeca39f6149e6882ae5832185a6108bdfb88d38ba09b83ea6b2fbed5c7
+ht_sheet_start  183 bytes  sha256 dcff118657927956fcdb54b0e858d52b7f490b8dda7d769c9d31a1e84acdda03
+ht_deck_start  173 bytes  sha256 a586423b27b6ccba724b615e6937e94f00ac43c632ef0747205f31458606a79e
+general_program  78200 bytes  sha256 4531c5a3ad48b1a3ab913e4ad907a489e285ceb9347220b4c4dca3fc2667e511
+program  78200 bytes  sha256 966805fbb778ad57182827c6f4c8f2c247f4a5b30bb7a802530381e657854d6c
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 f2b41c2d5838a168b634357fe2705e5e4c5ae2e062ed1cbbe440de0367a5f72e
+ht_reserve  920 bytes  sha256 d42c65021d50916abc0bfdad2fbc55d10881138ea7e854a9b13ed9aca6ae34af
+
+The original published image is still available via make checker.
+SHA-256 a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f
+
+In the holtrace-goals-v3 tag, audit/REPLAY.sha256 lists the files
+copied from this run. SHA-256 of that manifest
+35158ae702b5b5d61996a8cdaa7da0efff240b9753a33233da20ec3fca217adb
+
+Theorems compared
+HT_CHECK_GOALS
+HT_CHECK_REQUESTS
+HT_CHECK_REQUEST_HISTORY
+HT_REQUEST_COUNT
+HT_GOAL_COUNT
+HT_READ_GOALS_X
+HT_SPEC_MEM
+HT_COMPARE_NAMES
+HT_SWAPS_INJ
+HT_SWAPS_FIXED
+HT_STANDARD_MEANINGS
+HT_AXIOM_BASIS
+HT_FILE_SERIES
+HT_FILE_PASS
+HT_DISCHARGE
+HT_PROOF_INDEX
+HT_IMAGE_LINK
+HT_START_TASK_MACHINE
+HT_ECHO_PROGRAM
+RQ_RUNTIME
+HT_ECHO_FRONT
+HT_PROBE_SCAN
+HT_PROBE_IDENTIFIES
+HT_PROBE_INCLUSION
+HT_OP_DERIVES
+HT_OP_THEORY
+HT_MOVE_PERM
+HT_MOVE_TYPE
+HT_MOVE_DECLARE
+HT_MOVE_POLICY
+HT_MOVE_STANDARD
+HT_MOVE_AGREE
+HT_MOVE_THEORY
+HT_MOVE_PROOF
+HT_MOVE_LANGUAGE
+HT_REBIND_PROOF
+HT_REBIND_THEORY
+HT_BINDER_TRANSPORT
+HT_UNBLOCK_PUSH
+HT_BLOCK_RECORD
+HT_BLOCK_STEP
+HT_BLOCK_READER
+HT_BRANCH_JOIN
+HT_BRANCH_SINGLE
+HT_FOREST_MORE
+HT_FOREST_EMPTY
+HT_BLOCK_ENUM
+HT_BLOCK_PASS
+HT_BLOCK_CUT
+HT_BLOCK_NEXT
+HT_BLOCK_INITIAL
+HT_ECHO_BLOCK_START
+HT_BINDER_HISTORY
+HT_BINDER_REQUESTS
+HT_SPELL
+HT_ECHO_GATE
+HT_ECHO_SOUND
+HT_ECHO_BACK
+HT_ECHO_MACHINE
+HT_MANY_GOALS_MACHINE
+HT_INTRO_STANDARD
+HT_SHEET_MAP
+HT_SHEET_LENGTH
+HT_SHEET_LINES
+HT_SHEET_ALL
+HT_SHEET_BASIS
+HT_SHEET_TRANSPORT
+HT_SHEET_STEP
+HT_SHEET_LOOP
+HT_SHEET_CODE
+HT_SHEET_ENTRY
+HT_SHEET_WINDOW
+HT_SHEET_PROBE
+HT_DECK_FIXED
+HT_DECK_LOOP
+HT_DECK_CODE
+HT_DECK_ENTRY
+HT_LAW_END
+HT_AN_FETCH_C
+HT_AN_FETCH_D
+HT_TD_MONITOR_SOURCE
+HT_RESERVE_WRITE
+HT_RESERVE_SETUP
+HT_RESERVE_FRAME
+HT_RESERVE_STORE
+HT_RESERVE_SAME
+HT_RESERVE_BACK
+HT_RESERVE_RELAY
+HT_RESERVE_RUN
+HT_ARENA_MACHINE
+HT_ARENA_GOALS_MACHINE
+HT_ARENA_VM
+HT_ARENA_EMPTY
+HT_ARENA_SITE
+HT_ARENA_ENTRY
+HT_ARENA_ENTRY_MACHINE
+HT_ARENA_BOUNDS
+HT_ARENA_SPACE
+HT_ARENA_EXTERNAL
+HT_MAP_CLEAR
+HT_MAPPED_ENTRY
+RQ_PROGRAM
+HT_GOALS_MACHINE
+HT_REQUESTS_MACHINE_HISTORY
+HT_GENERAL_GOALS
+HT_GOALS_CHECKER
+HT_ROW_ONE
+HT_ROW_JOIN
+HT_ROW_AGREE
+HT_ROW_EXISTS
+HT_ROW_READ
+HT_ROW_KEEP
+HT_ROW_HALF
+HT_ROW_BYTES
+HT_ROW_DECODE
+HT_ROW_LIST
+HT_ROW_IMAGE
+HT_SHEET_ROWS
+HT_GENERAL_ROWS
+HT_FLAT_BUFFER
+HT_FLAT_INDEX
+HT_FLAT_NATIVE
+HT_FLAT_OCTETS
+HT_FLAT_VECTORS
+HT_FLAT_EDGE
+HT_FLAT_ARRAY
+HT_FLAT_DIRECTORY
+HT_FLAT_SOURCE
+HT_FLAT_ROWS
+HT_FLAT_BUILD
+HT_FLAT_SCAN
+HT_FLAT_PROTECT
+HT_FLAT_HEAD
+HT_FLAT_MAPPED
+HT_FLAT_FIRST
+HT_FLAT_FIXED
+HT_FLAT_READER
+HT_FLAT_AFTER_BUILD
+HT_FLAT_VIEW
+HT_FLAT_GAP
+HT_FLAT_DECK
+HT_GOALS_FLAT_ENTRY
+HT_GOALS_FLAT_MACHINE
+HT_FLAT_SORTED
+HT_FLAT_LOADS
+HT_FLAT_MEMORY
+HT_FLAT_INPUT
+HT_FLAT_PLACED
+HT_FLAT_ZERO
+HT_FLAT_ZERO_WORD
+HT_FLAT_REGISTERS
+HT_FLAT_POPULATE
+HT_EXAMPLE_GENERAL_SPACE
+HT_EXAMPLE_GENERAL
+HT_EXAMPLE_SHORTS
+HT_EXAMPLE_STREAM_SPACE
+HT_EXAMPLE_SITE
+HT_EXAMPLE_STATE
+HT_GOALS_STREAM_EXAMPLE
+HT_GOALS_GENERAL_EXAMPLE
+HT_GOALS_FLAT_EXISTS
+HT_GOALS_ENTRY_EXISTS
+
+Definitions compared
+ht_requests_proved
+ht_echo_result
+ht_echo_return
+ht_echo_call
+ht_echo_entry
+ht_scale_layout
+ht_scale_guard
+ht_echo_gate
+ht_echo_test
+ht_echo_guard
+ht_reserve_cap
+ht_reserve_changes
+ht_reserve_args
+ht_reserve_fields
+ht_reserve_layout
+ht_reserve_pool
+ht_reserve_space
+ht_reserve_store
+ht_reserve_empty
+ht_reserve_site
+ht_arena_call
+ht_arena_blocks
+ht_arena_vm_writes
+ht_arena_clear
+ht_arena_initial
+ht_arena_entry
+ht_goals_entry
+ht_goals_return
+ht_binder_match
+ht_body
+ht_set_body
+ht_rebinding
+ht_user_binders
+ht_familiar
+ht_binder_requests
+ht_spell
+ht_spell_list
+ht_pick_body
+ht_suggest_body
+ht_spell_choose
+ht_blocks
+ht_unblock
+ht_block_at
+ht_push_slot
+ht_block_record
+ht_flat_state
+ht_block_fold
+ht_block_cut
+ht_block_pass
+ht_branch_at
+ht_branch_list
+ht_forest_list
+ht_echo_blocks
+ht_reader_mark
+ht_mapped_entry
+ht_mapped_initial
+ht_vm_external
+ht_arena_external
+ht_probe_guard
+ht_probe_entry
+ht_probe
+ht_probe_tail
+ht_probe_head
+ht_probe_anchors
+ht_move_type
+ht_move_term
+ht_move_entry
+ht_op_type
+ht_op_term
+ht_op_view
+ht_op_entry
+ht_op_perm
+ht_goals_swaps
+ht_swap_cons
+ht_op_tsub
+ht_op_sub
+ht_mapped_view
+ht_sheet_entry
+ht_sheet_take
+ht_sheet_next
+ht_sheet
+ht_sheet_gate
+ht_sheet_skip
+ht_sheet_add
+ht_sheet_names
+ht_sheet_has
+ht_sheet_cover
+ht_sheet_test
+ht_sheet_seen
+ht_sheet_row
+ht_intro_split
+ht_intro_cover
+ht_intro_basis
+ht_spell_rows
+ht_suggestions
+ht_law_tail
+ht_full_replaceable
+ht_before_record
+ht_anchor_fact
+ht_an_watch
+ht_an_source
+ht_an_reference
+ht_td_c_space
+ht_td_config
+ht_task_anchors
+ht_task_valid
+ht_task_check
+ht_task_result
+ht_same_language
+ht_definitions_agree
+ht_nonstandard
+ht_request_positions
+ht_has_claim
+ht_read_spec
+ht_full_record
+rq_branch
+ht_sheet_pc
+ht_sheet_loop_pc
+ht_lane_clear
+ht_vector_clear
+ht_probe_after
+ht_deck_bytes
+ht_deck_double
+ht_deck_pair
+ht_deck_source
+ht_deck_edge
+ht_deck_head
+ht_deck_space
+ht_deck_post
+ht_deck_entry
+ht_row_fit
+ht_row_span
+ht_row_bytes
+ht_flat_fd
+ht_flat_fds
+ht_flat_vm
+ht_flat_args
+ht_flat_word
+ht_flat_vector
+ht_flat_end
+ht_flat_head
+ht_flat_writes
+ht_flat_hold
+ht_flat_space
+ht_flat_stream
+ht_goals_flat
+ht_flat_sorted
+ht_flat_loads
+ht_flat_placed
+ht_example_general
+ht_example_vec
+ht_example_ax
+ht_example_pins
+ht_example_block
+ht_example_shorts
+ht_example_vectors
+ht_example_stream
+ht_example_site
+ht_request_call
+rq_native_entry
+rq_layout
+rq_static
+rq_outside
+ht_pins
+ht_pin_fields
+ht_td_vectors
+ht_clear_heads
+ht_start_tail
+ht_scale_items
+ht_reserve_region
+ht_input
+ht_ex_words
+ht_td_empty_row
+
+Selected statements from the clean replay
+
+val HT_GOALS_FLAT_MACHINE : thm =
+  |- forall stream pc r ra gs files.
+         hoare x86 (ht_goals_flat stream pc r ra gs files)
+         (ht_goals_return stream r ra gs)
+
+val HT_GOALS_FLAT_ENTRY : thm =
+  |- forall stream pc r ra gs files s.
+         ht_goals_flat stream pc r ra gs files s
+         ==> ht_goals_entry stream pc r ra gs files s
+
+val ht_goals_return : thm =
+  |- forall ra r stream u gs.
+         ht_goals_return stream r ra gs u <=>
+         read RIP u = ra /\
+         read RSP u =
+         (if stream then word_add (word (r + 24)) (word 8) else word (r + 24)) /\
+         (read RAX u = word 0 \/
+          (exists n.
+               val (if stream then read R12 u else read RAX u) = n + 1 /\
+               ht_requests_proved (MAP val gs) n))
+
+val ht_requests_proved : thm =
+  |- forall count gs.
+         ht_requests_proved gs count <=>
+         ht_request_positions gs HAS_SIZE count /\
+         (exists src ds.
+              ht_same_language gs count src ds /\
+              ht_ptheory (IMAGE ht_decode_tm ht_flt_policy)
+              (MAP ht_translate ds) /\
+              (forall p.
+                   ht_nonstandard gs p
+                   ==> ht_in_language (ht_shared src ds) p /\
+                       ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                       (MAP ht_translate ds)
+                       {}
+                       (ht_to_view p)))
+
+val ht_goals_flat : thm =
+  |- forall stream pc gs files s r ra.
+         ht_goals_flat stream pc r ra gs files s <=>
+         (if stream
+          then exists ip l d t f n g a bs extra ctx cfg ptr ws root pins axs vr vectors.
+                   files = [bs] /\
+                   ht_flat_stream pc ip r ra l d t f n g gs a bs extra ctx
+                   cfg
+                   ptr
+                   ws
+                   root
+                   pins
+                   axs
+                   vr
+                   vectors
+                   s /\
+                   ht_echo_image (rq_decode_row (word t) (read memory s))
+          else exists l d t f n.
+                   ht_request_call pc r l d t f n gs files s /\
+                   rq_get (read memory s) (r + 16) = ra)
+
+val ht_request_call : thm =
+  |- forall pc r l d f n gs files t s.
+         ht_request_call pc r l d t f n gs files s <=>
+         rq_native_entry pc r l d t f n gs files s /\
+         rq_image (rq_decode_row (word t) (read memory s))
+
+val rq_native_entry : thm =
+  |- forall n pc r l d t f s gs files.
+         rq_native_entry pc r l d t f n gs files s <=>
+         bytes_loaded s (word pc) rq_runtime_mc /\
+         read RIP s = word pc /\
+         read RSP s = word (r + 16) /\
+         read RDI s = word f /\
+         read RSI s = word (LENGTH files) /\
+         read RDX s = word l /\
+         read RCX s = word d /\
+         read R8 s = word t /\
+         read R9 s = word n /\
+         n < 2 EXP 64 /\
+         rq_layout pc r l d t f (read memory s) gs files
+
+val rq_layout : thm =
+  |- forall pc t l d s m f gs files.
+         rq_layout pc s l d t f m gs files <=>
+         EVEN l /\
+         l <= d /\
+         d <= 2 EXP 63 /\
+         s + 24 < 2 EXP 64 /\
+         rq_outside l d s 24 /\
+         rq_static l d s pc 940 /\
+         rq_static l d s t (8 * 9775) /\
+         rq_static l d s f (16 * (LENGTH files + 1)) /\
+         (forall i.
+              i <= LENGTH files
+              ==> (let bs = EL i (CONS gs files) in
+                   let a = rq_get m (f + 16 * i) in
+                   val (rq_get m ((f + 16 * i) + 8)) = LENGTH bs /\
+                   rq_static l d s (val a) (LENGTH bs) /\
+                   rq_buffer m a bs))
+
+val rq_static : thm =
+  |- forall l d s a n.
+         rq_static l d s a n <=>
+         rq_outside l d a n /\ rq_outside s (s + 16) a n
+
+val rq_outside : thm =
+  |- forall n l d a.
+         rq_outside l d a n <=> a + n <= 2 EXP 64 /\ (a + n <= l \/ d <= a)
+
+val ht_flat_stream : thm =
+  |- forall pc t n f g gs ip r l d s a bs extra ctx cfg ra ptr ws root pins axs vr vectors.
+         ht_flat_stream pc ip r ra l d t f n g gs a bs extra ctx cfg ptr ws
+         root
+         pins
+         axs
+         vr
+         vectors
+         s <=>
+         ht_flat_space pc ip r l d t f n g gs a bs extra ctx cfg ptr ws root
+         pins
+         axs
+         vr
+         vectors /\
+         bytes_loaded s (word pc) ht_deck_mc /\
+         bytes_loaded s (word (pc + 173)) ht_sheet_mc /\
+         bytes_loaded s (word ((pc + 173) + 183)) rq_runtime_mc /\
+         read RIP s = word pc /\
+         ht_flat_args r l d t f n s /\
+         read RBX s = a /\
+         read R14 s = word (LENGTH bs) /\
+         read R12 s = word (LENGTH (APPEND bs extra)) /\
+         read R13 s = ctx /\
+         read RBP s = cfg /\
+         ht_flat_fd l d r s (word f) g gs /\
+         rq_get (read memory s) (r + 16) = word ip /\
+         ht_mapped_initial ip r l d s a (APPEND bs extra) ctx cfg ra ptr ws
+         root
+         pins
+         axs
+         vr
+         vectors
+
+val ht_flat_args : thm =
+  |- forall r f l d t s n.
+         ht_flat_args r l d t f n s <=>
+         read RSP s = word (r + 16) /\
+         read RDI s = word f /\
+         read RDX s = word l /\
+         read RCX s = word d /\
+         read R8 s = word t /\
+         read R9 s = word n
+
+val ht_flat_fd : thm =
+  |- forall p l d r s a bs.
+         ht_flat_fd l d r s p a bs <=>
+         read (memory :> bytes64 p) s = a /\
+         read (memory :> bytes64 (word_add p (word 8))) s = word (LENGTH bs) /\
+         rq_static l d r (val a) (LENGTH bs) /\
+         LENGTH bs < 2 EXP 64 /\
+         ht_input s a bs
+
+val ht_input : thm =
+  |- forall a s bs.
+         ht_input s a bs <=> read (memory :> bytelist (a,LENGTH bs)) s = bs
+
+val ht_flat_space : thm =
+  |- forall n l d pc t g gs cfg ip r a extra ctx ptr ws root pins axs vr f bs vectors.
+         ht_flat_space pc ip r l d t f n g gs a bs extra ctx cfg ptr ws root
+         pins
+         axs
+         vr
+         vectors <=>
+         (let k = LENGTH vectors in
+          let m = LENGTH bs in
+          let b = ht_flat_end (word f) k in
+          let w = ht_flat_writes (word f) k m in
+          ht_flat_vm ((pc + 173) + 183) r l d t f n (6 + k) /\
+          ht_deck_space pc (word f) cfg vr k /\
+          LENGTH (APPEND bs extra) < 2 EXP 64 /\
+          rq_static l d r (val a) (LENGTH (APPEND bs extra)) /\
+          rq_static l d r (val b) m /\
+          ALL (ht_flat_vector l d r) (ht_scale_items ptr ws axs vectors) /\
+          nonoverlapping (b,m) (word f,112 + 16 * k) /\
+          ALLPAIRS nonoverlapping
+          [word (pc + 173),183; word ((pc + 173) + 183),940; word t,8 * 9775;
+           word (r + 16),8; word f,16; g,LENGTH gs;
+           a,LENGTH (APPEND bs extra)]
+          w /\
+          ht_flat_hold ip r a (APPEND bs extra) ctx cfg ptr ws root pins axs
+          vr
+          vectors
+          w /\
+          ht_arena_external ((ip + 920) + 579) (word (r + 24)) a
+          (APPEND bs extra)
+          ctx
+          ptr
+          ws
+          root
+          pins
+          axs
+          vr
+          vectors)
+
+val ht_flat_vm : thm =
+  |- forall n pc t l d r f count.
+         ht_flat_vm pc r l d t f n count <=>
+         n < 2 EXP 64 /\
+         EVEN l /\
+         l <= d /\
+         d <= 2 EXP 63 /\
+         r + 24 < 2 EXP 64 /\
+         rq_outside l d r 24 /\
+         rq_static l d r pc 940 /\
+         rq_static l d r t (8 * 9775) /\
+         rq_static l d r f (16 * (count + 1))
+
+val ht_deck_space : thm =
+  |- forall pc cfg f src n.
+         ht_deck_space pc f cfg src n <=>
+         112 + 16 * n < 2 EXP 64 /\
+         nonoverlapping (word_add f (word 16),96 + 16 * n) (word pc,173) /\
+         nonoverlapping (word_add f (word 16),96 + 16 * n) (cfg,96) /\
+         nonoverlapping (word_add f (word 16),96 + 16 * n) (src,16 * n)
+
+val ht_flat_vector : thm =
+  |- forall l d r v.
+         ht_flat_vector l d r v <=>
+         2 * LENGTH (SND v) < 2 EXP 64 /\
+         rq_static l d r (val (FST v)) (2 * LENGTH (SND v))
+
+val ht_scale_items : thm =
+  |- forall ptr ws axs vectors.
+         ht_scale_items ptr ws axs vectors =
+         CONS (ptr,ws) (CONS (axs 0) (CONS (axs 1) (CONS (axs 2) vectors)))
+
+val ht_flat_end : thm =
+  |- forall f n.
+         ht_flat_end f n = word_add (word_add f (word 112)) (word (16 * n))
+
+val ht_flat_writes : thm =
+  |- forall n m f.
+         ht_flat_writes f n m =
+         [word_add f (word 16),96 + 16 * n; ht_flat_end f n,m;
+          word_add f (word 40),8]
+
+val ht_flat_hold : thm =
+  |- forall cfg ip r a bs ctx ptr ws root pins axs vr vectors w.
+         ht_flat_hold ip r a bs ctx cfg ptr ws root pins axs vr vectors w <=>
+         ALLPAIRS nonoverlapping
+         [word ip,LENGTH ht_reserve_mc;
+          word (ip + 920),LENGTH ht_scale_relay_mc; cfg,96]
+         w /\
+         ht_arena_clear ((ip + 920) + 579) (word (r + 24)) a bs ctx ptr ws
+         root
+         pins
+         axs
+         vr
+         vectors
+         w
+
+val ht_mapped_initial : thm =
+  |- forall cfg ip ra a bs ptr ws root pins axs vr vectors s ctx l d r.
+         ht_mapped_initial ip r l d s a bs ctx cfg ra ptr ws root pins axs vr
+         vectors <=>
+         (let vm = ht_arena_vm_writes l d r in
+          let both = CONS (ctx,512) vm in
+          nonoverlapping (ctx,512) (word ip,920) /\
+          nonoverlapping (ctx,512) (cfg,96) /\
+          ALL (nonoverlapping (word ip,LENGTH ht_reserve_mc)) vm /\
+          ALL (nonoverlapping (cfg,96)) vm /\
+          ALL (nonoverlapping (word (ip + 920),LENGTH ht_scale_relay_mc))
+          both /\
+          ht_vm_external ((ip + 920) + 579) (word (r + 24)) a bs ctx ptr ws
+          root
+          pins
+          axs
+          vr
+          vectors
+          l
+          d
+          r /\
+          bytes_loaded s (word ip) ht_reserve_mc /\
+          bytes_loaded s (word (ip + 920)) ht_scale_relay_mc /\
+          ht_reserve_args cfg ptr ws root pins axs vr vectors s /\
+          ht_reserve_empty ((ip + 920) + 579) (word (r + 24)) ra a bs ctx ptr
+          ws
+          root
+          pins
+          axs
+          vr
+          vectors
+          s)
+
+val ht_arena_external : thm =
+  |- forall pc a bs ptr ws axs root pins vr vectors ctx stack.
+         ht_arena_external pc stack a bs ctx ptr ws root pins axs vr vectors <=>
+         (let space = [ctx,60 * 2 EXP 30; word_sub stack (word 49688),49696] in
+          LENGTH bs < 2 EXP 64 - 1 /\
+          LENGTH ws < 2 EXP 64 /\
+          LENGTH pins < 2 EXP 64 /\
+          ALL ht_pin_bounds pins /\
+          ALL ht_td_empty_row pins /\
+          ALL (\v. LENGTH (SND v) < 2 EXP 64) vectors /\
+          PAIRWISE nonoverlapping space /\
+          ALLPAIRS nonoverlapping
+          [word_sub (word pc) (word 515),26621; a,LENGTH bs;
+           ptr,2 * LENGTH ws]
+          space /\
+          (forall k.
+               k < 3
+               ==> LENGTH (SND (axs k)) < 2 EXP 64 /\
+                   ALL
+                   (nonoverlapping (FST (axs k),2 * LENGTH (SND (axs k))))
+                   space) /\
+          ht_pins_clear root pins space /\
+          ht_td_vector_clear vr vectors space)
+
+val ht_vm_external : thm =
+  |- forall pc stack a bs ptr ws axs root pins vr vectors ctx l d r.
+         ht_vm_external pc stack a bs ctx ptr ws root pins axs vr vectors l d
+         r <=>
+         (let vm = ht_arena_vm_writes l d r in
+          let both = CONS (ctx,512) vm in
+          ALLPAIRS nonoverlapping
+          [ctx,60 * 2 EXP 30; word_sub (word pc) (word 515),26621; stack,8;
+           a,LENGTH bs; ptr,2 * LENGTH ws]
+          vm /\
+          (forall k.
+               k < 3
+               ==> ALL
+                   (nonoverlapping (FST (axs k),2 * LENGTH (SND (axs k))))
+                   vm) /\
+          ht_pins_clear root pins both /\
+          ht_td_vector_clear vr vectors both)
+
+val ht_arena_vm_writes : thm =
+  |- forall d l r. ht_arena_vm_writes l d r = [word l,d - l; word r,16]
+
+val ht_reserve_space : thm =
+  |- forall a bs pc stack cap ptr ws root pins axs vr vectors ctx.
+         ht_reserve_space pc stack a bs ctx cap ptr ws root pins axs vr
+         vectors <=>
+         ht_scale_layout a bs pc stack (ht_reserve_layout ctx cap)
+         (ht_reserve_region ctx 26)
+         (ht_reserve_region ctx 30)
+         (2 EXP 29)
+         (2 EXP 29)
+         (ht_reserve_pool ctx cap)
+         (ht_reserve_region ctx 49)
+         (2 EXP 29)
+         (ht_reserve_region ctx 53)
+         16777215
+         (ht_reserve_region ctx 54)
+         (ht_reserve_region ctx 56)
+         ptr
+         ws
+         (ht_reserve_region ctx 59)
+         (ht_reserve_region ctx 60)
+         (2 EXP 20)
+         root
+         pins
+         axs
+         (ht_reserve_region ctx 57)
+         16777215
+         vr
+         vectors
+         (ht_reserve_region ctx 4)
+         (ht_reserve_region ctx 5)
+
+val ht_reserve_site : thm =
+  |- forall cfg l d ip r ra a bs ctx root pins vr s ptr ws axs vectors.
+         ht_reserve_site ip r l d s a bs ctx cfg ra ptr ws root pins axs vr
+         vectors <=>
+         nonoverlapping (ctx,512) (word ip,920) /\
+         nonoverlapping (ctx,512) (cfg,96) /\
+         (forall u.
+              ht_scale_fixed r l d s u
+              ==> bytes_loaded u (word ip) ht_reserve_mc /\
+                  ht_reserve_args cfg ptr ws root pins axs vr vectors u) /\
+         (forall u v.
+              ht_scale_fixed r l d s u /\ ht_protected [ctx,512] u v
+              ==> bytes_loaded v (word (ip + 920)) ht_scale_relay_mc /\
+                  read (memory :> bytes64 (word (r + 24))) v = ra /\
+                  ht_reserve_empty ((ip + 920) + 579) (word (r + 24)) ra a bs
+                  ctx
+                  ptr
+                  ws
+                  root
+                  pins
+                  axs
+                  vr
+                  vectors
+                  v /\
+                  ht_scale_files (read memory v) ptr ws axs vectors =
+                  ht_scale_files (read memory s) ptr ws axs vectors)
+
+val ht_reserve_args : thm =
+  |- forall ptr ws root pins axs vr cfg s vectors.
+         ht_reserve_args cfg ptr ws root pins axs vr vectors s <=>
+         read (memory :> bytes64 cfg) s = ptr /\
+         read (memory :> bytes64 (word_add cfg (word 8))) s =
+         word (LENGTH ws) /\
+         read (memory :> bytes64 (word_add cfg (word 16))) s = root /\
+         read (memory :> bytes64 (word_add cfg (word 24))) s =
+         word (LENGTH pins) /\
+         read (memory :> bytes64 (word_add cfg (word 32))) s = FST (axs 0) /\
+         read (memory :> bytes64 (word_add cfg (word 40))) s =
+         word (LENGTH (SND (axs 0))) /\
+         read (memory :> bytes64 (word_add cfg (word 48))) s = FST (axs 1) /\
+         read (memory :> bytes64 (word_add cfg (word 56))) s =
+         word (LENGTH (SND (axs 1))) /\
+         read (memory :> bytes64 (word_add cfg (word 64))) s = FST (axs 2) /\
+         read (memory :> bytes64 (word_add cfg (word 72))) s =
+         word (LENGTH (SND (axs 2))) /\
+         read (memory :> bytes64 (word_add cfg (word 80))) s = vr /\
+         read (memory :> bytes64 (word_add cfg (word 88))) s =
+         word (LENGTH vectors)
+
+val ht_reserve_fields : thm =
+  |- forall cap ptr ws root pins axs vr ctx s vectors.
+         ht_reserve_fields ctx cap ptr ws root pins axs vr vectors s <=>
+         read (memory :> bytes64 ctx) s = ht_reserve_region ctx 1 /\
+         read (memory :> bytes64 (word_add ctx (word 8))) s = word 0 /\
+         read (memory :> bytes64 (word_add ctx (word 16))) s = word 16777215 /\
+         read (memory :> bytes64 (word_add ctx (word 24))) s =
+         ht_reserve_region ctx 2 /\
+         read (memory :> bytes64 (word_add ctx (word 32))) s =
+         ht_reserve_region ctx 4 /\
+         read (memory :> bytes64 (word_add ctx (word 40))) s = word 0 /\
+         read (memory :> bytes64 (word_add ctx (word 48))) s = word 16777215 /\
+         read (memory :> bytes64 (word_add ctx (word 56))) s =
+         ht_reserve_region ctx 5 /\
+         read (memory :> bytes64 (word_add ctx (word 64))) s =
+         ht_reserve_region ctx 8 /\
+         read (memory :> bytes64 (word_add ctx (word 72))) s = word 0 /\
+         read (memory :> bytes64 (word_add ctx (word 80))) s = word cap /\
+         read (memory :> bytes64 (word_add ctx (word 88))) s =
+         ht_reserve_region ctx 16 /\
+         read (memory :> bytes64 (word_add ctx (word 96))) s =
+         ht_reserve_region ctx 18 /\
+         read (memory :> bytes64 (word_add ctx (word 104))) s = word 0 /\
+         read (memory :> bytes64 (word_add ctx (word 112))) s =
+         word 536870912 /\
+         read (memory :> bytes64 (word_add ctx (word 120))) s =
+         ht_reserve_region ctx 22 /\
+         read (memory :> bytes64 (word_add ctx (word 128))) s = word 0 /\
+         read (memory :> bytes64 (word_add ctx (word 136))) s =
+         word 536870912 /\
+         read (memory :> bytes64 (word_add ctx (word 144))) s = word 0 /\
+         read (memory :> bytes64 (word_add ctx (word 152))) s = word 0 /\
+         read (memory :> bytes64 (word_add ctx (word 160))) s = word 0 /\
+         read (memory :> bytes64 (word_add ctx (word 168))) s = word 0 /\
+         read (memory :> bytes64 (word_add ctx (word 176))) s = word 0 /\
+         read (memory :> bytes64 (word_add ctx (word 184))) s =
+         ht_reserve_region ctx 26 /\
+         read (memory :> bytes64 (word_add ctx (word 192))) s =
+         word 536870912 /\
+         read (memory :> bytes64 (word_add ctx (word 200))) s =
+         ht_reserve_region ctx 30 /\
+         read (memory :> bytes64 (word_add ctx (word 208))) s =
+         word 536870912 /\
+         read (memory :> bytes64 (word_add ctx (word 216))) s =
+         ht_reserve_region ctx 35 /\
+         read (memory :> bytes64 (word_add ctx (word 224))) s = word 0 /\
+         read (memory :> bytes64 (word_add ctx (word 232))) s = word cap /\
+         read (memory :> bytes64 (word_add ctx (word 240))) s =
+         ht_reserve_region ctx 43 /\
+         read (memory :> bytes64 (word_add ctx (word 248))) s =
+         ht_reserve_region ctx 45 /\
+         read (memory :> bytes64 (word_add ctx (word 256))) s =
+         ht_reserve_region ctx 47 /\
+         read (memory :> bytes64 (word_add ctx (word 264))) s = word 0 /\
+         read (memory :> bytes64 (word_add ctx (word 272))) s =
+         ht_reserve_region ctx 8 /\
+         read (memory :> bytes64 (word_add ctx (word 280))) s =
+         word_shl (word cap) 6 /\
+         read (memory :> bytes64 (word_add ctx (word 288))) s =
+         ht_reserve_region ctx 49 /\
+         read (memory :> bytes64 (word_add ctx (word 296))) s =
+         word 536870912 /\
+         read (memory :> bytes64 (word_add ctx (word 304))) s = word 0 /\
+         read (memory :> bytes64 (word_add ctx (word 312))) s =
+         ht_reserve_region ctx 53 /\
+         read (memory :> bytes64 (word_add ctx (word 320))) s = word 0 /\
+         read (memory :> bytes64 (word_add ctx (word 328))) s = word 16777215 /\
+         read (memory :> bytes64 (word_add ctx (word 336))) s =
+         ht_reserve_region ctx 54 /\
+         read (memory :> bytes64 (word_add ctx (word 344))) s =
+         ht_reserve_region ctx 56 /\
+         read (memory :> bytes64 (word_add ctx (word 352))) s = ptr /\
+         read (memory :> bytes64 (word_add ctx (word 360))) s =
+         word (LENGTH ws) /\
+         read (memory :> bytes64 (word_add ctx (word 368))) s =
+         ht_reserve_region ctx 57 /\
+         read (memory :> bytes64 (word_add ctx (word 376))) s = root /\
+         read (memory :> bytes64 (word_add ctx (word 384))) s =
+         word (LENGTH pins) /\
+         read (memory :> bytes64 (word_add ctx (word 392))) s = word 0 /\
+         read (memory :> bytes64 (word_add ctx (word 400))) s = word 0 /\
+         read (memory :> bytes64 (word_add ctx (word 408))) s = FST (axs 0) /\
+         read (memory :> bytes64 (word_add ctx (word 416))) s =
+         word (LENGTH (SND (axs 0))) /\
+         read (memory :> bytes64 (word_add ctx (word 424))) s = FST (axs 1) /\
+         read (memory :> bytes64 (word_add ctx (word 432))) s =
+         word (LENGTH (SND (axs 1))) /\
+         read (memory :> bytes64 (word_add ctx (word 440))) s = FST (axs 2) /\
+         read (memory :> bytes64 (word_add ctx (word 448))) s =
+         word (LENGTH (SND (axs 2))) /\
+         read (memory :> bytes64 (word_add ctx (word 456))) s =
+         ht_reserve_region ctx 59 /\
+         read (memory :> bytes64 (word_add ctx (word 464))) s = word 0 /\
+         read (memory :> bytes64 (word_add ctx (word 472))) s = word 0 /\
+         read (memory :> bytes64 (word_add ctx (word 480))) s =
+         ht_reserve_region ctx 60 /\
+         read (memory :> bytes64 (word_add ctx (word 488))) s = word 1048576 /\
+         read (memory :> bytes64 (word_add ctx (word 496))) s = vr /\
+         read (memory :> bytes64 (word_add ctx (word 504))) s =
+         word (LENGTH vectors)
+
+val ht_pins : thm =
+  |- forall base pins s.
+         ht_pins base pins s <=>
+         (forall i.
+              i < LENGTH pins
+              ==> ht_pin_fields (ht_pin_at base i) (EL i pins) s)
+
+val ht_pin_fields : thm =
+  |- forall pin a bs b ws c xs s.
+         ht_pin_fields pin ((a,bs),(b,ws),c,xs) s <=>
+         read (memory :> bytes64 pin) s = a /\
+         read (memory :> bytes64 (word_add pin (word 8))) s =
+         word (LENGTH bs) /\
+         read (memory :> bytes64 (word_add pin (word 16))) s = b /\
+         read (memory :> bytes64 (word_add pin (word 24))) s =
+         word (LENGTH ws) /\
+         read (memory :> bytes64 (word_add pin (word 32))) s = c /\
+         read (memory :> bytes64 (word_add pin (word 40))) s =
+         word (LENGTH xs) /\
+         ht_input s a bs /\
+         ht_ex_words b ws s /\
+         ht_ex_words c xs s
+
+val ht_td_config : thm =
+  |- forall classes cells ends room limit pool base cap lb lc lh ids ptr ws job a bs pc layout ind opbase bijbase size root pins axs symbols nc vr vectors stack.
+         ht_td_config job a bs pc stack layout classes cells ends room limit
+         pool
+         base
+         cap
+         lb
+         lc
+         lh
+         ids
+         ptr
+         ws
+         ind
+         opbase
+         bijbase
+         size
+         root
+         pins
+         axs
+         symbols
+         nc
+         vr
+         vectors <=>
+         ht_sg_layout a bs pc stack layout classes cells ends room limit pool
+         base
+         cap
+         lb
+         lc
+         lh
+         ids
+         ptr
+         ws /\
+         ht_td_space stack (FST layout) pc /\
+         MAP val ws = ht_expected_term (ht_task_goal job) /\
+         LENGTH pins < 2 EXP 64 /\
+         ALL ht_pin_bounds pins /\
+         ALL ht_td_empty_row pins /\
+         1 <= size /\
+         size + 2 < 2 EXP 64 /\
+         ht_xa_vectors axs = MAP ht_expected_term (ht_task_axioms job) /\
+         ht_td_words vectors = ht_task_vectors job /\
+         ht_td_extra_clear a bs pc layout ind opbase bijbase size root pins
+         axs
+         symbols
+         nc
+         vr
+         vectors
+         [word_sub stack (word 40),40]
+
+val ht_td_vectors : thm =
+  |- (ht_td_vectors pin [] s <=> true) /\
+     (ht_td_vectors pin (CONS item rest) s <=>
+      ht_td_vector pin item s /\
+      ht_td_vectors (word_add pin (word 16)) rest s)
+
+val ht_ex_words : thm =
+  |- (ht_ex_words ptr [] s <=> true) /\
+     (ht_ex_words ptr (CONS w ws) s <=>
+      read (memory :> bytes16 ptr) s = w /\
+      ht_ex_words (word_add ptr (word 2)) ws s)
+
+val ht_reserve_empty : thm =
+  |- forall pc stack ra a bs root pins ptr ws axs vr vectors ctx s.
+         ht_reserve_empty pc stack ra a bs ctx ptr ws root pins axs vr
+         vectors
+         s <=>
+         bytes_loaded s (word_sub (word pc) (word 515)) ht_start_data /\
+         bytes_loaded s (word pc) ht_startup_mc /\
+         bytes_loaded s (word (pc + 125)) (ht_typed_program ht_ten_tail) /\
+         read (memory :> bytes64 stack) s = ra /\
+         ht_input s a bs /\
+         ht_pins root pins s /\
+         ht_ex_words ptr ws s /\
+         (forall k. k < 3 ==> ht_ex_words (FST (axs k)) (SND (axs k)) s) /\
+         ht_td_vectors vr vectors s /\
+         ht_clear_heads (ht_reserve_region ctx 2) s /\
+         ht_start_tail (ht_reserve_region ctx 5) s /\
+         ht_clear_heads (ht_reserve_region ctx 16) s /\
+         read (memory :> bytes64 (ht_reserve_region ctx 30)) s = word 0 /\
+         ht_clear_heads (ht_reserve_region ctx 43) s /\
+         ht_clear_heads (ht_reserve_region ctx 54) s /\
+         (forall j.
+              j <= 16777215
+              ==> read
+                  (memory :> bytes64 (ht_cell (ht_reserve_region ctx 57) j))
+                  s =
+                  word 0)
+
+val ht_arena_clear : thm =
+  |- forall pc stack a bs ptr ws ctx root pins axs vr vectors writes.
+         ht_arena_clear pc stack a bs ctx ptr ws root pins axs vr vectors
+         writes <=>
+         ALLPAIRS nonoverlapping
+         [word_sub (word pc) (word 515),LENGTH ht_start_data;
+          word pc,LENGTH ht_startup_mc;
+          word (pc + 125),LENGTH (ht_typed_program ht_ten_tail); stack,8;
+          a,LENGTH bs; ptr,2 * LENGTH ws;
+          ht_reserve_region ctx 2,8 * 2 EXP 28;
+          word_add (ht_reserve_region ctx 5) (word 8),8 * (2 EXP 28 - 1);
+          ht_reserve_region ctx 16,8 * 2 EXP 28; ht_reserve_region ctx 30,8;
+          ht_reserve_region ctx 43,8 * 2 EXP 28;
+          ht_reserve_region ctx 54,8 * 2 EXP 28;
+          ht_reserve_region ctx 57,8 * SUC 16777215]
+         writes /\
+         ht_pins_clear root pins writes /\
+         (forall k.
+              k < 3
+              ==> ALL (nonoverlapping (FST (axs k),2 * LENGTH (SND (axs k))))
+                  writes) /\
+         ht_td_vector_clear vr vectors writes
+
+val ht_clear_heads : thm =
+  |- forall tbl s.
+         ht_clear_heads tbl s <=>
+         (forall i.
+              i < 2 EXP 28
+              ==> read (memory :> bytes64 (word_add tbl (word (8 * i)))) s =
+                  word 0)
+
+val ht_start_tail : thm =
+  |- forall tbl s.
+         ht_start_tail tbl s <=>
+         (forall i.
+              i < 2 EXP 28 - 1
+              ==> read
+                  (memory :>
+                   bytes64 (word_add (word_add tbl (word 8)) (word (8 * i))))
+                  s =
+                  word 0)
+
+val ht_td_empty_row : thm =
+  |- forall p bs u v xs ys.
+         ht_td_empty_row ((p,bs),(u,xs),v,ys) <=> xs = [] /\ ys = []
+
+val HT_GOALS_ENTRY_EXISTS : thm =
+  |- forall stream gs bs ra.
+         LENGTH gs <= 2 EXP 30 /\ LENGTH bs < 8 * 2 EXP 30
+         ==> (exists s.
+                  ht_goals_flat stream (if stream then 1048576 else 1048932)
+                  117440512
+                  ra
+                  gs
+                  [bs]
+                  s /\
+                  ht_goals_entry stream (if stream then 1048576 else 1048932)
+                  117440512
+                  ra
+                  gs
+                  [bs]
+                  s /\
+                  eventually x86 (ht_goals_return stream 117440512 ra gs) s)
+
+val HT_GOALS_FLAT_EXISTS : thm =
+  |- forall stream gs bs ra.
+         LENGTH gs <= 2 EXP 30 /\ LENGTH bs < 8 * 2 EXP 30
+         ==> (exists s.
+                  ht_goals_flat stream (if stream then 1048576 else 1048932)
+                  117440512
+                  ra
+                  gs
+                  [bs]
+                  s)
+
+val HT_GOALS_STREAM_EXAMPLE : thm =
+  |- forall gs bs extra ra v avx.
+         LENGTH gs <= 2 EXP 30 /\
+         LENGTH (APPEND bs extra) <= 8 * 2 EXP 30 /\
+         ht_example_vectors v
+         ==> (exists s.
+                  ht_goals_flat true 1048576 117440512 ra gs [bs] s /\
+                  ht_flat_stream 1048576 1114112 117440512 ra 34359738368
+                  38654705664
+                  2097152
+                  17179869184
+                  (2 EXP 40)
+                  (word 268435456)
+                  gs
+                  (word 2147483648)
+                  bs
+                  extra
+                  (word 549755813888)
+                  (word 3145728)
+                  (word 4194304)
+                  (v 0)
+                  (word 3211264)
+                  ht_example_pins
+                  (ht_example_ax v)
+                  (word 3276800)
+                  [ht_example_vec v 4]
+                  s /\
+                  ht_echo_image
+                  (rq_decode_row (word 2097152) (read memory s)) /\
+                  read R15 s = avx)
+
+val ht_example_stream : thm =
+  |- forall tab v ra bs extra gs.
+         ht_example_stream tab gs bs extra ra v =
+         [1048576,ht_deck_mc; 1048576 + 173,ht_sheet_mc;
+          1048932,rq_runtime_mc; 1114112,ht_reserve_mc;
+          1114112 + 920,ht_scale_relay_mc; 1114112 + 984,ht_start_data;
+          1114112 + 1499,ht_startup_mc;
+          1114112 + 1624,ht_typed_program ht_ten_tail; 2097152,tab;
+          3145728,ht_example_block v;
+          3211264,
+          ht_deck_bytes [word 3342336,word 1; word 0,word 0; word 0,word 0];
+          3276800,ht_deck_bytes [ht_flat_word (ht_example_vec v 4)];
+          3342336,[word 120]; 4194304,ht_example_shorts (v 0);
+          4259840,ht_example_shorts (v 1); 4325376,ht_example_shorts (v 2);
+          4390912,ht_example_shorts (v 3); 4456448,ht_example_shorts (v 4);
+          117440512 + 16,bytelist_of_num 8 (val (word 1114112));
+          117440512 + 24,bytelist_of_num 8 (val ra); 268435456,gs;
+          2147483648,APPEND bs extra;
+          17179869184,ht_deck_bytes [word 268435456,word (LENGTH gs)]]
+
+val ht_example_vectors : thm =
+  |- forall v.
+         ht_example_vectors v <=>
+         LENGTH (v 0) <= 32768 /\
+         LENGTH (v 1) <= 32768 /\
+         LENGTH (v 2) <= 32768 /\
+         LENGTH (v 3) <= 32768 /\
+         LENGTH (v 4) <= 32768
+
+val ht_example_shorts : thm =
+  |- ht_example_shorts [] = [] /\
+     ht_example_shorts (CONS x xs) =
+     APPEND (bytelist_of_num 2 (val x)) (ht_example_shorts xs)
+
+val ht_example_vec : thm =
+  |- forall v k. ht_example_vec v k = word (4194304 + 65536 * k),v k
+
+val ht_example_pins : thm =
+  |- ht_example_pins = [(word 3342336,[word 120]),(word 0,[]),word 0,[]]
+
+val ht_example_ax : thm =
+  |- forall v k. ht_example_ax v k = ht_example_vec v (k + 1)
+
+val ht_example_block : thm =
+  |- forall v.
+         ht_example_block v =
+         ht_deck_bytes
+         [ht_flat_word (ht_example_vec v 0); word 3211264,word 1;
+          ht_flat_word (ht_example_ax v 0); ht_flat_word (ht_example_ax v 1);
+          ht_flat_word (ht_example_ax v 2); word 3276800,word 1]
+
+val HT_GOALS_GENERAL_EXAMPLE : thm =
+  |- forall gs bs ra.
+         LENGTH gs <= 2 EXP 30 /\ LENGTH bs <= 8 * 2 EXP 30
+         ==> (exists s. ht_goals_flat false 1048932 117440512 ra gs [bs] s)
+
+val ht_example_general : thm =
+  |- forall tab ra gs bs.
+         ht_example_general tab gs bs ra =
+         [1048932,rq_runtime_mc; 2097152,tab;
+          117440512 + 16,bytelist_of_num 8 (val ra); 268435456,gs;
+          2147483648,bs;
+          17179869184,
+          ht_deck_bytes
+          [word 268435456,word (LENGTH gs); word 2147483648,word (LENGTH bs)]]
+
+val HT_GENERAL_ROWS : thm = |- ht_row_span 0 9318 rq_image
+
+val HT_SHEET_ROWS : thm = |- ht_row_span 0 9775 ht_echo_image
+
+val HT_ROW_IMAGE : thm =
+  |- forall n p.
+         ht_row_span 0 n p
+         ==> (exists bs.
+                  LENGTH bs = 8 * n /\
+                  (forall s t.
+                       ht_input s t bs
+                       ==> p (rq_decode_row t (read memory s))))
+
+val ht_row_span : thm =
+  |- forall p l h.
+         ht_row_span l h p <=>
+         (exists c.
+              (forall i. ht_row_fit (c i)) /\
+              (forall d. p d <=> (forall i. l <= i /\ i < h ==> d i = c i)))
+
+val ht_row_fit : thm =
+  |- forall a b c. ht_row_fit (a,b,c) <=> a < 65536 /\ b < 65536 /\ c < 65536
+
+val ht_goals_entry : thm =
+  |- forall stream pc gs files s r ra.
+         ht_goals_entry stream pc r ra gs files s <=>
+         (if stream
+          then exists ip bs. files = [bs] /\ ht_deck_entry pc ip r ra gs bs s
+          else exists l d t f n.
+                   ht_request_call pc r l d t f n gs files s /\
+                   rq_get (read memory s) (r + 16) = ra)
+
+val HT_GOALS_CHECKER : thm =
+  |- forall stream pc r ra gs files.
+         hoare x86 (ht_goals_entry stream pc r ra gs files)
+         (ht_goals_return stream r ra gs)

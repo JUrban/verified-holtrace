@@ -1,0 +1,118 @@
+Streaming checker controls, 2026-12-23 UTC
+=========================================
+
+A separate working tree at the revision below ran make test-requests-large.
+It used existing arithmetic exports from the scripts below. Other jobs
+shared the machine. These single runs include process startup. The
+ten-claim proof isolates most of the cost of the Fermat goals pass.
+The diagnostic runs include a second pass after the first rejection.
+
+To regenerate the files
+
+    scripts/setup.sh proof
+    make reference test-requests-large
+    scripts/task-example.sh --goals
+    scripts/fermat-request.sh
+    cmp tests/fermat-goals.50 build/fermat-goals.50
+    build/holtrace-20261122/holtrace-prune REQUEST <build/task-example/goals.50 >build/plus-goals.50
+
+Each timed command below ran under
+
+    taskset -c 26 /usr/bin/time -qf 'elapsed=%e user=%U system=%S RSS_KiB=%M exit=%x'
+
+The first command must succeed and the other four must exit with 100.
+Times are in seconds. All runs used the default page policy.
+
+c51103e5a13d1a3edbe5580ae91972cdfd7b5467
+e38725b566ee96e6e515b4b3953ac22f9c92d4d845241262e247244a59a61a2b  build/plus-goals.50
+0bd63196a5665c3c14013db8a9f94b583f0f3687bfca7b0018344c460c32b781  build/task-example/retained.50
+362882d475ed3b842127ae7e9bca2e71b4a2dfcd2d7c0408e66bcf55cff9047b  tests/fermat-goals.50
+be95c210e4431846b617f18d02a487e57e118dd7c2138e8f9ad21519fe2c95e6  build/fermat.hints
+076baea38c1e625508175cf34aa0dab0d3d1e72e5e1929c62ce028db1ae40344  tests/stream-proof.50
+build/plus-goals.50 28059 bytes 1194 claims 1 X
+build/task-example/retained.50 2819100 bytes 107135 claims 3 X
+tests/fermat-goals.50 51020 bytes 2168 claims 3 X
+tests/stream-proof.50 1010 bytes 10 claims 0 X
+build/requests-large build/plus-goals.50 build/task-example/retained.50
+accepted 1 requests
+elapsed=1.32 user=1.22 system=0.07 RSS_KiB=104460 exit=0
+build/requests-stream --hints build/fermat.hints tests/fermat-goals.50 tests/stream-proof.50
+proof engine rejected after 10 claims (fixed limits possible)
+elapsed=2.96 user=2.87 system=0.09 RSS_KiB=159532 exit=100
+build/requests-stream --hints build/fermat.hints --mib 32 --diagnose tests/fermat-goals.50 tests/stream-proof.50
+diagnostic replay exhausted the arena (--mib)
+elapsed=1.80 user=1.78 system=0.02 RSS_KiB=34092 exit=100
+build/requests-stream --hints build/fermat.hints --ticks 100 --diagnose tests/fermat-goals.50 tests/stream-proof.50
+diagnostic replay exhausted the instruction budget (--ticks)
+elapsed=0.00 user=0.00 system=0.00 RSS_KiB=1836 exit=100
+build/requests-stream --hints build/fermat.hints --diagnose build/plus-goals.50 build/task-example/retained.50
+diagnostic replay rejected before either VM limit
+elapsed=2.48 user=2.44 system=0.04 RSS_KiB=84312 exit=100
+
+Full-size controls on the published proof
+-----------------------------------------
+
+Fresh git archive f3f74ffb5e92783c01bd9e67c005a34e05782a0b
+Linked the existing fermat-sparse-v1 file into the new build directory.
+The test checks the file hash before running and writes only temporary copies.
+
+taskset -c 18 /usr/bin/time -v make test-requests-fermat
+
+The following log excerpt begins at the image check. Timing and memory
+include the build and all four checks.
+
+python3 scripts/check-requests-image.py --scale build/requests-stream
+rq_check  940 bytes  sha256 a786f3353a825b40d08643c1fe120c92282298411198ca0caf58875d25729cb4
+program  75736 bytes  sha256 b41a4bd7cb1f243de43b57d221b2564a3c69329f841a726fcda8af670664bc57
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f
+python3 tests/requests-fermat.py
+original 0 accepted 1 requests
+same request twice 0 accepted 2 requests
+additional request for F 100 rejected before the first proof claim (try --diagnose)
+changed last claim 100 proof engine rejected after 52629112 claims (fixed limits possible)
+	Command being timed: "make test-requests-fermat"
+	User time (seconds): 154.41
+	System time (seconds): 43.63
+	Percent of CPU this job got: 94%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:29.17
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 11493208
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 493
+	Minor (reclaiming a frame) page faults: 9886519
+	Voluntary context switches: 9794
+	Involuntary context switches: 3242
+	Swaps: 0
+	File system inputs: 6086664
+	File system outputs: 58104
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+
+Live call on the same proof
+---------------------------
+
+Fresh git archive 9a2bbdc25c7889ddfba2dd49812f3c8527efe0eb
+The GDB check ran separately from the benchmark. The relevant output was
+
+taskset -c 18 /usr/bin/time -v make test-requests-entry
+GOALS_ENTRY_CHECKED 51020 goal bytes, 30 shared vectors
+ENTRY_CHECKED 2032863302 bytes, 3603 manifest rows, 61 disjoint regions
+GOALS_RETURN_CHECKED verdict=1 count+1=2
+accepted 1 requests
+
+Regression of the published checker using the same audit code.
+The inputs in order are prime.50, multi.50 and twice fermat-pruned.50,
+first without and then with huge page advice.
+
+CPU=18 taskset -c 18 make test-checker-entry
+ENTRY_CHECKED 2398513 bytes, 94 manifest rows, 33 disjoint regions
+ENTRY_CHECKED 878049841 bytes, 889 manifest rows, 33 disjoint regions
+ENTRY_CHECKED 3915837298 bytes, 3608 manifest rows, 60 disjoint regions
+ENTRY_CHECKED 3915837298 bytes, 3608 manifest rows, 60 disjoint regions

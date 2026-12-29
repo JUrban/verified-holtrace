@@ -1,0 +1,56 @@
+{
+  "cpu": 17,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "binary": "build/typed-wide",
+  "sha256": "e35ad007df1b40aa66ea23068e595521696d37fa50605e9bbb4f920cb440bfd5",
+  "inputs": [
+    {
+      "file": "build/fermat-pruned.50",
+      "size": 3915837298,
+      "sha256": "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36",
+      "verdict": "accepted fermat statement with 26 declaration checks",
+      "samples": [
+        {
+          "wall_s": 158.660590736,
+          "user_s": 143.528889,
+          "sys_s": 15.122461,
+          "rss_kib": 22097236
+        },
+        {
+          "wall_s": 158.407580925,
+          "user_s": 143.72212,
+          "sys_s": 14.673501,
+          "rss_kib": 22097236
+        },
+        {
+          "wall_s": 158.870694747,
+          "user_s": 143.753353,
+          "sys_s": 15.109406,
+          "rss_kib": 22097236
+        },
+        {
+          "wall_s": 156.202763777,
+          "user_s": 141.465069,
+          "sys_s": 14.728278,
+          "rss_kib": 22097236
+        },
+        {
+          "wall_s": 158.131495715,
+          "user_s": 143.020831,
+          "sys_s": 15.103454,
+          "rss_kib": 22097236
+        }
+      ],
+      "median_s": 158.407580925,
+      "range_s": [
+        156.202763777,
+        158.870694747
+      ]
+    }
+  ]
+}

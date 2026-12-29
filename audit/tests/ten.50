@@ -1,0 +1,64 @@
+HOLTrace 1
+b0bool
+aA
+b2 0 1fun
+b2 2 0fun
+b2 2 3fun
+b2 0 0fun
+b2 5 0fun
+b2 5 6fun
+c4=
+c7=
+d0x
+d1x
+d0x'
+f2 2 3
+e3 0 5
+e0 6 5
+R5
+t7
+T0 1 0
+f5 4 2
+e6 1 8
+e0 9 8
+tA
+b0bool
+b2!!fun
+b2@!fun
+c!=
+d#x
+R!
+e@@!
+e#!@
+t!
+d#p
+S!$!
+e@%!
+e#!@
+t!
+F#!
+b2@#fun
+b2#!fun
+c!=
+f$$$
+e@@!
+e%!@
+t!
+E!@
+e%#&
+e$B!
+e%!@
+t!
+B#
+e%@)
+t!
+V@!
+t!
+UF
+tF F
+P^!
+tF F
+Z!@
+t(
+V$!
+t!

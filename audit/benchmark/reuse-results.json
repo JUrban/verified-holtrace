@@ -1,0 +1,231 @@
+{
+  "cpu": 17,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "hashes": {
+    "build/reuse": "a041db206fead8dee71105d723337f90e0e479fb5c5dce24fe0d4bec6fae0715",
+    "build/fermat-pruned.50": "6d3942209d3e2e2cb8d2246680143f5c9c3f28807f57dfbbaa12dfc5879eed36",
+    "build/pruned.slots": "3f21593ba2b44a65a411a60f49d15243d45abf71eb4062794eeedcba3e7b9b2b"
+  },
+  "samples": [
+    {
+      "bits": 25,
+      "head_bytes": 134217728,
+      "named": 212606319,
+      "slots": 7384673,
+      "lookup_steps": 44760207,
+      "unlink_steps": 5408931,
+      "wall_s": 142.158317351,
+      "user_s": 129.250329,
+      "sys_s": 12.902633,
+      "rss_kib": 21077652,
+      "minor_faults": 4811849,
+      "major_faults": 0,
+      "cycles": {
+        "raw": 303112230371,
+        "enabled_ns": 140183870469,
+        "running_ns": 105137896119
+      },
+      "instructions": {
+        "raw": 271203255011,
+        "enabled_ns": 140183870469,
+        "running_ns": 105136462232
+      },
+      "llc_load_misses": {
+        "raw": 684918360,
+        "enabled_ns": 140183870469,
+        "running_ns": 105139575499
+      },
+      "dtlb_load_misses": {
+        "raw": 486748176,
+        "enabled_ns": 140183870469,
+        "running_ns": 105137677557
+      }
+    },
+    {
+      "bits": 23,
+      "head_bytes": 33554432,
+      "named": 212606319,
+      "slots": 7384673,
+      "lookup_steps": 155868086,
+      "unlink_steps": 8409360,
+      "wall_s": 153.904203101,
+      "user_s": 141.127309,
+      "sys_s": 12.769485,
+      "rss_kib": 20979092,
+      "minor_faults": 4762696,
+      "major_faults": 0,
+      "cycles": {
+        "raw": 331919229320,
+        "enabled_ns": 151995341771,
+        "running_ns": 113993689510
+      },
+      "instructions": {
+        "raw": 272364027076,
+        "enabled_ns": 151995341771,
+        "running_ns": 113997234815
+      },
+      "llc_load_misses": {
+        "raw": 753393807,
+        "enabled_ns": 151995341771,
+        "running_ns": 113998776569
+      },
+      "dtlb_load_misses": {
+        "raw": 569326258,
+        "enabled_ns": 151995341771,
+        "running_ns": 113996324419
+      }
+    },
+    {
+      "bits": 29,
+      "head_bytes": 2147483648,
+      "named": 212606319,
+      "slots": 7384673,
+      "lookup_steps": 10261128,
+      "unlink_steps": 4479218,
+      "wall_s": 146.547008821,
+      "user_s": 131.883685,
+      "sys_s": 14.65852,
+      "rss_kib": 23043476,
+      "minor_faults": 5794886,
+      "major_faults": 0,
+      "cycles": {
+        "raw": 309259503425,
+        "enabled_ns": 144373090421,
+        "running_ns": 108280577361
+      },
+      "instructions": {
+        "raw": 270910269246,
+        "enabled_ns": 144373090421,
+        "running_ns": 108281360063
+      },
+      "llc_load_misses": {
+        "raw": 726315546,
+        "enabled_ns": 144373090421,
+        "running_ns": 108280387076
+      },
+      "dtlb_load_misses": {
+        "raw": 479035291,
+        "enabled_ns": 144373090421,
+        "running_ns": 108276946763
+      }
+    },
+    {
+      "bits": 28,
+      "head_bytes": 1073741824,
+      "named": 212606319,
+      "slots": 7384673,
+      "lookup_steps": 12531439,
+      "unlink_steps": 4541163,
+      "wall_s": 142.197366639,
+      "user_s": 128.575894,
+      "sys_s": 13.616459,
+      "rss_kib": 21995156,
+      "minor_faults": 5270599,
+      "major_faults": 0,
+      "cycles": {
+        "raw": 301738261438,
+        "enabled_ns": 140146978347,
+        "running_ns": 105111968703
+      },
+      "instructions": {
+        "raw": 270837323402,
+        "enabled_ns": 140146978347,
+        "running_ns": 105109150459
+      },
+      "llc_load_misses": {
+        "raw": 693369198,
+        "enabled_ns": 140146978347,
+        "running_ns": 105109091636
+      },
+      "dtlb_load_misses": {
+        "raw": 473699110,
+        "enabled_ns": 140146978347,
+        "running_ns": 105110724243
+      }
+    },
+    {
+      "bits": null,
+      "head_bytes": 2147483648,
+      "named": 212606319,
+      "slots": 0,
+      "lookup_steps": 0,
+      "unlink_steps": 0,
+      "wall_s": 152.978808784,
+      "user_s": 138.377403,
+      "sys_s": 14.595409,
+      "rss_kib": 22097224,
+      "minor_faults": 5724215,
+      "major_faults": 0,
+      "cycles": {
+        "raw": 324604644419,
+        "enabled_ns": 150835367864,
+        "running_ns": 113126197378
+      },
+      "instructions": {
+        "raw": 262634116546,
+        "enabled_ns": 150835367864,
+        "running_ns": 113129218565
+      },
+      "llc_load_misses": {
+        "raw": 780775539,
+        "enabled_ns": 150835367864,
+        "running_ns": 113125814736
+      },
+      "dtlb_load_misses": {
+        "raw": 487649768,
+        "enabled_ns": 150835367864,
+        "running_ns": 113124872913
+      }
+    }
+  ],
+  "excluded": [
+    {
+      "bits": 25,
+      "head_bytes": 134217728,
+      "named": 212606319,
+      "slots": 7384673,
+      "lookup_steps": 44760207,
+      "unlink_steps": 5408931,
+      "wall_s": 151.317217429,
+      "user_s": 128.573678,
+      "sys_s": 12.612949,
+      "rss_kib": 21077652,
+      "minor_faults": 4811848,
+      "major_faults": 0,
+      "cycles": {
+        "raw": 301767331642,
+        "enabled_ns": 139274665092,
+        "running_ns": 104454576898
+      },
+      "instructions": {
+        "raw": 271258582825,
+        "enabled_ns": 139274665092,
+        "running_ns": 104455197634
+      },
+      "llc_load_misses": {
+        "raw": 673133205,
+        "enabled_ns": 139274665092,
+        "running_ns": 104458985871
+      },
+      "dtlb_load_misses": {
+        "raw": 485844261,
+        "enabled_ns": 139274665092,
+        "running_ns": 104455234873
+      },
+      "reason": "A digest job shared CPU 17. Repeated last, with identical lookup and unlink counts."
+    }
+  ],
+  "run_order": [
+    25,
+    23,
+    29,
+    28,
+    null,
+    25
+  ]
+}

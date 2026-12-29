@@ -1,0 +1,113 @@
+{
+  "cpu": 18,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "file": "build/frame-identity.50",
+  "source": "54ec713fc1b97a26ba9a442e521e65786f89c4fbbae71076be4d5fa7352966f8",
+  "depth": {
+    "bytes": 317550520,
+    "terms": 20670561,
+    "claims": 10040854,
+    "term_depth": 2122,
+    "body_depth": 2115,
+    "line": 20932577,
+    "over_1024": 130
+  },
+  "binary": "build/check-framer-deep",
+  "sha256": "c0f4e09c7a741fcd1716fad11f79149f38d2cc3784752fcb11831c64e6d7b50f",
+  "image": "f07f130415120878937e38c1dde33c5f4f29f7956b6c633ca33ad3d466775b99",
+  "reference_sha256": "89f5ba894c30aabfec4fdee70f940fbb6b2d94d1f5803225e4c3915ff60ef0b4",
+  "reference_image": "e96ed5f01adbe5edd791340e8ee3d161664484ccdaa49ea58775b64bb8850877",
+  "stages": {
+    "core": {
+      "bytes": 44838272,
+      "cpu_s": 140.984,
+      "counts": [
+        6523350,
+        13916,
+        3092009,
+        1708712,
+        19,
+        0,
+        3,
+        263
+      ],
+      "sha256": "f90fd844445eb01c41ec813981f01de49c87f913d74b4ec7005786024e0d91f0"
+    },
+    "x86": {
+      "bytes": 277283874,
+      "cpu_s": 947.137,
+      "counts": [
+        35635262,
+        63372,
+        18120481,
+        8725704,
+        43,
+        0,
+        3,
+        1864
+      ],
+      "sha256": "e91c57fde9d0400a008f2e2eee00959c54fc74a88f08f9f1742182d49c1d74fb"
+    },
+    "record": {
+      "bytes": 315388341,
+      "cpu_s": 1851.071,
+      "counts": [
+        40566876,
+        75147,
+        20546982,
+        9972373,
+        47,
+        0,
+        3,
+        2048
+      ],
+      "sha256": "4854a063e8bd4b7f901af65597055201c776a3b6a00151325857d7e3fbf07202"
+    },
+    "frame": {
+      "bytes": 317550498,
+      "cpu_s": 1938.092,
+      "counts": [
+        40827477,
+        75207,
+        20670561,
+        10040854,
+        47,
+        0,
+        3,
+        2050
+      ],
+      "sha256": "c3780919fccbb216a33183be857d21e02eb92d97ee71219d8d40e342d8fd99dc"
+    }
+  },
+  "counts": [
+    40827478,
+    75207,
+    20670561,
+    10040854,
+    47,
+    1,
+    3,
+    2050
+  ],
+  "reference": {
+    "verdict": "verified 317550520 bytes, 40827478 lines, 75207 types, 20670561 terms, 10040854 infs, 10040854 thms, 47 typedefs",
+    "wall_s": 10.033190607,
+    "user_s": 8.667786,
+    "sys_s": 1.362966,
+    "rss_kib": 2158508,
+    "minor_faults": 539765
+  },
+  "checker": {
+    "verdict": "accepted framer statement in trace context",
+    "wall_s": 6.022575295,
+    "user_s": 4.745796,
+    "sys_s": 1.274945,
+    "rss_kib": 2137016,
+    "minor_faults": 586445
+  }
+}

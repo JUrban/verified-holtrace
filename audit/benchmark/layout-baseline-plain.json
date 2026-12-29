@@ -1,0 +1,144 @@
+{
+  "cpu": 17,
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "cores": 56,
+  "threads": 112,
+  "memory": "MemTotal:       263665776 kB",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "programs": {
+    "c": {
+      "binary": "build/holtrace-20261122/holtrace-verify",
+      "elf": "89f5ba894c30aabfec4fdee70f940fbb6b2d94d1f5803225e4c3915ff60ef0b4",
+      "image": "e96ed5f01adbe5edd791340e8ee3d161664484ccdaa49ea58775b64bb8850877"
+    },
+    "x86": {
+      "binary": "build/verified-holtrace",
+      "elf": "b5c89f4575d6113d861264a63c9da70c96c9cf40976234dc8cbcf56d2f458c79",
+      "image": "a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f"
+    }
+  },
+  "order": [
+    "sparse",
+    "norms",
+    "norms",
+    "sparse",
+    "sparse",
+    "norms",
+    "norms",
+    "sparse"
+  ],
+  "page_advice": false,
+  "results": {
+    "norms": {
+      "path": "build/fermat-norms.50",
+      "sha256": "cd777eb24a19164b28c9461f4c633e845697fedf426f24d478046d33e8f64da7",
+      "samples": [
+        {
+          "wall_s": 42.467703064,
+          "user_s": 34.181998,
+          "sys_s": 8.063753,
+          "rss_kib": 13871916,
+          "pages": {
+            "elapsed_s": 24.025366227,
+            "anonymous_kib": 7378296,
+            "anon_huge_kib": 0
+          },
+          "minor_faults": 3588337
+        },
+        {
+          "wall_s": 42.461303859,
+          "user_s": 34.032855,
+          "sys_s": 8.203867,
+          "rss_kib": 13871916,
+          "pages": {
+            "elapsed_s": 24.02356247,
+            "anonymous_kib": 7382024,
+            "anon_huge_kib": 0
+          },
+          "minor_faults": 3588338
+        },
+        {
+          "wall_s": 42.613730155,
+          "user_s": 34.116779,
+          "sys_s": 8.268584,
+          "rss_kib": 13871916,
+          "pages": {
+            "elapsed_s": 24.024511336,
+            "anonymous_kib": 7356980,
+            "anon_huge_kib": 0
+          },
+          "minor_faults": 3588339
+        },
+        {
+          "wall_s": 42.52541111,
+          "user_s": 34.285114,
+          "sys_s": 8.01182,
+          "rss_kib": 13871916,
+          "pages": {
+            "elapsed_s": 24.023689091,
+            "anonymous_kib": 7374076,
+            "anon_huge_kib": 0
+          },
+          "minor_faults": 3588339
+        }
+      ],
+      "verdict": "accepted fermat statement with 26 declaration checks"
+    },
+    "sparse": {
+      "path": "build/fermat-sparse.50",
+      "sha256": "edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac",
+      "samples": [
+        {
+          "wall_s": 37.285067094,
+          "user_s": 30.187327,
+          "sys_s": 6.876429,
+          "rss_kib": 11943744,
+          "pages": {
+            "elapsed_s": 24.023541483,
+            "anonymous_kib": 7233380,
+            "anon_huge_kib": 0
+          },
+          "minor_faults": 3028492
+        },
+        {
+          "wall_s": 37.258218691,
+          "user_s": 30.191721,
+          "sys_s": 6.837313,
+          "rss_kib": 11943744,
+          "pages": {
+            "elapsed_s": 24.024171821,
+            "anonymous_kib": 7247940,
+            "anon_huge_kib": 0
+          },
+          "minor_faults": 3028476
+        },
+        {
+          "wall_s": 37.307259741,
+          "user_s": 30.249858,
+          "sys_s": 6.827356,
+          "rss_kib": 11943744,
+          "pages": {
+            "elapsed_s": 24.023864748,
+            "anonymous_kib": 7246304,
+            "anon_huge_kib": 0
+          },
+          "minor_faults": 3028478
+        },
+        {
+          "wall_s": 37.379228218,
+          "user_s": 30.150973,
+          "sys_s": 6.997512,
+          "rss_kib": 11943744,
+          "pages": {
+            "elapsed_s": 24.024171208,
+            "anonymous_kib": 7236140,
+            "anon_huge_kib": 0
+          },
+          "minor_faults": 3028479
+        }
+      ],
+      "verdict": "accepted fermat statement with 26 declaration checks"
+    }
+  }
+}
