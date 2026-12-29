@@ -84,7 +84,31 @@ walk, replacing the decrements. It checks the resulting image against
 the build used in the proof. A successful replay proves the call theorem
 for that concrete build. Each new choice of parameters needs its own replay.
 
+## Would a much larger stack slow down ordinary files?
+
+We tried 2,097,152 frames with the original counters on [ATG
+Fermat](benchmark/work-budgets.txt). The static reservation grew by
+93 MiB. Peak RSS stayed near 7.7 GiB. Across four alternating pairs
+the median wall-time ratio to 65,536 frames was 0.975. Other jobs shared
+the host. This suggests little cost on this file. A caller still needs
+the extra address space and may face commit limits.
+
+A stack proportional to the term count would cover a single descent
+through a well-formed term graph. Other walks also hold pending siblings,
+type arguments, binder markers or type assignments. Each needs its own
+bound and all the blocks must fit the [entry layout](ENTRY.md).
+
 ## Why keep any limits?
+
+One extra level of sharing can double the work. In a
+[small experiment](benchmark/work-budgets.txt), a 352-byte input with
+two inferences led to about 805 million visits for a single type
+instantiation according to the diagnostic. Bernstein’s C verifier
+accepted all five sizes of this example. The 131,072-frame long-walk build accepted it in 5.51 s.
+The diagnostic reached its visit cutoff after 0.47 s. These counters
+restart on each comparison, so they give no deadline for a whole file.
+They bound the number of visits in any one comparison. Use a process
+timeout as well for unfamiliar certificates.
 
 The current instructions encode sizes directly. The proofs use them
 both to bound writes and to show that some loops terminate. A single
