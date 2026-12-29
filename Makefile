@@ -2406,7 +2406,9 @@ prove-goals-large:
 	python3 scripts/wide.py --checker --large-stack --compose --sheet
 
 # Independent specializations never overwrite the released engines.
-.PHONY: prove-goals-profile
+.PHONY: prove-goals-profile prove-variable-mask
+prove-variable-mask: audit build/fast.o build/intern.o
+	scripts/prove.sh variable-mask
 FRAMES ?= 65536
 VISIT_SHIFT ?= 0
 LONG_WALK ?= 0

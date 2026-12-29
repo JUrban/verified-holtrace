@@ -16,6 +16,12 @@ if [[ $1 == machine || $1 == exports || $1 == specified || $1 == outer || $1 == 
     cd s2n-bignum
 fi
 case $1 in
+  variable-mask)
+    cd s2n-bignum
+    file=../../proof/variable_mask.ml
+    audit='check_axioms(); if List.exists (fun th -> hyp th <> [] || frees(concl th) <> []) [HT_VARIABLE_MASK_BIT;HT_VARIABLE_MASK_CONST;HT_VARIABLE_MASK_ZERO;HT_VARIABLE_MASK_CLOSE;HT_VARIABLE_MASK_REPLACE;HT_VARIABLE_MASK_DIRECT;HT_VARIABLE_MASK_EXTEND;HT_VCLOSE;HT_VREPLACE;HT_VREPLACE_SUBST] then failwith "open mask theorem" else print_endline "VARIABLE_MASK_CHECKED";;'
+    marker=VARIABLE_MASK_CHECKED
+    ;;
   holtrace-goals)
     python3 ../../scripts/export-modules.py --typed
     file=../../proof/goals_machine.ml
