@@ -2419,10 +2419,12 @@ prove-work-order: audit
 FRAMES ?= 65536
 VISIT_SHIFT ?= 0
 LONG_WALK ?= 0
+LONG_CLOSE ?= 0
 prove-goals-profile: checker
 	@test "$(LONG_WALK)" = 0 || test "$(LONG_WALK)" = 1 || { echo 'LONG_WALK must be 0 or 1' >&2; exit 2; }
 	python3 scripts/intro.py
-	python3 scripts/stack_profile.py "$(FRAMES)" --visit-shift "$(VISIT_SHIFT)" $(if $(filter 1,$(LONG_WALK)),--long-walk)
+	@test "$(LONG_CLOSE)" = 0 || test "$(LONG_CLOSE)" = 1 || { echo 'LONG_CLOSE must be 0 or 1' >&2; exit 2; }
+	python3 scripts/stack_profile.py "$(FRAMES)" --visit-shift "$(VISIT_SHIFT)" $(if $(filter 1,$(LONG_WALK)),--long-walk) $(if $(filter 1,$(LONG_CLOSE)),--long-close)
 
 .PHONY: long-checker prove-long
 long-checker:

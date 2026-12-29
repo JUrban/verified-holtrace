@@ -17,7 +17,7 @@ import intro
 from wide import once, install
 
 
-def expected(image, frames, long_walk, visit_shift=0):
+def expected(image, frames, long_walk, visit_shift=0, long_close=False):
     """Predict the image from the pinned small build, independently of assembly."""
     buf = bytearray(image)
     scale = deep.frame_scale(frames)
@@ -47,6 +47,10 @@ def expected(image, frames, long_walk, visit_shift=0):
             if buf[i:i+3] != b"\x48\xff\xcd":
                 raise ValueError(f"unexpected visit operand at {i}")
             buf[i:i+3] = b"\x48\x89\xed"
+    if long_close:
+        if buf[8397:8408] != bytes.fromhex("48837f4000743948ff4f40"):
+            raise ValueError("unexpected projection budget")
+        buf[8397:8408] = bytes.fromhex("eb09") + bytes([0x90])*9
     return bytes(buf)
 
 
@@ -78,6 +82,31 @@ def scale_visits(root, shift):
         once(root/f"tests/{unit}.c", test, test.replace(str(n), str(n+shift)))
 
 
+def remove_close_budget(root):
+    """The existing induction uses the frame count. Drop the fuel test.
+
+    A two-byte jump skips nine padding bytes to preserve all other offsets.
+    The original memory word stays in place but the routine never touches it.
+    """
+    once(root/"src/close.S",
+         "    cmpq $0,LP_FUEL(%rdi)\n    je .Lno\n    decq LP_FUEL(%rdi)",
+         "    jmp .Lunmetered\n    .fill 9,1,0x90\n.Lunmetered:")
+    for unit in ("close", "mask_code"):
+        once(root/f"proof/{unit}.ml",
+             "0x48;0x83;0x7f;0x40;0x00;0x74;0x39;\n   0x48;0xff;0x4f;0x40;",
+             "0xeb;0x09;" + "0x90;" * 9)
+    for unit in ("close", "mask_inspect"):
+        once(root/f"proof/{unit}.ml", r"n = word 0 \/ fuel = word 0", "n = word 0")
+        once(root/f"proof/{unit}.ml", "word_sub fuel (word 1)", "fuel")
+    path = root/"proof/close.ml"
+    body = path.read_text()
+    start = body.index("\n  X86_STEPS_TAC exec [7;8] THEN\n  ASM_CASES_TAC `fuel:")
+    end = body.index("\n  ASM_CASES_TAC `2 <=", start)
+    # Keep the original state labels for the instructions at unchanged offsets.
+    body = body[:start] + "\n  X86_STEPS_TAC exec (9--18) THEN" + body[end:]
+    path.write_text(body)
+
+
 def size_boundary_cases(root, frames, shift, long_walk):
     # The pending-sibling test is a spine with two visits per level
     # plus a final leaf. With a very large work stack the visit counter
@@ -92,11 +121,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("frames", type=int)
     parser.add_argument("--long-walk", action="store_true")
+    parser.add_argument("--long-close", action="store_true")
     parser.add_argument("--visit-shift", type=int, choices=range(6), default=0)
     args = parser.parse_args()
     frames = args.frames
     deep.frame_scale(frames)
     label = str(frames) + ("-long" if args.long_walk else "")
+    if args.long_close:
+        label += "-close"
     if args.visit_shift:
         label += f"-v{args.visit_shift}"
     base = Path(__file__).resolve().parents[1]
@@ -112,6 +144,8 @@ def main():
         (out/entry).symlink_to(build/entry)
     shutil.copytree(build/"s2n-bignum", out/"s2n-bignum", symlinks=True)
     once(root/"scripts/deep.py", "LARGE_FRAMES = 65536", f"LARGE_FRAMES = {frames}")
+    if args.long_close:
+        remove_close_budget(root)
     size_boundary_cases(root, frames, args.visit_shift, args.long_walk)
     if args.visit_shift:
         scale_visits(root, args.visit_shift)
@@ -122,7 +156,7 @@ def main():
         image = (build/(name+".image")).read_bytes()
         if sha256(image).hexdigest() != old:
             raise ValueError(f"wrong reference {name}")
-        digest = sha256(expected(image, frames, args.long_walk, args.visit_shift)).hexdigest()
+        digest = sha256(expected(image, frames, args.long_walk, args.visit_shift, args.long_close)).hexdigest()
         once(root/"scripts/intro.py", large, digest)
         print(f"{name} expected SHA-256 {digest}", flush=True)
 
