@@ -33,8 +33,9 @@ let ht_seal_join left mid right =
     (ASSUME(list_mk_comb(`ht_poly_keep`,[`stack:int64`;mid;right])))));;
 
 let ht_seal_cover_var_spec =
- `!pc stack nb tb mb names types nodes fuel marks todo i y.
-    ht_seal_done pc stack nb tb mb names types nodes fuel /\ types (val i) (Tyvar y) ==>
+ `!pc stack nb tb mb names types nodes fuel bound marks todo i y.
+    ht_seal_done pc stack nb tb mb names types nodes fuel bound /\
+    ht_jobs_work todo <= bound /\ types (val i) (Tyvar y) ==>
     ensures x86
      (\s. ht_seal_state pc stack nb tb mb names types nodes marks todo s /\
           read RBP s = fuel /\ read RIP s = word(pc+147) /\

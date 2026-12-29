@@ -62,6 +62,11 @@ let ht_poly_go = new_definition
  `ht_poly_go pc k a b s <=>
     read RIP s = word(pc+k) /\ read RSI s = a /\ read RDX s = b`;;
 
+(* Machine RBP after a nonzero visit. The long declaration profile
+   compares without subtracting. Termination uses a separate HOL measure. *)
+let ht_decl_after = new_definition
+ `ht_decl_after (fuel:int64) = word_sub fuel (word 1)`;;
+
 let ht_poly_route_spec =
  `!pc tb a b x y d fuel stack n.
     ensures x86
@@ -71,7 +76,7 @@ let ht_poly_route_spec =
           read (memory :> bytes64 (ht_key_addr tb a)) s = x /\
           read (memory :> bytes64 (ht_key_addr tb b)) s = y)
      (\s. if fuel = word 0 then read RIP s = word(pc+291)
-          else read RBP s = word_sub fuel (word 1) /\
+          else read RBP s = ht_decl_after fuel /\
             (if word_ushr x 62 = word 0 then read RIP s = word(pc + (if a = b then 261 else 291))
              else if y = word 1 then read RIP s = word(pc+291)
              else if word_ushr x 62 = word 1 then read RIP s = word(pc+189) /\
@@ -83,7 +88,7 @@ let ht_poly_route_spec =
 
 let HT_POLY_ROUTE = prove
  (ht_poly_route_spec,
-  REWRITE_TAC[ht_poly_go;ht_poly_ro;SOME_FLAGS;ht_key_addr] THEN REPEAT GEN_TAC THEN
+  REWRITE_TAC[ht_decl_after;ht_poly_go;ht_poly_ro;SOME_FLAGS;ht_key_addr] THEN REPEAT GEN_TAC THEN
   let done_tac = ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[CONV_RULE WORD_REDUCE_CONV (WORD_RULE
     `word_sub a (word 1):int64 = word_add a (word_neg (word 1))`)] in
   ENSURES_INIT_TAC "s0" THEN X86_STEPS_TAC HT_SCHEME_EXEC [1] THEN

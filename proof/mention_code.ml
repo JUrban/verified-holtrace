@@ -60,7 +60,7 @@ let ht_mn_fetch_spec =
           read (memory :> bytes64 (ht_key_addr (if k = word 0 then mb else tb) i)) s = x)
      (\s. if fuel = word 0 then read RIP s = word(pc+144)
           else if ~(k = word 0) /\ i = q then read RIP s = word(pc+147)
-          else read RBP s = word_sub fuel (word 1) /\
+          else read RBP s = ht_decl_after fuel /\
                (if ival x < &0 then read RIP s = word(pc+94) /\ read R9 s = k /\ read R10 s = x
                 else if k = word 0 then ht_mn_next pc (word 1) (ht_lo31 x) s
                 else read RIP s = word(pc+56))) ht_mn_read`;;
@@ -73,7 +73,7 @@ let ht_mn_branch test n =
 
 let HT_MN_FETCH = prove
  (ht_mn_fetch_spec,
-  REWRITE_TAC[ht_mn_read;ht_mn_next;SOME_FLAGS;ht_key_addr;ht_lo31] THEN
+  REWRITE_TAC[ht_decl_after;ht_mn_read;ht_mn_next;SOME_FLAGS;ht_key_addr;ht_lo31] THEN
   REPEAT GEN_TAC THEN ENSURES_INIT_TAC "s0" THEN
   X86_STEPS_TAC HT_MENTION_EXEC [1] THEN ht_mn_branch `fuel:int64 = word 0` 2 THENL
    [ENSURES_FINAL_STATE_TAC THEN ASM_REWRITE_TAC[];ALL_TAC] THEN

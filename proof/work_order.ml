@@ -1,4 +1,4 @@
-(* Candidate induction measures for the declaration traversals. They
+(* Induction measures for the declaration traversals. They
    count the unfolded work, not the number of records in the store.
    These lemmas do not change the v4 machine code. *)
 needs "x86/proofs/base.ml";;
@@ -10,6 +10,10 @@ let ht_type_work = new_recursive_definition type_RECURSION
   (ht_type_work Ind = 1) /\
   (ht_type_work (Tyvar x) = 1) /\
   (ht_type_work (Fun a b) = 1 + ht_type_work a + ht_type_work b)`;;
+
+let HT_TYPE_WORK_POS = prove
+ (`!ty. 0 < ht_type_work ty`,
+  MATCH_MP_TAC type_INDUCT THEN REWRITE_TAC[ht_type_work] THEN ARITH_TAC);;
 
 let ht_term_work = new_recursive_definition term_RECURSION
  `(ht_term_work (Var n ty) = 1 + ht_type_work ty) /\

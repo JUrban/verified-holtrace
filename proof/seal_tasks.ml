@@ -23,8 +23,9 @@ let ht_seal_full_tac d upper wide =
   ht_seal_bad;;
 
 let ht_seal_split_spec =
- `!pc stack nb tb mb names types nodes fuel marks todo k x l r.
-    ht_seal_visit pc stack nb tb mb names types nodes fuel /\ val k < 2 EXP 32 /\
+ `!pc stack nb tb mb names types nodes fuel bound marks todo k x l r.
+    ht_seal_visit pc stack nb tb mb names types nodes fuel bound /\
+    ht_jobs_work (CONS r (CONS l todo)) <= bound /\ val k < 2 EXP 32 /\
     ht_seal_ref types nodes k (ht_hi31 x) l /\ ht_seal_ref types nodes k (ht_lo31 x) r ==>
     ensures x86
      (\s. ht_seal_state pc stack nb tb mb names types nodes marks todo s /\
@@ -52,8 +53,9 @@ let HT_SEAL_SPLIT = prove
    [ASM_REWRITE_TAC[];ht_seal_lift `t:x86state`]);;
 
 let ht_seal_enter_spec =
- `!pc stack nb tb mb names types nodes fuel marks todo x v b.
-    ht_seal_visit pc stack nb tb mb names types nodes fuel /\
+ `!pc stack nb tb mb names types nodes fuel bound marks todo x v b.
+    ht_seal_visit pc stack nb tb mb names types nodes fuel bound /\
+    ht_jobs_work (CONS (HInspect v) (CONS (HInspect b) (CONS (HScope v) todo))) <= bound /\
     nodes (val(ht_hi31 x)) v /\ nodes (val(ht_lo31 x)) b ==>
     ensures x86
      (\s. ht_seal_state pc stack nb tb mb names types nodes marks todo s /\
@@ -82,8 +84,9 @@ let HT_SEAL_ENTER = prove
    [ASM_REWRITE_TAC[];ht_seal_lift `t:x86state`]);;
 
 let ht_seal_collect_spec =
- `!pc stack nb tb mb names types nodes fuel marks todo i y.
-    ht_seal_done pc stack nb tb mb names types nodes fuel /\
+ `!pc stack nb tb mb names types nodes fuel bound marks todo i y.
+    ht_seal_done pc stack nb tb mb names types nodes fuel bound /\
+    ht_jobs_work todo <= bound /\
     types (val i) (Tyvar y) /\ val i < 2 EXP 32 ==>
     ensures x86
      (\s. ht_seal_state pc stack nb tb mb names types nodes marks todo s /\

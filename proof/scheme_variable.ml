@@ -3,8 +3,8 @@
 needs "../../proof/scheme_loop.ml";;
 
 let ht_poly_hit_spec =
- `!pc stack tb names types fuel il pending b l r i.
-    ht_poly_done pc stack tb names types fuel /\
+ `!pc stack tb names types fuel bound il pending b l r i.
+    ht_poly_done pc stack tb names types fuel bound /\ ht_scheme_work pending <= bound /\
     (!k. TYPE_SUBST k l = REV_ASSOCD l k l) /\ MEM l (MAP SND il) /\
     types (val b) r /\ types (val(ht_lo31 i)) (REV_ASSOCD l il l) ==>
     ensures x86
@@ -13,8 +13,8 @@ let ht_poly_hit_spec =
      (ht_poly_post pc (ht_poly_sat il (APPEND pending [(r,l)]))) (ht_poly_keep stack)`;;
 
 let ht_poly_miss_spec =
- `!pc stack tb names types fuel il pending a b l r.
-    ht_poly_done pc stack tb names types fuel /\
+ `!pc stack tb names types fuel bound il pending a b l r.
+    ht_poly_done pc stack tb names types fuel bound /\ ht_scheme_work pending <= bound /\
     (!k. TYPE_SUBST k l = REV_ASSOCD l k l) /\ ~(MEM l (MAP SND il)) /\
     ~(r = Ind) /\ types (val a) l /\ types (val b) r ==>
     ensures x86
@@ -23,8 +23,8 @@ let ht_poly_miss_spec =
      (ht_poly_post pc (ht_poly_sat il (APPEND pending [(r,l)]))) (ht_poly_keep stack)`;;
 
 let ht_poly_var_spec =
- `!pc stack tb names types fuel il pending a b l r.
-    ht_poly_done pc stack tb names types fuel /\
+ `!pc stack tb names types fuel bound il pending a b l r.
+    ht_poly_done pc stack tb names types fuel bound /\ ht_scheme_work pending <= bound /\
     (!k. TYPE_SUBST k l = REV_ASSOCD l k l) /\ ~(r = Ind) /\ types (val a) l /\ types (val b) r ==>
     ensures x86
      (\s. ht_poly_state pc stack tb names types il pending s /\ read RBP s = fuel /\
@@ -83,7 +83,7 @@ let HT_POLY_VAR = prove
   ANTS_TAC THENL [ASM_REWRITE_TAC[] THEN ASM_ARITH_TAC;DISCH_THEN HT_CHAIN_TAC] THENL
    [RULE_ASSUM_TAC (REWRITE_RULE[ht_poly_go]) THEN ASM_REWRITE_TAC[];ALL_TAC] THEN
   X_GEN_TAC `t:x86state` THEN DISCH_THEN(CONJUNCTS_THEN2 MP_TAC ht_poly_read_tac) THEN
-  let args = ht_poly_params @ [`fuel:int64`] @ ht_poly_lists in
+  let args = ht_poly_params @ [`fuel:int64`;`bound:num`] @ ht_poly_lists in
   COND_CASES_TAC THEN STRIP_TAC THENL
    [MP_TAC(SPECL (args @ [`b:int64`;`l:type`;`r:type`;`read R9 t`]) HT_POLY_BOUND_OK);
     MP_TAC(SPECL (args @ [`a:int64`;`b:int64`;`l:type`;`r:type`]) HT_POLY_FRESH)] THEN
