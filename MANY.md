@@ -623,9 +623,10 @@ taskset -c 19 python3 benchmark/holtrace-goals.py >build/timings.json
 
 ## Which files fit?
 
-For the [ATG Fermat proof](ATG.md), use `make holtrace-goals-large`
-and `build/holtrace-goals-large --stream`. The two-file interface is
-the same. This build has 65,536 frames for binder projection. To identify
+For the [ATG Fermat proof](ATG.md), use `make holtrace-goals`
+and `build/holtrace-goals --stream`. The default now has 65,536 frames
+for binder projection. `make holtrace-goals-small` builds the earlier
+1,024-frame engine in `build/holtrace-goals-small`. To identify
 a stack or traversal limit in the original streaming engine, use
 `make diagnose-goals` and `build/diagnose-goals` with the same arguments.
 
@@ -678,7 +679,7 @@ Its C++ interpretation of the goals lies outside its machine theorem.
 
 ## Which process reads my proof?
 
-In v3, `make holtrace-goals` builds two executables. Keep them
+`make holtrace-goals` builds a loader and a search companion. Keep them
 together in a trusted directory. The [C loader](src/echo_launch.c)
 opens the input files, calls the proved code and reports the verdict.
 

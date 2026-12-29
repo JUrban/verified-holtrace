@@ -89,6 +89,9 @@ def main():
                    cwd=root, check=True)
     if (out/"intro-large.image").read_bytes() != (subtree/"build/intro.image").read_bytes():
         raise ValueError("launcher image differs from proof input")
+    subprocess.run(["python3", "tests/goals-profile.py", "build/holtrace-goals-large",
+                    str(frames), *(["--long-walk"] if args.long_walk else [])],
+                   cwd=root, check=True)
     dest = build/("holtrace-goals-"+label)
     install(out/"holtrace-goals-search", build/"holtrace-goals-search")
     install(out/"holtrace-goals-large", dest)

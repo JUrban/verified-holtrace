@@ -252,7 +252,7 @@ clean:
 	rm -f build/{scale-launch.o,scale-memory.o,scale-call.o,scale_relay.o,scale_relay.bin}
 	rm -f build/{requests-arena,reserve-launch.o,reserve-call.o,reserve.o,reserve.bin}
 	rm -f build/{holtrace-goals,holtrace-goals-legacy,holtrace-goals-intro,test-sheet-scan,deck.o,sheet*.o,goals-launch.o,goals-call.o,reserve-test}
-	rm -f build/diagnose-goals build/holtrace-goals-large build/intro-large.{image,bin} build/holtrace-task-large{,.image,.bin}
+	rm -f build/diagnose-goals build/holtrace-goals-{small,large} build/intro-large.{image,bin} build/holtrace-task-large{,.image,.bin}
 	rm -f build/{check-deep,check-long,checker-long,checker-large,check-large}{,.image,.bin}
 	rm -f build/{checker-deep{,.image,.bin},check-framer-deep{,.image,.bin},check-framer.bin,deep-framer.tokens,framer.sexp,depth,deep-include/framer-goal.h}
 	rm -f build/{archive,archive.image,shorten,sequents,redirect,blocks,shortening-fermat.json}
@@ -2410,8 +2410,9 @@ prove-goals-large:
 FRAMES ?= 65536
 LONG_WALK ?= 0
 prove-goals-profile: checker
+	@test "$(LONG_WALK)" = 0 || test "$(LONG_WALK)" = 1 || { echo 'LONG_WALK must be 0 or 1' >&2; exit 2; }
 	python3 scripts/intro.py
-	python3 scripts/stack_profile.py $(FRAMES) $(if $(filter 1,$(LONG_WALK)),--long-walk)
+	python3 scripts/stack_profile.py "$(FRAMES)" $(if $(filter 1,$(LONG_WALK)),--long-walk)
 
 .PHONY: long-checker prove-long
 long-checker:
@@ -2721,9 +2722,12 @@ test-requests-arena test-requests-arena-fermat: requests-arena
 	python3 scripts/check-requests-image.py --arena
 	python3 tests/$(subst test-requests-arena,requests-many,$@).py --arena
 
-.PHONY: holtrace-goals link-holtrace-goals test-holtrace-goals test-holtrace-goals-fermat prove-holtrace-goals
-holtrace-goals: checker
-	$(MAKE) link-holtrace-goals
+.PHONY: holtrace-goals holtrace-goals-small link-holtrace-goals-small test-holtrace-goals test-holtrace-goals-fermat prove-holtrace-goals
+holtrace-goals: holtrace-goals-large
+	test build/holtrace-goals-large -ef build/holtrace-goals || ln -f build/holtrace-goals-large build/holtrace-goals
+	python3 scripts/check-requests-image.py --goals
+holtrace-goals-small: checker
+	$(MAKE) link-holtrace-goals-small
 .PHONY: test-sheet-scan test-sheet-cosim
 test-sheet-cosim: build/sheet.o
 	tests/cosim.sh --sheet
@@ -2749,19 +2753,20 @@ holtrace-goals-large: large-checker
 link-holtrace-goals-large: SHEET_LARGE = -DHT_LARGE_STACK
 link-holtrace-goals-large: SHEET_SUFFIX = -large
 link-holtrace-goals-large: SHEET_OPTION = --large
-link-holtrace-goals-large link-holtrace-goals: build/deck.o build/sheet.o build/sheet-rq.o build/sheet-runtime.o build/sheet-diagnostic.o build/scale_relay.bin build/reserve.bin build/typed-goals.h build/anchors.h link-holtrace-goals-search
+link-holtrace-goals-small: SHEET_SUFFIX = -small
+link-holtrace-goals-large link-holtrace-goals-small: build/deck.o build/sheet.o build/sheet-rq.o build/sheet-runtime.o build/sheet-diagnostic.o build/scale_relay.bin build/reserve.bin build/typed-goals.h build/anchors.h link-holtrace-goals-search
 	python3 scripts/intro.py $(SHEET_OPTION)
 	$(CC) -DHT_RESERVE -DHT_INTRO -DHT_SHEET $(SHEET_LARGE) -c src/scale_call.S -o build/sheet$(SHEET_SUFFIX)-call.o
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_RESERVE -DHT_GOALS -DHT_INTRO -DHT_SHEET -c src/echo_launch.c -o build/sheet$(SHEET_SUFFIX)-launch.o
 	$(CC) $(CFLAGS) build/sheet$(SHEET_SUFFIX)-launch.o build/sheet$(SHEET_SUFFIX)-call.o build/sheet-runtime.o build/sheet-diagnostic.o -o build/holtrace-goals$(SHEET_SUFFIX)
 	python3 scripts/check-requests-image.py --goals$(SHEET_SUFFIX)
 .PHONY: diagnose-goals link-diagnose-goals
-diagnose-goals: holtrace-goals
+diagnose-goals: holtrace-goals-small
 	$(MAKE) link-diagnose-goals
 link-diagnose-goals:
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_RESERVE -DHT_GOALS -DHT_INTRO -DHT_SHEET -DHT_TASK_LIMITS -c src/echo_launch.c -o build/sheet-limits.o
-	$(CXX) $(CFLAGS) -std=c++17 -DHT_TASK_LIMITS -DHT_TASK_FRAMES=1024 src/task_limits.cpp build/sheet-limits.o build/sheet-call.o build/sheet-runtime.o build/sheet-diagnostic.o -o build/diagnose-goals
-	python3 scripts/check-requests-image.py --goals build/diagnose-goals
+	$(CXX) $(CFLAGS) -std=c++17 -DHT_TASK_LIMITS -DHT_TASK_FRAMES=1024 src/task_limits.cpp build/sheet-limits.o build/sheet-small-call.o build/sheet-runtime.o build/sheet-diagnostic.o -o build/diagnose-goals
+	python3 scripts/check-requests-image.py --goals-small build/diagnose-goals
 .PHONY: link-holtrace-goals-search test-large-stack
 link-holtrace-goals-search: build/typed-goals.h build/anchors.h
 	$(CC) $(CFLAGS) -Ibuild -c src/echo_search.c -o build/sheet-search.o
@@ -2772,6 +2777,7 @@ test-large-stack: goals-checker-large holtrace-goals-large task-checker-large di
 	python3 tests/large_stack.py
 test-holtrace-goals: holtrace-goals build/reserve-test test-sheet-scan
 	python3 scripts/check-requests-image.py --goals
+	python3 tests/goals-profile.py build/holtrace-goals 65536
 	build/reserve-test
 	python3 tests/requests.py --goals
 	python3 tests/requests-many.py --goals
@@ -2786,7 +2792,9 @@ test-holtrace-goals-fermat: holtrace-goals
 test-holtrace-goals-entry: holtrace-goals
 	python3 scripts/check-requests-image.py --goals
 	python3 tests/goals-entry.py
-prove-holtrace-goals: audit
+prove-holtrace-goals: audit prove-goals-large
+.PHONY: prove-holtrace-goals-small
+prove-holtrace-goals-small: audit
 	python3 scripts/wide.py --checker --compose --sheet
 
 # Original checker with publication-time comparisons.

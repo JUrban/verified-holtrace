@@ -23,6 +23,10 @@ says how the count, the meanings of shared symbols and the derivation
 of each request relate to `gs`. See [the proof guide](MANY.md#what-should-i-read-in-the-proof)
 for the logic.
 
+The default launcher now supplies the [larger proved stack](benchmark/prove-large.txt).
+The earlier `holtrace-goals-v3` tag and `make holtrace-goals-small`
+use the previous stack size. The two ranges are given below.
+
 Use the [v3 checkout](MANY.md#which-revision-should-i-audit) to read
 this page offline. Build from the repository root. The `audit/` directory
 contains a reading copy of the files after specialization.
@@ -118,8 +122,11 @@ fit in 64 bits. No premise says these proposals prove the requests.
   comparison data, stack, reader memory and engine reservation. The
   precise checks are [`ht_flat_space`](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v3/audit/proof/goals_flat.ml) and
   [`ht_flat_hold`](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v3/audit/proof/goals_frame.ml#L75).
-* Give the engine a stack range `[r+24−49688, r+32)`, including the
-  caller's return word. This can reuse the reader's stack. Keep the
+* Give the default engine `[r+24−3146264, r+32)`, a total of 3,146,272
+  bytes including the caller's return word. For the small engine the
+  range is `[r+24−49688, r+32)`, totaling 49,696 bytes. A specialization
+  with F binder frames needs `48*F+536` bytes below `r+24` and eight
+  bytes at that address. This can reuse the reader's stack. Keep the
   stack, engine reservation and reader memory separate from one another
   and from the code and input data. See [`ht_mapped_initial`,
   `ht_vm_external` and `ht_arena_external`](https://github.com/JUrban/verified-holtrace/blob/holtrace-goals-v3/audit/proof/arena_layout.ml#L342).

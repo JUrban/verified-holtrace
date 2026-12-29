@@ -124,8 +124,10 @@ def audit(gdb):
         # ht_mapped_initial: the engine starts with RSP = sp+8. Its
         # stack can reuse the two saved words of the previous stage.
         # The whole mapping must be separate, including unused gaps.
-        low, high = sp+8-49688, sp+16
+        low, high = sp+8-(3146264 if sheet else 49688), sp+16
         assert low > 0 and (high <= ctx or end <= low)
+        if sheet:
+            mapped(low, high-low, "rw-p")
         writes.append((low, high))
         static(relay+64, 26621)
         static(a, length)
@@ -258,7 +260,9 @@ def check(mode, gs, proofs, directory, count=2):
     options = ["--save-hints", hints] if mode == "stream" else []
     env = dict(os.environ, HT_MODE=mode, HT_EXPECT=str(count), HT_SPEC=str(gs), HT_TRACE=str(proofs[0]),
                HT_HINTS=str(hints), HT_TARGET="file", HT_MACHINE_TASK=str(directory/"task"),
-               HT_TEST_STARTUP="1", HT_COMPACT="1", HT_DEEP="0", HT_ELF="build/intro" if intro else "build/verified-holtrace",
+               HT_TEST_STARTUP="1", HT_COMPACT="1", HT_DEEP="0",
+               HT_ELF="build/intro-large" if os.environ["HT_SHEET"] == "1" else
+                      "build/intro" if intro else "build/verified-holtrace",
                DEBUGINFOD_URLS="")
     scanning = mode == "stream" and os.environ["HT_SHEET"] == "1"
     cmd = ["gdb", "-nx", "-q", "-batch", "-iex", "set auto-load off",

@@ -16,7 +16,7 @@ has 52.6 million claims, each a result to check. You can repeat this
 | You want to | Start with | You need |
 |---|---|---|
 | Check Fermat’s Last Theorem yourself | [Try it yourself](#try-it-yourself) | x86-64 Linux, GCC, 16 GiB of RAM, a 548 MB download |
-| Check the newer ATG Fermat proof | [ATG instructions and diagnosis](ATG.md) | The ATG trace and `make holtrace-goals-large` |
+| Check the newer ATG Fermat proof | [ATG instructions and diagnosis](ATG.md) | The ATG trace and `make holtrace-goals` |
 | Check a HOL Light theorem of your own | [Check your own theorem](#check-your-own-theorem) | x86-64 Linux, GCC, a [HOLTrace](https://holtrace.cr.yp.to/) export, and C++ for automatic proposals |
 | See how it works | [A walkthrough](HOW_IT_WORKS.md) starting from a proof you can read in full, and the [FAQ](FAQ.md) | |
 | Read about it | The [paper](paper/itp/paper.pdf), or its [extended version](paper/itp/extended/paper.pdf) with a guide to the proofs | |

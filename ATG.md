@@ -45,11 +45,12 @@ with the [usual build tools](README.md#try-it-yourself) and a C++17 compiler.
 No HOL Light installation is needed for checking.
 
 ```sh
-make holtrace-goals-large
-build/holtrace-goals-large --stream --expect 1 tests/fermat-goals.50 flt-beal.50
+make holtrace-goals
+build/holtrace-goals --stream --expect 1 tests/fermat-goals.50 flt-beal.50
 ```
 
-This checks the file against the [independently written Fermat
+This is the same executable as `build/holtrace-goals-large`.
+It checks the file against the [independently written Fermat
 statement](tests/fermat-request.ml). The goal is the same as in the
 earlier Fermat project. The proof and declaration history can differ.
 The [two-file checker](MANY.md) checks definitions when they are

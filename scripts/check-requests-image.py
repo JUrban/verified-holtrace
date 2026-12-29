@@ -10,8 +10,9 @@ import subprocess
 import sys
 
 root = Path(__file__).resolve().parents[1]
-large = sys.argv[1:2] == ["--goals-large"]
-sheet = large or sys.argv[1:2] == ["--goals"]
+mode = sys.argv[1] if len(sys.argv) > 1 else ""
+large = mode in ("--goals", "--goals-large")
+sheet = large or mode == "--goals-small"
 legacy = sys.argv[1:2] == ["--legacy"]
 intro = sheet or sys.argv[1:2] == ["--intro"]
 goals = intro or legacy
@@ -19,7 +20,7 @@ arena = goals or sys.argv[1:2] == ["--arena"]
 echo = arena or sys.argv[1:2] == ["--many"]
 scale = echo or sys.argv[1:2] == ["--scale"]
 args = sys.argv[2:] if scale else sys.argv[1:]
-default = ("holtrace-goals-large" if large else "holtrace-goals-legacy" if legacy else "holtrace-goals-intro" if "--intro" in sys.argv else "holtrace-goals" if goals else "requests-arena" if arena else
+default = ("holtrace" + mode[1:] if sheet else "holtrace-goals-legacy" if legacy else "holtrace-goals-intro" if intro else "requests-arena" if arena else
            "requests-many" if echo else "requests-large" if scale else "requests")
 exe = Path(args[0]) if args else root / "build" / default
 
