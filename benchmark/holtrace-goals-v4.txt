@@ -1,0 +1,441 @@
+holtrace-goals v4, native tests and stack measurements on x86-64 Linux
+
+Fresh git archive 8ea7ea22c66a443ddff81576ccf015c692b2d612
+Tue Dec 29 00:13:27 UTC 2026
+Separate build from the proof replay. No HOL Light required.
+Output below omits compilation and repeated image checks.
+
+make test-holtrace-goals test-holtrace-goals-entry
+HT_SCALAR=1 python3 tests/goals-entry.py
+python3 tests/goals-entry.py --coin
+make test-large-stack
+python3 tests/goals-profile.py build/holtrace-goals-small 1024
+cmp build/holtrace-goals build/holtrace-goals-large
+make holtrace-goals
+cmp build/holtrace-goals build/holtrace-goals-large
+make checker
+
+build/test-sheet-scan
+308003 scanner cases matched the reference in scalar avx
+python3 scripts/check-requests-image.py --goals
+rq_check  940 bytes  sha256 c8cf3bfeca39f6149e6882ae5832185a6108bdfb88d38ba09b83ea6b2fbed5c7
+ht_sheet_start  183 bytes  sha256 dcff118657927956fcdb54b0e858d52b7f490b8dda7d769c9d31a1e84acdda03
+ht_deck_start  173 bytes  sha256 a586423b27b6ccba724b615e6937e94f00ac43c632ef0747205f31458606a79e
+general_program  78200 bytes  sha256 4531c5a3ad48b1a3ab913e4ad907a489e285ceb9347220b4c4dca3fc2667e511
+program  78200 bytes  sha256 966805fbb778ad57182827c6f4c8f2c247f4a5b30bb7a802530381e657854d6c
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 1563c22318eb7b7a5abf77a304d3e5743e5b3fac7aa5ed34406e9616ff4e08db
+ht_reserve  920 bytes  sha256 d42c65021d50916abc0bfdad2fbc55d10881138ea7e854a9b13ed9aca6ae34af
+python3 tests/goals-profile.py build/holtrace-goals 65536
+PASS: 65536 binder frames, reject next frame and false conclusion
+PASS: T visit boundary, larger example rejected
+PASS: S visit boundary, larger example rejected
+PASS: F visit boundary, larger example rejected
+PASS: C visit boundary, larger example rejected
+build/reserve-test
+arena builder: all 64 words, both ends of all five size ranges, guard pages
+python3 tests/requests.py --goals
+header 0
+two 2
+missing rejected
+postulate-as-proof rejected
+unterminated-X rejected
+open-type-renaming 1
+free-name rejected
+assumption rejected
+alpha 1
+S-capture 1
+T-capture 1
+S-hypotheses 0
+T-hypotheses 0
+linked-duplicates 2
+forward-import rejected
+self-import rejected
+missing-import rejected
+extra-inference rejected
+omitted-C 1
+basis-alpha 0
+basis-wrong-name rejected
+shared-binder 0
+axiom-shadow rejected
+pruned-subset 1
+earlier-type 1
+counter-renaming 1
+conflicting-type rejected
+assumed-witness rejected
+bad-witness rejected
+empty rejected
+no-fuel rejected
+limited-fuel rejected
+arena-exhaustion rejected
+mono-exists 1
+mono-changed-free-predicate rejected
+mono-cannot-use-request rejected
+mono-last-inference-missing rejected
+coin-two 2
+coin-missing-one rejected
+coin-cannot-use-requests rejected
+coin-import-witness 2
+coin-missing-witness rejected
+coin-forward-witness rejected
+python3 tests/requests-many.py --goals
+distinct earlier goals in reverse order 2
+saved hints 2
+reuse both answers 4
+count mismatch rejected
+one middle claim 1
+no requests 0
+no requests and unused witnesses 0
+absent answer rejected
+missing witness with supplied hints rejected
+open proof claim rejected
+different proof claim rejected
+out of range claim rejected
+malformed hint envelope rejected
+wrong count of hint rows rejected
+bad comparison vector rejected
+bad pin rejected
+extra unanswered X rejected
+conflicting definition rejected
+binder with original hints rejected
+binder with new hints 2
+binder with saved hints 2
+truncated proof rejected
+unfinished inference rejected
+incorrect later inference rejected
+VM time rejected
+VM space rejected
+introduced axiom rejected
+invented proof rejected
+type substitution rejected
+nonempty substitution rejected
+facts after final reflexivity rejected
+absolute type reference rejected
+absolute term reference rejected
+hypothesis in answer rejected
+python3 tests/goal-route.py
+short 2 requests
+wrong count exit 100
+linked proofs 2 requests
+cannot stream links exit 111
+conflicting routes exit 111
+cannot use hints in general mode exit 111
+absent basis symbols 2 requests
+same inputs, general 0 requests
+same inputs, stream 0 requests
+renamed basis binders 0 requests
+changed basis meaning exit 100
+renamed shared foo 0 requests
+renamed shared foo 0 requests
+inner binder captures p exit 100
+capture with good hints exit 100
+second projection by itself 0 requests
+hints select stream 0 requests
+no fallback on malformed hints exit 100
+automatic stream 0 requests
+bad later axiom exit 100
+htcoin 2 requests
+htcoin from saved hints 2 requests
+missing type probe exit 100
+wrong representation symbol exit 100
+wrong operator in proof exit 100
+parameterised box 1 requests
+renamed subset predicate general 1 requests
+renamed subset predicate 1 requests
+renamed subset from hints 1 requests
+zero requests still pin box 0 requests
+both operators are legitimate 0 requests
+wrong owner of box exit 100
+box shifted past bag 1 requests
+shifted box from hints 1 requests
+identity exit 100
+wrong target exit 100
+move ind exit 100
+wrong owner after shift exit 100
+three operators rotated 1 requests
+wrong swap order exit 100
+block boundaries in goals 0 requests
+block boundaries in proof 0 requests
+neighbouring proof claim exit 100
+neighbouring goals claim exit 100
+export 0 of 1 1 requests
+export 1 of 1 exit 100
+export 0 of 2 1 requests
+export 1 of 2 1 requests
+export 2 of 2 exit 100
+export 0 of 3 1 requests
+export 1 of 3 1 requests
+export 2 of 3 1 requests
+export 3 of 3 exit 100
+export 0 of 7 1 requests
+export 3 of 7 1 requests
+export 6 of 7 1 requests
+export 7 of 7 exit 100
+export 0 of 31 1 requests
+export 15 of 31 1 requests
+export 30 of 31 1 requests
+export 31 of 31 exit 100
+export 0 of 63 1 requests
+export 31 of 63 1 requests
+export 62 of 63 1 requests
+export 63 of 63 exit 100
+export 0 of 64 1 requests
+export 32 of 64 1 requests
+export 63 of 64 1 requests
+export 64 of 64 exit 100
+export 0 of 65 1 requests
+export 32 of 65 1 requests
+export 64 of 65 1 requests
+export 65 of 65 exit 100
+export 0 of 126 1 requests
+export 63 of 126 1 requests
+export 125 of 126 1 requests
+export 126 of 126 exit 100
+export 0 of 127 1 requests
+export 63 of 127 1 requests
+export 126 of 127 1 requests
+export 127 of 127 exit 100
+export 0 of 128 1 requests
+export 64 of 128 1 requests
+export 127 of 128 1 requests
+export 128 of 128 exit 100
+export 0 of 129 1 requests
+export 64 of 129 1 requests
+export 128 of 129 1 requests
+export 129 of 129 exit 100
+python3 tests/goal-intro.py --goals
+no declarations 0
+unused standard symbols absent 0
+C without t 1
+extra unrelated symbol 0
+missing required T rejected
+missing required F rejected
+missing required ONE_ONE rejected
+missing required ONTO rejected
+changed axiom meaning rejected
+renamed standard binder 0
+stock MONO_EXISTS 1
+unpublished first projection 0
+unpublished second projection 0
+bound name in unpublished C 0
+changed C after valid comparison rejected
+changed specification rejected
+stale hint for absent C rejected
+an inference still needs its t rejected
+stock subset without either law 1
+saved subset 1
+unpublished D 1
+unknown companion rejected
+copy after companion rejected
+wrong witness rejected
+changed representation rejected
+stock coin, reverse order 2
+stock coin from saved hints 2
+late false claim rejected
+unused constant in goals 0
+unused constant in goals (supplied hints) 0
+unused standard declaration in goals 0
+unused standard declaration in goals (supplied hints) 0
+unused type in goals 0
+unused type in goals (supplied hints) 0
+needed type missing rejected
+needed type missing (supplied hints) rejected
+needed constant missing rejected
+needed constant missing (supplied hints) rejected
+unused shared C disagrees rejected
+unused shared C disagrees (supplied hints) rejected
+same operator slot, disjoint names 0
+same operator slot, disjoint names (supplied hints) 0
+type name alone clashes rejected
+type name alone clashes (supplied hints) rejected
+abstraction name alone clashes rejected
+abstraction name alone clashes (supplied hints) rejected
+representation name alone clashes rejected
+representation name alone clashes (supplied hints) rejected
+type name is a different namespace 0
+type name is a different namespace (supplied hints) 0
+two answers 2
+goals-only subset before requests 2
+goals-only subset before requests (supplied hints) 2
+goals-only subset after requests 2
+goals-only subset after requests (supplied hints) 2
+goals-only C after requests 2
+goals-only C after requests (supplied hints) 2
+long negative C index 0
+long negative C index (supplied hints) 0
+python3 tests/goals-search.py --filter
+search and checker linked separately
+filtered heap allocation and pipe writes exit 100
+filter stopped getpid exit 111
+filter stopped open exit 111
+filter stopped write to fd 3 exit 111
+filter stopped shared mmap exit 111
+filter stopped read-only mmap exit 111
+search through symlink, same read-only files, private pipe exit 0
+coin HTECHO01 matches v2 b4f805918b8935b1a98fb9efdc71a2bd0a9f7b23f774c12565251b9129778474
+general without helper exit 0
+saved hints without helper exit 0
+forced stream without helper exit 111
+automatic without helper exit 111
+automatic with helper exit 0
+proposal replayed by parent exit 0
+good proposal, incomplete proof exit 100
+nonzero child after valid output exit 100
+child setup failure after valid output exit 111
+child signal after valid output exit 111
+empty reply exit 100
+truncated proposal exit 100
+text on both channels exit 100
+long invalid reply exit 100
+
+python3 tests/goals-entry.py
+VM_CHECKED src/intro_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+MAPPING_CHECKED 64424509440 bytes, 3146272 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 9 names
+BRIDGE_CHECKED 1057 proof bytes, 183 appendix bytes, 13 vectors
+FLAT_CHECKED 1057 goal bytes, 1057 proof bytes, 1297 writable prologue bytes
+DECK_CHECKED 15 poisoned descriptors and count, AVX 1
+SHEET_CHECKED 48 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/sheet.inc 16 descriptors, direct file count 1
+GOALS_PASS 1176754 ticks, 999056 pair bytes, 0.018 s
+ENTRY_CHECKED 1240 bytes, 9 manifest rows, 44 disjoint regions
+RETURN_CHECKED stream count+1=3
+accepted 2 requests
+HT_SCALAR=1 python3 tests/goals-entry.py
+VM_CHECKED src/intro_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+MAPPING_CHECKED 64424509440 bytes, 3146272 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 9 names
+BRIDGE_CHECKED 1057 proof bytes, 183 appendix bytes, 13 vectors
+FLAT_CHECKED 1057 goal bytes, 1057 proof bytes, 1297 writable prologue bytes
+DECK_CHECKED 15 poisoned descriptors and count, AVX 0
+SHEET_CHECKED 48 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/sheet.inc 16 descriptors, direct file count 1
+GOALS_PASS 1176754 ticks, 999056 pair bytes, 0.020 s
+ENTRY_CHECKED 1240 bytes, 9 manifest rows, 44 disjoint regions
+RETURN_CHECKED stream count+1=3
+accepted 2 requests
+python3 tests/goals-entry.py --coin
+VM_CHECKED src/intro_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+MAPPING_CHECKED 64424509440 bytes, 3146272 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 7 names
+BRIDGE_CHECKED 13019 proof bytes, 805 appendix bytes, 10 vectors
+FLAT_CHECKED 10795 goal bytes, 13019 proof bytes, 13211 writable prologue bytes
+DECK_CHECKED 12 poisoned descriptors and count, AVX 1
+SHEET_CHECKED 59 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/sheet.inc 13 descriptors, direct file count 1
+GOALS_PASS 13243674 ticks, 6812496 pair bytes, 0.095 s
+ENTRY_CHECKED 13824 bytes, 7 manifest rows, 41 disjoint regions
+RETURN_CHECKED stream count+1=3
+accepted 2 requests
+
+PASS: large stack boundaries and false conclusions under a 512 KiB process stack
+PASS: 1024 binder frames, reject next frame and false conclusion
+PASS: T visit boundary, larger example rejected
+PASS: S visit boundary, larger example rejected
+PASS: F visit boundary, larger example rejected
+PASS: C visit boundary, larger example rejected
+a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f  build/verified-holtrace.image
+Tue Dec 29 00:15:21 UTC 2026
+
+python3 scripts/check-requests-image.py --goals-small
+rq_check  940 bytes  sha256 c8cf3bfeca39f6149e6882ae5832185a6108bdfb88d38ba09b83ea6b2fbed5c7
+ht_sheet_start  183 bytes  sha256 dcff118657927956fcdb54b0e858d52b7f490b8dda7d769c9d31a1e84acdda03
+ht_deck_start  173 bytes  sha256 a586423b27b6ccba724b615e6937e94f00ac43c632ef0747205f31458606a79e
+general_program  78200 bytes  sha256 4531c5a3ad48b1a3ab913e4ad907a489e285ceb9347220b4c4dca3fc2667e511
+program  78200 bytes  sha256 966805fbb778ad57182827c6f4c8f2c247f4a5b30bb7a802530381e657854d6c
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 f2b41c2d5838a168b634357fe2705e5e4c5ae2e062ed1cbbe440de0367a5f72e
+ht_reserve  920 bytes  sha256 d42c65021d50916abc0bfdad2fbc55d10881138ea7e854a9b13ed9aca6ae34af
+
+The small components match benchmark/holtrace-goals-v3.txt. Comparing
+the small and default reports above, only ht_class_data differs.
+
+Automatic mode on both continuous ATG Fermat prunings from ATG.md.
+One run each. No page advice. Wall, user and system seconds, peak KiB.
+taskset -c 41 build/holtrace-goals --expect 1 tests/fermat-goals.50 build/atg/flt-beal.50
+taskset -c 41 build/holtrace-goals --expect 1 tests/fermat-goals.50 build/atg/beal-kept.50
+Followed by an entry audit of the earlier sparse Fermat file with two requests.
+taskset -c 41 python3 tests/goals-entry.py --fermat
+
+362882d475ed3b842127ae7e9bca2e71b4a2dfcd2d7c0408e66bcf55cff9047b  tests/fermat-goals.50
+bcc37df45344d96b5bdf464507ea330c789ba0c50bcd5e60dba657d41bebf132  build/atg/flt-beal.50
+75bcf1ae304cc036d8dde3843247a93058c4cd2b6be1dcaa15c5edec4ac3cead  build/atg/beal-kept.50
+edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac  build/fermat-sparse.50
+Tue Dec 29 00:24:04 UTC 2026
+flt-beal
+accepted 1 requests
+real=30.39 user=23.67 sys=6.71 peak_kib=8054252
+beal-kept
+accepted 1 requests
+real=31.12 user=24.28 sys=6.83 peak_kib=8069444
+VM_CHECKED src/intro_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+MAPPING_CHECKED 64424509440 bytes, 3146272 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 3603 names
+BRIDGE_CHECKED 2032863302 proof bytes, 1392 appendix bytes, 30 vectors
+FLAT_CHECKED 51037 goal bytes, 2032863302 proof bytes, 2032863814 writable prologue bytes
+DECK_CHECKED 32 poisoned descriptors and count, AVX 1
+SHEET_CHECKED 62654 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/sheet.inc 33 descriptors, direct file count 1
+GOALS_PASS 146419537 ticks, 62804800 pair bytes, 0.762 s
+ENTRY_CHECKED 2032864694 bytes, 3603 manifest rows, 61 disjoint regions
+RETURN_CHECKED stream count+1=3
+accepted 2 requests
+Tue Dec 29 00:27:02 UTC 2026
+
+Cost of the default stack change on the earlier sparse Fermat file
+Intel Xeon Platinum 8173M, Linux x86-64. Concurrent proof jobs.
+Four pairs in alternating order. Wall seconds from /usr/bin/time including
+automatic search. No page advice. Input read for SHA-256 before timing.
+Task and proof hashes below. One logical CPU, with one run at a time.
+Compare within pairs by dividing large by small. The final percentage
+is the median of those ratios relative to 1.
+
+This series was captured before the name switch. In the following log
+holtrace-goals means the 1024-frame program, now holtrace-goals-small.
+holtrace-goals-large means 65536 frames, now also holtrace-goals.
+Ran each as
+taskset -c 41 PROGRAM --stream --expect 1 tests/fermat-goals.50 build/fermat-sparse.50
+The archived binaries have the eight respective component hashes
+listed above. Whole ELF hashes include the surrounding launcher.
+
+Mon Dec 28 23:52:38 UTC 2026
+72be9540416ffd386130b111136ddb72ebcc4d13949a969d089f84a1b74f2b09  build/v4/holtrace-goals
+dded26163d9d6386418261ea8dc85c81e69af06f30a832207dee7fc095adf2a3  build/v4/holtrace-goals-large
+fd3db39fa398ffa9410d7c66c07f6e8ad8600abace4eed84bbdbb42cd37a098b  build/v4/holtrace-goals-search
+362882d475ed3b842127ae7e9bca2e71b4a2dfcd2d7c0408e66bcf55cff9047b  tests/fermat-goals.50
+edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac  build/fermat-sparse.50
+holtrace-goals
+accepted 1 requests
+real=55.39 user=44.83 sys=10.54 peak_kib=13991092
+holtrace-goals-large
+accepted 1 requests
+real=56.42 user=45.77 sys=10.63 peak_kib=13991140
+holtrace-goals-large
+accepted 1 requests
+real=56.34 user=45.58 sys=10.74 peak_kib=13991088
+holtrace-goals
+accepted 1 requests
+real=55.70 user=45.10 sys=10.57 peak_kib=13991116
+holtrace-goals
+accepted 1 requests
+real=55.99 user=45.27 sys=10.69 peak_kib=13991128
+holtrace-goals-large
+accepted 1 requests
+real=56.66 user=45.77 sys=10.87 peak_kib=13991132
+holtrace-goals-large
+accepted 1 requests
+real=57.26 user=46.33 sys=10.91 peak_kib=13991084
+holtrace-goals
+accepted 1 requests
+real=56.87 user=46.17 sys=10.68 peak_kib=13991128
+Tue Dec 29 00:00:14 UTC 2026
+holtrace-goals median 55.845 s, holtrace-goals-large median 56.540 s
+Ratios 1.01860, 1.01149, 1.01197, 1.00686, paired median 1.01173 (+1.17%)

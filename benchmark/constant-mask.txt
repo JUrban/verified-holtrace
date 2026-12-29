@@ -1,0 +1,258 @@
+Dropping opaque constants from the free-variable summary, 2026-12-29 UTC
+
+Logic only. The assembly used below is outside the proof.
+git archive 8ea7ea22c66a443ddff81576ccf015c692b2d612
+HOL Light 18bf208633d206f69a63d7691630ed5ade0626fb
+s2n-bignum 662afc22c16f59e8c75d58b126958dc07be496a3
+Clean build in a fresh HOL Light process, no checkpoints.
+Command being timed: "taskset -c 28-29 make prove-variable-mask"
+User time (seconds): 354.18
+System time (seconds): 0.82
+Elapsed (wall clock) time (h:mm:ss or m:ss): 5:55.94
+Maximum resident set size (kbytes): 617800
+Exit status: 0
+VARIABLE_MASK_CHECKED
+
+Experimental assembly in benchmark/constant-mask.py at the same revision.
+The two baseline engines match the v3 and v4 hashes in holtrace-goals-v4.txt.
+The script tests the first byte of a qualified name at a free leaf.
+It assembles the alternative in a temporary directory, then discards it.
+The program is an experiment on known files only. See ATG.md for the inputs.
+The two earlier Fermat traces come from CHALLENGE.md.
+
+362882d475ed3b842127ae7e9bca2e71b4a2dfcd2d7c0408e66bcf55cff9047b  tests/fermat-goals.50
+58cdae12d77c301bc219af6a37c81385f290f0b2a3ff925646022ae6daf1f42e  build/fermat-merged.50
+edd76851f0e83fb99f1ed6760b74310fd32272a9cd6bed0a85b91611e5c12dac  build/fermat-sparse.50
+945ec0a6620f1a249b8b11d38f9a90d6251c61fea72fb2ca66efbc4735177c34  build/atg/empty.50
+bcc37df45344d96b5bdf464507ea330c789ba0c50bcd5e60dba657d41bebf132  build/atg/flt-beal.50
+75bcf1ae304cc036d8dde3843247a93058c4cd2b6be1dcaa15c5edec4ac3cead  build/atg/beal-kept.50
+91a3cef1f665d7f761f033ffeb9feb4d0bb0ed62482f0d949b7d0e0926427e1f  build/atg/Beal/pruned.50
+f49afa5f7a1b7a146efcebbac514edff7e19ff08552d42b01d999b36e5fb8b4e  build/atg/ABC/pruned.50
+a0eee805f8a50a27d40523ca58581fc35cb0a5c436c14fcb2c7b2eee9eb380dd  build/atg/RH/pruned.50
+4c23e71bea7be44e40fd912d348835bb2c04ecc241645f0a9340969c8afc6610  build/atg/RH-end/pruned.50
+777f21216963213ed21504088011976b1b6587927b92b22dea1ec14418ff7780  build/atg/H10/pruned.50
+
+Host Intel Xeon Platinum 8173M, Linux x86-64. Concurrent proof jobs.
+One logical CPU. Timings by /usr/bin/time in seconds with peak RSS in KiB.
+They include automatic search and the streaming checker, excluding compilation.
+No huge-page advice. Counts in the output are requests, not claims.
+On Beal use tests/fermat-goals.50 and --expect 1, including both prunings.
+On ABC, RH, RH-end and H10 use the header-only file and --expect 0.
+Those runs test the inference stream without naming a target theorem.
+
+make holtrace-goals holtrace-goals-small
+taskset -c 41 python3 benchmark/constant-mask.py --small --expect 1 tests/fermat-goals.50 build/atg/flt-beal.50
+taskset -c 41 python3 benchmark/constant-mask.py --small --expect 0 build/atg/empty.50 build/atg/ABC/pruned.50
+Likewise for the other ATG files.
+
+Tue Dec 29 00:00:43 UTC 2026
+beal-kept
+Experimental mask, no machine proof. Frames 1024 Proof beal-kept.50
+unverified-mask
+accepted 1 requests
+real=29.71 user=22.94 sys=6.75 peak_kib=8056000
+flt-beal
+Experimental mask, no machine proof. Frames 1024 Proof flt-beal.50
+unverified-mask
+accepted 1 requests
+real=29.26 user=22.55 sys=6.70 peak_kib=8051552
+Beal/pruned
+Experimental mask, no machine proof. Frames 1024 Proof pruned.50
+unverified-mask
+accepted 1 requests
+real=32.13 user=25.18 sys=6.93 peak_kib=8551548
+ABC/pruned
+Experimental mask, no machine proof. Frames 1024 Proof pruned.50
+unverified-mask
+accepted 0 requests
+real=18.34 user=13.69 sys=4.64 peak_kib=6333004
+RH/pruned
+Experimental mask, no machine proof. Frames 1024 Proof pruned.50
+unverified-mask
+accepted 0 requests
+real=23.16 user=17.03 sys=6.11 peak_kib=7763912
+RH-end/pruned
+Experimental mask, no machine proof. Frames 1024 Proof pruned.50
+unverified-mask
+accepted 0 requests
+real=29.23 user=22.13 sys=7.09 peak_kib=9478836
+H10/pruned
+Experimental mask, no machine proof. Frames 1024 Proof pruned.50
+unverified-mask
+accepted 0 requests
+real=30.58 user=23.03 sys=7.54 peak_kib=10421420
+Tue Dec 29 00:03:56 UTC 2026
+
+Timing comparison with 65536 frames on both sides
+taskset -c 41 python3 benchmark/constant-mask.py --pairs 4 --expect 1 tests/fermat-goals.50 build/fermat-sparse.50
+Repeat with build/fermat-merged.50 and build/atg/beal-kept.50.
+Within each pair divide experimental by baseline wall seconds.
+Order alternates. Positive percentages mean the experiment took longer.
+
+Experimental mask, no machine proof. Frames 65536 Proof fermat-sparse.50
+holtrace-goals-large
+accepted 1 requests
+real=57.41 user=46.40 sys=10.99 peak_kib=13991128
+unverified-mask
+accepted 1 requests
+real=58.76 user=47.72 sys=11.03 peak_kib=13991136
+unverified-mask
+accepted 1 requests
+real=59.56 user=48.51 sys=11.04 peak_kib=13991128
+holtrace-goals-large
+accepted 1 requests
+real=57.57 user=46.66 sys=10.89 peak_kib=13991088
+holtrace-goals-large
+accepted 1 requests
+real=56.30 user=45.66 sys=10.62 peak_kib=13991092
+unverified-mask
+accepted 1 requests
+real=56.51 user=45.84 sys=10.65 peak_kib=13991140
+unverified-mask
+accepted 1 requests
+real=56.61 user=45.64 sys=10.95 peak_kib=13991104
+holtrace-goals-large
+accepted 1 requests
+real=57.95 user=46.97 sys=10.96 peak_kib=13991108
+holtrace-goals-large median 57.490 s, unverified-mask median 57.685 s
+Ratios 1.02352, 1.03457, 1.00373, 0.97688, paired median 1.01362 (+1.36%)
+
+Tue Dec 29 00:11:50 UTC 2026
+58cdae12d77c301bc219af6a37c81385f290f0b2a3ff925646022ae6daf1f42e  build/fermat-merged.50
+Experimental mask, no machine proof. Frames 65536 Proof fermat-merged.50
+holtrace-goals-large
+accepted 1 requests
+real=58.23 user=47.54 sys=10.69 peak_kib=13947276
+unverified-mask
+accepted 1 requests
+real=59.45 user=48.41 sys=11.04 peak_kib=13947212
+unverified-mask
+accepted 1 requests
+real=59.86 user=48.77 sys=11.07 peak_kib=13947276
+holtrace-goals-large
+accepted 1 requests
+real=59.74 user=48.63 sys=11.10 peak_kib=13947212
+holtrace-goals-large
+accepted 1 requests
+real=59.54 user=48.52 sys=11.01 peak_kib=13947276
+unverified-mask
+accepted 1 requests
+real=59.16 user=48.20 sys=10.95 peak_kib=13947208
+unverified-mask
+accepted 1 requests
+real=59.63 user=48.47 sys=11.15 peak_kib=13947276
+holtrace-goals-large
+accepted 1 requests
+real=59.04 user=48.11 sys=10.93 peak_kib=13947212
+Tue Dec 29 00:19:52 UTC 2026
+holtrace-goals-large median 59.290 s, unverified-mask median 59.540 s
+Ratios 1.02095, 1.00201, 0.99362, 1.00999, paired median 1.00600 (+0.60%)
+
+Tue Dec 29 00:19:52 UTC 2026
+75bcf1ae304cc036d8dde3843247a93058c4cd2b6be1dcaa15c5edec4ac3cead  build/atg/beal-kept.50
+Experimental mask, no machine proof. Frames 65536 Proof beal-kept.50
+holtrace-goals-large
+accepted 1 requests
+real=31.04 user=24.15 sys=6.88 peak_kib=8069428
+unverified-mask
+accepted 1 requests
+real=30.10 user=23.32 sys=6.78 peak_kib=8056020
+unverified-mask
+accepted 1 requests
+real=30.17 user=23.30 sys=6.86 peak_kib=8056024
+holtrace-goals-large
+accepted 1 requests
+real=31.34 user=24.55 sys=6.78 peak_kib=8069432
+holtrace-goals-large
+accepted 1 requests
+real=31.40 user=24.66 sys=6.73 peak_kib=8069452
+unverified-mask
+accepted 1 requests
+real=30.47 user=23.58 sys=6.88 peak_kib=8055980
+unverified-mask
+accepted 1 requests
+real=30.26 user=23.46 sys=6.79 peak_kib=8055984
+holtrace-goals-large
+accepted 1 requests
+real=31.21 user=24.39 sys=6.81 peak_kib=8069480
+Tue Dec 29 00:24:01 UTC 2026
+holtrace-goals-large median 31.275 s, unverified-mask median 30.215 s
+Ratios 0.96972, 0.96267, 0.97038, 0.96956, paired median 0.96964 (-3.04%)
+
+Selected statements from the clean HOL Light run
+
+val ht_variable_ref : thm =
+  |- ht_variable_ref h (HBound k) = word 0 /\
+     ht_variable_ref h (HFree v) =
+     (if ht_user_var v then ht_ref_mask h (HFree v) else word 0)
+
+val ht_variable_mask : thm =
+  |- ht_variable_mask m h (HLeaf v) = ht_variable_ref h v /\
+     ht_variable_mask m h (HEq ty) = word 0 /\
+     ht_variable_mask m h (HSel ty) = word 0 /\
+     ht_variable_mask m h (HApp x y) =
+     word_or (ht_variable_mask m h x) (ht_variable_mask m h y) /\
+     ht_variable_mask m h (HLam ty body) =
+     word_or (ht_variable_mask m h body) (word (2 EXP m))
+
+val HT_VARIABLE_MASK_BIT : thm =
+  |- forall t m h n.
+         m < 32
+         ==> (bit n (ht_variable_mask m h t) <=>
+              (exists v. ht_occurs t v /\ ht_user_var v /\ n = h v MOD 32) \/
+              n = m /\ ht_has_lam t)
+
+val HT_VARIABLE_MASK_CONST : thm =
+  |- forall s ty m h.
+         ht_variable_mask m h (HLeaf (HFree (Var (ht_const s) ty))) = word 0
+
+val HT_VARIABLE_MASK_ZERO : thm =
+  |- forall t m h.
+         m < 32 /\
+         ~ht_has_lam t /\
+         (forall v. ht_occurs t v ==> ~ht_user_var v)
+         ==> ht_variable_mask m h t = word 0
+
+val HT_VARIABLE_MASK_CLOSE : thm =
+  |- forall t m h v k.
+         m < 32 /\
+         ht_user_var v /\
+         ~bit (h v MOD 32) (ht_variable_mask m h t)
+         ==> ~ht_occurs t v /\ ht_close v k t = t
+
+val HT_VARIABLE_MASK_REPLACE : thm =
+  |- forall t m h il.
+         m < 32 /\
+         ALL (\p. ht_user_var (SND p)) il /\
+         word_and (ht_variable_mask m h t) (ht_smask h il) = word 0
+         ==> ht_lreplace (ht_simage il) t = t
+
+val HT_VARIABLE_MASK_DIRECT : thm =
+  |- forall t m h.
+         m < 32 /\ ~bit m (ht_variable_mask m h (ht_localize t []))
+         ==> ht_plain_local (ht_localize t [])
+
+val HT_VARIABLE_MASK_EXTEND : thm =
+  |- forall t m named named'.
+         m < 32 /\
+         ht_codes named /\
+         ht_codes named' /\
+         (forall i x. named i x ==> named' i x) /\
+         (forall v. ht_occurs t v ==> (exists i. named i v))
+         ==> ht_variable_mask m (ht_named_id named) t =
+             ht_variable_mask m (ht_named_id named') t
+
+val HT_VCLOSE : thm =
+  |- forall t m h v k.
+         m < 32 /\ ht_user_var v ==> ht_vclose m h v k t = ht_close v k t
+
+val HT_VREPLACE : thm =
+  |- forall t m h il.
+         m < 32 /\ ALL (\p. ht_user_var (SND p)) il
+         ==> ht_vreplace m h il t = ht_lreplace (ht_simage il) t
+
+val HT_VREPLACE_SUBST : thm =
+  |- forall t m h il i.
+         m < 32 /\ ht_named_permitted (HInst i il)
+         ==> ht_vreplace m h il (ht_localize t []) =
+             ht_localize (VSUBST il t) []

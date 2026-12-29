@@ -13,8 +13,9 @@ proof of `BEAL_FERMAT_DIRECT` pruned with the declaration claims retained,
 claim **23,010,065** needs **16,623 frames**. This reproduces the position
 [D. J. Bernstein reported](https://hol-light.zulipchat.com/#narrow/channel/473085-Math-challenges/topic/FLT/near/655783077).
 The published image has 1,024 frames. The self-check image has 8,192.
-Both reject safely. The new image with 65,536 frames accepts. The visit
-limits are unchanged.
+Both reject safely. The default two-file checker with 65,536 frames
+accepts. Its visit limits are unchanged. You can [change both kinds
+of limit](LIMITS.md) in a separate build.
 
 ### Why is the path so deep?
 
@@ -38,6 +39,54 @@ slot, as observed here. Run it on the declaration-retaining file.
 python3 benchmark/atg-binder.py beal-kept.50 23010065
 ```
 
+## Can we skip numerals entirely?
+
+Yes, when closing a binder or looking for a term substitution. A defined
+constant can never be the variable being bound or replaced. The current
+checker gives opaque constants the same kind of summary bit as free
+variables. An alternative gives them zero. The summary of an application
+is the bitwise OR of its children's summaries. A closed numeral built
+with `NUMERAL`, `BIT0`, `BIT1` and `_0` therefore has summary zero at
+every node. Even if the formula containing it needs inspection, the walk
+can skip the entire numeral. An abstraction still needs a marker bit.
+
+The [HOL Light proof](proof/variable_mask.ml) covers this reasoning.
+`HT_VCLOSE` and `HT_VREPLACE_SUBST` show that testing at every node
+preserves the results of closing and of permitted substitution. The
+[experimental assembly](benchmark/constant-mask.py) reads the first
+byte of the qualified name to distinguish constants at a leaf. It still
+needs a machine proof relating those reads and the stored summaries to
+the new definitions. **The verified checker keeps the original filter.**
+
+The experiment passed [all seven ATG files](benchmark/constant-mask.txt)
+even with the old 1,024-frame stack. Three runs requested the independent
+Fermat statement. Four used a header alone to exercise the inferences.
+We also compared speed with both engines at 65,536 frames so both could
+finish. Each row gives the median of four alternating pairs on one core,
+including search. Other proof jobs ran on this host.
+
+| Proof file | Experimental time divided by default time |
+|---|---:|
+| ATG Fermat with declaration claims | 0.970 |
+| Earlier Fermat, merged | 1.006 |
+| Earlier Fermat, sparse | 1.014 |
+
+The filter avoided the deep path. The ATG file ran
+about 3% faster in this trial. The two older files showed no speedup.
+The experiment adds a name lookup per free leaf. Rearranging the file
+also changes where other terms land, so the [placement results](CHALLENGE.md)
+measure a different change.
+
+To rerun on a known input, with [proof dependencies](REPRODUCE.md#build-and-prove-the-checker)
+needed only for the first command, use
+
+```sh
+make prove-variable-mask
+make holtrace-goals holtrace-goals-small
+python3 benchmark/constant-mask.py --small --expect 1 tests/fermat-goals.50 flt-beal.50
+python3 benchmark/constant-mask.py --pairs 4 --expect 1 tests/fermat-goals.50 beal-kept.50
+```
+
 ## Which command should I use?
 
 For either pruning policy, start here from a checkout on x86-64 Linux
@@ -58,6 +107,13 @@ introduced, so the ordinary pruner can omit their equation claims.
 Keep `build/holtrace-goals-search` next to the executable for automatic
 search. The old release, the paper's image hash and the `holtrace-goals-v3`
 tag stay unchanged.
+
+The larger stack has a small measured cost. On the [earlier sparse
+Fermat certificate](benchmark/holtrace-goals-v4.txt), the median
+large/small wall-time ratio was 1.012 across four alternating pairs.
+The larger build took 0.7% to 1.9% longer in those runs. Both used about
+13.3 GiB peak RSS. The larger stack is now the default so that readers
+can check the two ATG proofs with the same command.
 
 With the declaration claims retained you can also use the built-in
 Fermat task or the earlier [C++ goals interface](GOALS.md).
@@ -88,7 +144,7 @@ identify a local copy.
 | Bytes | 1,115,839,118 | 1,116,017,710 |
 | Claims | 31,743,040 | 31,745,031 |
 | Type definitions | 99 | 103 |
-| First stack rejection observed | 23,386,221 (streaming) | 23,010,065 (`build/check`) |
+| First rejection at 1,024 frames | 23,386,221 (streaming) | 23,010,065 (`build/check`) |
 | Required binder frames there | 2,038 | 16,623 |
 | `build/holtrace-goals-large` with a separate goal | 30.94 s | 31.09 s |
 | `build/check-large` with a separate goal | Unsupported | 30.47 s |
