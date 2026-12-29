@@ -140,14 +140,16 @@ of each request without hypotheses, using the three standard axioms and
 checked definitions that agree on shared names. The launcher can supply
 untrusted hints. Both modes check their inputs in proved code.
 
-**To build, run and audit one version**, use [`holtrace-goals-v3`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3).
+**To build, run and audit one version**, use [`holtrace-goals-v4`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v4).
 [One checkout](MANY.md#which-revision-should-i-audit) contains the loader,
-search companion and [exact sources used by HOL Light](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3/audit).
+search companion and [exact sources used by HOL Light](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v4/audit).
 The [loader checklist](ENTRY.md) starts at the first instruction.
-The [clean replay](benchmark/prove-holtrace-goals-v3.txt) proves
+The [clean replay](benchmark/prove-holtrace-goals-v4.txt) proves
 `HT_GOALS_FLAT_MACHINE` and constructs a starting state for each mode.
-[Native checks](benchmark/holtrace-goals-v3.txt) compare the code and
-instruction tables with v2.
+[Native checks](benchmark/holtrace-goals-v4.txt) compare the code and
+instruction tables with v3. The default now has **65,536 frames** and
+checks [both ATG Fermat files](ATG.md) with the command above. You can
+[change the stack and traversal budgets](LIMITS.md) in a separate proof build.
 
 **The same command accepts [ordinarily pruned proofs](MANY.md#can-i-use-the-ordinary-pruner-on-the-proof).**
 It checks definitions even when `holtrace-prune` dropped their equation claims.

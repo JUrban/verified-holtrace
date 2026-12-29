@@ -1582,7 +1582,7 @@ that maps the files, decodes the lengths, scans for name slices,
 constructs the call, handles failures and reports the result remains
 outside the proof. The historical v2 launcher used an in-process search.
 
-In v3 the [companion](src/echo_search.c) closes the input descriptors,
+In v3 and v4 the [companion](src/echo_search.c) closes the input descriptors,
 sets `no_new_privs` and installs a [seccomp filter](src/echo_filter.h)
 before the C++ parser sees the first byte. Search uses the existing
 read-only mappings. The filter checks the x86-64 architecture and

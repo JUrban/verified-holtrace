@@ -247,22 +247,27 @@ at `build/fermat-sparse.50`.
 
 After installing the proof dependencies,
 run `make prove-holtrace-goals` with GNU `patch` available. This selects
-`--sheet` in [wide.py](scripts/wide.py). It first applies the intro
+`--large-stack --sheet` in [wide.py](scripts/wide.py). It first applies the intro
 engine changes and then [specializes the reader](scripts/catalog.patch).
-The [clean v3 replay](benchmark/prove-holtrace-goals-v3.txt) used
-`cc3bca6` and finished with `HOLTRACE_GOALS_CHECKED` in 1 h 1 min 4 s.
+The [clean v4 replay](benchmark/prove-holtrace-goals-v4.txt) used
+`ca6f7b9` and finished in 1 h 2 min 19 s with `HOLTRACE_GOALS_CHECKED`.
 It loads [goals_example.ml](proof/goals_example.ml), including
 the [initial-state theorem](ENTRY.md) and its two concrete layouts.
-The [v3 checkout](MANY.md#which-revision-should-i-audit) contains this
-build's specialized [sources](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3/audit),
+The [v4 checkout](MANY.md#which-revision-should-i-audit) contains this
+build's specialized [sources](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v4/audit),
 including `build/outer-proof`. Check the reading copy from the tag root.
 
 ```sh
 (cd audit && sha256sum --quiet -c REPLAY.sha256)
 ```
 
-[Compare the same manifest with a fresh replay](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3/audit#how-do-i-compare-a-replay)
+[Compare the same manifest with a fresh replay](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v4/audit#how-do-i-compare-a-replay)
 to check regeneration from the buildable sources in that checkout.
+
+For the 1,024-frame build use `make holtrace-goals-small` and
+`make prove-holtrace-goals-small`. The [v3 replay](benchmark/prove-holtrace-goals-v3.txt)
+at `cc3bca6` took 1 h 1 min 4 s. For different stack and traversal
+limits see [building a specialized checker](LIMITS.md).
 
 The [v2 clean replay at `0c034e8`](benchmark/prove-holtrace-goals-flat.txt)
 finished with `HOLTRACE_GOALS_CHECKED` in 57 min 26 s.
@@ -277,7 +282,7 @@ proof inputs. The [GDB audit](tests/goals-entry.py) checks the initial
 layout before executing any builder instruction. It overwrites every
 descriptor after the first with all ones, clears the count and checks
 the reconstructed descriptors and declaration bytes. See the [native
-results](benchmark/holtrace-goals-v3.txt). Run
+results](benchmark/holtrace-goals-v4.txt). Run
 `make test-holtrace-goals-entry`. Repeat with `HT_SCALAR=1` to force
 the scalar path. The default tests include `make test-sheet-scan`,
 which compares the scan with an independent C loop. On a host with

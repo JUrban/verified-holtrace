@@ -16,29 +16,32 @@ descriptors and scans for declarations before running the goals reader.
 
 ## Which revision should I audit?
 
-Use [`holtrace-goals-v3`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3).
+Use [`holtrace-goals-v4`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v4).
 This tag includes the C loader, the separate search companion and the
-[proof sources as replayed](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3/audit).
+[proof sources as replayed](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v4/audit).
 Build at the repository root. Start the audit at [ENTRY.md](ENTRY.md).
 Its links to the specialized files work offline in that checkout.
 
 ```sh
-git clone --depth 1 --branch holtrace-goals-v3 https://github.com/JUrban/verified-holtrace.git goals-v3
-cd goals-v3
+git clone --depth 1 --branch holtrace-goals-v4 https://github.com/JUrban/verified-holtrace.git goals-v4
+cd goals-v4
 (cd audit && sha256sum --quiet -c REPLAY.sha256)
 make test-holtrace-goals
 build/holtrace-goals --stream --expect 2 tests/requests-coin-goals.50 tests/requests-coin-proof.50
 make test-holtrace-goals-entry  # optional, requires GDB
 ```
 
-The [native checks](benchmark/holtrace-goals-v3.txt) compare all eight
-proved components with v2 and exercise the Linux filter. The [clean
-replay](benchmark/prove-holtrace-goals-v3.txt) covers the initial state
+The [native checks](benchmark/holtrace-goals-v4.txt) compare the eight
+proved components with v3 and exercise the Linux filter. Seven are
+identical. The streaming engine allows 65,536 binder frames. The [clean
+replay](benchmark/prove-holtrace-goals-v4.txt) covers the initial state
 and both paths of the [faster scan](#what-does-the-declaration-scan-cost).
 The `audit/` directory is a reading copy included only in the tag.
 [Reproduction instructions](REPRODUCE.md#build-and-prove-the-checker)
 explain how to compare it with a new HOL Light run.
 
+[`holtrace-goals-v3`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3)
+keeps the previous 1,024-frame engine and the split search process.
 [`holtrace-goals-v2`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2)
 and its [separate reading copy](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v2-sources)
 remain available for the earlier launcher.
@@ -625,10 +628,13 @@ taskset -c 19 python3 benchmark/holtrace-goals.py >build/timings.json
 
 For the [ATG Fermat proof](ATG.md), use `make holtrace-goals`
 and `build/holtrace-goals --stream`. The default now has 65,536 frames
-for binder projection. `make holtrace-goals-small` builds the earlier
+for binder projection. [Stack and visit limits](LIMITS.md) can be
+set in a separate proof build. `make holtrace-goals-small` builds the earlier
 1,024-frame engine in `build/holtrace-goals-small`. To identify
-a stack or traversal limit in the original streaming engine, use
+a stack or traversal limit in the default streaming engine, use
 `make diagnose-goals` and `build/diagnose-goals` with the same arguments.
+For the smaller build, use `make diagnose-goals-small` and
+`build/diagnose-goals-small`.
 
 | Mode | Automatic choice | Scope |
 |---|---|---|
@@ -652,7 +658,7 @@ The streaming restrictions matter in practice.
   1,024 MiB and 10 billion instructions. For a streaming call with
   **goals** larger than 128 KiB they rise to 4,096 MiB and 50 billion
   instructions. Explicit limits take precedence. The proof stage
-  retains the finite work list and visit budgets of the released engine.
+  has its own finite work stack and visit budgets.
 * [Only shared declarations](#can-i-use-the-ordinary-pruner-on-the-proof)
   enter the comparison. A request using an absent symbol fails.
   Pruning the goals file still helps with the cost of reading it.
@@ -791,8 +797,8 @@ valid on its own and fails against the specification.
 The [specialization](scripts/catalog.patch) applies after
 [the intro changes](scripts/intro.patch) in the private proof tree.
 The implementation links below follow the development files before
-specialization. For the exact v3 definitions, follow [the checklist](ENTRY.md)
-or browse [the specialized tree](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3/audit).
+specialization. For the exact v4 definitions, follow [the checklist](ENTRY.md)
+or browse [the specialized tree](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v4/audit).
 
 1. [`HT_GOALS_FLAT_MACHINE`](proof/goals_flat.ml) says the call returns
    from the [initial layout](ENTRY.md). `HT_GOALS_FLAT_ENTRY` proves the
@@ -916,7 +922,7 @@ checks that agreement, the two VM programs and the distinct engine
 image. On the published Fermat proof it checked a 1,392-byte appendix
 for two requests, including the representation laws.
 
-The [v3 entry audits](benchmark/holtrace-goals-v3.txt) check the
+The [v4 entry audits](benchmark/holtrace-goals-v4.txt) check the
 original input bytes, table, zero ranges and separation of the output
 area before the builder runs. They then overwrite the count and every
 descriptor after the first.
@@ -961,13 +967,18 @@ python3 scripts/check-requests-image.py --goals
 make prove-holtrace-goals
 ```
 
+The [v4 replay](benchmark/prove-holtrace-goals-v4.txt) at
+[`ca6f7b9`](https://github.com/JUrban/verified-holtrace/tree/ca6f7b9)
+finished in 1 h 2 min 19 s without checkpoints. It covers the new default,
+including the larger stack in the call contract.
+See the [manifest comparison](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v4/audit#how-do-i-compare-a-replay)
+for the generated proof modules and both versions of the instruction table.
+
 The [v3 replay](benchmark/prove-holtrace-goals-v3.txt) at
 [`cc3bca6`](https://github.com/JUrban/verified-holtrace/tree/cc3bca6)
 finished in 1 h 1 min 4 s without checkpoints. Its 162 audited statements
 and 173 selected definitions matched v2 after normalizing generated
 type variables.
-See the [manifest comparison](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v3/audit#how-do-i-compare-a-replay)
-for the generated proof modules and both versions of the instruction table.
 
 The [v2 proof replay](benchmark/prove-holtrace-goals-flat.txt) at
 [`0c034e8`](https://github.com/JUrban/verified-holtrace/tree/0c034e8)
