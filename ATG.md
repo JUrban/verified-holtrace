@@ -169,7 +169,7 @@ build/diagnose-goals --stream --expect 1 tests/fermat-goals.50 flt-beal.50
 ```
 
 This diagnostic build has the same **65,536-frame** streaming engine as
-`build/holtrace-goals` and accepts this example. For a rejection, it
+`build/holtrace-goals` and [accepts this example](benchmark/goals-diagnostic.txt). For a rejection, it
 tries to [reconstruct the demand](src/task_limits.cpp) at the failing
 claim. To reproduce the earlier failure, use `make diagnose-goals-small`
 and `build/diagnose-goals-small` with the same arguments. That version

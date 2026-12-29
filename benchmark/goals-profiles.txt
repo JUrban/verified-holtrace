@@ -1,0 +1,141 @@
+Changing streaming engine limits on x86-64 Linux, 2026-12-28 and 29 UTC
+
+Each profile had a clean HOL Light replay from a fresh git archive without
+checkpoints. See LIMITS.md for the settings. Same HOL Light, s2n-bignum and Zarith
+revisions as in prove-holtrace-goals-v3.txt.
+The system ran other proof and measurement jobs concurrently.
+Both executables have the seven non-engine components in holtrace-goals-v4.txt.
+The 26,621-byte engine at ht_class_data changes. The script predicts its
+SHA-256 from the small image before building, checks the resulting bytes
+and compares the proof input with the linked launcher's engine.
+
+The comparisons below cover the 162 theorems and 173 selected definitions
+listed in prove-holtrace-goals-v3.txt. Generated type variables
+are numbered within each statement by order of first occurrence. For each profile only the stack
+numbers in ht_arena_external and their line wrapping differ in this
+selection. The changes to code and proofs beneath these statements
+are checked separately by the corresponding HOL Light run.
+
+After the replays, we also ran tests/goals-profile.py explicitly on
+each installed executable. These tests run with a process stack of
+512 KiB. Each visit test accepts a smaller example first. C exercises
+a definition, which still has a visit counter in the long-walk build.
+The long-walk replay predates automatic execution of those tests.
+
+git archive d8b45d47810f9849d3d4ce5b4726030453a9e6d2
+Command being timed: "taskset -c 26-27 make prove-goals-profile FRAMES=131072 LONG_WALK=1"
+User time (seconds): 3235.55
+System time (seconds): 11.04
+Elapsed (wall clock) time (h:mm:ss or m:ss): 54:09.97
+Maximum resident set size (kbytes): 1815284
+Exit status: 0
+HOLTRACE_GOALS_CHECKED
+ht_class_data SHA-256 e99bb8f329206dba27a735a58fbdd0b596c76063b6602a00f6b9878a1a1e333f
+
+python3 tests/goals-profile.py build/holtrace-goals-131072-long 131072 --long-walk
+PASS: 131072 binder frames, reject next frame and false conclusion
+PASS: T visit boundary, larger example accepted
+PASS: S visit boundary, larger example accepted
+PASS: F visit boundary, larger example accepted
+PASS: C visit boundary, larger example rejected
+
+val HT_GOALS_FLAT_MACHINE : thm =
+  |- forall stream pc r ra gs files.
+         hoare x86 (ht_goals_flat stream pc r ra gs files)
+         (ht_goals_return stream r ra gs)
+
+val ht_arena_external : thm =
+  |- forall pc a bs ptr ws axs root pins vr vectors ctx stack.
+         ht_arena_external pc stack a bs ctx ptr ws root pins axs vr vectors <=>
+         (let space =
+              [ctx,60 * 2 EXP 30; word_sub stack (word 6291992),6292000] in
+          LENGTH bs < 2 EXP 64 - 1 /\
+          LENGTH ws < 2 EXP 64 /\
+          LENGTH pins < 2 EXP 64 /\
+          ALL ht_pin_bounds pins /\
+          ALL ht_td_empty_row pins /\
+          ALL (\v. LENGTH (SND v) < 2 EXP 64) vectors /\
+          PAIRWISE nonoverlapping space /\
+          ALLPAIRS nonoverlapping
+          [word_sub (word pc) (word 515),26621; a,LENGTH bs;
+           ptr,2 * LENGTH ws]
+          space /\
+          (forall k.
+               k < 3
+               ==> LENGTH (SND (axs k)) < 2 EXP 64 /\
+                   ALL
+                   (nonoverlapping (FST (axs k),2 * LENGTH (SND (axs k))))
+                   space) /\
+          ht_pins_clear root pins space /\
+          ht_td_vector_clear vr vectors space)
+
+git archive 3c1afdb23ca8774fa0b6ab0370c4692ec6abc5c0
+Command being timed: "taskset -c 32-33 make prove-goals-profile FRAMES=98304 VISIT_SHIFT=1"
+User time (seconds): 3197.43
+System time (seconds): 12.75
+Elapsed (wall clock) time (h:mm:ss or m:ss): 54:16.19
+Maximum resident set size (kbytes): 1821756
+Exit status: 0
+HOLTRACE_GOALS_CHECKED
+ht_class_data SHA-256 d9ce4e16fab81fb2a197ea6eb662fa0fadd4ed7178f4f42f32388108e44a6cf0
+
+python3 tests/goals-profile.py build/holtrace-goals-98304-v1 98304 --visit-shift 1
+PASS: 98304 binder frames, reject next frame and false conclusion
+PASS: T visit boundary, larger example rejected
+PASS: S visit boundary, larger example rejected
+PASS: F visit boundary, larger example rejected
+PASS: C visit boundary, larger example rejected
+
+val HT_GOALS_FLAT_MACHINE : thm =
+  |- forall stream pc r ra gs files.
+         hoare x86 (ht_goals_flat stream pc r ra gs files)
+         (ht_goals_return stream r ra gs)
+
+val ht_arena_external : thm =
+  |- forall pc a bs ptr ws axs root pins vr vectors ctx stack.
+         ht_arena_external pc stack a bs ctx ptr ws root pins axs vr vectors <=>
+         (let space =
+              [ctx,60 * 2 EXP 30; word_sub stack (word 4719128),4719136] in
+          LENGTH bs < 2 EXP 64 - 1 /\
+          LENGTH ws < 2 EXP 64 /\
+          LENGTH pins < 2 EXP 64 /\
+          ALL ht_pin_bounds pins /\
+          ALL ht_td_empty_row pins /\
+          ALL (\v. LENGTH (SND v) < 2 EXP 64) vectors /\
+          PAIRWISE nonoverlapping space /\
+          ALLPAIRS nonoverlapping
+          [word_sub (word pc) (word 515),26621; a,LENGTH bs;
+           ptr,2 * LENGTH ws]
+          space /\
+          (forall k.
+               k < 3
+               ==> LENGTH (SND (axs k)) < 2 EXP 64 /\
+                   ALL
+                   (nonoverlapping (FST (axs k),2 * LENGTH (SND (axs k))))
+                   space) /\
+          ht_pins_clear root pins space /\
+          ht_td_vector_clear vr vectors space)
+
+Native checks on the generator at 8ea7ea22c66a443ddff81576ccf015c692b2d612
+
+We used the same frame and visit substitutions from scripts/deep.py
+and scripts/stack_profile.py in private copies, built the large engine
+and linked it with HT_STACK_BYTES=48*FRAMES+1048576. The two middle
+images above match these builds byte for byte. The two endpoints below
+are additional native tests only, without HOL Light replays.
+
+ht_class_data SHA-256 f2b41c2d5838a168b634357fe2705e5e4c5ae2e062ed1cbbe440de0367a5f72e
+python3 tests/goals-profile.py build/holtrace-goals-large 1024
+PASS: 1024 binder frames, reject next frame and false conclusion
+PASS: T visit boundary, larger example rejected
+PASS: S visit boundary, larger example rejected
+PASS: F visit boundary, larger example rejected
+PASS: C visit boundary, larger example rejected
+
+ht_class_data SHA-256 13b04d17d300b2bb353bb0973f034e77c42e6b1a9bd585347d3221f2d8b35578
+python3 tests/goals-profile.py build/holtrace-goals-large 2097152 --visit-shift 5
+PASS: 2097152 binder frames, reject next frame and false conclusion
+PASS: T visit boundary, larger example rejected
+PASS: S visit boundary, larger example rejected
+PASS: F visit boundary, larger example rejected
+PASS: C visit boundary, larger example rejected

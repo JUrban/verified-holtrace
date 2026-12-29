@@ -31,6 +31,8 @@ make diagnose-goals
 build/diagnose-goals --stream --expect 1 goals.50 proof.50
 ```
 
+The [diagnostic log](benchmark/goals-diagnostic.txt) shows both programs
+on ATG and the messages for five synthetic failures.
 `make diagnose-goals-small` keeps the 1,024-frame diagnostic available
 as `build/diagnose-goals-small`. Exit 100 is inconclusive.
 
@@ -40,6 +42,9 @@ Yes, with the [proof dependencies](REPRODUCE.md#build-and-prove-the-checker).
 The two examples below are independent. Each makes a private build,
 runs a full HOL Light proof and tests its own limit cases before installing
 a separately named executable. Keep `holtrace-goals-search` beside it.
+[Both example replays](benchmark/goals-profiles.txt) finished in about
+54 minutes, with the theorem comparison, engine hashes and boundary tests
+recorded for each.
 
 ```sh
 make setup

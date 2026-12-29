@@ -1,0 +1,67 @@
+Default and small diagnostics, x86-64 Linux, 2026-12-29 UTC
+git archive 3f7791640a7135295dabab6104f807b0695ab13d
+Tue Dec 29 00:49:47 UTC 2026
+make test-holtrace-goals test-holtrace-goals-entry
+HT_SCALAR=1 python3 tests/goals-entry.py
+python3 tests/goals-entry.py --coin
+make test-large-stack
+python3 tests/goals-profile.py build/holtrace-goals-small 1024
+make holtrace-goals
+cmp build/holtrace-goals build/holtrace-goals-large
+make checker
+
+All passed. The published image and both groups of eight machine
+components match benchmark/holtrace-goals-v4.txt including the sizes.
+Both launchers use the same search companion. The C++ explanation
+after rejection is outside the proof and cannot grant acceptance.
+
+python3 scripts/check-requests-image.py --goals build/diagnose-goals
+rq_check  940 bytes  sha256 c8cf3bfeca39f6149e6882ae5832185a6108bdfb88d38ba09b83ea6b2fbed5c7
+ht_sheet_start  183 bytes  sha256 dcff118657927956fcdb54b0e858d52b7f490b8dda7d769c9d31a1e84acdda03
+ht_deck_start  173 bytes  sha256 a586423b27b6ccba724b615e6937e94f00ac43c632ef0747205f31458606a79e
+general_program  78200 bytes  sha256 4531c5a3ad48b1a3ab913e4ad907a489e285ceb9347220b4c4dca3fc2667e511
+program  78200 bytes  sha256 966805fbb778ad57182827c6f4c8f2c247f4a5b30bb7a802530381e657854d6c
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 1563c22318eb7b7a5abf77a304d3e5743e5b3fac7aa5ed34406e9616ff4e08db
+ht_reserve  920 bytes  sha256 d42c65021d50916abc0bfdad2fbc55d10881138ea7e854a9b13ed9aca6ae34af
+
+python3 scripts/check-requests-image.py --goals-small build/diagnose-goals-small
+rq_check  940 bytes  sha256 c8cf3bfeca39f6149e6882ae5832185a6108bdfb88d38ba09b83ea6b2fbed5c7
+ht_sheet_start  183 bytes  sha256 dcff118657927956fcdb54b0e858d52b7f490b8dda7d769c9d31a1e84acdda03
+ht_deck_start  173 bytes  sha256 a586423b27b6ccba724b615e6937e94f00ac43c632ef0747205f31458606a79e
+general_program  78200 bytes  sha256 4531c5a3ad48b1a3ab913e4ad907a489e285ceb9347220b4c4dca3fc2667e511
+program  78200 bytes  sha256 966805fbb778ad57182827c6f4c8f2c247f4a5b30bb7a802530381e657854d6c
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 f2b41c2d5838a168b634357fe2705e5e4c5ae2e062ed1cbbe440de0367a5f72e
+ht_reserve  920 bytes  sha256 d42c65021d50916abc0bfdad2fbc55d10881138ea7e854a9b13ed9aca6ae34af
+
+Current and earlier engines on the same ATG proof, both from this archive.
+File hashes from benchmark/atg.txt. Wall, user and system time in seconds.
+taskset -c 41 build/diagnose-goals --stream --expect 1 tests/fermat-goals.50 build/atg/flt-beal.50
+taskset -c 41 build/diagnose-goals-small --stream --expect 1 tests/fermat-goals.50 build/atg/flt-beal.50
+a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f  build/verified-holtrace.image
+Tue Dec 29 00:51:50 UTC 2026
+diagnose-goals
+accepted 1 requests
+real=30.59 user=23.75 sys=6.83 peak_kib=8056076
+exit 0
+diagnose-goals-small
+proof or appendix rejected after 23386220 claims
+diagnosis: at claim 23386221, binder projection needs 2038 frames (stack limit 1024)
+try make holtrace-goals-large and build/holtrace-goals-large with the same arguments
+Command exited with non-zero status 100
+real=24.84 user=19.35 sys=5.48 peak_kib=6382344
+exit 100
+Tue Dec 29 00:52:46 UTC 2026
+
+Separate repeat of tests/large_stack.py and selected stderr messages from
+build/diagnose-goals, --stream --expect 0, with header-only goals.
+Inputs from tests/task_limits.py are binder(65537) and repeated(n,rule)
+for (24,T), (23,S), (23,F) and (22,C), respectively. Each exited 100.
+PASS: default diagnostic at 65536 frames and T/S/F/C visit limits, small at 1024
+PASS: large stack boundaries and false conclusions under a 512 KiB process stack
+diagnosis: at claim 1, binder projection needs 65537 frames (stack limit 65536)
+diagnosis: at claim 2, T (INST_TYPE) exceeds visit limit (source needs 24 pending entries, limit 393216, 100663292 visits, limit 67108864). Other errors may also be present.
+diagnosis: at claim 2, S (INST) exceeds visit limit (source needs 23 pending entries, limit 393216, 33554429 visits, limit 16777216). Other errors may also be present.
+diagnosis: at claim 2, F hypothesis scan exceeds visit limit (source needs 23 pending entries, limit 393216, 33554429 visits, limit 16777216). Other errors may also be present.
+diagnosis: at claim 2, C definition (seal) exceeds visit limit (source needs 22 pending entries, limit 196608, 25165821 visits, limit 16777216). Other errors may also be present.
