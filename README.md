@@ -148,7 +148,8 @@ The [clean replay](benchmark/prove-holtrace-goals-v4.txt) proves
 `HT_GOALS_FLAT_MACHINE` and constructs a starting state for each mode.
 [Native checks](benchmark/holtrace-goals-v4.txt) compare the code and
 instruction tables with v3. The default now has **65,536 frames** and
-checks [both ATG Fermat files](ATG.md) with the command above. You can
+checks [Bernstein's published ATG Fermat trace and both local prunings](ATG.md)
+against the independent Fermat goal. You can
 [change the stack and traversal budgets](LIMITS.md) in a separate proof build.
 
 On `main` after v4, `make holtrace-goals-retry` builds a [second

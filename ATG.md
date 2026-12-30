@@ -1,6 +1,50 @@
 # Checking the ATG proofs
 
-## What stopped the new Fermat proof?
+## Does the published ATG trace pass?
+
+**Yes.** The default checker accepted [D. J. Bernstein's
+`flt-atg.50.zst`](https://holtrace.cr.yp.to/flt-atg.50.zst) after
+decompression, against the [independently written Fermat
+statement](tests/fermat-request.ml). It printed `accepted 1 requests`
+and exited with status 0. No retry or special limits were needed.
+The file is 1,116,499,570 bytes, a different size from either local
+[pruning below](#why-are-there-two-claim-numbers). The search selected
+claim 31,743,040, the final theorem, labelled `BEAL_FERMAT_DIRECT`.
+
+```sh
+curl -fLO https://holtrace.cr.yp.to/flt-atg.50.zst
+echo 'fc940cb3f1173d49dcce1bce9ee1fd04263262ae34189318dbc93c9e57aa2df1  flt-atg.50.zst' | sha256sum -c -
+zstd -d flt-atg.50.zst
+make holtrace-goals
+build/holtrace-goals --expect 1 tests/fermat-goals.50 flt-atg.50
+```
+
+**Goal search took 8.93 s of 32.18 s (27.7%)** on one core. These are
+medians of three runs. We timed the [search process](src/echo_spawn.h)
+from the launcher's fork through receipt of the hints and the child's
+exit. This includes finding the requested theorem and preparing the
+comparison hints and proof appendix. Only the launcher was traced.
+
+As a cross-check, we ran four untraced pairs, alternating which command
+went first. Median wall time was **31.51 s** with automatic search and
+**22.92 s** with saved hints. The median saving within a pair was
+**8.63 s (27.4%)**. To skip search on a repeat run, add
+`--save-hints flt-atg.hints` before the two input names on the first
+run and `--hints flt-atg.hints` on the next. The checker treats these
+17,455 bytes as untrusted and checks the goals and proof in full each time.
+
+We used [revision `3097e08`](https://github.com/JUrban/verified-holtrace/tree/3097e08e7a47f3f9b146029161800630d383dac8)
+on one logical CPU of a Xeon Platinum 8173M with warm files and the
+default page policy. Timings exclude download and decompression.
+See the [individual runs and hashes](benchmark/atg-search.json).
+To repeat the [measurement](benchmark/atg-search.py) with Python 3.11+
+and `strace`, substitute an available CPU for 41.
+
+```sh
+taskset -c 41 python3 benchmark/atg-search.py flt-atg.50 >build/atg-search.json
+```
+
+## What stopped the earlier checker?
 
 The checker ran out of **binder projection frames**. To compare terms
 up to renaming bound variables, the [projection routine](src/project.S)
@@ -95,7 +139,7 @@ python3 benchmark/constant-mask.py --pairs 4 --expect 1 tests/fermat-goals.50 be
 
 ## Which command should I use?
 
-For either pruning policy, start here from a checkout on x86-64 Linux
+For either local pruning, start here from a checkout on x86-64 Linux
 with the [usual build tools](README.md#try-it-yourself) and a C++17 compiler.
 No HOL Light installation is needed for checking.
 
@@ -119,7 +163,7 @@ Fermat certificate](benchmark/holtrace-goals-v4.txt), the median
 large/small wall-time ratio was 1.012 across four alternating pairs.
 The larger build took 0.7% to 1.9% longer in those runs. Both used about
 13.3 GiB peak RSS. The larger stack is now the default so that readers
-can check the two ATG proofs with the same command.
+can check both local prunings with the same command.
 
 With the declaration claims retained you can also use the built-in
 Fermat task or the earlier [C++ goals interface](GOALS.md).

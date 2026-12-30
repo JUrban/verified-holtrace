@@ -1,0 +1,140 @@
+{
+  "revision": "3097e08e7a47f3f9b146029161800630d383dac8",
+  "cpu": 41,
+  "kernel": "7.0.0-44-generic",
+  "model": "Intel(R) Xeon(R) Platinum 8173M CPU @ 2.00GHz",
+  "conditions": "Warm files, default page policy. Timings exclude download and decompression.",
+  "files": {
+    "build/holtrace-goals": {
+      "bytes": 221376,
+      "sha256": "738823b61d7be4d6b9ef98a49c6dbf8c130ad63ea30152e60f69eb3ed188fee5"
+    },
+    "build/holtrace-goals-search": {
+      "bytes": 196528,
+      "sha256": "71eabc50b68fd4c087ae6f71e8ce50e5f6e66d1d47dd69ec5d56df972b225e69"
+    },
+    "tests/fermat-goals.50": {
+      "bytes": 51020,
+      "sha256": "362882d475ed3b842127ae7e9bca2e71b4a2dfcd2d7c0408e66bcf55cff9047b"
+    },
+    "flt-atg.50": {
+      "bytes": 1116499570,
+      "sha256": "31de4bba61e1a7becf757c272b944d280f018a369a5537fb0d1cf5e05c7f9b0e"
+    },
+    "flt-atg.50.zst": {
+      "bytes": 198015022,
+      "sha256": "fc940cb3f1173d49dcce1bce9ee1fd04263262ae34189318dbc93c9e57aa2df1"
+    }
+  },
+  "hints": {
+    "bytes": 17455,
+    "sha256": "21ca0301aad46aef18d989c35d18577ae51e2d76f2cb2c568b6753a42e7dd532",
+    "vectors": 27,
+    "appendix_bytes": 1379,
+    "claims_one_based": [
+      31743040
+    ]
+  },
+  "save_hints_warmup": {
+    "seconds": 32.265867,
+    "peak_kib": 8083808,
+    "major_faults": 0,
+    "verdict": "accepted 1 requests"
+  },
+  "interval": "Parent clone entry to successful wait4 return. Child untraced.",
+  "traced": [
+    {
+      "seconds": 32.37072,
+      "peak_kib": 8083804,
+      "major_faults": 1,
+      "verdict": "accepted 1 requests",
+      "search_seconds": 9.050705,
+      "search_fraction": 0.279595
+    },
+    {
+      "seconds": 32.182649,
+      "peak_kib": 8083776,
+      "major_faults": 0,
+      "verdict": "accepted 1 requests",
+      "search_seconds": 8.927892,
+      "search_fraction": 0.277413
+    },
+    {
+      "seconds": 32.079995,
+      "peak_kib": 8083780,
+      "major_faults": 0,
+      "verdict": "accepted 1 requests",
+      "search_seconds": 8.804601,
+      "search_fraction": 0.274458
+    }
+  ],
+  "traced_medians": {
+    "seconds": 32.182649,
+    "search_seconds": 8.927892,
+    "search_fraction": 0.277413
+  },
+  "untraced_pairs": [
+    {
+      "automatic": {
+        "seconds": 31.717144,
+        "peak_kib": 8083804,
+        "major_faults": 0,
+        "verdict": "accepted 1 requests"
+      },
+      "saved": {
+        "seconds": 22.965555,
+        "peak_kib": 8083816,
+        "major_faults": 0,
+        "verdict": "accepted 1 requests"
+      }
+    },
+    {
+      "saved": {
+        "seconds": 22.955753,
+        "peak_kib": 8083800,
+        "major_faults": 0,
+        "verdict": "accepted 1 requests"
+      },
+      "automatic": {
+        "seconds": 31.476321,
+        "peak_kib": 8083816,
+        "major_faults": 0,
+        "verdict": "accepted 1 requests"
+      }
+    },
+    {
+      "automatic": {
+        "seconds": 31.501823,
+        "peak_kib": 8083812,
+        "major_faults": 0,
+        "verdict": "accepted 1 requests"
+      },
+      "saved": {
+        "seconds": 22.877701,
+        "peak_kib": 8083764,
+        "major_faults": 0,
+        "verdict": "accepted 1 requests"
+      }
+    },
+    {
+      "saved": {
+        "seconds": 22.89013,
+        "peak_kib": 8083796,
+        "major_faults": 0,
+        "verdict": "accepted 1 requests"
+      },
+      "automatic": {
+        "seconds": 31.521051,
+        "peak_kib": 8083784,
+        "major_faults": 0,
+        "verdict": "accepted 1 requests"
+      }
+    }
+  ],
+  "untraced_medians": {
+    "automatic_seconds": 31.511437,
+    "saved_seconds": 22.922942,
+    "paired_saving_seconds": 8.627522,
+    "paired_saving_fraction": 0.27379
+  }
+}

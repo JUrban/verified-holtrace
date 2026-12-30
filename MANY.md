@@ -592,6 +592,11 @@ request, review the exported bytes. The machine theorem begins there.
 
 ## How much does searching cost?
 
+On [Bernstein's ATG Fermat trace](ATG.md#does-the-published-atg-trace-pass)
+with one independent Fermat request, the search process took **8.93 s
+of 32.18 s (27.7%)**. The [timings](benchmark/atg-search.json) include
+the whole search process, from launch to delivery of the hints and exit.
+
 On the published `fermat-sparse.50`, saving and reusing a 16,893-byte
 hint file cut about 14–16 seconds from each subsequent two-request check.
 With hints the two-request command took 6–8% longer than the fixed
