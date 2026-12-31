@@ -151,6 +151,9 @@ try [`make holtrace-statements`](STATEMENTS.md). It skips the proof
 steps in that file and checks the supplied proofs in full. On the
 [unpruned library example](benchmark/statements.txt) this cut the
 two-file check from 238 s to 63 s and peak RSS from 28.5 to 5.8 GiB.
+One executable selects a streaming stack from `ulimit -s`.
+[All nine machine proofs](benchmark/prove-statements.txt) replayed
+from scratch. The [reader still counts instructions](STATEMENTS.md#how-do-the-limits-work).
 The strict command remains available.
 
 **For the earlier release with a bundled audit**, use [`holtrace-goals-v4`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v4).

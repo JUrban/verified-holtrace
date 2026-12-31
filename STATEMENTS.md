@@ -69,9 +69,11 @@ conflicting definitions, false claims late in the proof and links.
 
 ## What is the theorem?
 
-The functional proof and both instruction tables passed in an
-incremental session. The clean replays from the x86 entry are in
-progress. The native tests below are independent of those replays.
+All nine [clean HOL Light replays](benchmark/prove-statements.txt)
+passed. Each took about 54 minutes on a shared host. For every choice
+of stack, the eight components checked in that replay match the
+corresponding bytes in the combined executable. The native tests below
+also exercise the loader and the choice of stack.
 
 The [reader proof](proof/statement_reader.ml) gives a one-way compatibility
 result for all byte strings. It fixes the entire declaration and request
@@ -153,7 +155,7 @@ There are nine [fixed engines](scripts/statement_stacks.py) in one
 executable. The [selector](src/statement_stack.h) reads the soft Linux
 `RLIMIT_STACK` at run time, choosing the largest workspace that fits.
 The code contains fixed stack displacements. The loader never patches
-them. Each alternative has a separate replay. All share a single
+them. Each alternative has its own machine theorem. All share a single
 97 MiB private reservation independent of the C stack. A call needs 48 bytes
 per binder frame plus 600 bytes including the adapter. Other walks reuse
 the area differently.

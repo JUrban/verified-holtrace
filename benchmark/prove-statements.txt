@@ -1,0 +1,213 @@
+Clean machine replays for the statements reader, x86-64 Linux, 2026-12-31 UTC
+===========================================================================
+
+Source      5d9d1af5be6202dcb562929c016eef42278f0c2a
+HOL Light   18bf208633d206f69a63d7691630ed5ade0626fb
+s2n-bignum  662afc22c16f59e8c75d58b126958dc07be496a3
+
+Nine git archives from that revision. Each had its own copy of
+s2n-bignum, build directory and fresh HOL Light process starting
+from the base logic. They shared the installed OCaml and HOL Light
+dependencies and ran concurrently on one host. No checkpoint was
+used in these runs. DMTCP was used in development.
+
+To reproduce after make setup, run the following command for each
+frame count in the table, replacing 174080 with the chosen count.
+
+PROOF_TIMING=1 /usr/bin/time -v make prove-holtrace-statements STATEMENT_FRAMES=174080
+
+The command prints the profile and wide build directories. See
+build/holtrace-goals.log in the inner wide tree for the full HOL
+session, and proof/ in the same tree for the specialized sources.
+The 174080-frame image is selected at the usual 8 MiB soft limit.
+For all nine in sequence, run make prove-holtrace-statements-all.
+
+A first set of runs derived HT_STATEMENTS_MACHINE and then failed in
+the final audit expression. It still named HT_BLOCK_STEP and
+HT_BLOCK_READER from the strict goals reader. The revision above
+selects the statements lemmas instead. The following measurements
+cover the full reruns with that fix.
+
+The final audit checks the startup bytes, runs check_axioms() and
+rejects hypotheses or free term variables in the listed theorems.
+Each log printed HOLTRACE_STATEMENTS_CHECKED. All nine builds also
+passed the executable boundary tests and exited 0. No axiom or
+theorem check was skipped.
+
+In each tree the following reader files and instruction tables were
+compared with the checkout. The private tables are called sheet.inc
+and intro_general.inc. HOL Light checks the assembly of 440 streaming
+and 534 general procedures and their exact tables, including the
+padding. Hashes of the source files follow.
+
+
+03fd63f8c34c989650a080575910d85be739eff033e2b9b95c0fa2fca3052b8d  proof/statement_reader.ml
+5a438f9719d38a03f5693ece25312d77a55fef01568c7439b77022f2d5f510ca  proof/statement_table.ml
+3e3501770cc9b4c680a61e785fe263869aec250804d71645a23d6b6642a68956  src/statements.inc
+5e2d4ea4a2eecc00a416fbe1392c4acbc59a9e8c0b4dd576c597c831f87eb587  src/statement_general.inc
+6011abc2de6212cac3591900d56c4f9feab7c495abd8636ae6cd17203d865218  scripts/statements.py
+
+The table reports elapsed time and peak RSS for the entire build
+and proof command. The last column is SHA-256 of the precise
+build/intro.image supplied to HOL Light. Every one matches the
+corresponding 26,621 bytes in the combined executable. Its loader
+chooses among these fixed alternatives before the call. C code,
+selection, OS behavior and compliance with the preconditions remain
+outside the theorem. No result here quantifies over arbitrary stack
+displacements.
+
+The seven other components are identical in all nine builds. For each
+fixed executable the bytes of all eight symbols were also compared
+directly with the corresponding symbols in build/holtrace-statements.
+The common digests and HOL statements printed by the nine sessions
+follow the table. The name ht_goals_flat refers in each session to
+that image's own entry conditions, including its stack interval.
+The eleven printed statements below were compared across all nine
+logs after stripping terminal coloring.
+
+To check the combined executable run
+
+make holtrace-statements
+python3 scripts/statement_stacks.py
+python3 tests/goals-entry.py --statements --coin
+
+See statements.txt for the per-stack native audits and measurements.
+
+  frames        wall   RSS KiB  ht_class_data SHA-256
+ 2097152    54:39.78   1820676  dd507b92a0c4a07fb147183ae8fd5c32eeafa57ecd45ea34203428811e9cdc70
+ 1397760    54:14.07   1814744  a207acf2ec4e1a42c4fef9956e175dee653753fdd5bb9540a303c84e4cdde69c
+  698368    54:28.47   1832888  45771301c6138c56a60bd37d362f0998c3071382e2487cf21532cb42b1830333
+  349184    54:09.52   1830140  fe181786e968daa957a162a7881e316b6ee528b77e6a3dc90c0ec8db25cd3d73
+  174080    54:25.91   1833044  eaea801fea0ff7dbdc809a88911dba0998036a9cedaad5a1b8eeed1ee0cea327
+   87040    53:58.31   1832428  508cc675ba49af9c2d46700ba7ebd32767a59e839e3fdbdeeea575d880dddc31
+   43008    54:28.97   1832964  77a5a075843f6ab35bdf7de1dc2e521a52f27edb05d1dafd3ff781f86374e5d2
+   21504    54:43.14   1832960  abe83ea38e6bba08aa0c0d5ffaecef528265d1a981a0bb290fd7e747ca7b4ef0
+   10240    54:38.53   1831272  6d418e8e57b7073429f1bde9eb62b34b76e35fb3270316b86a95acd0fc1fca37
+
+rq_check  940 bytes  sha256 c8cf3bfeca39f6149e6882ae5832185a6108bdfb88d38ba09b83ea6b2fbed5c7
+ht_sheet_start  183 bytes  sha256 dcff118657927956fcdb54b0e858d52b7f490b8dda7d769c9d31a1e84acdda03
+ht_deck_start  173 bytes  sha256 a586423b27b6ccba724b615e6937e94f00ac43c632ef0747205f31458606a79e
+general_program  78200 bytes  sha256 a720f75b0196f1ce32d279f1e6f0112f509de6c4394c7b052ad7df4035663b58
+program  78200 bytes  sha256 d9dfaf0fa90b87bcf4fee115a05fd0f37f8d41a63158b0f4713a031ef93fd4f3
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_reserve  920 bytes  sha256 d42c65021d50916abc0bfdad2fbc55d10881138ea7e854a9b13ed9aca6ae34af
+
+val HT_STATEMENT_COMPATIBLE : thm =
+  |- forall gs ds qs.
+         ht_read_spec gs = SOME (ds,qs)
+         ==> ht_read_statements gs = SOME (ds,qs)
+
+val HT_STATEMENT_READER : thm =
+  |- forall gs.
+         ht_read_statements gs =
+         ht_bind (ht_read_lines gs)
+         (\ls. ht_statement_run ls ([],(0,[]),(0,[]),0))
+
+val HT_ECHO_PROGRAM : thm =
+  |- forall c n gs files z.
+         ht_echo_image c /\
+         rq_runs c n 6
+         [RQAtom 0; rq_list RQAtom gs; rq_list (rq_list RQAtom) files;
+          RQAtom 0]
+         z
+         ==> z = rq_option RQAtom (ht_sheet_gate gs files)
+
+val RQ_PROGRAM : thm =
+  |- forall c n gs files z.
+         rq_image c /\
+         rq_runs c n 6
+         [RQAtom 0; rq_list RQAtom gs; rq_list (rq_list RQAtom) files;
+          RQAtom 0]
+         z
+         ==> z = rq_option RQAtom (ht_binder_requests gs files)
+
+val ht_statement_request : thm =
+  |- forall gs p.
+         ht_statement_request gs p <=>
+         ~ht_flt_policy p /\
+         (exists pre args rest st.
+              ht_read_lines gs = SOME (APPEND pre (CONS (CONS 88 args) rest)) /\
+              ht_statement_prefix pre ht_statement_start = SOME st /\
+              ht_full_axiom (FST (SND (SND st))) args = SOME p)
+
+val ht_statement_language : thm =
+  |- forall gs n src ds.
+         ht_statement_language gs n src ds <=>
+         (exists qs. ht_read_statements gs = SOME (src,qs) /\ LENGTH qs = n) /\
+         ht_signature src /\
+         ht_standard_meanings src /\
+         ht_standard_meanings ds /\
+         ht_definitions_agree src ds
+
+val ht_statements_proved : thm =
+  |- forall count gs.
+         ht_statements_proved gs count <=>
+         ht_statement_positions gs HAS_SIZE count /\
+         (exists src ds.
+              ht_statement_language gs count src ds /\
+              ht_ptheory (IMAGE ht_decode_tm ht_flt_policy)
+              (MAP ht_translate ds) /\
+              (forall p.
+                   ht_statement_request gs p
+                   ==> ht_in_language (ht_shared src ds) p /\
+                       ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                       (MAP ht_translate ds)
+                       {}
+                       (ht_to_view p)))
+
+val ht_statements_return : thm =
+  |- forall ra r stream u gs.
+         ht_statements_return stream r ra gs u <=>
+         read RIP u = ra /\
+         read RSP u =
+         (if stream then word_add (word (r + 24)) (word 8) else word (r + 24)) /\
+         (read RAX u = word 0 \/
+          (exists n.
+               val (if stream then read R12 u else read RAX u) = n + 1 /\
+               ht_statements_proved (MAP val gs) n))
+
+val ht_goals_flat : thm =
+  |- forall stream pc gs files s r ra.
+         ht_goals_flat stream pc r ra gs files s <=>
+         (if stream
+          then exists ip l d t f n g a bs extra ctx cfg ptr ws root pins axs vr vectors.
+                   files = [bs] /\
+                   ht_flat_stream pc ip r ra l d t f n g gs a bs extra ctx
+                   cfg
+                   ptr
+                   ws
+                   root
+                   pins
+                   axs
+                   vr
+                   vectors
+                   s /\
+                   ht_echo_image (rq_decode_row (word t) (read memory s))
+          else exists l d t f n.
+                   ht_request_call pc r l d t f n gs files s /\
+                   rq_get (read memory s) (r + 16) = ra)
+
+val HT_STATEMENTS_MACHINE : thm =
+  |- forall stream pc r ra gs files.
+         hoare x86 (ht_goals_flat stream pc r ra gs files)
+         (ht_statements_return stream r ra gs)
+
+val HT_GOALS_ENTRY_EXISTS : thm =
+  |- forall stream gs bs ra.
+         LENGTH gs <= 2 EXP 30 /\ LENGTH bs < 8 * 2 EXP 30
+         ==> (exists s.
+                  ht_goals_flat stream (if stream then 1048576 else 1048932)
+                  117440512
+                  ra
+                  gs
+                  [bs]
+                  s /\
+                  ht_goals_entry stream (if stream then 1048576 else 1048932)
+                  117440512
+                  ra
+                  gs
+                  [bs]
+                  s /\
+                  eventually x86
+                  (ht_statements_return stream 117440512 ra gs)
+                  s)
