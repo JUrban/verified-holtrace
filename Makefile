@@ -2431,7 +2431,8 @@ holtrace-statements: checker
 	python3 scripts/stack_profile.py 2097152 --long-walk --long-close --long-decl --statements --retry
 prove-holtrace-statements: checker audit
 	python3 scripts/intro.py
-	python3 scripts/stack_profile.py 2097152 --long-walk --long-close --long-decl --statements
+	python3 scripts/stack_profile.py $(STATEMENT_FRAMES) --long-walk --long-close --long-decl --statements
+STATEMENT_FRAMES ?= 2097152
 prove-goals-profile: checker
 	@test "$(LONG_WALK)" = 0 || test "$(LONG_WALK)" = 1 || { echo 'LONG_WALK must be 0 or 1' >&2; exit 2; }
 	python3 scripts/intro.py

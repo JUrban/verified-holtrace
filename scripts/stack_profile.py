@@ -165,10 +165,14 @@ def main():
         label += "-decl"
     if args.visit_shift:
         label += f"-v{args.visit_shift}"
-    if args.retry or args.statements:
-        if label != "2097152-long-close-decl":
-            parser.error("this build requires 2097152 --long-walk --long-close --long-decl without a visit shift")
-        label = "statements" if args.statements else "retry"
+    if args.retry and label != "2097152-long-close-decl":
+        parser.error("--retry requires 2097152 --long-walk --long-close --long-decl without a visit shift")
+    if args.statements:
+        if label != f"{frames}-long-close-decl":
+            parser.error("--statements requires all three structural walks and no visit shift")
+        label = "statements"
+    elif args.retry:
+        label = "retry"
     base = Path(__file__).resolve().parents[1]
     build = base / "build"
     root = Path(tempfile.mkdtemp(prefix=f"profile-{label}-", dir=build))
@@ -237,7 +241,9 @@ def main():
     subprocess.run(["python3", "tests/declaration-profile.py", subtree/"build", "--image", out/"intro-large.image",
                     "--visit-shift", str(args.visit_shift), *(["--long-decl"] if args.long_decl else [])],
                    cwd=root, check=True)
-    dest = build/("holtrace-statements" if args.statements else "holtrace-goals-"+label)
+    dest = build/(f"holtrace-statements-{frames}" if args.statements else "holtrace-goals-"+label)
+    if args.retry and args.statements:
+        dest = build/"holtrace-statements"
     install(out/"holtrace-goals-search", build/"holtrace-goals-search")
     install(out/"holtrace-goals-large", dest)
     print("Pinned retry build" if args.retry else "Proved profile", dest, flush=True)
