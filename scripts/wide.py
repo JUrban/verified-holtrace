@@ -147,7 +147,10 @@ def main():
     parser.add_argument("--goals", action="store_true", help="prove both modes at the shared x86 entry")
     parser.add_argument("--intro", action="store_true", help="prove the separate pruned-declaration engine")
     parser.add_argument("--sheet", action="store_true", help="prove the streaming declaration scan and combined checker")
+    parser.add_argument("--statements", action="store_true", help="instantiate --sheet with the statements reader")
     args = parser.parse_args()
+    if args.statements and not args.sheet:
+        parser.error("--statements needs --sheet")
     if args.large_stack:
         args.deep = True
         if args.long_walk or args.framer_task:
@@ -413,6 +416,9 @@ def main():
                          "HT_EXAMPLE_STREAM_SPACE;HT_EXAMPLE_SITE;HT_EXAMPLE_STATE;"
                          "HT_GOALS_STREAM_EXAMPLE;HT_GOALS_GENERAL_EXAMPLE;HT_GOALS_FLAT_EXISTS;"
                          "HT_GOALS_ENTRY_EXISTS]")
+                    if args.statements:
+                        import statements
+                        statements.specialize(root)
                 subprocess.run(["make", "audit", *objects], cwd=root, check=True)
                 subprocess.run(["scripts/prove.sh", target], cwd=root, check=True)
                 return

@@ -2425,6 +2425,13 @@ LONG_DECL ?= 0
 holtrace-goals-retry: checker
 	python3 scripts/intro.py
 	python3 scripts/stack_profile.py 2097152 --long-walk --long-close --long-decl --retry
+.PHONY: holtrace-statements prove-holtrace-statements
+holtrace-statements: checker
+	python3 scripts/intro.py
+	python3 scripts/stack_profile.py 2097152 --long-walk --long-close --long-decl --statements --retry
+prove-holtrace-statements: checker audit
+	python3 scripts/intro.py
+	python3 scripts/stack_profile.py 2097152 --long-walk --long-close --long-decl --statements
 prove-goals-profile: checker
 	@test "$(LONG_WALK)" = 0 || test "$(LONG_WALK)" = 1 || { echo 'LONG_WALK must be 0 or 1' >&2; exit 2; }
 	python3 scripts/intro.py
@@ -2775,7 +2782,7 @@ link-holtrace-goals-small: SHEET_SUFFIX = -small
 link-holtrace-goals-large link-holtrace-goals-small: build/deck.o build/sheet.o build/sheet-rq.o build/sheet-runtime.o build/sheet-diagnostic.o build/scale_relay.bin build/reserve.bin build/typed-goals.h build/anchors.h link-holtrace-goals-search
 	python3 scripts/intro.py $(SHEET_OPTION)
 	$(CC) -DHT_RESERVE -DHT_INTRO -DHT_SHEET $(SHEET_LARGE) -c src/scale_call.S -o build/sheet$(SHEET_SUFFIX)-call.o
-	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_RESERVE -DHT_GOALS -DHT_INTRO -DHT_SHEET -c src/echo_launch.c -o build/sheet$(SHEET_SUFFIX)-launch.o
+	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_RESERVE -DHT_GOALS -DHT_INTRO -DHT_SHEET $(SHEET_READER) -c src/echo_launch.c -o build/sheet$(SHEET_SUFFIX)-launch.o
 	$(CC) $(CFLAGS) build/sheet$(SHEET_SUFFIX)-launch.o build/sheet$(SHEET_SUFFIX)-call.o build/sheet-runtime.o build/sheet-diagnostic.o -o build/holtrace-goals$(SHEET_SUFFIX)
 	python3 scripts/check-requests-image.py --goals$(SHEET_SUFFIX)
 .PHONY: diagnose-goals diagnose-goals-small

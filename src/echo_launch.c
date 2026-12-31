@@ -162,17 +162,15 @@ int main(int argc, char **argv) {
     struct input gs=load(argv[i]), bs=load(argv[i+1]);
 #endif
 #ifdef HT_GOALS
-    /* A routing heuristic only. No fallback on rejection. */
-    if (!stream && (general || argc-i>2 || bs.len<=128*1024)) {
-#ifdef HT_SHEET
-        if (close(goals_fd) || close(proof_fd)) error("input file");
+#ifdef HT_STATEMENTS
+    fprintf(stderr,"reading goals as statements only, checking proofs in the following files\n");
 #endif
-        if (explain) fprintf(stderr,"using the general checker\n");
-        return general_check(gs,bs,argc-i-1,argv+i+1,mib,ticks,explain,expect,expected);
-    }
-    if (explain) fprintf(stderr,"using the streaming checker\n");
-    /* Stock pruning can retain thousands of witness steps in goals.50. */
+    /* The general mode of the strict reader keeps its historical limits. */
+    int use_general=!stream && (general || argc-i>2 || bs.len<=128*1024);
     large_spec=gs.len>128*1024;
+#ifndef HT_STATEMENTS
+    large_spec=large_spec && !use_general;
+#endif
 #endif
     if (large_spec) {
         uint64_t units=1;
@@ -186,6 +184,17 @@ int main(int argc, char **argv) {
         if (!mib_set) mib=4096*units;
         if (!ticks_set) ticks=UINT64_C(50000000000)*units;
     }
+#ifdef HT_GOALS
+    /* A routing heuristic only. No fallback on rejection. */
+    if (use_general) {
+#ifdef HT_SHEET
+        if (close(goals_fd) || close(proof_fd)) error("input file");
+#endif
+        if (explain) fprintf(stderr,"using the general checker\n");
+        return general_check(gs,bs,argc-i-1,argv+i+1,mib,ticks,explain,expect,expected);
+    }
+    if (explain) fprintf(stderr,"using the streaming checker\n");
+#endif
     if (!bs.len || !gs.len) {
         fprintf(stderr,"empty goals or proof file\n");
         return 100;

@@ -152,6 +152,7 @@ def main():
     parser.add_argument("--long-walk", action="store_true")
     parser.add_argument("--long-close", action="store_true")
     parser.add_argument("--long-decl", action="store_true")
+    parser.add_argument("--statements", action="store_true", help="read only the statements and signature of the first file")
     parser.add_argument("--retry", action="store_true", help="build only the pinned retry version without HOL Light")
     parser.add_argument("--visit-shift", type=int, choices=range(6), default=0)
     args = parser.parse_args()
@@ -164,10 +165,10 @@ def main():
         label += "-decl"
     if args.visit_shift:
         label += f"-v{args.visit_shift}"
-    if args.retry:
+    if args.retry or args.statements:
         if label != "2097152-long-close-decl":
-            parser.error("--retry requires 2097152 --long-walk --long-close --long-decl without a visit shift")
-        label = "retry"
+            parser.error("this build requires 2097152 --long-walk --long-close --long-decl without a visit shift")
+        label = "statements" if args.statements else "retry"
     base = Path(__file__).resolve().parents[1]
     build = base / "build"
     root = Path(tempfile.mkdtemp(prefix=f"profile-{label}-", dir=build))
@@ -175,6 +176,11 @@ def main():
     for name in ("src", "tests", "proof", "scripts", "benchmark"):
         shutil.copytree(base/name, root/name, ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copy(base/"Makefile", root)
+    if args.statements:
+        for src, dst in (("statements", "sheet"), ("statement_general", "intro_general")):
+            shutil.copyfile(root/f"src/{src}.inc", root/f"src/{dst}.inc")
+        once(root/"Makefile", "--large-stack --compose --sheet",
+             "--large-stack --compose --sheet --statements")
     out = root/"build"
     out.mkdir()
     if not args.retry:
@@ -211,6 +217,7 @@ def main():
     subprocess.run(["make", target], cwd=root, check=True)
     subtree, = out.glob("wide28-*")
     subprocess.run(["make", "link-holtrace-goals-large",
+                    *(["SHEET_READER=-DHT_STATEMENTS"] if args.statements else []),
                     f"SHEET_LARGE=-DHT_LARGE_STACK -DHT_STACK_BYTES={reserve}"],
                    cwd=root, check=True)
     engine = (out/"intro-large.image").read_bytes()
@@ -230,7 +237,7 @@ def main():
     subprocess.run(["python3", "tests/declaration-profile.py", subtree/"build", "--image", out/"intro-large.image",
                     "--visit-shift", str(args.visit_shift), *(["--long-decl"] if args.long_decl else [])],
                    cwd=root, check=True)
-    dest = build/("holtrace-goals-"+label)
+    dest = build/("holtrace-statements" if args.statements else "holtrace-goals-"+label)
     install(out/"holtrace-goals-search", build/"holtrace-goals-search")
     install(out/"holtrace-goals-large", dest)
     print("Pinned retry build" if args.retry else "Proved profile", dest, flush=True)
