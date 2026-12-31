@@ -37,10 +37,12 @@ def audit(gdb):
     sheet = os.environ.get("HT_SHEET") == "1"
     bound = 9775 if sheet else 9467
     assert sp >= 16 and sp+16 < 2**64
-    large = stream and Path(os.environ["HT_SPEC"]).stat().st_size > 128*1024
+    size = Path(os.environ["HT_SPEC"]).stat().st_size
+    large = stream and size > 128*1024
+    units = min(16, (size + (1 << 22) - 1) >> 22) if sheet and large else 1
     ticks = reg("r9")
-    assert ticks == (50_000_000_000 if large else 10_000_000_000)
-    assert lo % 2 == 0 and hi-lo == ((4 if large else 1) << 30) and hi <= 2**63
+    assert ticks == (50_000_000_000 * units if large else 10_000_000_000)
+    assert lo % 2 == 0 and hi-lo == ((4 * units if large else 1) << 30) and hi <= 2**63
     assert hi <= sp-16 or lo >= sp+16
     writes = [(lo, hi), (sp-16, sp)]
     if stream:
@@ -300,7 +302,9 @@ if __name__ == "__main__":
         check("general", "tests/request-goals.50", ["tests/request-first.50", "tests/request-next.50"], d)
         gs = d/"two.50"
         count = 2
-        if sys.argv[1:] == ["--fermat"]:
+        if len(sys.argv) == 5 and sys.argv[1] == "--files":
+            count, gs, bs = int(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4])
+        elif sys.argv[1:] == ["--fermat"]:
             gs.write_bytes(Path("tests/fermat-goals.50").read_bytes()+b"b0bool\nc!T\nX!\nt!\n")
             bs = Path("build/fermat-sparse.50")
         elif sys.argv[1:] in (["--reals"], ["--current"]):
@@ -323,5 +327,6 @@ if __name__ == "__main__":
             bs = d/"both.50"
             bs.write_bytes(base+claim.replace(b"c!T", b"c!F"))
         else:
-            raise SystemExit("usage: python3 tests/goals-entry.py [--intro|--legacy] [--coin|--reals|--current|--fermat]")
+            raise SystemExit("usage: python3 tests/goals-entry.py [--intro|--legacy] "
+                             "[--coin|--reals|--current|--fermat|--files COUNT GOALS PROOF]")
         check("stream", gs, [bs], d, count)

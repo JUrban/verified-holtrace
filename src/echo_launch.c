@@ -174,8 +174,18 @@ int main(int argc, char **argv) {
     /* Stock pruning can retain thousands of witness steps in goals.50. */
     large_spec=gs.len>128*1024;
 #endif
-    if (large_spec && !mib_set) mib=4096;
-    if (large_spec && !ticks_set) ticks=UINT64_C(50000000000);
+    if (large_spec) {
+        uint64_t units=1;
+#ifdef HT_SHEET
+        /* Reserve one reader arena for the whole call. Allow another
+           4 GiB per 4 MiB of goals, up to 64 GiB. Never size this from
+           the proof, which is consumed by the separate streaming engine. */
+        units=1+(gs.len-1)/(4*1024*1024);
+        if (units>16) units=16;
+#endif
+        if (!mib_set) mib=4096*units;
+        if (!ticks_set) ticks=UINT64_C(50000000000)*units;
+    }
     if (!bs.len || !gs.len) {
         fprintf(stderr,"empty goals or proof file\n");
         return 100;

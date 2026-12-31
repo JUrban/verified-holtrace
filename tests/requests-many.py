@@ -88,6 +88,29 @@ run('incorrect later inference', trace=proof.replace(b'U!\nt!!',b'R!\nt!!'), hin
 run('VM time', hints=hints, options=['--diagnose','--ticks','1'], reason=b'budget')
 run('VM space', spec=goals+ask(truth)*100, hints=hints, options=['--diagnose','--mib','1'], reason=b'arena')
 
+if exe.name == 'holtrace-goals':
+    # Keep both answers and the hints constant. Only the goals reader sees
+    # the extra records after them. In goals.50 term 4 is p, 9 is the
+    # defined constant T and C (12) is the next free slot.
+    spec = (root / 'tests/goals.50').read_bytes()
+    answer = (root / 'tests/truth.50').read_bytes()
+    saved = run('reader baseline', 2, spec, answer)
+    # Each pair of applications doubles the occurrences of x in f t t.
+    # Re-checking the entire tree at every insertion exhausts 4 MiB.
+    dag = b'd2f\nd0x\n' + b'e1 C!\ne0!@\n' * 20
+    run('shared application tree', 2, spec+dag, answer, saved,
+        options=['--mib', '4', '--ticks', '10000000'])
+    for label, good, bad in [
+        ('application result type', b'e0 2 4', b'e1 2 4'),
+        ('application domain', b'e0 2 4', b'e0 2 2'),
+        ('abstraction binder', b'f1 4 9', b'f1 9 9'),
+        ('substitution variable', b'S0 4 9\ntB', b'S0 9 4\ntB'),
+        ('claim after requests', b'R5\nt7', b'R5\nt9'),
+    ]:
+        run(label, 2, spec+good+b'\n', answer, saved)
+        run(label, None, spec+bad+b'\n', answer, saved,
+            options=['--diagnose'], reason=b'before either VM limit')
+
 # Even a true new theorem by reflexivity is forbidden in place of a
 # witness. Test these at the goals stage, before the proof engine runs.
 for label, old, new in [
