@@ -249,6 +249,10 @@ After installing the proof dependencies,
 run `make prove-holtrace-goals` with GNU `patch` available. This selects
 `--large-stack --sheet` in [wide.py](scripts/wide.py). It first applies the intro
 engine changes and then [specializes the reader](scripts/catalog.patch).
+The [replay on `main`](benchmark/prove-goals-local.txt) covers
+[`HT_READER_LOCAL`](proof/reader_local.ml) and the resulting streaming
+table. To repeat the INT_NEG_0 check and audit against the original
+attachments, see [the native run log](benchmark/goals-local.txt).
 The [clean v4 replay](benchmark/prove-holtrace-goals-v4.txt) used
 `ca6f7b9` and finished in 1 h 2 min 19 s with `HOLTRACE_GOALS_CHECKED`.
 It loads [goals_example.ml](proof/goals_example.ml), including

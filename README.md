@@ -143,7 +143,8 @@ untrusted hints. Both modes check their inputs in proved code.
 **For large goals files use `main`.** The streaming reader checks shared
 terms when they enter the archive. [Bernstein's two INT_NEG_0 files](MANY.md#why-did-the-int_neg_0-files-run-out-of-memory)
 now pass at the default limits. The reader allocated 1.80 GB of pairs,
-down from 39.11 GB.
+down from 39.11 GB. The [clean replay](benchmark/prove-goals-local.txt)
+covers the new instruction table and the same two-file theorem.
 
 **For the earlier release with a bundled audit**, use [`holtrace-goals-v4`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v4).
 [One checkout](MANY.md#which-revision-should-i-audit) contains the loader,

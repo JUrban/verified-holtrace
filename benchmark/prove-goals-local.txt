@@ -1,0 +1,164 @@
+Streaming goals reader with local term checks, x86-64 Linux, 2026-12-31 UTC
+===========================================================================
+
+Proof and instruction table 52ae2310e5d851bf8162e51268bd8edf269dac90
+Automatic sizing in loader 547f0a22c9359599a5ae9695a421531894cda923
+HOL Light 18bf208633d206f69a63d7691630ed5ade0626fb
+s2n-bignum 662afc22c16f59e8c75d58b126958dc07be496a3
+
+Fresh processes from the base logic in separate source trees on one
+shared host, with private s2n-bignum copies. No checkpoints in these
+replays. The default tree was prepared from 4bd96c4 plus the three
+changes in 52ae231. The retry tree used git archive 52ae231. The
+subsequent C sizing change affects the choice of initial memory and
+ticks. These are parameters of the call theorem. See goals-local.txt
+for the native runs and the entry audits on both sizes of input.
+
+SHA-256 of the three changed inputs, also checked in both specialized trees
+
+f761a1ca2354eb2435053063b09a3bfec5a413dc1ce8b731bc58ea425fd52825  proof/reader_local.ml
+9f244cfedcd3a6f25c2619f51a07270828f4e9443235f60e6bc72a68fc5f3e0c  scripts/catalog.patch
+d1127ce406310b84175208810bf5deb9d5628b5d6578ece54ab525d9d80c1859  src/sheet.inc
+
+Default
+-------
+
+PROOF_TIMING=1 /usr/bin/time -v taskset -c 24-25 make prove-holtrace-goals
+User time (seconds): 3146.84
+System time (seconds): 8.93
+Elapsed (wall clock) time (h:mm:ss or m:ss): 54:08.57
+Maximum resident set size (kbytes): 1838688
+Exit status: 0
+HOLTRACE_GOALS_CHECKED
+
+The assembler compared the 9,637 generated rows plus 138 zero rows
+with src/sheet.inc before proving HT_ECHO_ENTRY. The final audit ran
+ht_check_start(), check_axioms() and the checks for open theorems.
+All 59 statements printed in prove-holtrace-goals-v4.txt match this
+run, ignoring colors, whitespace and generated type-variable numbers.
+The contents of ht_echo_image have changed. The high-level input and
+success specifications are unchanged.
+
+The image check below compares the compiled tables and code with
+the proof inputs. The 26,621-byte engine at ht_class_data also matched
+the replay tree's build/intro.image. Of the eight components only
+program (the streaming reader table) differs from v4.
+
+python3 scripts/check-requests-image.py --goals
+rq_check  940 bytes  sha256 c8cf3bfeca39f6149e6882ae5832185a6108bdfb88d38ba09b83ea6b2fbed5c7
+ht_sheet_start  183 bytes  sha256 dcff118657927956fcdb54b0e858d52b7f490b8dda7d769c9d31a1e84acdda03
+ht_deck_start  173 bytes  sha256 a586423b27b6ccba724b615e6937e94f00ac43c632ef0747205f31458606a79e
+general_program  78200 bytes  sha256 4531c5a3ad48b1a3ab913e4ad907a489e285ceb9347220b4c4dca3fc2667e511
+program  78200 bytes  sha256 339929f150c8803a52f09a0a89a572d98079c74d346dcdd3aff7333e5b03b7a6
+ht_scale_relay  23 bytes  sha256 e01fc419b41cf940016cbd7d06007ccb4e1abdb0e5f35ad6d55857b17ea91a3e
+ht_class_data  26621 bytes  sha256 1563c22318eb7b7a5abf77a304d3e5743e5b3fac7aa5ed34406e9616ff4e08db
+ht_reserve  920 bytes  sha256 d42c65021d50916abc0bfdad2fbc55d10881138ea7e854a9b13ed9aca6ae34af
+
+Structural retry
+----------------
+
+PROOF_TIMING=1 /usr/bin/time -v taskset -c 36-37 make prove-goals-profile FRAMES=2097152 LONG_WALK=1 LONG_CLOSE=1 LONG_DECL=1
+User time (seconds): 3106.98
+System time (seconds): 14.10
+Elapsed (wall clock) time (h:mm:ss or m:ss): 54:23.22
+Maximum resident set size (kbytes): 1879488
+Exit status: 0
+HOLTRACE_GOALS_CHECKED
+
+The boundary tests for the work area, six walks and late mismatches
+passed. Of the 59 v4 statements, only ht_arena_external differs. Its
+streaming work area has offset 100663832 and size 100663840 bytes.
+The specialized image check on the retry executable built at 547f0a2
+matched the proof inputs. The sole difference from the eight default
+components listed above is the engine.
+
+ht_class_data  26621 bytes  sha256 dd507b92a0c4a07fb147183ae8fd5c32eeafa57ecd45ea34203428811e9cdc70
+
+Selected statements from the default log
+-----------------------------------------
+
+val HT_READER_LOCAL : thm =
+  |- forall gs.
+         ht_read_spec gs =
+         ht_bind (ht_read_lines gs)
+         (\ls. ht_local_fold ls ([],(0,[]),(0,[]),(0,[]),[],HIdle))
+
+val HT_READER_ALPHA : thm =
+  |- forall t u. ACONV t u <=> t = u \/ RACONV [] (t,u)
+
+val HT_ECHO_PROGRAM : thm =
+  |- forall c n gs files z.
+         ht_echo_image c /\
+         rq_runs c n 6
+         [RQAtom 0; rq_list RQAtom gs; rq_list (rq_list RQAtom) files;
+          RQAtom 0]
+         z
+         ==> z = rq_option RQAtom (ht_sheet_gate gs files)
+
+val HT_ECHO_FRONT : thm =
+  |- forall pc r l d t f n gs files.
+         ensures x86
+         (\s.
+              rq_native_entry pc r l d t f n gs files s /\
+              ht_echo_image (rq_decode_row (word t) (read memory s)))
+         (\s.
+              read RAX s = word 0 \/
+              (exists a.
+                   val (read RAX s) = a + 1 /\
+                   ht_sheet_gate (MAP val gs) (MAP (MAP val) files) = SOME a))
+         (rq_restored r l d)
+
+val HT_GOALS_FLAT_MACHINE : thm =
+  |- forall stream pc r ra gs files.
+         hoare x86 (ht_goals_flat stream pc r ra gs files)
+         (ht_goals_return stream r ra gs)
+
+val HT_GOALS_FLAT_ENTRY : thm =
+  |- forall stream pc r ra gs files s.
+         ht_goals_flat stream pc r ra gs files s
+         ==> ht_goals_entry stream pc r ra gs files s
+
+val ht_goals_return : thm =
+  |- forall ra r stream u gs.
+         ht_goals_return stream r ra gs u <=>
+         read RIP u = ra /\
+         read RSP u =
+         (if stream then word_add (word (r + 24)) (word 8) else word (r + 24)) /\
+         (read RAX u = word 0 \/
+          (exists n.
+               val (if stream then read R12 u else read RAX u) = n + 1 /\
+               ht_requests_proved (MAP val gs) n))
+
+val ht_requests_proved : thm =
+  |- forall count gs.
+         ht_requests_proved gs count <=>
+         ht_request_positions gs HAS_SIZE count /\
+         (exists src ds.
+              ht_same_language gs count src ds /\
+              ht_ptheory (IMAGE ht_decode_tm ht_flt_policy)
+              (MAP ht_translate ds) /\
+              (forall p.
+                   ht_nonstandard gs p
+                   ==> ht_in_language (ht_shared src ds) p /\
+                       ht_pderives (IMAGE ht_decode_tm ht_flt_policy)
+                       (MAP ht_translate ds)
+                       {}
+                       (ht_to_view p)))
+
+val HT_GOALS_ENTRY_EXISTS : thm =
+  |- forall stream gs bs ra.
+         LENGTH gs <= 2 EXP 30 /\ LENGTH bs < 8 * 2 EXP 30
+         ==> (exists s.
+                  ht_goals_flat stream (if stream then 1048576 else 1048932)
+                  117440512
+                  ra
+                  gs
+                  [bs]
+                  s /\
+                  ht_goals_entry stream (if stream then 1048576 else 1048932)
+                  117440512
+                  ra
+                  gs
+                  [bs]
+                  s /\
+                  eventually x86 (ht_goals_return stream 117440512 ra gs) s)
