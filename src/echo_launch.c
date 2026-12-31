@@ -108,6 +108,13 @@ static int report(uint64_t code, int expect, uint64_t expected) {
 
 #ifdef HT_GOALS
 #include "goal_route.h"
+#ifdef HT_SHEET
+static inline uint64_t reader_units(size_t length) {
+    uint64_t units=1+(length-1)/(4*1024*1024);
+    if (units>16) units=16;
+    return units;
+}
+#endif
 #endif
 
 int main(int argc, char **argv) {
@@ -166,31 +173,17 @@ int main(int argc, char **argv) {
     fprintf(stderr,"reading goals as statements only, checking proofs in the following files\n");
     /* The VM proof still requires finite fuel. Allow its full word range
        unless the caller asked for an earlier stop. */
-    if (!ticks_set) {
-        ticks=UINT64_MAX;
-        ticks_set=1;
-    }
+    if (!ticks_set) ticks=UINT64_MAX;
 #endif
-    /* The general mode of the strict reader keeps its historical limits. */
     int use_general=!stream && (general || argc-i>2 || bs.len<=128*1024);
+#ifdef HT_STATEMENTS
+    /* Both modes can have a large unpruned first file. */
     large_spec=gs.len>128*1024;
-#ifndef HT_STATEMENTS
-    large_spec=large_spec && !use_general;
-#endif
-#endif
     if (large_spec) {
-        uint64_t units=1;
-#ifdef HT_SHEET
-        /* Reserve one reader arena for the whole call. Allow another
-           4 GiB per 4 MiB of goals, up to 64 GiB. Never size this from
-           the proof, which is consumed by the separate streaming engine. */
-        units=1+(gs.len-1)/(4*1024*1024);
-        if (units>16) units=16;
-#endif
+        uint64_t units=reader_units(gs.len);
         if (!mib_set) mib=4096*units;
-        if (!ticks_set) ticks=UINT64_C(50000000000)*units;
     }
-#ifdef HT_GOALS
+#endif
     /* A routing heuristic only. No fallback on rejection. */
     if (use_general) {
 #ifdef HT_SHEET
@@ -203,6 +196,23 @@ int main(int argc, char **argv) {
 #ifdef HT_STACK_ARCHIVE
     if (!select_work_stack(explain)) return 100;
 #endif
+#ifndef HT_STATEMENTS
+    /* The strict reader keeps its historical streaming-only allowance. */
+    large_spec=gs.len>128*1024;
+#endif
+#endif
+#ifndef HT_STATEMENTS
+    if (large_spec) {
+        uint64_t units=1;
+#ifdef HT_SHEET
+        /* Reserve one reader arena for the whole call. Allow another
+           4 GiB per 4 MiB of goals, up to 64 GiB. Never size this from
+           the proof, which is consumed by the separate streaming engine. */
+        units=reader_units(gs.len);
+#endif
+        if (!mib_set) mib=4096*units;
+        if (!ticks_set) ticks=UINT64_C(50000000000)*units;
+    }
 #endif
     if (!bs.len || !gs.len) {
         fprintf(stderr,"empty goals or proof file\n");
