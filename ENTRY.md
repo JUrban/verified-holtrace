@@ -23,6 +23,13 @@ says how the count, the meanings of shared symbols and the derivation
 of each request relate to `gs`. See [the proof guide](MANY.md#what-should-i-read-in-the-proof)
 for the logic.
 
+For [`holtrace-statements`](STATEMENTS.md) use the same register and
+descriptor layout with its own two instruction tables, selected engine
+and return predicate. The stack interval changes with the engine.
+The [ELF check](scripts/statement_stacks.py) covers every continuation.
+The [live entry check](tests/goals-entry.py) takes `--statements` and
+checks the stack interval for the current soft limit.
+
 On `main` after v4 the streaming [instruction table](src/sheet.inc)
 uses [checked archive entries](proof/reader_local.ml). The
 [assembler proof](scripts/catalog.patch) checks all 9,637 generated

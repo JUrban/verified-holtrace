@@ -1,0 +1,252 @@
+Reading goals as statements, x86-64 Linux, 2026-12-31 UTC
+========================================================
+
+94ef7f22f8c63f708ae202780e75608b9ca49fb5
+The new executable was timed at b6f79b2 against the existing strict
+binaries. A fresh archive with the loader change at 94ef7f2 produced
+identical statements, strict and search binaries on this toolchain.
+A full ELF hash includes the unverified C adapter. The audit below
+prints engine hashes. scripts/statement_stacks.py also checks the two
+instruction tables, the reader and every continuation.
+
+make holtrace-statements
+make holtrace-goals
+sha256sum build/holtrace-{statements,goals,goals-search} build/verified-holtrace.image
+
+7fe97ce4912993038c43d0e0887d1d2f9a9f94c57d14d9663a468d4f723f2581  build/holtrace-statements
+330d84e7730530b8cf8010a65b0b06bb4609bbad631b5cefdea33ac61d8b95a6  build/holtrace-goals
+a34525426b61c8e6d311fba8c787ca9b26275486c8f5d06e0f3669c84706b90f  build/verified-holtrace.image
+71eabc50b68fd4c087ae6f71e8ce50e5f6e66d1d47dd69ec5d56df972b225e69  build/holtrace-goals-search
+
+All timings include launching a fresh process, searching for hints,
+checking the goals and the entire proof, and returning the verdict.
+The search inherits the CPU affinity. No page advice, warm files, one
+hardware thread, shared Xeon Platinum 8173M host. Other cores ran proofs.
+These are individual measurements on the named files.
+GNU time reports the maximum RSS of the processes. It does not sum their
+concurrent use. The soft stack limit was 8192 KiB except as marked.
+
+The inputs, SHA-256 digests and production commands for tmp-goals.50,
+tmp.50, full-library.50, hol_lib.50 and both unpruned holtrace-save
+exports are in benchmark/goals-local.txt. Use its build/neg directory.
+All timings below returned 0 with the number of requests shown.
+
+measure_reader() {
+    core=$1
+    shift
+    /usr/bin/time -f 'elapsed=%e user=%U sys=%S RSS_KiB=%M exit=%x' taskset -c "$core" "$@"
+}
+d=build/neg
+s=build/holtrace-statements
+p=build/holtrace-goals
+for x in "$p" "$s" "$s" "$p"; do
+    measure_reader 47 "$x" --expect 1 "$d/tmp-goals.50" "$d/tmp.50"
+done
+
+INT_NEG_0, 2,118,264 + 2,138,188 bytes, 1 request
+strict      elapsed=12.71 user=11.61 sys=1.10 RSS_KiB=1809136 exit=0
+statements  elapsed=3.43 user=3.20 sys=0.22 RSS_KiB=353096 exit=0
+statements  elapsed=3.43 user=3.22 sys=0.21 RSS_KiB=353160 exit=0
+strict      elapsed=12.69 user=11.56 sys=1.12 RSS_KiB=1809136 exit=0
+
+for x in "$p" "$s"; do
+    measure_reader 46 "$x" --expect 4 "$d/full-library.50" build/hol_lib.50
+done
+
+Full library, 37,503,236 + 37,503,246 bytes, 4 requests
+strict      elapsed=238.14 user=218.06 sys=20.06 RSS_KiB=29925588 exit=0
+statements  elapsed=63.13 user=59.03 sys=4.09 RSS_KiB=6032872 exit=0
+
+A separate run on CPU 42 shared that very same hardware thread with
+another job during part of the statements run. Both accepted, but this
+is why the comparison above was rerun on a different core.
+
+statements  elapsed=91.32 user=59.21 sys=4.11 RSS_KiB=6033776 exit=0
+strict      elapsed=237.99 user=217.97 sys=19.95 RSS_KiB=29925588 exit=0
+
+Two further full exports and the ATG proof
+------------------------------------------
+
+measure_reader 42 "$s" --expect 4 "$d/stock.50" "$d/stock-proof.50"
+measure_reader 41 "$s" --expect 4 "$d/current.50" "$d/current-proof.50"
+measure_reader 43 "$s" --expect 1 tests/fermat-goals.50 build/atg-public/flt-atg.50
+
+For the ATG download see ATG.md. SHA-256 of flt-atg.50
+31de4bba61e1a7becf757c272b944d280f018a369a5537fb0d1cf5e05c7f9b0e
+
+stock.50    44,839,965 bytes   elapsed=73.64 user=68.87 sys=4.74 RSS_KiB=7066856 exit=0
+current.50  82,067,461 bytes   elapsed=137.59 user=128.11 sys=9.47 RSS_KiB=13026152 exit=0
+ATG         51,020 goal bytes  elapsed=31.12 user=24.15 sys=6.96 RSS_KiB=8039000 exit=0
+
+Same engine, different goals reader
+------------------------------------
+
+The strict retry and the largest statements variant both use the same
+26,621 bytes for the streaming proof engine, the same search companion
+and here the same VM fuel and arena size. Only one soft limit was
+changed for this series. The shell's hard stack limit was unlimited.
+
+make holtrace-goals-retry
+(
+  ulimit -S -s unlimited
+  p=build/holtrace-goals-retry
+  for x in "$p" "$s" "$s" "$p"; do
+    measure_reader 47 "$x" --expect 1 --ticks 50000000000 "$d/tmp-goals.50" "$d/tmp.50"
+  done
+)
+
+f920f65ffa9e817ded5575ec987c4f8b50a135d7b843bf3ccfd6fbbf554c0dab  build/holtrace-goals-retry
+7fe97ce4912993038c43d0e0887d1d2f9a9f94c57d14d9663a468d4f723f2581  build/holtrace-statements
+build/holtrace-goals-retry
+accepted 1 requests
+elapsed=12.87 user=11.75 sys=1.11 RSS_KiB=1809136 exit=0
+build/holtrace-statements
+reading goals as statements only, checking proofs in the following files
+accepted 1 requests
+elapsed=3.44 user=3.24 sys=0.19 RSS_KiB=353084 exit=0
+build/holtrace-statements
+reading goals as statements only, checking proofs in the following files
+accepted 1 requests
+elapsed=3.40 user=3.18 sys=0.22 RSS_KiB=353096 exit=0
+build/holtrace-goals-retry
+accepted 1 requests
+elapsed=12.59 user=11.41 sys=1.17 RSS_KiB=1809132 exit=0
+
+Entry and allocation check
+--------------------------
+
+python3 tests/goals-entry.py --statements --files 1 "$d/tmp-goals.50" "$d/tmp.50"
+
+The first call is the small linked general test. The streaming call is
+INT_NEG_0. Pair bytes count immutable pairs, excluding the operand stack.
+Strict on the same pair used 2,345,873,363 VM instructions and
+1,796,538,944 pair bytes (benchmark/goals-local.txt). This audit uses
+GDB and is separate from the timing series.
+
+reading goals as statements only, checking proofs in the following files
+VM_CHECKED src/statement_general.inc 3 descriptors, direct file count 3
+RETURN_CHECKED general count+1=3
+accepted 2 requests
+reading goals as statements only, checking proofs in the following files
+MAPPING_CHECKED 64424509440 bytes, 8356384 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 83 names
+BRIDGE_CHECKED 2138188 proof bytes, 2711 appendix bytes, 81 vectors
+FLAT_CHECKED 2118264 goal bytes, 2138188 proof bytes, 2139516 writable prologue bytes
+DECK_CHECKED 83 poisoned descriptors and count, AVX 1
+SHEET_CHECKED 828 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/statements.inc 84 descriptors, direct file count 1
+GOALS_PASS 641032283 ticks, 305704976 pair bytes, 3.351 s
+ENTRY_CHECKED 2140899 bytes, 83 manifest rows, 112 disjoint regions
+RETURN_CHECKED stream count+1=2
+accepted 1 requests
+
+for k in 512 1024 2048 4096 8192 16384 32768 65536 unlimited; do
+    ( ulimit -S -s "$k" && python3 tests/goals-entry.py --statements --coin )
+done
+
+All nine calls also passed the descriptor, VM, bridge, entry and
+return checks. The column below includes the machine return word.
+The stack selector also allows for the 56 bytes saved by the adapter.
+
+soft KiB     audited stack bytes
+512          492064
+1024         1032736
+2048         2064928
+4096         4178464
+8192         8356384
+16384        16761376
+32768        33522208
+65536        67093024
+unlimited    100663840
+
+Fresh build and regressions
+----------------------------
+
+The new checker built with the shell's hard and soft limits both set
+to 8192 KiB. No HOL Light installation in the build tree. With the
+ordinary test environment (soft 8192 KiB, hard unlimited) the following
+targets passed.
+
+make test-holtrace-statements test-holtrace-goals test-holtrace-goals-entry audit
+
+Excerpt from python3 tests/statements.py --boundaries
+
+checked 2097152 frames  dd507b92a0c4a07fb147183ae8fd5c32eeafa57ecd45ea34203428811e9cdc70
+checked 1397760 frames  a207acf2ec4e1a42c4fef9956e175dee653753fdd5bb9540a303c84e4cdde69c
+checked  698368 frames  45771301c6138c56a60bd37d362f0998c3071382e2487cf21532cb42b1830333
+checked  349184 frames  fe181786e968daa957a162a7881e316b6ee528b77e6a3dc90c0ec8db25cd3d73
+checked  174080 frames  eaea801fea0ff7dbdc809a88911dba0998036a9cedaad5a1b8eeed1ee0cea327
+checked   87040 frames  508cc675ba49af9c2d46700ba7ebd32767a59e839e3fdbdeeea575d880dddc31
+checked   43008 frames  77a5a075843f6ab35bdf7de1dc2e521a52f27edb05d1dafd3ff781f86374e5d2
+checked   21504 frames  abe83ea38e6bba08aa0c0d5ffaecef528265d1a981a0bb290fd7e747ca7b4ef0
+checked   10240 frames  6d418e8e57b7073429f1bde9eb62b34b76e35fb3270316b86a95acd0fc1fca37
+search ordinary accepted 2
+ordinary general accepted 2
+ordinary stream accepted 2
+false inference in goals general accepted 2
+false inference in goals strict general rejected
+false inference in goals stream accepted 2
+false inference in goals strict stream rejected
+false inference in proof general rejected
+false inference in proof stream rejected
+proof cannot postulate answer general rejected
+proof cannot postulate answer stream rejected
+malformed X after bad inference general rejected
+malformed X after bad inference stream rejected
+unproved X after bad inference general rejected
+unproved X after bad inference stream rejected
+unknown tag general rejected
+unknown tag stream rejected
+empty record general rejected
+empty record stream rejected
+incomplete record general rejected
+incomplete record stream rejected
+missing declaration general rejected
+missing declaration stream rejected
+search duplicate accepted 3
+all X even without final t general accepted 3
+all X even without final t stream accepted 3
+wrong count rejected
+explicit reader stop rejected
+search empty accepted 0
+zero requests general accepted 0
+zero requests strict general rejected
+zero requests stream accepted 0
+zero requests strict stream rejected
+search unused accepted 0
+shared C differs general rejected
+shared C differs stream rejected
+search subset accepted 1
+no witness proof required in goals general accepted 1
+no witness proof required in goals strict general rejected
+no witness proof required in goals stream accepted 1
+no witness proof required in goals strict stream rejected
+missing witness slot general rejected
+missing witness slot stream rejected
+wrong witness in proof general rejected
+wrong witness in proof stream rejected
+shared type differs general rejected
+shared type differs stream rejected
+search coin accepted 2
+coin general accepted 2
+coin stream accepted 2
+linked proofs accepted 2
+2097152 frames accepted 0
+2097152 frames plus one rejected
+1397760 frames accepted 0
+1397760 frames plus one rejected
+698368 frames accepted 0
+698368 frames plus one rejected
+349184 frames accepted 0
+349184 frames plus one rejected
+174080 frames accepted 0
+174080 frames plus one rejected
+87040 frames accepted 0
+87040 frames plus one rejected
+43008 frames accepted 0
+43008 frames plus one rejected
+21504 frames accepted 0
+21504 frames plus one rejected
+10240 frames accepted 0
+10240 frames plus one rejected
+below smallest stack rejected

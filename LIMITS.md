@@ -4,6 +4,13 @@ Yes. Start with the default. It now has **65,536 frames** for closing a
 binder, enough for [both prunings of the ATG Fermat proof](ATG.md).
 No HOL Light installation or change to the shell's stack limit is needed.
 
+If you only need the first file as a specification, the separate
+[`holtrace-statements` command](STATEMENTS.md#how-do-the-limits-work)
+selects one of nine streaming stacks from the soft `ulimit -s` at
+run time. Its walks have no visit or projection cutoff. Its reader
+still has a 64-bit instruction counter. The rest of this page describes
+the strict checker.
+
 ```sh
 make holtrace-goals
 build/holtrace-goals --expect 1 tests/fermat-goals.50 flt-beal.50

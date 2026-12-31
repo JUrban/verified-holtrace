@@ -547,6 +547,12 @@ unfold shared subterms. There is no linear space bound here.
 
 ### Why use a separate reader for the goals?
 
+The goals file can serve just as a specification. For that use
+[`holtrace-statements`](STATEMENTS.md) on `main`. Both commands read
+the declarations and all requests from the original bytes. Only
+`holtrace-goals` promises a valid replay of the first file with its own
+postulates. Both check every proof file.
+
 A goals file can introduce any number of extra `X` records. The reader
 must remember their statements and count every occurrence. The fast
 proof engine only admits the three standard axioms and checks a final

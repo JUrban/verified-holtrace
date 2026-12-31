@@ -146,6 +146,13 @@ now pass at the default limits. The reader allocated 1.80 GB of pairs,
 down from 39.11 GB. The [clean replay](benchmark/prove-goals-local.txt)
 covers the new instruction table and the same two-file theorem.
 
+**If only the requests and definitions matter in the first file**,
+try [`make holtrace-statements`](STATEMENTS.md). It skips the proof
+steps in that file and checks the supplied proofs in full. On the
+[unpruned library example](benchmark/statements.txt) this cut the
+two-file check from 238 s to 63 s and peak RSS from 28.5 to 5.8 GiB.
+The strict command remains available.
+
 **For the earlier release with a bundled audit**, use [`holtrace-goals-v4`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v4).
 [One checkout](MANY.md#which-revision-should-i-audit) contains the loader,
 search companion and [exact sources used by HOL Light](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v4/audit).
