@@ -69,6 +69,9 @@ def specialize(root):
          '  if Array.length code <> 9181 then failwith "unexpected statements program length";\n'
          '  let code = Array.append code (Array.make (9318 - Array.length code) (0,0,0)) in\n'
          '  if fst procs.(0) <> 6 ||')
+    once(root/"scripts/prove.sh", "HT_BLOCK_STEP;HT_BLOCK_READER;",
+         "HT_STATEMENT_TERM;HT_STATEMENT_PROJECT;HT_STATEMENT_INDEX;"
+         "HT_STATEMENT_RUN;HT_STATEMENT_END;HT_STATEMENT_READER;")
     once(root/"scripts/prove.sh", "HT_GOALS_FLAT_MACHINE",
          "HT_STATEMENT_COMPATIBLE;HT_STATEMENTS_MACHINE")
     once(root/"scripts/prove.sh", 'print_endline "HOLTRACE_GOALS_CHECKED"',
