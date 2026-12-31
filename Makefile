@@ -248,6 +248,7 @@ core-fermat:
 replay: core
 	scripts/replay.sh
 clean:
+	rm -f build/holtrace-statements build/holtrace-statements-[0-9]*
 	rm -f build/{requests,requests.o,requests-diagnostic.o,requests-stream,requests-large,requests-many,echo-launch.o,fermat.hints}
 	rm -f build/{scale-launch.o,scale-memory.o,scale-call.o,scale_relay.o,scale_relay.bin}
 	rm -f build/{requests-arena,reserve-launch.o,reserve-call.o,reserve.o,reserve.bin}
@@ -2425,14 +2426,23 @@ LONG_DECL ?= 0
 holtrace-goals-retry: checker
 	python3 scripts/intro.py
 	python3 scripts/stack_profile.py 2097152 --long-walk --long-close --long-decl --retry
-.PHONY: holtrace-statements prove-holtrace-statements
+.PHONY: holtrace-statements test-holtrace-statements prove-holtrace-statements prove-holtrace-statements-all
 holtrace-statements: checker
 	python3 scripts/intro.py
 	python3 scripts/stack_profile.py 2097152 --long-walk --long-close --long-decl --statements --retry
 prove-holtrace-statements: checker audit
 	python3 scripts/intro.py
 	python3 scripts/stack_profile.py $(STATEMENT_FRAMES) --long-walk --long-close --long-decl --statements
-STATEMENT_FRAMES ?= 2097152
+STATEMENT_FRAMES ?= 174080
+prove-holtrace-statements-all: holtrace-statements audit
+	set -e; for n in $$(python3 scripts/statement_stacks.py --list); do \
+	  python3 scripts/stack_profile.py $$n --long-walk --long-close --long-decl --statements; \
+	done
+	python3 scripts/statement_stacks.py
+test-holtrace-statements: holtrace-statements
+	$(MAKE) holtrace-goals
+	python3 tests/statements.py --boundaries
+	python3 tests/goals-entry.py --statements --coin
 prove-goals-profile: checker
 	@test "$(LONG_WALK)" = 0 || test "$(LONG_WALK)" = 1 || { echo 'LONG_WALK must be 0 or 1' >&2; exit 2; }
 	python3 scripts/intro.py
@@ -2784,7 +2794,7 @@ link-holtrace-goals-large link-holtrace-goals-small: build/deck.o build/sheet.o 
 	python3 scripts/intro.py $(SHEET_OPTION)
 	$(CC) -DHT_RESERVE -DHT_INTRO -DHT_SHEET $(SHEET_LARGE) -c src/scale_call.S -o build/sheet$(SHEET_SUFFIX)-call.o
 	$(CC) $(CFLAGS) $(OPAQUE_CFLAGS) -DHT_TYPED_DRIVER -DHT_RESERVE -DHT_GOALS -DHT_INTRO -DHT_SHEET $(SHEET_READER) -c src/echo_launch.c -o build/sheet$(SHEET_SUFFIX)-launch.o
-	$(CC) $(CFLAGS) build/sheet$(SHEET_SUFFIX)-launch.o build/sheet$(SHEET_SUFFIX)-call.o build/sheet-runtime.o build/sheet-diagnostic.o -o build/holtrace-goals$(SHEET_SUFFIX)
+	$(CC) $(CFLAGS) build/sheet$(SHEET_SUFFIX)-launch.o build/sheet$(SHEET_SUFFIX)-call.o $(SHEET_OBJECTS) build/sheet-runtime.o build/sheet-diagnostic.o -o build/holtrace-goals$(SHEET_SUFFIX)
 	python3 scripts/check-requests-image.py --goals$(SHEET_SUFFIX)
 .PHONY: diagnose-goals diagnose-goals-small
 diagnose-goals: holtrace-goals

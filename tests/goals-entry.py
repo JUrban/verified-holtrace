@@ -38,10 +38,11 @@ def audit(gdb):
     bound = 9775 if sheet else 9467
     assert sp >= 16 and sp+16 < 2**64
     size = Path(os.environ["HT_SPEC"]).stat().st_size
-    large = stream and size > 128*1024
+    frames = int(os.environ.get("HT_STATEMENT_FRAMES", "0"))
+    large = (stream or frames) and size > 128*1024
     units = min(16, (size + (1 << 22) - 1) >> 22) if sheet and large else 1
     ticks = reg("r9")
-    assert ticks == (50_000_000_000 * units if large else 10_000_000_000)
+    assert ticks == (2**64-1 if frames else 50_000_000_000 * units if large else 10_000_000_000)
     assert lo % 2 == 0 and hi-lo == ((4 * units if large else 1) << 30) and hi <= 2**63
     assert hi <= sp-16 or lo >= sp+16
     writes = [(lo, hi), (sp-16, sp)]
@@ -98,7 +99,9 @@ def audit(gdb):
         runtime = runtime.replace(b"\x49\x81\xfb\xfb\x24\x00\x00", b"\x49\x81\xfb"+bound.to_bytes(4, "little"))
     assert read(runtime_pc, 940) == runtime
     intro = os.environ.get("HT_INTRO") == "1"
-    if sheet and stream:
+    if frames:
+        program = Path("src/statements.inc" if stream else "src/statement_general.inc")
+    elif sheet and stream:
         program = Path("src/sheet.inc")
     elif intro:
         program = Path("src", "intro.inc" if stream else "intro_general.inc")
@@ -119,14 +122,17 @@ def audit(gdb):
     if stream:
         ip, ra = word(sp), word(sp+8)
         relay = ip+920
-        assert ip == symbol("ht_reserve") and relay == symbol("ht_scale_relay")
-        assert relay+64 == symbol("ht_class_data")
+        tail = f"_{frames}" if frames and frames != 2097152 else ""
+        assert ip == symbol("ht_reserve"+tail) and relay == symbol("ht_scale_relay"+tail)
+        assert relay+64 == symbol("ht_class_data"+tail)
         static(ip, 920+64+26621)
         static(cfg, 96)
         # ht_mapped_initial: the engine starts with RSP = sp+8. Its
         # stack can reuse the two saved words of the previous stage.
         # The whole mapping must be separate, including unused gaps.
-        low, high = sp+8-(3146264 if sheet else 49688), sp+16
+        low, high = sp+8-(536+48*frames if frames else 3146264 if sheet else 49688), sp+16
+        if frames:
+            assert symbol("ht_work_end") == sp+72
         assert low > 0 and (high <= ctx or end <= low)
         if sheet:
             mapped(low, high-low, "rw-p")
@@ -267,6 +273,21 @@ def check(mode, gs, proofs, directory, count=2):
                       "build/intro" if intro else "build/verified-holtrace",
                DEBUGINFOD_URLS="")
     scanning = mode == "stream" and os.environ["HT_SHEET"] == "1"
+    if os.environ["HT_GOALS_EXE"] == "build/holtrace-statements":
+        from hashlib import sha256
+        import resource
+        sys.path.insert(0, "scripts")
+        from statement_stacks import ENGINES
+        from stack_profile import expected
+        limit = resource.getrlimit(resource.RLIMIT_STACK)[0]
+        frames = max(n for n in ENGINES if limit == resource.RLIM_INFINITY or 600+48*n <= limit)
+        image = expected(Path("build/intro.image").read_bytes(), frames, True,
+                         long_close=True, long_decl=True)
+        assert sha256(image).hexdigest() == ENGINES[frames]
+        env["HT_STATEMENT_FRAMES"] = str(frames)
+        env["HT_ELF"] = str(directory/"engine")
+        (directory/"engine.image").write_bytes(image)
+        (directory/"engine.bin").write_bytes(image[640:])
     cmd = ["gdb", "-nx", "-q", "-batch", "-iex", "set auto-load off",
            "-ex", "set python print-stack full", "-ex", "set disable-randomization off",
            "-ex", "break *ht_deck_start" if scanning else "break *rq_check", "-ex", "run", "-ex", "delete breakpoints",
@@ -293,6 +314,11 @@ if __name__ == "__main__":
                                   "build/holtrace-goals-intro" if "--intro" in sys.argv else "build/holtrace-goals")
     os.environ["HT_SHEET"] = "1" if os.environ["HT_GOALS_EXE"] == "build/holtrace-goals" else "0"
     os.environ["HT_INTRO"] = "0" if "--legacy" in sys.argv else "1"
+    if "--statements" in sys.argv:
+        if os.environ["HT_SHEET"] != "1":
+            raise SystemExit("--statements requires the sheet entry")
+        os.environ["HT_GOALS_EXE"] = "build/holtrace-statements"
+        sys.argv.remove("--statements")
     if "--legacy" in sys.argv:
         sys.argv.remove("--legacy")
     if "--intro" in sys.argv:
@@ -327,6 +353,6 @@ if __name__ == "__main__":
             bs = d/"both.50"
             bs.write_bytes(base+claim.replace(b"c!T", b"c!F"))
         else:
-            raise SystemExit("usage: python3 tests/goals-entry.py [--intro|--legacy] "
+            raise SystemExit("usage: python3 tests/goals-entry.py [--intro|--legacy|--statements] "
                              "[--coin|--reals|--current|--fermat|--files COUNT GOALS PROOF]")
         check("stream", gs, [bs], d, count)

@@ -18,6 +18,9 @@ _Static_assert(sizeof(struct descriptors)==96 && offsetof(struct descriptors,axi
                offsetof(struct descriptors,pins)==80,"input descriptor layout");
 extern struct verdict ht_scale_call(const uint8_t *, uint64_t, void *, const struct call *,
                                     const struct descriptors *);
+#ifdef HT_STACK_ARCHIVE
+#include "statement_stack.h"
+#endif
 
 static const uint8_t *skip_index(const uint8_t *p, const uint8_t *q) {
     if (p<q && ht_class_data[256+*p]) return p+1;
@@ -95,7 +98,11 @@ static int arena_check(const uint8_t *file, size_t length, int huge,
     if (base==MAP_FAILED) error("60 GiB virtual checker arena");
     if (huge && madvise(base,bytes,MADV_HUGEPAGE)) perror("MADV_HUGEPAGE");
     called=1;
+#ifdef HT_STACK_ARCHIVE
+    answer=selected_call(file,length,base,&front,&d);
+#else
     answer=ht_scale_call(file,length,base,&front,&d);
+#endif
     memcpy(&result->claims,base+176,8);
     memcpy(&result->required,base+504,8);
 #ifdef HT_TASK_LIMITS

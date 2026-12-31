@@ -80,6 +80,8 @@ def audit(gdb, extra_regions=(), suffix=b""):
     region("code", pc, len(code))
     deep = os.environ.get("HT_DEEP") == "1"
     workspace = 3146264 if os.environ["HT_ELF"] == "build/intro-large" else 49688 + (7*49152 if deep else 0)
+    if "HT_STATEMENT_FRAMES" in os.environ:
+        workspace = 536 + 48*int(os.environ["HT_STATEMENT_FRAMES"])
     region("stack", stack-workspace, workspace+8)
     region("context", ctx, 512)
     region("input", a, length)

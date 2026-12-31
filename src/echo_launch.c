@@ -164,6 +164,12 @@ int main(int argc, char **argv) {
 #ifdef HT_GOALS
 #ifdef HT_STATEMENTS
     fprintf(stderr,"reading goals as statements only, checking proofs in the following files\n");
+    /* The VM proof still requires finite fuel. Allow its full word range
+       unless the caller asked for an earlier stop. */
+    if (!ticks_set) {
+        ticks=UINT64_MAX;
+        ticks_set=1;
+    }
 #endif
     /* The general mode of the strict reader keeps its historical limits. */
     int use_general=!stream && (general || argc-i>2 || bs.len<=128*1024);
@@ -194,6 +200,9 @@ int main(int argc, char **argv) {
         return general_check(gs,bs,argc-i-1,argv+i+1,mib,ticks,explain,expect,expected);
     }
     if (explain) fprintf(stderr,"using the streaming checker\n");
+#ifdef HT_STACK_ARCHIVE
+    if (!select_work_stack(explain)) return 100;
+#endif
 #endif
     if (!bs.len || !gs.len) {
         fprintf(stderr,"empty goals or proof file\n");

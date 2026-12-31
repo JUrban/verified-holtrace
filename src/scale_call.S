@@ -9,16 +9,26 @@
 ht_scale_call:
 #ifdef HT_LARGE_STACK
     /* As in startcall.S, supply a private stack for this one call. */
+#ifndef HT_PROFILE_IMAGE
     .pushsection .bss
     .balign 4096
 #ifndef HT_STACK_BYTES
 #define HT_STACK_BYTES 4194304
 #endif
     .skip HT_STACK_BYTES
+#ifdef HT_STACK_ARCHIVE
+    .global ht_work_end
+ht_work_end:
+#endif
 .Lwork_end:
     .popsection
+#endif
     mov r11, rsp
+#ifdef HT_PROFILE_IMAGE
+    lea rsp, [rip + ht_work_end]
+#else
     lea rsp, [rip + .Lwork_end]
+#endif
     push r11
 #endif
     push rbp
@@ -88,7 +98,9 @@ ht_scale_relay:
 .global ht_class_data
 .type ht_class_data,@object
 ht_class_data:
-#ifdef HT_LARGE_STACK
+#ifdef HT_PROFILE_IMAGE
+    .incbin HT_PROFILE_IMAGE
+#elif defined(HT_LARGE_STACK)
     .incbin "build/intro-large.image"
 #elif defined(HT_INTRO)
     .incbin "build/intro.image"

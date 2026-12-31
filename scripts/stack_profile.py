@@ -153,7 +153,7 @@ def main():
     parser.add_argument("--long-close", action="store_true")
     parser.add_argument("--long-decl", action="store_true")
     parser.add_argument("--statements", action="store_true", help="read only the statements and signature of the first file")
-    parser.add_argument("--retry", action="store_true", help="build only the pinned retry version without HOL Light")
+    parser.add_argument("--retry", action="store_true", help="build pinned images without HOL Light")
     parser.add_argument("--visit-shift", type=int, choices=range(6), default=0)
     args = parser.parse_args()
     frames = args.frames
@@ -206,10 +206,25 @@ def main():
         image = (build/(name+".image")).read_bytes()
         if sha256(image).hexdigest() != old:
             raise ValueError(f"wrong reference {name}")
-        digest = sha256(expected(image, frames, args.long_walk, args.visit_shift,
-                                 args.long_close, args.long_decl)).hexdigest()
+        predicted = expected(image, frames, args.long_walk, args.visit_shift,
+                             args.long_close, args.long_decl)
+        digest = sha256(predicted).hexdigest()
+        if args.retry and args.statements and name == "verified-holtrace":
+            (out/"checker-large.image").write_bytes(predicted)
         once(root/"scripts/intro.py", large, digest)
         print(f"{name} expected SHA-256 {digest}", flush=True)
+
+    if args.retry and args.statements:
+        # Link from the small checker, then compare every path in the ELF
+        # with its pinned images. No synthetic tests on a 98 MiB C stack
+        # are needed to build this executable on a small machine.
+        import statement_stacks
+        options = statement_stacks.assemble(root, (build/"intro.image").read_bytes(), expected)
+        subprocess.run(["make", "link-holtrace-goals-large", *options], cwd=root, check=True)
+        statement_stacks.audit(out/"holtrace-goals-large")
+        install(out/"holtrace-goals-search", build/"holtrace-goals-search")
+        install(out/"holtrace-goals-large", build/"holtrace-statements")
+        return
 
     # The synthetic unit tests call the individual assembly routines
     # directly. The resulting executable uses its own private stack.
@@ -242,8 +257,11 @@ def main():
                     "--visit-shift", str(args.visit_shift), *(["--long-decl"] if args.long_decl else [])],
                    cwd=root, check=True)
     dest = build/(f"holtrace-statements-{frames}" if args.statements else "holtrace-goals-"+label)
-    if args.retry and args.statements:
-        dest = build/"holtrace-statements"
+    if args.statements:
+        import statement_stacks
+        pinned = statement_stacks.ENGINES.get(frames)
+        if pinned and sha256(engine).hexdigest() != pinned:
+            raise ValueError(f"unrecognised statements engine for {frames} frames")
     install(out/"holtrace-goals-search", build/"holtrace-goals-search")
     install(out/"holtrace-goals-large", dest)
     print("Pinned retry build" if args.retry else "Proved profile", dest, flush=True)
