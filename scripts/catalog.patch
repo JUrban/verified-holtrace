@@ -164,7 +164,7 @@
      ht_scale_layout a (APPEND bs extra) (ip+579) (word(r+24)) layout cells ends room limit pool arena count
 --- a/proof/echo_program.ml
 +++ b/proof/echo_program.ml
-@@ -1,12 +1,17 @@
+@@ -1,12 +1,20 @@
 -(* This image uses a prefix of the 9,467-row table. Nothing relies on
 +(* This image uses a prefix of the 9,775-row table. Nothing relies on
     the values in padding rows. The executable fills them with zeros. *)
@@ -172,9 +172,10 @@
  needs "../../proof/rq_io.ml";;
 
 +needs "../../proof/sheet_test.ml";;
++needs "../../proof/reader_local.ml";;
 +
 +let ht_echo_rules = PURE_REWRITE_RULE[HT_ECHO_BLOCK_START] (SPEC_ALL ht_sheet_gate) ::
-+                    ht_sheet_rules @ ht_echo_rules;;
++                    ht_sheet_rules @ ht_local_rules @ ht_echo_rules;;
 +
  let HT_ECHO_ENTRY,HT_ECHO_HALT =
 -  let src = rq_discover_with ht_echo_rules `ht_echo_gate gs files` in
@@ -182,7 +183,9 @@
    let code,procs = rq_assemble src in
 -  if Array.length code <> 9250 || fst procs.(0) <> 6 ||
 -     rq_text code <> string_of_file "../../src/intro.inc"
-+  if Array.length code <> 9775 || fst procs.(0) <> 6 ||
++  if Array.length code <> 9637 then failwith "unexpected goals program length";
++  let code = Array.append code (Array.make (9775 - Array.length code) (0,0,0)) in
++  if fst procs.(0) <> 6 ||
 +     rq_text code <> string_of_file "../../src/sheet.inc"
    then failwith "echo_program: instruction table mismatch";
    let _,_,a,b = rq_prove_image "ht_echo" src code procs in a,b;;
