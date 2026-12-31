@@ -23,6 +23,13 @@ says how the count, the meanings of shared symbols and the derivation
 of each request relate to `gs`. See [the proof guide](MANY.md#what-should-i-read-in-the-proof)
 for the logic.
 
+On `main` after v4 the streaming [instruction table](src/sheet.inc)
+uses [checked archive entries](proof/reader_local.ml). The
+[assembler proof](scripts/catalog.patch) checks all 9,637 generated
+rows and the 138 zero rows that keep the same layout. Use the table
+from the revision you build. The [INT_NEG_0 audit](benchmark/goals-local.txt)
+checks the loader on both original files.
+
 The default launcher now supplies the [larger proved stack](benchmark/prove-large.txt).
 The earlier `holtrace-goals-v3` tag and `make holtrace-goals-small`
 use the previous stack size. Both ranges and the formula for a

@@ -46,7 +46,14 @@ in one large proof and ordered imports in small proofs. Its x86 code
 sets up the streaming store from one sparse mapping. The [C++ launcher](GOALS.md)
 still handles cases outside the streaming profile at scale.
 
-1. Measure the goals pass on longer histories. The
+1. Reduce temporary storage for substitution comparisons. On
+   [Bernstein's INT_NEG_0 files](benchmark/goals-local.txt), checking
+   shared terms at insertion cut reader pair allocation from 39.11 GB
+   to 1.80 GB. Of that remainder, `ht_localize` uses 1.00 GB. Compare
+   any change on the two unpruned exports in the log as well. A cache
+   under binders would need to account for the binding environment.
+
+   The
    [default engine](MANY.md#can-i-use-the-ordinary-pruner-on-the-proof)
    now checks pruned declarations in streaming mode. It checks constants
    at introduction and can check subset laws after copying the answers.

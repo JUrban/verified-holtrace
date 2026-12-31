@@ -140,7 +140,12 @@ of each request without hypotheses, using the three standard axioms and
 checked definitions that agree on shared names. The launcher can supply
 untrusted hints. Both modes check their inputs in proved code.
 
-**To build, run and audit one version**, use [`holtrace-goals-v4`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v4).
+**For large goals files use `main`.** The streaming reader checks shared
+terms when they enter the archive. [Bernstein's two INT_NEG_0 files](MANY.md#why-did-the-int_neg_0-files-run-out-of-memory)
+now pass at the default limits. The reader allocated 1.80 GB of pairs,
+down from 39.11 GB.
+
+**For the earlier release with a bundled audit**, use [`holtrace-goals-v4`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v4).
 [One checkout](MANY.md#which-revision-should-i-audit) contains the loader,
 search companion and [exact sources used by HOL Light](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v4/audit).
 The [loader checklist](ENTRY.md) starts at the first instruction.
@@ -198,7 +203,7 @@ See the [reproduction instructions](MANY.md#how-do-i-reproduce-the-proof).
   and Fermat's Last Theorem. Other examples cover
   [real numbers](MANY.md#what-about-real-numbers) and
   [a user-defined type](MANY.md#can-i-ask-about-a-type-i-defined). The streaming mode
-  needs a short specification and [matching declarations](MANY.md#which-files-fit).
+  needs [matching declarations](MANY.md#which-files-fit).
 * **Small proofs and ordered imports.** The [general mode](REQUESTS.md)
   handles more kinds of definitions. A later file can use theorems
   established in earlier files. Append the files in order on the command
@@ -206,8 +211,9 @@ See the [reproduction instructions](MANY.md#how-do-i-reproduce-the-proof).
   128 KiB. Use `--stream` or `--general` to choose explicitly.
 
 Use `--expect N` to catch an accidental empty or incomplete list.
-[Prune the goals file to the intended statements](REQUESTS.md#can-i-export-the-goals-and-proof-independently).
-A large HOL Light startup export may exceed the goals reader's limits.
+If a large HOL Light startup export exceeds the [reader limits](LIMITS.md),
+[pruning the goals file](REQUESTS.md#can-i-export-the-goals-and-proof-independently)
+can help.
 
 **For a single final goal**, the [original streaming checker](STREAM.md)
 can read the proof directly from its file mapping. Its

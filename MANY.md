@@ -16,7 +16,10 @@ descriptors and scans for declarations before running the goals reader.
 
 ## Which revision should I audit?
 
-Use [`holtrace-goals-v4`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v4).
+For [Bernstein's two INT_NEG_0 files](#why-did-the-int_neg_0-files-run-out-of-memory)
+use `main`. Its streaming reader reuses checks on shared terms.
+
+For the earlier release with a bundled reading copy, use [`holtrace-goals-v4`](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v4).
 This tag includes the C loader, the separate search companion and the
 [proof sources as replayed](https://github.com/JUrban/verified-holtrace/tree/holtrace-goals-v4/audit).
 Build at the repository root. Start the audit at [ENTRY.md](ENTRY.md).
@@ -483,6 +486,7 @@ of commutativity of multiplication and requires rejection. The
 
 The number of requests is a poor guide to the cost of the goals pass.
 The [entry audit](tests/goals-entry.py) measured these three passes
+with the [earlier indexed reader](benchmark/goals-index.txt)
 against the same `hol_lib.50`. Each includes checking the specification,
 comparison words and appendix. The measurements exclude searching and
 running the proof engine.
@@ -500,6 +504,46 @@ storage and 64.835 s. The [new measurements](benchmark/goals-index.txt)
 show length and lookup for terms and theorem bodies falling from
 [73.29%](benchmark/goals-vm.txt) to 5.43% of instructions. Pair storage
 excludes the stack and the proof engine. Each time here is one GDB run.
+
+### Why did the INT_NEG_0 files run out of memory?
+
+[Bernstein's files](https://hol-light.zulipchat.com/#narrow/channel/471469-general/topic/Verified.20HOLTrace.20checker/near/657191693)
+are valid. Search found the one requested theorem at claim 81,041 of
+81,041. The v4 reader ran out of space while checking the goals file,
+before the proof engine started. Giving it more space and instructions
+let it accept both files unchanged. On `main` the same files pass with
+the original defaults.
+
+The goals file stores 155,606 terms. An application can refer to an
+earlier term twice. Unfolding both references each time can turn a
+short list of terms into an exponentially large tree. The old reader
+repeated type and scope checks down those trees. Its virtual machine
+allocates immutable 16-byte pairs and keeps even temporary ones until
+the call ends. Three procedures for constructing type identifiers,
+substituting types and recognizing type operators accounted for 80% of
+the pair bytes in this run.
+
+| Both files unchanged | v4 reader with larger limits | New reader at defaults |
+|---|---:|---:|
+| Reader pair bytes | 39,114,941,376 | 1,796,538,944 |
+| Reader instructions | 127,496,875,906 | 2,345,873,363 |
+| Peak RSS | 36.48 GiB | 1.73 GiB |
+| Whole check, two runs on one core | 622.18 and 621.21 s | 12.51 and 12.86 s |
+
+[`HT_READER_LOCAL`](proof/reader_local.ml) proves equality with
+`ht_read_spec` for every byte string. Once a term enters the archive,
+we know it is well typed and uses only available symbols. That stays
+true when the language grows. For a new application we check the
+argument and result types. For a binder we check that it really is a
+variable. We still check every inference, including substitutions,
+and every claim. [A regression test](tests/requests-many.py) doubles
+the uses of a variable twenty times and fits in 4 MiB.
+
+The [run log](benchmark/goals-local.txt) gives the downloads, hashes,
+commands and allocation counts. Pair bytes exclude the operand stack
+and proof engine. Peak RSS and wall time cover the whole check,
+including search. Substitution still builds comparison terms and can
+unfold shared subterms. There is no linear space bound here.
 
 ### Why use a separate reader for the goals?
 
@@ -660,16 +704,23 @@ usage errors. A rejection says nothing about whether a theorem is true.
 
 The streaming restrictions matter in practice.
 
-* Keep the specification small. [Prune it to the intended statements](REQUESTS.md#can-i-export-the-goals-and-proof-independently).
-  The VM reads the goals and the proposed comparisons and
+* The VM reads the goals and the proposed comparisons and
   appendix. `--mib` and `--ticks` limit that evaluator. Defaults are
-  1,024 MiB and 10 billion instructions. For a streaming call with
-  **goals** larger than 128 KiB they rise to 4,096 MiB and 50 billion
-  instructions. Explicit limits take precedence. The proof stage
-  has its own finite work stack and visit budgets.
+  1,024 MiB and 10 billion instructions. For streaming **goals** larger
+  than 128 KiB, the launcher allows 4 GiB and 50 billion instructions
+  per started 4 MiB of goals, up to 64 GiB and 800 billion instructions.
+  Proof length does not affect these limits. Either flag overrides
+  its own default. The proof stage has its own work stack and visit
+  budgets. The [unpruned library tests](benchmark/goals-local.txt)
+  include 44.8 and 82.1 MB goals files checked against their library
+  prefixes. Both passed without tuning.
+  Only touched pages cost physical memory, but a large export can use
+  tens of GiB. Set a smaller cap when resources are limited.
 * [Only shared declarations](#can-i-use-the-ordinary-pruner-on-the-proof)
   enter the comparison. A request using an absent symbol fails.
-  Pruning the goals file still helps with the cost of reading it.
+  [Pruning the goals file](REQUESTS.md#can-i-export-the-goals-and-proof-independently)
+  is optional and can reduce the cost of reading it. Check the request
+  count if pruning can drop any of your requests.
 * Shared type operators need the same name and definition. Their order
   of introduction can differ. `prod` and `num` have reserved numbers 1
   and 2. For any other new operator the number is three plus the count
@@ -838,7 +889,9 @@ or browse [the specialized tree](https://github.com/JUrban/verified-holtrace/tre
    [`HT_BINDER_HISTORY`](proof/binder_general.ml) does the corresponding
    work for ordered proof files.
 6. [`HT_BLOCK_READER`](proof/reader_table.ml) implements `ht_read_spec`
-   with indexed archives. [`HT_ECHO_FRONT`](proof/echo_program.ml)
+   with indexed archives. [`HT_READER_LOCAL`](proof/reader_local.ml)
+   uses the archive invariant to avoid rechecking whole subtrees.
+   [`HT_ECHO_FRONT`](proof/echo_program.ml)
    and [`RQ_PROGRAM`](proof/rq_program.ml)
    check both instruction tables. [The build script](scripts/wide.py)
    selects [the streaming test](proof/sheet_test.ml), `src/sheet.inc` and

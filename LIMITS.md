@@ -24,6 +24,11 @@ limit need not help with the other.
 | The other three | `LONG_DECL=1` at build time | Remove the cutoff for seal, mention and scheme |
 | Projection budget | `LONG_CLOSE=1` at build time | Remove the shared budget for closing binders |
 
+On `main`, [the streaming reader](MANY.md#why-did-the-int_neg_0-files-run-out-of-memory)
+reuses type and scope checks on shared terms. For goals files above
+4 MiB the launcher [sizes the default limits](MANY.md#which-files-fit)
+from the goals file alone. The retry build uses the same reader limits.
+
 Use `--diagnose` for reader failures. After a streaming rejection,
 [the separate diagnostic](ATG.md#can-i-diagnose-a-rejection) can report the
 failing claim and the stack or visit limit of the default engine.

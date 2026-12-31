@@ -1,0 +1,299 @@
+Reading the two INT_NEG_0 files, x86-64 Linux, 2026-12-31 UTC
+==============================================================
+
+D. J. Bernstein's example
+https://hol-light.zulipchat.com/#narrow/channel/471469-general/topic/Verified.20HOLTrace.20checker/near/657191693
+
+Before   4bd96c4a4490a29d6c5ce6e170478e9bbfd1d710
+After    52ae2310e5d851bf8162e51268bd8edf269dac90
+
+Download the original attachments and run the check from the repository root.
+
+mkdir -p build/neg
+cd build/neg
+curl -fLO https://hol-light.zulipchat.com/user_uploads/69881/ddLCvXHp0jSca1qucmeXqbQy/tmp-goals.50.zst
+curl -fLO https://hol-light.zulipchat.com/user_uploads/69881/H7BbzQOTUWAe6fp229195D83/tmp.50.zst
+zstd -d tmp-goals.50.zst tmp.50.zst
+sha256sum -c <<'END'
+91ac4514313f9fc7589593fb8ab1fb256c5a69b825a1e59534fde38392234d66  tmp-goals.50.zst
+9fe9b357b48011f504dee2ee8528f20453612ccbe1caa36a694ce93c31ffc56f  tmp.50.zst
+f1ea23477f51490861b91df944e731dc852cb6f84202b98d123c1db29218427a  tmp-goals.50
+7e96d1053833e7cf4ca81c4e2f74320131a7569b3ccb88865d154be600ea076b  tmp.50
+END
+cd ../..
+make holtrace-goals
+build/holtrace-goals build/neg/tmp-goals.50 build/neg/tmp.50
+
+accepted 1 requests
+
+Both files use the supported rules. With the 20261122 reference tools,
+holtrace-verify also exits 0 on each file separately. That checks the
+individual traces with their own X records. Only the two-file check
+establishes that the proof answers the request.
+
+tmp-goals.50
+verified 2118264 bytes, 316937 lines, 554 types, 155606 terms, 80253 infs, 80250 thms, 6 typedefs
+tmp.50
+verified 2138188 bytes, 319970 lines, 564 types, 157042 terms, 81041 infs, 81041 thms, 6 typedefs
+
+There are four X records in the goals file and three in the proof.
+Both files end with /!INT_NEG_0. The proposed appendix selects S2F4G
+(zero-based 81040) for the single request. The proved comparison
+checks the theorem itself. No label participates in the verdict.
+
+Reproduce the rejection and collect the hints
+---------------------------------------------
+
+d=build/neg
+mkdir -p "$d/before"
+git archive 4bd96c4 | tar xf - -C "$d/before"
+make -C "$d/before" holtrace-goals
+old=$d/before/build/holtrace-goals
+set -- "$d/tmp-goals.50" "$d/tmp.50"
+"$old" --save-hints "$d/hints" --expect 1 --diagnose "$@"
+
+using the streaming checker
+diagnostic replay exhausted the arena (--mib)
+exit 100
+3e633fe0475fa93e2d243ce7c317a132331bb27ccba3bdf6431b9607581c949e  hints
+
+The old program accepts with --mib 49152 --ticks 500000000000. Both
+limits matter. On this pair the defaults are 4096 MiB and 50 billion
+VM instructions, unchanged in the new run.
+
+Pair bytes and VM instructions in the uninstrumented executables
+---------------------------------------------------------------
+
+cat >"$d/pass.gdb" <<'END'
+set pagination off
+set confirm off
+break *ht_deck_start
+run
+set $lo=$rdx
+set $fuel=$r9
+tbreak *ht_reserve
+continue
+printf "vm_ticks=%lu pair_bytes=%lu code=%lu\n", $fuel-$r9, $rdi-$lo, $rax
+continue
+quit $_exitcode
+END
+gdb -q -batch -x "$d/pass.gdb" --args "$old" --mib 49152 --ticks 500000000000 --expect 1 "$@"
+gdb -q -batch -x "$d/pass.gdb" --args build/holtrace-goals --expect 1 "$@"
+
+Before   vm_ticks=127496875906 pair_bytes=39114941376 code=2
+After    vm_ticks=2345873363   pair_bytes=1796538944  code=2
+
+Both calls reached ht_reserve with the expected request count plus one
+and went on to accept. RDI minus the original arena base counts all
+pairs allocated by the reader, including input lists. The count excludes
+the downward-growing operand stack and temporary comparison scratch.
+It does not measure peak RSS. The proof engine has a separate mapping.
+
+Which procedures allocated the pairs?
+--------------------------------------
+
+python3 benchmark/goals-pairs.py --root "$d/before" "$@" "$d/hints"
+python3 benchmark/goals-pairs.py "$@" "$d/hints"
+
+The profiling script makes temporary, unverified copies. It charges
+each 16-byte PAIR to the procedure issuing it, excluding callees. For
+the entry PC map use the listing in goals-index.txt with ht_sheet_gate
+and src/sheet.inc in the private --sheet proof tree. For the new table,
+apply the padding in scripts/catalog.patch before comparing the text.
+The totals below agree with GDB on the ordinary builds.
+
+sheet.inc 1c8c1a6b4458b6cede000f6fcbaf423e987c97d71e8963b64c4d1c96739d5d01
+127496875906 instructions, 39114941376 pair bytes
+     input lists             35364784
+4171 ht_stamp             17725595296
+5627 TYPE_SUBST           10301125216
+2621 ht_reader_mark        3303498528
+6162 RACONV                1818202224
+2729 typeof                1478739520
+1555 ht_wt                 1421397632
+4651 ht_localize           1261585376
+1652 ht_in_language         884007552
+     other procedures       885425248
+
+sheet.inc d1127ce406310b84175208810bf5deb9d5628b5d6578ece54ab525d9d80c1859
+2345873363 instructions, 1796538944 pair bytes
+     input lists             35364784
+3551 ht_stamp                 2401440
+5422 TYPE_SUBST                680480
+2176 ht_reader_mark            565536
+5660 RACONV                  29404560
+2650 typeof                  54170880
+4402 ht_wt                  100624448
+4046 ht_localize           1003799040
+4351 ht_in_language             86016
+     other procedures       569441760
+
+ht_stamp, TYPE_SUBST and ht_reader_mark account for 80.10% of all
+original pair bytes. Local checks avoid repeating work for every use
+of a stored term. The dominant remaining allocation here is ht_localize
+for substitution comparisons (55.87% of the new total). These are
+allocation shares, not time shares.
+
+Check the entry of the new executable on the actual inputs
+---------------------------------------------------------
+
+python3 tests/goals-entry.py --files 1 "$@"
+
+MAPPING_CHECKED 64424509440 bytes, 3146272 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 83 names
+BRIDGE_CHECKED 2138188 proof bytes, 2711 appendix bytes, 81 vectors
+FLAT_CHECKED 2118264 goal bytes, 2138188 proof bytes, 2139516 writable prologue bytes
+DECK_CHECKED 83 poisoned descriptors and count, AVX 1
+SHEET_CHECKED 828 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/sheet.inc 84 descriptors, direct file count 1
+GOALS_PASS 2345873363 ticks, 1796538944 pair bytes, 12.590 s
+ENTRY_CHECKED 2140899 bytes, 83 manifest rows, 112 disjoint regions
+RETURN_CHECKED stream count+1=2
+accepted 1 requests
+
+End-to-end time with the original attachments
+---------------------------------------------
+
+Two pairs on CPU 47, Intel Xeon Platinum 8173M, shared Linux host.
+Other CPUs ran proofs and profiling. Warm file cache, no page advice.
+Each invocation searched afresh and checked both files. Every run
+printed "accepted 1 requests" and exited 0. No GDB or profiler.
+
+                       wall s      peak RSS KiB
+52ae231                  12.51         1809124
+4bd96c4                 622.18        38252144
+4bd96c4                 621.21        38252144
+52ae231                  12.86         1809132
+
+/usr/bin/time -v taskset -c 47 build/holtrace-goals --expect 1 "$@"
+/usr/bin/time -v taskset -c 47 "$old" --mib 49152 --ticks 500000000000 --expect 1 "$@"
+
+Repeat in reverse order. The old run needs about 37 GiB free.
+Executable hashes on this host include unverified launcher code.
+
+738823b61d7be4d6b9ef98a49c6dbf8c130ad63ea30152e60f69eb3ed188fee5  4bd96c4 holtrace-goals
+556da28a5f911344da86f01a6c03e09c324c51778c06620cdd8aeb8e3b65eede  52ae231 holtrace-goals
+71eabc50b68fd4c087ae6f71e8ce50e5f6e66d1d47dd69ec5d56df972b225e69  both holtrace-goals-search
+
+Larger goals files
+------------------
+
+547f0a22c9359599a5ae9695a421531894cda923 adds the --files audit option
+and adjusts launcher defaults only for streaming goals files above 4 MiB.
+It leaves the two proved programs, the machine code and the amounts
+passed to the reader for INT_NEG_0 unchanged.
+330d84e7730530b8cf8010a65b0b06bb4609bbad631b5cefdea33ac61d8b95a6  holtrace-goals
+
+For the larger test, start with hol_lib.50 from make reference.
+Keep the entire file. Replace the last inference of four real
+theorems in the goals copy with a request for the same conclusion.
+Use the unchanged original as the proof.
+
+sed -e '946545cX-D' -e '947024cX*' -e '947343cX(' -e '1096687cX-3H' \
+    build/hol_lib.50 >"$d/full-library.50"
+sha256sum build/hol_lib.50 "$d/full-library.50"
+build/holtrace-goals --expect 4 "$d/full-library.50" build/hol_lib.50
+
+96c2a80e050b34d34357cb69d5010d521e0c1f8f58067c73ea46082cd733e93e  hol_lib.50
+735ac6096e2f70da75c0bdc473ef50afe97487ccbedc071fb9a36d9360a51608  full-library.50
+
+accepted 4 requests
+One run on CPU 42, 234.70 s wall, peak RSS 29,925,640 KiB, exit 0.
+The supplied goals are 37,503,236 bytes. No resource flags.
+
+A second example uses the full output of holtrace-save on the four
+requests in tests/real-requests.ml. Keep the goals file byte for byte,
+including the startup proofs. Take the prefix ending just before the
+first nonstandard X as the proof. In these exports the first three X
+records are the three standard axioms. The resulting proof contains no
+request. The proof checker has to find the four original library results
+under their earlier binders. This tests matching histories, not the
+interchangeability of libraries from different sessions.
+
+Run scripts/real-requests.sh after setup as in MANY.md. From the
+directory printed as "HOL Light export logs in ..." take holtrace-*.50,
+not the pruned output. For example, set work to that printed path and run
+
+cp "$work"/holtrace-*.50 "$d/stock.50"
+awk '/^X/ && ++n==4 { exit } {print}' "$d/stock.50" >"$d/stock-proof.50"
+sha256sum "$d/stock.50" "$d/stock-proof.50"
+python3 tests/goals-entry.py --files 4 "$d/stock.50" "$d/stock-proof.50"
+
+2783103cbb018f35571e7e5b7349a103afcbff5ff41f8f8ac8ff09c0220298dc  stock.50
+0ac0f59e8180345d1b1a18823f3532e5bc0723567fb2aaf9fbe86762f8e94c5a  stock-proof.50
+
+MAPPING_CHECKED 64424509440 bytes, 3146272 stack bytes, input, code and vectors
+ARENA_CHECKED 60 GiB reservation, 5 head arrays, end slot, symbols, 301 names
+BRIDGE_CHECKED 44839675 proof bytes, 11917 appendix bytes, 286 vectors
+FLAT_CHECKED 44839965 goal bytes, 44839675 proof bytes, 44844283 writable prologue bytes
+DECK_CHECKED 288 poisoned descriptors and count, AVX 1
+SHEET_CHECKED 3160 declaration bytes, overwritten length, preserved arguments
+VM_CHECKED src/sheet.inc 289 descriptors, direct file count 1
+GOALS_PASS 36127310329 ticks, 20463637840 pair bytes, 191.276 s
+ENTRY_CHECKED 44851592 bytes, 301 manifest rows, 317 disjoint regions
+RETURN_CHECKED stream count+1=5
+accepted 4 requests
+
+Here --mib 1 and --ticks 1 each still force a rejection. With the
+same saved hints and --diagnose, the messages were respectively
+"diagnostic replay exhausted the arena (--mib)" and
+"diagnostic replay exhausted the instruction budget (--ticks)".
+
+A different proof can change the outcome even with enough memory.
+With this exact stock.50 against hol_lib.50 from make reference, a
+run with 45056 MiB and 550 billion ticks returned 0 from the reader
+after 37,049,243,660 ticks and 20,654,266,048 pair bytes. The local
+diagnostic counted 6,524,037 records after the header, then entry
+to ht_sheet_test, where the proposed comparison failed. The separate
+build/check reports differing shared declarations starting with sum.
+That tool uses different comparison rules. This experiment does not
+identify a unique offending declaration. The streaming comparison
+still covers all shared definitions, even ones unused by the requests.
+
+Repeat with scripts/real-requests.sh --current, using its new working
+directory for the source trace. No pruner or resource flag in the check.
+
+cp "$work"/holtrace-*.50 "$d/current.50"
+awk '/^X/ && ++n==4 { exit } {print}' "$d/current.50" >"$d/current-proof.50"
+sha256sum "$d/current.50" "$d/current-proof.50"
+build/holtrace-goals --expect 4 "$d/current.50" "$d/current-proof.50"
+
+441ccd558d9edc4a84106ebb29ec80d56a7f882d6d0bbc771db7c2853bea3ee6  current.50
+85804807d1ea5d556ec31f188495c5e1e25758aa16caab6003ca330060935143  current-proof.50
+
+accepted 4 requests
+One run on CPU 41, 418.60 s wall, peak RSS 49,508,560 KiB, exit 0.
+The supplied goals are 82,067,461 bytes. This run used the default
+64 GiB reader cap. The two stock exports already existed locally.
+
+Other checks at 547f0a2
+-----------------------
+
+make test-holtrace-goals test-holtrace-goals-entry audit
+python3 tests/goals-entry.py --files 1 "$d/tmp-goals.50" "$d/tmp.50"
+make holtrace-goals-retry
+build/holtrace-goals "$d/tmp-goals.50" "$d/tmp.50"
+build/holtrace-goals-retry --expect 1 "$d/tmp-goals.50" "$d/tmp.50"
+build/holtrace-goals --expect 1 tests/fermat-goals.50 build/atg-public/flt-atg.50
+python3 tests/requests-many-fermat.py --goals
+
+The local regressions and audits passed. The INT_NEG_0 entry audit
+again measured 2,345,873,363 ticks and 1,796,538,944 pair bytes.
+Both checkers accepted the original attachments with one request.
+The two names build/holtrace-goals and build/holtrace-goals-large
+refer to the same executable. One run per file and checker on CPU 43.
+
+                                           wall s    peak RSS KiB    exit
+INT_NEG_0, default with no options           12.70         1809136       0
+INT_NEG_0, structural retry                 12.62         1809136       0
+Bernstein's flt-atg.50, default              30.82         8045272       0
+
+See ATG.md for the ATG download. The proof SHA-256 was
+31de4bba61e1a7becf757c272b944d280f018a369a5537fb0d1cf5e05c7f9b0e
+
+The published fermat-sparse-v1 file also passed with two requests.
+
+--save-hints 0 accepted 2 requests
+appendix 1392 62b0a3fdef37222b2502a6fee01362220ad8237f8302828a25dbd0b68b5661e3 claims [52629112, 20]
+--hints 0 accepted 2 requests
+--hints 100 rejected before the first proof claim (try --diagnose)
