@@ -120,7 +120,7 @@ static int done; static void where(void){ if(!done) fprintf(stderr,"at step %u %
 static void go(void){ atexit(where); hc_init(); plan_alloc(); hc_run(F,SZ); plan(); fprintf(stderr,"%u inferences read, target %.*s\n",NTH,(int)NM[LB[NLB-1].name].len,NM[LB[NLB-1].name].p);
   u64 cap=NN+(64ull<<20); SL=area(4*cap,0); SR=area(4*cap,0); DM=area(4*cap,0); PF=area(cap,0); RV0=area(4ull*NB,0); RV1=area(4ull*MAXI,0); THS=area(4ull*NTH+64,0); OS=area(4ull<<30,0); ORF=area(4ull<<28,0); OB=area(1ull<<30,0); MISS=area(1ull<<30,0); MISSB=area(1ull<<30,0);
   for(u32 i=0,k=0;i<NTH;i++) if(I[i].tag=='A') I[i].arg=ND[TD[k++].l2].a;
-  tables(); SB=area(4ull*NVAR+128,0); SV_=area(4ull*NVAR+128,0); TV=area(4ull*NVAR+128,0); TVS=area(4ull*NVAR+128,0); lifetimes(); KB=OB; KR=ORF; KST=1; newvars(0); u32 ntd=0,ndd=0; (void)ndd;
+  tables(); SB=area(4ull*NVAR+128,0); SV_=area(4ull*NVAR+128,0); TV=area(4ull*NVAR+128,0); TVS=area(4ull*NVAR+128,0); lifetimes(); KB=OB; KR=ORF; KPEND=(k32*)~0ull; KREND=(k32*)~0ull; KBEND=(k64*)~0ull; KST=1; newvars(0); u32 ntd=0,ndd=0; (void)ndd;
   feeds();
   for(u32 i=0;i<NTH;i++){ inf*s=I+i; if(s->dead) continue; CURSTEP=i; if(RG[i]!=REG){ REG=RG[i]; begin(O_RESET,0); run(); } u32 ar=PT[i],arb=ar<<31;
     switch(s->tag){
@@ -137,12 +137,12 @@ static void go(void){ atexit(where); hc_init(); plan_alloc(); hc_run(F,SZ); plan
     case 'D': { u32 k=0; while(TD[k].l2!=s->t.l||TD[k].r2!=s->t.r) k++; u32 l=need(s->t.l),r=need(s->t.r); begin(O_TDEF2,k); OS[NOS++]=1|arb; OS[NOS++]=l; OS[NOS++]=r; THS[i]=TC[ar]; run(); break; }
     default: fail("step"); }
     debugcheck(i); }
-  begin(O_END,THS[LB[NLB-1].th]); run();
+  begin(O_END,THS[LB[NLB-1].th]); KPEND=OS+NOS; run();
   static const char*on[]={"comb","abs","const","lemma","lemma-slow","mkcomb","abs-rule","trans","deduct","refl","assume","beta","insttype","axiom","def","typedef","typedef2","reset","vars","end"}; for(int i=0;i<20;i++) fprintf(stderr,"%s %llu  ",on[i],(unsigned long long)ST_[i]);
   fprintf(stderr,"\npairs %llu, hints: nursery %llu persistent %llu existing %llu; promoted %llu\npersistent: %u nodes (%u variables) %u theorems %u set words\n",(unsigned long long)ST_pair,(unsigned long long)ST_hint[0],(unsigned long long)ST_hint[1],(unsigned long long)ST_hint[2],(unsigned long long)ST_promo,NC[1]-NB,NVAR,TC[1]-TB,HC[1]-HB);
   fprintf(stderr,"slow lemmas: other bound names %llu, binder in the domain %llu, binder in a value %llu; with a shared bit %llu\n",(unsigned long long)WHY[1],(unsigned long long)WHY[2],(unsigned long long)WHY[3],(unsigned long long)WHY[0]);
   /* the list before block b is for block b+1 */
-  u32*PFL=area(1ull<<30,0); u64 npf=0,m=0; while(m<NMISS&&MISSB[m]==0) m++; for(u64 b=0;b<(NOP_+7)>>3;b++){ u64 at=npf++; while(m<NMISS&&MISSB[m]<=b+1) PFL[npf++]=MISS[m++]; PFL[at]=npf-at-1; } HD[12]=npf; fprintf(stderr,"%llu lines to prefetch\n",(unsigned long long)NMISS);
+  u32*PFL=area(1ull<<30,0); u64 npf=0,m=0; while(m<NMISS&&MISSB[m]==0) m++; for(u64 b=0;b<(NOP_+7)>>3;b++){ u64 at=npf++; while(m<NMISS&&MISSB[m]<=b+1) PFL[npf++]=MISS[m++]; PFL[at]=npf-at-1; } while(npf<16) PFL[npf++]=0; HD[12]=npf; fprintf(stderr,"%llu lines to prefetch\n",(unsigned long long)NMISS);
   HD[5]=NOS; HD[6]=NOR; HD[7]=(NOH+31)>>5; FILE*o=fopen(OUT,"wb"); if(!o){ perror(OUT); exit(1); } fwrite(HD,64,1,o); fwrite(HN,8,(3ull*NKN+1)>>1,o); fwrite(HT_,8,(NHT+1)>>1,o); fwrite(HDV,8,(3ull*NVAR+1)>>1,o); fwrite(HS_,8,(NHSB+7)>>3,o); fwrite(OS,8,(NOS+1)>>1,o); fwrite(ORF,8,(NOR+1)>>1,o); fwrite(OB,8,HD[7],o); fwrite(PFL,8,(npf+1)>>1,o); u64 sz=ftell(o); if(fclose(o)){ perror(OUT); exit(1); }
   fprintf(stderr,"%llu bytes: steps %llu references %llu hints %llu tables %llu\n",(unsigned long long)sz,4ull*NOS,4ull*NOR,8ull*HD[7],(unsigned long long)sz-4ull*NOS-4ull*NOR-8ull*HD[7]); fflush(stderr); _exit(0); }
 int main(int argc,char**argv){ if(argc<3) return 2; F=readfile(argv[1],&SZ); OUT=argv[2]; if(argc>3) REGSTEPS=atoi(argv[3]); if(argc>4) NEXCL=atoi(argv[4]); onstack(go); }

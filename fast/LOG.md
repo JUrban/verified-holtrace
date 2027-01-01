@@ -134,3 +134,32 @@ Tried and dropped:
 Distribution: no lemma is used so often that it matters alone. The 40 most
 expensive lemmas have 2.6% of the node visits. 35M of 64M node visits check
 results that exist already.
+
+## 2027-01-01 Tests, and four holes in the first kernel
+
+`tests.py` runs Hanno's 160 test files, and damaged copies of a proof. What the
+kernel accepts after damage is exported and must be valid for `holtrace-opt
+validate`. `attack.py` builds 98 small proofs by hand, 78 of them false with
+one broken condition each.
+
+**The kernel up to commit b83e8c was unsound.** I found these by reading every
+rule again, not by random damage, which 60,000 copies had passed:
+
+1. slow lemma, conclusion an equation only after instantiation: the result of
+   the comparison of the premises was not used. `{p} |- q` could be proved.
+2. INST_TYPE: a constant could keep its old type while the rest changed.
+3. steps after the last one could reuse the place of the final theorem.
+4. a second type operator with the same number could stay undefined (this one
+   is not a contradiction, but the statement check could not see it).
+
+All are fixed; `attack.py` shows that the old kernel accepts these four files
+and the new one refuses all 78. The time did not change (5.53 G cycles, 1.72 s).
+The times reported above are from the old kernel, which accepted true steps in
+the same way, but they must be measured again for any report.
+
+Hanno's files: 121 of 121 invalid ones refused, 19 of 39 valid ones accepted.
+The 20 others have claims (`HOLTrace 1`), which `conv` does not read.
+
+Other damage reports that were not bugs of the kernel: names with unprintable
+characters or `]`, and the fixed name of the variable in the exported type
+definition. The kernel now refuses the first two as the text format does.

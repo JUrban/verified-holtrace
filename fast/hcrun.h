@@ -64,6 +64,7 @@ static void hc_run(const u8*file,u64 size){
         NM[n1].cty=mkfun(t,T); NM[n2].cty=mkfun(T,t); u32 A=mkleaf(n1,NM[n1].cty,CONST,0),R=mkleaf(n2,NM[n2].cty,CONST,0); u32 va=mkvar(intern((u8*)"a",1),T),vr=mkvar(intern((u8*)"r",1),t);
         u32 l1=mkcomb(A,mkcomb(R,va)); u32 r2=mkeq(mkcomb(R,mkcomb(A,vr)),vr); u32 l2=mkcomb(a,vr); TD[NTD++]=(tdef){l1,va,l2,r2,n0,n1,n2}; setth(l1,va,0); } ON_INF(c,x,0); break;
     case '/': x=rth(); a=rname(); if(NM[a].thm) fail("name used twice"); NM[a].thm=x+1; LB[NLB++]=(label){x,a}; break;
+    case ';': case ',': while(*P>=32&&*P<127) P++; eol(); break;       /* comments */
     default: fail("unknown line"); } }
   if(!NLB) { curline=(const char*)P; fail("no named theorem"); } }
 static const u8*readfile(const char*fn,u64*size){ int fd=open(fn,O_RDONLY); struct stat st; if(fd<0||fstat(fd,&st)){ perror(fn); exit(2); } *size=st.st_size; u8*p=mmap(0,st.st_size+1,PROT_READ,MAP_PRIVATE|MAP_POPULATE,fd,0); if(p==MAP_FAILED){ perror(fn); exit(2); } return p; }

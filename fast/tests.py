@@ -1,0 +1,63 @@
+"""Tests of the binary checker.   tests.py hanno | fuzz FILE.ls N [SEED] | big FILE.ls N [SEED]
+
+hanno: every file of holtrace-opt's own tests (valid and invalid) through
+  conv and chk; the verdict of `holtrace-opt validate` is the reference.
+fuzz: damaged copies of a small binary proof. A copy that chk accepts is
+  exported with exp and must be valid for `holtrace-opt validate`.
+big: the same for a large proof, fewer at a time."""
+import os,random,subprocess,sys,tempfile,collections,glob,struct
+from concurrent.futures import ThreadPoolExecutor
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D=R+'/build/flt2s/'; B=D+'bin/'; H=D+'holtrace-opt/target/release/holtrace-opt'
+T=tempfile.mkdtemp(prefix='fast-tests-')
+def run(a,t=120,env=None):
+    try: p=subprocess.run(a,capture_output=True,timeout=t,env=env); return p.returncode,(p.stdout+p.stderr).decode(errors='replace')
+    except subprocess.TimeoutExpired: return 'timeout',''
+def hanno():
+    fs=sorted(glob.glob(D+'holtrace-opt/crates/fastcheck/tests/v1/*.50')); res=collections.Counter(); odd=[]
+    def one(f):
+        ref=run([H,'validate',f])[0]; o=T+'/'+os.path.basename(f)+'.ls'; c=run([B+'conv',f,o]); k=run([B+'chk',o]) if c[0]==0 else (None,'')
+        return f,ref,c,k
+    with ThreadPoolExecutor(6) as ex:
+        for f,ref,c,k in ex.map(one,fs):
+            ok=k[0]==0; res[(('valid' if ref==0 else 'invalid'),('accepted' if ok else 'refused'))]+=1
+            if ok!=(ref==0): odd.append((os.path.basename(f),ref,(c[1].strip().splitlines() or [''])[0 if c[0] else -1][:90],c[0],k[0]))
+    print(len(fs),'files:',dict(res)); [print('  ',*x) for x in odd]
+    return not any(r=='invalid' and a=='accepted' for r,a in res)
+def sections(b):
+    h=struct.unpack_from('<16I',b,0); n=[(3*h[2]+1)//2,(h[9]+1)//2,(3*h[4]+1)//2,(h[8]+7)//8,(h[5]+1)//2,(h[6]+1)//2,h[7],(h[12]+1)//2]
+    o=[('header',0,8)]; p=8
+    for x,nm in zip(n,['names','types','variables','strings','steps','references','hints','prefetch']): o.append((nm,p,p+x)); p+=x
+    return o
+def damage(b,r):
+    """one change of a 32-bit word, or of one bit or byte, in a section chosen first"""
+    s=[x for x in sections(b) if x[2]>x[1] and x[0]!='prefetch']; w=[1,2,2,2,1,8,3,3]; nm,lo,hi=r.choices(s,[dict(zip(['header','names','types','variables','strings','steps','references','hints'],w))[x[0]] for x in s])[0]
+    i=8*lo+4*r.randrange(2*(hi-lo)); v=struct.unpack_from('<I',b,i)[0]; k=r.randrange(7)
+    if k==0: n=v^(1<<r.randrange(32))
+    elif k==1: n=(v+r.choice([-2,-1,1,2]))&0xffffffff
+    elif k==2: n=struct.unpack_from('<I',b,8*lo+4*r.randrange(2*(hi-lo)))[0]
+    elif k==3: n=(v+32*r.choice([-3,-2,-1,1,2,3]))&0xffffffff
+    elif k==4: n=r.randrange(1<<32)
+    elif k==5: n=(v&31)|(r.randrange(1<<27)<<5)
+    else:
+        j=8*lo+4*r.randrange(2*(hi-lo)); n=struct.unpack_from('<I',b,j)[0]; return nm,i,v,n,(j,v)
+    return nm,i,v,n,None
+def fuzz(f,N,seed,par,tmo,N0=0):
+    import mmap; fh=open(f,'rb'); b=mmap.mmap(fh.fileno(),0,prot=mmap.PROT_READ); res=collections.Counter(); why=collections.Counter(); bad=[]
+    def one(k):
+        r=random.Random(seed*1000003+k); nm,i,v,n,sw=damage(b,r)
+        if n==v: return None
+        g='%s/%d.ls'%(T,k); env=dict(os.environ,PATCH='%d:%d'%(i,n)+(',%d:%d'%sw if sw else ''))
+        c=run([B+'chkp',f],tmo,env); out=(nm,'refused' if c[0]==1 else 'accepted' if c[0]==0 else 'stopped: %s'%c[0]); msg=c[1].strip().splitlines()[-1][:60] if c[0]==1 else ''; note=None
+        if c[0]==0:
+            x=g+'.50'; e=run([B+'expp',f,x],600,env); val=run([H,'validate',x],600) if e[0]==0 else (None,e[1]); out=(nm,'accepted, export valid' if val[0]==0 else 'ACCEPTED, EXPORT NOT VALID'); note=None if val[0]==0 else (k,'PATCH='+env['PATCH'],e[0],val[0],(val[1] or e[1]).strip()[-200:])
+            if os.path.exists(x): os.remove(x)
+        return out,msg,note
+    with ThreadPoolExecutor(par) as ex:
+        for x in ex.map(one,range(N0,N0+N)):
+            if x: res[x[0]]+=1; why[x[1]]+=1; x[2] and bad.append(x[2])
+    for k,v in sorted(res.items()): print('%6d %-11s %s'%(v,*k))
+    print('reasons:',dict(why.most_common(40))); [print('CHECK',T,*x) for x in bad[:20]]; print('accepted without a valid export:',len(bad)); return not bad
+if __name__=='__main__':
+    a=sys.argv; ok=hanno() if a[1]=='hanno' else fuzz(a[2],int(a[3]),int(a[4]) if len(a)>4 else 1,6,60)
+    if not os.listdir(T): os.rmdir(T)
+    sys.exit(not ok)

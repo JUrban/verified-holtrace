@@ -14,5 +14,13 @@ static void go(void){ kload(F,SZ); krun(); if(G){ goals(G,GZ); axioms(); printf(
   fflush(stdout); _exit(0); }
 static void onstack(void(*f)(void)){ k8*s=mmap(0,1ull<<30,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE|MAP_STACK,-1,0); NEED(s!=MAP_FAILED,"stack"); k8*top=s+(1ull<<30)-64;
   __asm__ volatile("movq %%rsp,%%rbx; movq %0,%%rsp; call *%1; movq %%rbx,%%rsp"::"r"(top),"r"(f):"rbx","rax","rcx","rdx","rsi","rdi","r8","r9","r10","r11","memory","cc"); }
-static const k8*map(const char*fn,k64*sz){ int fd=open(fn,O_RDONLY); struct stat st; if(fd<0||fstat(fd,&st)||st.st_size<12){ fprintf(stderr,"cannot read %s\n",fn); exit(2); } *sz=st.st_size; void*p=mmap(0,st.st_size,PROT_READ,MAP_PRIVATE|MAP_POPULATE,fd,0); if(p==MAP_FAILED){ fprintf(stderr,"cannot map %s\n",fn); exit(2); } return p; }
-int main(int argc,char**argv){ int i=1; for(;i<argc&&argv[i][0]=='-';i++){ if(!strcmp(argv[i],"-h")) khuge=1; else if(!strcmp(argv[i],"-g")&&i+1<argc) G=map(argv[++i],&GZ); else return 2; } if(i+1!=argc) return 2; F=map(argv[i],&SZ); onstack(go); return 1; }
+#ifdef PATCH
+/* for the tests: PATCH=index:word,... changes words of the file in memory */
+static void patch(k8*f){ const char*s=getenv("PATCH"); while(s&&*s){ char*e; k64 i=strtoull(s,&e,0); k32 v=strtoul(e+1,&e,0); memcpy(f+i,&v,4); s=*e?e+1:e; } }
+#define PROT_FILE PROT_READ|PROT_WRITE
+#else
+#define PROT_FILE PROT_READ
+#define patch(f)
+#endif
+static const k8*map(const char*fn,k64*sz){ int fd=open(fn,O_RDONLY); struct stat st; if(fd<0||fstat(fd,&st)||st.st_size<12){ fprintf(stderr,"cannot read %s\n",fn); exit(2); } *sz=st.st_size; void*p=mmap(0,st.st_size,PROT_FILE,MAP_PRIVATE|MAP_POPULATE,fd,0); if(p==MAP_FAILED){ fprintf(stderr,"cannot map %s\n",fn); exit(2); } return p; }
+int main(int argc,char**argv){ int i=1; for(;i<argc&&argv[i][0]=='-';i++){ if(!strcmp(argv[i],"-h")) khuge=1; else if(!strcmp(argv[i],"-g")&&i+1<argc) G=map(argv[++i],&GZ); else return 2; } if(i+1!=argc) return 2; F=map(argv[i],&SZ); patch((k8*)F); onstack(go); return 1; }
