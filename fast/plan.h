@@ -28,7 +28,7 @@ static struct { u64 cut,alias,merge,mp,split,cutaeq; } PS;
 static void plan(void){
   USES=area(4ull*NTH+64,0); LE=area(sizeof(lem)*(u64)NTH+64,0); PR=area(sizeof(prem)*(u64)NTH*2+64,0);
   for(u32 i=0;i<NTH;i++){ if(isone(I[i].tag)||istwo(I[i].tag)) USES[I[i].p]++; if(istwo(I[i].tag)) USES[I[i].q]++; }
-  for(u32 i=0;i<NLB;i++) USES[LB[i].th]+=2;
+  USES[LB[NLB-1].th]+=2;                                /* only the last name matters */
   for(u32 i=0;i<NTH;i++) if(I[i].tag=='P'){ u32 x=I[i].p,y=I[i].q; if(I[x].tag=='Z'&&USES[x]==1){ u32 a=I[x].p,b=I[x].q; thm*A=&I[a].t,*Y=&I[y].t;
       if(A->l==Y->l&&A->r==Y->r){ PS.cut++; I[i].tag='K'; I[i].q=b; I[i].p=y; I[i].arg=I[x].t.l; I[x].dead=1; USES[x]=0; USES[a]--; } else PS.cutaeq++; } }
   /* unused after that */
