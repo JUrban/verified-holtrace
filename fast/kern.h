@@ -13,6 +13,7 @@
  *  - bl of a node includes the bits of all its free variables. */
 #ifndef KERN_H
 #define KERN_H
+#define AI static inline __attribute__((always_inline))
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,8 +25,13 @@ typedef struct { k32 a,b; k64 bl; } knode;               /* a: kind in the top 3
 #define AMASK ((1u<<27)-1)
 #define PA(n) ((n)->a&AMASK)
 #define PK(n) ((n)->a>>29)
-#define NA(i) PA(KN+(i))
-#define NK(i) PK(KN+(i))
+/* every use of a node passes here; the converter watches what is used */
+#ifndef KTOUCH
+#define KTOUCH(area,line)
+#endif
+AI knode*N_(k32 i);
+#define NA(i) PA(N_(i))
+#define NK(i) PK(N_(i))
 typedef struct { k32 l,r,h,x; } kthm;                    /* l = r, or l if r is 0 */
 typedef struct { k32 op,n,a0,a1; } ktype;                /* op: 2*name or 2*name+1 for a variable; n: arguments, bit 31 if it has type variables */
 typedef struct { k32 st,m; } kval;
@@ -38,30 +44,35 @@ static knode*KN; static k32*KNT;                         /* nodes and their type
 static kthm*KT; static k32*KH; static ktype*KY; static k32*KARG,*KLV; static kval*VM,*TMAP;
 static k32 NC[2],TC[2],HC[2],KNTY,KST,KNV; static k32 EXCL[64];
 static const k32*KP,*KR,*KVARS; static const k64*KB; static k64 BB; static k32 BN;      /* steps, references, variables, hint bits */
-static k64 BV,BT,AV; static k32 bad;
+static k64 BV,BT,AV; static k32 bad; static k32 PB[1<<14],NPB,BD[1<<16],NBD;   /* binders passed, variables with a value */
 static __attribute__((noinline,noreturn,cold)) void kfail(const char*s){ fprintf(stderr,"rejected: %s\n",s); exit(1); }
 #define NEED(c,s) do{ if(__builtin_expect(!(c),0)) kfail(s); }while(0)
-#define AI static inline __attribute__((always_inline))
+
+AI knode*N_(k32 i){ KTOUCH(0,i>>2); return KN+i; }
 AI int okn(k32 i){ return i<NC[0]||(i>=NB&&i<NC[1]); }
 AI int okt(k32 i){ return i<TC[0]||(i>=TB&&i<TC[1]); }
 AI k32 rn(k32 i){ NEED(okn(i),"node"); return i; }
-AI kthm*rt(k32 i){ NEED(okt(i),"theorem"); return KT+i; }
+AI kthm*rt(k32 i){ NEED(okt(i),"theorem"); KTOUCH(1,i>>2); return KT+i; }
 AI k32 hint(void){ if(!BN){ BB=*KB++; BN=32; } k32 h=BB&3; BB>>=2; BN--; return h; }
 static const k32 NLIM[2]={NB-64,MAXI-64},TLIM[2]={TB-64,MAXI-64},HLIM[2]={HB-(1<<17),(1u<<30)};
-AI k32 mk(k32 area,k32 a,k32 b,k32 ty,k32 k,k64 bl){ k32 i=NC[area]++; NEED(i<NLIM[area],"too many nodes"); if(area) NEED(b>=NB&&(a>=NB),"persistent node"); knode*n=KN+i; n->a=a|k<<29; n->b=b; n->bl=bl; KNT[i]=ty; return i; }
+AI k32 mk(k32 area,k32 a,k32 b,k32 ty,k32 k,k64 bl){ k32 i=NC[area]++; NEED(i<NLIM[area],"too many nodes"); if(area) NEED(b>=NB&&(a>=NB),"persistent node"); knode*n=N_(i); n->a=a|k<<29; n->b=b; n->bl=bl; KNT[i]=ty; return i; }
 AI int iseqc(k32 c){ return NK(c)==KCONST&&NA(c)==1; }     /* name 1 is "=" */
-AI int iseq(k32 t,k32*l,k32*r){ knode*n=KN+t; if(PK(n)!=KCOMB) return 0; knode*f=KN+PA(n); if(PK(f)!=KCOMB||!iseqc(PA(f))) return 0; *l=f->b; *r=n->b; return 1; }
+AI int iseq(k32 t,k32*l,k32*r){ knode*n=N_(t); if(PK(n)!=KCOMB) return 0; knode*f=N_(PA(n)); if(PK(f)!=KCOMB||!iseqc(PA(f))) return 0; *l=f->b; *r=n->b; return 1; }
 AI int isterm(k32 t,k32 l,k32 r){ if(!r) return t==l; k32 x,y; return iseq(t,&x,&y)&&x==l&&y==r; }
 
+AI void bound(k32 p){ NEED(NBD<1<<16,"variables"); BD[NBD++]=p; }
+AI void pass(k32 v){ AV|=(*N_(v)).bl; if(NPB<1<<14) PB[NPB]=v; NPB++; }
 /* ---- the slow ways: up to bound names, with types instantiated */
 typedef struct kenv { struct kenv*up; k32 v,w; } kenv;
-static int kfree(k32 v,k32 t){ for(;;){ knode*n=KN+t; if(t==v) return 1; if(!(n->bl&KN[v].bl)||PK(n)<KCOMB) return 0; if(PK(n)==KCOMB){ if(kfree(v,PA(n))) return 1; } else if(PA(n)==v) return 0; t=n->b; } }
+static int kfree(k32 v,k32 t){ for(;;){ knode*n=N_(t); if(t==v) return 1; if(!(n->bl&(*N_(v)).bl)||PK(n)<KCOMB) return 0; if(PK(n)==KCOMB){ if(kfree(v,PA(n))) return 1; } else if(PA(n)==v) return 0; t=n->b; } }
 /* does t have a free variable with a bit in b, other than v? */
-static int kother(k32 t,k64 b,k32 v,kenv*e){ for(;;){ knode*n=KN+t; if(!(n->bl&b)) return 0; if(PK(n)==KVAR){ if(t==v) return 0; for(;e;e=e->up) if(e->v==t) return 0; return 1; } if(PK(n)==KCOMB){ if(kother(PA(n),b,v,e)) return 1; t=n->b; continue; } kenv f={e,PA(n),0}; return kother(n->b,b,v,&f); } }
-static k64 absbl(k32 v,k32 s){ k64 b=KN[v].bl,c=KN[s].bl; if(!(b&c)) return c; if(EXCL[__builtin_ctzll(b)]==1||!kother(s,b,v,0)) c&=~b; return c; }
-static int kaeq(k32 p,k32 t,kenv*e,k64 d){ for(;;){ knode*a=KN+p,*b=KN+t; if(p==t&&!(a->bl&d)) return 1; if(PK(a)!=PK(b)) return 0;
+static int kother(k32 t,k64 b,k32 v,kenv*e){ for(;;){ knode*n=N_(t); if(!(n->bl&b)) return 0; if(PK(n)==KVAR){ if(t==v) return 0; for(;e;e=e->up) if(e->v==t) return 0; return 1; } if(PK(n)==KCOMB){ if(kother(PA(n),b,v,e)) return 1; t=n->b; continue; } kenv f={e,PA(n),0}; return kother(n->b,b,v,&f); } }
+/* has t a free variable? */
+static int kopen(k32 t,kenv*e){ for(;;){ knode*n=N_(t); if(!n->bl) return 0; if(PK(n)==KVAR){ for(;e;e=e->up) if(e->v==t) return 0; return 1; } if(PK(n)==KCOMB){ if(kopen(PA(n),e)) return 1; t=n->b; continue; } kenv f={e,PA(n),0}; return kopen(n->b,&f); } }
+static k64 absbl(k32 v,k32 s){ k64 b=(*N_(v)).bl,c=(*N_(s)).bl; if(!(b&c)) return c; if(EXCL[__builtin_ctzll(b)]==1||!kother(s,b,v,0)) c&=~b; return c; }
+static int kaeq(k32 p,k32 t,kenv*e,k64 d){ for(;;){ knode*a=N_(p),*b=N_(t); if(p==t&&!(a->bl&d)) return 1; if(PK(a)!=PK(b)) return 0;
   if(PK(a)==KCOMB){ if(!kaeq(PA(a),PA(b),e,d)) return 0; p=a->b; t=b->b; continue; }
-  if(PK(a)==KABS){ if(KNT[PA(a)]!=KNT[PA(b)]) return 0; kenv f={e,PA(a),PA(b)}; if(PA(a)!=PA(b)) d|=KN[PA(a)].bl|KN[PA(b)].bl; return kaeq(a->b,b->b,&f,d); }
+  if(PK(a)==KABS){ if(KNT[PA(a)]!=KNT[PA(b)]) return 0; kenv f={e,PA(a),PA(b)}; if(PA(a)!=PA(b)) d|=(*N_(PA(a))).bl|(*N_(PA(b))).bl; return kaeq(a->b,b->b,&f,d); }
   for(;e;e=e->up) if(e->v==p||e->w==t) return e->v==p&&e->w==t;
   return p==t; } }
 static int TI;                                           /* types are instantiated */
@@ -70,14 +81,14 @@ static int tymap(k32 a,k32 b){ if(!(KY[a].n>>31)) return a==b; kval*v=TMAP+a; if
   v->st=KST; v->m=b; return 1; }
 AI int tyok(k32 a,k32 b){ return TI?tymap(a,b):a==b; }
 /* is t the instance of p, up to bound names? e: binders passed in p and t */
-static int gwalk(k32 p,k32 t,kenv*e,k64 d){ for(;;){ knode*a=KN+p,*b=KN+t;
+static int gwalk(k32 p,k32 t,kenv*e,k64 d){ for(;;){ knode*a=N_(p),*b=N_(t);
   if(PK(a)==KVAR){ for(kenv*f=e;f;f=f->up){ if(f->v==p) return f->w==t; if(f->w==t) return 0; }
-    if(a->bl&BV){ kval*v=VM+a->b; for(kenv*f=e;f;f=f->up) if(kfree(f->w,t)) return 0; if(v->st==KST) return v->m==t||kaeq(v->m,t,0,0); if(KNT[p]!=KNT[t]) return 0; v->st=KST; v->m=t; BT|=b->bl; return 1; }
+    if(a->bl&BV){ kval*v=VM+a->b; for(kenv*f=e;f;f=f->up) if(kfree(f->w,t)) return 0; if(v->st==KST) return v->m==t||kaeq(v->m,t,0,0); if(KNT[p]!=KNT[t]) return 0; v->st=KST; v->m=t; BT|=b->bl; bound(p); return 1; }
     return TI?PK(b)==KVAR&&PA(a)==PA(b)&&tymap(KNT[p],KNT[t]):p==t; }
   if(!TI&&p==t&&!(a->bl&(BV|d))) return 1;
   if(PK(a)!=PK(b)) return 0;
   if(PK(a)==KCOMB){ if(!gwalk(PA(a),PA(b),e,d)) return 0; p=a->b; t=b->b; continue; }
-  if(PK(a)==KABS){ if(!tyok(KNT[PA(a)],KNT[PA(b)])) return 0; kenv f={e,PA(a),PA(b)}; if(PA(a)!=PA(b)) d|=KN[PA(a)].bl|KN[PA(b)].bl; return gwalk(a->b,b->b,&f,d); }
+  if(PK(a)==KABS){ if(!tyok(KNT[PA(a)],KNT[PA(b)])) return 0; kenv f={e,PA(a),PA(b)}; if(PA(a)!=PA(b)) d|=(*N_(PA(a))).bl|(*N_(PA(b))).bl; return gwalk(a->b,b->b,&f,d); }
   return p==t||(PK(a)==KCONST&&PA(a)==PA(b)&&tyok(KNT[p],KNT[t])); } }
 /* for an equation the file gives the term */
 AI int gwalkc(k32 p,kthm*y){ if(!y->r) return gwalk(p,y->l,0,0); k32 t=rn(*KP++); return isterm(t,y->l,y->r)&&gwalk(p,t,0,0); }
@@ -85,84 +96,88 @@ AI int gwalkc(k32 p,kthm*y){ if(!y->r) return gwalk(p,y->l,0,0); k32 t=rn(*KP++)
 /* ---- instances, the fast way: nothing is captured. walk() is up to bound names.
  * The substitution: a variable whose bit is in BV goes to its value, which is
  * fixed when it is met first; other variables stay. At the end no binder that
- * was passed (AV) may have a bit in BV or in a value (BT). */
+ * was passed (AV) may have a bit in BV or in a value (BT), or else the binders
+ * are looked at one by one. */
 static __attribute__((noinline,cold)) int walkslow(k32 p,k32 t){ return gwalk(p,t,0,0); }
 static __attribute__((noinline,cold)) int differ(k32 p,k32 t){ return !kaeq(p,t,0,0); }
-AI void walkvar(k32 p,knode*a,k32 t){ kval*v=VM+a->b; if(v->st==KST){ if(__builtin_expect(v->m!=t,0)) bad|=differ(v->m,t); } else { v->st=KST; v->m=t; BT|=KN[t].bl; bad|=KNT[p]^KNT[t]; } }
+AI void walkvar(k32 p,knode*a,k32 t){ kval*v=VM+a->b; if(v->st==KST){ if(__builtin_expect(v->m!=t,0)) bad|=differ(v->m,t); } else { v->st=KST; v->m=t; BT|=(*N_(t)).bl; bad|=KNT[p]^KNT[t]; bound(p); } }
 /* is the child a leaf: without variables to replace, or one of them? */
 #define WLEAF(p,a,t) if(!((a)->bl&BV)){ if(__builtin_expect((p)!=(t),0)) bad|=differ(p,t); } else if(PK(a)==KVAR) walkvar(p,a,t); else
 static void walkin(k32 p,knode*a,k32 t);
-AI void walk(k32 p,k32 t){ knode*a=KN+p; WLEAF(p,a,t) walkin(p,a,t); }
+AI void walk(k32 p,k32 t){ knode*a=N_(p); WLEAF(p,a,t) walkin(p,a,t); }
 /* p is an application or abstraction with something to replace */
-static void walkin(k32 p,knode*a,k32 t){ for(;;){ knode*b=KN+t; if(__builtin_expect((a->a^b->a)>>29,0)){ bad=1; return; }
-  if(PK(a)==KCOMB){ k32 x=PA(a),y=PA(b); knode*c=KN+x; WLEAF(x,c,y) walkin(x,c,y); }
-  else { if(__builtin_expect(a->a!=b->a,0)){ bad|=!walkslow(p,t); return; } AV|=KN[PA(a)].bl; }
-  p=a->b; t=b->b; a=KN+p; WLEAF(p,a,t) continue; return; } }
-AI k32 valof(k32 p,knode*a){ kval*v=VM+a->b; if(v->st==KST) return v->m; v->st=KST; v->m=p; BT|=a->bl; return p; }
+static void walkin(k32 p,knode*a,k32 t){ for(;;){ knode*b=N_(t); if(__builtin_expect((a->a^b->a)>>29,0)){ bad=1; return; }
+  if(PK(a)==KCOMB){ k32 x=PA(a),y=PA(b); knode*c=N_(x); WLEAF(x,c,y) walkin(x,c,y); }
+  else { if(__builtin_expect(a->a!=b->a,0)){ bad|=!walkslow(p,t); return; } pass(PA(a)); }
+  p=a->b; t=b->b; a=N_(p); WLEAF(p,a,t) continue; return; } }
+AI k32 valof(k32 p,knode*a){ kval*v=VM+a->b; if(v->st==KST) return v->m; v->st=KST; v->m=p; BT|=a->bl; bound(p); return p; }
 static k32 buildin(k32 p,knode*a);
-AI k32 build(k32 p){ knode*a=KN+p; if(!(a->bl&BV)) return p; if(PK(a)==KVAR) return valof(p,a); return buildin(p,a); }
+AI k32 build(k32 p){ knode*a=N_(p); if(!(a->bl&BV)) return p; if(PK(a)==KVAR) return valof(p,a); return buildin(p,a); }
 static k32 buildin(k32 p,knode*a){ k32 h=hint(); if(h&2){ k32 t=rn(*KR++); walkin(p,a,t); return t; }
-  if(PK(a)==KCOMB){ k32 x=build(PA(a)),y=build(a->b); return mk(h&1,x,y,KNT[p],KCOMB,KN[x].bl|KN[y].bl); }
-  AV|=KN[PA(a)].bl; k32 y=build(a->b); return mk(h&1,PA(a),y,KNT[p],KABS,KN[y].bl&(a->bl|BT)); }
+  if(PK(a)==KCOMB){ k32 x=build(PA(a)),y=build(a->b); return mk(h&1,x,y,KNT[p],KCOMB,(*N_(x)).bl|(*N_(y)).bl); }
+  k32 v=PA(a); pass(v); k32 y=build(a->b); k64 b=(*N_(y)).bl&(a->bl|BT),c=(*N_(v)).bl; if(__builtin_expect(!!(b&c),0)&&EXCL[__builtin_ctzll(c)]==1) b&=~c; return mk(h&1,v,y,KNT[p],KABS,b); }
 /* the sides of a pattern that is an equation, maybe only after instantiation */
-AI int split(k32 p,k32*l,k32*r){ knode*a=KN+p; if(PK(a)!=KCOMB) return 0; knode*f=KN+PA(a); if(PK(f)!=KCOMB) return 0; k32 c=PA(f); *l=f->b; *r=a->b; if(iseqc(c)) return 1; knode*q=KN+c; return PK(q)==KVAR&&(q->bl&BV)&&VM[q->b].st==KST&&iseqc(VM[q->b].m); }
+AI int split(k32 p,k32*l,k32*r){ knode*a=N_(p); if(PK(a)!=KCOMB) return 0; knode*f=N_(PA(a)); if(PK(f)!=KCOMB) return 0; k32 c=PA(f); *l=f->b; *r=a->b; if(iseqc(c)) return 1; knode*q=N_(c); return PK(q)==KVAR&&(q->bl&BV)&&VM[q->b].st==KST&&iseqc(VM[q->b].m); }
 /* pattern p against a conclusion */
-AI void walkc(k32 p,kthm*y){ if(!y->r){ walk(p,y->l); return; } knode*a=KN+p; if(PK(a)==KVAR){ kval*v=VM+a->b; bad|=!(a->bl&BV)||v->st!=KST||!isterm(v->m,y->l,y->r); return; }
+AI void walkc(k32 p,kthm*y){ if(!y->r){ walk(p,y->l); return; } knode*a=N_(p); if(PK(a)==KVAR){ kval*v=VM+a->b; bad|=!(a->bl&BV)||v->st!=KST||!isterm(v->m,y->l,y->r); return; }
   k32 l,r; if(!split(p,&l,&r)){ bad=1; return; } walk(l,y->l); walk(r,y->r); }
 
 /* ---- sets of hypotheses: 0, a node with bit 31 set, or a place in KH: length, bits (2 words), nodes */
 #define ONE (1u<<31)
 static k32 W[1<<16],WN,WS,WD;                            /* collected nodes; WS: a set equal to them unless WD */
-AI const k32*elems(k32 h,k32*n,k32*one){ if(h&ONE){ *one=h&~ONE; *n=1; return one; } if(!h){ *n=0; return one; } *n=KH[h]; return KH+h+3; }
-AI k64 setbl(k32 h){ return !h?0:h&ONE?KN[h&~ONE].bl:*(k64*)(KH+h+1); }
+AI const k32*elems(k32 h,k32*n,k32*one){ if(h&ONE){ *one=h&~ONE; *n=1; return one; } if(!h){ *n=0; return one; } KTOUCH(2,h>>4); *n=KH[h]; return KH+h+3; }
+AI k64 setbl(k32 h){ return !h?0:h&ONE?(*N_(h&~ONE)).bl:*(k64*)(KH+h+1); }
 AI void wadd(k32 t){ for(k32 i=0;i<WN;i++) if(W[i]==t) return; NEED(WN<1<<16,"hypotheses"); W[WN++]=t; WD=1; }
 static void wset(k32 h){ k32 n,one; if(!h||(h==WS&&!WD)) return; const k32*e=elems(h,&n,&one); if(!WN){ memcpy(W,e,4*n); WN=n; WS=h; WD=0; return; } k32 m=WN; for(k32 i=0;i<n;i++) wadd(e[i]); if(WN>m&&WN==n){ WS=h; WD=0; } }
 AI void wstart(void){ WN=0; WS=0; WD=0; }
 AI k32 wend(k32 area){ if(!WN) return 0; if(WN==1){ if(area) NEED(W[0]>=NB,"persistent set"); return W[0]|ONE; } if(!WD&&(!area||WS>=HB)) return WS;
-  k32 h=HC[area]; NEED(h<HLIM[area],"too many hypotheses"); HC[area]+=(WN+5)&~1u; k64 b=0; KH[h]=WN; for(k32 i=0;i<WN;i++){ k32 t=W[i]; if(area) NEED(t>=NB,"persistent set"); KH[h+3+i]=t; b|=KN[t].bl; } memcpy(KH+h+1,&b,8); return h; }
+  k32 h=HC[area]; NEED(h<HLIM[area],"too many hypotheses"); HC[area]+=(WN+5)&~1u; k64 b=0; KH[h]=WN; for(k32 i=0;i<WN;i++){ k32 t=W[i]; if(area) NEED(t>=NB,"persistent set"); KH[h+3+i]=t; b|=(*N_(t)).bl; } memcpy(KH+h+1,&b,8); return h; }
 AI k32 psets(k32 h,k32 area){ if(area&&h){ if(h&ONE) NEED((h&~ONE)>=NB,"persistent set"); else if(h<HB){ wstart(); wset(h); return wend(1); } } return h; }
 AI void newthm(k32 area,k32 l,k32 r,k32 h){ k32 i=TC[area]++; NEED(i<TLIM[area],"too many theorems"); if(area) NEED(l>=NB&&(!r||r>=NB),"persistent theorem"); KT[i]=(kthm){l,r,h,0}; }
 AI void newthmn(k32 area,k32 t,k32 h){ k32 l=t,r=0; iseq(t,&l,&r); newthm(area,l,r,h); }
 AI k32 uni2(k32 a,k32 b,k32 area){ if(a==b||!b) return psets(a,area); if(!a) return psets(b,area); wstart(); wset(a); wset(b); return wend(area); }
 /* comb or abs of given children: made, or found where the file says */
-AI k32 comb(k32 x,k32 y){ ktype*f=KY+KNT[x]; NEED(f->op==4&&f->a0==KNT[y],"application"); k32 h=hint(); if(h&2){ k32 t=rn(*KR++); knode*n=KN+t; NEED(PK(n)==KCOMB&&PA(n)==x&&n->b==y,"application"); return t; } return mk(h&1,x,y,f->a1,KCOMB,KN[x].bl|KN[y].bl); }
-AI k32 absn(k32 v,k32 s,k32 ty){ k32 h=hint(); if(h&2){ k32 t=rn(*KR++); knode*n=KN+t; NEED(PK(n)==KABS&&PA(n)==v&&n->b==s,"abstraction"); return t; } return mk(h&1,v,s,ty,KABS,absbl(v,s)); }
+AI k32 comb(k32 x,k32 y){ ktype*f=KY+KNT[x]; NEED(f->op==4&&f->a0==KNT[y],"application"); k32 h=hint(); if(h&2){ k32 t=rn(*KR++); knode*n=N_(t); NEED(PK(n)==KCOMB&&PA(n)==x&&n->b==y,"application"); return t; } return mk(h&1,x,y,f->a1,KCOMB,(*N_(x)).bl|(*N_(y)).bl); }
+AI k32 absn(k32 v,k32 s,k32 ty){ k32 h=hint(); if(h&2){ k32 t=rn(*KR++); knode*n=N_(t); NEED(PK(n)==KABS&&PA(n)==v&&n->b==s,"abstraction"); return t; } return mk(h&1,v,s,ty,KABS,absbl(v,s)); }
 AI int isfun(k32 f,k32 a,k32 b){ ktype*y=KY+f; return y->op==4&&y->a0==a&&y->a1==b; }        /* name 2 is "fun" */
 #define PERS_ (1u<<31)
 #include "kdefs.h"
 
 /* flags in the second word of a step */
 #define PERS (1u<<31)
-AI void pairs(k32 n){ for(k32 i=0;i<n;i++){ k32 v=rn(KP[0]),t=rn(KP[1]); KP+=2; knode*a=KN+v; NEED(PK(a)==KVAR&&KNT[v]==KNT[t],"pair"); VM[a->b]=(kval){KST,t}; BV|=a->bl; BT|=KN[t].bl; } }
+AI void pairs(k32 n){ for(k32 i=0;i<n;i++){ k32 v=rn(KP[0]),t=rn(KP[1]); KP+=2; knode*a=N_(v); NEED(PK(a)==KVAR&&KNT[v]==KNT[t],"pair"); VM[a->b]=(kval){KST,t}; BV|=a->bl; BT|=(*N_(t)).bl; bound(v); } }
 #ifdef KDEBUG
 #define GOK(x) do{ int o_=(x); if(!o_) fprintf(stderr,"failed: %s\n",#x); ok&=o_; }while(0)
 #else
 #define GOK(x) ok&=(x)
 #endif
-AI void kapp(k32 x,k32 y){ k32 ar=y>>31; y=rn(y&~PERS); rn(x); ktype*f=KY+KNT[x]; NEED(f->op==4&&f->a0==KNT[y],"application"); mk(ar,x,y,f->a1,KCOMB,KN[x].bl|KN[y].bl); }
+/* A binder that was passed has a bit in BV or BT. It may still be another
+ * variable: it must stay as it is and not be free in the value of another one. */
+static __attribute__((noinline)) int nocapture(void){ if(NPB>1<<14) return 0; for(k32 i=0;i<NPB;i++){ k32 v=PB[i]; if(!((*N_(v)).bl&(BV|BT))) continue; kval*x=VM+(*N_(v)).b; if(x->st==KST&&x->m!=v) return 0; for(k32 j=0;j<NBD;j++) if(BD[j]!=v&&kfree(v,VM[(*N_(BD[j])).b].m)) return 0; } return 1; }
+AI void kapp(k32 x,k32 y){ k32 ar=y>>31; y=rn(y&~PERS); rn(x); ktype*f=KY+KNT[x]; NEED(f->op==4&&f->a0==KNT[y],"application"); mk(ar,x,y,f->a1,KCOMB,(*N_(x)).bl|(*N_(y)).bl); }
 AI void kstep(k32 w){ k32 x=w>>5;
   switch(w&31){
   case O_COMB: { do{ k32 a=*KP++; kapp(a,*KP++); }while(x--); return; }                     /* x+1 applications */
   case O_ABS: { k32 y=*KP++,ar=y>>31,ty=*KP++; y=rn(y&~PERS); rn(x); NEED(NK(x)==KVAR&&ty<KNTY&&isfun(ty,KNT[x],KNT[y]),"abstraction"); mk(ar,x,y,ty,KABS,absbl(x,y)); return; }
-  case O_LEM: { kthm*L=rt(x); k32 f=*KP++,ar=f>>31,np=f&0xffff; KST++; bad=0; AV=BT=0; BV=0; if(f&1<<30){ memcpy(&BV,KP,8); KP+=2; } pairs(np); wstart(); k32 n,one; const k32*e=elems(L->h,&n,&one); const k32*q=KP; KP+=n;
+  case O_LEM: { kthm*L=rt(x); k32 f=*KP++,ar=f>>31,np=f&0xffff; KST++; bad=0; AV=BT=0; BV=0; NPB=NBD=0; if(f&1<<30){ memcpy(&BV,KP,8); KP+=2; } pairs(np); wstart(); k32 n,one; const k32*e=elems(L->h,&n,&one); const k32*q=KP; KP+=n;
       for(k32 i=0;i<n;i++) if(q[i]!=~0u){ kthm*y=rt(q[i]); walkc(e[i],y); wset(y->h); }
       k32 l=L->l,r=L->r; if(f&1<<29){ kthm*y=rt(*KP++); if(!r) NEED(split(l,&l,&r),"equation"); walkc(l,y); wset(y->h); l=r; r=0; iseq(l,&l,&r); }
       k32 nl=build(l),nr=r?build(r):0;
       for(k32 i=0;i<n;i++) if(q[i]==~0u){ k32 t=build(e[i]); if(!WN){ W[0]=t; WN=1; WS=t|ONE; WD=0; } else wadd(t); }
-      NEED(!(bad|!!(AV&(BV|BT))),"lemma"); k32 h=wend(ar); if(r) newthm(ar,nl,nr,h); else newthmn(ar,nl,h); return; }
-  case O_LEMS: { kthm*L=rt(x); k32 f=*KP++,ar=f>>31,np=f&0xffff; KST++; BV=BT=0; pairs(np); wstart(); k32 n,one; const k32*e=elems(L->h,&n,&one); int ok=1;
+      NEED(!bad&&(!(AV&(BV|BT))||nocapture()),"lemma"); k32 h=wend(ar); if(r) newthm(ar,nl,nr,h); else newthmn(ar,nl,h); return; }
+  case O_LEMS: { kthm*L=rt(x); k32 f=*KP++,ar=f>>31,np=f&0xffff; KST++; BV=BT=0; NBD=0; pairs(np); wstart(); k32 n,one; const k32*e=elems(L->h,&n,&one); int ok=1;
       for(k32 i=0;i<n;i++){ k32 y=*KP++; if(y&PERS){ y=rn(y&~PERS); GOK(gwalk(e[i],y,0,0)); wadd(y); WD=1; } else { kthm*Y=rt(y); GOK(gwalkc(e[i],Y)); wset(Y->h); } }
       k32 l=L->l,r=L->r; if(f&1<<29){ kthm*y=rt(*KP++); if(!r){ /* the file gives the equation */ k32 q=rn(*KP++),t=rn(*KP++); NEED(gwalk(l,q,0,0)&&iseq(q,&l,&r)&&isterm(t,y->l,y->r)&&kaeq(l,t,0,0),"equation"); wset(y->h); WD=1; k32 h=wend(ar); newthmn(ar,r,h); return; } GOK(gwalkc(l,y)); wset(y->h); l=r; r=0; iseq(l,&l,&r); }
       k32 nl=rn(*KP++); GOK(gwalk(l,nl,0,0)); k32 nr=0; if(r){ nr=rn(*KP++); GOK(gwalk(r,nr,0,0)); } NEED(ok,"lemma"); WD=1; k32 h=wend(ar); if(r) newthm(ar,nl,nr,h); else newthmn(ar,nl,h); return; }
   case O_EQ: { kthm*a=rt(x); k32 y=*KP++,ar=y>>31; kthm*b=rt(y&~PERS); NEED(a->r&&b->r,"equation"); k32 l=comb(a->l,b->l),r=a->l==a->r&&b->l==b->r?l:comb(a->r,b->r); newthm(ar,l,r,uni2(a->h,b->h,ar)); return; }
-  case O_FUN: { kthm*a=rt(x); k32 v=*KP++,ar=v>>31,ty=*KP++; v=rn(v&~PERS); NEED(a->r&&NK(v)==KVAR&&ty<KNTY&&isfun(ty,KNT[v],KNT[a->l]),"abstraction"); if(setbl(a->h)&KN[v].bl){ k32 n,one; const k32*e=elems(a->h,&n,&one); for(k32 i=0;i<n;i++) NEED(!kfree(v,e[i]),"free variable"); }
+  case O_FUN: { kthm*a=rt(x); k32 v=*KP++,ar=v>>31,ty=*KP++; v=rn(v&~PERS); NEED(a->r&&NK(v)==KVAR&&ty<KNTY&&isfun(ty,KNT[v],KNT[a->l]),"abstraction"); if(setbl(a->h)&(*N_(v)).bl){ k32 n,one; const k32*e=elems(a->h,&n,&one); for(k32 i=0;i<n;i++) NEED(!kfree(v,e[i]),"free variable"); }
       k32 l=absn(v,a->l,ty),r=a->l==a->r?l:absn(v,a->r,ty); newthm(ar,l,r,psets(a->h,ar)); return; }
   case O_TRANS: { kthm*a=rt(x); k32 y=*KP++,ar=y>>31; kthm*b=rt(y&~PERS); NEED(a->r&&b->r&&(a->r==b->l||kaeq(a->r,b->l,0,0)),"transitivity"); newthm(ar,a->l,b->r,uni2(a->h,b->h,ar)); return; }
   case O_DED: { kthm*a=rt(x); k32 y=*KP++,ar=y>>31; kthm*b=rt(y&~PERS); k32 p=rn(*KP++),q=*KP++,al=q>>31; q=rn(q&~PERS); NEED(isterm(p,a->l,a->r)&&isterm(q,b->l,b->r),"deduction"); wstart(); k32 n,one; const k32*e=elems(a->h,&n,&one);
       for(k32 i=0;i<n;i++) if(e[i]!=q&&!(al&&kaeq(e[i],q,0,0))) wadd(e[i]); e=elems(b->h,&n,&one); for(k32 i=0;i<n;i++) if(e[i]!=p&&!(al&&kaeq(e[i],p,0,0))) wadd(e[i]); WD=1; k32 h=wend(ar); newthm(ar,p,q,h); return; }
   case O_REFL: { k32 ar=*KP++>>31; rn(x); newthm(ar,x,x,0); return; }
   case O_ASM: { k32 ar=*KP++>>31; rn(x); NEED(KNT[x]==0,"assumption"); if(ar) NEED(x>=NB,"persistent set"); newthmn(ar,x,x|ONE); return; }
-  case O_BETA: { k32 ar=*KP++>>31; rn(x); knode*n=KN+x,*f=KN+PA(n); NEED(PK(n)==KCOMB&&PK(f)==KABS&&PA(f)==n->b,"beta"); newthm(ar,x,f->b,0); return; }
+  case O_BETA: { k32 ar=*KP++>>31; rn(x); knode*n=N_(x),*f=N_(PA(n)); NEED(PK(n)==KCOMB&&PK(f)==KABS&&PA(f)==n->b,"beta"); newthm(ar,x,f->b,0); return; }
   case O_RESET: NC[0]=1; TC[0]=0; HC[0]=2; return;
   default: krare(w); } }
 #ifdef KTIME
@@ -172,5 +187,8 @@ static k64 KCY[64],KCN[64];
 #else
 #define TIMED(x) x
 #endif
-static void krun(void){ while(KP<KPEND){ k32 w=*KP++; TIMED(kstep(w)); NEED(KP<=KPEND&&KR<=KREND&&KB<=KBEND,"end of a section"); } NEED(KFINAL!=~0u,"no theorem"); }
+/* Every PFN steps: lines that will be used soon. Any list is fine. */
+#define PFN 8
+AI void kprefetch(void){ if(KF>=KFEND) return; k32 n=*KF++; NEED(n<=(k64)(KFEND-KF),"prefetch"); static k8*base[4]; if(!base[0]){ base[0]=(k8*)KN; base[1]=(k8*)KT; base[2]=(k8*)KH; base[3]=(k8*)KNT; } while(n--){ k32 w=*KF++; __builtin_prefetch(base[w>>30]+((k64)(w<<2)<<4)); } }
+static void krun(void){ k32 c=0; while(KP<KPEND){ if(!(c++%PFN)) kprefetch(); k32 w=*KP++; TIMED(kstep(w)); NEED(KP<=KPEND&&KR<=KREND&&KB<=KBEND,"end of a section"); } NEED(KFINAL!=~0u,"no theorem"); }
 #endif
