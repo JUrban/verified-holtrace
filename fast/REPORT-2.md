@@ -34,9 +34,10 @@ took 0.963 s and, with 4 KB pages, 1.008 s, also in 15 runs.
 Commit d2be544; c3179c3 differs only in how the program gets its stack. Linux 7.0.0-44,
 gcc 13.3.0. The level drifts between series: later ones gave 1.63 and 1.66 s.
 
-For comparison on the Xeon: `holtrace-statements` (verified) 14.5 s without the goal
-and with 4 KB pages, `holtrace-opt validate` (verified) 18.6 s, the C checker 25.0 s. Those
-times are for the original trace.
+For comparison on the Xeon, the same proof written as HOLTrace text (`exp`, with claims
+added): `holtrace-statements` (verified) with the goals file 15.9 s, the C checker 23.0 s;
+without claims, `holtrace-opt validate` (verified) 17.5 s. One run each, 4 KB pages. For
+`flt-atg-opt.50`, medians of 3: 14.5 s without the goal, 25.0 s and 18.6 s.
 
 There is no time from a Zen 4 or from ARM hardware yet.
 

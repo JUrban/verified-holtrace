@@ -13,8 +13,8 @@ the three axioms, whole process, one thread, file in the page cache, 0.35 GB:
 | Intel Core Ultra 7 258V (notebook) | **0.90 s** | 0.93 s |
 | Xeon Platinum 8173M | 1.60 s | 1.69 s |
 
-On the same Xeon core the verified `holtrace-statements` takes 14.5 s for the
-original trace.
+On the same Xeon core the verified `holtrace-statements` takes 15.9 s for the same
+proof, written as HOLTrace text, with the same goals file.
 
 * The checker is a small C program and **not verified**. An earlier version had
   soundness bugs that we found by review.
