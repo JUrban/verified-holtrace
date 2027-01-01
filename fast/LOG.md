@@ -281,3 +281,8 @@ Fixed: a step is refused if it passes more than 2^14 binders (the counter stays 
 The random damage tests (over 100,000 copies) had not found any of this.
 
 The FLT proof itself is not in doubt: the verified checkers accept the exported steps.
+
+All checks again with the fixed kernel (934d5c8): the three independent checkers accept the
+export, Hanno's files, 20,000 damaged copies of the small proof, 200 of FLT, 300 of the goals
+file: nothing wrong. Xeon, 7 alternating runs: 1.628 s (1.582 to 1.672) with goal and huge
+pages, 1.734 s with 4 KB pages; the unfixed kernel 1.662 s (1.605 to 1.666).

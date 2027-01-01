@@ -38,6 +38,7 @@ took 0.963 s and, with 4 KB pages, 1.008 s, also in 15 runs.
 
 Commit d2be544; c3179c3 differs only in how the program gets its stack. Linux 7.0.0-44,
 gcc 13.3.0. The level drifts between series: later ones gave 1.63 and 1.66 s.
+The fixed version (934d5c8) took 1.63 s, and c3179c3's kernel 1.66 s, in one series of 7.
 
 For comparison on the Xeon, the same proof written as HOLTrace text (`exp`, with claims
 added): `holtrace-statements` (verified) with the goals file 15.9 s, the C checker 23.0 s;
@@ -74,11 +75,11 @@ the argument why it is sound.
 | The same with claims, `holtrace-statements --expect 1` with the goal | accepted |
 | The same, C `holtrace-verify` | verified, 11,909,776 inferences |
 | Hanno's 160 test files | 121 of 121 invalid refused; 19 of 39 valid accepted, the others have claims, which `conv` does not read |
-| 85 false and 23 true small proofs, 5 goals files (`attack.py`) | all as expected |
+| 87 false and 23 true small proofs, 5 goals files (`attack.py`) | all as expected |
 | 20,000 damaged copies of a small proof, 200 of FLT | none accepted without a valid export |
 | 300 damaged goals files | none accepted with another statement |
 
-These numbers are for commit d2be544. They are being repeated with the fixed kernel.
+All of this is with the fixed kernel (934d5c8) and the present proof file (seeds 51, 5, 8).
 
 `prune` drops the type `tybit1` and 25 definitions that the theorem does not
 need, so the last two checkers see 98 type definitions and not 99.
