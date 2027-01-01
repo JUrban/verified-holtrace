@@ -4,6 +4,12 @@ For Astra, and for discussion. Nothing here has been started, and no part of the
 checker in this directory has been proved. `FORMAT.md` has the format and the
 informal argument. The proofs, and the choices, are Astra's.
 
+**Use commit 934d5c8 or later, and wait for the second review.** All versions up to
+ba1110b accepted files that prove `F`. A second reader found two holes, both because a
+number did not fit: a 32-bit counter of binders wrapped, and names beyond 27 bits looked
+the same. `REPORT-2.md` lists all holes so far. The argument about substitution was
+right; the code did not implement it for very large inputs.
+
 ## What could be the theorem
 
 The same kind as [HT_TYPED_MACHINE](../proof/typed_assembly.ml): for all bytes of the
@@ -47,14 +53,28 @@ arbitrary stream, so the difficult mathematics is free of bits and addresses:
   "different" is used to accept.
 
 **2. The data layout.** Nodes of 16 bytes, types in a separate array, theorems of 16
-bytes, sets of hypotheses. Each array only grows, apart from the reset.
+bytes, sets of hypotheses. Each array only grows, apart from the reset. *This layer is not
+routine: the last two holes were here.* It needs one more invariant, "every stored number
+fits": a name in 27 bits, a node in 27, twice a name in 32, each place inside its array.
+`FORMAT.md` has the list under "Limits". Suggestions:
+
+* Let the abstract kernel use unbounded numbers, and a plain set for the binders that were
+  passed. Then the limits appear only in the step from layer 1 to 2, where each one
+  becomes a proof obligation that cannot be forgotten.
+* Terms share subterms, so **the number of visits is not bounded by the size of the file**:
+  2 KB can give 2^32 visits. Any counter of visits must stop at a limit or refuse. The same
+  holds for a step counter in the proof that the program returns: use the order in which
+  nodes are made, not their number.
+* Refuse at the limit, where the number is made, rather than test for it later. The hole
+  was a later test of a number that had wrapped by then.
 
 **3. The machine code.** As now, with the s2n-bignum model.
 
 ## What the machine version must do and this one does not
 
-* **Bound the recursion.** Here a term that is too deep crashes the program. A proof
-  needs a depth counter with a refusal, or a stack of its own with a bound.
+* **Bound the recursion.** Here a term that is too deep crashes the program at a guard
+  page below the stack, which was missing until 934d5c8. A proof needs a depth counter with
+  a refusal, or a stack of its own with a bound.
 * **Return instead of ending the process** when it refuses.
 * **Say what memory it needs.** The sizes are in the header of the file, but the number
   of nodes is only known at the end. A limit in the header, checked when a node is
@@ -86,7 +106,9 @@ PROVE_HYP steps, which may be easier to prove first.
 2. The substitution lemma, then LEM and LEMS.
 3. Run the abstract kernel on `prime.ls`, to see that it accepts a real proof.
 4. The layout, and then the code, one step at a time. `attack.py` and the damaged
-   copies (`tests.py`) can test each version before it is proved.
+   copies (`tests.py`) can test each version before it is proved. `attack.py` has both
+   files that gave `F`, cut down to the false step. Random damage found none of the holes
+   in the kernel, so it is no replacement for a reading.
 
 ## Questions
 
