@@ -259,6 +259,15 @@ def tinst_other_name(): s=Asm(vars=[('x',A,0),('y',B,1)]); return s.end(s.tinst(
 @bad
 def tinst_captures():
     s=Asm(vars=[('x',A,0),('x',B,1)],types=[fn(A,B),fn(B,B)]); a=s.abs(s.v[('x',A)],s.v[('x',B)],fn(A,B)); b=s.abs(s.v[('x',B)],s.v[('x',B)],fn(B,B)); return s.end(s.tinst(s.refl(a),[(A,B)],[b,b]))
+@good
+def tinst_merges_free():                                 # x:A and x:bool become one free variable: allowed
+    s=Asm(vars=[('x',A,0),('x',B,1),('f',fn(A,B,B),2),('f',fn(B,B,B),3)],types=[fn(B,B)]); t=s.comb(s.comb(s.v[('f',fn(A,B,B))],s.v[('x',A)]),s.v[('x',B)]); u=s.comb(s.comb(s.v[('f',fn(B,B,B))],s.v[('x',B)]),s.v[('x',B)]); return s.end(s.tinst(s.refl(t),[(A,B)],[u,u]))
+@bad
+def tinst_captures_deep():                               # \x:A. f x (x:bool), where the free x is caught
+    s=Asm(vars=[('x',A,0),('x',B,1),('f',fn(A,B,B),2),('f',fn(B,B,B),3)],types=[fn(A,B),fn(B,B)]); t=s.abs(s.v[('x',A)],s.comb(s.comb(s.v[('f',fn(A,B,B))],s.v[('x',A)]),s.v[('x',B)]),fn(A,B)); u=s.abs(s.v[('x',B)],s.comb(s.comb(s.v[('f',fn(B,B,B))],s.v[('x',B)]),s.v[('x',B)]),fn(B,B)); return s.end(s.tinst(s.refl(t),[(A,B)],[u,u]))
+@bad
+def tinst_swaps():                                       # the two sides of an application are not exchanged
+    s=Asm(vars=[('x',A,0),('y',A,1),('x',B,2),('y',B,3),('f',fn(A,A,B),4),('f',fn(B,B,B),5)]); t=s.comb(s.comb(s.v[('f',fn(A,A,B))],s.v[('x',A)]),s.v[('y',A)]); u=s.comb(s.comb(s.v[('f',fn(B,B,B))],s.v[('y',B)]),s.v[('x',B)]); return s.end(s.tinst(s.refl(t),[(A,B)],[u,u]))
 @bad
 def tinst_no_variable(): s=Asm(vars=[('x',A,0),('x',B,1)]); return s.end(s.tinst(s.refl(s.v[('x',B)]),[(B,A)],[s.v[('x',A)]]*2))
 # ---- definitions

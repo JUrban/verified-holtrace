@@ -12,13 +12,20 @@ static void ktyvars(k32 t){ ktype*x=KY+t; if(!(x->n>>31)||TMAP[t].st==KST) retur
 static void ktmvars(k32 t){ for(;;){ knode*n=N_(t); if(PK(n)==KCOMB){ ktmvars(PA(n)); t=n->b; continue; } ktyvars(PK(n)==KABS?KNT[PA(n)]:KNT[t]); if(PK(n)!=KABS) return; t=n->b; } }
 static int nmcmp(k32 a,k32 b){ kname*x=KM+a,*y=KM+b; k32 n=x->len<y->len?x->len:y->len; int c=memcmp(x->p,y->p,n); return c?c:(x->len>y->len)-(x->len<y->len); }
 AI void setnode(k32 i,k32 a,k32 b,k32 ty,k32 k,k64 bl){ (*N_(i))=(knode){a|k<<29,b,bl}; KNT[i]=ty; }
+/* Is t the instance of p, with types only? Quick and without the binders: no two
+ * variables may become the same one, in the whole theorem, so none is captured.
+ * VM has the variable that became the one with this number. A no is no answer. */
+AI int tleaf(k32 p,knode*a,k32 t,knode*b){ if(PA(a)!=PA(b)||!tymap(KNT[p],KNT[t])) return 0; if(PK(a)==KCONST) return 1; kval*v=VM+b->b; if(v->st==KST) return v->m==p; v->st=KST; v->m=p; return 1; }
+static int twalk(k32 p,k32 t){ for(;;){ knode*a=N_(p),*b=N_(t); if((a->a^b->a)>>29) return 0; if(PK(a)<KCOMB) return tleaf(p,a,t,b);
+  k32 x=PA(a),y=PA(b); knode*c=N_(x),*d=N_(y); if(PK(c)<KCOMB){ if(PK(c)!=PK(d)||!tleaf(x,c,y,d)) return 0; } else if(!twalk(x,y)) return 0; p=a->b; t=b->b; } }
 static void krare(k32 w){ k32 x=w>>5;
   switch(w&31){
   case O_CONST: { k32 y=*KP++,ar=y>>31; y&=~PERS_; NEED(x<KNM&&y<KNTY&&KM[x].cty&&KLV[y]<=KTD,"constant"); KST++; NEED(tmatch(KM[x].cty-1,y),"type of a constant"); k32 i=NC[ar]++; NEED(i<NLIM[ar],"too many nodes"); setnode(i,x,0,y,KCONST,0); return; }
   case O_VARS: { NEED(x<=(k64)(KVEND-KVARS)/3,"variables"); for(k32 j=0;j<x;j++){ k32 nm=KVARS[0],ty=KVARS[1],bit=KVARS[2]; KVARS+=3; NEED(nm<KNM&&ty<KNTY&&bit<64&&KLV[ty]<=KTD,"variable"); k64 key=(k64)ty<<32|nm; NEED(KLV[ty]>KVLV||(KLV[ty]==KVLV&&key>KVKEY)||!KNV,"order of variables"); KVLV=KLV[ty]; KVKEY=key;
         k32 i=NC[1]++; NEED(i<NLIM[1]&&KNV<1u<<26,"too many nodes"); EXCL[bit]++; setnode(i,nm,KNV,ty,KVAR,1ull<<bit); KNV++; } return; }
   case O_TINST: { kthm*L=rt(x); k32 f=*KP++,ar=f>>31,np=f&0xffff; KST++; BV=BT=0; NBD=0; TI=1; more(2ull*np); for(k32 i=0;i<np;i++){ k32 v=KP[0],t=KP[1]; KP+=2; NEED(v<KNTY&&t<KNTY&&(KY[v].op&1),"type pair"); TMAP[v]=(kval){KST,t}; }
-      k32 n,one; const k32*e=elems(L->h,&n,&one); wstart(); more(n); int ok=1; for(k32 i=0;i<n;i++){ k32 y=rn(*KP++); ok&=gwalk(e[i],y,0,0); wadd(y); } k32 l=rn(*KP++); ok&=gwalk(L->l,l,0,0); k32 r=0; if(L->r){ r=rn(*KP++); ok&=gwalk(L->r,r,0,0); } TI=0; NEED(ok,"type instance"); WD=1; k32 h=wend(ar); if(r) newthm(ar,l,r,h); else newthmn(ar,l,h); return; }
+      k32 n,one; const k32*e=elems(L->h,&n,&one); wstart(); more(n); const k32*q=KP; KP+=n; int ok=1; for(k32 i=0;i<n;i++){ k32 y=rn(q[i]); ok=ok&&twalk(e[i],y); wadd(y); } k32 l=rn(*KP++),r=L->r?rn(*KP++):0; ok=ok&&twalk(L->l,l)&&(!r||twalk(L->r,r));
+      if(!ok){ for(k32 i=0;i<n;i++) NEED(gwalk(e[i],q[i],0,0),"type instance"); NEED(gwalk(L->l,l,0,0)&&(!r||gwalk(L->r,r,0,0)),"type instance"); } TI=0; WD=1; k32 h=wend(ar); if(r) newthm(ar,l,r,h); else newthmn(ar,l,h); return; }
   case O_AX: { k32 ar=*KP++>>31; rn(x); NEED(x>=NB&&KNT[x]==N_BOOL&&KNAX<8,"axiom"); KAX[KNAX++]=x; newthmn(ar,x,0); return; }
   case O_DEF: { k32 r=*KP++; NEED(x<KNM&&!KM[x].cty&&x!=N_EQ&&x!=N_SEL,"name of a definition"); rn(r); NEED(r>=NB&&!kopen(r,0),"closed definition"); KST++; KNTV=0; ktyvars(KNT[r]); k32 n=KNTV; ktmvars(r); NEED(n==KNTV,"type variables of a definition"); KM[x].cty=KNT[r]+1; k32 i=NC[1]++; NEED(i<NLIM[1],"too many nodes"); setnode(i,x,0,KNT[r],KCONST,0); NEED(KNDEF<1u<<20,"definitions"); KDF[KNDEF++]=(kdef){x,i,r}; newthm(1,i,r,0); return; }
   case O_TDEF: { kthm*L=rt(x); k32 op=KP[0],a=KP[1],r=KP[2],T=KP[3],f1=KP[4],f2=KP[5]; KP+=6; NEED(!L->h&&!L->r&&NK(L->l)==KCOMB&&KTD<(1u<<12)-1,"type definition"); k32 P=NA(L->l),t=KNT[(*N_(L->l)).b]; NEED(P>=NB&&!kopen(P,0),"closed type definition"); KST++; KNTV=0; ktmvars(P);
