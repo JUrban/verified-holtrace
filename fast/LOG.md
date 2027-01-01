@@ -189,3 +189,5 @@ valid for `holtrace-opt validate`; with claims accepted by `holtrace-statements
 --expect 1` with the goals file and by the C `holtrace-verify`. 20,000 damaged
 copies of the small proof again with the kernel with lemma shapes: none accepted
 without a valid export. Times and hashes are in `REPORT-2.md`.
+200 damaged copies of the FLT file (seed 2) with the same kernel: none accepted
+without a valid export. `FORMAT.md` now has the words of each step.

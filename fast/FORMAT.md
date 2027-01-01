@@ -103,12 +103,52 @@ number of the last definition it needs, and leaves with a greater number than
 the current one are refused. **END** must be the last step, and every type
 operator must be defined then.
 
+### Words of each step
+
+The first word is `kind + 32 x`. `t^` is a word with bit 31 set if the result is
+persistent; its other bits are t. Nodes and theorems with numbers from 2^22 on
+are persistent ones. Types and names are places in their tables.
+
+| Kind | x | Further words |
+|---|---|---|
+| 0 COMB | n | n + 1 times: function, argument^ |
+| 1 ABS | variable | body^, type |
+| 2 CONST | name | type^ |
+| 3 LEM | theorem | flags^, [mask, 2 words], pairs, hypotheses, [theorem for EQ_MP] |
+| 4 LEMS | theorem | flags^, pairs, for each hypothesis: node + bit 31 if it stays, or theorem (and its conclusion as a node if it is an equation), [EQ_MP, see below], results |
+| 5 EQ | theorem | theorem^ |
+| 6 FUN | theorem | variable^, type |
+| 7 TRANS | theorem | theorem^ |
+| 8 DED | theorem | theorem^, first conclusion as a node, second one (bit 31: compare up to bound names) |
+| 9 REFL, 10 ASM, 11 BETA | node | 0^ |
+| 12 TINST | theorem | number of pairs^, pairs (type variable, type), each hypothesis, left side or conclusion, right side |
+| 13 AX | node | 0^ |
+| 14 DEF | name | right side |
+| 15 TDEF | theorem | operator, abstraction, representation (names), new type, types of the two functions |
+| 16 TDEF2 | type definition | 0 or 1 for the two theorems^, left and right side |
+| 17 RESET | 0 | |
+| 18 VARS | number | |
+| 19 END | theorem | |
+
+*Flags of LEM*: bits 0 to 15 the number of pairs; bits 16 to 20 the shape: 1 if
+there is an EQ_MP, + 2 if there are a mask and pairs, + 4 times 0 for no
+hypothesis, 1 for one that stays, 2 for one with a premise (one word, its
+theorem), 3 for any number, with a word for each, all ones if it stays. The
+result's nodes come from the hints and references, left side first, each
+term's function before its argument.
+
+*Flags of LEMS*: bits 0 to 15 the number of pairs, bit 29 if there is an EQ_MP.
+Its words are then the theorem, and its conclusion as a node if it is an
+equation. If the lemma's conclusion is an equation only after the
+substitution: the theorem, the whole instance and the theorem's conclusion as nodes,
+and no results.
+
 ## The statement
 
 With `-g FILE` the kernel's result is compared with a goals file, which was made
 without the proof: each definition of a constant or type in it must be the
 same term in the proof, the theorem must be its last `X` and have no
-hypotheses. Every axiom of the proof must be one of the three of HOL Light,
+hypotheses; any other `X` must be an axiom of the proof. Every axiom of the proof must be one of the three of HOL Light,
 which `goal.h` contains, over constants whose definitions were compared
 (`ONE_ONE` and `ONTO` with definitions in `goal.h`). Without `-g` the program
 makes no claim about what was proved.
@@ -118,5 +158,7 @@ makes no claim about what was proved.
 * The C compiler, the kernel of the operating system, the hardware.
 * Running time: a bad file can take very long. Recursion is limited by a stack
   of 1 GB; a file that needs more crashes the program, which is no acceptance.
-* Reading past a section is tested for steps, references and hints. Indices of
+* Reading past a section is tested for steps, references and hints. The list
+  lengths are tested before reading; the rest of a step may run into the later
+  sections (the file is long enough for that), and is refused after the step. Indices of
   nodes inside the data are in range by the invariants.

@@ -58,8 +58,7 @@ the argument why it is sound.
 | 20,000 damaged copies of a small proof, 200 of FLT | none accepted without a valid export |
 | 600 damaged goals files | none accepted with another statement |
 
-All of this is with the present kernel, except the 200 damaged copies of FLT: they
-were made before the lemma step was split by shape, and are being repeated.
+All of this is with the present kernel.
 
 `prune` drops the type `tybit1` and 25 definitions that the theorem does not
 need, so the last two checkers see 98 type definitions and not 99.
@@ -72,6 +71,5 @@ want a proof, and a second reader, before trusting it.
 ## Open
 
 1. A measurement on a faster machine (`mkkit.sh` packs what is needed).
-2. The damaged copies of FLT with the present kernel (running).
-3. A reading by someone else, and the way to a verified version.
-4. More speed, for a margin below 1 s.
+2. A reading by someone else, and the way to a verified version.
+3. More speed, for a margin below 1 s.
