@@ -11,8 +11,9 @@ typedef struct { u32 th,name; } label; static label *LB; static u32 NLB=0;
 static const u8 *filebase,*P; static u64 filesize;
 static u64 lineno_of(const char*q){ u64 n=1; for(const u8*p=filebase;p<(const u8*)q;p++) n+=*p=='\n'; return n; }
 static u8 DIG[256];
+static u32 TPA[1<<12],TPB[1<<12],NTP;
 #ifndef ON_INF
-#define ON_INF(tag,p,q)
+#define ON_INF(tag,p,q)   /* may also look at the local variable a and at VAL, VARS, NP, TPA, TPB, NTP */
 #endif
 static inline u64 num(void){ u64 v=0; u32 d=DIG[*P]; if(d<32){ do{ v=v<<5|d; if(v>>32) fail("number too large"); d=DIG[*++P]; }while(d<32); if(*P==' ') P++; return v; } if(*P==' '){ P++; return 0; } fail("number expected"); }
 static inline u32 ref(u32 n){ u32 d=DIG[*P]; u64 v; if(d>32&&d<43){ P++; v=d-32; } else if(*P=='-'){ P++; v=num(); if(!v) fail("reference"); } else { v=num(); if(v>=n) fail("reference"); return v; } if(v>n) fail("reference"); return n-v; }
@@ -53,7 +54,7 @@ static void hc_run(const u8*file,u64 size){
     case 'P': x=rth(); y=rth(); eol(); { thm f=TH[x],g=TH[y]; if(!f.r) fail("equation expected"); u32 l,r; norm(f.l,&l,&r); if(!((l==g.l&&r==g.r)||(!!r==!!g.r&&aeq(l,g.l)&&(!r||aeq(r,g.r))))) fail("premises differ"); norm(f.r,&l,&r); setth(l,r,uni(f.h,g.h)); } ON_INF(c,x,y); break;
     case 'Z': x=rth(); y=rth(); eol(); { thm f=TH[x],g=TH[y]; u32 p=termof(f.l,f.r),q=termof(g.l,g.r); u32 h=removeh(f.h,q); h=uni(h,removeh(g.h,p)); setth(p,q,h); } ON_INF(c,x,y); break;
     case 'S': x=rth(); { static u32 V[1<<16],W[1<<16]; u32 n=0; while(*P!='\n'){ if(n>=1<<16) fail("pairs"); W[n]=rtm(); V[n]=rtm(); if(kind(W[n])!=VAR||typ(W[n])!=typ(V[n])) fail("instance"); n++; } P++; VAL=V; VARS=W; NP=n; setpairs(); thm f=TH[x]; u32 l=vs(f.l),r=f.r?vs(f.r):0; if(!r) norm(l,&l,&r); u32 h=f.h; if(HS[h].bl&BV) h=hmap(h,vs); setth(l,r,h); } ON_INF(c,x,0); break;
-    case 'T': x=rth(); { SY=++STAMP; while(*P!='\n'){ a=rty(); b=rty(); if(!(TY[a].name&1)) fail("type variable expected"); if(TY[a].st!=SY){ TY[a].st=SY; TY[a].m=b; } } P++; SI=++STAMP; thm f=TH[x]; u32 l=inst(f.l),r=f.r?inst(f.r):0; if(!r) norm(l,&l,&r); setth(l,r,hmap(f.h,inst)); } ON_INF(c,x,0); break;
+    case 'T': x=rth(); { SY=++STAMP; NTP=0; while(*P!='\n'){ a=rty(); b=rty(); if(!(TY[a].name&1)) fail("type variable expected"); if(NTP>=1<<12) fail("pairs"); TPA[NTP]=a; TPB[NTP++]=b; if(TY[a].st!=SY){ TY[a].st=SY; TY[a].m=b; } } P++; SI=++STAMP; thm f=TH[x]; u32 l=inst(f.l),r=f.r?inst(f.r):0; if(!r) norm(l,&l,&r); setth(l,r,hmap(f.h,inst)); } ON_INF(c,x,0); break;
     case 'X': a=rtm(); eol(); if(typ(a)!=BOOL) fail("axiom"); { int old=0; for(u32 i=0;i<NAX;i++) old|=AX[i]==a; if(!old) AX[NAX++]=a; u32 l,r; norm(a,&l,&r); setth(l,r,0); } ON_INF(c,0,0); break;
     case 'C': a=rtm(); { u32 l,r; norm(a,&l,&r); if(!r) fail("definition"); u32 nm=rname(); if(kind(l)!=VAR||ND[l].a!=nm||NM[nm].cty||ND[r].bl) fail("definition"); u32 s=++STAMP; ntvl=0; tyvars(ND[l].b,s); u32 k=ntvl; tmtyvars(r,s,++STAMP); if(ntvl!=k) fail("type variables of a definition"); NM[nm].cty=ND[l].b; u32 cc=mkleaf(nm,ND[l].b,CONST,0); CD[NCD++]=(cdef){nm,ND[l].b,r}; setth(cc,r,0); } ON_INF(c,0,0); break;
     case 'D': { u32 k=ref(NTD); eol(); setth(TD[k].l2,TD[k].r2,0); } ON_INF(c,0,0); break;

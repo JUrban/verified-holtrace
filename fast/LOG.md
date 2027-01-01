@@ -43,3 +43,23 @@ find out if an abstraction still has a variable free. 1.8M of 2.1M DEDUCT
 steps are followed by the EQ_MP that makes them PROVE_HYP. Most results of
 INST are used once, by DEDUCT or EQ_MP. 75% of the theorems are dead after
 two more steps.
+
+## 2027-01-01 Larger steps (`plan.h`, `count.c`)
+
+`plan.h` joins INST, the DEDUCT + EQ_MP pairs that discharge hypotheses, and a
+final EQ_MP into one step: "use lemma L". On `nc.50` this gives 7,492,140
+steps instead of 11,917,380 inferences. `count.c -DDEBUG` recomputes the
+hypotheses of every result from the larger steps and found no difference from
+the original inferences.
+
+* Bug found on the way: DEDUCT also removes hypotheses that are equal only up
+  to bound names. The first version of the merge test compared for identity,
+  which left hypotheses behind (one set grew to 24,208 elements).
+* Node visits needed: 33-35M to match premises, 42M to build results, 59-78M
+  to check that a result which exists already is the right one. 20.7M nodes
+  are new.
+* Without any memo of visited nodes the visits rise only from 59M to 78M and
+  no step passes 20,000 visits. So nodes can be read-only and 24 bytes.
+
+The `max` optimizer run was stopped by my memory watch (limit 39 GB) in its
+`share` pass. The default run continues.
