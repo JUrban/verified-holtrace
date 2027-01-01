@@ -69,7 +69,8 @@ static int slow,dry; static u64 WHY[4]; static k64 WHYB;
 static void bindv(u32 p,u32 t){ SB[KN[p].b]=SBS; SV_[KN[p].b]=t; if(NBV>=1<<16) fail("variables"); BVK[NBV++]=p; }
 /* TV: the value a variable must get. A premise may offer one with other bound names: then the pair is written out. */
 static u32 *TV,*TVS; static void setv(u32 p,u32 t){ u32 n=KN[p].b,w=TVS[n]==SBT?TV[n]:*rv(p); if(t!=w){ if(!aeq(t,w)||!dry){ if(!dry) fail("pair missing"); slow=1; return; } EXP[NEXP]=p; EXT[NEXP++]=w; } bindv(p,w); }
-static void chkv(u32 p,u32 t){ u32 w=SV_[KN[p].b]; if(w!=t&&!aeq(w,t)) slow=1; }
+/* the kernel may see the other one first, so the pair is needed here too */
+static void chkv(u32 p,u32 t){ u32 w=SV_[KN[p].b]; if(w==t) return; if(!aeq(w,t)){ slow=1; return; } if(!dry) return; for(u32 k=0;k<NEXP;k++) if(EXP[k]==p) return; EXP[NEXP]=p; EXT[NEXP++]=w; }
 static void simg(u32 p,u32 t,b2*e,k64 d){ for(;;){ if(slow) return; knode*a=KN+p; u32 k=kind(t);
   if(PK(a)==KVAR){ for(b2*f=e;f;f=f->next) if(f->v==p||f->w==t){ if(!(f->v==p&&f->w==t)) slow=1; return; } if(a->bl&bv){ for(b2*f=e;f;f=f->next) if(isfree(f->w,t)){ slow=1; return; } if(BOUND(p)) chkv(p,t); else setv(p,t); } else if(*rv(p)!=t) slow=1; return; }
   if(*rv(p)==t&&!(a->bl&(bv|d))) return;
@@ -119,7 +120,7 @@ static int done; static void where(void){ if(!done) fprintf(stderr,"at step %u %
 static void go(void){ atexit(where); hc_init(); plan_alloc(); hc_run(F,SZ); plan(); fprintf(stderr,"%u inferences read, target %.*s\n",NTH,(int)NM[LB[NLB-1].name].len,NM[LB[NLB-1].name].p);
   u64 cap=NN+(64ull<<20); SL=area(4*cap,0); SR=area(4*cap,0); DM=area(4*cap,0); PF=area(cap,0); RV0=area(4ull*NB,0); RV1=area(4ull*MAXI,0); THS=area(4ull*NTH+64,0); OS=area(4ull<<30,0); ORF=area(4ull<<28,0); OB=area(1ull<<30,0); MISS=area(1ull<<30,0); MISSB=area(1ull<<30,0);
   for(u32 i=0,k=0;i<NTH;i++) if(I[i].tag=='A') I[i].arg=ND[TD[k++].l2].a;
-  tables(); SB=area(4ull*NVAR+64,0); SV_=area(4ull*NVAR+64,0); TV=area(4ull*NVAR+64,0); TVS=area(4ull*NVAR+64,0); lifetimes(); KB=OB; KR=ORF; KST=1; newvars(0); u32 ntd=0,ndd=0; (void)ndd;
+  tables(); SB=area(4ull*NVAR+128,0); SV_=area(4ull*NVAR+128,0); TV=area(4ull*NVAR+128,0); TVS=area(4ull*NVAR+128,0); lifetimes(); KB=OB; KR=ORF; KST=1; newvars(0); u32 ntd=0,ndd=0; (void)ndd;
   feeds();
   for(u32 i=0;i<NTH;i++){ inf*s=I+i; if(s->dead) continue; CURSTEP=i; if(RG[i]!=REG){ REG=RG[i]; begin(O_RESET,0); run(); } u32 ar=PT[i],arb=ar<<31;
     switch(s->tag){
