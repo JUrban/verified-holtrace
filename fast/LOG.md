@@ -100,3 +100,37 @@ the conclusion used by EQ_MP.
   0.6 G; 89M mispredicted branches.
 * Visits: walk 45M, build 22M, slow lemmas 12M, clearing of filter bits 27M,
   comparison up to bound names 8M, type instances 5M.
+
+## 2027-01-01 Cross-check of what the prototype accepted
+
+`exp.c` writes the steps that the kernel accepted back as HOLTrace 1 text,
+with the values of the variables that the kernel found.
+
+* Source: the output of `holtrace-opt --preset default` on `flt-atg.50`
+  (`opt/default.50`, 187,166,245 bytes, 11,909,161 inferences, SHA-256
+  454fe388…6d2; 55 minutes, 20.7 GB). `conv` makes `flt.d` of it, 7,835,632
+  steps.
+* `exp flt.d`: 11,916,731 inferences, 360,645,675 bytes, 8 s.
+* `holtrace-opt validate`: valid, BEAL_FERMAT_DIRECT, 3 axioms (17.5 s).
+* With claims added by `holtrace-opt prune --claims` (484,760,140 bytes):
+  `holtrace-statements --expect 1 tests/fermat-goals.50` accepts it (15.9 s).
+
+## 2027-01-01 Speed, continued
+
+User cycles, CPU 40, huge pages, with the goal:
+
+| Version | Cycles | Wall |
+|---|---:|---:|
+| exact check when filter bits collide | 6.08 G | 1.89 to 1.94 s |
+| cache lines asked for ahead (10.6M lines) | 5.77 G | 1.78 to 1.86 s |
+| the same kernel, proof from `opt/default.50` | 5.55 G | 1.71 to 1.73 s |
+
+Tried and dropped:
+
+* leaf test without branches: 6.74 G, and as many mispredicted branches;
+* walk with a work list and no recursion: 7.50 G, mispredictions 93M -> 91M;
+* 50 or 58 private filter bits instead of 40: 6.24 G and 6.69 G.
+
+Distribution: no lemma is used so often that it matters alone. The 40 most
+expensive lemmas have 2.6% of the node visits. 35M of 64M node visits check
+results that exist already.
