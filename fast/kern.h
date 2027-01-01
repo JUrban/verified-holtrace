@@ -60,10 +60,11 @@ static k32 build(k32 p){ knode*a=KN+p; if(!(a->bl&BV)) return p;
   k32 h=hint(); if(h&2){ k32 t=rn(*KR++); walk(p,t); return t; }
   if(a->k==KCOMB){ k32 x=build(a->a),y=build(a->b); return mk(h&1,x,y,a->ty,KCOMB,KN[x].bl|KN[y].bl); }
   AV|=KN[a->a].bl; k32 y=build(a->b); return mk(h&1,a->a,y,a->ty,KABS,KN[y].bl&(a->bl|BT)); }
+/* the sides of a pattern that is an equation, maybe only after instantiation */
+AI int split(k32 p,k32*l,k32*r){ knode*a=KN+p; if(a->k!=KCOMB) return 0; knode*f=KN+a->a; if(f->k!=KCOMB) return 0; k32 c=f->a; *l=f->b; *r=a->b; if(iseqc(c)) return 1; knode*q=KN+c; return q->k==KVAR&&(q->bl&BV)&&VM[q->b].st==KST&&iseqc(VM[q->b].m); }
 /* pattern p against a conclusion */
 AI void walkc(k32 p,kthm*y){ if(!y->r){ walk(p,y->l); return; } knode*a=KN+p; if(a->k==KVAR){ kval*v=VM+a->b; bad|=!(a->bl&BV)||v->st!=KST||!isterm(v->m,y->l,y->r); return; }
-  knode*f=KN+a->a; if(a->k!=KCOMB||f->k!=KCOMB){ bad=1; return; } k32 c=f->a; if(!iseqc(c)){ knode*q=KN+c; if(q->k!=KVAR||!(q->bl&BV)||VM[q->b].st!=KST||!iseqc(VM[q->b].m)){ bad=1; return; } }
-  walk(f->b,y->l); walk(a->b,y->r); }
+  k32 l,r; if(!split(p,&l,&r)){ bad=1; return; } walk(l,y->l); walk(r,y->r); }
 
 /* ---- the slow ways: up to bound names, with types instantiated */
 typedef struct kenv { struct kenv*up; k32 v,w; } kenv;
@@ -129,13 +130,13 @@ AI void kstep(k32 w){ k32 x=w>>5;
   case O_ABS: { k32 y=*KP++,ar=y>>31,ty=*KP++; y=rn(y&~PERS); rn(x); NEED(KN[x].k==KVAR&&ty<KNTY&&isfun(ty,KN[x].ty,KN[y].ty),"abstraction"); mk(ar,x,y,ty,KABS,absbl(x,y)); return; }
   case O_LEM: { kthm*L=rt(x); k32 f=*KP++,ar=f>>31,np=f&0xffff; KST++; bad=0; AV=BT=0; BV=0; if(f&1<<30){ memcpy(&BV,KP,8); KP+=2; } pairs(np); wstart(); k32 n,one; const k32*e=elems(L->h,&n,&one); const k32*q=KP; KP+=n;
       for(k32 i=0;i<n;i++) if(q[i]!=~0u){ kthm*y=rt(q[i]); walkc(e[i],y); wset(y->h); }
-      k32 l=L->l,r=L->r; if(f&1<<29){ kthm*y=rt(*KP++); NEED(r,"equation"); walkc(l,y); wset(y->h); l=r; r=0; iseq(l,&l,&r); }
+      k32 l=L->l,r=L->r; if(f&1<<29){ kthm*y=rt(*KP++); if(!r) NEED(split(l,&l,&r),"equation"); walkc(l,y); wset(y->h); l=r; r=0; iseq(l,&l,&r); }
       k32 nl=build(l),nr=r?build(r):0;
       for(k32 i=0;i<n;i++) if(q[i]==~0u){ k32 t=build(e[i]); if(!WN){ W[0]=t; WN=1; WS=t|ONE; WD=0; } else wadd(t); }
       NEED(!(bad|!!(AV&(BV|BT))),"lemma"); k32 h=wend(ar); if(r) newthm(ar,nl,nr,h); else newthmn(ar,nl,h); return; }
   case O_LEMS: { kthm*L=rt(x); k32 f=*KP++,ar=f>>31,np=f&0xffff; KST++; BV=BT=0; TI=0; pairs(np); wstart(); k32 n,one; const k32*e=elems(L->h,&n,&one); int ok=1;
       for(k32 i=0;i<n;i++){ k32 y=*KP++; if(y&PERS){ y=rn(y&~PERS); GOK(gwalk(e[i],y,0,0)); wadd(y); WD=1; } else { kthm*Y=rt(y); GOK(gwalkc(e[i],Y)); wset(Y->h); } }
-      k32 l=L->l,r=L->r; if(f&1<<29){ kthm*y=rt(*KP++); NEED(r,"equation"); GOK(gwalkc(l,y)); wset(y->h); l=r; r=0; iseq(l,&l,&r); }
+      k32 l=L->l,r=L->r; if(f&1<<29){ kthm*y=rt(*KP++); if(!r){ /* the file gives the equation */ k32 q=rn(*KP++),t=rn(*KP++); NEED(gwalk(l,q,0,0)&&iseq(q,&l,&r)&&isterm(t,y->l,y->r)&&kaeq(l,t,0,0),"equation"); wset(y->h); WD=1; k32 h=wend(ar); newthmn(ar,r,h); return; } GOK(gwalkc(l,y)); wset(y->h); l=r; r=0; iseq(l,&l,&r); }
       k32 nl=rn(*KP++); GOK(gwalk(l,nl,0,0)); k32 nr=0; if(r){ nr=rn(*KP++); GOK(gwalk(r,nr,0,0)); } NEED(ok,"lemma"); WD=1; k32 h=wend(ar); if(r) newthm(ar,nl,nr,h); else newthmn(ar,nl,h); return; }
   case O_EQ: { kthm*a=rt(x); k32 y=*KP++,ar=y>>31; kthm*b=rt(y&~PERS); NEED(a->r&&b->r,"equation"); k32 l=comb(a->l,b->l),r=a->l==a->r&&b->l==b->r?l:comb(a->r,b->r); newthm(ar,l,r,uni2(a->h,b->h,ar)); return; }
   case O_FUN: { kthm*a=rt(x); k32 v=*KP++,ar=v>>31,ty=*KP++; v=rn(v&~PERS); NEED(a->r&&KN[v].k==KVAR&&ty<KNTY&&isfun(ty,KN[v].ty,KN[a->l].ty),"abstraction"); if(setbl(a->h)&KN[v].bl){ k32 n,one; const k32*e=elems(a->h,&n,&one); for(k32 i=0;i<n;i++) NEED(!kfree(v,e[i]),"free variable"); }

@@ -66,23 +66,26 @@ static void simb(u32 p,u32 t){ if(slow) return; knode*a=KN+p; if(!(a->bl&bv)){ i
   if(live(t)||(dry&&DM[t]==DST)){ if(!dry){ hintout(2); ORF[NOR++]=SL[t]; } simw(p,t); return; }
   u32 ar=PF[t]; if(dry) DM[t]=DST; else hintout(ar); u32 k=kind(t); if((a->k==KCOMB)!=(k==COMB)||(k!=COMB&&k!=ABS)){ slow=1; return; }
   if(k==COMB) simb(a->a,ND[t].a); else { if(*rv(a->a)!=ND[t].a){ slow=1; return; } av|=KN[a->a].bl; } simb(a->b,ND[t].b); if(!dry) setpl(t,SIMC[ar]++); }
+/* as split() of the kernel; t: the instance */
+static int simsplit(u32 p,u32 t,k32*l,k32*r){ knode*a=KN+p,*f=KN+a->a; if(a->k!=KCOMB||f->k!=KCOMB) return 0; *l=f->b; *r=a->b; k32 h=f->a; if(iseqc(h)) return 1; knode*q=KN+h; u32 e=ND[ND[t].a].a; if(q->k!=KVAR||!(q->bl&bv)||!isconst_eq(e)) return 0;
+  if(BOUND(h)) return SV_[q->b]==e; if(!dry) fail("pair missing"); EXP[NEXP]=h; EXT[NEXP++]=e; bindv(h,e); return 1; }
 static void simc(u32 p,u32 y){ thm*Y=&I[y].t; if(!Y->r){ simw(p,Y->l); return; } if(KN[p].k==KVAR){ if(!(KN[p].bl&bv)){ slow=1; return; } u32 t=termof(Y->l,Y->r); if(BOUND(p)){ if(SV_[KN[p].b]!=t) slow=1; return; } if(!dry) fail("pair missing"); EXP[NEXP]=p; EXT[NEXP++]=t; bindv(p,t); return; }
-  knode*a=KN+p,*f=KN+a->a; if(a->k!=KCOMB||f->k!=KCOMB){ slow=1; return; } k32 h=f->a; if(!iseqc(h)){ knode*q=KN+h; u32 e=ND[ND[termof(Y->l,Y->r)].a].a; if(q->k!=KVAR||!(q->bl&bv)){ slow=1; return; } if(BOUND(h)){ if(SV_[q->b]!=e) slow=1; } else { if(!dry) fail("pair missing"); EXP[NEXP]=h; EXT[NEXP++]=e; bindv(h,e); } }
-  simw(f->b,Y->l); simw(a->b,Y->r); }
-static void place_thm(u32 i,u32 slot){ THS[i]=slot; }
+  k32 l,r; if(!simsplit(p,termof(Y->l,Y->r),&l,&r)){ slow=1; return; } simw(l,Y->l); simw(r,Y->r); }
+/* bits of a term that this step will make: at least those the kernel will compute */
+static k64 blsoon(u32 t){ if(live(t)) return KN[SL[t]].bl; u32 k=kind(t); if(k!=COMB&&k!=ABS) return 0; return blsoon(ND[t].a)|blsoon(ND[t].b); }
 static void lemma(u32 i){ inf*s=I+i; lem*l=LE+i; kthm*K=KT+THS[l->L]; static u32 vv[1<<16],ww[1<<16]; u32 np=0; for(u32 k=0;k<l->np;k++){ u32 w=POOL[l->po+2*k],v=POOL[l->po+2*k+1]; if(w==v) continue; ww[np]=w; vv[np++]=v; }
   VAL=vv; VARS=ww; NP=np; setpairs(); k32 hn,one; const k32*he=elems(K->h,&hn,&one); u32 hs[hn+1],as[hn+1],ee[hn+1]; for(u32 j=0;j<hn;j++){ ee[j]=he[j]; hs[j]=vs(*rv(he[j])); as[j]=NONE; }
   for(u32 e=l->first;e;e=PR[e].next){ int hit=0; for(u32 j=0;j<hn;j++) if(as[j]==NONE&&(hs[j]==PR[e].form||aeq(hs[j],PR[e].form))){ as[j]=PR[e].y; hit=1; } if(!hit) fail("premise without a hypothesis"); }
   bv=0; for(u32 k=0;k<np;k++) bv|=KN[SL[ww[k]]].bl;
-  u32 ar=PT[i],mp=l->mp; k64 BVS=bv; u32 tl=s->t.l,tr=s->t.r; k32 pl=K->l,pr=K->r; if(mp!=NONE){ k32 q=K->r; pl=q; pr=0; iseq(q,&pl,&pr); } if(!pr&&tr){ tl=termof(tl,tr); tr=0; }
+  u32 ar=PT[i],mp=l->mp; k64 BVS=bv; u32 tl=s->t.l,tr=s->t.r; k32 pl=K->l,pr=K->r,ql=K->l; u32 inst0=mp!=NONE&&!K->r?vs(*rv(K->l)):0; if(mp!=NONE){ k32 q=K->r; if(!q){ knode*a=KN+ql,*f=KN+a->a; q=a->b; ql=a->k==KCOMB&&f->k==KCOMB?f->b:0; } pl=q; pr=0; iseq(q,&pl,&pr); } u32 tl0=tl,tr0=tr; if(!pr&&tr){ tl=termof(tl,tr); tr=0; }
   slow=0; NEXP=0;
   for(dry=1;dry>=0;dry--){ SBS++; DST++; NBV=0; av=0; if(!dry){ for(u32 k=0;k<NEXP;k++) need(EXT[k]); for(u32 k=0;k<NEXP;k++) bindv(EXP[k],EXT[k]); SIMC[0]=NC[0]; SIMC[1]=NC[1]; }
     u64 r0=NOR,h0=NOH; u32 ne=NEXP; (void)ne; (void)r0; (void)h0;
-    for(u32 j=0;j<hn;j++) if(as[j]!=NONE) simc(ee[j],as[j]); if(mp!=NONE) simc(K->l,mp); simb(pl,tl); if(pr) simb(pr,tr); for(u32 j=0;j<hn;j++) if(as[j]==NONE) simb(ee[j],hs[j]);
+    for(u32 j=0;j<hn;j++) if(as[j]!=NONE) simc(ee[j],as[j]); if(mp!=NONE){ if(inst0){ k32 x,y; if(!simsplit(K->l,inst0,&x,&y)) slow=1; } if(!slow) simc(ql,mp); } simb(pl,tl); if(pr) simb(pr,tr); for(u32 j=0;j<hn;j++) if(as[j]==NONE) simb(ee[j],hs[j]);
     if(slow){ if(!dry) fail("slow after all"); break; }
-    if(dry){ /* nothing may be captured */ for(u32 k=0;k<NEXP;k++) need(EXT[k]); k64 bt=0; for(u32 k=0;k<NBV;k++){ u32 t=SV_[KN[BVK[k]].b]; if(live(t)) bt|=KN[SL[t]].bl; else if(*rv(BVK[k])!=t) fail("value without a place"); } if(av&(bv|bt)){ slow=1; break; } } }
-  if(slow){ ST_slow++; for(u32 k=0;k<np;k++) need(vv[k]); for(u32 j=0;j<hn;j++) if(as[j]!=NONE&&I[as[j]].t.r) need(termof(I[as[j]].t.l,I[as[j]].t.r)); if(mp!=NONE&&I[mp].t.r) need(termof(I[mp].t.l,I[mp].t.r)); u32 a=need(tl),b=tr?need(tr):0; for(u32 j=0;j<hn;j++) if(as[j]==NONE) need(hs[j]); begin(O_LEMS,THS[l->L]); OS[NOS++]=np|ar<<31|(mp!=NONE)<<29; for(u32 k=0;k<np;k++){ OS[NOS++]=SL[ww[k]]; OS[NOS++]=SL[vv[k]]; }
-    for(u32 j=0;j<hn;j++){ if(as[j]==NONE) OS[NOS++]=SL[hs[j]]|PERS; else { OS[NOS++]=THS[as[j]]; thm*Y=&I[as[j]].t; if(Y->r) OS[NOS++]=SL[termof(Y->l,Y->r)]; } } if(mp!=NONE){ OS[NOS++]=THS[mp]; if(I[mp].t.r) OS[NOS++]=SL[termof(I[mp].t.l,I[mp].t.r)]; } OS[NOS++]=a; if(pr) OS[NOS++]=b; }
+    if(dry){ /* nothing may be captured */ for(u32 k=0;k<NEXP;k++) need(EXT[k]); k64 bt=0; for(u32 k=0;k<NBV;k++){ u32 t=SV_[KN[BVK[k]].b]; if(live(t)) bt|=KN[SL[t]].bl; else bt|=blsoon(t); } if(av&(bv|bt)){ slow=1; break; } } }
+  if(slow){ ST_slow++; if(inst0){ need(inst0); tl=termof(tl0,tr0); tr=pr=0; } for(u32 k=0;k<np;k++) need(vv[k]); for(u32 j=0;j<hn;j++) if(as[j]!=NONE&&I[as[j]].t.r) need(termof(I[as[j]].t.l,I[as[j]].t.r)); if(mp!=NONE&&(inst0||I[mp].t.r)) need(termof(I[mp].t.l,I[mp].t.r)); u32 a=need(tl),b=tr?need(tr):0; for(u32 j=0;j<hn;j++) if(as[j]==NONE) need(hs[j]); begin(O_LEMS,THS[l->L]); OS[NOS++]=np|ar<<31|(mp!=NONE)<<29; for(u32 k=0;k<np;k++){ OS[NOS++]=SL[ww[k]]; OS[NOS++]=SL[vv[k]]; }
+    for(u32 j=0;j<hn;j++){ if(as[j]==NONE) OS[NOS++]=SL[hs[j]]|PERS; else { OS[NOS++]=THS[as[j]]; thm*Y=&I[as[j]].t; if(Y->r) OS[NOS++]=SL[termof(Y->l,Y->r)]; } } if(mp!=NONE&&inst0){ OS[NOS++]=THS[mp]; OS[NOS++]=SL[inst0]; OS[NOS++]=need(termof(I[mp].t.l,I[mp].t.r)); } else if(mp!=NONE){ OS[NOS++]=THS[mp]; if(I[mp].t.r) OS[NOS++]=SL[termof(I[mp].t.l,I[mp].t.r)]; } if(!inst0){ OS[NOS++]=a; if(pr) OS[NOS++]=b; } }
   else { begin(O_LEM,THS[l->L]); OS[NOS++]=NEXP|ar<<31|(bv!=0)<<30|(mp!=NONE)<<29; if(bv){ memcpy(OS+NOS,&BVS,8); NOS+=2; } for(u32 k=0;k<NEXP;k++){ OS[NOS++]=EXP[k]; OS[NOS++]=SL[EXT[k]]; ST_pair++; } for(u32 j=0;j<hn;j++) OS[NOS++]=as[j]==NONE?~0u:THS[as[j]]; if(mp!=NONE) OS[NOS++]=THS[mp]; }
   THS[i]=TC[ar]; run(); }
 static void child(u32 t){ if(live(t)){ hintout(2); ORF[NOR++]=SL[t]; } else { u32 ar=PF[t]; hintout(ar); setpl(t,SIMC[ar]++); } }

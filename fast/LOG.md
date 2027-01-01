@@ -63,3 +63,25 @@ the original inferences.
 
 The `max` optimizer run was stopped by my memory watch (limit 39 GB) in its
 `share` pass. The default run continues.
+
+## 2027-01-01 First complete check with large steps: 2.0 to 2.2 s here
+
+`conv.c` (untrusted, 15.6 s) writes `flt.ls`, 227,299,800 bytes; `chk.c` with
+the kernel in `kern.h` checks it. C prototype, **unverified**, and the
+statement is only printed, not yet compared with the goal file.
+
+| Run (CPU 40, whole process, file in page cache) | Wall |
+|---|---:|
+| chk, 4 KB pages | 2.17, 2.27, 2.24 s |
+| chk -h, huge pages | 2.05, 2.03, 1.95 s |
+
+Memory 340 MB. By the scaling estimate of 2.0 this is about 1.1 s on the
+Zen 4. 6.69 G cycles, 8.84 G instructions, 91M branch misses, 6.7M cache
+misses.
+
+The converter runs the kernel on each step and compares every conclusion and
+every set of hypotheses with the original proof.
+
+Cases that had to be added on the way: a lemma variable that becomes `=` only
+by instantiation (the equation appears only then), both in premises and in
+the conclusion used by EQ_MP.
