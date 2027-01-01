@@ -159,16 +159,26 @@ AI void pairs(k32 n){ more(2ull*n); for(k32 i=0;i<n;i++){ k32 v=rn(KP[0]),t=rn(K
  * variable: it must stay as it is and not be free in the value of another one. */
 static __attribute__((noinline)) int nocapture(void){ if(NPB>1<<14) return 0; for(k32 i=0;i<NPB;i++){ k32 v=PB[i]; if(!((*N_(v)).bl&(BV|BT))) continue; kval*x=VM+(*N_(v)).b; if(x->st==KST&&x->m!=v) return 0; for(k32 j=0;j<NBD;j++) if(BD[j]!=v&&kfree(v,VM[(*N_(BD[j])).b].m)) return 0; } return 1; }
 AI void kapp(k32 x,k32 y){ k32 ar=y>>31; y=rn(y&~PERS); rn(x); ktype*f=KY+KNT[x]; NEED(f->op==4&&f->a0==KNT[y],"application"); mk(ar,x,y,f->a1,KCOMB,(*N_(x)).bl|(*N_(y)).bl); }
+/* LEM. The shape says what to expect: 1: an EQ_MP at the end, 2: a mask of
+ * variables and maybe pairs, and 4 times: 0 no hypothesis, 1 one that stays,
+ * 2 one with a premise, 3 any number, with a word for each. One copy of the
+ * code for each shape, so that there is less to decide. */
+AI void lemma_step(k32 x,k32 f,k32 shape){ const k32 mp=shape&1,mask=shape&2,hc=shape>>2; kthm*L=rt(x); k32 ar=f>>31; KST++; bad=0; AV=BT=0; BV=0; NPB=NBD=0; if(mask){ memcpy(&BV,KP,8); KP+=2; k32 np=f&0xffff; if(np) pairs(np); }
+  k32 H=0,n=0,one; const k32*e=0,*q=0; kthm*y;
+  if(hc==0) NEED(!L->h,"lemma"); else if(hc<3) NEED(L->h&ONE,"lemma"); else { e=elems(L->h,&n,&one); more(n); q=KP; KP+=n; wstart(); for(k32 i=0;i<n;i++) if(q[i]!=~0u){ y=rt(q[i]); walkc(e[i],y); wset(y->h); } }
+  if(hc==2){ y=rt(*KP++); walkc(L->h&~ONE,y); H=y->h; }
+  k32 l=L->l,r=L->r; if(mp){ y=rt(*KP++); if(!r) NEED(split(l,&l,&r),"equation"); walkc(l,y); if(hc==3) wset(y->h); else if(hc==2) H=uni2(H,y->h,ar); else H=y->h; l=r; r=0; iseq(l,&l,&r); }
+  k32 nl=build(l),nr=r?build(r):0;
+  if(hc==1){ k32 t=build(L->h&~ONE)|ONE; H=mp?uni2(H,t,ar):t; }
+  if(hc==3){ for(k32 i=0;i<n;i++) if(q[i]==~0u){ k32 t=build(e[i]); if(!WN){ W[0]=t; WN=1; WS=t|ONE; WD=0; } else wadd(t); } H=wend(ar); } else H=psets(H,ar);
+  NEED(!bad&&(!(AV&(BV|BT))||nocapture()),"lemma"); if(r) newthm(ar,nl,nr,H); else newthmn(ar,nl,H); }
 AI void kstep(k32 w){ k32 x=w>>5;
   switch(w&31){
   case O_COMB: { more(2ull*x+2); do{ k32 a=*KP++; kapp(a,*KP++); }while(x--); return; }                     /* x+1 applications */
   case O_ABS: { k32 y=*KP++,ar=y>>31,ty=*KP++; y=rn(y&~PERS); rn(x); NEED(NK(x)==KVAR&&ty<KNTY&&isfun(ty,KNT[x],KNT[y]),"abstraction"); mk(ar,x,y,ty,KABS,absbl(x,y)); return; }
-  case O_LEM: { kthm*L=rt(x); k32 f=*KP++,ar=f>>31,np=f&0xffff; KST++; bad=0; AV=BT=0; BV=0; NPB=NBD=0; if(f&1<<30){ memcpy(&BV,KP,8); KP+=2; } pairs(np); wstart(); k32 n,one; const k32*e=elems(L->h,&n,&one); more(n); const k32*q=KP; KP+=n;
-      for(k32 i=0;i<n;i++) if(q[i]!=~0u){ kthm*y=rt(q[i]); walkc(e[i],y); wset(y->h); }
-      k32 l=L->l,r=L->r; if(f&1<<29){ kthm*y=rt(*KP++); if(!r) NEED(split(l,&l,&r),"equation"); walkc(l,y); wset(y->h); l=r; r=0; iseq(l,&l,&r); }
-      k32 nl=build(l),nr=r?build(r):0;
-      for(k32 i=0;i<n;i++) if(q[i]==~0u){ k32 t=build(e[i]); if(!WN){ W[0]=t; WN=1; WS=t|ONE; WD=0; } else wadd(t); }
-      NEED(!bad&&(!(AV&(BV|BT))||nocapture()),"lemma"); k32 h=wend(ar); if(r) newthm(ar,nl,nr,h); else newthmn(ar,nl,h); return; }
+  case O_LEM: { k32 f=*KP++; switch(f>>16&31){
+#define SH(n) case n: lemma_step(x,f,n); return;
+      SH(0) SH(1) SH(2) SH(3) SH(4) SH(5) SH(6) SH(7) SH(8) SH(9) SH(10) SH(11) SH(12) SH(13) SH(14) SH(15) default: kfail("lemma"); } }
   case O_LEMS: { kthm*L=rt(x); k32 f=*KP++,ar=f>>31,np=f&0xffff; KST++; BV=BT=0; NBD=0; pairs(np); wstart(); k32 n,one; const k32*e=elems(L->h,&n,&one); int ok=1;
       for(k32 i=0;i<n;i++){ more(1); k32 y=*KP++; if(y&PERS){ y=rn(y&~PERS); GOK(gwalk(e[i],y,0,0)); wadd(y); WD=1; } else { kthm*Y=rt(y); GOK(gwalkc(e[i],Y)); wset(Y->h); } }
       k32 l=L->l,r=L->r; if(f&1<<29){ kthm*y=rt(*KP++); if(!r){ /* the file gives the equation */ k32 q=rn(*KP++),t=rn(*KP++); NEED(ok&&gwalk(l,q,0,0)&&iseq(q,&l,&r)&&isterm(t,y->l,y->r)&&kaeq(l,t,0,0),"equation"); wset(y->h); WD=1; k32 h=wend(ar); newthmn(ar,r,h); return; } GOK(gwalkc(l,y)); wset(y->h); l=r; r=0; iseq(l,&l,&r); }
@@ -187,7 +197,7 @@ AI void kstep(k32 w){ k32 x=w>>5;
 #ifdef KTIME
 #include <x86intrin.h>
 static k64 KCY[64],KCN[64];
-#define TIMED(x) do{ k64 t_=__rdtsc(); int c_=w&31; if(c_==O_LEM){ k32 f=*KP; kthm*L=KT+(w>>5); k32 n,one; elems(L->h,&n,&one); int pr=0; for(k32 i=0;i<n;i++) pr+=KP[1+2*(f>>30&1)+2*(f&0xffff)+i]!=~0u; c_=32+(pr>2?2:pr)+3*(f>>29&1)+6*(f>>30&1)+12*(f>>31); } x; KCY[c_]+=__rdtsc()-t_; KCN[c_]++; }while(0)
+#define TIMED(x) do{ k64 t_=__rdtsc(); int c_=w&31; if(c_==O_LEM) c_=32+(*KP>>16&15); x; KCY[c_]+=__rdtsc()-t_; KCN[c_]++; }while(0)
 #else
 #define TIMED(x) x
 #endif

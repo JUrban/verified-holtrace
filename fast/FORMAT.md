@@ -1,0 +1,122 @@
+# The binary proof format and why the kernel is sound
+
+Nothing here has been proved in HOL Light. This is the argument I checked the
+code against (`kern.h` the steps, `kdefs.h` rare steps and tables, `goal.h` the
+statement). The format may still change.
+
+## The idea
+
+The converter may be wrong in any way. It tells the kernel where things are;
+the kernel only compares. So there is no hash table and no search.
+
+## The file
+
+Sixteen 32-bit words, then eight sections, each padded to 64 bits:
+
+| Section | Content |
+|---|---|
+| names | length, number of arguments + 1 if it is a type operator, number of its definition |
+| types | operator (2 × name, + 1 for a type variable) and arguments |
+| variables | name, type, filter bit |
+| strings | the texts of the names |
+| steps | 32-bit words; the low 5 bits of the first word of a step are its kind |
+| references | nodes that results already have, in the order the kernel needs them |
+| hints | 2 bits for each node of a result: 0 new, 1 new and persistent, 2 or 3 existing |
+| prefetch | lists of cache lines; no effect on the verdict |
+
+## State
+
+* **Node**: kind, two children, type, and `bl`, a set of up to 64 filter bits.
+* **Theorem**: `l`, `r`, hypotheses. It means `H |- l = r`, or `H |- l` if `r` is 0.
+* **Nursery and persistent area**, both for nodes, theorems and sets of
+  hypotheses. `RESET` empties the nursery.
+
+## Invariants
+
+1. Each node that can be named (below the current ends) is a well-typed term
+   built from earlier nodes. A node is never changed while it can be named.
+2. A persistent node, set or theorem refers only to persistent ones. So after
+   `RESET` nothing that can be named refers to the nursery. Checked in `mk`,
+   `newthm`, `wend`, `psets`.
+3. Two types with different numbers are different, and two variables with
+   different nodes are different (in name or type). The names are strictly
+   increasing as strings, after six fixed ones; the types are strictly
+   increasing by (greatest argument, operator, arguments), which puts arguments
+   first; the variables by (number of the last definition their type needs,
+   type, name). So no entry can come twice.
+4. Equal node numbers mean equal terms. *Different* numbers may also mean
+   equal terms (a compound term or a constant can be stored twice). The kernel
+   uses "different" only to refuse, except for variables, where 3 holds.
+5. `bl` of a node has the bits of all its free variables, and maybe more.
+   A bit is taken away at a binder only if no other variable has this bit
+   (`EXCL`), if a walk found no other free variable with it (`kother`), or if
+   the instantiated pattern and the values show it (`buildin`: free variables of
+   an instance are free in the pattern or in a value).
+6. Every stored theorem follows from the axioms of HOL Light's logic, the
+   axioms in `KAX`, and the definitions.
+
+## Steps
+
+`COMB ABS CONST` store a node after checking its type; a constant must be
+defined and its type an instance of its generic type. `VARS` stores the next
+variables. `REFL ASM BETA EQ FUN TRANS DED` are REFL, ASSUME, BETA, MK_COMB, ABS,
+TRANS and DEDUCT_ANTISYM_RULE. In DED the kernel removes a hypothesis only if it
+is the other conclusion, up to bound names if the file asks for that.
+
+**LEM**: take a theorem `h1, .., hn |- c`, a substitution s, for some of the hi a
+theorem `Gi |- ti`, and maybe a theorem `D |- t`.
+
+* ti must be s(hi) up to bound names. The result has the hypotheses Gi, and
+  s(hj) for the others, and the conclusion s(c): this is INST, and then
+  PROVE_HYP for each i.
+* With t: c must be an equation a = b after s, t must be s(a) up to bound
+  names, and the conclusion is s(b): EQ_MP.
+
+*The substitution.* The file gives a mask `BV` and some pairs. s(x) for a
+variable x whose bit is in `BV` is the value in `VM`; a variable without a value
+gets one when it is met first: the term it is compared with, or itself. It
+never changes during the step, and the types must agree. A variable with its
+bit outside `BV` stays. So s is one fixed substitution at the end of the step,
+and every comparison was with respect to it.
+
+*Skipping.* If `bl` and `BV` have no common bit, no free variable of the subterm
+is replaced, and the subterm must be the same term.
+
+*Binders.* `walkin` and `buildin` pass a binder v without renaming it. This is the
+right instance if v itself is not replaced and v is not free in the value of
+another variable. At the end of the step, either no binder that was passed
+has a bit in `BV` or in the filter of a value, or `nocapture` checks each binder
+against each value. `gwalk` has the binders that differ in a list and checks
+there.
+
+**LEMS** is the same step with all results given in full and compared by
+`gwalk`. **TINST** is INST_TYPE, also with full results: each leaf of the
+pattern must have its type mapped, and a variable that became equal to a
+binder that it did not belong to is refused.
+
+**DEF**: new name, closed body, no type variable that the type of the body does
+not show. The body was stored before the constant exists, so it cannot
+mention it. **TDEF**: a theorem `|- P w` without hypotheses, P closed, the new
+type operator applied to exactly the type variables of P in increasing order,
+new names. Types that need the operator cannot occur before: each type has the
+number of the last definition it needs, and leaves with a greater number than
+the current one are refused. **END** must be the last step, and every type
+operator must be defined then.
+
+## The statement
+
+With `-g FILE` the kernel's result is compared with a goals file, which was made
+without the proof: each definition of a constant or type in it must be the
+same term in the proof, the theorem must be its last `X` and have no
+hypotheses. Every axiom of the proof must be one of the three of HOL Light,
+which `goal.h` contains, over constants whose definitions were compared
+(`ONE_ONE` and `ONTO` with definitions in `goal.h`). Without `-g` the program
+makes no claim about what was proved.
+
+## What is not covered
+
+* The C compiler, the kernel of the operating system, the hardware.
+* Running time: a bad file can take very long. Recursion is limited by a stack
+  of 1 GB; a file that needs more crashes the program, which is no acceptance.
+* Reading past a section is tested for steps, references and hints. Indices of
+  nodes inside the data are in range by the invariants.

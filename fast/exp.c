@@ -29,7 +29,7 @@ static k32 eqterm(k32 l,k32 r){ k32 x=tm(l),y=tm(r); return eqcomb(KNT[l],x,y); 
 static k32 thterm(kthm*t){ return t->r?eqterm(t->l,t->r):tm(t->l); }
 static k32 TDA[1<<12],TDD[1<<12];
 static void step(void){ const k32*q=KP; k32 w=*KP++,op=w&31,x=w>>5; k32 t0=TC[0],t1=TC[1]; kthm L={0}; k32 prem[1<<12],np=0,mp=~0u,nh,oneb; const k32*e=0;
-  if(op==O_LEM||op==O_LEMS){ L=*rt(x); MST++; NVL=0; e=elems(L.h,&nh,&oneb); vars(L.l); if(L.r) vars(L.r); for(k32 i=0;i<nh;i++) vars(e[i]); const k32*p=q+1; k32 f=*p++; if(op==O_LEM&&f&1<<30) p+=2; p+=2*(f&0xffff); for(k32 i=0;i<nh;i++){ k32 y=*p++; NEED(np<1<<12,"premises"); if(op==O_LEM?y!=~0u:!(y&PERS_)){ prem[np++]=y; if(op==O_LEMS&&rt(y)->r) p++; } } if(f&1<<29) mp=*p; }
+  if(op==O_LEM||op==O_LEMS){ L=*rt(x); MST++; NVL=0; e=elems(L.h,&nh,&oneb); vars(L.l); if(L.r) vars(L.r); for(k32 i=0;i<nh;i++) vars(e[i]); const k32*p=q+1; k32 f=*p++,sh=f>>16&31; if(op==O_LEM&&sh&2) p+=2; if(op!=O_LEM||sh&2) p+=2*(f&0xffff); for(k32 i=0;i<nh&&!(op==O_LEM&&sh>>2==1);i++){ k32 y=*p++; NEED(np<1<<12,"premises"); if(op==O_LEM?y!=~0u:!(y&PERS_)){ prem[np++]=y; if(op==O_LEMS&&rt(y)->r) p++; } } if(op==O_LEM?sh&1:f>>29&1) mp=*p; }
   k32 name=x,rty=0; if(op==O_TDEF) rty=KNT[KN[KT[x].l].b];
   kstep(w); k32 r;
   switch(op){

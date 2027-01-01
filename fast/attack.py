@@ -47,7 +47,7 @@ class Asm:
     def refl(s,t,p=0): return s.one('REFL',t,p)
     def asm(s,t,p=0): return s.one('ASM',t,p)
     def hint(s,*h): s.h+=h
-    def lem(s,L,pairs=(),hyps=(),mp=None,bv=None,p=0): s.op('LEM',L,len(pairs)|(bv is not None)<<30|(mp is not None)<<29|p<<31,*([bv&0xffffffff,bv>>32] if bv is not None else []),*[x for q in pairs for x in q],*[0xffffffff if y is None else y for y in hyps],*([mp] if mp is not None else [])); return s.th(p)
+    def lem(s,L,pairs=(),hyps=(),mp=None,bv=None,p=0,gen=0): hc=0 if not hyps else 3 if len(hyps)>1 or gen else 1 if hyps[0] is None else 2; s.op('LEM',L,len(pairs)|((mp is not None)|(bv is not None)<<1|hc<<2)<<16|p<<31,*([bv&0xffffffff,bv>>32] if bv is not None else []),*[x for q in pairs for x in q],*[0xffffffff if y is None else y for y in hyps if hc>1],*([mp] if mp is not None else [])); return s.th(p)
     def lems(s,L,pairs,rest,mp=False,p=0): s.op('LEMS',L,len(pairs)|mp<<29|p<<31,*[x for q in pairs for x in q],*rest); return s.th(p)
     def ded(s,x,y,p,q,al=0): s.op('DED',x,y,p,q|al<<31); return s.th(0)
     def fun(s,x,v,t,p=0): s.op('FUN',x,v|p<<31,s.T[t]); return s.th(p)
@@ -166,6 +166,14 @@ def lemma_discharge_other(): s=Asm(vars=pq); L=s.asm(s.v['p']); return s.end(s.l
 def lemma_discharge_other_bound(): s=Asm(vars=pq); L=s.asm(s.v['p']); return s.end(s.lem(L,[(s.v['p'],s.v['r'])],hyps=[s.asm(s.v['q'])],bv=1))
 def _two(x,y):                                           # f p p against f x y
     s=Asm(vars=pq+[('f',BB,3)]); ap=lambda a,b: s.comb(s.comb(s.v['f'],a),b); L=s.asm(ap(s.v['p'],s.v['p'])); return s.end(s.lem(L,hyps=[s.asm(ap(s.v[x],s.v[y]))],bv=1))
+@good
+def lemma_discharge_general(): s=Asm(vars=pq); L=s.asm(s.v['p']); return s.end(s.lem(L,hyps=[s.asm(s.v['p'])],gen=1))
+@bad
+def lemma_discharge_other_general(): s=Asm(vars=pq); L=s.asm(s.v['p']); return s.end(s.lem(L,hyps=[s.asm(s.v['q'])],gen=1))
+@bad
+def lemma_hides_hypothesis(): s=Asm(vars=pq); return s.end(s.lem(s.asm(s.v['p'])))
+@bad
+def lemma_hides_hypotheses(): s=Asm(vars=pq); s.op('DED',s.asm(s.v['p']),s.asm(s.v['q']),s.v['p'],s.v['q']); return s.end(s.lem(s.th(0),hyps=[None]))
 @good
 def lemma_same_value(): s=_two('q','q'); s.h=[0,0]; return s
 @bad
