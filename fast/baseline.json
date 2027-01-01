@@ -1,0 +1,180 @@
+{
+ "date": "2027-01-01T19:54:28Z",
+ "cpu": 40,
+ "load": [
+  5.65869140625,
+  5.685546875,
+  4.06201171875
+ ],
+ "kernel": "7.0.0-44-generic",
+ "commands": {
+  "ours-goal": [
+   "/project/build/holtrace-statements",
+   "--huge-pages",
+   "--expect",
+   "1",
+   "/project/tests/fermat-goals.50",
+   "flt-atg-opt.50"
+  ],
+  "ours-nogoal": [
+   "/project/build/holtrace-statements",
+   "--huge-pages",
+   "--stream",
+   "--expect",
+   "0",
+   "empty.50",
+   "flt-atg-opt.50"
+  ],
+  "ours-nogoal-4k": [
+   "/project/build/holtrace-statements",
+   "--stream",
+   "--expect",
+   "0",
+   "empty.50",
+   "flt-atg-opt.50"
+  ],
+  "C": [
+   "sh",
+   "-c",
+   "exec /project/build/holtrace-20261122/holtrace-verify <flt-atg-opt.50"
+  ],
+  "validate": [
+   "holtrace-opt/target/release/holtrace-opt",
+   "validate",
+   "--quiet",
+   "nc.50"
+  ]
+ },
+ "runs": {
+  "ours-goal": [
+   {
+    "wall": 32.37659124704078,
+    "user": 14.955341,
+    "sys": 16.891024,
+    "rss_kib": 4961332,
+    "status": 0,
+    "tail": "reading goals as statements only, checking proofs in the following files\naccepted 1 requests"
+   },
+   {
+    "wall": 26.125231246929616,
+    "user": 14.961568,
+    "sys": 11.156144,
+    "rss_kib": 4975232,
+    "status": 0,
+    "tail": "reading goals as statements only, checking proofs in the following files\naccepted 1 requests"
+   },
+   {
+    "wall": 27.230713753961027,
+    "user": 14.833453,
+    "sys": 12.384565,
+    "rss_kib": 4973340,
+    "status": 0,
+    "tail": "reading goals as statements only, checking proofs in the following files\naccepted 1 requests"
+   }
+  ],
+  "ours-nogoal": [
+   {
+    "wall": 24.98656997596845,
+    "user": 12.034875,
+    "sys": 12.933494,
+    "rss_kib": 4971128,
+    "status": 0,
+    "tail": "reading goals as statements only, checking proofs in the following files\naccepted 0 requests"
+   },
+   {
+    "wall": 25.238959428854287,
+    "user": 12.162359,
+    "sys": 13.066252,
+    "rss_kib": 4977132,
+    "status": 0,
+    "tail": "reading goals as statements only, checking proofs in the following files\naccepted 0 requests"
+   },
+   {
+    "wall": 36.28653260692954,
+    "user": 12.611316,
+    "sys": 23.602471,
+    "rss_kib": 4973116,
+    "status": 0,
+    "tail": "reading goals as statements only, checking proofs in the following files\naccepted 0 requests"
+   }
+  ],
+  "ours-nogoal-4k": [
+   {
+    "wall": 14.577203747350723,
+    "user": 11.488062,
+    "sys": 3.085207,
+    "rss_kib": 4271308,
+    "status": 0,
+    "tail": "reading goals as statements only, checking proofs in the following files\naccepted 0 requests"
+   },
+   {
+    "wall": 14.522492331918329,
+    "user": 11.349896,
+    "sys": 3.168433,
+    "rss_kib": 4271304,
+    "status": 0,
+    "tail": "reading goals as statements only, checking proofs in the following files\naccepted 0 requests"
+   },
+   {
+    "wall": 14.470758854877204,
+    "user": 11.323423,
+    "sys": 3.142148,
+    "rss_kib": 4271304,
+    "status": 0,
+    "tail": "reading goals as statements only, checking proofs in the following files\naccepted 0 requests"
+   }
+  ],
+  "C": [
+   {
+    "wall": 25.22590962378308,
+    "user": 22.947218,
+    "sys": 2.262528,
+    "rss_kib": 3618984,
+    "status": 0,
+    "tail": "verified 521874685 bytes, 65376582 lines, 243308 types, 40609104 terms, 12250018 infs, 12250018 thms, 99 typedefs"
+   },
+   {
+    "wall": 24.805814172141254,
+    "user": 22.520782,
+    "sys": 2.278674,
+    "rss_kib": 3618988,
+    "status": 0,
+    "tail": "verified 521874685 bytes, 65376582 lines, 243308 types, 40609104 terms, 12250018 infs, 12250018 thms, 99 typedefs"
+   },
+   {
+    "wall": 24.972896305844188,
+    "user": 22.718172,
+    "sys": 2.247423,
+    "rss_kib": 3618988,
+    "status": 0,
+    "tail": "verified 521874685 bytes, 65376582 lines, 243308 types, 40609104 terms, 12250018 infs, 12250018 thms, 99 typedefs"
+   }
+  ],
+  "validate": [
+   {
+    "wall": 18.713785578962415,
+    "user": 16.341499,
+    "sys": 2.366348,
+    "rss_kib": 3666364,
+    "status": 0,
+    "tail": ""
+   },
+   {
+    "wall": 18.630710397381335,
+    "user": 16.277631,
+    "sys": 2.347514,
+    "rss_kib": 3666344,
+    "status": 0,
+    "tail": ""
+   },
+   {
+    "wall": 18.58416826510802,
+    "user": 16.189113,
+    "sys": 2.389426,
+    "rss_kib": 3666368,
+    "status": 0,
+    "tail": ""
+   }
+  ]
+ }
+}
