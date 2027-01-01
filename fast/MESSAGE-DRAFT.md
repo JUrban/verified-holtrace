@@ -13,7 +13,7 @@ with holtrace-opt. It replays everything from the three axioms and compares the
 statement with a goals file. An Intel Core Ultra 7 258V takes 0.96 s (an earlier
 version; median of 15 runs, huge pages), a Xeon Platinum 8173M 1.60 s.
 
-    curl -fLO LINK/flt-check-4.tar.zst        # 115 MB, SHA-256 @@SHA@@
+    curl -fLO LINK/flt-check-4.tar.zst        # 115 MB, SHA-256 ae4b55d1e79bc794aefcd8c9d2ca049bf06694156acf0e1685ceea662d20ee0f
     tar --zstd -xf flt-check-4.tar.zst && cd flt-check-4
     ./run.sh 2 15        # core 2, 15 runs
 
