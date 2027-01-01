@@ -1,7 +1,8 @@
 # Checking Fermat's Last Theorem on one core
 
 An **unverified** C checker for a HOL Light proof of Fermat's Last Theorem in
-a binary format of large steps. Linux on x86-64, gcc, python3 (only to time).
+a binary format of large steps. Linux on x86-64 or aarch64, gcc, python3 (only to
+time). It was tested on x86-64, and on aarch64 only in an emulator.
 
     ./run.sh            # a core with the highest clock, 7 runs of each
     ./run.sh 2 15       # core 2, 15 runs

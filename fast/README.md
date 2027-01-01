@@ -18,5 +18,5 @@ changes, and GitHub refuses files above 100 MB. Its SHA-256 is in `REPORT-2.md`.
   The first takes 55 minutes and 21 GB, the second 20 seconds and 4 GB. `conv`
   reads only files without claims. `REPORT-2.md` has the version of `holtrace-opt`.
 
-A proof file belongs to the version of the checker that it was made for. Another
-version refuses it.
+Use a proof file with the version of the checker that it was made for. Another version
+may refuse it, or take longer.

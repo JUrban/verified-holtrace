@@ -240,3 +240,10 @@ look would take 2,000 nodes. After that private bits are of no use (0, 8, 16: th
 Checks of this version, all passed: the three independent checkers accept the export of
 the new `flt.d` (977788934…1b49); `attack.py`; Hanno's files; 20,000 damaged copies of the
 small proof, 200 of FLT, 300 of the goals file. Kit: `flt-check-3.tar.zst`.
+
+## 2027-01-01 No assembly, and aarch64
+
+`chk.c` gets its large stack with `makecontext` instead of x86 assembly; same time.
+Compiled for aarch64 (gcc 13.3) and run in qemu 8.2.2: the FLT file is accepted with the
+goals file, and all 108 proofs and 5 goals files of `attack.py` get the right verdict. No
+time from real hardware. Kit for other machines: `flt-check-4.tar.zst`.

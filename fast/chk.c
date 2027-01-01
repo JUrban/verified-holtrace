@@ -4,6 +4,7 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <ucontext.h>
 static const k8*F,*G; static k64 SZ,GZ;
 static void pr(k32 t){ knode*n=KN+t; if(PK(n)==KCOMB){ printf("("); pr(PA(n)); printf(" "); pr(n->b); printf(")"); } else if(PK(n)==KABS){ printf("(\\%.*s. ",(int)KM[NA(PA(n))].len,KM[NA(PA(n))].p); pr(n->b); printf(")"); } else printf("%.*s",(int)KM[PA(n)].len,KM[PA(n)].p); }
 static void go(void){ kload(F,SZ); krun(); if(G){ goals(G,GZ); axioms(); printf("the statement, its definitions and the axioms are those of the goals file\n"); } kthm*t=KT+KFINAL; k32 n,one; elems(t->h,&n,&one); printf("unverified checker, accepted: %u axioms, %u definitions, %u type definitions, %u hypotheses\n",KNAX,KNDEF,KTD,n); pr(t->l); if(t->r){ printf(" = "); pr(t->r); } printf("\n");
@@ -12,8 +13,8 @@ static void go(void){ kload(F,SZ); krun(); if(G){ goals(G,GZ); axioms(); printf(
   static const char*on[]={"comb","abs","const","lemma","lemma-slow","mkcomb","abs-rule","trans","deduct","refl","assume","beta","insttype","axiom","def","typedef","typedef2","reset","vars","end"}; k64 T=0; for(int i=0;i<64;i++) T+=KCY[i]; for(int i=0;i<64;i++) if(KCN[i]){ if(i<20) printf("%-24s",on[i]); else printf("lemma %-10s%s%s ",(const char*[]){"","keeps 1","premise 1","many"}[(i-32)>>2],(i&1)?" mp":"   ",(i&2)?" inst":"     "); printf(" %9llu %7.1f cycles each %5.1f%%\n",(unsigned long long)KCN[i],(double)KCY[i]/KCN[i],100.0*KCY[i]/T); } printf("total %.2f G\n",T/1e9);
 #endif
   fflush(stdout); _exit(0); }
-static void onstack(void(*f)(void)){ k8*s=mmap(0,1ull<<30,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE|MAP_STACK,-1,0); NEED(s!=MAP_FAILED,"stack"); k8*top=s+(1ull<<30)-64;
-  __asm__ volatile("movq %%rsp,%%rbx; movq %0,%%rsp; call *%1; movq %%rbx,%%rsp"::"r"(top),"r"(f):"rbx","rax","rcx","rdx","rsi","rdi","r8","r9","r10","r11","memory","cc"); }
+/* the recursion gets a stack of 1 GB; go() ends the program */
+static void onstack(void(*f)(void)){ static ucontext_t c; k8*s=mmap(0,1ull<<30,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS|MAP_NORESERVE|MAP_STACK,-1,0); NEED(s!=MAP_FAILED&&!getcontext(&c),"stack"); c.uc_stack.ss_sp=s; c.uc_stack.ss_size=1ull<<30; c.uc_link=0; makecontext(&c,f,0); setcontext(&c); kfail("stack"); }
 #ifdef PATCH
 /* for the tests: PATCH=index:word,... changes words of the file in memory */
 static void patch(k8*f){ const char*s=getenv("PATCH"); while(s&&*s){ char*e; k64 i=strtoull(s,&e,0); k32 v=strtoul(e+1,&e,0); memcpy(f+i,&v,4); s=*e?e+1:e; } }
