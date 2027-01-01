@@ -1,5 +1,5 @@
 Draft for Josef. Not sent. **Do not send yet:** the notebook's times are from a version
-with two holes that are fixed now. Take them again first.
+with three holes that are fixed now. A third review is running. Take them again first.
 
 ---
 
@@ -18,7 +18,7 @@ On the same Xeon core the verified `holtrace-statements` takes 15.9 s for the sa
 proof, written as HOLTrace text, with the same goals file.
 
 * The checker is a small C program and **not verified**. Earlier versions accepted false
-  proofs: reading the code found six holes, which random tests had missed.
+  proofs: reading the code found seven holes, which random tests had missed.
 * The proof is shortened with Hanno's `holtrace-opt` and converted to a binary
   file of 260 MB, which takes about an hour. This is not in the time, and not trusted.
 * The theorem, its definitions and the axioms are compared with a goals file
