@@ -48,10 +48,11 @@ Sixteen 32-bit words, then eight sections, each padded to 64 bits:
    equal terms (a compound term or a constant can be stored twice). The kernel
    uses "different" only to refuse, except for variables, where 3 holds.
 5. `bl` of a node has the bits of all its free variables, and maybe more.
-   A bit is taken away at a binder only if no other variable has this bit
-   (`EXCL`), if a walk found no other free variable with it (`kother`), or if
-   the instantiated pattern and the values show it (`buildin`: free variables of
-   an instance are free in the pattern or in a value).
+   A bit may always stay. At a binder it is taken away only if a walk found no
+   other free variable with it (`kother`), or if the instantiated pattern and the
+   values do not have it (`buildin`: free variables of an instance are free in the
+   pattern or in a value). Several variables can share a bit; nothing depends on
+   which ones do.
 6. Every stored theorem follows from the axioms of HOL Light's logic, the
    axioms in `KAX`, and the definitions.
 
@@ -112,12 +113,12 @@ are persistent ones. Types and names are places in their tables.
 | Kind | x | Further words |
 |---|---|---|
 | 0 COMB | n | n + 1 times: function, argument^ |
-| 1 ABS | variable | body^, type |
+| 1 ABS | variable | body^, type (bit 31: leave the filter bit) |
 | 2 CONST | name | type^ |
 | 3 LEM | theorem | flags^, [mask, 2 words], pairs, hypotheses, [theorem for EQ_MP] |
 | 4 LEMS | theorem | flags^, pairs, for each hypothesis: node + bit 31 if it stays, or theorem (and its conclusion as a node if it is an equation), [EQ_MP, see below], results |
 | 5 EQ | theorem | theorem^ |
-| 6 FUN | theorem | variable^, type |
+| 6 FUN | theorem | variable^, type (bit 31: leave the filter bits) |
 | 7 TRANS | theorem | theorem^ |
 | 8 DED | theorem | theorem^, first conclusion as a node, second one (bit 31: compare up to bound names) |
 | 9 REFL, 10 ASM, 11 BETA | node | 0^ |

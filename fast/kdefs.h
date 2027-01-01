@@ -22,7 +22,7 @@ static void krare(k32 w){ k32 x=w>>5;
   switch(w&31){
   case O_CONST: { k32 y=*KP++,ar=y>>31; y&=~PERS_; NEED(x<KNM&&y<KNTY&&KM[x].cty&&KLV[y]<=KTD,"constant"); KST++; NEED(tmatch(KM[x].cty-1,y),"type of a constant"); k32 i=NC[ar]++; NEED(i<NLIM[ar],"too many nodes"); setnode(i,x,0,y,KCONST,0); return; }
   case O_VARS: { NEED(x<=(k64)(KVEND-KVARS)/3,"variables"); for(k32 j=0;j<x;j++){ k32 nm=KVARS[0],ty=KVARS[1],bit=KVARS[2]; KVARS+=3; NEED(nm<KNM&&ty<KNTY&&bit<64&&KLV[ty]<=KTD,"variable"); k64 key=(k64)ty<<32|nm; NEED(KLV[ty]>KVLV||(KLV[ty]==KVLV&&key>KVKEY)||!KNV,"order of variables"); KVLV=KLV[ty]; KVKEY=key;
-        k32 i=NC[1]++; NEED(i<NLIM[1]&&KNV<1u<<26,"too many nodes"); EXCL[bit]++; setnode(i,nm,KNV,ty,KVAR,1ull<<bit); KNV++; } return; }
+        k32 i=NC[1]++; NEED(i<NLIM[1]&&KNV<1u<<26,"too many nodes"); setnode(i,nm,KNV,ty,KVAR,1ull<<bit); KNV++; } return; }
   case O_TINST: { kthm*L=rt(x); k32 f=*KP++,ar=f>>31,np=f&0xffff; KST++; BV=BT=0; NBD=0; TI=1; more(2ull*np); for(k32 i=0;i<np;i++){ k32 v=KP[0],t=KP[1]; KP+=2; NEED(v<KNTY&&t<KNTY&&(KY[v].op&1),"type pair"); TMAP[v]=(kval){KST,t}; }
       k32 n,one; const k32*e=elems(L->h,&n,&one); wstart(); more(n); const k32*q=KP; KP+=n; int ok=1; for(k32 i=0;i<n;i++){ k32 y=rn(q[i]); ok=ok&&twalk(e[i],y); wadd(y); } k32 l=rn(*KP++),r=L->r?rn(*KP++):0; ok=ok&&twalk(L->l,l)&&(!r||twalk(L->r,r));
       if(!ok){ for(k32 i=0;i<n;i++) NEED(gwalk(e[i],q[i],0,0),"type instance"); NEED(gwalk(L->l,l,0,0)&&(!r||gwalk(L->r,r,0,0)),"type instance"); } TI=0; WD=1; k32 h=wend(ar); if(r) newthm(ar,l,r,h); else newthmn(ar,l,h); return; }

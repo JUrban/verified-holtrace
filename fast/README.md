@@ -13,7 +13,7 @@ changes, and GitHub refuses files above 100 MB. Its SHA-256 is in `REPORT-2.md`.
   `./build.sh`, and then
 
       holtrace-opt flt-atg.50 -o default.50 --no-claims --threads 7 --preset default BEAL_FERMAT_DIRECT
-      ../build/flt2s/bin/conv default.50 flt.ls 32768 40
+      ../build/flt2s/bin/conv default.50 flt.ls
 
   The first takes 55 minutes and 21 GB, the second 20 seconds and 4 GB. `conv`
   reads only files without claims. `REPORT-2.md` has the version of `holtrace-opt`.

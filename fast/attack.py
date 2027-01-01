@@ -39,7 +39,7 @@ class Asm:
     def nn(s,p): s.n[p]+=1; return s.n[p]-1
     def th(s,p): s.t[p]+=1; return s.t[p]-1
     def comb(s,a,b,p=0): s.op('COMB',0,a,b|p<<31); return s.nn(p)
-    def abs(s,v,b,t,p=0): s.op('ABS',v,b|p<<31,s.T[t]); return s.nn(p)
+    def abs(s,v,b,t,p=0,keep=0): s.op('ABS',v,b|p<<31,s.T[t]|keep<<31); return s.nn(p)
     def const(s,c,t,p=0): s.op('CONST',s.N[c],s.T[t]|p<<31); return s.nn(p)
     def eqn(s,a,b,t,p=0): return s.comb(s.comb(s.const('=',fn(t,t,B),p),a,p),b,p)
     def one(s,o,x,p=0): s.op(o,x,p<<31); return s.th(p)
@@ -203,6 +203,14 @@ def capture_by_matching(): return _capture('free')
 def capture_new_shared_bit(): return _capture('new',0)
 @bad
 def capture_existing_shared_bit(): return _capture('old',0)
+def _kept(val,keep=1):                                   # |- (\\q. p) = (\\q. p), p := val, with the bit of q left in the filter
+    s=Asm(vars=[('p',B,0),('q',B,1),('r',B,1)],types=[fn(B,B)]); x=s.abs(s.v['q'],s.comb(s.comb(s.const('=',fn(B,B,B)),s.v['p']),s.v['q']),fn(B,B),0,keep); L=s.refl(x); s.hint(0,0,0,0,0,0); return s.end(s.lem(L,[(s.v['p'],s.v[val])],bv=1))
+@good
+def kept_bit(): return _kept('r')
+@bad
+def kept_bit_captures(): return _kept('q')
+@bad
+def cleared_bit_captures(): return _kept('q',0)
 @bad
 def capture_slow(): return _capture('slow')
 @bad

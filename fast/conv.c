@@ -9,9 +9,11 @@
 static u32 CTAG[CSETS][CWAYS]; static u64 CUSE[CSETS][CWAYS],CCLK; static int WATCH; static u64 NOP_; static u32*MISS,*MISSB; static u64 NMISS;
 static inline void touch(u32 area,u32 line){ if(!WATCH||line<(1u<<22)>>(area==2?4:2)) return; u32 w=area<<30|line; u32 s=(line*2654435761u>>22)&(CSETS-1); int o=0; for(int i=0;i<CWAYS;i++){ if(CTAG[s][i]==w){ CUSE[s][i]=++CCLK; return; } if(CUSE[s][i]<CUSE[s][o]) o=i; } CTAG[s][o]=w; CUSE[s][o]=++CCLK; MISS[NMISS]=w; MISSB[NMISS++]=(NOP_-1)>>3; }
 #define KTOUCH(area,line) touch(area,line)
+static unsigned long long KOV;
+#define KLOOK KOV++
 #include "kern.h"
 #define PREG 0xffffffffu
-static const u8*F; static u64 SZ; static const char*OUT; static u32 REGSTEPS=8192,NEXCL=40;
+static const u8*F; static u64 SZ; static const char*OUT; static u32 REGSTEPS=32768,NEXCL=0;
 static u32 *SL,*SR,*DM,DST; static u8*PF; static u32 REG=1;        /* place of a node, region of that place */
 static u32 *RV0,*RV1;                                               /* node at a place */
 static u32 *THS,*RG; static u8*PT;                                  /* theorem: place, region; persistent? */
@@ -28,9 +30,13 @@ static void begin(u32 op,u32 x){ OPS=NOS; OS[NOS++]=op|x<<5; ST_[op]++; NOP_++; 
 static u32 CURSTEP;
 static void run(void){ if(BN) BB=KB[-1]>>2*(32-BN); KP=OS+OPS; u32 w=*KP++; WATCH=1; kstep(w); WATCH=0; if(KP!=OS+NOS||KR!=ORF+NOR||(u64)(KB-OB)!=(NOH+31)>>5){ fprintf(stderr,"step %u: op %u out of step\n",CURSTEP,w&31); exit(1); } }
 static u64 COMBS,COMBE=~0ull;                                       /* the last batch of applications */
+/* Is it better to leave the filter bit of v in \v. s? Kinds of steps whose terms are seldom
+ * looked at again (the rule for abstractions, slow lemmas, type instances): always; else if it takes KMAX nodes */
+static int CX; static u32 KMAX=2000; static u64 ST_keep,ST_clr;
+static u32 keep(u32 v,u32 s){ u64 b=KN[v].bl; if(!(b&KN[s].bl)) return 0; u64 k=KOV; kother(s,b,v,0); k=KOV-k; int r=CX=='F'||CX=='s'||CX=='T'||k>=KMAX; if(r) ST_keep+=k; else ST_clr+=k; return (u32)r<<31; }
 static u32 need(u32 t){ if(live(t)) return SL[t]; u32 k=kind(t); ST_exp++;
   if(k==COMB||k==ABS){ u32 a=ND[t].a,b=ND[t].b,x=need(a),y=need(b); if(!PF[t]&&SR[t]&&x>=NB&&y>=NB){ PF[t]=1; ST_promo++; } u32 ar=PF[t]; if(k==COMB){ if(NOS==COMBE&&OS[COMBS]>>5<1000000) OS[COMBS]+=32; else { COMBS=NOS; OS[NOS++]=O_COMB; NOP_++; } ST_[O_COMB]++; OS[NOS++]=x; OS[NOS++]=y|ar<<31; COMBE=NOS; setpl(t,NC[ar]); WATCH=1; kapp(x,y|ar<<31); WATCH=0; return SL[t]; }
-    begin(O_ABS,x); OS[NOS++]=y|ar<<31; OS[NOS++]=TYK[typ(t)]; setpl(t,NC[ar]); run(); return SL[t]; }
+    begin(O_ABS,x); OS[NOS++]=y|ar<<31; OS[NOS++]=TYK[typ(t)]|keep(x,y); setpl(t,NC[ar]); run(); return SL[t]; }
   if(k!=CONST){ fprintf(stderr,"variable not declared\n"); exit(1); } if(SR[t]) PF[t]=1; u32 ar=PF[t]; begin(O_CONST,NMK[ND[t].a]); OS[NOS++]=TYK[ND[t].b]|ar<<31; setpl(t,NC[ar]); run(); return SL[t]; }
 /* ---- types, names, variables */
 static int cmpname(const void*a,const void*b){ return cname(*(u32*)a,*(u32*)b); }
@@ -104,7 +110,7 @@ static void lemma(u32 i){ inf*s=I+i; lem*l=LE+i; kthm*K=KT+THS[l->L]; static u32
     for(u32 j=0;j<hn;j++) if(as[j]!=NONE) simc(ee[j],as[j]); if(mp!=NONE){ if(inst0){ k32 x,y; if(!simsplit(K->l,inst0,&x,&y)) slow=1; } if(!slow) simc(ql,mp); } simb(pl,tl); if(pr) simb(pr,tr); for(u32 j=0;j<hn;j++) if(as[j]==NONE) simb(ee[j],hs[j]);
     if(slow){ if(!dry) fail("slow after all"); break; }
     if(dry){ /* nothing may be captured */ for(u32 k=0;k<NEXP;k++) need(EXT[k]); k64 bt=0; for(u32 k=0;k<NBV;k++){ u32 t=SV_[KN[BVK[k]].b]; if(live(t)) bt|=KN[SL[t]].bl; else bt|=blsoon(t); } if(av&(bv|bt)) for(u32 m=0;m<NPAS&&!slow;m++){ u32 v=PAS[m],h=*rv(v); if(!(KN[v].bl&(bv|bt))) continue; if(BOUND(v)&&SV_[KN[v].b]!=h){ slow=2; WHYB=KN[v].bl; } for(u32 k=0;k<NBV&&!slow;k++) if(BVK[k]!=v&&isfree(h,SV_[KN[BVK[k]].b])){ slow=3; WHYB=KN[v].bl; } } if(slow) break; if(NPAS>=1<<14){ slow=3; break; } } }
-  if(slow){ ST_slow++; WHY[slow]++; if(slow>1&&WHYB>>NEXCL) WHY[0]++; if(inst0){ need(inst0); tl=termof(tl0,tr0); tr=pr=0; } for(u32 k=0;k<np;k++) need(vv[k]); for(u32 j=0;j<hn;j++) if(as[j]!=NONE&&I[as[j]].t.r) need(termof(I[as[j]].t.l,I[as[j]].t.r)); if(mp!=NONE&&(inst0||I[mp].t.r)) need(termof(I[mp].t.l,I[mp].t.r)); u32 a=need(tl),b=tr?need(tr):0; for(u32 j=0;j<hn;j++) if(as[j]==NONE) need(hs[j]); begin(O_LEMS,THS[l->L]); OS[NOS++]=np|ar<<31|(mp!=NONE)<<29; for(u32 k=0;k<np;k++){ OS[NOS++]=SL[ww[k]]; OS[NOS++]=SL[vv[k]]; }
+  if(slow){ CX='s'; ST_slow++; WHY[slow]++; if(slow>1&&WHYB>>NEXCL) WHY[0]++; if(inst0){ need(inst0); tl=termof(tl0,tr0); tr=pr=0; } for(u32 k=0;k<np;k++) need(vv[k]); for(u32 j=0;j<hn;j++) if(as[j]!=NONE&&I[as[j]].t.r) need(termof(I[as[j]].t.l,I[as[j]].t.r)); if(mp!=NONE&&(inst0||I[mp].t.r)) need(termof(I[mp].t.l,I[mp].t.r)); u32 a=need(tl),b=tr?need(tr):0; for(u32 j=0;j<hn;j++) if(as[j]==NONE) need(hs[j]); begin(O_LEMS,THS[l->L]); OS[NOS++]=np|ar<<31|(mp!=NONE)<<29; for(u32 k=0;k<np;k++){ OS[NOS++]=SL[ww[k]]; OS[NOS++]=SL[vv[k]]; }
     for(u32 j=0;j<hn;j++){ if(as[j]==NONE) OS[NOS++]=SL[hs[j]]|PERS; else { OS[NOS++]=THS[as[j]]; thm*Y=&I[as[j]].t; if(Y->r) OS[NOS++]=SL[termof(Y->l,Y->r)]; } } if(mp!=NONE&&inst0){ OS[NOS++]=THS[mp]; OS[NOS++]=SL[inst0]; OS[NOS++]=need(termof(I[mp].t.l,I[mp].t.r)); } else if(mp!=NONE){ OS[NOS++]=THS[mp]; if(I[mp].t.r) OS[NOS++]=SL[termof(I[mp].t.l,I[mp].t.r)]; } if(!inst0){ OS[NOS++]=a; if(pr) OS[NOS++]=b; } }
   else { begin(O_LEM,THS[l->L]); u32 hc=hn==0?0:hn>1?3:as[0]==NONE?1:2; OS[NOS++]=NEXP|ar<<31|((mp!=NONE)|(bv!=0)<<1|hc<<2)<<16; if(bv){ memcpy(OS+NOS,&BVS,8); NOS+=2; } for(u32 k=0;k<NEXP;k++){ OS[NOS++]=EXP[k]; OS[NOS++]=SL[EXT[k]]; ST_pair++; } if(hc>1) for(u32 j=0;j<hn;j++) OS[NOS++]=as[j]==NONE?~0u:THS[as[j]]; if(mp!=NONE) OS[NOS++]=THS[mp]; }
   THS[i]=TC[ar]; run(); }
@@ -123,11 +129,11 @@ static void go(void){ atexit(where); hc_init(); plan_alloc(); hc_run(F,SZ); plan
   tables(); SB=area(4ull*NVAR+128,0); SV_=area(4ull*NVAR+128,0); TV=area(4ull*NVAR+128,0); TVS=area(4ull*NVAR+128,0); lifetimes(); KB=OB; KR=ORF; KPEND=(k32*)~0ull; KREND=(k32*)~0ull; KBEND=(k64*)~0ull; KST=1; newvars(0); u32 ntd=0,ndd=0; (void)ndd;
   feeds();
   for(u32 i=0;i<NTH;i++){ inf*s=I+i; if(s->dead) continue; CURSTEP=i; if(RG[i]!=REG){ REG=RG[i]; begin(O_RESET,0); run(); } u32 ar=PT[i],arb=ar<<31;
-    switch(s->tag){
+    CX=s->tag; switch(s->tag){
     case 'L': lemma(i); break;
     case 'R': case 'U': case 'B': case 'X': { u32 x=need(s->arg); begin(s->tag=='R'?O_REFL:s->tag=='U'?O_ASM:s->tag=='B'?O_BETA:O_AX,x); OS[NOS++]=arb; THS[i]=TC[ar]; run(); break; }
     case 'E': { thm*a=&I[s->p].t,*b=&I[s->q].t; SIMC[0]=NC[0]; SIMC[1]=NC[1]; child(s->t.l); if(!(a->l==a->r&&b->l==b->r)) child(s->t.r); begin(O_EQ,THS[s->p]); OS[NOS++]=THS[s->q]|arb; THS[i]=TC[ar]; run(); break; }
-    case 'F': { thm*a=&I[s->p].t; u32 v=need(s->arg); SIMC[0]=NC[0]; SIMC[1]=NC[1]; child(s->t.l); if(a->l!=a->r) child(s->t.r); begin(O_FUN,THS[s->p]); OS[NOS++]=v|arb; OS[NOS++]=TYK[typ(s->t.l)]; THS[i]=TC[ar]; run(); break; }
+    case 'F': { thm*a=&I[s->p].t; u32 v=need(s->arg); SIMC[0]=NC[0]; SIMC[1]=NC[1]; child(s->t.l); if(a->l!=a->r) child(s->t.r); begin(O_FUN,THS[s->p]); OS[NOS++]=v|arb; OS[NOS++]=TYK[typ(s->t.l)]|keep(v,KT[THS[s->p]].l)|keep(v,KT[THS[s->p]].r); THS[i]=TC[ar]; run(); break; }
     case 'V': begin(O_TRANS,THS[s->p]); OS[NOS++]=THS[s->q]|arb; THS[i]=TC[ar]; run(); break;
     case 'Z': { u32 p=need(s->t.l),q=need(s->t.r); u32 al=0; for(int w=0;w<2;w++){ hset*h=HS+I[w?s->q:s->p].t.h; u32 t=w?s->t.l:s->t.r; for(u32 k=0;k<h->len;k++){ u32 e=HEL[h->off+k]; if(e!=t&&aeq(e,t)) al=1; } } begin(O_DED,THS[s->p]); OS[NOS++]=THS[s->q]|arb; OS[NOS++]=p; OS[NOS++]=q|al<<31; THS[i]=TC[ar]; run(); break; }
     case 'T': { SY=++STAMP; u32 np=0; for(u32 k=0;k<s->np;k++){ type*y=TY+POOL[s->po+2*k]; if(y->st!=SY){ y->st=SY; y->m=POOL[s->po+2*k+1]; } } SI=++STAMP; kthm*K=KT+THS[s->p]; k32 hn,one; const k32*he=elems(K->h,&hn,&one); u32 hs[hn+1]; for(u32 j=0;j<hn;j++) hs[j]=inst(*rv(he[j])); u32 tl=s->t.l,tr=s->t.r; if(!K->r&&tr){ tl=termof(tl,tr); tr=0; }
@@ -139,10 +145,11 @@ static void go(void){ atexit(where); hc_init(); plan_alloc(); hc_run(F,SZ); plan
     debugcheck(i); }
   begin(O_END,THS[LB[NLB-1].th]); KPEND=OS+NOS; run();
   static const char*on[]={"comb","abs","const","lemma","lemma-slow","mkcomb","abs-rule","trans","deduct","refl","assume","beta","insttype","axiom","def","typedef","typedef2","reset","vars","end"}; for(int i=0;i<20;i++) fprintf(stderr,"%s %llu  ",on[i],(unsigned long long)ST_[i]);
+  fprintf(stderr,"\nfilter bits: %llu nodes looked at, %llu saved",(unsigned long long)ST_clr,(unsigned long long)ST_keep);
   fprintf(stderr,"\npairs %llu, hints: nursery %llu persistent %llu existing %llu; promoted %llu\npersistent: %u nodes (%u variables) %u theorems %u set words\n",(unsigned long long)ST_pair,(unsigned long long)ST_hint[0],(unsigned long long)ST_hint[1],(unsigned long long)ST_hint[2],(unsigned long long)ST_promo,NC[1]-NB,NVAR,TC[1]-TB,HC[1]-HB);
   fprintf(stderr,"slow lemmas: other bound names %llu, binder in the domain %llu, binder in a value %llu; with a shared bit %llu\n",(unsigned long long)WHY[1],(unsigned long long)WHY[2],(unsigned long long)WHY[3],(unsigned long long)WHY[0]);
   /* the list before block b is for block b+1 */
   u32*PFL=area(1ull<<30,0); u64 npf=0,m=0; while(m<NMISS&&MISSB[m]==0) m++; for(u64 b=0;b<(NOP_+7)>>3;b++){ u64 at=npf++; while(m<NMISS&&MISSB[m]<=b+1) PFL[npf++]=MISS[m++]; PFL[at]=npf-at-1; } while(npf<16) PFL[npf++]=0; HD[12]=npf; fprintf(stderr,"%llu lines to prefetch\n",(unsigned long long)NMISS);
   HD[5]=NOS; HD[6]=NOR; HD[7]=(NOH+31)>>5; FILE*o=fopen(OUT,"wb"); if(!o){ perror(OUT); exit(1); } fwrite(HD,64,1,o); fwrite(HN,8,(3ull*NKN+1)>>1,o); fwrite(HT_,8,(NHT+1)>>1,o); fwrite(HDV,8,(3ull*NVAR+1)>>1,o); fwrite(HS_,8,(NHSB+7)>>3,o); fwrite(OS,8,(NOS+1)>>1,o); fwrite(ORF,8,(NOR+1)>>1,o); fwrite(OB,8,HD[7],o); fwrite(PFL,8,(npf+1)>>1,o); u64 sz=ftell(o); if(fclose(o)){ perror(OUT); exit(1); }
   fprintf(stderr,"%llu bytes: steps %llu references %llu hints %llu tables %llu\n",(unsigned long long)sz,4ull*NOS,4ull*NOR,8ull*HD[7],(unsigned long long)sz-4ull*NOS-4ull*NOR-8ull*HD[7]); fflush(stderr); _exit(0); }
-int main(int argc,char**argv){ if(argc<3) return 2; F=readfile(argv[1],&SZ); OUT=argv[2]; if(argc>3) REGSTEPS=atoi(argv[3]); if(argc>4) NEXCL=atoi(argv[4]); onstack(go); }
+int main(int argc,char**argv){ if(argc<3) return 2; F=readfile(argv[1],&SZ); OUT=argv[2]; if(argc>3) REGSTEPS=atoi(argv[3]); if(argc>4) NEXCL=atoi(argv[4]); if(argc>5) KMAX=atoi(argv[5]); onstack(go); }
