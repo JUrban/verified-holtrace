@@ -6,12 +6,12 @@ Draft for Josef. Not sent.
 
 An experiment on top of the work of Hanno Becker and Daniel J. Bernstein: a
 complete single-core check of the HOL Light proof of Fermat's Last Theorem, from
-the three axioms, whole process, file in the page cache, 0.35 GB:
+the three axioms, whole process, one thread, file in the page cache, 0.35 GB:
 
 | Core (median of 15 and 7 runs) | huge pages | 4 KB pages |
 |---|---:|---:|
-| Intel Core Ultra 7 258V (notebook) | 0.96 s | 1.01 s |
-| Xeon Platinum 8173M | 1.75 s | 1.89 s |
+| Intel Core Ultra 7 258V (notebook) | **0.90 s** | 0.93 s |
+| Xeon Platinum 8173M | 1.60 s | 1.69 s |
 
 On the same Xeon core the verified `holtrace-statements` takes 14.5 s for the
 original trace.

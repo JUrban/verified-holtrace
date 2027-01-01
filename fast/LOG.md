@@ -251,3 +251,9 @@ time from real hardware. Kit for other machines: `flt-check-4.tar.zst`.
 The four files of the checker are formatted with clang-format 23.1.8 (`.clang-format`),
 for readers. The programs made from them are the same byte for byte (`chk` with three
 sets of options, `conv`, `exp`).
+
+## 2027-01-01 Notebook: 0.895 s
+
+Core Ultra 7 258V, `flt-check-4` (c3179c3), 15 runs: 0.895 s (0.873 to 0.911) with the
+goal and huge pages, 0.933 s with 4 KB pages, 0.894 s without the goal. 7% less than the
+first version timed there (0.963 s); on the Xeon the difference was 5%.

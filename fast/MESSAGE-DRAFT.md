@@ -1,4 +1,5 @@
-Draft for Josef, to Hanno Becker and Daniel J. Bernstein. Not sent.
+Draft for Josef, to Hanno Becker and Daniel J. Bernstein. Not sent. Wait for the
+review of the kernel first.
 
 Before sending: put the kit somewhere they can download it, fill in LINK, and decide
 about the licence. The kit contains Hanno's licence text for the parts that come from
@@ -10,8 +11,8 @@ Could you time a single-core check of the FLT proof on your machine?
 
 It is a small, **unverified** C checker for a binary form of the ATG proof, shortened
 with holtrace-opt. It replays everything from the three axioms and compares the
-statement with a goals file. An Intel Core Ultra 7 258V takes 0.96 s (an earlier
-version; median of 15 runs, huge pages), a Xeon Platinum 8173M 1.60 s.
+statement with a goals file. An Intel Core Ultra 7 258V takes 0.90 s (median of 15 runs,
+huge pages; 0.93 s with 4 KB pages), a Xeon Platinum 8173M 1.60 s.
 
     curl -fLO LINK/flt-check-4.tar.zst        # 115 MB, SHA-256 ae4b55d1e79bc794aefcd8c9d2ca049bf06694156acf0e1685ceea662d20ee0f
     tar --zstd -xf flt-check-4.tar.zst && cd flt-check-4
