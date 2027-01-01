@@ -315,7 +315,7 @@ My random damage never wrote a 0 on purpose. It does now.
 
 All checks with the fixed kernel (f2a2f69): three independent checkers accept the export;
 30,000 damaged copies of the small proof, 200 of FLT, 300 goals files: nothing wrong. 40 runs of
-`model/fuzz.c` with 600 million steps in all (91 CPU minutes): no violation.
+`model/fuzz.c` (91 CPU minutes) with 359 million accepted steps that make a theorem: no violation.
 
 **The converter of f2a2f69 was broken**: it runs the kernel on its own steps and had set
 "no end" as the address ~0, which the new signed test in `more()` takes as negative. It
