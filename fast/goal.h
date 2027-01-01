@@ -19,6 +19,8 @@ static k32 gtm(void){ return GTM[gref(NGM)]; }
 static k32 gty(void){ return GTY[gref(NGY)]; }
 static int tyeq(k32 g,k32 t){ gtype*x=GT+g; ktype*y=KY+t; k32 n=y->n&~PERS_; if(x->op!=y->op||x->n!=n) return 0; for(k32 i=0;i<n;i++) if(!tyeq(x->a[i],n<=2?(i?y->a1:y->a0):KARG[y->a0+i])) return 0; return 1; }
 static int tmeq(k32 g,k32 t){ for(;;){ gnode*x=GN+g; if(x->k!=NK(t)) return 0; if(x->k==KCOMB){ if(!tmeq(x->a,NA(t))) return 0; } else if(x->k==KABS){ if(!tmeq(x->a,NA(t))) return 0; } else return x->a==NA(t)&&tyeq(x->ty,KNT[t]); g=x->b; t=KN[t].b; } }
+/* is this the constant = for two terms of the kernel's type t? */
+static int eqat(k32 g,k32 t){ gnode*x=GN+g; if(x->k!=KCONST||x->a!=N_EQ) return 0; gtype*y=GT+x->ty; if(y->op!=2*N_FUN||y->n!=2||!tyeq(y->a[0],t)) return 0; y=GT+y->a[1]; return y->op==2*N_FUN&&y->n==2&&tyeq(y->a[0],t)&&GT[y->a[1]].op==2*N_BOOL&&!GT[y->a[1]].n; }
 static void gskip(void){ while(*GP!='\n') GP++; GP++; }
 static void geol(void){ GNEED(*GP=='\n',"end of line"); GP++; }
 static void goals(const k8*f,k64 size){ const k8*hd=(const k8*)"HOLTrace 1\n"; GNEED(size>11&&!memcmp(f,hd,11)&&f[size-1]=='\n'&&size<1<<26,"header"); GP=f+11; const k8*e=f+size;
@@ -29,14 +31,14 @@ static void goals(const k8*f,k64 size){ const k8*hd=(const k8*)"HOLTrace 1\n"; G
     case 'b': { k32 n=gnum(); GNEED(n<=14,"type"); gtype y={0,n,{0}}; for(k32 i=0;i<n;i++) y.a[i]=gty(); y.op=2*gname('\n'); GNEED(y.op==2*N_BOOL||y.op==2*N_FUN||y.op==2*N_IND||GPIN[y.op/2],"type operator"); GT[GTN]=y; GTY[NGY++]=GTN++; break; }
     case 'c': case 'd': t=gty(); a=gname('\n'); if(c=='c') GNEED(a==N_EQ||a==N_SEL||GPIN[a],"constant"); GN[GNN]=(gnode){c=='c'?KCONST:KVAR,a,0,t}; GTM[NGM++]=GNN++; break;
     case 'e': case 'f': t=gty(); a=gtm(); b=gtm(); geol(); GNEED(c=='e'||GN[a].k==KVAR,"abstraction"); GN[GNN]=(gnode){c=='e'?KCOMB:KABS,a,b,t}; GTM[NGM++]=GNN++; break;
-    case 'C': { a=gtm(); b=gname('\n'); GNEED(b<KNM&&!GPIN[b],"definition not in the proof, or twice"); gnode*q=GN+a,*l=GN+q->a; GNEED(q->k==KCOMB&&l->k==KCOMB&&GN[l->a].k==KCONST&&GN[l->a].a==N_EQ&&GN[l->b].k==KVAR&&GN[l->b].a==b,"definition"); k32 i=0; while(i<KNDEF&&KDF[i].name!=b) i++; GNEED(i<KNDEF&&tmeq(q->b,KDF[i].rhs),"another definition in the proof"); GPIN[b]=1; break; }
+    case 'C': { a=gtm(); b=gname('\n'); GNEED(b<KNM&&!GPIN[b],"definition not in the proof, or twice"); gnode*q=GN+a,*l=GN+q->a; GNEED(q->k==KCOMB&&l->k==KCOMB&&GN[l->b].k==KVAR&&GN[l->b].a==b,"definition"); k32 i=0; while(i<KNDEF&&KDF[i].name!=b) i++; GNEED(i<KNDEF&&tmeq(q->b,KDF[i].rhs),"another definition in the proof"); k32 dt=KNT[KDF[i].rhs]; GNEED(eqat(l->a,dt)&&tyeq(GN[l->b].ty,dt),"types of a definition"); GPIN[b]=1; break; }
     case 'A': { t=gty(); a=gtm(); gref(NGT); GNEED(*GP==']',"type definition"); GP++; k32 o=gname(']'),x=gname(']'),y=gname(']'); gskip(); k32 i=0; while(i<KTD&&KTDF[i].op!=o) i++; GNEED(o<KNM&&i<KTD&&KTDF[i].abs==x&&KTDF[i].rep==y&&tyeq(t,KTDF[i].rty)&&tmeq(a,KTDF[i].P),"another type definition in the proof"); GPIN[o]=GPIN[x]=GPIN[y]=1; break; }
-    case 'X': GGOAL=gtm(); geol(); break;
+    case 'X': if(GGOAL){ k32 i=0; while(i<KNAX&&!tmeq(GGOAL,KAX[i])) i++; GNEED(i<KNAX,"it asks for more than one theorem"); } GGOAL=gtm(); geol(); break;   /* the others are axioms of the proof */
     case 't': NGT++; gskip(); break;
     case 'R': case 'U': case 'B': case 'E': case 'F': case 'V': case 'P': case 'Z': case 'S': case 'T': case 'D': case '/': gskip(); break;
     default: kfail("goals file: unknown line"); } }
   GNEED(GP==e&&GGOAL,"no goal"); GNEED(KFINAL!=~0u&&!KT[KFINAL].h,"the theorem has hypotheses"); kthm*K=KT+KFINAL; if(!K->r) GNEED(tmeq(GGOAL,K->l),"another theorem was proved");
-  else { gnode*q=GN+GGOAL; GNEED(q->k==KCOMB&&GN[q->a].k==KCOMB&&tmeq(q->b,K->r)&&tmeq(GN[q->a].b,K->l)&&GN[GN[q->a].a].k==KCONST&&GN[GN[q->a].a].a==N_EQ,"another theorem was proved"); } }
+  else { gnode*q=GN+GGOAL; GNEED(q->k==KCOMB&&GN[q->a].k==KCOMB&&tmeq(q->b,K->r)&&tmeq(GN[q->a].b,K->l)&&eqat(GN[q->a].a,KNT[K->l]),"another theorem was proved"); } }
 
 /* The axioms in prefix notation. @ application, \ abstraction, v and c with a
  * name and a type; types: > function, * bool, i ind, a letter for a variable. */

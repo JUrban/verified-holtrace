@@ -163,3 +163,23 @@ The 20 others have claims (`HOLTrace 1`), which `conv` does not read.
 Other damage reports that were not bugs of the kernel: names with unprintable
 characters or `]`, and the fixed name of the variable in the exported type
 definition. The kernel now refuses the first two as the text format does.
+
+## 2027-01-01 The goals file: types of a definition
+
+Lemma steps now have one copy of the code for each shape: 1.67 s instead of
+1.73 s. Sharing the filter bits by how often a variable is instantiated, or
+other numbers of private bits (24, 32, 48), gave nothing.
+
+200 damaged copies of the full FLT file: none accepted without a valid export.
+
+Damaged goals files (`tests.py goals`): most damage is in the goals file's own
+proofs, which are not read, or in terms only they use, so most are accepted.
+The test reads the statement a second time in Python and compares. Two gaps:
+
+* `goal.h` did not compare the types of `c` and `=` in a definition `c = t`
+  (nor of `=` in a goal that is an equation). Only an ill-typed goals file
+  could pass. Fixed.
+* a second request in a goals file was ignored. Now refused.
+
+Of 600 damaged files none is accepted with another statement now. No test has a
+goal that is an equation yet.
