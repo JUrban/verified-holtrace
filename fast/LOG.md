@@ -247,3 +247,7 @@ small proof, 200 of FLT, 300 of the goals file. Kit: `flt-check-3.tar.zst`.
 Compiled for aarch64 (gcc 13.3) and run in qemu 8.2.2: the FLT file is accepted with the
 goals file, and all 108 proofs and 5 goals files of `attack.py` get the right verdict. No
 time from real hardware. Kit for other machines: `flt-check-4.tar.zst`.
+
+The four files of the checker are formatted with clang-format 23.1.8 (`.clang-format`),
+for readers. The programs made from them are the same byte for byte (`chk` with three
+sets of options, `conv`, `exp`).
