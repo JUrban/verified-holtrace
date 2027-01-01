@@ -165,8 +165,8 @@ AI void bound(k32 p) {
 }
 AI void pass(k32 v) {
   AV |= (*N_(v)).bl;
-  NEED(NPB < 1 << 14, "binders"); /* counting on could wrap */
-  PB[NPB++] = v;
+  if (__builtin_expect(NPB < 1 << 14, 1)) PB[NPB++] = v; /* never more, as counting on could wrap */
+  else bad = 1;
 }
 /* ---- the slow ways: up to bound names, with types instantiated */
 typedef struct kenv {

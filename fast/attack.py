@@ -1,6 +1,7 @@
 """False proofs, one broken condition each, and a few true ones.
 usage: attack.py [CHECKER]     every 'bad' file must be refused, every 'good' one accepted"""
 import struct,subprocess,sys,tempfile,os,shutil
+from concurrent.futures import ThreadPoolExecutor
 NB=TB=1<<22; P=1<<31
 OPS='COMB ABS CONST LEM LEMS EQ FUN TRANS DED REFL ASM BETA TINST AX DEF TDEF TDEF2 RESET VARS END'.split(); O={n:i for i,n in enumerate(OPS)}
 B='bool'
@@ -374,8 +375,13 @@ GOALS=[('equation_goal',1,HEAD+'c!=\nd#p\ne@@!\ne#!@\nX!\n'),
  ('equation_goal_two_requests',0,HEAD+'c!=\nd#p\ne@@!\ne#!@\nX@\nX!\n')]
 if __name__=='__main__':
     here=os.path.dirname(os.path.abspath(__file__)); chk=sys.argv[1] if len(sys.argv)>1 else here+'/../build/flt2s/bin/chk'; d=tempfile.mkdtemp(); wrong=0
-    for name,want,f in tests:
-        s=f(); b=s.file(getattr(s,'swap',None)); b=b[:len(b)-getattr(s,'cut',0)]; p=d+'/'+name; b,z=getattr(s,'sparse',(b,len(b))); f=open(p,'wb'); f.write(b); f.truncate(z); f.close(); r=subprocess.run([chk,p],capture_output=True,text=True,timeout=60); got=r.returncode==0; msg=(r.stderr.strip() or r.stdout.strip()).split('\n')[-1][:70]
+    def one(x):
+        name,want,f=x; s=f(); b=s.file(getattr(s,'swap',None)); b=b[:len(b)-getattr(s,'cut',0)]; p=d+'/'+name; b,z=getattr(s,'sparse',(b,len(b)))
+        with open(p,'wb') as o: o.write(b); o.truncate(z)
+        return subprocess.run([chk,p],capture_output=True,text=True,timeout=300)
+    with ThreadPoolExecutor(4) as ex: runs=list(ex.map(one,tests))
+    for (name,want,f),r in zip(tests,runs):
+        got=r.returncode==0; msg=(r.stderr.strip() or r.stdout.strip()).split('\n')[-1][:70]
         if got!=bool(want) or (not got and r.returncode!=1): wrong+=1; print('WRONG  ',end='')
         elif '-v' not in sys.argv[2:]: continue
         print('%-38s %-4s %s: %s'%(name,'good' if want else 'bad','accepted' if got else 'refused' if r.returncode==1 else 'exit %d'%r.returncode,msg))

@@ -276,7 +276,7 @@ Looking for the same kind of mistake I found three more, without making a file o
 4. the last set of hypotheses could run over the end of its area by up to 256 KB;
 5. a sum of 32 bits in the table of types could wrap, with a file of 16 GB.
 
-Fixed by refusing at once: 2^14 binders in a step, 2^26 names, 2^27 types; a guard of
+Fixed: a step is refused if it passes more than 2^14 binders (the counter stays there); at most 2^26 names, 2^27 types; a guard of
 1 MB; lower limits. Both files are refused now, and `attack.py` has tests for 1 and 2.
 The random damage tests (over 100,000 copies) had not found any of this.
 
