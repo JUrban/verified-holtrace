@@ -312,3 +312,14 @@ change nothing, as the reader argues. `model/defs.py` has 51 files for definitio
 The fuzzer does not reach definitions, type definitions, the tables and `goal.h`.
 
 My random damage never wrote a 0 on purpose. It does now.
+
+All checks with the fixed kernel (f2a2f69): three independent checkers accept the export;
+30,000 damaged copies of the small proof, 200 of FLT, 300 goals files: nothing wrong. 40 runs of
+`model/fuzz.c` with 600 million steps in all (91 CPU minutes): no violation.
+
+**The converter of f2a2f69 was broken**: it runs the kernel on its own steps and had set
+"no end" as the address ~0, which the new signed test in `more()` takes as negative. It
+refused 9 valid files of Hanno's, and could not have made the FLT file. The checker was not
+affected. Fixed: the converter sets the true end for each step. It makes the same FLT file
+as before, byte for byte. `tests.py hanno` now fails if a valid file without claims is refused;
+before it only printed the number.

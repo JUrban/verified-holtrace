@@ -28,7 +28,7 @@ static void hintout(u32 h){ if(!(NOH&31)) OB[NOH>>5]=0; OB[NOH>>5]|=(u64)h<<2*(N
 static u64 OPS; static u32 SIMC[2];
 static void begin(u32 op,u32 x){ OPS=NOS; OS[NOS++]=op|x<<5; ST_[op]++; NOP_++; }
 static u32 CURSTEP;
-static void run(void){ if(BN) BB=KB[-1]>>2*(32-BN); KP=OS+OPS; u32 w=*KP++; WATCH=1; kstep(w); WATCH=0; if(KP!=OS+NOS||KR!=ORF+NOR||(u64)(KB-OB)!=(NOH+31)>>5){ fprintf(stderr,"step %u: op %u out of step\n",CURSTEP,w&31); exit(1); } }
+static void run(void){ if(BN) BB=KB[-1]>>2*(32-BN); KP=OS+OPS; KPEND=OS+NOS; u32 w=*KP++; WATCH=1; kstep(w); WATCH=0; if(KP!=OS+NOS||KR!=ORF+NOR||(u64)(KB-OB)!=(NOH+31)>>5){ fprintf(stderr,"step %u: op %u out of step\n",CURSTEP,w&31); exit(1); } }
 static u64 COMBS,COMBE=~0ull;                                       /* the last batch of applications */
 /* Is it better to leave the filter bit of v in \v. s? Kinds of steps whose terms are seldom
  * looked at again (the rule for abstractions, slow lemmas, type instances): always; else if it takes KMAX nodes */
@@ -126,7 +126,7 @@ static int done; static void where(void){ if(!done) fprintf(stderr,"at step %u %
 static void go(void){ atexit(where); hc_init(); plan_alloc(); hc_run(F,SZ); plan(); fprintf(stderr,"%u inferences read, target %.*s\n",NTH,(int)NM[LB[NLB-1].name].len,NM[LB[NLB-1].name].p);
   u64 cap=NN+(64ull<<20); SL=area(4*cap,0); SR=area(4*cap,0); DM=area(4*cap,0); PF=area(cap,0); RV0=area(4ull*NB,0); RV1=area(4ull*MAXI,0); THS=area(4ull*NTH+64,0); OS=area(4ull<<30,0); ORF=area(4ull<<28,0); OB=area(1ull<<30,0); MISS=area(1ull<<30,0); MISSB=area(1ull<<30,0);
   for(u32 i=0,k=0;i<NTH;i++) if(I[i].tag=='A') I[i].arg=ND[TD[k++].l2].a;
-  tables(); SB=area(4ull*NVAR+128,0); SV_=area(4ull*NVAR+128,0); TV=area(4ull*NVAR+128,0); TVS=area(4ull*NVAR+128,0); lifetimes(); KB=OB; KR=ORF; KPEND=(k32*)~0ull; KREND=(k32*)~0ull; KBEND=(k64*)~0ull; KST=1; newvars(0); u32 ntd=0,ndd=0; (void)ndd;
+  tables(); SB=area(4ull*NVAR+128,0); SV_=area(4ull*NVAR+128,0); TV=area(4ull*NVAR+128,0); TVS=area(4ull*NVAR+128,0); lifetimes(); KB=OB; KR=ORF; KREND=(k32*)~0ull; KBEND=(k64*)~0ull; KST=1; newvars(0); u32 ntd=0,ndd=0; (void)ndd;
   feeds();
   for(u32 i=0;i<NTH;i++){ inf*s=I+i; if(s->dead) continue; CURSTEP=i; if(RG[i]!=REG){ REG=RG[i]; begin(O_RESET,0); run(); } u32 ar=PT[i],arb=ar<<31;
     CX=s->tag; switch(s->tag){
@@ -143,7 +143,7 @@ static void go(void){ atexit(where); hc_init(); plan_alloc(); hc_run(F,SZ); plan
     case 'D': { u32 k=0; while(TD[k].l2!=s->t.l||TD[k].r2!=s->t.r) k++; u32 l=need(s->t.l),r=need(s->t.r); begin(O_TDEF2,k); OS[NOS++]=1|arb; OS[NOS++]=l; OS[NOS++]=r; THS[i]=TC[ar]; run(); break; }
     default: fail("step"); }
     debugcheck(i); }
-  begin(O_END,THS[LB[NLB-1].th]); KPEND=OS+NOS; run();
+  begin(O_END,THS[LB[NLB-1].th]); run();
   static const char*on[]={"comb","abs","const","lemma","lemma-slow","mkcomb","abs-rule","trans","deduct","refl","assume","beta","insttype","axiom","def","typedef","typedef2","reset","vars","end"}; for(int i=0;i<20;i++) fprintf(stderr,"%s %llu  ",on[i],(unsigned long long)ST_[i]);
   fprintf(stderr,"\nfilter bits: %llu nodes looked at, %llu saved",(unsigned long long)ST_clr,(unsigned long long)ST_keep);
   fprintf(stderr,"\npairs %llu, hints: nursery %llu persistent %llu existing %llu; promoted %llu\npersistent: %u nodes (%u variables) %u theorems %u set words\n",(unsigned long long)ST_pair,(unsigned long long)ST_hint[0],(unsigned long long)ST_hint[1],(unsigned long long)ST_hint[2],(unsigned long long)ST_promo,NC[1]-NB,NVAR,TC[1]-TB,HC[1]-HB);

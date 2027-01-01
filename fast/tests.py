@@ -26,7 +26,7 @@ def hanno():
             ok=k[0]==0; res[(('valid' if ref==0 else 'invalid'),('accepted' if ok else 'refused'))]+=1
             if ok!=(ref==0): odd.append((os.path.basename(f),ref,(c[1].strip().splitlines() or [''])[0 if c[0] else -1][:90],c[0],k[0]))
     print(len(fs),'files:',dict(res)); [print('  ',*x) for x in odd]
-    return not any(r=='invalid' and a=='accepted' for r,a in res)
+    lost=[x[0] for x in odd if x[1]==0 and not x[0].startswith('claim')]; print('valid files without claims that were refused:',len(lost),*lost); return not lost and not any(r=='invalid' and a=='accepted' for r,a in res)
 def sections(b):
     h=struct.unpack_from('<16I',b,0); n=[(3*h[2]+1)//2,(h[9]+1)//2,(3*h[4]+1)//2,(h[8]+7)//8,(h[5]+1)//2,(h[6]+1)//2,h[7],(h[12]+1)//2]
     o=[('header',0,8)]; p=8
