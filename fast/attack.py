@@ -366,6 +366,23 @@ def capture_after_many_binders():                        # 2^32 binders are pass
 @bad
 def too_many_names():                                    # a name must fit in 27 bits of a node, or two variables look the same
     s=Asm(vars=pq); s.end(s.refl(s.v['p'])); n=(1<<26)+2; b=bytearray(s.file()[:64]); struct.pack_into('<I',b,8,n); struct.pack_into('<10I',b,12,0,0,0,0,0,0,0,0,0,16); s.sparse=(bytes(b),64+((3*n+1)//2)*8+64); return s
+# ---- node 0: no term, and as a right side it means "none"; the kernel accepted |- F with the first of these
+@bad
+def tinst_right_side_zero(): s=Asm(vars=pq); return s.end(s.tinst(s.refl(s.v['p']),[],[s.v['p'],0]))     # |- p = p  gives  |- p
+@bad
+def tinst_left_side_zero(): s=Asm(vars=pq); return s.end(s.tinst(s.refl(s.v['p']),[],[0,s.v['p']]))
+@bad
+def refl_zero(): s=Asm(vars=pq); return s.end(s.refl(0))
+@bad
+def assume_zero(): s=Asm(vars=pq); return s.end(s.asm(0))
+@bad
+def equation_with_zero(): s=Asm(vars=pq,types=_eqt(B)); return s.end(s.asm(s.eqn(s.v['p'],0,B)))            # would be stored as |- p
+@bad
+def zero_equals(): s=Asm(vars=pq,types=_eqt(B)); return s.end(s.refl(s.eqn(0,s.v['p'],B)))
+@bad
+def abs_of_zero(): s=Asm(vars=pq,types=[fn(B,B)]); return s.end(s.refl(s.abs(s.v['p'],0,fn(B,B))))
+@bad
+def lemma_value_zero(): s=Asm(vars=pq); L=s.asm(s.v['p']); return s.end(s.lem(L,[(s.v['p'],0)],hyps=[None],bv=1))
 # ---- a goal that is an equation: p = p, and four other ones
 HEAD='HOLTrace 1\nb0bool\nb2!!fun\nb2@!fun\n'              # bool, bool>bool, bool>bool>bool
 GOALS=[('equation_goal',1,HEAD+'c!=\nd#p\ne@@!\ne#!@\nX!\n'),

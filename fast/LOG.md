@@ -286,3 +286,29 @@ All checks again with the fixed kernel (934d5c8): the three independent checkers
 export, Hanno's files, 20,000 damaged copies of the small proof, 200 of FLT, 300 of the goals
 file: nothing wrong. Xeon, 7 alternating runs: 1.628 s (1.582 to 1.672) with goal and huge
 pages, 1.734 s with 4 KB pages; the unfixed kernel 1.662 s (1.605 to 1.666).
+
+## 2027-01-01 The second reading finds another hole: node 0
+
+Commit 934d5c8 and all before it **accept a file of 560 bytes that proves `F`, also with a
+goals file.** Node 0 is no term; a theorem with right side 0 has no right side. But a file
+could name node 0, and INST_TYPE tested the right side in the file instead of the one of the
+theorem: with a 0 there the sides were not compared, and `|- l = r` became `|- l`.
+
+I made seven files with node 0 that were accepted, for example `p = 0 |- p`, so the cause
+was that node 0 could be named at all. Now each reference to it is refused, and INST_TYPE
+tests the theorem. No cost in time (1.587 s before and after, 7 alternating runs).
+
+Also fixed:
+* `goal.h` had one flag for a constant and a type operator of the same name. With an
+  incomplete goals file the definition of such a constant was not compared; a complete one
+  with both was refused.
+* `more()` passed when the reading place was already past the end. The step was refused later.
+* A read of 64 bits at a place that is a multiple of 4 only, which C leaves undefined.
+
+New tests, most of them by the reader: `model/fuzz.c` does random steps in the kernel and
+evaluates each stored theorem in small finite models. It finds this hole at once.
+`model/mutants.py` breaks the kernel in 48 places, and the fuzzer finds 46; the other two
+change nothing, as the reader argues. `model/defs.py` has 51 files for definitions and goals.
+The fuzzer does not reach definitions, type definitions, the tables and `goal.h`.
+
+My random damage never wrote a 0 on purpose. It does now.

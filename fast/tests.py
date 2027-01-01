@@ -35,8 +35,9 @@ def sections(b):
 def damage(b,r):
     """one change of a 32-bit word, or of one bit or byte, in a section chosen first"""
     s=[x for x in sections(b) if x[2]>x[1] and x[0]!='prefetch']; w=[1,2,2,2,1,8,3,3]; nm,lo,hi=r.choices(s,[dict(zip(['header','names','types','variables','strings','steps','references','hints'],w))[x[0]] for x in s])[0]
-    i=8*lo+4*r.randrange(2*(hi-lo)); v=struct.unpack_from('<I',b,i)[0]; k=r.randrange(7)
-    if k==0: n=v^(1<<r.randrange(32))
+    i=8*lo+4*r.randrange(2*(hi-lo)); v=struct.unpack_from('<I',b,i)[0]; k=r.randrange(8)
+    if k==7: n=r.choice([0,0,0,v&31,v&1<<31,1<<31,0xffffffff])
+    elif k==0: n=v^(1<<r.randrange(32))
     elif k==1: n=(v+r.choice([-2,-1,1,2]))&0xffffffff
     elif k==2: n=struct.unpack_from('<I',b,8*lo+4*r.randrange(2*(hi-lo)))[0]
     elif k==3: n=(v+32*r.choice([-3,-2,-1,1,2,3]))&0xffffffff

@@ -15,7 +15,7 @@ static gnode *GN;
 static gtype *GT;
 static k32 *GTM, *GTY, GNN = 1, GTN, NGM, NGY, NGT;
 static k32 GGOAL;
-static k8 *GPIN;
+static k8 *GPIN; /* of a name: 1 its constant, 2 its type operator is defined in the goals file */
 static const k8 *GP;
 static k8 GD[256];
 #define GNEED(c, s) NEED(c, "goals file: " s)
@@ -145,7 +145,7 @@ static void goals(const k8 *f, k64 size) {
       gtype y = {0, n, {0}};
       for (k32 i = 0; i < n; i++) y.a[i] = gty();
       y.op = 2 * gname('\n');
-      GNEED(y.op == 2 * N_BOOL || y.op == 2 * N_FUN || y.op == 2 * N_IND || GPIN[y.op / 2],
+      GNEED(y.op == 2 * N_BOOL || y.op == 2 * N_FUN || y.op == 2 * N_IND || (GPIN[y.op / 2] & 2),
             "type operator");
       GT[GTN] = y;
       GTY[NGY++] = GTN++;
@@ -155,7 +155,7 @@ static void goals(const k8 *f, k64 size) {
     case 'd':
       t = gty();
       a = gname('\n');
-      if (c == 'c') GNEED(a == N_EQ || a == N_SEL || GPIN[a], "constant");
+      if (c == 'c') GNEED(a == N_EQ || a == N_SEL || (GPIN[a] & 1), "constant");
       GN[GNN] = (gnode){c == 'c' ? KCONST : KVAR, a, 0, t};
       GTM[NGM++] = GNN++;
       break;
@@ -172,7 +172,7 @@ static void goals(const k8 *f, k64 size) {
     case 'C': {
       a = gtm();
       b = gname('\n');
-      GNEED(b < KNM && !GPIN[b], "definition not in the proof, or twice");
+      GNEED(b < KNM && !(GPIN[b] & 1), "definition not in the proof, or twice");
       gnode *q = GN + a, *l = GN + q->a;
       GNEED(q->k == KCOMB && l->k == KCOMB && GN[l->b].k == KVAR && GN[l->b].a == b, "definition");
       k32 i = 0;
@@ -180,7 +180,7 @@ static void goals(const k8 *f, k64 size) {
       GNEED(i < KNDEF && tmeq(q->b, KDF[i].rhs), "another definition in the proof");
       k32 dt = KNT[KDF[i].rhs];
       GNEED(eqat(l->a, dt) && tyeq(GN[l->b].ty, dt), "types of a definition");
-      GPIN[b] = 1;
+      GPIN[b] |= 1;
       break;
     }
     case 'A': {
@@ -196,7 +196,9 @@ static void goals(const k8 *f, k64 size) {
       GNEED(o < KNM && i < KTD && KTDF[i].abs == x && KTDF[i].rep == y && tyeq(t, KTDF[i].rty) &&
                 tmeq(a, KTDF[i].P),
             "another type definition in the proof");
-      GPIN[o] = GPIN[x] = GPIN[y] = 1;
+      GPIN[o] |= 2;
+      GPIN[x] |= 1;
+      GPIN[y] |= 1;
       break;
     }
     case 'X':
@@ -262,7 +264,7 @@ static int axtm(const char **s, k32 t) {
   k32 n = q - *s;
   kname *m = KM + NA(t);
   if (NK(t) != (c == 'v' ? KVAR : KCONST) || m->len != n || memcmp(m->p, *s, n)) return 0;
-  if (c == 'c' && !(NA(t) == N_EQ || NA(t) == N_SEL || GPIN[NA(t)])) return 0;
+  if (c == 'c' && !(NA(t) == N_EQ || NA(t) == N_SEL || (GPIN[NA(t)] & 1))) return 0;
   *s = q + 1;
   return axty(s, KNT[t]);
 }
@@ -281,7 +283,7 @@ static void axpr(k32 t) {
     axpr(KN[t].b);
   } else {
     fprintf(stderr, "%c%.*s%s:", NK(t) == KVAR ? 'v' : 'c', (int)KM[NA(t)].len, KM[NA(t)].p,
-            NK(t) == KCONST && !GPIN[NA(t)] ? "(not in the goals file)" : "");
+            NK(t) == KCONST && !(GPIN[NA(t)] & 1) ? "(not in the goals file)" : "");
     axprt(KNT[t]);
   }
 }
@@ -294,7 +296,7 @@ static void axioms(void) {
   for (int j = 0; j < 2; j++)
     for (k32 i = 0; i < KNDEF; i++) {
       kname *m = KM + KDF[i].name;
-      if (GPIN[KDF[i].name] || m->len != strlen(AXDEFS[j][0]) || memcmp(m->p, AXDEFS[j][0], m->len))
+      if ((GPIN[KDF[i].name] & 1) || m->len != strlen(AXDEFS[j][0]) || memcmp(m->p, AXDEFS[j][0], m->len))
         continue;
       const char *s = AXDEFS[j][1];
       if (!axtm(&s, KDF[i].rhs) || *s) {
@@ -303,7 +305,7 @@ static void axioms(void) {
         fprintf(stderr, "\n");
         kfail("another definition");
       }
-      GPIN[KDF[i].name] = 1;
+      GPIN[KDF[i].name] |= 1;
     }
   for (k32 i = 0; i < KNAX; i++) {
     int ok = 0;

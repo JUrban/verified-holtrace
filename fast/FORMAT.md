@@ -58,6 +58,9 @@ Sixteen 32-bit words, then eight sections, each padded to 64 bits:
 
 ## Steps
 
+Node 0 does not exist: a theorem has 0 as its right side if it is no equation. So each
+reference to a node that comes from the file is tested to be one that exists, and not 0.
+
 `COMB ABS CONST` store a node after checking its type; a constant must be
 defined and its type an instance of its generic type. `VARS` stores the next
 variables. `REFL ASM BETA EQ FUN TRANS DED` are REFL, ASSUME, BETA, MK_COMB, ABS,

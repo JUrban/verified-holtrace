@@ -102,7 +102,8 @@ AI knode *N_(k32 i) {
   KTOUCH(0, i >> 2);
   return KN + i;
 }
-AI int okn(k32 i) { return i < NC[0] || (i >= NB && i < NC[1]); }
+/* not 0: it is no term, and as a right side it means that there is none */
+AI int okn(k32 i) { return i - 1 < NC[0] - 1 || (i >= NB && i < NC[1]); }
 AI int okt(k32 i) { return i < TC[0] || (i >= TB && i < TC[1]); }
 AI k32 rn(k32 i) {
   NEED(okn(i), "node");
@@ -113,7 +114,7 @@ AI k32 rr(void) {
   NEED(KR < KREND, "references");
   return rn(*KR++);
 }
-AI void more(k64 n) { NEED(n <= (k64)(KPEND - KP), "steps"); }
+AI void more(k64 n) { NEED((long)n <= KPEND - KP, "steps"); } /* n < 2^34; KP may be past the end */
 AI kthm *rt(k32 i) {
   NEED(okt(i), "theorem");
   KTOUCH(1, i >> 2);
@@ -461,7 +462,12 @@ AI const k32 *elems(k32 h, k32 *n, k32 *one) {
   *n = KH[h];
   return KH + h + 3;
 }
-AI k64 setbl(k32 h) { return !h ? 0 : h & ONE ? (*N_(h & ~ONE)).bl : *(k64 *)(KH + h + 1); }
+AI k64 setbl(k32 h) {
+  k64 b = 0;
+  if (h & ONE) return (*N_(h & ~ONE)).bl;
+  if (h) memcpy(&b, KH + h + 1, 8);
+  return b;
+}
 AI void wadd(k32 t) {
   for (k32 i = 0; i < WN; i++)
     if (W[i] == t) return;

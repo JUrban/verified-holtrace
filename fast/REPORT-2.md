@@ -5,7 +5,7 @@
 
 > **The versions timed on the notebook below were unsound.** A second reader made two
 > files that they accept and that prove `F` (see [Holes](#holes)). This is fixed since
-> commit 934d5c8, at no cost in time on the Xeon. The FLT proof is not in doubt, as verified
+> the commit after ea28414 that names node 0, at no cost in time on the Xeon. The FLT proof is not in doubt, as verified
 > checkers accept it, but the notebook's times must be taken again with the fixed version.
 
 ## Result
@@ -86,18 +86,20 @@ need, so the last two checkers see 98 type definitions and not 99.
 
 ## Holes
 
-Six holes in the kernel and two gaps in the comparison with the goals file were found so
-far, **those in the kernel all by reading, none by random damage**:
+Seven holes in the kernel and three gaps in the comparison with the goals file were found so
+far, **those in the kernel all by reading, none by random damage of files**:
 
 | Found by | What |
 |---|---|
 | me, reading every rule again | 4 in the first kernel: an unused result of a comparison, a constant that kept its type, steps after the end, an undefined type operator |
 | damaged goals files | types in the head of a definition were not compared; a second request was ignored |
 | a second reader (another Claude agent) | a counter of binders could wrap; names beyond 27 bits looked the same. Both gave `F` |
+| the same reader, second time | a file could name node 0, which means "no right side": `F` again, with 560 bytes. One flag for a constant and a type of the same name in the goals file |
 
 Three weaknesses of the last kind, without a file that uses them, were fixed as well. Each
-hole has a test in `attack.py`. `LOG.md` has the details. A second round of reading is
-running. This history is the best reason for a proof in HOL Light.
+hole has a test in `attack.py`. `LOG.md` has the details. The second
+reader also wrote a fuzzer that evaluates theorems in finite models (`model/`), which finds
+the last hole at once. A third reading, by someone new, is next. This history is the best reason for a proof in HOL Light.
 
 ## Open
 

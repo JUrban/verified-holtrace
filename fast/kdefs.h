@@ -156,15 +156,15 @@ static void krare(k32 w) {
       wadd(y);
     }
     k32 l = rn(*KP++), r = L->r ? rn(*KP++) : 0;
-    ok = ok && twalk(L->l, l) && (!r || twalk(L->r, r));
+    ok = ok && twalk(L->l, l) && (!L->r || twalk(L->r, r));
     if (!ok) {
       for (k32 i = 0; i < n; i++) NEED(gwalk(e[i], q[i], 0, 0), "type instance");
-      NEED(gwalk(L->l, l, 0, 0) && (!r || gwalk(L->r, r, 0, 0)), "type instance");
+      NEED(gwalk(L->l, l, 0, 0) && (!L->r || gwalk(L->r, r, 0, 0)), "type instance");
     }
     TI = 0;
     WD = 1;
     k32 h = wend(ar);
-    if (r) newthm(ar, l, r, h);
+    if (L->r) newthm(ar, l, r, h);
     else newthmn(ar, l, h);
     return;
   }

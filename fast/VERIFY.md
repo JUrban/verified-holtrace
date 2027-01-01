@@ -4,9 +4,9 @@ For Astra, and for discussion. Nothing here has been started, and no part of the
 checker in this directory has been proved. `FORMAT.md` has the format and the
 informal argument. The proofs, and the choices, are Astra's.
 
-**Use commit 934d5c8 or later, and wait for the second review.** All versions up to
-ba1110b accepted files that prove `F`. A second reader found two holes, both because a
-number did not fit: a 32-bit counter of binders wrapped, and names beyond 27 bits looked
+**Wait for the third review.** All versions up to 686eeb7 accepted files that prove `F`.
+A second reader found three holes. In one, a file could name node 0, which is no term and
+means "no right side". In two, a number did not fit: a 32-bit counter of binders wrapped, and names beyond 27 bits looked
 the same. `REPORT-2.md` lists all holes so far. The argument about substitution was
 right; the code did not implement it for very large inputs.
 
@@ -65,6 +65,8 @@ fits": a name in 27 bits, a node in 27, twice a name in 32, each place inside it
   2 KB can give 2^32 visits. Any counter of visits must stop at a limit or refuse. The same
   holds for a step counter in the proof that the program returns: use the order in which
   nodes are made, not their number.
+* Do not use a value as a mark that a file can also write, such as 0 for "no right side".
+  In the abstract kernel a theorem is `t` or `l = r`, two constructors.
 * Refuse at the limit, where the number is made, rather than test for it later. The hole
   was a later test of a number that had wrapped by then.
 
