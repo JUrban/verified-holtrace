@@ -211,3 +211,13 @@ times. Where the instructions go: lemma walks 25%, building 17%, steps 30%,
 clearing of filter bits 9%, the slow comparison 9%, comparison up to bound names
 4%. Type instances need 1.26M of the 5.9M nodes that the file spells out, and
 are then compared again: the kernel could build them itself.
+
+Notebook again, 15 runs: 0.963 s (0.944 to 0.987) with the goal and huge pages,
+1.008 s with 4 KB pages.
+
+`twalk` in `kdefs.h`: type instances are compared without looking at binders, if no
+two variables become the same one; else `gwalk` as before. 5.31 G cycles instead of
+5.42 G; 1.68 s against 1.70 s in 7 alternating runs. The proof file is the same.
+
+Fusing pairs of steps: the most frequent pair with a theorem used once (a lemma whose
+result is a premise of another, 498K) would save 2% at best, the others 0.5%. Not done.

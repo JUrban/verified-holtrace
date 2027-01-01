@@ -26,18 +26,24 @@ Those times are for the original trace.
 ### On a faster core: below 1 s
 
 Josef Urban ran the kit (`mkkit.sh`, sources of commit 13dae03, the file below) on a
-Dell notebook with an Intel Core Ultra 7 258V, one thread on core 2:
+Dell notebook with an Intel Core Ultra 7 258V (up to 4.8 GHz), one thread on core 2:
 
-| One core, whole process, median of 4 alternating runs | Wall | Range |
+| One core, whole process, median of 15 alternating runs | Wall | Range |
 |---|---:|---:|
-| goals file, huge pages (`-h -g`) | **0.959 s** | 0.945 to 0.964 |
-| goals file, 4 KB pages (`-g`) | 1.004 s | 0.998 to 1.009 |
-| no goals file, huge pages (`-h`) | 0.956 s | 0.948 to 0.966 |
+| goals file, huge pages (`-h -g`) | **0.963 s** | 0.944 to 0.987 |
+| goals file, 4 KB pages (`-g`) | 1.008 s | 0.983 to 1.037 |
+| no goals file, huge pages (`-h`) | 0.961 s | 0.939 to 0.988 |
 
-gcc 14.2.0 `-O3 -march=native`, huge pages on request, governor `powersave`,
-0.35 GB. This core takes 0.55 of the time of the Xeon. **Four runs are fewer than
-the five that we want for an announcement**, and the version of Linux and the size of
-the memory are still to be noted. There is no time from a Zen 4 yet.
+Linux 6.14.0-37, gcc 14.2.0 `-O3 -march=native`, 30 GB of memory, huge pages on
+request (`madvise`), governor `powersave`; 0.35 GB used. All 30 runs with huge pages
+took less than 1 s. An earlier series of 4 runs gave 0.959 s. This core takes 0.55
+of the time of the Xeon. There is no time from a Zen 4 yet.
+
+### Since then
+
+A quicker check of type instances (the same proof file) takes 1.68 s on the Xeon,
+against 1.70 s for the version above in the same series of 7 runs, and 1.78 s with
+4 KB pages. It is not measured on the notebook yet.
 
 ## What is not in the time
 
@@ -70,7 +76,8 @@ the argument why it is sound.
 | 20,000 damaged copies of a small proof, 200 of FLT | none accepted without a valid export |
 | 600 damaged goals files | none accepted with another statement |
 
-All of this is with the present kernel.
+The damage tests are with the kernel of commit 13dae03, the one that was timed on the
+notebook. They are being repeated with the present one.
 
 `prune` drops the type `tybit1` and 25 definitions that the theorem does not
 need, so the last two checkers see 98 type definitions and not 99.
@@ -82,6 +89,6 @@ want a proof, and a second reader, before trusting it.
 
 ## Open
 
-1. A run of at least 5 rounds on the notebook for the record, and a time from a Zen 4.
+1. A time from a Zen 4, and one of the present version from the notebook.
 2. A reading by someone else, and the way to a verified version.
 3. More speed, for a margin below 1 s.
