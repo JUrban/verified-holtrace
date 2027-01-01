@@ -5,7 +5,7 @@
 
 > **The versions timed on the notebook below were unsound.** A second reader made two
 > files that they accept and that prove `F` (see [Holes](#holes)). This is fixed since
-> the commit after ea28414 that names node 0, at no cost in time on the Xeon. The FLT proof is not in doubt, as verified
+> commit f2a2f69, at no cost in time on the Xeon. The FLT proof is not in doubt, as verified
 > checkers accept it, but the notebook's times must be taken again with the fixed version.
 
 ## Result
