@@ -85,3 +85,18 @@ every set of hypotheses with the original proof.
 Cases that had to be added on the way: a lemma variable that becomes `=` only
 by instantiation (the equation appears only then), both in premises and in
 the conclusion used by EQ_MP.
+
+## 2027-01-01 Second version of the kernel: 1.8 to 2.2 s
+
+* Region of 2,048 / 8,192 / 32,768 / 131,072 steps: 2.3 / 2.2 / 2.1 / 2.1 s.
+  Now 32,768 by choice of the argument.
+* Premises are matched up to bound names in the fast path: slow lemmas went
+  from 349,005 to 117,155, but the time did not change.
+* 40 / 52 / 60 private filter bits: 2.2 / 2.2 / 2.4 s.
+* 16-byte nodes, leaf tests inline, batches of applications: about 5% faster.
+* gcc -O2 and -O3 are equal. A profile-guided build was tried, but it
+  probably did not find its profile, so it says nothing.
+* Stalls (user cycles of 6.9 G): memory 1.8 G, of that last-level misses
+  0.6 G; 89M mispredicted branches.
+* Visits: walk 45M, build 22M, slow lemmas 12M, clearing of filter bits 27M,
+  comparison up to bound names 8M, type instances 5M.
