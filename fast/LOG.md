@@ -221,3 +221,22 @@ two variables become the same one; else `gwalk` as before. 5.31 G cycles instead
 
 Fusing pairs of steps: the most frequent pair with a theorem used once (a lemma whose
 result is a premise of another, 498K) would save 2% at best, the others 0.5%. Not done.
+
+## 2027-01-01 Filter bits
+
+`kother` looked at 34.6M nodes to see if the bit of a bound variable may go from the
+filter of an abstraction. Now the file can say "leave it" (always sound). The converter
+says so in the rule for abstractions, slow lemmas and type instances, and where the
+look would take 2,000 nodes. After that private bits are of no use (0, 8, 16: the same;
+24, 32, 40, 48: slower), and they are gone from the kernel.
+
+| Version | Cycles | Instructions | Wall |
+|---|---:|---:|---:|
+| notebook's (13dae03) | 5.42 G | 7.62 G | 1.68 s |
+| quicker type instances | 5.31 G | 7.52 G | |
+| leave bits, 40 private bits | 5.25 G | 7.41 G | |
+| leave bits, no private bits | 5.12 G | 7.27 G | 1.60 s |
+
+Checks of this version, all passed: the three independent checkers accept the export of
+the new `flt.d` (977788934…1b49); `attack.py`; Hanno's files; 20,000 damaged copies of the
+small proof, 200 of FLT, 300 of the goals file. Kit: `flt-check-3.tar.zst`.

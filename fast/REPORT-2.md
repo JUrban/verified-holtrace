@@ -25,7 +25,7 @@ Those times are for the original trace.
 
 ### On a faster core: below 1 s
 
-Josef Urban ran the kit (`mkkit.sh`, sources of commit 13dae03, the file below) on a
+Josef Urban ran the kit (`mkkit.sh`, sources of commit 13dae03, with the second file below) on a
 Dell notebook with an Intel Core Ultra 7 258V (up to 4.8 GHz), one thread on core 2:
 
 | One core, whole process, median of 15 alternating runs | Wall | Range |
@@ -39,21 +39,31 @@ request (`madvise`), governor `powersave`; 0.35 GB used. All 30 runs with huge p
 took less than 1 s. An earlier series of 4 runs gave 0.959 s. This core takes 0.55
 of the time of the Xeon. There is no time from a Zen 4 yet.
 
-### Since then
+### The present version is 5% faster
 
-A quicker check of type instances (the same proof file) takes 1.68 s on the Xeon,
-against 1.70 s for the version above in the same series of 7 runs, and 1.78 s with
-4 KB pages. It is not measured on the notebook yet.
+Commit d2be544, with its own proof file. Same Xeon core, 7 alternating runs:
+
+| | Wall | Range |
+|---|---:|---:|
+| goals file, huge pages | 1.60 s | 1.59 to 1.61 |
+| goals file, 4 KB pages | 1.69 s | 1.69 to 1.70 |
+| no goals file, huge pages | 1.60 s | 1.59 to 1.62 |
+| the notebook's version in the same series, goals file, huge pages | 1.68 s | 1.68 to 1.71 |
+
+It is not measured on the notebook yet. Type instances are checked by a simpler
+walk, and filter bits stay where it costs too much to see if they can go. The kernel
+lost the notion of bits that belong to one variable only.
 
 ## What is not in the time
 
 | Preparation, all untrusted | Time | Memory |
 |---|---:|---:|
 | `holtrace-opt --preset default` on `flt-atg.50` (commit 956aa55) | 54:43 min | 20.7 GB |
-| `conv` to the binary file, 260,190,168 bytes, 7.8M steps | 20 s | 4.1 GB |
+| `conv` to the binary file, 260,322,904 bytes, 7.8M steps | 19 s | 4.1 GB |
 
 SHA-256 of `opt/default.50`: `454fe388811f12d10866d45253df2b447cdb40ef9af417845de46870452956d2`
-SHA-256 of `flt.d`: `e325af98d986f107c912c2ab81f537186c10caaf8092b1a953c75b81553f5c39`
+SHA-256 of the present `flt.d`: `977788934706e2f7d8c183e97912a04b70237a155c68a5f1e2b8ea9a49391b49`
+SHA-256 of the notebook's `flt.ls`: `e325af98d986f107c912c2ab81f537186c10caaf8092b1a953c75b81553f5c39`
 
 `conv` gives the same file each time.
 
@@ -72,12 +82,11 @@ the argument why it is sound.
 | The same with claims, `holtrace-statements --expect 1` with the goal | accepted |
 | The same, C `holtrace-verify` | verified, 11,909,776 inferences |
 | Hanno's 160 test files | 121 of 121 invalid refused; 19 of 39 valid accepted, the others have claims, which `conv` does not read |
-| 81 false and 21 true small proofs, 5 goals files (`attack.py`) | all as expected |
+| 85 false and 23 true small proofs, 5 goals files (`attack.py`) | all as expected |
 | 20,000 damaged copies of a small proof, 200 of FLT | none accepted without a valid export |
-| 600 damaged goals files | none accepted with another statement |
+| 300 damaged goals files | none accepted with another statement |
 
-The damage tests are with the kernel of commit 13dae03, the one that was timed on the
-notebook. They are being repeated with the present one.
+All of this is with the present kernel and proof file (commit d2be544, seeds 41, 4 and 7).
 
 `prune` drops the type `tybit1` and 25 definitions that the theorem does not
 need, so the last two checkers see 98 type definitions and not 99.
