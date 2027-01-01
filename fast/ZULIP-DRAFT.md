@@ -1,4 +1,5 @@
-Draft for Josef. Not sent.
+Draft for Josef. Not sent. **Do not send yet:** the notebook's times are from a version
+with two holes that are fixed now. Take them again first.
 
 ---
 
@@ -16,8 +17,8 @@ the three axioms, whole process, one thread, file in the page cache, 0.35 GB:
 On the same Xeon core the verified `holtrace-statements` takes 15.9 s for the same
 proof, written as HOLTrace text, with the same goals file.
 
-* The checker is a small C program and **not verified**. An earlier version had
-  soundness bugs that we found by review.
+* The checker is a small C program and **not verified**. Earlier versions accepted false
+  proofs: reading the code found six holes, which random tests had missed.
 * The proof is shortened with Hanno's `holtrace-opt` and converted to a binary
   file of 260 MB, which takes about an hour. This is not in the time, and not trusted.
 * The theorem, its definitions and the axioms are compared with a goals file

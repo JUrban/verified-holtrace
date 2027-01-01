@@ -1,5 +1,5 @@
-Draft for Josef, to Hanno Becker and Daniel J. Bernstein. Not sent. Wait for the
-review of the kernel first.
+Draft for Josef, to Hanno Becker and Daniel J. Bernstein. Not sent. **Do not
+send yet:** `flt-check-4` has two holes. A fixed kit comes after the second review.
 
 Before sending: put the kit somewhere they can download it, fill in LINK, and decide
 about the licence. The kit contains Hanno's licence text for the parts that come from

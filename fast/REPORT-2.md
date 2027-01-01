@@ -3,6 +3,11 @@
 1 January 2027, branch `flt-2s` (local, not pushed). Replaces the numbers of
 `REPORT-1.md`. **The checker is an unverified C program.**
 
+> **The versions timed on the notebook below were unsound.** A second reader made two
+> files that they accept and that prove `F` (see [Holes](#holes)). This is fixed since
+> commit 934d5c8, at no cost in time on the Xeon. The FLT proof is not in doubt, as verified
+> checkers accept it, but the notebook's times must be taken again with the fixed version.
+
 ## Result
 
 A complete check of `BEAL_FERMAT_DIRECT` from the three axioms of HOL Light on one core.
@@ -73,19 +78,29 @@ the argument why it is sound.
 | 20,000 damaged copies of a small proof, 200 of FLT | none accepted without a valid export |
 | 300 damaged goals files | none accepted with another statement |
 
-All of this is with the present kernel and proof file (commit d2be544, seeds 41, 4 and 7).
+These numbers are for commit d2be544. They are being repeated with the fixed kernel.
 
 `prune` drops the type `tybit1` and 25 definitions that the theorem does not
 need, so the last two checkers see 98 type definitions and not 99.
 
-**The first version was unsound.** Four holes, found by reading the rules again
-and not by random damage, are described in `LOG.md`. Two gaps in the comparison
-with the goals file followed. All are fixed and have tests. This is a reason to
-want a proof, and a second reader, before trusting it.
+## Holes
+
+Six holes in the kernel and two gaps in the comparison with the goals file were found so
+far, **those in the kernel all by reading, none by random damage**:
+
+| Found by | What |
+|---|---|
+| me, reading every rule again | 4 in the first kernel: an unused result of a comparison, a constant that kept its type, steps after the end, an undefined type operator |
+| damaged goals files | types in the head of a definition were not compared; a second request was ignored |
+| a second reader (another Claude agent) | a counter of binders could wrap; names beyond 27 bits looked the same. Both gave `F` |
+
+Three weaknesses of the last kind, without a file that uses them, were fixed as well. Each
+hole has a test in `attack.py`. `LOG.md` has the details. A second round of reading is
+running. This history is the best reason for a proof in HOL Light.
 
 ## Open
 
-1. A time from a Zen 4.
+1. The notebook's times with the fixed version, and a time from a Zen 4.
 2. A reading by someone else (one is running), and the way to a verified version
    (`VERIFY.md` has suggestions).
 3. More speed, for a margin below 1 s.
