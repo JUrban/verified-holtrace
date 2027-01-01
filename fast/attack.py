@@ -331,6 +331,13 @@ def _dup(t):                                             # the last type again i
     return t[:-3]+t[-6:-3]
 @bad
 def file_short(): s=Asm(vars=pq); s.end(s.refl(s.v['p'])); s.cut=8; return s
+# ---- a goal that is an equation: p = p, and four other ones
+HEAD='HOLTrace 1\nb0bool\nb2!!fun\nb2@!fun\n'              # bool, bool>bool, bool>bool>bool
+GOALS=[('equation_goal',1,HEAD+'c!=\nd#p\ne@@!\ne#!@\nX!\n'),
+ ('equation_goal_type_of_eq',0,HEAD+'b2#!fun\nc!=\nd$p\ne#@!\ne$!@\nX!\n'),
+ ('equation_goal_other_side',0,HEAD+'c!=\nd#p\nd#q\ne@#@\ne#!@\nX!\n'),
+ ('equation_goal_type_of_side',0,HEAD+'c!=\nd@p\nd#p\ne@##\ne#!#\nX!\n'),
+ ('equation_goal_two_requests',0,HEAD+'c!=\nd#p\ne@@!\ne#!@\nX@\nX!\n')]
 if __name__=='__main__':
     here=os.path.dirname(os.path.abspath(__file__)); chk=sys.argv[1] if len(sys.argv)>1 else here+'/../build/flt2s/bin/chk'; d=tempfile.mkdtemp(); wrong=0
     for name,want,f in tests:
@@ -338,4 +345,9 @@ if __name__=='__main__':
         if got!=bool(want) or (not got and r.returncode!=1): wrong+=1; print('WRONG  ',end='')
         elif '-v' not in sys.argv[2:]: continue
         print('%-38s %-4s %s: %s'%(name,'good' if want else 'bad','accepted' if got else 'refused' if r.returncode==1 else 'exit %d'%r.returncode,msg))
+    for name,want,g in GOALS:
+        p=d+'/'+name; open(p,'wb').write(refl_ok().file()); open(p+'.50','w').write(g); r=subprocess.run([chk,'-g',p+'.50',p],capture_output=True,text=True,timeout=60); got=r.returncode==0
+        if got!=bool(want) or (not got and r.returncode!=1): wrong+=1; print('WRONG  ',end='')
+        elif '-v' not in sys.argv[2:]: continue
+        print('%-38s %-4s %s: %s'%(name,'good' if want else 'bad','accepted' if got else 'refused' if r.returncode==1 else 'exit %d'%r.returncode,(r.stderr.strip() or r.stdout.strip()).split('\n')[-1][:70]))
     print('%d true and %d false proofs, %d wrong verdicts'%(sum(t[1] for t in tests),sum(not t[1] for t in tests),wrong)); shutil.rmtree(d); sys.exit(wrong>0)

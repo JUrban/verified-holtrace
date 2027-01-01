@@ -1,5 +1,7 @@
 # FLT in under 2 seconds: first report
 
+Newer numbers are in `REPORT-2.md`.
+
 1 January 2027, branch `flt-2s` (local, not pushed). All times are from one
 core of the Xeon Platinum 8173M of this machine, whole process, file in the
 page cache. **The new checker is an unverified C prototype.**

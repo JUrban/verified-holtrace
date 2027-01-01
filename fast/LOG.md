@@ -181,5 +181,11 @@ The test reads the statement a second time in Python and compares. Two gaps:
   could pass. Fixed.
 * a second request in a goals file was ignored. Now refused.
 
-Of 600 damaged files none is accepted with another statement now. No test has a
-goal that is an equation yet.
+Of 600 damaged files none is accepted with another statement now. `attack.py` has
+five small goals files for a goal that is an equation; the old `goal.h` fails two.
+
+Cross-check of the present `flt.d` (SHA-256 e325af98…5c39), exported with `exp`:
+valid for `holtrace-opt validate`; with claims accepted by `holtrace-statements
+--expect 1` with the goals file and by the C `holtrace-verify`. 20,000 damaged
+copies of the small proof again with the kernel with lemma shapes: none accepted
+without a valid export. Times and hashes are in `REPORT-2.md`.
