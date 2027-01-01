@@ -348,6 +348,23 @@ def _dup(t):                                             # the last type again i
     return t[:-3]+t[-6:-3]
 @bad
 def file_short(): s=Asm(vars=pq); s.end(s.refl(s.v['p'])); s.cut=8; return s
+# ---- limits, both found by a second reader: the kernel accepted |- F with them
+@bad
+def capture_after_many_binders():                        # 2^32 binders are passed: a counter that wrapped forgot the one that catches q
+    ct=[B]
+    for i in range(32): ct.append(fn(B,ct[-1]))
+    s=Asm(vars=[('p',B,0),('q',B,1),('r',B,2),('y',B,3),('h',fn(ct[-1],B),4),('f',BB,5)],types=ct); v=s.v
+    def pad(t):
+        for i in range(32): t=s.abs(v['y'],t,ct[i+1])
+        t=s.comb(v['h'],t)
+        for i in range(26): t=s.comb(s.comb(v['f'],t),t)
+        return t
+    c=s.const('=',BB); eq=lambda x,y: s.comb(s.comb(c,x),y); lq=s.abs(v['q'],v['p'],fn(B,B)); L0=s.one('BETA',s.comb(lq,v['q'])); s.hint(0); L1=s.lem(L0,[(v['q'],v['r'])],bv=2); red=s.nn(0)   # |- (\\q. p) r = p
+    a=pad(v['p']); X=eq(a,a); b=pad(v['q']); Y=eq(b,b); A1=s.asm(X); D=s.ded(A1,L1,X,eq(red,v['p'])); L2=s.lem(D,hyps=[None],mp=A1)   # a = a |- (\\q. p) r = p
+    s.hint(0,0,2); s.r.append(Y); L3=s.lem(L2,[(v['p'],v['q'])],hyps=[None],bv=1); return s.end(s.lem(L3,hyps=[s.refl(b)]))
+@bad
+def too_many_names():                                    # a name must fit in 27 bits of a node, or two variables look the same
+    s=Asm(vars=pq); s.end(s.refl(s.v['p'])); n=(1<<26)+2; b=bytearray(s.file()[:64]); struct.pack_into('<I',b,8,n); struct.pack_into('<10I',b,12,0,0,0,0,0,0,0,0,0,16); s.sparse=(bytes(b),64+((3*n+1)//2)*8+64); return s
 # ---- a goal that is an equation: p = p, and four other ones
 HEAD='HOLTrace 1\nb0bool\nb2!!fun\nb2@!fun\n'              # bool, bool>bool, bool>bool>bool
 GOALS=[('equation_goal',1,HEAD+'c!=\nd#p\ne@@!\ne#!@\nX!\n'),
@@ -358,7 +375,7 @@ GOALS=[('equation_goal',1,HEAD+'c!=\nd#p\ne@@!\ne#!@\nX!\n'),
 if __name__=='__main__':
     here=os.path.dirname(os.path.abspath(__file__)); chk=sys.argv[1] if len(sys.argv)>1 else here+'/../build/flt2s/bin/chk'; d=tempfile.mkdtemp(); wrong=0
     for name,want,f in tests:
-        s=f(); b=s.file(getattr(s,'swap',None)); b=b[:len(b)-getattr(s,'cut',0)]; p=d+'/'+name; open(p,'wb').write(b); r=subprocess.run([chk,p],capture_output=True,text=True,timeout=60); got=r.returncode==0; msg=(r.stderr.strip() or r.stdout.strip()).split('\n')[-1][:70]
+        s=f(); b=s.file(getattr(s,'swap',None)); b=b[:len(b)-getattr(s,'cut',0)]; p=d+'/'+name; b,z=getattr(s,'sparse',(b,len(b))); f=open(p,'wb'); f.write(b); f.truncate(z); f.close(); r=subprocess.run([chk,p],capture_output=True,text=True,timeout=60); got=r.returncode==0; msg=(r.stderr.strip() or r.stdout.strip()).split('\n')[-1][:70]
         if got!=bool(want) or (not got and r.returncode!=1): wrong+=1; print('WRONG  ',end='')
         elif '-v' not in sys.argv[2:]: continue
         print('%-38s %-4s %s: %s'%(name,'good' if want else 'bad','accepted' if got else 'refused' if r.returncode==1 else 'exit %d'%r.returncode,msg))

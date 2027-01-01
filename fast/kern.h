@@ -131,7 +131,7 @@ AI k32 hint(void) {
   return h;
 }
 static const k32 NLIM[2] = {NB - 64, MAXI - 64}, TLIM[2] = {TB - 64, MAXI - 64},
-                 HLIM[2] = {HB - (1 << 17), (1u << 30)};
+                 HLIM[2] = {HB - (1 << 17), (1u << 30) - (1 << 17)}; /* a set has up to 2^16 elements */
 AI k32 mk(k32 area, k32 a, k32 b, k32 ty, k32 k, k64 bl) {
   k32 i = NC[area]++;
   NEED(i < NLIM[area], "too many nodes");
@@ -165,8 +165,8 @@ AI void bound(k32 p) {
 }
 AI void pass(k32 v) {
   AV |= (*N_(v)).bl;
-  if (NPB < 1 << 14) PB[NPB] = v;
-  NPB++;
+  NEED(NPB < 1 << 14, "binders"); /* counting on could wrap */
+  PB[NPB++] = v;
 }
 /* ---- the slow ways: up to bound names, with types instantiated */
 typedef struct kenv {
@@ -601,7 +601,6 @@ AI void pairs(k32 n) {
 /* A binder that was passed has a bit in BV or BT. It may still be another
  * variable: it must stay as it is and not be free in the value of another one. */
 static __attribute__((noinline)) int nocapture(void) {
-  if (NPB > 1 << 14) return 0;
   for (k32 i = 0; i < NPB; i++) {
     k32 v = PB[i];
     if (!((*N_(v)).bl & (BV | BT))) continue;

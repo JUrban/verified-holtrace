@@ -257,3 +257,27 @@ sets of options, `conv`, `exp`).
 Core Ultra 7 258V, `flt-check-4` (c3179c3), 15 runs: 0.895 s (0.873 to 0.911) with the
 goal and huge pages, 0.933 s with 4 KB pages, 0.894 s without the goal. 7% less than the
 first version timed there (0.963 s); on the Xeon the difference was 5%.
+
+## 2027-01-01 A second reader finds two holes: the kernel accepted |- F
+
+An independent reading (another Claude agent, without my conclusions) gave two files that
+**all versions up to ba1110b accept, also with a goals file**, and that prove `F`:
+
+1. *Binders.* A step counts the binders that it passes, and gives up on exactness beyond
+   2^14. The counter had 32 bits. A term of 2 KB with much sharing passes 2^32 binders, the
+   counter wraps, and the binder that catches a variable is forgotten. 20 seconds.
+2. *Names.* A node has 27 bits for a name, and the number of names had no limit. With
+   more than 2^27 names (2.3 GB) two variables look the same to INST_TYPE.
+
+Looking for the same kind of mistake I found three more, without making a file of them:
+
+3. the stack of 1 GB had no guard: a deeper term would have overwritten nodes, and not
+   crashed as `FORMAT.md` said;
+4. the last set of hypotheses could run over the end of its area by up to 256 KB;
+5. a sum of 32 bits in the table of types could wrap, with a file of 16 GB.
+
+Fixed by refusing at once: 2^14 binders in a step, 2^26 names, 2^27 types; a guard of
+1 MB; lower limits. Both files are refused now, and `attack.py` has tests for 1 and 2.
+The random damage tests (over 100,000 copies) had not found any of this.
+
+The FLT proof itself is not in doubt: the verified checkers accept the exported steps.

@@ -154,11 +154,21 @@ which `goal.h` contains, over constants whose definitions were compared
 (`ONE_ONE` and `ONTO` with definitions in `goal.h`). Without `-g` the program
 makes no claim about what was proved.
 
+## Limits
+
+Every number that the kernel stores or counts must fit where it is stored, as a wrapped
+number is a hole. Each of these is refused when it is exceeded: 2^26 names and variables,
+2^27 types, 2^22 nodes, theorems and words of sets in the nursery, 2^27 nodes and theorems
+and 2^30 words of sets in all, 2^16 hypotheses of a theorem, 2^24 arguments of types, 2^14
+binders and 2^16 variables with a value in one step, 2^20 definitions, 2^12 types
+defined, 2^10 type variables of a definition, 8 axioms. The stamp `KST` has 32 bits and
+cannot wrap: each step that raises it has at least two of the at most 2^32 words.
+
 ## What is not covered
 
 * The C compiler, the kernel of the operating system, the hardware.
-* Running time: a bad file can take very long. Recursion is limited by a stack
-  of 1 GB; a file that needs more crashes the program, which is no acceptance.
+* Running time: a bad file can take very long. Recursion has a stack of 1 GB with a guard
+  below it; a file that needs more crashes the program, which is no acceptance.
 * Reading past a section is tested for steps, references and hints. The list
   lengths are tested before reading; the rest of a step may run into the later
   sections (the file is long enough for that), and is refused after the step. Indices of

@@ -68,13 +68,17 @@ static void go(void) {
   _exit(0);
 }
 /* the recursion gets a stack of 1 GB; go() ends the program */
+#ifndef STACKSZ
+#define STACKSZ (1ull << 30)
+#endif
+#define GUARD (1u << 20) /* no access: a deeper recursion ends the program, no data is overwritten */
 static void onstack(void (*f)(void)) {
   static ucontext_t c;
-  k8 *s = mmap(0, 1ull << 30, PROT_READ | PROT_WRITE,
+  k8 *s = mmap(0, STACKSZ, PROT_READ | PROT_WRITE,
                MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE | MAP_STACK, -1, 0);
-  NEED(s != MAP_FAILED && !getcontext(&c), "stack");
+  NEED(s != MAP_FAILED && !mprotect(s, GUARD, PROT_NONE) && !getcontext(&c), "stack");
   c.uc_stack.ss_sp = s;
-  c.uc_stack.ss_size = 1ull << 30;
+  c.uc_stack.ss_size = STACKSZ;
   c.uc_link = 0;
   makecontext(&c, f, 0);
   setcontext(&c);

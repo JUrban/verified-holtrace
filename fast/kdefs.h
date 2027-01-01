@@ -310,6 +310,7 @@ static void ktypes(const k32 *q, k64 words, k32 n, k32 eqty, k32 selty) {
   const k32 *e = q + words;
   k32 na = 0, pm = 0, pop = 0, pn = 0;
   const k32 *pa = 0;
+  NEED(n <= 1u << 27, "types");
   for (k32 i = 0; i < n; i++) {
     NEED(e - q >= 1, "types");
     k32 op = *q++, nm = op >> 1, c = 0;
@@ -318,7 +319,7 @@ static void ktypes(const k32 *q, k64 words, k32 n, k32 eqty, k32 selty) {
       NEED(KM[nm].arity, "type operator");
       c = KM[nm].arity - 1;
     }
-    NEED(e - q >= (long)c && na + c < 1u << 24, "types");
+    NEED(c < 1u << 24 && e - q >= (long)c && na + c < 1u << 24, "types");
     k32 m = 0, lv = op & 1 ? 0 : KM[nm].lvl, tv = op & 1;
     for (k32 j = 0; j < c; j++) {
       k32 a = q[j];
@@ -356,7 +357,7 @@ static void ktypes(const k32 *q, k64 words, k32 n, k32 eqty, k32 selty) {
 static void knames(const k32 *q, const k8 *s, k64 bytes, k32 n) {
   static const char *fix[NFIX] = {"bool", "=", "fun", "ind", "@", "A"};
   static const k32 far[NFIX] = {1, 0, 3, 1, 0, 0};
-  NEED(n >= NFIX, "names");
+  NEED(n >= NFIX && n <= 1u << 26, "names"); /* a name fits in AMASK, twice one in a type's op */
   const k8 *e = s + bytes;
   for (k32 i = 0; i < n; i++, q += 3) {
     NEED(q[0] <= (k64)(e - s) && q[0] < 1 << 20, "names");
