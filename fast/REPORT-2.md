@@ -23,9 +23,21 @@ For comparison here: `holtrace-statements` (verified) 14.5 s without the goal
 and 4 KB pages, `holtrace-opt validate` (verified) 18.6 s, the C checker 25.0 s.
 Those times are for the original trace.
 
-**Below 1 s is not shown.** I estimate 0.9 s for a Zen 4 at 4.3 GHz. This rests on
-one program that ran about twice as fast there, and on the guess that it ran
-without huge pages. It needs a measurement.
+### On a faster core: below 1 s
+
+Josef Urban ran the kit (`mkkit.sh`, sources of commit 13dae03, the file below) on a
+Dell notebook with an Intel Core Ultra 7 258V, one thread on core 2:
+
+| One core, whole process, median of 4 alternating runs | Wall | Range |
+|---|---:|---:|
+| goals file, huge pages (`-h -g`) | **0.959 s** | 0.945 to 0.964 |
+| goals file, 4 KB pages (`-g`) | 1.004 s | 0.998 to 1.009 |
+| no goals file, huge pages (`-h`) | 0.956 s | 0.948 to 0.966 |
+
+gcc 14.2.0 `-O3 -march=native`, huge pages on request, governor `powersave`,
+0.35 GB. This core takes 0.55 of the time of the Xeon. **Four runs are fewer than
+the five that we want for an announcement**, and the version of Linux and the size of
+the memory are still to be noted. There is no time from a Zen 4 yet.
 
 ## What is not in the time
 
@@ -70,6 +82,6 @@ want a proof, and a second reader, before trusting it.
 
 ## Open
 
-1. A measurement on a faster machine (`mkkit.sh` packs what is needed).
+1. A run of at least 5 rounds on the notebook for the record, and a time from a Zen 4.
 2. A reading by someone else, and the way to a verified version.
 3. More speed, for a margin below 1 s.

@@ -191,3 +191,23 @@ copies of the small proof again with the kernel with lemma shapes: none accepted
 without a valid export. Times and hashes are in `REPORT-2.md`.
 200 damaged copies of the FLT file (seed 2) with the same kernel: none accepted
 without a valid export. `FORMAT.md` now has the words of each step.
+
+## 2027-01-01 First time from a faster machine, and experiments without gain
+
+Josef's notebook, Core Ultra 7 258V, core 2, 4 runs: **0.959 s** with the goal and
+huge pages, 1.004 s with 4 KB pages (`REPORT-2.md`).
+
+On the Xeon, all dropped:
+
+| Idea | Cycles (before: 5.42 G) |
+|---|---:|
+| profile-guided compilation | 5.38 G |
+| a flag in the parent for closed children (saves 41M loads) | 5.49 G |
+| a table of the pairs (pattern, instance) met in a step | 5.33 to 5.44 G |
+| at most 0, 4, 12, 40, 150 nodes to clear a filter bit | 5.34 to 5.57 G (before: 5.34 G) |
+
+Compiled patterns cannot pay: half of the node visits are in lemmas used 2 to 15
+times. Where the instructions go: lemma walks 25%, building 17%, steps 30%,
+clearing of filter bits 9%, the slow comparison 9%, comparison up to bound names
+4%. Type instances need 1.26M of the 5.9M nodes that the file spells out, and
+are then compared again: the kernel could build them itself.
