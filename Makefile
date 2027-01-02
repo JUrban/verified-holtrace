@@ -224,6 +224,16 @@ prove-request-program: audit
 .PHONY: prove-fast-rules
 prove-fast-rules: audit
 	scripts/prove.sh fast-rules
+
+# Transitional binary-format test harness. Only the assembly routines
+# listed in the proof target are covered, never the surrounding C.
+build/bin_apply.o: fast/apply.S | build
+	$(CC) -c -o $@ $<
+build/fast-hybrid: fast/chk.c fast/goal.h fast/kdefs.h fast/kern.h build/bin_apply.o
+	$(CC) -O3 -march=native -DHT_NATIVE_APPLY -o $@ $< $(filter %.o,$^)
+.PHONY: test-fast-hybrid
+test-fast-hybrid: build/fast-hybrid
+	python3 fast/attack.py $<
 prove-goals:
 	scripts/prove.sh goals
 prove-requests: audit

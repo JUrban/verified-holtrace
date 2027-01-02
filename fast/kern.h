@@ -677,13 +677,24 @@ static __attribute__((noinline)) int nocapture(void) {
   }
   return 1;
 }
+#ifdef HT_NATIVE_APPLY
+_Static_assert(sizeof(knode) == 16 && sizeof(ktype) == 16 && KCOMB == 3, "apply.S layout");
+extern k64 ht_bin_apply(knode *, k32 *, const ktype *, k64, k64, k64);
+#endif
 AI void kapp(k32 x, k32 y) {
   k32 ar = y >> 31;
   y = rn(y & ~PERS);
   rn(x);
+#ifdef HT_NATIVE_APPLY
+  k32 i = NC[ar]++;
+  NEED(i < NLIM[ar], "too many nodes");
+  if (ar) NEED(x >= NB && y >= NB, "persistent node");
+  NEED(ht_bin_apply(KN, KNT, KY, x, y, i), "application");
+#else
   ktype *f = KY + KNT[x];
   NEED(f->op == 4 && f->a0 == KNT[y], "application");
   mk(ar, x, y, f->a1, KCOMB, (*N_(x)).bl | (*N_(y)).bl);
+#endif
 }
 /* LEM. The shape says what to expect: 1: an EQ_MP at the end, 2: a mask of
  * variables and maybe pairs, and 4 times: 0 no hypothesis, 1 one that stays,
