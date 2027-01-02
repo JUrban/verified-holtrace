@@ -24,9 +24,10 @@ executes some proved assembly in a C driver. Its verdict still depends on C.
 | [General matcher](alpha.S) | [HT_BIN_GENERAL](../proof/bin_general.ml) covers all 1,393 bytes in a clean replay, including a [free leaf](../proof/bin_leaf.ml) that excludes capture and can recheck an existing assignment up to alpha. It preserves the same unconditional bound on free variables as the fast matcher. |
 | [Match dispatch](walk.S) | [HT_BIN_WALK](../proof/bin_walk.ml) covers 1,822 bytes in a clean replay. On a retry it restores the original pair and keeps every assignment made on the first attempt. |
 | [Instance constructor](instance.S) | [HT_BIN_INSTANCE](../proof/bin_instance.ml) covers 2,612 bytes in a clean replay. Every suspended comparison goes through the match dispatcher. A zero from either routine returns zero to the caller. A positive result is a live instance with the updated graph, hint cursors and assignments. |
-| [Substitution setup](begin.S) | [HT_BIN_BEGIN](../proof/bin_begin.ml) and [HT_BIN_PAIR](../proof/bin_pair.ml) cover the 30-byte reset (clean replay) and the 158-byte [explicit assignment](pair.S) (incremental replay). A new stamp excludes stale values and refuses wraparound. Before matching begins, repeated keys may replace an earlier assignment with one of the same type. |
-| [Theorem archive](../proof/bin_archive.ml) | [HT_BIN_PUBLISH](../proof/bin_publish.ml) covers the 89-byte writer in an incremental replay. It requires the caller to justify the inference. The archive survives node growth, appends and resets. A persistent theorem must keep the nodes in its hypotheses alive too. |
+| [Substitution setup](begin.S) | [HT_BIN_BEGIN](../proof/bin_begin.ml) and [HT_BIN_PAIR](../proof/bin_pair.ml) cover the 30-byte reset and the 158-byte [explicit assignment](pair.S) in a clean replay. A new stamp excludes stale values and refuses wraparound. Before matching begins, repeated keys may replace an earlier assignment with one of the same type. |
+| [Theorem archive](../proof/bin_archive.ml) | [HT_BIN_PUBLISH](../proof/bin_publish.ml) covers the 89-byte writer in a clean replay. It requires the caller to justify the inference. The archive survives node growth, appends and resets. A persistent theorem must keep the nodes in its hypotheses alive too. |
 | [Equation decomposition](decompose.S) | [HT_BIN_DECOMPOSE](../proof/bin_decompose.ml) covers 81 bytes in an incremental replay. With name 1 reserved for equality, every split returns two live subterms of the same type and preserves the formula. |
+| [REFL, ASM, BETA](basic.S) | [HT_BIN_BASIC](../proof/bin_basic.ml) covers 348 bytes in an incremental replay, from an arbitrary opcode and node ID through rejection or publication. Given the graph, prior archive, selected free slot and layout, a successful call extends the checked history with a derivation. |
 
 The builder traverses the original pattern by [structural induction](../proof/bin_build_walk.ml).
 A hint can propose a live node of the same type. The builder returns
@@ -42,7 +43,7 @@ still belongs to the enclosing lemma step.
 The distinction between an application and a theorem matters. COMB constructs
 a term. EQ uses congruence to derive a theorem. The C harness still reads
 the sections, dispatches records, advances the indices and implements the
-remaining operations, including the inference rules and goal check. To finish,
+remaining operations, including the remaining inference rules and goal check. To finish,
 the x86 proof must establish the table invariants from bytes, maintain them
 through the loop, account for the stack on every traversal and discharge the
 history and target premises at END.
@@ -70,8 +71,8 @@ tar --zstd -xf /project/flt-check-5.tar.zst -C build
 make test-fast-hybrid
 build/fast-hybrid -g tests/fermat-goals.50 -h build/flt-check-5/flt.ls
 objcopy -O binary -j .text build/bin_comb.o build/comb.bin
-make build/bin_seek.bin build/bin_abs.bin build/bin_alpha.bin build/bin_match.bin build/bin_capture.bin build/bin_build.bin build/bin_general.bin build/bin_walk.bin build/bin_instance.bin build/bin_begin.bin build/bin_pair.bin build/bin_publish.bin build/bin_decompose.bin
-sha256sum build/comb.bin build/bin_seek.bin build/bin_abs.bin build/bin_alpha.bin build/bin_match.bin build/bin_capture.bin build/bin_build.bin build/bin_general.bin build/bin_walk.bin build/bin_instance.bin build/bin_begin.bin build/bin_pair.bin build/bin_publish.bin build/bin_decompose.bin
+make build/bin_seek.bin build/bin_abs.bin build/bin_alpha.bin build/bin_match.bin build/bin_capture.bin build/bin_build.bin build/bin_general.bin build/bin_walk.bin build/bin_instance.bin build/bin_begin.bin build/bin_pair.bin build/bin_publish.bin build/bin_decompose.bin build/bin_basic.bin
+sha256sum build/comb.bin build/bin_seek.bin build/bin_abs.bin build/bin_alpha.bin build/bin_match.bin build/bin_capture.bin build/bin_build.bin build/bin_general.bin build/bin_walk.bin build/bin_instance.bin build/bin_begin.bin build/bin_pair.bin build/bin_publish.bin build/bin_decompose.bin build/bin_basic.bin
 ```
 
 The local archive is an input to these commands. To regenerate the
@@ -129,6 +130,7 @@ medians of seven whole-process runs per executable. All runs accepted.
 | `b3306b9` adds general term matching | 1.800 s | 1.695 s | [general matcher](general.json) |
 | `9a7bf35` adds assembly retry and builder dispatch | 1.835 s | 1.694 s | [dispatch](instance.json) |
 | `7d9336e` adds substitution setup and explicit pairs | 1.848 s | 1.695 s | [pairs](pairs.json) |
+| `a50e945` adds theorem publication, equation decomposition, REFL, ASM and BETA | 1.877 s | 1.726 s | [basic rules](basic.json) |
 
 The native variable assignments use a table indexed by node ID, with a
 32-bit epoch. Search, alpha comparison and fast matching share 2 GiB
@@ -177,6 +179,7 @@ python3 fast/bench.py -n 7 -c 40 -o build/flt2s/abs.json \
 | `build/bin_pair.bin` at `7d9336e` | `59ffd3d0e2ae83c6c78d6bb4fac4831863a4f41bf57c825bcfe86fb9c1635e24` |
 | `build/bin_publish.bin` at `287ff7f` | `a3c87e4e7eaddf27f18e6d62c11956252836242d56ee2ba73b7939d6803e8fd5` |
 | `build/bin_decompose.bin` at `f740d92` | `72009fc08be22d0c7782ef9c4cfd2894302fca755e104a214ce9f9038e9b311e` |
+| `build/bin_basic.bin` at `a50e945` | `d302a9f0f1753c71c7870ad9bed0ce6f54cf4a488413a67be0a07102944fcbcb` |
 
 As a separate cross-check, the untrusted expander produced 11,916,731
 primitive inferences. `holtrace-opt` at `956aa555f82b87d5c291bcceccbb43b5000d7dae`
