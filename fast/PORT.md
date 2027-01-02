@@ -1,0 +1,117 @@
+# Verifying the binary checker
+
+Work in progress on `verified-flt-2s`, starting from [Opus's format](FORMAT.md)
+at `7d195c3`. The released text checker and the binary format are unchanged.
+**No whole-program correctness claim yet.** The current `build/fast-hybrid`
+executes some proved assembly in a C driver. Its verdict still depends on C.
+
+## What has replayed in HOL Light?
+
+| Result | Scope |
+|---|---|
+| [Substitution](../proof/fast_subst.ml) and [scope](../proof/fast_scope.ml) | A successful walk must work for every completion of the partial substitution. Under a binder, fixing its variable and excluding it from other images suffices. Comparing under paired binders handles changed bound names. |
+| [Fused lemma rule](../proof/fast_lemma.ml) | Simultaneous instantiation, discharging any supplied premises and optionally applying equality modus ponens. The hypothesis set may overapproximate actual dependencies. An empty set still gives a closed derivation. |
+| [Inference](../proof/fast_infer.ml) and [history](../proof/fast_history.ml) | Induction from the empty archive through abstract checked inferences, definition steps with earlier witnesses and arbitrary retirement. |
+| [Target](../proof/fast_target.ml) | `HT_FAST_ANSWER_X` identifies the obligation for every X line in a single-request goals file. `HT_FAST_FERMAT` specializes a history to the independently pinned Fermat task. These results require a checked history and the stated target conditions. |
+| [Node graph](../proof/bin_graph.ml) | Allocation preserves both live intervals. Reset discards the nursery. Every child of a persistent node must itself be persistent. |
+| [Native COMB](../proof/bin_comb.ml) | `HT_BIN_COMB` covers the linked 204 bytes for one function and argument. Given a valid graph, type rows and layout, arbitrary input words lead to return with zero or to return with one and a graph extended by the well-typed application. The frame bounds the writes. |
+
+The distinction between an application and a theorem matters. COMB constructs
+a term. EQ uses congruence to derive a theorem. The C harness still reads
+the sections, dispatches records, advances the indices and implements the
+remaining operations, including the inference rules and goal check. To finish,
+the x86 proof must establish the table invariants from bytes, maintain them
+through the loop, account for the stack on every traversal and discharge the
+history and target premises at END.
+
+### A difference from the C policy
+
+For a general goals file, `goal.h` lets the file supply definitions used
+by the three axiom statements. In particular `axioms()` checks its built-in
+bodies for `ONE_ONE` and `ONTO` only if they were absent from the goals file.
+Agreement of two input files alone does not establish standard meanings.
+The port's target requires [the nine standard meanings](../proof/request_names.ml)
+wherever those names are defined, even if both files agree on a different
+definition. The stronger Fermat corollary requires all 26 declarations.
+The supplied kit has one request. No format change has been needed so far.
+
+## How to reproduce the checks
+
+From the repository root on x86-64 Linux, with GCC, binutils, Python 3 and Make,
+run the following without installing HOL Light.
+
+```sh
+mkdir -p build
+tar --zstd -xf /project/flt-check-5.tar.zst -C build
+(cd build/flt-check-5 && sha256sum -c SHA256SUMS)
+make test-fast-hybrid
+build/fast-hybrid -g tests/fermat-goals.50 -h build/flt-check-5/flt.ls
+objcopy -O binary -j .text build/bin_comb.o build/comb.bin
+sha256sum build/comb.bin
+```
+
+The local archive is an input to these commands. To regenerate the
+certificate instead, see the [converter instructions](README.md).
+The [boundary tests](test-comb.c) include 4,608 choices of counts and
+references, with inaccessible tables on invalid references. The [attack
+suite](attack.py) also passed, including the five goals-file cases.
+
+For a fresh HOL Light replay use `make setup`, then `make prove-fast-x86`.
+This includes the [abstract audit](../proof/fast_rules.ml), also available
+alone via `make prove-fast-rules`. The [component list](../proof/bin_checked.ml)
+is audited for open hypotheses and free variables. HOL Light checks its
+axiom inventory. The proof compares the actual linked ELF section against
+the concatenation of the asserted byte lists. DMTCP is useful in development
+and is not part of either replay command.
+
+## What did the first native operation cost?
+
+At `b3ab9e1` the median of [seven alternating pairs](comb.json) was
+**1.698 s** for the hybrid with native COMB versus **1.691 s** for the
+kit's original C. Both checked the full certificate against the goals file.
+These are warm, whole-process wall times on logical CPU 40 of a Xeon
+Platinum 8173M, GCC 13.3.0, with huge pages requested. Other proof
+work was running on the host. The difference is within the observed
+variation. For the original C without page advice see the separate
+[initial series](kit-baseline.json).
+
+```sh
+mkdir -p build/flt2s
+gcc -O3 -march=native build/flt-check-5/chk.c -o build/flt2s/kit-c
+python3 fast/bench.py -n 7 -c 40 -o build/flt2s/comb.json \
+  'kit C=build/flt2s/kit-c -g tests/fermat-goals.50 -h build/flt-check-5/flt.ls' \
+  'native COMB=build/fast-hybrid -g tests/fermat-goals.50 -h build/flt-check-5/flt.ls'
+```
+
+### What was in the kit?
+
+| Input or component | SHA-256 |
+|---|---|
+| `flt-check-5.tar.zst` | `f44867c847b4e3fba9cc7b7a6d101488aa7edd9acb88e1e871425028f94b4d1d` |
+| `flt.ls`, 260,322,904 bytes | `977788934706e2f7d8c183e97912a04b70237a155c68a5f1e2b8ea9a49391b49` |
+| `tests/fermat-goals.50` | `362882d475ed3b842127ae7e9bca2e71b4a2dfcd2d7c0408e66bcf55cff9047b` |
+| `build/comb.bin` | `543b95e7e4483f6078e100549a7beeaa495ab317d33e42eb30e344884c9cc510` |
+
+As a separate cross-check, the untrusted expander produced 11,916,731
+primitive inferences. `holtrace-opt` at `956aa555f82b87d5c291bcceccbb43b5000d7dae`
+validated that expansion. Pruning to `BEAL_FERMAT_DIRECT` and adding claims
+left 11,909,776 inferences. Bernstein's 20261122 `holtrace-verify` accepted
+the result and `holtrace-statements` accepted one request against the goals
+file. This checks a translation of the certificate. It cannot certify the
+native implementation.
+
+```sh
+sh fast/build.sh
+cd build/flt2s
+bin/exp ../flt-check-5/flt.ls expanded.50 BEAL_FERMAT_DIRECT
+holtrace-opt validate expanded.50
+holtrace-opt prune expanded.50 --claims -o claims.50 BEAL_FERMAT_DIRECT
+sha256sum expanded.50 claims.50
+holtrace-verify <claims.50
+holtrace-statements --expect 1 ../../tests/fermat-goals.50 claims.50
+```
+
+```text
+7bce9b81a86cd067c4b065253af31d19b71edb8ffca55d0ae3e1a6b66a2d1fc0  expanded.50
+2b46cf44c0cd20fe480838e34649f8387dd515307f17772c68fe2e847af2426d  claims.50
+```
