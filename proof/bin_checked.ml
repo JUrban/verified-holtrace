@@ -3,7 +3,7 @@
 needs "../../proof/bin_alpha.ml";;
 needs "../../proof/bin_match_meaning.ml";;
 needs "../../proof/bin_build.ml";;
-needs "../../proof/bin_publish.ml";;
+needs "../../proof/bin_decompose.ml";;
 
 let ht_bin_theorems =
  [HT_BIN_APPLY_RAW;HT_BIN_APP;HT_BIN_APPLY;
@@ -134,4 +134,6 @@ let ht_bin_theorems =
   HT_BT_AGREE;HT_BH_AGREE;HT_BH_EMPTY;HT_BH_ONE;HT_BH_PERM;HT_BT_EMPTY;
   HT_BT_MORE;HT_BT_GROW;HT_BT_RETAIN;HT_BT_RESET;
   HT_PUB_TEST;HT_PUB_WRITE;HT_PUB_FAIL;HT_PUB_RAW;HT_PUB_FRESH;HT_PUB_HISTORY;
-  HT_PUB_OLD;HT_PUB_INSERT;HT_BIN_PUBLISH] @ ht_fast_theorems;;
+  HT_PUB_OLD;HT_PUB_INSERT;HT_BIN_PUBLISH;
+  HT_DC_PACK;HT_DC_RAW;HT_DN_TAG;HT_DN_APP;HT_DN_EQ;HT_DC_LEGAL;HT_DN_APP_TYPE;
+  HT_DC_TYPE;HT_DC_EQUATION;HT_DC_SIDES;HT_DC_SINGLE;HT_DC_FRAME;HT_BIN_DECOMPOSE] @ ht_fast_theorems;;
