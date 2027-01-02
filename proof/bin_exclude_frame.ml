@@ -18,7 +18,7 @@ let HT_EX_SEEK_SPACE = prove
   REPEAT GEN_TAC THEN STRIP_TAC THEN ASM_REWRITE_TAC[] THEN NONOVERLAPPING_TAC);;
 
 let HT_EX_SAVED = prove
- (`!pc stack nodes work k m s t.
+ (`!pc stack nodes work ctx k m s t.
     ht_ex_space pc stack nodes work /\ ht_seek_frame work s t /\
     ht_ex_saved pc stack ctx k m s ==> ht_ex_saved pc stack ctx k m t`,
   REPEAT GEN_TAC THEN STRIP_TAC THEN

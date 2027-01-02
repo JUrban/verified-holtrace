@@ -3,7 +3,7 @@
 needs "../../proof/bin_alpha.ml";;
 needs "../../proof/bin_match_meaning.ml";;
 needs "../../proof/bin_build.ml";;
-needs "../../proof/bin_exclude.ml";;
+needs "../../proof/bin_leaf_frame.ml";;
 
 let ht_bin_theorems =
  [HT_BIN_APPLY_RAW;HT_BIN_APP;HT_BIN_APPLY;
@@ -104,4 +104,6 @@ let ht_bin_theorems =
   HT_BB_REJECT;HT_BB_ACCEPT;HT_BB_EXECUTE;HT_BB_LINK;HT_BIN_BUILD;
   HT_EX_PARTS;HT_EX_START;HT_EX_EMPTY;HT_EX_STEP;HT_EX_LOOKUP;HT_EX_CALL;HT_EX_BACK;
   HT_EX_SEARCH;
-  HT_EX_SAFE;HT_EX_PATH;HT_EX_CONTEXT;HT_EX_CLEAR;HT_EX_HEAD;HT_EX_WALK;HT_BIN_EXCLUDE] @ ht_fast_theorems;;
+  HT_EX_SAFE;HT_EX_PATH;HT_EX_CONTEXT;HT_EX_CLEAR;HT_EX_HEAD;HT_EX_WALK;HT_BIN_EXCLUDE;
+  HT_EX_SAVED;HT_LF_PARTS;HT_LF_RETURN;HT_LF_UNMARK;HT_LF_EXCLUDE;HT_LF_MATCH;
+  HT_LF_ZERO;HT_LF_SUCCESS;HT_LF_RETRY;HT_LF_AREAS;HT_LF_KEEP;HT_LF_SUB] @ ht_fast_theorems;;
