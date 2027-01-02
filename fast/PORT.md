@@ -22,8 +22,9 @@ executes some proved assembly in a C driver. Its verdict still depends on C.
 | [Capture guard](../fast/capture.S) | [HT_BIN_CAPTURE](../proof/bin_capture.ml) covers the 290-byte call including the search in a clean replay. One certifies the same typed substitution for every pending match. Zero rejects. |
 | [Instance builder](../fast/build.S) | [HT_BIN_BUILD](../proof/bin_build.ml) covers the 682-byte coroutine in a clean replay. It requires the caller to [check each requested match before resuming](../proof/bin_build_resume.ml). Given that service, a completed instance has the original type, a safe filter and the same substitution guarantee as the matcher. |
 | [General matcher](alpha.S) | [HT_BIN_GENERAL](../proof/bin_general.ml) covers all 1,393 bytes in a clean replay, including a [free leaf](../proof/bin_leaf.ml) that excludes capture and can recheck an existing assignment up to alpha. It preserves the same unconditional bound on free variables as the fast matcher. |
-| [Match dispatch](walk.S) | [HT_BIN_WALK](../proof/bin_walk.ml) covers 1,822 bytes in an incremental replay. On a retry it restores the original pair and keeps every assignment made on the first attempt. |
+| [Match dispatch](walk.S) | [HT_BIN_WALK](../proof/bin_walk.ml) covers 1,822 bytes in a clean replay. On a retry it restores the original pair and keeps every assignment made on the first attempt. |
 | [Instance constructor](instance.S) | [HT_BIN_INSTANCE](../proof/bin_instance.ml) covers 2,612 bytes in an incremental replay. Every suspended comparison goes through the match dispatcher. A zero from either routine returns zero to the caller. A positive result is a live instance with the updated graph, hint cursors and assignments. |
+| [Substitution setup](begin.S) | [HT_BIN_BEGIN](../proof/bin_begin.ml) and [HT_BIN_PAIR](../proof/bin_pair.ml) cover the 30-byte reset and the 158-byte [explicit assignment](pair.S) in an incremental replay. A new stamp excludes stale values and refuses wraparound. Before matching begins, repeated keys may replace an earlier assignment with one of the same type. |
 
 The builder traverses the original pattern by [structural induction](../proof/bin_build_walk.ml).
 A hint can propose a live node of the same type. The builder returns
@@ -67,8 +68,8 @@ tar --zstd -xf /project/flt-check-5.tar.zst -C build
 make test-fast-hybrid
 build/fast-hybrid -g tests/fermat-goals.50 -h build/flt-check-5/flt.ls
 objcopy -O binary -j .text build/bin_comb.o build/comb.bin
-make build/bin_seek.bin build/bin_abs.bin build/bin_alpha.bin build/bin_match.bin build/bin_capture.bin build/bin_build.bin build/bin_general.bin build/bin_walk.bin build/bin_instance.bin
-sha256sum build/comb.bin build/bin_seek.bin build/bin_abs.bin build/bin_alpha.bin build/bin_match.bin build/bin_capture.bin build/bin_build.bin build/bin_general.bin build/bin_walk.bin build/bin_instance.bin
+make build/bin_seek.bin build/bin_abs.bin build/bin_alpha.bin build/bin_match.bin build/bin_capture.bin build/bin_build.bin build/bin_general.bin build/bin_walk.bin build/bin_instance.bin build/bin_begin.bin build/bin_pair.bin
+sha256sum build/comb.bin build/bin_seek.bin build/bin_abs.bin build/bin_alpha.bin build/bin_match.bin build/bin_capture.bin build/bin_build.bin build/bin_general.bin build/bin_walk.bin build/bin_instance.bin build/bin_begin.bin build/bin_pair.bin
 ```
 
 The local archive is an input to these commands. To regenerate the
@@ -125,6 +126,7 @@ medians of seven whole-process runs per executable. All runs accepted.
 | `c09a484` adds instance construction | 1.813 s | 1.718 s | [builder](build-skip.json) |
 | `b3306b9` adds general term matching | 1.800 s | 1.695 s | [general matcher](general.json) |
 | `9a7bf35` adds assembly retry and builder dispatch | 1.835 s | 1.694 s | [dispatch](instance.json) |
+| `7d9336e` adds substitution setup and explicit pairs | 1.848 s | 1.695 s | [pairs](pairs.json) |
 
 The native variable assignments use a table indexed by node ID, with a
 32-bit epoch. Search, alpha comparison and fast matching share 2 GiB
@@ -169,6 +171,8 @@ python3 fast/bench.py -n 7 -c 40 -o build/flt2s/abs.json \
 | `build/bin_general.bin` at `b3306b9` | `6e1ca8ef7218658dea74368da709ab6c166fb9be2da064dc17cc5f3d493e7092` |
 | `build/bin_walk.bin` at `9a7bf35` | `76e1e3344326c192674cf380e1c69d4beeb7322919bbf53fba7663faae7320db` |
 | `build/bin_instance.bin` at `9a7bf35` | `47a214b96b9f35a9d58e8e989f07f323f8dd207e74d0d51667de3d441e9b0fd9` |
+| `build/bin_begin.bin` at `7d9336e` | `3248876fbb96874f34e45ce04eec6bf33ade5deb26537e88589bc2d8ee51e650` |
+| `build/bin_pair.bin` at `7d9336e` | `59ffd3d0e2ae83c6c78d6bb4fac4831863a4f41bf57c825bcfe86fb9c1635e24` |
 
 As a separate cross-check, the untrusted expander produced 11,916,731
 primitive inferences. `holtrace-opt` at `956aa555f82b87d5c291bcceccbb43b5000d7dae`
