@@ -14,3 +14,4 @@ _Static_assert(offsetof(kmatch, active) == 0 && offsetof(kmatch, values) == 8 &&
                offsetof(kmatch, slots) == 327744 && sizeof(kval) == 8 &&
                offsetof(kval, m) == 4, "match.S layout");
 extern k64 ht_bin_match(const knode *, const k32 *, kmatch *, k64, k64, void *);
+extern k64 ht_bin_capture(const knode *, const kmatch *, void *);

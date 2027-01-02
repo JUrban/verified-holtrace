@@ -720,6 +720,7 @@ AI void pairs(k32 n) {
 #endif
 /* A binder that was passed has a bit in BV or BT. It may still be another
  * variable: it must stay as it is and not be free in the value of another one. */
+#ifndef HT_NATIVE_MATCH
 static __attribute__((noinline)) int nocapture(void) {
   for (k32 i = 0; i < NPB; i++) {
     k32 v = PB[i];
@@ -731,6 +732,7 @@ static __attribute__((noinline)) int nocapture(void) {
   }
   return 1;
 }
+#endif
 #ifdef HT_NATIVE_APPLY
 _Static_assert(sizeof(knode) == 16 && sizeof(ktype) == 16 && KCOMB == 3, "apply.S layout");
 extern k64 ht_bin_comb(knode *, k32 *, const ktype *, k64, k64, k64);
@@ -820,7 +822,11 @@ AI void lemma_step(k32 x, k32 f, k32 shape) {
       }
     H = wend(ar);
   } else H = psets(H, ar);
+#ifdef HT_NATIVE_MATCH
+  NEED(!bad && ht_bin_capture(KN, match_state, walk_space), "lemma");
+#else
   NEED(!bad && (!(AV & (BV | BT)) || nocapture()), "lemma");
+#endif
   if (r) newthm(ar, nl, nr, H);
   else newthmn(ar, nl, H);
 }
