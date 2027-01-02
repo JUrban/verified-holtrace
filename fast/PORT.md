@@ -20,7 +20,7 @@ executes some proved assembly in a C driver. Its verdict still depends on C.
 | [Native alpha comparison](../proof/bin_alpha.ml) | `HT_BIN_ALPHA` covers a 308-byte call on two live nodes. A one proves equality of their locally nameless projections. Zero is inconclusive. The loop compares the nearest enclosing binders on both sides and accounts for changes of name even on shared subterms. |
 | [Native fast instance matcher](../proof/bin_match.ml) | `HT_BIN_MATCH` covers the 379-byte call in a clean replay. One establishes the comparison for every valid completion of the partial substitution. Two preserves earlier assignments and requires retrying the whole pair. Zero rejects. [Commit](../proof/bin_match_commit.ml) gives a single typed substitution when the final capture guard holds. |
 | [Capture guard](../fast/capture.S) | [HT_BIN_CAPTURE](../proof/bin_capture.ml) covers the 290-byte call including the search in a clean replay. One certifies the same typed substitution for every pending match. Zero rejects. |
-| [Instance builder](../fast/build.S) | [HT_BIN_BUILD](../proof/bin_build.ml) covers the 682-byte coroutine in an incremental replay. It requires the caller to [check each requested match before resuming](../proof/bin_build_resume.ml). Given that service, a completed instance has the original type, a safe filter and the same substitution guarantee as the matcher. |
+| [Instance builder](../fast/build.S) | [HT_BIN_BUILD](../proof/bin_build.ml) covers the 682-byte coroutine in a clean replay. It requires the caller to [check each requested match before resuming](../proof/bin_build_resume.ml). Given that service, a completed instance has the original type, a safe filter and the same substitution guarantee as the matcher. |
 
 The builder traverses the original pattern by [structural induction](../proof/bin_build_walk.ml).
 A hint can propose a live node of the same type. The builder returns
@@ -29,7 +29,7 @@ caller must either reject or supply the comparison and re-enter at
 that depth with the target ID. The [growth lemmas](../proof/bin_build_growth.ml)
 preserve earlier comparisons when later requests fix more variables or
 allocate new nodes. The current C caller still has to be replaced, including
-the general comparison used for retries.
+its dispatch of the new general comparison and the proof that its result satisfies this contract.
 
 The distinction between an application and a theorem matters. COMB constructs
 a term. EQ uses congruence to derive a theorem. The C harness still reads
@@ -62,8 +62,8 @@ tar --zstd -xf /project/flt-check-5.tar.zst -C build
 make test-fast-hybrid
 build/fast-hybrid -g tests/fermat-goals.50 -h build/flt-check-5/flt.ls
 objcopy -O binary -j .text build/bin_comb.o build/comb.bin
-make build/bin_seek.bin build/bin_abs.bin build/bin_alpha.bin build/bin_match.bin build/bin_capture.bin build/bin_build.bin
-sha256sum build/comb.bin build/bin_seek.bin build/bin_abs.bin build/bin_alpha.bin build/bin_match.bin build/bin_capture.bin build/bin_build.bin
+make build/bin_seek.bin build/bin_abs.bin build/bin_alpha.bin build/bin_match.bin build/bin_capture.bin build/bin_build.bin build/bin_general.bin
+sha256sum build/comb.bin build/bin_seek.bin build/bin_abs.bin build/bin_alpha.bin build/bin_match.bin build/bin_capture.bin build/bin_build.bin build/bin_general.bin
 ```
 
 The local archive is an input to these commands. To regenerate the
@@ -75,7 +75,11 @@ tests](test-abs.c) exercise both branches under bit collisions. The
 [alpha suite](test-alpha.c) compares against a separate implementation
 using binder depths. The [instance tests](test-match.c) include a retry
 after a partial assignment and both append limits. The capture tests compare against exact free-variable sets on
-456,976 combinations of small partial maps and binder sets, plus both full arrays. The [attack
+456,976 combinations of small partial maps and binder sets, plus both full arrays.
+The [general matcher tests](test-general.c) include all 4,096 pairs of
+two-binder variable expressions on four variables. Their oracle uses the
+nearest binder depth. Other cases include 100,000 nested frames, assigned
+values with different bound names and capture below applications. The [attack
 suite](attack.py) also passed, including the five goals-file cases.
 
 For a fresh HOL Light replay use `make setup`, then `make prove-fast-x86`.
@@ -114,14 +118,20 @@ medians of seven whole-process runs per executable. All runs accepted.
 | `0582ba6` skips pushing the argument when the function is shared and the mask excludes substitution in it | 1.695 s | 1.681 s | [shortcut](match-skip.json) |
 | `c26d53d` adds the final capture guard | 1.773 s | 1.733 s | [capture](capture.json) |
 | `c09a484` adds instance construction | 1.813 s | 1.718 s | [builder](build-skip.json) |
+| `b3306b9` adds general term matching | 1.800 s | 1.695 s | [general matcher](general.json) |
 
 The native variable assignments use a table indexed by node ID, with a
-32-bit epoch. The new walks share a single 2 GiB virtual allocation for
-pending children and binders, touching pages as needed. Instance construction
+32-bit epoch. Search, alpha comparison and fast matching share 2 GiB
+of virtual scratch space, touching pages as needed. The general matcher
+reserves another 2 GiB for its path across calls to these routines. Instance construction
 has its own 1 GiB virtual stack. For each existing result the builder checks
 that the node is live and has the expected type, then yields a pair for the
-matcher to check. The C harness handles the handoff and the slower general
-matcher, and skips unaffected roots. The builder tests cover both allocation
+matcher to check. The C harness handles the handoff, skips unaffected roots
+and still handles type instantiation. The [general walk](alpha.S) checks
+each free replacement for capture against the candidate binders before
+assignment. On a repeated assignment it may call the alpha comparator.
+Distinct constant IDs can cause a conservative rejection even when the
+decoded constants agree. No such case was seen on the kit's term retries. The builder tests cover both allocation
 areas, out-of-range references, exhausted input and 100,000 nested applications.
 
 Use the indicated revision for each series, as `build/fast-hybrid` changes
@@ -150,6 +160,7 @@ python3 fast/bench.py -n 7 -c 40 -o build/flt2s/abs.json \
 | `build/bin_match.bin` at `0582ba6` | `8511bcfb9978152c5e0920220b5d2d952c23b3e5dd880d601930b4ade8336408` |
 | `build/bin_capture.bin` at `c26d53d` | `5d2e7d64950da048afe1aea72e23e981cc137b3ac414d119eb15bd403d7f6f75` |
 | `build/bin_build.bin` at `c09a484` | `2ea565d76f8ddd4c7c97ebb8b01b06c712851a88631adca384cc8c97b07f6fd8` |
+| `build/bin_general.bin` at `b3306b9` | `6e1ca8ef7218658dea74368da709ab6c166fb9be2da064dc17cc5f3d493e7092` |
 
 As a separate cross-check, the untrusted expander produced 11,916,731
 primitive inferences. `holtrace-opt` at `956aa555f82b87d5c291bcceccbb43b5000d7dae`
