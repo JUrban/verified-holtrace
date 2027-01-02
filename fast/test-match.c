@@ -69,6 +69,16 @@ int main(void) {
   assert(s->nbinders == 1 && s->passed[0] == 3 && s->binders == 4);
   check(8, 10, 2);
   check(8, 7, 2);
+  app(11, 3, 1);
+  app(12, 3, 2);
+  reset();
+  work[0] = 0xfedcba9876543210ull;
+  check(11, 12, 1);
+  assert(s->slots[1].m == 2 && work[0] == 0xfedcba9876543210ull);
+  reset();
+  app(13, 1, 2);
+  check(5, 13, 2);  /* identical function, but its variable is active */
+  assert(s->slots[1].st == s->stamp && s->slots[1].m == 1);
   reset();
   s->nvalues = 65535;
   check(1, 2, 1);

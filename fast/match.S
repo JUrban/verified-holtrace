@@ -28,6 +28,21 @@ ht_bin_match:
     jb .Lbad
     test %eax, %eax
     js .Lbad
+    /* A shared function untouched by this substitution needs no
+       comparison. Tail-walk its argument without pushing a pair. */
+    and $0x07ffffff, %eax
+    cmp %ecx, %eax
+    jne .Lpush
+    shl $4, %rax
+    mov 8(%rdi,%rax), %rax
+    test %rax, (%rdx)
+    jnz .Lsame
+    mov 4(%rdi,%r11), %ecx
+    mov 4(%rdi,%r8), %r8d
+    jmp .Lvisit
+.Lsame:
+    mov %ecx, %eax
+.Lpush:
     cmp $0x08000000, %r10
     jae .Lbad
     mov 4(%rdi,%r11), %r11d
@@ -35,7 +50,6 @@ ht_bin_match:
     mov 4(%rdi,%r8), %r11d
     mov %r11d, 4(%r9,%r10,8)
     mov %eax, %r8d
-    and $0x07ffffff, %r8d
     inc %r10
     jmp .Lvisit
 .Lskip:
