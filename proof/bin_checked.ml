@@ -2,7 +2,7 @@
    This list contains component theorems, not a whole-program claim. *)
 needs "../../proof/bin_alpha.ml";;
 needs "../../proof/bin_match_meaning.ml";;
-needs "../../proof/bin_build_walk.ml";;
+needs "../../proof/bin_build_transfer.ml";;
 
 let ht_bin_theorems =
  [HT_BIN_APPLY_RAW;HT_BIN_APP;HT_BIN_APPLY;
@@ -95,4 +95,7 @@ let ht_bin_theorems =
   HT_BB_ARGUMENT;HT_BB_SECOND;HT_BB_NEXT;HT_BB_FIRST;
   HT_BB_BODY_PUSH;HT_BB_BODY_START;HT_BB_BINDER;
   HT_BB_KEEP_RESULT;HT_BB_AFTER_LEFT;HT_BB_APP_BOTH;HT_BB_APPLICATION;
-  HT_BB_PASSED;HT_BB_ABSTRACTION;HT_BB_BRANCH;HT_BB_FORMS;HT_BB_DESCEND;HT_BB_WALK] @ ht_fast_theorems;;
+  HT_BB_PASSED;HT_BB_ABSTRACTION;HT_BB_BRANCH;HT_BB_FORMS;HT_BB_DESCEND;HT_BB_WALK;
+  HT_BB_FRAME_JOIN;HT_BB_CONTEXT;HT_BB_ENTER_KEEP;HT_BB_LEAVE_KEEP;HT_BB_OUT;
+  HT_BB_IN;HT_BB_BORROW;HT_BB_CONTROL_MEMORY;HT_BB_STACK;HT_BB_ENTRY;HT_BB_EXIT;
+  HT_BB_INVOKE;HT_BB_RESTORE] @ ht_fast_theorems;;
