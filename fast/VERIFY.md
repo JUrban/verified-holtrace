@@ -4,11 +4,23 @@ For Astra, and for discussion. Nothing here has been started, and no part of the
 checker in this directory has been proved. `FORMAT.md` has the format and the
 informal argument. The proofs, and the choices, are Astra's.
 
-**Wait for the third review.** All versions up to 686eeb7 accepted files that prove `F`.
-A second reader found three holes. In one, a file could name node 0, which is no term and
-means "no right side". In two, a number did not fit: a 32-bit counter of binders wrapped, and names beyond 27 bits looked
-the same. `REPORT-2.md` lists all holes so far. The argument about substitution was
-right; the code did not implement it for very large inputs.
+**State on 2 January 2027.** The rules and the file format have not changed since
+d2be544, and the holes found after that were not in the rules. So layer 1 below can start. The C code still
+changes (last in ac1df24, how the file is read), so layers 2 and 3 should wait for its review.
+
+Eight holes were found and fixed, listed in `REPORT-2.md`. What they say for a proof:
+
+| Hole | Where a proof meets it |
+|---|---|
+| a result of a comparison was not used; a constant kept its type; steps after the end; a type operator without definition | layer 1: each is a missing premise of a rule |
+| a 32-bit counter of binders wrapped; names beyond 27 bits looked the same | layer 2: numbers must fit |
+| a file could name node 0, which means "no right side" | layer 2: how values are represented |
+| the file changed while it was read | outside: the theorem is about one sequence of bytes |
+
+A third reader wrote a checker of their own for single steps, with the plain HOL rules on
+terms without bound names, and found every step right that the kernel accepted from a file
+that stays as it is. So the rules seem right, but
+that is testing and not a proof.
 
 ## What could be the theorem
 
@@ -54,7 +66,7 @@ arbitrary stream, so the difficult mathematics is free of bits and addresses:
 
 **2. The data layout.** Nodes of 16 bytes, types in a separate array, theorems of 16
 bytes, sets of hypotheses. Each array only grows, apart from the reset. *This layer is not
-routine: the last two holes were here.* It needs one more invariant, "every stored number
+routine: three holes were here.* It needs one more invariant, "every stored number
 fits": a name in 27 bits, a node in 27, twice a name in 32, each place inside its array.
 `FORMAT.md` has the list under "Limits". Suggestions:
 
@@ -67,8 +79,8 @@ fits": a name in 27 bits, a node in 27, twice a name in 32, each place inside it
   nodes are made, not their number.
 * Do not use a value as a mark that a file can also write, such as 0 for "no right side".
   In the abstract kernel a theorem is `t` or `l = r`, two constructors.
-* Refuse at the limit, where the number is made, rather than test for it later. The hole
-  was a later test of a number that had wrapped by then.
+* Refuse at the limit, where the number is made, rather than test for it later. One
+  hole was a later test of a number that had wrapped by then.
 
 **3. The machine code.** As now, with the s2n-bignum model.
 
@@ -81,8 +93,12 @@ fits": a name in 27 bits, a node in 27, twice a name in 32, each place inside it
 * **Say what memory it needs.** The sizes are in the header of the file, but the number
   of nodes is only known at the end. A limit in the header, checked when a node is
   made, would do.
-* Check the section bounds before each read, or keep the 16 spare words at the end as
-  a condition that is checked once, as here.
+* **Work on bytes that nobody else can change.** The theorem should say that the bytes are in
+  memory of the program, and the C program around it must read them there, not `mmap` the
+  file. Here each byte is read once, and the steps go through a window, as copying
+  everything costs 5 to 8%. A proof is simpler with the whole file in memory.
+* Check the section bounds before each read. Here a step may read up to 64 words behind the
+  end, in memory of the program, and is refused after it.
 
 ## What can be left out at first
 
@@ -96,6 +112,7 @@ costs were measured on the FLT proof at the time each was added.
 | the quick walk for type instances (`twalk`) | 1.5 to 2% more |
 | the flag that keeps a filter bit | about 3.5% more |
 | huge pages | about 6% more |
+| the window for the steps, if the whole file is copied | 3 to 6% more, and 0.2 GB of memory |
 | TDEF2 kind 1 (`abs` after `rep`), if a proof does not use it | none |
 
 The slow lemma step (LEMS) is needed: 65,000 steps of FLT rename a bound variable. It
@@ -108,8 +125,9 @@ PROVE_HYP steps, which may be easier to prove first.
 2. The substitution lemma, then LEM and LEMS.
 3. Run the abstract kernel on `prime.ls`, to see that it accepts a real proof.
 4. The layout, and then the code, one step at a time. `attack.py` and the damaged
-   copies (`tests.py`) can test each version before it is proved. `attack.py` has both
-   files that gave `F`, cut down to the false step. Random damage found none of the holes
+   copies (`tests.py`) can test each version before it is proved. `attack.py` has a
+   small file for each hole except the last, and `model/race.py` has that one. `model/fuzz.c`
+   evaluates theorems in finite models after random steps, and can be used for a new kernel. Random damage found none of the holes
    in the kernel, so it is no replacement for a reading.
 
 ## Questions
