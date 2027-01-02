@@ -2,7 +2,7 @@
    This list contains component theorems, not a whole-program claim. *)
 needs "../../proof/bin_alpha.ml";;
 needs "../../proof/bin_match_meaning.ml";;
-needs "../../proof/bin_match.ml";;
+needs "../../proof/bin_match_commit.ml";;
 
 let ht_bin_theorems =
  [HT_BIN_APPLY_RAW;HT_BIN_APP;HT_BIN_APPLY;
@@ -60,4 +60,6 @@ let ht_bin_theorems =
   HT_MT_RETRY_EXTEND;HT_MT_SHORT;HT_MT_BOTH;HT_MT_UNDER;
   HT_MT_ONE;HT_MT_ACTIVE;HT_MT_ROW_KEEP;HT_MT_ROWS;HT_MT_BINDERS;HT_MT_DESCEND;
   HT_MT_KNOWN;HT_MT_FRESH;HT_MT_WALK;HT_MT_SAME;HT_MT_RETURN;HT_MT_FINAL_POP;
-  HT_BIN_MATCH] @ ht_fast_theorems;;
+  HT_BIN_MATCH;
+  HT_MB_MEMBER;HT_MB_REPLACEMENTS;HT_MB_LOOKUP;HT_MB_MAP;HT_MB_FIXED;
+  HT_MB_GUARD;HT_MB_COMMIT;HT_MB_BIT_MISS;HT_MB_MISS;HT_MB_MISS_ALL;HT_MB_MISS_ONE] @ ht_fast_theorems;;
