@@ -17,8 +17,8 @@ if [[ $1 == fast-x86 || $1 == machine || $1 == exports || $1 == specified || $1 
 fi
 case $1 in
   fast-x86)
-    file=../../proof/bin_terms.ml
-    audit='check_axioms(); if List.exists (fun th -> hyp th <> [] || frees(concl th) <> []) (HT_BIN_APPLY_RAW::HT_BIN_APP::HT_BIN_APPLY::ht_fast_theorems) then failwith "open fast x86 theorem" else print_endline "FAST_X86_CHECKED";;'
+    file=../../proof/bin_checked.ml
+    audit='check_axioms(); if List.exists (fun th -> hyp th <> [] || frees(concl th) <> []) ht_bin_theorems then failwith "open fast x86 theorem" else print_endline "FAST_X86_CHECKED";;'
     marker=FAST_X86_CHECKED
     ;;
   fast-rules)
