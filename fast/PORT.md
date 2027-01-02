@@ -15,6 +15,8 @@ executes some proved assembly in a C driver. Its verdict still depends on C.
 | [Target](../proof/fast_target.ml) | `HT_FAST_ANSWER_X` identifies the obligation for every X line in a single-request goals file. `HT_FAST_FERMAT` specializes a history to the independently pinned Fermat task. These results require a checked history and the stated target conditions. |
 | [Node graph](../proof/bin_graph.ml) | Allocation preserves both live intervals. Reset discards the nursery. Every child of a persistent node must itself be persistent. |
 | [Native COMB](../proof/bin_comb.ml) | `HT_BIN_COMB` covers the linked 204 bytes for one function and argument. Given a valid graph, type rows and layout, arbitrary input words lead to return with zero or to return with one and a graph extended by the well-typed application. The frame bounds the writes. |
+| [Native free-variable search](../proof/bin_filter.ml) | `HT_BIN_GRAPH_SEEK` covers the 145-byte iterative walk. A zero return proves absence. This justifies checking closure, checking one variable and excluding other free variables with a colliding bit. A full work array conservatively returns one. |
+| [Native ABS](../proof/bin_abs.ml) | `HT_BIN_ABS` covers all 464 bytes, including the guard and a private copy of the search. It requires a valid graph, variable catalogue, type rows and layout. Success adds a well-typed abstraction with a safe filter. The input may request keeping excess bits. |
 
 The distinction between an application and a theorem matters. COMB constructs
 a term. EQ uses congruence to derive a theorem. The C harness still reads
@@ -47,13 +49,16 @@ tar --zstd -xf /project/flt-check-5.tar.zst -C build
 make test-fast-hybrid
 build/fast-hybrid -g tests/fermat-goals.50 -h build/flt-check-5/flt.ls
 objcopy -O binary -j .text build/bin_comb.o build/comb.bin
-sha256sum build/comb.bin
+make build/bin_seek.bin build/bin_abs.bin
+sha256sum build/comb.bin build/bin_seek.bin build/bin_abs.bin
 ```
 
 The local archive is an input to these commands. To regenerate the
 certificate instead, see the [converter instructions](README.md).
 The [boundary tests](test-comb.c) include 4,608 choices of counts and
-references, with inaccessible tables on invalid references. The [attack
+references, with inaccessible tables on invalid references. The [search
+tests](test-seek.c) include 100,000 nested binders and the [abstraction
+tests](test-abs.c) exercise both branches under bit collisions. The [attack
 suite](attack.py) also passed, including the five goals-file cases.
 
 For a fresh HOL Light replay use `make setup`, then `make prove-fast-x86`.
@@ -64,7 +69,7 @@ axiom inventory. The proof compares the actual linked ELF section against
 the concatenation of the asserted byte lists. DMTCP is useful in development
 and is not part of either replay command.
 
-## What did the first native operation cost?
+## What did the native operations cost?
 
 At `b3ab9e1` the median of [seven alternating pairs](comb.json) was
 **1.698 s** for the hybrid with native COMB versus **1.691 s** for the
@@ -75,12 +80,22 @@ work was running on the host. The difference is within the observed
 variation. For the original C without page advice see the separate
 [initial series](kit-baseline.json).
 
+At `6d9d29b`, with native COMB, ABS and search, the [second series](abs.json)
+gave **1.715 s** versus **1.706 s** for the kit. All 14 runs accepted.
+The same input and settings were used. The C inference engine accounts for
+most of both times. These measurements track the cost of the port while
+the whole-program proof is in progress.
+
+Use the indicated revision for each series, as `build/fast-hybrid` changes
+with the port. Run the following at `6d9d29b` after unpacking the kit.
+
 ```sh
 mkdir -p build/flt2s
+make build/fast-hybrid
 gcc -O3 -march=native build/flt-check-5/chk.c -o build/flt2s/kit-c
-python3 fast/bench.py -n 7 -c 40 -o build/flt2s/comb.json \
+python3 fast/bench.py -n 7 -c 40 -o build/flt2s/abs.json \
   'kit C=build/flt2s/kit-c -g tests/fermat-goals.50 -h build/flt-check-5/flt.ls' \
-  'native COMB=build/fast-hybrid -g tests/fermat-goals.50 -h build/flt-check-5/flt.ls'
+  'native COMB ABS search=build/fast-hybrid -g tests/fermat-goals.50 -h build/flt-check-5/flt.ls'
 ```
 
 ### What was in the kit?
@@ -91,6 +106,8 @@ python3 fast/bench.py -n 7 -c 40 -o build/flt2s/comb.json \
 | `flt.ls`, 260,322,904 bytes | `977788934706e2f7d8c183e97912a04b70237a155c68a5f1e2b8ea9a49391b49` |
 | `tests/fermat-goals.50` | `362882d475ed3b842127ae7e9bca2e71b4a2dfcd2d7c0408e66bcf55cff9047b` |
 | `build/comb.bin` | `543b95e7e4483f6078e100549a7beeaa495ab317d33e42eb30e344884c9cc510` |
+| `build/bin_seek.bin` | `326de7d7aa0e5a928e7254cf39cfc4f7f5a7e5a5cbb6741c68d17cc9d455f3ee` |
+| `build/bin_abs.bin` | `ece95071cb7e45f2c21eca5d8feb5d9885722388fe73d3c5e4b17e223cc3f668` |
 
 As a separate cross-check, the untrusted expander produced 11,916,731
 primitive inferences. `holtrace-opt` at `956aa555f82b87d5c291bcceccbb43b5000d7dae`
