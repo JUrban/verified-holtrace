@@ -236,16 +236,23 @@ build/bin_comb.o: build/bin_guard.o build/bin_apply.o
 	ld -r build/bin_guard.o build/bin_tail.o -o $@
 build/bin_seek.o: fast/seek.S | build
 	$(CC) -c -o $@ $<
-build/fast-hybrid: fast/chk.c fast/goal.h fast/kdefs.h fast/kern.h build/bin_comb.o build/bin_seek.o
-	$(CC) -O3 -march=native -DHT_NATIVE_APPLY -DHT_NATIVE_SEEK -o $@ $< $(filter %.o,$^)
+build/bin_%.bin: build/bin_%.o
+	objcopy -j .text -O binary $< $@
+build/bin_abs.o: fast/abstract.S build/bin_guard.bin build/bin_seek.bin
+	$(CC) -c -o $@ $<
+build/fast-hybrid: fast/chk.c fast/goal.h fast/kdefs.h fast/kern.h build/bin_comb.o build/bin_seek.o build/bin_abs.o
+	$(CC) -O3 -march=native -DHT_NATIVE_APPLY -DHT_NATIVE_SEEK -DHT_NATIVE_ABS -o $@ $< $(filter %.o,$^)
 .PHONY: test-fast-hybrid prove-fast-x86
 build/test-bin-comb: fast/test-comb.c build/bin_comb.o
 	$(CC) $(CFLAGS) -o $@ $^
 build/test-bin-seek: fast/test-seek.c build/bin_seek.o
 	$(CC) $(CFLAGS) -o $@ $^
-test-fast-hybrid: build/fast-hybrid build/test-bin-comb build/test-bin-seek
+build/test-bin-abs: fast/test-abs.c build/bin_abs.o
+	$(CC) $(CFLAGS) -o $@ $^
+test-fast-hybrid: build/fast-hybrid build/test-bin-comb build/test-bin-seek build/test-bin-abs
 	build/test-bin-comb
 	build/test-bin-seek
+	build/test-bin-abs
 	python3 fast/attack.py $<
 prove-fast-x86: audit build/bin_comb.o build/bin_seek.o
 	scripts/prove.sh fast-x86

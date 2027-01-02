@@ -234,9 +234,11 @@ typedef struct kenv {
   struct kenv *up;
   k32 v, w;
 } kenv;
+#if defined(HT_NATIVE_SEEK) || defined(HT_NATIVE_ABS)
+static k32 seek_work[MAXI];
+#endif
 #ifdef HT_NATIVE_SEEK
 extern k64 ht_bin_seek(const knode *, k64, k64, k64, k64, k32 *);
-static k32 seek_work[MAXI];
 static int kfree(k32 v, k32 t) {
   return ht_bin_seek(KN, t, KN[v].bl, 0, v, seek_work);
 }
@@ -786,6 +788,9 @@ AI void lemma_step(k32 x, k32 f, k32 shape) {
   if (r) newthm(ar, nl, nr, H);
   else newthmn(ar, nl, H);
 }
+#ifdef HT_NATIVE_ABS
+extern k64 ht_bin_abs(knode *, k32 *, const ktype *, k64, k64, k64, k64, k32 *);
+#endif
 AI void kstep(k32 w) {
   k32 x = w >> 5;
   switch (w & 31) {
@@ -798,12 +803,19 @@ AI void kstep(k32 w) {
     return;
   } /* x+1 applications */
   case O_ABS: {
+#ifdef HT_NATIVE_ABS
+    k32 y = *KP++, ty = *KP++;
+    NEED(ht_bin_abs(KN, KNT, KY, x, y, NC[0] | ((k64)NC[1] << 32),
+                    ty | ((k64)KNTY << 32), seek_work), "abstraction");
+    NC[y >> 31]++;
+#else
     k32 y = *KP++, ar = y >> 31, ty = *KP++, keep = ty >> 31;
     ty &= ~PERS;
     y = rn(y & ~PERS);
     rn(x);
     NEED(NK(x) == KVAR && ty < KNTY && isfun(ty, KNT[x], KNT[y]), "abstraction");
     mk(ar, x, y, ty, KABS, absbl(x, y, keep));
+#endif
     return;
   }
   case O_LEM: {
