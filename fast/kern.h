@@ -646,6 +646,15 @@ AI k64 setbl(k32 h) {
   if (h) memcpy(&b, KH + h + 1, 8);
   return b;
 }
+#ifdef HT_NATIVE_COLLECT
+extern k64 ht_bin_collect(k32 *, k64, const k32 *, k64, k64);
+AI void wadd(k32 t) {
+  k32 n = ht_bin_collect(W, WN, NULL, 0, t);
+  NEED(n, "hypotheses");
+  if (n != WN) WD = 1;
+  WN = n;
+}
+#else
 AI void wadd(k32 t) {
   for (k32 i = 0; i < WN; i++)
     if (W[i] == t) return;
@@ -653,10 +662,17 @@ AI void wadd(k32 t) {
   W[WN++] = t;
   WD = 1;
 }
+#endif
 static void wset(k32 h) {
   k32 n, one;
   if (!h || (h == WS && !WD)) return;
   const k32 *e = elems(h, &n, &one);
+#ifdef HT_NATIVE_COLLECT
+  k32 m = WN;
+  WN = ht_bin_collect(W, m, e, n, 0);
+  NEED(WN, "hypotheses");
+  if (WN > m) WD = 1;
+#else
   if (!WN) {
     memcpy(W, e, 4 * n);
     WN = n;
@@ -666,6 +682,7 @@ static void wset(k32 h) {
   }
   k32 m = WN;
   for (k32 i = 0; i < n; i++) wadd(e[i]);
+#endif
   if (WN > m && WN == n) {
     WS = h;
     WD = 0;
