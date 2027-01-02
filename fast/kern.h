@@ -235,6 +235,16 @@ AI k32 mk(k32 area, k32 a, k32 b, k32 ty, k32 k, k64 bl) {
   return i;
 }
 AI int iseqc(k32 c) { return NK(c) == KCONST && NA(c) == 1; } /* name 1 is "=" */
+#ifdef HT_NATIVE_DECOMPOSE
+extern k64 ht_bin_decompose(const knode *, k64);
+AI int iseq(k32 t, k32 *l, k32 *r) {
+  k64 sides = ht_bin_decompose(KN, t);
+  if (!(sides >> 32)) return 0;
+  *l = (k32)sides;
+  *r = sides >> 32;
+  return 1;
+}
+#else
 AI int iseq(k32 t, k32 *l, k32 *r) {
   knode *n = N_(t);
   if (PK(n) != KCOMB) return 0;
@@ -244,6 +254,7 @@ AI int iseq(k32 t, k32 *l, k32 *r) {
   *r = n->b;
   return 1;
 }
+#endif
 AI int isterm(k32 t, k32 l, k32 r) {
   if (!r) return t == l;
   k32 x, y;
