@@ -80,17 +80,31 @@ static k32 *KH;
 static ktype *KY;
 static k32 *KARG, *KLV;
 static kval *TMAP;
-static k32 NC[2], TC[2], HC[2], KNTY, KNV;
-static const k32 *KP, *KR, *KVARS;
-static const k64 *KB;
+static k32 TC[2], HC[2], KNTY, KNV;
+static const k32 *KP, *KVARS, *KPEND;
+#ifndef HT_NATIVE_BUILD
+static k32 NC[2];
+static const k32 *KR, *KREND;
+static const k64 *KB, *KBEND;
 static k64 BB;
-static k32 BN; /* steps, references, variables, hint bits */
-static const k32 *KPEND, *KREND;
-static const k64 *KBEND; /* their ends */
+static k32 BN;
+#endif
 static k32 bad;
 #ifdef HT_NATIVE_MATCH
 #include "match.h"
 static kmatch *match_state;
+#ifdef HT_NATIVE_BUILD
+#include "build.h"
+static kbuilder cursor;
+static void *build_space;
+#define NC (cursor.next)
+#define KR (cursor.ref)
+#define KREND (cursor.rend)
+#define KB (cursor.hint)
+#define KBEND (cursor.hend)
+#define BB (cursor.bits)
+#define BN (cursor.left)
+#endif
 #define KST (match_state->stamp)
 #define VM (match_state->slots)
 #define BV (match_state->active)
@@ -493,6 +507,17 @@ static void walkin(k32 p, knode *a, k32 t) {
   }
 }
 #endif
+#ifdef HT_NATIVE_BUILD
+AI k32 build(k32 p) {
+  for (;;) {
+    k64 r = ht_bin_build(KN, KNT, match_state, p, &cursor, build_space);
+    NEED(r, "instance construction");
+    if (!(r >> 32)) return (k32)r;
+    walk(r >> 32, (k32)r);
+    p = (k32)r | (1u << 31);
+  }
+}
+#else
 AI k32 valof(k32 p, knode *a) {
   kval *v = VM + a->b;
   if (v->st == KST) return v->m;
@@ -525,6 +550,7 @@ static k32 buildin(k32 p, knode *a) {
   k32 y = build(a->b);
   return mk(h & 1, v, y, KNT[p], KABS, (*N_(y)).bl & (a->bl | BT));
 }
+#endif
 /* the sides of a pattern that is an equation, maybe only after instantiation */
 AI int split(k32 p, k32 *l, k32 *r) {
   knode *a = N_(p);

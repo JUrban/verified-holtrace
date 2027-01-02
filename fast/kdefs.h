@@ -291,6 +291,9 @@ static void *karea(k64 n, int huge) {
 }
 static int khuge;
 static void kinit(k32 nnames, k32 ntypes, k32 nvars) {
+#ifdef HT_NATIVE_BUILD
+  build_space = karea(8ull * MAXI, 0);
+#endif
 #if defined(HT_NATIVE_ALPHA)
   walk_space = karea(16ull * MAXI, 0);
 #elif defined(HT_NATIVE_MATCH)
