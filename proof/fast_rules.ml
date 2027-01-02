@@ -1,5 +1,5 @@
 (* Abstract binary checker rules. No assembly or converter in this audit. *)
-needs "../proof/fast_history.ml";;
+needs "../proof/fast_target.ml";;
 
 let ht_fast_theorems =
  [HT_FAST_EMPTY;HT_FAST_WEAKEN;HT_FAST_MP;HT_FAST_DED;HT_FAST_CUT;
@@ -15,4 +15,4 @@ let ht_fast_theorems =
   HT_FAST_TYPE_MORE;HT_FAST_SCHEME_MORE;HT_FAST_LANGUAGE_MORE;HT_FAST_GOOD_MORE;
   HT_FAST_AUTH_MORE;HT_FAST_REPLACE_MORE;HT_FAST_DERIVES_MORE;HT_FAST_MORE;
   HT_FAST_SUPPLIES;HT_FAST_BINARY;HT_FAST_INFER;HT_FAST_DECLARE;HT_FAST_HISTORY;
-  HT_FAST_END;HT_FAST_FUSION];;
+  HT_FAST_END;HT_FAST_FUSION;HT_FAST_ANSWER;HT_FAST_ANSWER_X;HT_FAST_FERMAT];;
