@@ -2,7 +2,7 @@
    This list contains component theorems, not a whole-program claim. *)
 needs "../../proof/bin_alpha.ml";;
 needs "../../proof/bin_match_meaning.ml";;
-needs "../../proof/bin_build_cursors.ml";;
+needs "../../proof/bin_build_update.ml";;
 
 let ht_bin_theorems =
  [HT_BIN_APPLY_RAW;HT_BIN_APP;HT_BIN_APPLY;
@@ -82,4 +82,8 @@ let ht_bin_theorems =
   HT_BB_KEEP_JOIN;HT_BB_KEEP_MORE;HT_BB_OUTSIDE;HT_BB_LEND;HT_BB_MEMORY;
   HT_BB_GRAPH_KEEP;HT_BB_BOOK_KEEP;HT_BB_PATH_KEEP;HT_BB_PATH_PUSH;HT_BB_READ_KEEP;
   HT_BB_PUSH_KEEP;HT_BB_PASS_KEEP;HT_BB_WRITE_KEEP;HT_BB_CTL_KEEP;HT_BB_SPAN;
-  HT_BB_FEED_KEEP;HT_BB_COUNTS_KEEP;HT_BB_FEED_REF;HT_BB_FEED_HINT] @ ht_fast_theorems;;
+  HT_BB_FEED_KEEP;HT_BB_COUNTS_KEEP;HT_BB_FEED_REF;HT_BB_FEED_HINT;
+  HT_BB_SPACE;HT_BB_DEST_SPACE;HT_BB_PUSH_ZONE;HT_BB_PASS_ZONE;HT_BB_WRITE_ZONE;
+  HT_BB_CONTROL_ZONE;HT_BB_ALLOC_ZONE;HT_BB_PATH_ZONE;HT_BB_K;HT_BB_CTL_DATA;
+  HT_BB_HOLD_READ;HT_BB_HOLD_CONTROL;HT_BB_HOLD_BUFFER;HT_BB_HOLD_PUSH;HT_BB_HOLD_POP;
+  HT_BB_MEM_PASS;HT_BB_HOLD_PASS;HT_BB_HOLD_ALLOC;HT_BB_HOLD_WRITE] @ ht_fast_theorems;;
