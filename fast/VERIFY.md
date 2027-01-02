@@ -5,8 +5,10 @@ checker in this directory has been proved. `FORMAT.md` has the format and the
 informal argument. The proofs, and the choices, are Astra's.
 
 **State on 2 January 2027.** The rules and the file format have not changed since
-d2be544, and the holes found after that were not in the rules. So layer 1 below can start. The C code still
-changes (last in ac1df24, how the file is read), so layers 2 and 3 should wait for its review.
+d2be544, and the holes found after that were not in the rules. So the proof can start,
+best with layer 1. The newest code (ac1df24, how the file is read) is still being reviewed. A
+proof is about its own program, so a later repair of the C code costs proof work only if it
+changes the rules, the format or the layout that the proof uses.
 
 Eight holes were found and fixed, listed in `REPORT-2.md`. What they say for a proof:
 
