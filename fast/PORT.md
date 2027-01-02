@@ -20,7 +20,16 @@ executes some proved assembly in a C driver. Its verdict still depends on C.
 | [Native alpha comparison](../proof/bin_alpha.ml) | `HT_BIN_ALPHA` covers a 308-byte call on two live nodes. A one proves equality of their locally nameless projections. Zero is inconclusive. The loop compares the nearest enclosing binders on both sides and accounts for changes of name even on shared subterms. |
 | [Native fast instance matcher](../proof/bin_match.ml) | `HT_BIN_MATCH` covers the 379-byte call in a clean replay. One establishes the comparison for every valid completion of the partial substitution. Two preserves earlier assignments and requires retrying the whole pair. Zero rejects. [Commit](../proof/bin_match_commit.ml) gives a single typed substitution when the final capture guard holds. |
 | [Capture guard](../fast/capture.S) | [HT_BIN_CAPTURE](../proof/bin_capture.ml) covers the 290-byte call including the search in a clean replay. One certifies the same typed substitution for every pending match. Zero rejects. |
-| [Instance builder](../fast/build.S) | Tested in the hybrid. [Typing](../proof/bin_build_result.ml) and [growth](../proof/bin_build_growth.ml) lemmas have passed incrementally. The x86 proof is in progress. |
+| [Instance builder](../fast/build.S) | [HT_BIN_BUILD](../proof/bin_build.ml) covers the 682-byte coroutine in an incremental replay. It requires the caller to [check each requested match before resuming](../proof/bin_build_resume.ml). Given that service, a completed instance has the original type, a safe filter and the same substitution guarantee as the matcher. |
+
+The builder traverses the original pattern by [structural induction](../proof/bin_build_walk.ml).
+A hint can propose a live node of the same type. The builder returns
+a pair of IDs to request a comparison, saving the current depth. The
+caller must either reject or supply the comparison and re-enter at
+that depth with the target ID. The [growth lemmas](../proof/bin_build_growth.ml)
+preserve earlier comparisons when later requests fix more variables or
+allocate new nodes. The current C caller still has to be replaced, including
+the general comparison used for retries.
 
 The distinction between an application and a theorem matters. COMB constructs
 a term. EQ uses congruence to derive a theorem. The C harness still reads
