@@ -234,21 +234,21 @@ typedef struct kenv {
   struct kenv *up;
   k32 v, w;
 } kenv;
-#if defined(HT_NATIVE_SEEK) || defined(HT_NATIVE_ABS)
-static k32 seek_work[MAXI];
+#if defined(HT_NATIVE_SEEK) || defined(HT_NATIVE_ABS) || defined(HT_NATIVE_ALPHA)
+static void *walk_space;
 #endif
 #ifdef HT_NATIVE_SEEK
 extern k64 ht_bin_seek(const knode *, k64, k64, k64, k64, k32 *);
 static int kfree(k32 v, k32 t) {
-  return ht_bin_seek(KN, t, KN[v].bl, 0, v, seek_work);
+  return ht_bin_seek(KN, t, KN[v].bl, 0, v, walk_space);
 }
 static int kother(k32 t, k64 b, k32 v, kenv *e) {
   NEED(!e, "nonempty initial environment");
-  return ht_bin_seek(KN, t, b, v, 0, seek_work);
+  return ht_bin_seek(KN, t, b, v, 0, walk_space);
 }
 static int kopen(k32 t, kenv *e) {
   NEED(!e, "nonempty initial environment");
-  return ht_bin_seek(KN, t, ~0ull, 0, 0, seek_work);
+  return ht_bin_seek(KN, t, ~0ull, 0, 0, walk_space);
 }
 #else
 static int kfree(k32 v, k32 t) {
@@ -313,6 +313,13 @@ static k64 absbl(k32 v, k32 s, k32 keep) {
   if (!keep && !kother(s, b, v, 0)) c &= ~b;
   return c;
 }
+#ifdef HT_NATIVE_ALPHA
+extern k64 ht_bin_alpha(const knode *, const k32 *, k64, k64, k64 *);
+static int kaeq(k32 p, k32 t, kenv *e, k64 d) {
+  NEED(!e && !d, "nonempty comparison environment");
+  return ht_bin_alpha(KN, KNT, p, t, walk_space);
+}
+#else
 static int kaeq(k32 p, k32 t, kenv *e, k64 d) {
   for (;;) {
     knode *a = N_(p), *b = N_(t);
@@ -335,6 +342,7 @@ static int kaeq(k32 p, k32 t, kenv *e, k64 d) {
     return p == t;
   }
 }
+#endif
 static int TI; /* types are instantiated */
 static int tymap(k32 a, k32 b) {
   if (!(KY[a].n >> 31)) return a == b;
@@ -806,7 +814,7 @@ AI void kstep(k32 w) {
 #ifdef HT_NATIVE_ABS
     k32 y = *KP++, ty = *KP++;
     NEED(ht_bin_abs(KN, KNT, KY, x, y, NC[0] | ((k64)NC[1] << 32),
-                    ty | ((k64)KNTY << 32), seek_work), "abstraction");
+                    ty | ((k64)KNTY << 32), walk_space), "abstraction");
     NC[y >> 31]++;
 #else
     k32 y = *KP++, ar = y >> 31, ty = *KP++, keep = ty >> 31;

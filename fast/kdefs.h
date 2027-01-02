@@ -287,6 +287,11 @@ static void *karea(k64 n, int huge) {
 }
 static int khuge;
 static void kinit(k32 nnames, k32 ntypes, k32 nvars) {
+#if defined(HT_NATIVE_ALPHA)
+  walk_space = karea(16ull * MAXI, 0);
+#elif defined(HT_NATIVE_SEEK) || defined(HT_NATIVE_ABS)
+  walk_space = karea(4ull * MAXI, 0);
+#endif
   KN = karea(sizeof(knode) * (k64)MAXI, khuge);
   KNT = karea(4ull * MAXI, khuge);
   KT = karea(sizeof(kthm) * (k64)MAXI, khuge);
