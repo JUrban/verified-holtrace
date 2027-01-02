@@ -157,6 +157,15 @@ which `goal.h` contains, over constants whose definitions were compared
 (`ONE_ONE` and `ONTO` with definitions in `goal.h`). Without `-g` the program
 makes no claim about what was proved.
 
+## Reading the file
+
+Each byte of the file is read once (`kread`), into memory of the program. The tables, the
+references and the hints are read whole. The steps and the prefetch lists go through a window
+of 256 KB, which moves between two steps; a step that needs more makes the window longer. So
+the checker judges one sequence of bytes, also if somebody changes the file during the run.
+What it accepts is then about the bytes that it read. END is accepted only if no steps are
+left to read.
+
 ## Limits
 
 Every number that the kernel stores or counts must fit where it is stored, as a wrapped
@@ -172,7 +181,8 @@ cannot wrap: each step that raises it has at least two of the at most 2^32 words
 * The C compiler, the kernel of the operating system, the hardware.
 * Running time: a bad file can take very long. Recursion has a stack of 1 GB with a guard
   below it; a file that needs more crashes the program, which is no acceptance.
-* Reading past a section is tested for steps, references and hints. The list
-  lengths are tested before reading; the rest of a step may run into the later
-  sections (the file is long enough for that), and is refused after the step. Indices of
+* Reading past a section is tested for steps, references and hints. The lengths of lists
+  are tested before reading. The few other words of a step (fewer than 64) may come from
+  behind the end, where the program has memory of its own; such a step is refused after it.
+  Indices of
   nodes inside the data are in range by the invariants.

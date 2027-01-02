@@ -323,3 +323,27 @@ refused 9 valid files of Hanno's, and could not have made the FLT file. The chec
 affected. Fixed: the converter sets the true end for each step. It makes the same FLT file
 as before, byte for byte. `tests.py hanno` now fails if a valid file without claims is refused;
 before it only printed the number.
+
+## 2027-01-02 The third reading: no false file; one hole when the file changes during the run
+
+A new reader read all four files and wrote a checker of its own in Python, which shares no code
+with the kernel. It derived again every step that the kernel accepted: tens of millions, from
+damaged and random files, with definitions, type definitions and tables. **No file was found
+that is accepted with a theorem that does not follow.**
+
+One acceptance was wrong: the file was mapped with `mmap`, and a change by someone else during
+the run was seen. The lemma step reads some words twice. With one word changed between, a
+hypothesis disappears (`model/race.py`). Bernstein's `holtrace-verify` reads the file into
+memory for this reason.
+
+Now each byte is read once. Copying the whole file cost 5% with huge pages and 8% without.
+Reading the steps through a window of 256 KB costs about 1 to 2% (7 alternating runs: 1.647 s
+against 1.638 s with huge pages, 1.775 against 1.735 without), and takes 0.13 GB of memory
+instead of 0.35. Sizes of the window from 16 KB to 512 KB are equal. A file that is cut during
+the run is refused; before, the program crashed.
+
+Also: the type variables on an `A` line of the goals file are compared now. Before they were
+skipped. `build.sh` left the old programs in place when a compilation failed, and I tested
+an old one for a moment. It deletes them first now, and fails.
+
+Tests with a window of 64 words, so that small files cross its border: the same verdicts.

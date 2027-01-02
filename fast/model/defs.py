@@ -121,6 +121,12 @@ def th(mode):
 for m,x in (('ok1',1),('ok2',1),('variable for abs',0),('other variable',0),('compound for the variable',0),('variable for P',0),('not an equation',0)):
     try: go('TDEF2 '+m,x,th(m))
     except KeyError as e: print(m,'builder',e)
+# ---- the type variables on an A line
+def tv(vs):
+    pr=tdef(0,(A,C),3); g=G(); U=fn(A,C); z=g.v('z',U); I=g.l(z,z,fn(U,U)); P=g.l(g.v('p',B),g.eq(I,I,fn(U,U)),fn(B,B)); g.A(B,P,'N','mk','dest',vs)
+    N=('N',A,C); n=g.v('n',N); return pr,g.X(g.eq(g.a(g.c('mk',fn(B,N)),g.a(g.c('dest',fn(N,B)),n,B),N),n,N)).text()
+go('A line with its type variables',1,*tv((A,C)))
+for x in ((C,A),(A,),(A,C,C),(A,'zz'),()): go('A line with the type variables %s'%','.join(x),0,*tv(x))
 # ---- a constant and a type operator of the same name
 bb=fn(B,B); N=('N',)
 def shared_pin(gdef,cline):

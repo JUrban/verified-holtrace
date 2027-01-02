@@ -5,7 +5,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <ucontext.h>
-static const k8 *F, *G;
+static int FD, GFD;
 static k64 SZ, GZ;
 static void pr(k32 t) {
   knode *n = KN + t;
@@ -22,10 +22,13 @@ static void pr(k32 t) {
   } else printf("%.*s", (int)KM[PA(n)].len, KM[PA(n)].p);
 }
 static void go(void) {
-  kload(F, SZ);
+  kload(FD, SZ);
   krun();
-  if (G) {
-    goals(G, GZ);
+  if (GZ) {
+    k8 *g = karea(GZ, 0);
+    KFD = GFD;
+    kread(g, 0, GZ);
+    goals(g, GZ);
     axioms();
     printf("the statement, its definitions and the axioms are those of the goals file\n");
   }
@@ -84,24 +87,7 @@ static void onstack(void (*f)(void)) {
   setcontext(&c);
   kfail("stack");
 }
-#ifdef PATCH
-/* for the tests: PATCH=index:word,... changes words of the file in memory */
-static void patch(k8 *f) {
-  const char *s = getenv("PATCH");
-  while (s && *s) {
-    char *e;
-    k64 i = strtoull(s, &e, 0);
-    k32 v = strtoul(e + 1, &e, 0);
-    memcpy(f + i, &v, 4);
-    s = *e ? e + 1 : e;
-  }
-}
-#define PROT_FILE PROT_READ | PROT_WRITE
-#else
-#define PROT_FILE PROT_READ
-#define patch(f)
-#endif
-static const k8 *map(const char *fn, k64 *sz) {
+static int file(const char *fn, k64 *sz) {
   int fd = open(fn, O_RDONLY);
   struct stat st;
   if (fd < 0 || fstat(fd, &st) || st.st_size < 12) {
@@ -109,23 +95,19 @@ static const k8 *map(const char *fn, k64 *sz) {
     exit(2);
   }
   *sz = st.st_size;
-  void *p = mmap(0, st.st_size, PROT_FILE, MAP_PRIVATE | MAP_POPULATE, fd, 0);
-  if (p == MAP_FAILED) {
-    fprintf(stderr, "cannot map %s\n", fn);
-    exit(2);
-  }
-  return p;
+  return fd;
 }
 int main(int argc, char **argv) {
   int i = 1;
+  const char *GF = 0;
   for (; i < argc && argv[i][0] == '-'; i++) {
     if (!strcmp(argv[i], "-h")) khuge = 1;
-    else if (!strcmp(argv[i], "-g") && i + 1 < argc) G = map(argv[++i], &GZ);
+    else if (!strcmp(argv[i], "-g") && i + 1 < argc) GF = argv[++i];
     else return 2;
   }
   if (i + 1 != argc) return 2;
-  F = map(argv[i], &SZ);
-  patch((k8 *)F);
+  if (GF) GFD = file(GF, &GZ);
+  FD = file(argv[i], &SZ);
   onstack(go);
   return 1;
 }

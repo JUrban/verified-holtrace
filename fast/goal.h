@@ -190,12 +190,18 @@ static void goals(const k8 *f, k64 size) {
       GNEED(*GP == ']', "type definition");
       GP++;
       k32 o = gname(']'), x = gname(']'), y = gname(']');
-      gskip();
       k32 i = 0;
       while (i < KTD && KTDF[i].op != o) i++;
       GNEED(o < KNM && i < KTD && KTDF[i].abs == x && KTDF[i].rep == y && tyeq(t, KTDF[i].rty) &&
                 tmeq(a, KTDF[i].P),
             "another type definition in the proof");
+      ktype *T = KY + KTDF[i].nty; /* its type variables */
+      k32 n = T->n & ~PERS_;
+      for (k32 j = 0; j < n; j++) {
+        k32 v = n <= 2 ? (j ? T->a1 : T->a0) : KARG[T->a0 + j];
+        GNEED(gname(']') == KY[v].op >> 1, "type variables of a type definition");
+      }
+      geol();
       GPIN[o] |= 2;
       GPIN[x] |= 1;
       GPIN[y] |= 1;

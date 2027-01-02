@@ -263,7 +263,7 @@ static void krare(k32 w) {
     rt(x);
     k32 ops = 0;
     for (k32 i = NFIX; i < KNM; i++) ops += !!KM[i].arity;
-    NEED(KP == KPEND && KFINAL == ~0u && ops == KTD, "end");
+    NEED(KP == KPEND && !WP.left && KFINAL == ~0u && ops == KTD, "end");
     KFINAL = x;
     return;
   } /* the last step, and every type operator is defined */
@@ -375,9 +375,17 @@ static void knames(const k32 *q, const k8 *s, k64 bytes, k32 n) {
     }
   }
 }
-static void kload(const k8 *f, k64 size) {
-  const k32 *h = (const k32 *)f;
-  NEED(size >= 64 && !(size & 7) && *(k64 *)f == KMAGIC, "file");
+static void kwindow(kwin *w, k64 off, k32 n, const k32 **p, const k32 **e) {
+  *w = (kwin){karea(4 * (n + 2ull * KMIN), 0), off, n};
+  *p = *e = w->buf;
+  kslide(w, p, e);
+}
+static void kload(int fd, k64 size) {
+  k32 h[16];
+  KFD = fd;
+  NEED(size >= 64 && !(size & 7), "file");
+  kread(h, 0, 64);
+  NEED((h[0] | (k64)h[1] << 32) == KMAGIC, "file");
   k64 n[8] = {(3ull * h[2] + 1) >> 1,
               (h[9] + 1ull) >> 1,
               (3ull * h[4] + 1) >> 1,
@@ -389,21 +397,20 @@ static void kload(const k8 *f, k64 size) {
   k64 o[9];
   o[0] = 8;
   for (int i = 0; i < 8; i++) o[i + 1] = o[i] + n[i];
-  NEED(o[8] * 8 == size && o[8] - o[5] >= 8,
-       "length of the file"); /* so that no step reads past the end */
-  const k64 *g = (const k64 *)f;
+  NEED(o[8] * 8 == size, "length of the file");
+  const k64 *g = karea(8 * o[4], 0), *r = karea(8 * (o[7] - o[5]), khuge);
+  kread((k64 *)g + 8, 64, 8 * (o[4] - 8));
+  kread((k64 *)r, 8 * o[5], 8 * (o[7] - o[5]));
   kinit(h[2], h[3], h[4]);
   knames((k32 *)(g + o[0]), (k8 *)(g + o[3]), h[8], h[2]);
   ktypes((k32 *)(g + o[1]), h[9], h[3], h[10], h[11]);
   KVARS = (k32 *)(g + o[2]);
   KVEND = KVARS + 3ull * h[4];
-  KP = (k32 *)(g + o[4]);
-  KPEND = KP + h[5];
-  KR = (k32 *)(g + o[5]);
+  KR = (k32 *)r;
   KREND = KR + h[6];
-  KB = g + o[6];
+  KB = r + n[5];
   KBEND = KB + h[7];
   BN = 0;
-  KF = (k32 *)(g + o[7]);
-  KFEND = KF + h[12];
+  kwindow(&WP, 8 * o[4], h[5], &KP, &KPEND);
+  kwindow(&WF, 8 * o[7], h[12], &KF, &KFEND);
 }

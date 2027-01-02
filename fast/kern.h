@@ -19,6 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <unistd.h>
 typedef uint8_t k8;
 typedef uint32_t k32;
 typedef uint64_t k64;
@@ -114,7 +115,66 @@ AI k32 rr(void) {
   NEED(KR < KREND, "references");
   return rn(*KR++);
 }
-AI void more(k64 n) { NEED((long)n <= KPEND - KP, "steps"); } /* n < 2^34; KP may be past the end */
+#ifdef PATCH
+/* for the tests: PATCH=index:word,... changes words of the file as they are read */
+static void kpatch(k8 *p, k64 off, k64 n) {
+  const char *s = getenv("PATCH");
+  while (s && *s) {
+    char *e;
+    k64 i = strtoull(s, &e, 0);
+    k32 v = strtoul(e + 1, &e, 0);
+    for (k32 j = 0; j < 4; j++)
+      if (i + j - off < n) p[i + j - off] = v >> 8 * j;
+    s = *e ? e + 1 : e;
+  }
+}
+#endif
+/* ---- the file. Each byte is read once, into memory of our own: with mmap, a change by
+ * someone else during the run would be seen, and some words are used twice. The steps
+ * and the prefetch lists go through a window of KWIN words, which moves between steps. */
+#ifndef KWIN
+#define KWIN (1u << 16)
+#endif
+#define KMIN 64 /* more than a step reads without asking more() */
+_Static_assert(KWIN >= KMIN, "window");
+static int KFD;
+static void kread(void *p, k64 off, k64 n) {
+  for (k64 i = 0; i < n;) {
+    long z = pread(KFD, (k8 *)p + i, n - i, off + i);
+    NEED(z > 0, "reading the file");
+    i += z;
+  }
+#ifdef PATCH
+  kpatch(p, off, n);
+#endif
+}
+typedef struct {
+  k32 *buf;
+  k64 off, left; /* place in the file and number of the words not read yet */
+} kwin;
+static kwin WP, WF;
+static void kappend(kwin *w, const k32 **e) {
+  k64 n = w->left < KWIN ? w->left : KWIN;
+  kread((k32 *)*e, w->off, 4 * n);
+  *e += n;
+  w->off += 4 * n;
+  w->left -= n;
+}
+static __attribute__((noinline)) void kslide(kwin *w, const k32 **p, const k32 **e) {
+  k64 r = *e - *p;
+  memmove(w->buf, *p, 4 * r);
+  *p = w->buf;
+  *e = w->buf + r;
+  kappend(w, e);
+}
+/* n more words of the step? The step stays where it is. */
+static __attribute__((noinline)) void kmore(k64 n) {
+  while (KPEND - KP < (long)n + KMIN && WP.left) kappend(&WP, &KPEND);
+  NEED((long)n <= KPEND - KP, "steps");
+}
+AI void more(k64 n) {
+  if (__builtin_expect(KPEND - KP < (long)n + KMIN, 0)) kmore(n);
+} /* n < 2^34; KP may be past the end */
 AI kthm *rt(k32 i) {
   NEED(okt(i), "theorem");
   KTOUCH(1, i >> 2);
@@ -890,9 +950,11 @@ static k64 KCY[64], KCN[64];
 /* Every PFN steps: lines that will be used soon. Any list is fine. */
 #define PFN 8
 AI void kprefetch(void) {
-  if (KF >= KFEND) return;
+  if (KFEND - KF < KMIN && WF.left) kslide(&WF, &KF, &KFEND);
+  if (KF == KFEND) return;
   k32 n = *KF++;
-  NEED(n <= (k64)(KFEND - KF), "prefetch");
+  while (n > KFEND - KF && WF.left) kappend(&WF, &KFEND);
+  NEED(n <= KFEND - KF, "prefetch");
   static k8 *base[4];
   if (!base[0]) {
     base[0] = (k8 *)KN;
@@ -907,7 +969,9 @@ AI void kprefetch(void) {
 }
 static void krun(void) {
   k32 c = 0;
-  while (KP < KPEND) {
+  for (;;) {
+    if (KPEND - KP < KMIN && WP.left) kslide(&WP, &KP, &KPEND);
+    if (KP == KPEND) break;
     if (!(c++ % PFN)) kprefetch();
     k32 w = *KP++;
     TIMED(kstep(w));
