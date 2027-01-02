@@ -1,6 +1,6 @@
 (* The separate audit target tracks the machine-code port as it grows.
    This list contains component theorems, not a whole-program claim. *)
-needs "../../proof/bin_abs_parts.ml";;
+needs "../../proof/bin_scratch.ml";;
 
 let ht_bin_theorems =
  [HT_BIN_APPLY_RAW;HT_BIN_APP;HT_BIN_APPLY;
@@ -22,4 +22,7 @@ let ht_bin_theorems =
   HT_BIN_SEARCH_FORM;HT_BIN_SEARCH_STORE;HT_BIN_NOT_FREE;HT_BIN_CLOSED;
   HT_BIN_HIDE;HT_BIN_KEEP;HT_BIN_IDS;HT_BIN_GRAPH_SEEK;
   HT_BIN_ABS_PARTS;HT_BIN_ABS_TEST;HT_BIN_ABS_WRITE;HT_BIN_ABS_CALL;
-  HT_BIN_ABS_BACK] @ ht_fast_theorems;;
+  HT_BIN_ABS_BACK;HT_BIN_PRESERVE_JOIN;HT_BIN_PRESERVE_APPEND;
+  HT_BIN_GUARD_KEEP;HT_BIN_TEST_KEEP;HT_BIN_CALL_KEEP;HT_BIN_BACK_KEEP;
+  HT_BIN_WRITE_KEEP;HT_BIN_APPLY_KEEP;HT_BIN_SEEK_KEEP;HT_BIN_OUTSIDE;
+  HT_BIN_CODE;HT_BIN_ROW_SPACE;HT_BIN_GRAPH_FRAME] @ ht_fast_theorems;;
