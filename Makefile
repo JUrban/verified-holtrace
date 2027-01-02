@@ -229,12 +229,20 @@ prove-fast-rules: audit
 # listed in the proof target are covered, never the surrounding C.
 build/bin_apply.o: fast/apply.S | build
 	$(CC) -c -o $@ $<
-build/fast-hybrid: fast/chk.c fast/goal.h fast/kdefs.h fast/kern.h build/bin_apply.o
+build/bin_guard.o: fast/guard.S | build
+	$(CC) -c -o $@ $<
+build/bin_comb.o: build/bin_guard.o build/bin_apply.o
+	objcopy --set-section-alignment .text=1 build/bin_apply.o build/bin_tail.o
+	ld -r build/bin_guard.o build/bin_tail.o -o $@
+build/fast-hybrid: fast/chk.c fast/goal.h fast/kdefs.h fast/kern.h build/bin_comb.o
 	$(CC) -O3 -march=native -DHT_NATIVE_APPLY -o $@ $< $(filter %.o,$^)
 .PHONY: test-fast-hybrid prove-fast-x86
-test-fast-hybrid: build/fast-hybrid
+build/test-bin-comb: fast/test-comb.c build/bin_comb.o
+	$(CC) $(CFLAGS) -o $@ $^
+test-fast-hybrid: build/fast-hybrid build/test-bin-comb
+	build/test-bin-comb
 	python3 fast/attack.py $<
-prove-fast-x86: audit build/bin_apply.o
+prove-fast-x86: audit build/bin_comb.o
 	scripts/prove.sh fast-x86
 prove-goals:
 	scripts/prove.sh goals
