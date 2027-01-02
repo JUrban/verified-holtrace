@@ -3,7 +3,7 @@
 needs "../../proof/bin_alpha.ml";;
 needs "../../proof/bin_match_meaning.ml";;
 needs "../../proof/bin_build.ml";;
-needs "../../proof/bin_general_env.ml";;
+needs "../../proof/bin_general_scan.ml";;
 
 let ht_bin_theorems =
  [HT_BIN_APPLY_RAW;HT_BIN_APP;HT_BIN_APPLY;
@@ -110,4 +110,8 @@ let ht_bin_theorems =
   HT_LF_STATE;HT_LF_SAVED;HT_LF_CELL;HT_LF_RECHECK;HT_LF_RESULT;HT_LF_DIRECT;
   HT_LF_COMPARE;HT_LF_ENTER;HT_LF_RESTORE;HT_BIN_LEAF;
   HT_GG_ROOT;HT_GG_EXTEND;HT_GG_APP;HT_GG_ABS;HT_GG_BOUND;HT_GG_FREE;HT_GG_MASK;
-  HT_GG_SHARED;HT_GG_LEFT;HT_GG_HIT] @ ht_fast_theorems;;
+  HT_GG_SHARED;HT_GG_LEFT;HT_GG_HIT;
+  HT_GG_PARTS;HT_GG_START;HT_GG_FAIL;HT_GG_EQUAL;HT_GG_TEST;HT_GG_INSPECT;
+  HT_GG_LEAF;HT_GG_SCAN_ONE;HT_GG_SCAN_EMPTY;HT_GG_POP_ONE;HT_GG_POP_EMPTY;
+  HT_GG_TAG;HT_GG_PUSH_APP;HT_GG_PUSH_BIND;HT_GG_POP;HT_GG_BEGIN;HT_GG_SAVE_APP;
+  HT_GG_SAVE_BIND;HT_GG_SCAN;HT_GG_SCAN_LEAF;HT_GG_ROUTE] @ ht_fast_theorems;;
