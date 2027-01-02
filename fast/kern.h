@@ -927,6 +927,9 @@ AI void lemma_step(k32 x, k32 f, k32 shape) {
 #ifdef HT_NATIVE_ABS
 extern k64 ht_bin_abs(knode *, k32 *, const ktype *, k64, k64, k64, k64, k32 *);
 #endif
+#ifdef HT_NATIVE_BASIC
+extern k64 ht_bin_basic(const knode *, const k32 *, kthm *, k64, k64, k64);
+#endif
 AI void kstep(k32 w) {
   k32 x = w >> 5;
   switch (w & 31) {
@@ -1083,6 +1086,17 @@ AI void kstep(k32 w) {
     newthm(ar, p, q, h);
     return;
   }
+#ifdef HT_NATIVE_BASIC
+  case O_REFL:
+  case O_ASM:
+  case O_BETA: {
+    k32 ar = *KP++ >> 31;
+    NEED(ht_bin_basic(KN, KNT, KT, x | ((k64)(w & 31) << 32), NC[0] | ((k64)NC[1] << 32),
+                      TC[ar] | ((k64)ar << 32)), "basic inference");
+    ++TC[ar];
+    return;
+  }
+#else
   case O_REFL: {
     k32 ar = *KP++ >> 31;
     rn(x);
@@ -1105,6 +1119,7 @@ AI void kstep(k32 w) {
     newthm(ar, x, f->b, 0);
     return;
   }
+#endif
   case O_RESET:
     NC[0] = 1;
     TC[0] = 0;
