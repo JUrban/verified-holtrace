@@ -16,6 +16,11 @@ if [[ $1 == machine || $1 == exports || $1 == specified || $1 == outer || $1 == 
     cd s2n-bignum
 fi
 case $1 in
+  fast-rules)
+    file=../proof/fast_rules.ml
+    audit='check_axioms(); if List.exists (fun th -> hyp th <> [] || frees(concl th) <> []) ht_fast_theorems then failwith "open fast rule theorem" else print_endline "FAST_RULES_CHECKED";;'
+    marker=FAST_RULES_CHECKED
+    ;;
   variable-leaf)
     cd s2n-bignum
     file=../../proof/variable_leaf.ml

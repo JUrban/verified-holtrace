@@ -221,6 +221,9 @@ prove-requests-machine: audit build/requests.o
 	scripts/prove.sh requests-machine
 prove-request-program: audit
 	scripts/prove.sh request-program
+.PHONY: prove-fast-rules
+prove-fast-rules: audit
+	scripts/prove.sh fast-rules
 prove-goals:
 	scripts/prove.sh goals
 prove-requests: audit
