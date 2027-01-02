@@ -3,7 +3,7 @@
 needs "../../proof/bin_alpha.ml";;
 needs "../../proof/bin_match_meaning.ml";;
 needs "../../proof/bin_build.ml";;
-needs "../../proof/bin_decompose.ml";;
+needs "../../proof/bin_basic_assume.ml";;
 
 let ht_bin_theorems =
  [HT_BIN_APPLY_RAW;HT_BIN_APP;HT_BIN_APPLY;
@@ -136,4 +136,7 @@ let ht_bin_theorems =
   HT_PUB_TEST;HT_PUB_WRITE;HT_PUB_FAIL;HT_PUB_RAW;HT_PUB_FRESH;HT_PUB_HISTORY;
   HT_PUB_OLD;HT_PUB_INSERT;HT_BIN_PUBLISH;
   HT_DC_PACK;HT_DC_RAW;HT_DN_TAG;HT_DN_APP;HT_DN_EQ;HT_DC_LEGAL;HT_DN_APP_TYPE;
-  HT_DC_TYPE;HT_DC_EQUATION;HT_DC_SIDES;HT_DC_SINGLE;HT_DC_FRAME;HT_BIN_DECOMPOSE] @ ht_fast_theorems;;
+  HT_DC_TYPE;HT_DC_EQUATION;HT_DC_SIDES;HT_DC_SINGLE;HT_DC_FRAME;HT_BIN_DECOMPOSE;
+  HT_BR_PARTS;HT_BR_ROUTE;HT_BR_BETA;HT_BR_ASSUME;HT_BR_SIDES;HT_BR_OUT;HT_BR_FAIL;
+  HT_BR_REFLEXIVE;HT_BR_ASSUMPTION;HT_BR_BETA_TYPE;HT_BR_REDUCE;HT_DN_ABS;HT_BR_REDEX;
+  HT_BT_FRAME;HT_BR_RETURN;HT_BR_UNCHANGED;HT_BR_SINGLE] @ ht_fast_theorems;;
