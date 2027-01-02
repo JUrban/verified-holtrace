@@ -693,6 +693,15 @@ AI void wstart(void) {
   WS = 0;
   WD = 0;
 }
+#ifdef HT_NATIVE_FINISH
+extern k64 ht_bin_finish(const knode *, k32 *, const k32 *, k64, k64, k64);
+AI k32 wend(k32 area) {
+  k64 r = ht_bin_finish(KN, KH, W, WN, HC[area], ((k64)area << 32) | (WD ? 0 : WS));
+  NEED(r, "hypothesis store");
+  HC[area] = r >> 32;
+  return (k32)r;
+}
+#else
 AI k32 wend(k32 area) {
   if (!WN) return 0;
   if (WN == 1) {
@@ -714,6 +723,7 @@ AI k32 wend(k32 area) {
   memcpy(KH + h + 1, &b, 8);
   return h;
 }
+#endif
 AI k32 psets(k32 h, k32 area) {
   if (area && h) {
     if (h & ONE) NEED((h & ~ONE) >= NB, "persistent set");
