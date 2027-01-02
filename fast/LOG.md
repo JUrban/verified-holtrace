@@ -347,3 +347,8 @@ skipped. `build.sh` left the old programs in place when a compilation failed, an
 an old one for a moment. It deletes them first now, and fails.
 
 Tests with a window of 64 words, so that small files cross its border: the same verdicts.
+
+All checks with ac1df24: three independent checkers accept the export; Hanno's files as before;
+30,000 damaged copies of the small proof, 200 of FLT, 300 goals files: nothing wrong; 30 runs of
+`model/fuzz.c` with 108 million accepted steps that make a theorem: no violation. Kit 5
+(sha256 f44867c8...4d1d) has these sources.

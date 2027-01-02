@@ -75,12 +75,12 @@ the argument why it is sound.
 | The same with claims, `holtrace-statements --expect 1` with the goal | accepted |
 | The same, C `holtrace-verify` | verified, 11,909,776 inferences |
 | Hanno's 160 test files | 121 of 121 invalid refused; 19 of 39 valid accepted, the others have claims, which `conv` does not read |
-| 95 false and 23 true small proofs, 5 goals files (`attack.py`), 51 more files (`model/defs.py`) | all as expected |
-| 359 million accepted random steps that make a theorem, each theorem evaluated in small finite models unless it is large (`model/run.sh`) | no violation |
+| 95 false and 23 true small proofs, 5 goals files (`attack.py`), 57 more files (`model/defs.py`) | all as expected |
+| 108 million accepted random steps (359 million with f2a2f69) that make a theorem, each theorem evaluated in small finite models unless it is large (`model/run.sh`) | no violation |
 | 30,000 damaged copies of a small proof, 200 of FLT | none accepted without a valid export |
 | 300 damaged goals files | none accepted with another statement |
 
-All of this is with the fixed kernel (f2a2f69) and the present proof file (seeds 61, 6, 9).
+All of this is with the present checker (ac1df24) and proof file (seeds 71, 7, 10).
 
 `prune` drops the type `tybit1` and 25 definitions that the theorem does not
 need, so the last two checkers see 98 type definitions and not 99.
