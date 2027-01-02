@@ -83,7 +83,7 @@ let HT_GG_SCAN_LEAF = prove
     FIRST_X_ASSUM MATCH_MP_TAC THEN
     ASM_REWRITE_TAC[ht_alpha_done;ht_alpha_have] THEN ASM_MESON_TAC[HT_ALPHA_PATH_EQ]]);;
 
-let HT_ALPHA_ROUTE = prove
+let HT_GG_ROUTE = prove
  (`!pc nodes nt work K.
     ht_gg_context pc nodes nt work K ==>
     !path mask i j u v s goal.

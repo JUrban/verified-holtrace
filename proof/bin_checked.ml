@@ -3,7 +3,7 @@
 needs "../../proof/bin_alpha.ml";;
 needs "../../proof/bin_match_meaning.ml";;
 needs "../../proof/bin_build.ml";;
-needs "../../proof/bin_general_scan.ml";;
+needs "../../proof/bin_general_call.ml";;
 
 let ht_bin_theorems =
  [HT_BIN_APPLY_RAW;HT_BIN_APP;HT_BIN_APPLY;
@@ -114,4 +114,6 @@ let ht_bin_theorems =
   HT_GG_PARTS;HT_GG_START;HT_GG_FAIL;HT_GG_EQUAL;HT_GG_TEST;HT_GG_INSPECT;
   HT_GG_LEAF;HT_GG_SCAN_ONE;HT_GG_SCAN_EMPTY;HT_GG_POP_ONE;HT_GG_POP_EMPTY;
   HT_GG_TAG;HT_GG_PUSH_APP;HT_GG_PUSH_BIND;HT_GG_POP;HT_GG_BEGIN;HT_GG_SAVE_APP;
-  HT_GG_SAVE_BIND;HT_GG_SCAN;HT_GG_SCAN_LEAF;HT_GG_ROUTE] @ ht_fast_theorems;;
+  HT_GG_SAVE_BIND;HT_GG_SCAN;HT_GG_SCAN_LEAF;HT_GG_ROUTE;
+  HT_GG_APP_WALK;HT_GG_ABS_WALK;HT_GG_DESCEND;HT_GG_PAIRED;HT_GG_WALK;
+  HT_GG_CALL;HT_GG_BACK] @ ht_fast_theorems;;
