@@ -3,7 +3,7 @@
 needs "../../proof/bin_alpha.ml";;
 needs "../../proof/bin_match_meaning.ml";;
 needs "../../proof/bin_build.ml";;
-needs "../../proof/bin_basic.ml";;
+needs "../../proof/bin_collect_logic.ml";;
 
 let ht_bin_theorems =
  [HT_BIN_APPLY_RAW;HT_BIN_APP;HT_BIN_APPLY;
@@ -140,4 +140,7 @@ let ht_bin_theorems =
   HT_BR_PARTS;HT_BR_ROUTE;HT_BR_BETA;HT_BR_ASSUME;HT_BR_SIDES;HT_BR_OUT;HT_BR_FAIL;
   HT_BR_REFLEXIVE;HT_BR_ASSUMPTION;HT_BR_BETA_TYPE;HT_BR_REDUCE;HT_DN_ABS;HT_BR_REDEX;
   HT_BT_FRAME;HT_BR_RETURN;HT_BR_UNCHANGED;HT_BR_SINGLE;
-  HT_BR_PREPARE;HT_BIN_BASIC] @ ht_fast_theorems;;
+  HT_BR_PREPARE;HT_BIN_BASIC;
+  HT_HC_START;HT_HC_LOAD;HT_HC_VISIT;HT_HC_SCAN_ONE;HT_HC_CMP;
+  HT_HC_FULL;HT_HC_APPEND;HT_HC_NEXT;HT_HC_FINISH;HT_HC_ADD;
+  HT_HC_UNION;HT_HC_MONO;HT_HC_SAME;HT_HC_REUSE;HT_HC_FORMS] @ ht_fast_theorems;;
