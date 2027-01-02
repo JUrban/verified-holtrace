@@ -1,6 +1,6 @@
 (* The separate audit target tracks the machine-code port as it grows.
    This list contains component theorems, not a whole-program claim. *)
-needs "../../proof/bin_abs_insert.ml";;
+needs "../../proof/bin_abs.ml";;
 
 let ht_bin_theorems =
  [HT_BIN_APPLY_RAW;HT_BIN_APP;HT_BIN_APPLY;
@@ -28,4 +28,5 @@ let ht_bin_theorems =
   HT_BIN_CODE;HT_BIN_ROW_SPACE;HT_BIN_GRAPH_FRAME;HT_ABS_WRITE_SPACE;HT_ABS_SEEK_SPACE;
   HT_ABS_SAVED;HT_ABS_MEMORY;HT_ABS_CLEAR;HT_ABS_FILTER;
   HT_BIN_VARLEAF;HT_BIN_BINDER_TYPE;HT_BIN_ABS_TERM;HT_BIN_LABELS_ADD;
-  HT_ABS_BUILD;HT_ABS_CHOOSE;HT_ABS_INSERT] @ ht_fast_theorems;;
+  HT_ABS_BUILD;HT_ABS_CHOOSE;HT_ABS_INSERT;HT_BIN_TYPES_ANY;HT_BIN_ROWS_EQUAL;
+  HT_ABS_BODY;HT_BIN_ABS] @ ht_fast_theorems;;
