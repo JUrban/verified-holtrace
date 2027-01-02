@@ -246,6 +246,8 @@ build/bin_begin.o: fast/begin.S | build
 	$(CC) -c -o $@ $<
 build/bin_pair.o: fast/pair.S | build
 	$(CC) -c -o $@ $<
+build/bin_publish.o: fast/publish.S | build
+	$(CC) -c -o $@ $<
 build/bin_match.o: fast/match.S | build
 	$(CC) -c -o $@ $<
 build/bin_capture.o: fast/capture.S build/bin_seek.bin
@@ -262,8 +264,8 @@ build/bin_walk.o: fast/walk.S build/bin_match.bin build/bin_general.bin
 	$(CC) -c -o $@ $<
 build/bin_instance.o: fast/instance.S build/bin_build.bin build/bin_walk.bin
 	$(CC) -c -o $@ $<
-build/fast-hybrid: fast/chk.c build/bin_begin.o build/bin_pair.o fast/build.h build/bin_instance.o fast/goal.h fast/kdefs.h fast/kern.h fast/match.h build/bin_comb.o build/bin_seek.o build/bin_abs.o build/bin_alpha.o build/bin_walk.o build/bin_capture.o build/bin_general.o
-	$(CC) -O3 -march=native -DHT_NATIVE_APPLY -DHT_NATIVE_SEEK -DHT_NATIVE_ABS -DHT_NATIVE_ALPHA -DHT_NATIVE_MATCH -DHT_NATIVE_BUILD -DHT_NATIVE_GENERAL -DHT_NATIVE_INSTANCE -DHT_NATIVE_PAIRS -o $@ $< $(filter %.o,$^)
+build/fast-hybrid: fast/chk.c build/bin_publish.o build/bin_begin.o build/bin_pair.o fast/build.h build/bin_instance.o fast/goal.h fast/kdefs.h fast/kern.h fast/match.h build/bin_comb.o build/bin_seek.o build/bin_abs.o build/bin_alpha.o build/bin_walk.o build/bin_capture.o build/bin_general.o
+	$(CC) -O3 -march=native -DHT_NATIVE_APPLY -DHT_NATIVE_SEEK -DHT_NATIVE_ABS -DHT_NATIVE_ALPHA -DHT_NATIVE_MATCH -DHT_NATIVE_BUILD -DHT_NATIVE_GENERAL -DHT_NATIVE_INSTANCE -DHT_NATIVE_PAIRS -DHT_NATIVE_PUBLISH -o $@ $< $(filter %.o,$^)
 .PHONY: test-fast-hybrid prove-fast-x86
 build/test-bin-comb: fast/test-comb.c build/bin_comb.o
 	$(CC) $(CFLAGS) -o $@ $^
@@ -282,7 +284,9 @@ build/test-bin-general: fast/test-general.c fast/match.h build/bin_general.o
 build/test-bin-pairs: fast/test-pairs.c fast/match.h build/bin_begin.o build/bin_pair.o
 	$(CC) $(CFLAGS) -o $@ $< $(filter %.o,$^)
 
-test-fast-hybrid: build/fast-hybrid build/test-bin-comb build/test-bin-seek build/test-bin-abs build/test-bin-alpha build/test-bin-match build/test-bin-build build/test-bin-general build/test-bin-pairs
+build/test-bin-publish: fast/test-publish.c build/bin_publish.o
+	$(CC) $(CFLAGS) -o $@ $^
+test-fast-hybrid: build/fast-hybrid build/test-bin-comb build/test-bin-seek build/test-bin-abs build/test-bin-alpha build/test-bin-match build/test-bin-build build/test-bin-general build/test-bin-pairs build/test-bin-publish
 	build/test-bin-comb
 	build/test-bin-seek
 	build/test-bin-abs
@@ -291,8 +295,9 @@ test-fast-hybrid: build/fast-hybrid build/test-bin-comb build/test-bin-seek buil
 	build/test-bin-build
 	build/test-bin-general
 	build/test-bin-pairs
+	build/test-bin-publish
 	python3 fast/attack.py $<
-prove-fast-x86: audit build/bin_begin.o build/bin_pair.o build/bin_comb.o build/bin_seek.o build/bin_abs.o build/bin_alpha.o build/bin_match.o build/bin_capture.o build/bin_build.o build/bin_general.o build/bin_walk.o build/bin_instance.o
+prove-fast-x86: audit build/bin_publish.o build/bin_begin.o build/bin_pair.o build/bin_comb.o build/bin_seek.o build/bin_abs.o build/bin_alpha.o build/bin_match.o build/bin_capture.o build/bin_build.o build/bin_general.o build/bin_walk.o build/bin_instance.o
 	scripts/prove.sh fast-x86
 prove-goals:
 	scripts/prove.sh goals

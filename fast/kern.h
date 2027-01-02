@@ -697,12 +697,20 @@ AI k32 psets(k32 h, k32 area) {
   }
   return h;
 }
+#ifdef HT_NATIVE_PUBLISH
+extern k64 ht_bin_publish(kthm *, k64, k64, k64, k64, k64);
+AI void newthm(k32 area, k32 l, k32 r, k32 h) {
+  NEED(ht_bin_publish(KT, TC[area], area, l, r, h), "theorem");
+  ++TC[area];
+}
+#else
 AI void newthm(k32 area, k32 l, k32 r, k32 h) {
   k32 i = TC[area]++;
   NEED(i < TLIM[area], "too many theorems");
   if (area) NEED(l >= NB && (!r || r >= NB), "persistent theorem");
   KT[i] = (kthm){l, r, h, 0};
 }
+#endif
 AI void newthmn(k32 area, k32 t, k32 h) {
   k32 l = t, r = 0;
   iseq(t, &l, &r);
