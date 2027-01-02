@@ -748,6 +748,16 @@ AI int isfun(k32 f, k32 a, k32 b) {
 
 /* flags in the second word of a step */
 #define PERS (1u << 31)
+#ifdef HT_NATIVE_PAIRS
+AI void pairs(k32 n) {
+  more(2ull * n);
+  k64 ends = NC[0] | ((k64)NC[1] << 32);
+  for (k32 i = 0; i < n; i++) {
+    NEED(ht_bin_pair(KN, KNT, match_state, KP[0], KP[1], ends), "pair");
+    KP += 2;
+  }
+}
+#else
 AI void pairs(k32 n) {
   more(2ull * n);
   for (k32 i = 0; i < n; i++) {
@@ -761,6 +771,7 @@ AI void pairs(k32 n) {
     bound(v);
   }
 }
+#endif
 #ifdef KDEBUG
 #define GOK(x)                                                                                     \
   do {                                                                                             \
@@ -811,6 +822,16 @@ AI void lemma_step(k32 x, k32 f, k32 shape) {
   const k32 mp = shape & 1, mask = shape & 2, hc = shape >> 2;
   kthm *L = rt(x);
   k32 ar = f >> 31;
+#ifdef HT_NATIVE_PAIRS
+  bad = 0;
+  k64 active = 0;
+  if (mask) {
+    memcpy(&active, KP, 8);
+    KP += 2;
+  }
+  NEED(ht_bin_begin(match_state, active), "substitution stamp");
+  if (mask && (f & 0xffff)) pairs(f & 0xffff);
+#else
   KST++;
   bad = 0;
   AV = BT = 0;
@@ -822,6 +843,7 @@ AI void lemma_step(k32 x, k32 f, k32 shape) {
     k32 np = f & 0xffff;
     if (np) pairs(np);
   }
+#endif
   k32 H = 0, n = 0, one;
   const k32 *e = 0, *q = 0;
   kthm *y;
@@ -926,12 +948,16 @@ AI void kstep(k32 w) {
   case O_LEMS: {
     kthm *L = rt(x);
     k32 f = *KP++, ar = f >> 31, np = f & 0xffff;
+#ifdef HT_NATIVE_PAIRS
+    NEED(ht_bin_begin(match_state, 0), "substitution stamp");
+#else
     KST++;
     BV = BT = 0;
     NBD = 0;
 #ifdef HT_NATIVE_GENERAL
     AV = 0;
     NPB = 0;
+#endif
 #endif
     pairs(np);
     wstart();
