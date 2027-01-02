@@ -3,7 +3,7 @@
 needs "../../proof/bin_alpha.ml";;
 needs "../../proof/bin_match_meaning.ml";;
 needs "../../proof/bin_build.ml";;
-needs "../../proof/bin_collect_insert.ml";;
+needs "../../proof/bin_collect.ml";;
 
 let ht_bin_theorems =
  [HT_BIN_APPLY_RAW;HT_BIN_APP;HT_BIN_APPLY;
@@ -146,4 +146,7 @@ let ht_bin_theorems =
   HT_HC_UNION;HT_HC_MONO;HT_HC_SAME;HT_HC_REUSE;HT_HC_FORMS;
   HT_HC_SCAN_FRAME;HT_HC_LOAD_FRAME;HT_HC_START_FRAME;HT_HC_FINISH_FRAME;
   HT_HC_APPEND_FRAME;HT_HC_QUIET_JOIN;HT_HC_QUIET_REFL;HT_HC_READ;HT_HC_KEEP;
-  HT_HC_PROTECT;HT_HC_PUSH;HT_HC_LENGTH;HT_HC_SEARCH;HT_HC_FIND;HT_HC_MISS;HT_HC_INSERT] @ ht_fast_theorems;;
+  HT_HC_PROTECT;HT_HC_PUSH;HT_HC_LENGTH;HT_HC_SEARCH;HT_HC_FIND;HT_HC_MISS;HT_HC_INSERT;
+  HT_HC_FRAME_PRE;HT_HC_FRAME_JOIN;HT_HC_INPUT_KEEP;HT_HC_STATE_KEEP;HT_HC_STATE_CHANGE;
+  HT_HC_FETCH;HT_HC_MORE;HT_HC_OVERFLOW;HT_HC_LOOP;HT_HC_ENTER;HT_HC_RUN;
+  HT_HC_NONZERO;HT_HC_RETURN;HT_BIN_COLLECT] @ ht_fast_theorems;;
