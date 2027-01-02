@@ -1,44 +1,41 @@
 # FLT in under 2 seconds: second report
 
-1 January 2027, branch `flt-2s` (local, not pushed). Replaces the numbers of
+2 January 2027, branch `flt-2s` (local, not pushed). Replaces the numbers of
 `REPORT-1.md`. **The checker is an unverified C program.**
 
-> **The versions timed on the notebook below were unsound.** A second reader made two
-> files that they accept and that prove `F` (see [Holes](#holes)). This is fixed since
-> commit f2a2f69, at no cost in time on the Xeon. The FLT proof is not in doubt, as verified
-> checkers accept it, but the notebook's times must be taken again with the fixed version.
+> The times below are for commit ac1df24, in which all holes found so far are repaired (see
+> [Holes](#holes)). The code that reads the file is new there, and its review is not finished.
 
 ## Result
 
 A complete check of `BEAL_FERMAT_DIRECT` from the three axioms of HOL Light on one core.
 The theorem, its definitions and the axioms are compared with `tests/fermat-goals.50`.
-Wall time of the whole process, one thread, file in the page cache, 0.35 GB of memory.
+Wall time of the whole process, one thread, file in the page cache, 0.13 GB of memory.
 
-### Notebook, Intel Core Ultra 7 258V (up to 4.8 GHz), core 2: **0.895 s**
+### Notebook, Intel Core Ultra 7 258V (up to 4.8 GHz), core 2: **0.902 s**
 
 | Median of 15 alternating runs | Wall | Range |
 |---|---:|---:|
-| goals file, huge pages (`-h -g`) | **0.895 s** | 0.873 to 0.911 |
-| goals file, 4 KB pages (`-g`) | 0.933 s | 0.916 to 0.950 |
-| no goals file, huge pages (`-h`) | 0.894 s | 0.869 to 0.902 |
+| goals file, huge pages (`-h -g`) | **0.902 s** | 0.891 to 0.934 |
+| goals file, 4 KB pages (`-g`) | 0.953 s | 0.938 to 0.982 |
+| no goals file, huge pages (`-h`) | 0.901 s | 0.888 to 0.932 |
 
-Run by Josef Urban with `flt-check-4.tar.zst` (sources of commit c3179c3). Linux
+Run by Josef Urban with `flt-check-5.tar.zst` (sources of commit ac1df24). Linux
 6.14.0-37, 30 GB, gcc 14.2.0 `-O3 -march=native`, huge pages on request (`madvise`),
-governor `powersave`. All 45 runs took less than 1 s. An earlier version (13dae03)
-took 0.963 s and, with 4 KB pages, 1.008 s, also in 15 runs.
+governor `powersave`. All 45 runs took less than 1 s. Earlier versions, which were unsound,
+took 0.963 s (13dae03) and 0.895 s (c3179c3) with huge pages, and 1.008 s and 0.933 s without.
 
-### Xeon Platinum 8173M, core 40: 1.60 s
+### Xeon Platinum 8173M, core 40: 1.65 s
 
 | Median of 7 alternating runs | Wall | Range |
 |---|---:|---:|
-| goals file, huge pages | 1.60 s | 1.59 to 1.61 |
-| goals file, 4 KB pages | 1.69 s | 1.69 to 1.70 |
-| no goals file, huge pages | 1.60 s | 1.59 to 1.62 |
-| version 13dae03 in the same series, goals file, huge pages | 1.68 s | 1.68 to 1.71 |
+| goals file, huge pages | 1.65 s | 1.63 to 1.69 |
+| goals file, 4 KB pages | 1.78 s | 1.72 to 1.81 |
+| no goals file, huge pages | 1.66 s | 1.61 to 1.69 |
+| the version before, which maps the file, goals file, huge pages | 1.64 s | 1.58 to 1.64 |
 
-Commit d2be544; c3179c3 differs only in how the program gets its stack. Linux 7.0.0-44,
-gcc 13.3.0. The level drifts between series: later ones gave 1.63 and 1.66 s.
-The fixed version (934d5c8) took 1.63 s, and c3179c3's kernel 1.66 s, in one series of 7.
+Commit ac1df24, Linux 7.0.0-44, gcc 13.3.0. The level drifts between series by a few percent:
+the version before took 1.59 s in another one.
 
 For comparison on the Xeon, the same proof written as HOLTrace text (`exp`, with claims
 added): `holtrace-statements` (verified) with the goals file 15.9 s, the C checker 23.0 s;
@@ -107,7 +104,7 @@ kernel. This history is the best reason for a proof in HOL Light.
 
 ## Open
 
-1. The notebook's times with the fixed version, and a time from a Zen 4.
+1. A time from a Zen 4.
 2. A reading by someone else (one is running), and the way to a verified version
    (`VERIFY.md` has suggestions).
 3. More speed, for a margin below 1 s.

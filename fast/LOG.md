@@ -352,3 +352,7 @@ All checks with ac1df24: three independent checkers accept the export; Hanno's f
 30,000 damaged copies of the small proof, 200 of FLT, 300 goals files: nothing wrong; 30 runs of
 `model/fuzz.c` with 108 million accepted steps that make a theorem: no violation. Kit 5
 (sha256 f44867c8...4d1d) has these sources.
+
+Josef's notebook with kit 5 (ac1df24), 15 runs: 0.902 s (0.891 to 0.934) with goals file and
+huge pages, 0.953 s (0.938 to 0.982) with 4 KB pages, 0.901 s (0.888 to 0.932) without the
+goals file. So the repairs cost 1% and 2% there against c3179c3, in different series.

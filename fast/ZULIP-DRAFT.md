@@ -1,5 +1,5 @@
-Draft for Josef. Not sent. **Do not send yet:** the notebook's times are from a version
-with four holes that are fixed now. Take them again first, with the next kit.
+Draft for Josef. Not sent. **Do not send yet:** the review of
+the code that reads the file is not finished. The times are for commit ac1df24 (kit 5).
 
 ---
 
@@ -11,8 +11,8 @@ the three axioms, whole process, one thread, file in the page cache, 0.13 GB:
 
 | Core (median of 15 and 7 runs) | huge pages | 4 KB pages |
 |---|---:|---:|
-| Intel Core Ultra 7 258V (notebook) | **0.90 s** | 0.93 s |
-| Xeon Platinum 8173M | 1.60 s | 1.69 s |
+| Intel Core Ultra 7 258V (notebook) | **0.90 s** | 0.95 s |
+| Xeon Platinum 8173M | 1.65 s | 1.78 s |
 
 On the same Xeon core the verified `holtrace-statements` takes 15.9 s for the same
 proof, written as HOLTrace text, with the same goals file.
