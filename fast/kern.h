@@ -79,17 +79,33 @@ static kthm *KT;
 static k32 *KH;
 static ktype *KY;
 static k32 *KARG, *KLV;
-static kval *VM, *TMAP;
-static k32 NC[2], TC[2], HC[2], KNTY, KST, KNV;
+static kval *TMAP;
+static k32 NC[2], TC[2], HC[2], KNTY, KNV;
 static const k32 *KP, *KR, *KVARS;
 static const k64 *KB;
 static k64 BB;
 static k32 BN; /* steps, references, variables, hint bits */
 static const k32 *KPEND, *KREND;
 static const k64 *KBEND; /* their ends */
-static k64 BV, BT, AV;
 static k32 bad;
+#ifdef HT_NATIVE_MATCH
+#include "match.h"
+static kmatch *match_state;
+#define KST (match_state->stamp)
+#define VM (match_state->slots)
+#define BV (match_state->active)
+#define BT (match_state->values)
+#define AV (match_state->binders)
+#define PB (match_state->passed)
+#define NPB (match_state->nbinders)
+#define BD (match_state->bound)
+#define NBD (match_state->nvalues)
+#else
+static k32 KST;
+static kval *VM;
+static k64 BV, BT, AV;
 static k32 PB[1 << 14], NPB, BD[1 << 16], NBD; /* binders passed, variables with a value */
+#endif
 static __attribute__((noinline, noreturn, cold)) void kfail(const char *s) {
   fprintf(stderr, "rejected: %s\n", s);
   exit(1);
@@ -234,7 +250,7 @@ typedef struct kenv {
   struct kenv *up;
   k32 v, w;
 } kenv;
-#if defined(HT_NATIVE_SEEK) || defined(HT_NATIVE_ABS) || defined(HT_NATIVE_ALPHA)
+#if defined(HT_NATIVE_SEEK) || defined(HT_NATIVE_ABS) || defined(HT_NATIVE_ALPHA) || defined(HT_NATIVE_MATCH)
 static void *walk_space;
 #endif
 #ifdef HT_NATIVE_SEEK
@@ -415,6 +431,17 @@ AI int gwalkc(k32 p, kthm *y) {
  * was passed (AV) may have a bit in BV or in a value (BT), or else the binders
  * are looked at one by one. */
 static __attribute__((noinline, cold)) int walkslow(k32 p, k32 t) { return gwalk(p, t, 0, 0); }
+#ifdef HT_NATIVE_MATCH
+AI void walk(k32 p, k32 t) {
+  k64 answer = ht_bin_match(KN, KNT, match_state, p, t, walk_space);
+  if (__builtin_expect(answer != 1, 0))
+    NEED(answer == 2 && walkslow(p, t), "instance");
+}
+AI void walkin(k32 p, knode *a, k32 t) {
+  (void)a;
+  walk(p, t);
+}
+#else
 static __attribute__((noinline, cold)) int differ(k32 p, k32 t) { return !kaeq(p, t, 0, 0); }
 AI void walkvar(k32 p, knode *a, k32 t) {
   kval *v = VM + a->b;
@@ -465,6 +492,7 @@ static void walkin(k32 p, knode *a, k32 t) {
     return;
   }
 }
+#endif
 AI k32 valof(k32 p, knode *a) {
   kval *v = VM + a->b;
   if (v->st == KST) return v->m;

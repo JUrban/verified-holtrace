@@ -124,7 +124,11 @@ static void krare(k32 w) {
       KVKEY = key;
       k32 i = NC[1]++;
       NEED(i < NLIM[1] && KNV < 1u << 26, "too many nodes");
+#ifdef HT_NATIVE_MATCH
+      setnode(i, nm, i, ty, KVAR, 1ull << bit);
+#else
       setnode(i, nm, KNV, ty, KVAR, 1ull << bit);
+#endif
       KNV++;
     }
     return;
@@ -289,6 +293,8 @@ static int khuge;
 static void kinit(k32 nnames, k32 ntypes, k32 nvars) {
 #if defined(HT_NATIVE_ALPHA)
   walk_space = karea(16ull * MAXI, 0);
+#elif defined(HT_NATIVE_MATCH)
+  walk_space = karea(8ull * MAXI, 0);
 #elif defined(HT_NATIVE_SEEK) || defined(HT_NATIVE_ABS)
   walk_space = karea(4ull * MAXI, 0);
 #endif
@@ -300,7 +306,12 @@ static void kinit(k32 nnames, k32 ntypes, k32 nvars) {
   KARG = karea(1 << 26, 0);
   KLV = karea(4 * (ntypes + 1ull), 0);
   TMAP = karea(8 * (ntypes + 1ull), 0);
+#ifdef HT_NATIVE_MATCH
+  (void)nvars;
+  match_state = karea(sizeof(kmatch), khuge);
+#else
   VM = karea(8 * (nvars + 1ull), 0);
+#endif
   KM = karea(sizeof(kname) * (nnames + 1ull), 0);
   KDF = karea(sizeof(kdef) << 20, 0);
   NC[0] = 1;
