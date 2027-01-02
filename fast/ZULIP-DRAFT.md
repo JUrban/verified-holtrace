@@ -1,5 +1,4 @@
-Draft for Josef. Not sent. **Do not send yet:** the review of
-the code that reads the file is not finished. The times are for commit ac1df24 (kit 5).
+Draft for Josef. Not sent. The times are for commit ac1df24 (kit 5), and its review is finished.
 
 ---
 

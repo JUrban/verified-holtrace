@@ -6,8 +6,8 @@ informal argument. The proofs, and the choices, are Astra's.
 
 **State on 2 January 2027.** The rules and the file format have not changed since
 d2be544, and the holes found after that were not in the rules. So the proof can start,
-best with layer 1. The newest code (ac1df24, how the file is read) is still being reviewed. A
-proof is about its own program, so a later repair of the C code costs proof work only if it
+best with layer 1. The newest code (ac1df24, how the file is read) was
+reviewed, and nothing was found. A proof is about its own program, so a later repair of the C code costs proof work only if it
 changes the rules, the format or the layout that the proof uses.
 
 Eight holes were found and fixed, listed in `REPORT-2.md`. What they say for a proof:
@@ -19,7 +19,7 @@ Eight holes were found and fixed, listed in `REPORT-2.md`. What they say for a p
 | a file could name node 0, which means "no right side" | layer 2: how values are represented |
 | the file changed while it was read | outside: the theorem is about one sequence of bytes |
 
-A third reader wrote a checker of their own for single steps, with the plain HOL rules on
+A third reader wrote a checker of their own for single steps (`oracle/`), with the plain HOL rules on
 terms without bound names, and found every step right that the kernel accepted from a file
 that stays as it is. So the rules seem right, but
 that is testing and not a proof.

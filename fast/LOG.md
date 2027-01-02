@@ -356,3 +356,20 @@ All checks with ac1df24: three independent checkers accept the export; Hanno's f
 Josef's notebook with kit 5 (ac1df24), 15 runs: 0.902 s (0.891 to 0.934) with goals file and
 huge pages, 0.953 s (0.938 to 0.982) with 4 KB pages, 0.901 s (0.888 to 0.932) without the
 goals file. So the repairs cost 1% and 2% there against c3179c3, in different series.
+
+## 2027-01-02 The reading of the new code: nothing wrong
+
+The third reader read the change in ac1df24 (how the file is read) and tested it with windows of
+three sizes, long steps at each place of the border, 2^32 - 1 words of steps, and files that change
+during the run. **Nothing is accepted wrongly, and no byte is read twice.** So kit 5, which has
+exactly these sources, can be passed on.
+
+`oracle/` has the reader's tools: a checker for single steps that shares no code with the kernel,
+generators, and a separate reading of goals files. I ran them again from here with other seeds
+(12 processes, 4 minutes): 18.9 million damaged and 19.1 million random accepted steps, 0 wrong.
+
+Not fixed, as it is no wrong acceptance and I did not want to change reviewed code: the tables are
+read before their sizes are tested against the limits, so a small sparse file can cost
+gigabytes of memory before it is refused. The goals file is read before its size test too.
+
+`prime.ls` is in git now, as the tools and a first proof need it.

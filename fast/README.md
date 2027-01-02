@@ -2,6 +2,11 @@
 
 **The checker here is unverified.** Start with `REPORT-2.md` for the results and
 `FORMAT.md` for the format and the soundness argument. `LOG.md` has the history.
+`VERIFY.md` has suggestions for a verified version.
+
+Tests: `attack.py` (directed false proofs), `tests.py` (damaged files), `model/` (theorems
+evaluated in finite models), `oracle/` (each step derived again by separate code).
+`prime.ls` is a small real proof, for `../tests/real-prime-goals.50`.
 
 The proof file (260 MB) is **not in git**: it is generated, the format still
 changes, and GitHub refuses files above 100 MB. Its SHA-256 is in `REPORT-2.md`.

@@ -4,7 +4,8 @@
 `REPORT-1.md`. **The checker is an unverified C program.**
 
 > The times below are for commit ac1df24, in which all holes found so far are repaired (see
-> [Holes](#holes)). The code that reads the file is new there, and its review is not finished.
+> [Holes](#holes)). The code that reads the file is new there, and was
+> reviewed separately.
 
 ## Result
 
@@ -74,6 +75,8 @@ the argument why it is sound.
 | Hanno's 160 test files | 121 of 121 invalid refused; 19 of 39 valid accepted, the others have claims, which `conv` does not read |
 | 95 false and 23 true small proofs, 5 goals files (`attack.py`), 57 more files (`model/defs.py`) | all as expected |
 | 108 million accepted random steps (359 million with f2a2f69) that make a theorem, each theorem evaluated in small finite models unless it is large (`model/run.sh`) | no violation |
+| Accepted steps derived again by a checker that shares no code with the kernel (`oracle/run.sh`): 29.8 million damaged steps and 30.2 million random ones by the reader, 18.9 and 19.1 million by me with other seeds | no violation |
+| The same separate reading for goals files, 213,000 and 136,000 | none accepted by `chk` only |
 | 30,000 damaged copies of a small proof, 200 of FLT | none accepted without a valid export |
 | 300 damaged goals files | none accepted with another statement |
 
@@ -95,16 +98,18 @@ far, **those in the kernel all by reading, none by random damage of files**:
 | the same reader, second time | a file could name node 0, which means "no right side": `F` again, with 560 bytes. One flag for a constant and a type of the same name in the goals file |
 | a third reader | a file that is changed during the run could lose a hypothesis; the type variables on an `A` line were not compared |
 
-Three weaknesses of the last kind, without a file that uses them, were fixed as well. Each
-hole has a test in `attack.py`. `LOG.md` has the details. The second
+Some weaknesses without a file that uses them were fixed as well. Each hole has a test in
+`attack.py`, `model/race.py` or `model/defs.py`. `LOG.md` has the details. The second
 reader also wrote a fuzzer that evaluates theorems in finite models (`model/`), which finds
-the last hole at once. The third
+the hole with node 0 at once. The third
 reader found no file that is accepted wrongly, with a second checker that shares no code with the
-kernel. This history is the best reason for a proof in HOL Light.
+kernel (`oracle/`), and then read the new code that reads the file: nothing wrong either. This history is the best reason for a proof in HOL Light.
 
 ## Open
 
-1. A time from a Zen 4.
-2. A reading by someone else (one is running), and the way to a verified version
-   (`VERIFY.md` has suggestions).
-3. More speed, for a margin below 1 s.
+1. A time from a Zen 4, and one from ARM hardware.
+2. The verified version, which is Astra's work (`VERIFY.md` has suggestions).
+3. A reading by a person. All readers so far were Claude agents.
+4. A file with false sizes in its header can make the checker ask for much memory before it
+   refuses: 2^28 names in a file that takes 4 KB on disk cost 3 GB. It is not accepted.
+5. More speed, for a margin below 1 s.

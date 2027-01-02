@@ -1,5 +1,5 @@
-Draft for Josef, to Hanno Becker and Daniel J. Bernstein. Not sent. **Do not
-send yet:** the review of the code in `flt-check-5` that reads the file is not finished.
+Draft for Josef, to Hanno Becker and Daniel J. Bernstein. Not sent. The review of the code in
+`flt-check-5` is finished.
 
 Before sending: put the kit somewhere they can download it, fill in LINK, and decide
 about the licence. The kit contains Hanno's licence text for the parts that come from
