@@ -266,6 +266,11 @@ typedef struct kenv {
 } kenv;
 #if defined(HT_NATIVE_SEEK) || defined(HT_NATIVE_ABS) || defined(HT_NATIVE_ALPHA) || defined(HT_NATIVE_MATCH)
 static void *walk_space;
+#ifdef HT_NATIVE_GENERAL
+/* A different path must survive nested alpha and free-variable calls. */
+static void **general_path;
+extern k64 ht_bin_general(const knode *, const k32 *, k64, k64, void *, k64);
+#endif
 #endif
 #ifdef HT_NATIVE_SEEK
 extern k64 ht_bin_seek(const knode *, k64, k64, k64, k64, k32 *);
@@ -394,6 +399,12 @@ static int tymap(k32 a, k32 b) {
 AI int tyok(k32 a, k32 b) { return TI ? tymap(a, b) : a == b; }
 /* is t the instance of p, up to bound names? e: binders passed in p and t */
 static int gwalk(k32 p, k32 t, kenv *e, k64 d) {
+#ifdef HT_NATIVE_GENERAL
+  if (!TI) {
+    NEED(!e && !d, "nonempty instance environment");
+    return ht_bin_general(KN, KNT, p, t, general_path, BV);
+  }
+#endif
   for (;;) {
     knode *a = N_(p), *b = N_(t);
     if (PK(a) == KVAR) {
@@ -903,6 +914,10 @@ AI void kstep(k32 w) {
     KST++;
     BV = BT = 0;
     NBD = 0;
+#ifdef HT_NATIVE_GENERAL
+    AV = 0;
+    NPB = 0;
+#endif
     pairs(np);
     wstart();
     k32 n, one;

@@ -312,6 +312,11 @@ static void kinit(k32 nnames, k32 ntypes, k32 nvars) {
 #ifdef HT_NATIVE_MATCH
   (void)nvars;
   match_state = karea(sizeof(kmatch), khuge);
+#ifdef HT_NATIVE_GENERAL
+  general_path = (void **)karea(16ull * MAXI + 16, 0) + 2;
+  general_path[-2] = walk_space;
+  general_path[-1] = match_state;
+#endif
 #else
   VM = karea(8 * (nvars + 1ull), 0);
 #endif

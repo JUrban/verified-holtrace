@@ -5,11 +5,21 @@
    R10 covers both sides of every changed binding on the current path. */
 .text
 .p2align 5
-.globl ht_bin_alpha
-.type ht_bin_alpha,@function
-ht_bin_alpha:
+#ifdef HT_GENERAL
+#define ALPHA_FN ht_bin_general
+#else
+#define ALPHA_FN ht_bin_alpha
+#endif
+.globl ALPHA_FN
+.type ALPHA_FN,@function
+ALPHA_FN:
+#ifdef HT_GENERAL
+    mov %r9, %r10
+    xor %r9d, %r9d
+#else
     xor %r9d, %r9d
     xor %r10d, %r10d
+#endif
 .Lvisit:
     mov %edx, %eax
     shl $4, %rax
@@ -80,9 +90,15 @@ ht_bin_alpha:
     xor %eax, %eax
     ret
 .Lfree:
+#ifdef HT_GENERAL
+    /* Keep the same offsets in both walks. */
+    jmp .Lservice
+    .fill 4,1,0x90
+#else
     cmp %edx, %ecx
     jne .Lbad
     jmp .Lpop
+#endif
 .Lbound:
     cmp %ecx, 4(%r8,%rax,8)
     jne .Lbad
@@ -101,5 +117,26 @@ ht_bin_alpha:
 .Lequal:
     mov $1, %eax
     ret
-.size ht_bin_alpha,.-ht_bin_alpha
+#ifdef HT_GENERAL
+.Lservice:
+    push %rdi
+    push %rsi
+    push %r8
+    push %r9
+    push %r10
+    call .Lmatchleaf
+    pop %r10
+    pop %r9
+    pop %r8
+    pop %rsi
+    pop %rdi
+    test %rax, %rax
+    jz .Lbad
+    jmp .Lpop
+#endif
+.size ALPHA_FN,.-ALPHA_FN
+#ifdef HT_GENERAL
+.Lmatchleaf:
+    .incbin "build/bin_leaf.bin"
+#endif
 .section .note.GNU-stack,"",@progbits

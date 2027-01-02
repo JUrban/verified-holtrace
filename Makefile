@@ -248,8 +248,14 @@ build/bin_capture.o: fast/capture.S build/bin_seek.bin
 	$(CC) -c -o $@ $<
 build/bin_build.o: fast/build.S | build
 	$(CC) -c -o $@ $<
-build/fast-hybrid: fast/chk.c fast/build.h build/bin_build.o fast/goal.h fast/kdefs.h fast/kern.h fast/match.h build/bin_comb.o build/bin_seek.o build/bin_abs.o build/bin_alpha.o build/bin_match.o build/bin_capture.o
-	$(CC) -O3 -march=native -DHT_NATIVE_APPLY -DHT_NATIVE_SEEK -DHT_NATIVE_ABS -DHT_NATIVE_ALPHA -DHT_NATIVE_MATCH -DHT_NATIVE_BUILD -o $@ $< $(filter %.o,$^)
+build/bin_exclude.o: fast/exclude.S build/bin_seek.bin
+	$(CC) -c -o $@ $<
+build/bin_leaf.o: fast/leaf.S build/bin_exclude.bin build/bin_match.bin build/bin_alpha.bin
+	$(CC) -c -o $@ $<
+build/bin_general.o: fast/alpha.S build/bin_leaf.bin
+	$(CC) -DHT_GENERAL -c -o $@ $<
+build/fast-hybrid: fast/chk.c fast/build.h build/bin_build.o fast/goal.h fast/kdefs.h fast/kern.h fast/match.h build/bin_comb.o build/bin_seek.o build/bin_abs.o build/bin_alpha.o build/bin_match.o build/bin_capture.o build/bin_general.o
+	$(CC) -O3 -march=native -DHT_NATIVE_APPLY -DHT_NATIVE_SEEK -DHT_NATIVE_ABS -DHT_NATIVE_ALPHA -DHT_NATIVE_MATCH -DHT_NATIVE_BUILD -DHT_NATIVE_GENERAL -o $@ $< $(filter %.o,$^)
 .PHONY: test-fast-hybrid prove-fast-x86
 build/test-bin-comb: fast/test-comb.c build/bin_comb.o
 	$(CC) $(CFLAGS) -o $@ $^
@@ -263,15 +269,18 @@ build/test-bin-match: fast/test-match.c fast/match.h build/bin_match.o build/bin
 	$(CC) $(CFLAGS) -o $@ $< build/bin_match.o build/bin_capture.o
 build/test-bin-build: fast/test-build.c fast/build.h fast/match.h build/bin_build.o build/bin_capture.o build/bin_match.o
 	$(CC) $(CFLAGS) -o $@ $< $(filter %.o,$^)
-test-fast-hybrid: build/fast-hybrid build/test-bin-comb build/test-bin-seek build/test-bin-abs build/test-bin-alpha build/test-bin-match build/test-bin-build
+build/test-bin-general: fast/test-general.c fast/match.h build/bin_general.o
+	$(CC) $(CFLAGS) -o $@ $< build/bin_general.o
+test-fast-hybrid: build/fast-hybrid build/test-bin-comb build/test-bin-seek build/test-bin-abs build/test-bin-alpha build/test-bin-match build/test-bin-build build/test-bin-general
 	build/test-bin-comb
 	build/test-bin-seek
 	build/test-bin-abs
 	build/test-bin-alpha
 	build/test-bin-match
 	build/test-bin-build
+	build/test-bin-general
 	python3 fast/attack.py $<
-prove-fast-x86: audit build/bin_comb.o build/bin_seek.o build/bin_abs.o build/bin_alpha.o build/bin_match.o build/bin_capture.o build/bin_build.o
+prove-fast-x86: audit build/bin_comb.o build/bin_seek.o build/bin_abs.o build/bin_alpha.o build/bin_match.o build/bin_capture.o build/bin_build.o build/bin_general.o
 	scripts/prove.sh fast-x86
 prove-goals:
 	scripts/prove.sh goals
