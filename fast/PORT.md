@@ -21,6 +21,8 @@ executes some proved assembly in a C driver. Its verdict still depends on C.
 | [Native fast instance matcher](../proof/bin_match.ml) | `HT_BIN_MATCH` covers the 379-byte call in a clean replay. One establishes the comparison for every valid completion of the partial substitution. Two preserves earlier assignments and requires retrying the whole pair. Zero rejects. [Commit](../proof/bin_match_commit.ml) gives a single typed substitution when the final capture guard holds. |
 | [Capture guard](../fast/capture.S) | [HT_BIN_CAPTURE](../proof/bin_capture.ml) covers the 290-byte call including the search in a clean replay. One certifies the same typed substitution for every pending match. Zero rejects. |
 | [Instance builder](../fast/build.S) | [HT_BIN_BUILD](../proof/bin_build.ml) covers the 682-byte coroutine in a clean replay. It requires the caller to [check each requested match before resuming](../proof/bin_build_resume.ml). Given that service, a completed instance has the original type, a safe filter and the same substitution guarantee as the matcher. |
+| [General matcher](alpha.S) | [HT_BIN_GENERAL](../proof/bin_general.ml) covers all 1,393 bytes, including a [free leaf](../proof/bin_leaf.ml) that excludes capture and can recheck an existing assignment up to alpha. It preserves the same unconditional bound on free variables as the fast matcher. |
+| [Match dispatch](walk.S) | [HT_BIN_WALK](../proof/bin_walk.ml) covers 1,822 bytes in an incremental replay. On a retry it restores the original pair and keeps every assignment made on the first attempt. |
 
 The builder traverses the original pattern by [structural induction](../proof/bin_build_walk.ml).
 A hint can propose a live node of the same type. The builder returns
@@ -28,8 +30,8 @@ a pair of IDs to request a comparison, saving the current depth. The
 caller must either reject or supply the comparison and re-enter at
 that depth with the target ID. The [growth lemmas](../proof/bin_build_growth.ml)
 preserve earlier comparisons when later requests fix more variables or
-allocate new nodes. The current C caller still has to be replaced, including
-its dispatch of the new general comparison and the proof that its result satisfies this contract.
+allocate new nodes. The [assembly caller](instance.S) now performs that
+handoff in the hybrid. Its composition proof is in progress.
 
 The distinction between an application and a theorem matters. COMB constructs
 a term. EQ uses congruence to derive a theorem. The C harness still reads
@@ -62,8 +64,8 @@ tar --zstd -xf /project/flt-check-5.tar.zst -C build
 make test-fast-hybrid
 build/fast-hybrid -g tests/fermat-goals.50 -h build/flt-check-5/flt.ls
 objcopy -O binary -j .text build/bin_comb.o build/comb.bin
-make build/bin_seek.bin build/bin_abs.bin build/bin_alpha.bin build/bin_match.bin build/bin_capture.bin build/bin_build.bin build/bin_general.bin
-sha256sum build/comb.bin build/bin_seek.bin build/bin_abs.bin build/bin_alpha.bin build/bin_match.bin build/bin_capture.bin build/bin_build.bin build/bin_general.bin
+make build/bin_seek.bin build/bin_abs.bin build/bin_alpha.bin build/bin_match.bin build/bin_capture.bin build/bin_build.bin build/bin_general.bin build/bin_walk.bin build/bin_instance.bin
+sha256sum build/comb.bin build/bin_seek.bin build/bin_abs.bin build/bin_alpha.bin build/bin_match.bin build/bin_capture.bin build/bin_build.bin build/bin_general.bin build/bin_walk.bin build/bin_instance.bin
 ```
 
 The local archive is an input to these commands. To regenerate the
@@ -119,6 +121,7 @@ medians of seven whole-process runs per executable. All runs accepted.
 | `c26d53d` adds the final capture guard | 1.773 s | 1.733 s | [capture](capture.json) |
 | `c09a484` adds instance construction | 1.813 s | 1.718 s | [builder](build-skip.json) |
 | `b3306b9` adds general term matching | 1.800 s | 1.695 s | [general matcher](general.json) |
+| `9a7bf35` adds assembly retry and builder dispatch | 1.835 s | 1.694 s | [dispatch](instance.json) |
 
 The native variable assignments use a table indexed by node ID, with a
 32-bit epoch. Search, alpha comparison and fast matching share 2 GiB
@@ -126,7 +129,7 @@ of virtual scratch space, touching pages as needed. The general matcher
 reserves another 2 GiB for its path across calls to these routines. Instance construction
 has its own 1 GiB virtual stack. For each existing result the builder checks
 that the node is live and has the expected type, then yields a pair for the
-matcher to check. The C harness handles the handoff, skips unaffected roots
+matcher to check. The C harness skips unaffected roots
 and still handles type instantiation. The [general walk](alpha.S) checks
 each free replacement for capture against the candidate binders before
 assignment. On a repeated assignment it may call the alpha comparator.
@@ -161,6 +164,8 @@ python3 fast/bench.py -n 7 -c 40 -o build/flt2s/abs.json \
 | `build/bin_capture.bin` at `c26d53d` | `5d2e7d64950da048afe1aea72e23e981cc137b3ac414d119eb15bd403d7f6f75` |
 | `build/bin_build.bin` at `c09a484` | `2ea565d76f8ddd4c7c97ebb8b01b06c712851a88631adca384cc8c97b07f6fd8` |
 | `build/bin_general.bin` at `b3306b9` | `6e1ca8ef7218658dea74368da709ab6c166fb9be2da064dc17cc5f3d493e7092` |
+| `build/bin_walk.bin` at `9a7bf35` | `76e1e3344326c192674cf380e1c69d4beeb7322919bbf53fba7663faae7320db` |
+| `build/bin_instance.bin` at `9a7bf35` | `47a214b96b9f35a9d58e8e989f07f323f8dd207e74d0d51667de3d441e9b0fd9` |
 
 As a separate cross-check, the untrusted expander produced 11,916,731
 primitive inferences. `holtrace-opt` at `956aa555f82b87d5c291bcceccbb43b5000d7dae`
