@@ -2,7 +2,7 @@
    This list contains component theorems, not a whole-program claim. *)
 needs "../../proof/bin_alpha.ml";;
 needs "../../proof/bin_match_meaning.ml";;
-needs "../../proof/bin_match_.ml";;
+needs "../../proof/bin_match.ml";;
 
 let ht_bin_theorems =
  [HT_BIN_APPLY_RAW;HT_BIN_APP;HT_BIN_APPLY;
