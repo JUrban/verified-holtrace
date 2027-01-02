@@ -234,6 +234,21 @@ typedef struct kenv {
   struct kenv *up;
   k32 v, w;
 } kenv;
+#ifdef HT_NATIVE_SEEK
+extern k64 ht_bin_seek(const knode *, k64, k64, k64, k64, k32 *);
+static k32 seek_work[MAXI];
+static int kfree(k32 v, k32 t) {
+  return ht_bin_seek(KN, t, KN[v].bl, 0, v, seek_work);
+}
+static int kother(k32 t, k64 b, k32 v, kenv *e) {
+  NEED(!e, "nonempty initial environment");
+  return ht_bin_seek(KN, t, b, v, 0, seek_work);
+}
+static int kopen(k32 t, kenv *e) {
+  NEED(!e, "nonempty initial environment");
+  return ht_bin_seek(KN, t, ~0ull, 0, 0, seek_work);
+}
+#else
 static int kfree(k32 v, k32 t) {
   for (;;) {
     knode *n = N_(t);
@@ -288,6 +303,7 @@ static int kopen(k32 t, kenv *e) {
     return kopen(n->b, &f);
   }
 }
+#endif
 /* filter bits of \v. s; the file may ask to keep the bit of v, as a look at all of s can cost more than it saves */
 static k64 absbl(k32 v, k32 s, k32 keep) {
   k64 b = (*N_(v)).bl, c = (*N_(s)).bl;
