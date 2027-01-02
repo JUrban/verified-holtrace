@@ -23,6 +23,7 @@ executes some proved assembly in a C driver. Its verdict still depends on C.
 | [Instance builder](../fast/build.S) | [HT_BIN_BUILD](../proof/bin_build.ml) covers the 682-byte coroutine in a clean replay. It requires the caller to [check each requested match before resuming](../proof/bin_build_resume.ml). Given that service, a completed instance has the original type, a safe filter and the same substitution guarantee as the matcher. |
 | [General matcher](alpha.S) | [HT_BIN_GENERAL](../proof/bin_general.ml) covers all 1,393 bytes in a clean replay, including a [free leaf](../proof/bin_leaf.ml) that excludes capture and can recheck an existing assignment up to alpha. It preserves the same unconditional bound on free variables as the fast matcher. |
 | [Match dispatch](walk.S) | [HT_BIN_WALK](../proof/bin_walk.ml) covers 1,822 bytes in an incremental replay. On a retry it restores the original pair and keeps every assignment made on the first attempt. |
+| [Instance constructor](instance.S) | [HT_BIN_INSTANCE](../proof/bin_instance.ml) covers 2,612 bytes in an incremental replay. Every suspended comparison goes through the match dispatcher. A zero from either routine returns zero to the caller. A positive result is a live instance with the updated graph, hint cursors and assignments. |
 
 The builder traverses the original pattern by [structural induction](../proof/bin_build_walk.ml).
 A hint can propose a live node of the same type. The builder returns
@@ -31,7 +32,9 @@ caller must either reject or supply the comparison and re-enter at
 that depth with the target ID. The [growth lemmas](../proof/bin_build_growth.ml)
 preserve earlier comparisons when later requests fix more variables or
 allocate new nodes. The [assembly caller](instance.S) now performs that
-handoff in the hybrid. Its composition proof is in progress.
+handoff in the hybrid. The [composition proof](../proof/bin_instance_run.ml)
+discharges the service premise for every request. The final capture check
+still belongs to the enclosing lemma step.
 
 The distinction between an application and a theorem matters. COMB constructs
 a term. EQ uses congruence to derive a theorem. The C harness still reads
