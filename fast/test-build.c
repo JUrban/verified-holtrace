@@ -1,5 +1,4 @@
-/* Requests deliberately checked outside the builder. The machine may
- * resume only with the checked candidate and the saved caller stack. */
+/* Exercise both the raw suspension protocol and its assembly caller. */
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -18,6 +17,11 @@ typedef struct { k32 st, m; } kval;
 #define NIL 0x40000000u
 enum { DEEP = 100000 };
 static k64 work[DEEP + 8], hints[DEEP / 32 + 1];
+static k64 scratch[2*DEEP+8];
+static struct { void *tmp; kmatch *book; k64 frames[2*DEEP+8]; } path;
+static struct { void *path; k64 frames[DEEP+8]; } instance;
+extern k64 ht_bin_instance(knode *, k32 *, kmatch *, k64, kbuilder *, void *);
+extern k64 ht_bin_walk(const knode *, const k32 *, kmatch *, k64, k64, void *);
 static k32 keys[2];
 static knode *nodes;
 static k32 *types;
@@ -32,6 +36,10 @@ static void *area(size_t n) {
 static k64 step(k32 p) {
   ++calls;
   return ht_bin_build(nodes, types, s, p, &c, work);
+}
+static k64 run(k32 p) {
+  ++calls;
+  return ht_bin_instance(nodes, types, s, p, &c, instance.frames);
 }
 static void reset(k64 bits) {
   c = (kbuilder){.next = {12,NB+6}, .ref = keys, .rend = keys+2,
@@ -50,6 +58,9 @@ int main(void) {
   nodes = area(sizeof(*nodes)*MAXI);
   types = area(sizeof(*types)*MAXI);
   s = area(sizeof(*s));
+  instance.path = path.frames;
+  path.tmp = scratch;
+  path.book = s;
   nodes[NB] = (knode){VAR, NB, 1};
   nodes[NB+1] = (knode){VAR|1, NB+1, 2};
   nodes[NB+2] = (knode){NIL, 0, 0};
@@ -107,6 +118,38 @@ int main(void) {
   assert(ht_bin_match(nodes, types, s, NB, NB, work+4) == 1);
   assert(step(P|NB) == 12 && nodes[12].b == NB);
   reset(0);
+  s->nvalues = 0;
+  s->slots[NB].st--;
+  s->values = 0;
+  assert(run(NB+3) == 12 && nodes[12].b == NB);
+  assert(s->slots[NB].st == s->stamp && s->slots[NB].m == NB);
+  reset(2u*4+3u*16);
+  keys[0] = keys[1] = NB+5;
+  assert(run(1) == 12 && c.ref == keys+2);
+  assert(nodes[12].a == (APP|(NB+5)) && nodes[12].b == NB+5);
+  reset(2u*4+3u*16);
+  keys[1] = NB+3;  /* same type, incompatible with the earlier assignment */
+  assert(!run(1) && c.ref == keys+2 && c.next[0] == 12);
+  nodes[2] = (knode){VAR|2, 2, 4};
+  nodes[3] = (knode){P|2, NB+5, 2};
+  nodes[4] = (knode){APP|(NB+2), 2, 4};
+  nodes[5] = (knode){P|2, 4, 0};
+  types[3] = types[5] = 4;
+  types[4] = 3;
+  reset(2);
+  keys[0] = 3;   /* rename binder to avoid capturing the replacement */
+  assert(run(NB+4) == 3 && !s->nbinders);
+  assert(ht_bin_capture(nodes, s, scratch));
+  reset(2);
+  keys[0] = 5;   /* candidate binds the replacement */
+  s->slots[NB].m = 2;
+  s->values = 4;
+  assert(!run(NB+4));
+  reset(0);
+  assert(ht_bin_walk(nodes, types, s, NB+3, NB+5, path.frames) == 1);
+  assert(ht_bin_walk(nodes, types, s, NB+4, 3, path.frames) == 1);
+  assert(ht_bin_walk(nodes, types, s, NB+3, NB+3, path.frames) == 0);
+  reset(0);
   k32 p = NB;
   for (k32 i=0; i<DEEP; ++i) {
     nodes[i+12] = (knode){APP|p, NB+2, 1};
@@ -119,6 +162,19 @@ int main(void) {
     k32 child = i ? p+i : NB+1;
     knode n = nodes[p+i+1];
     assert(n.a == (APP|child) && n.b == NB+2 && n.bl == 2);
+  }
+  reset(0);
+  c.next[0] += DEEP;
+  c.hend = hints + DEEP/32;
+  s->nvalues = 0;
+  s->slots[NB].st--;
+  s->values = 0;
+  assert(run(p) == p+DEEP && c.next[0] == 12+2*DEEP && !c.left);
+  assert(s->slots[NB].st == s->stamp && s->slots[NB].m == NB);
+  for (k32 i=0; i<DEEP; ++i) {
+    k32 child = i ? p+i : NB;
+    knode n = nodes[p+i+1];
+    assert(n.a == (APP|child) && n.b == NB+2 && n.bl == 1);
   }
   printf("binary builder passed %u calls including %u deep applications\n", calls, DEEP);
 }

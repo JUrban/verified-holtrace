@@ -455,12 +455,21 @@ AI int gwalkc(k32 p, kthm *y) {
  * fixed when it is met first; other variables stay. At the end no binder that
  * was passed (AV) may have a bit in BV or in a value (BT), or else the binders
  * are looked at one by one. */
+#ifdef HT_NATIVE_INSTANCE
+extern k64 ht_bin_walk(const knode *, const k32 *, kmatch *, k64, k64, void *);
+extern k64 ht_bin_instance(knode *, k32 *, kmatch *, k64, kbuilder *, void *);
+#else
 static __attribute__((noinline, cold)) int walkslow(k32 p, k32 t) { return gwalk(p, t, 0, 0); }
+#endif
 #ifdef HT_NATIVE_MATCH
 AI void walk(k32 p, k32 t) {
+#ifdef HT_NATIVE_INSTANCE
+  NEED(ht_bin_walk(KN, KNT, match_state, p, t, general_path), "instance");
+#else
   k64 answer = ht_bin_match(KN, KNT, match_state, p, t, walk_space);
   if (__builtin_expect(answer != 1, 0))
     NEED(answer == 2 && walkslow(p, t), "instance");
+#endif
 }
 AI void walkin(k32 p, knode *a, k32 t) {
   (void)a;
@@ -521,6 +530,11 @@ static void walkin(k32 p, knode *a, k32 t) {
 #ifdef HT_NATIVE_BUILD
 AI k32 build(k32 p) {
   if (!(N_(p)->bl & BV)) return p;
+#ifdef HT_NATIVE_INSTANCE
+  k64 r = ht_bin_instance(KN, KNT, match_state, p, &cursor, build_space);
+  NEED(r, "instance construction");
+  return (k32)r;
+#else
   for (;;) {
     k64 r = ht_bin_build(KN, KNT, match_state, p, &cursor, build_space);
     NEED(r, "instance construction");
@@ -528,6 +542,7 @@ AI k32 build(k32 p) {
     walk(r >> 32, (k32)r);
     p = (k32)r | (1u << 31);
   }
+#endif
 }
 #else
 AI k32 valof(k32 p, knode *a) {

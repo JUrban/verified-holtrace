@@ -292,7 +292,11 @@ static void *karea(k64 n, int huge) {
 static int khuge;
 static void kinit(k32 nnames, k32 ntypes, k32 nvars) {
 #ifdef HT_NATIVE_BUILD
+#ifdef HT_NATIVE_INSTANCE
+  build_space = (void **)karea(8ull * MAXI + 16, 0) + 2;
+#else
   build_space = karea(8ull * MAXI, 0);
+#endif
 #endif
 #if defined(HT_NATIVE_ALPHA)
   walk_space = karea(16ull * MAXI, 0);
@@ -316,6 +320,9 @@ static void kinit(k32 nnames, k32 ntypes, k32 nvars) {
   general_path = (void **)karea(16ull * MAXI + 16, 0) + 2;
   general_path[-2] = walk_space;
   general_path[-1] = match_state;
+#ifdef HT_NATIVE_INSTANCE
+  ((void **)build_space)[-1] = general_path;
+#endif
 #endif
 #else
   VM = karea(8 * (nvars + 1ull), 0);
