@@ -17,6 +17,8 @@ executes some proved assembly in a C driver. Its verdict still depends on C.
 | [Native COMB](../proof/bin_comb.ml) | `HT_BIN_COMB` covers the linked 204 bytes for one function and argument. Given a valid graph, type rows and layout, arbitrary input words lead to return with zero or to return with one and a graph extended by the well-typed application. The frame bounds the writes. |
 | [Native free-variable search](../proof/bin_filter.ml) | `HT_BIN_GRAPH_SEEK` covers the 145-byte iterative walk. A zero return proves absence. This justifies checking closure, checking one variable and excluding other free variables with a colliding bit. A full work array conservatively returns one. |
 | [Native ABS](../proof/bin_abs.ml) | `HT_BIN_ABS` covers all 464 bytes, including the guard and a private copy of the search. It requires a valid graph, variable catalogue, type rows and layout. Success adds a well-typed abstraction with a safe filter. The input may request keeping excess bits. |
+| [Native alpha comparison](../proof/bin_alpha.ml) | `HT_BIN_ALPHA` covers a 308-byte call on two live nodes. A one proves equality of their locally nameless projections. Zero is inconclusive. The loop compares the nearest enclosing binders on both sides and accounts for changes of name even on shared subterms. |
+| [Fast instance matcher](../proof/bin_match_write.ml) | Individual instruction blocks and [logical assignment lemmas](../proof/bin_match_meaning.ml) have replayed incrementally. The full loop and the end-of-step capture check are still in progress. A retry in the harness checks the entire pair with the C general matcher. |
 
 The distinction between an application and a theorem matters. COMB constructs
 a term. EQ uses congruence to derive a theorem. The C harness still reads
@@ -58,7 +60,10 @@ certificate instead, see the [converter instructions](README.md).
 The [boundary tests](test-comb.c) include 4,608 choices of counts and
 references, with inaccessible tables on invalid references. The [search
 tests](test-seek.c) include 100,000 nested binders and the [abstraction
-tests](test-abs.c) exercise both branches under bit collisions. The [attack
+tests](test-abs.c) exercise both branches under bit collisions. The
+[alpha suite](test-alpha.c) compares against a separate implementation
+using binder depths. The [instance tests](test-match.c) include a retry
+after a partial assignment and both append limits. The [attack
 suite](attack.py) also passed, including the five goals-file cases.
 
 For a fresh HOL Light replay use `make setup`, then `make prove-fast-x86`.
@@ -86,6 +91,21 @@ The same input and settings were used. The C inference engine accounts for
 most of both times. These measurements track the cost of the port while
 the whole-program proof is in progress.
 
+The following pairs add one routine at a time. Each row has its own
+control, with the same check, CPU and page advice as above. Times are
+medians of seven whole-process runs per executable. All runs accepted.
+
+| Hybrid revision and change | Hybrid | Kit C | Runs |
+|---|---:|---:|---|
+| `381601b` adds alpha comparison | 1.724 s | 1.717 s | [alpha](alpha.json) |
+| `3beb8c3` adds the first fast matcher | 1.835 s | 1.707 s | [first matcher](match1.json) |
+| `0582ba6` skips pushing the argument when the function is shared and the mask excludes substitution in it | 1.695 s | 1.681 s | [shortcut](match-skip.json) |
+
+The native variable assignments use a table indexed by node ID, with a
+32-bit epoch. The new walks share a single 2 GiB virtual allocation for
+pending children and binders, touching pages as needed. The last row
+still uses C for building instances and for the slower general matcher.
+
 Use the indicated revision for each series, as `build/fast-hybrid` changes
 with the port. Run the following at `6d9d29b` after unpacking the kit.
 
@@ -108,6 +128,8 @@ python3 fast/bench.py -n 7 -c 40 -o build/flt2s/abs.json \
 | `build/comb.bin` | `543b95e7e4483f6078e100549a7beeaa495ab317d33e42eb30e344884c9cc510` |
 | `build/bin_seek.bin` | `326de7d7aa0e5a928e7254cf39cfc4f7f5a7e5a5cbb6741c68d17cc9d455f3ee` |
 | `build/bin_abs.bin` | `ece95071cb7e45f2c21eca5d8feb5d9885722388fe73d3c5e4b17e223cc3f668` |
+| `build/bin_alpha.bin` | `c117b32f5098ec0d0c0b5bac3b7312eca31e4803609dee0136915b9f57050b5b` |
+| `build/bin_match.bin` at `0582ba6` | `8511bcfb9978152c5e0920220b5d2d952c23b3e5dd880d601930b4ade8336408` |
 
 As a separate cross-check, the untrusted expander produced 11,916,731
 primitive inferences. `holtrace-opt` at `956aa555f82b87d5c291bcceccbb43b5000d7dae`
