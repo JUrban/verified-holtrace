@@ -509,6 +509,7 @@ static void walkin(k32 p, knode *a, k32 t) {
 #endif
 #ifdef HT_NATIVE_BUILD
 AI k32 build(k32 p) {
+  if (!(N_(p)->bl & BV)) return p;
   for (;;) {
     k64 r = ht_bin_build(KN, KNT, match_state, p, &cursor, build_space);
     NEED(r, "instance construction");

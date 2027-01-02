@@ -271,7 +271,7 @@ test-fast-hybrid: build/fast-hybrid build/test-bin-comb build/test-bin-seek buil
 	build/test-bin-match
 	build/test-bin-build
 	python3 fast/attack.py $<
-prove-fast-x86: audit build/bin_comb.o build/bin_seek.o build/bin_abs.o build/bin_alpha.o build/bin_match.o build/bin_capture.o
+prove-fast-x86: audit build/bin_comb.o build/bin_seek.o build/bin_abs.o build/bin_alpha.o build/bin_match.o build/bin_capture.o build/bin_build.o
 	scripts/prove.sh fast-x86
 prove-goals:
 	scripts/prove.sh goals

@@ -22,6 +22,7 @@ ht_bin_build:
     mov (%rdx), %r11
     test %r11, 8(%rdi,%rax)
     jz .Lsame
+.Lactive:
     mov (%rdi,%rax), %r12d
     cmp $0x60000000, %r12d
     jb .Lvar
@@ -45,11 +46,25 @@ ht_bin_build:
     or %ecx, %eax
     test %r12d, %r12d
     js .Labs
+    and $0x07ffffff, %r12d
+    mov %r12d, %r13d
+    shl $4, %r13
+    mov (%rdx), %r11
+    test %r11, 8(%rdi,%r13)
+    jnz .Lleft
+    or $0x40000000, %eax
+    mov %eax, (%r9,%r10,8)
+    mov %r12d, 4(%r9,%r10,8)
+    inc %r10
+    shl $4, %rcx
+    mov 4(%rdi,%rcx), %ecx
+    jmp .Lvisit
+.Lleft:
     mov %eax, (%r9,%r10,8)
     inc %r10
     mov %r12d, %ecx
-    and $0x07ffffff, %ecx
-    jmp .Lvisit
+    mov %r13, %rax
+    jmp .Lactive
 
 .Lresume:
     mov 52(%r8), %r10d
