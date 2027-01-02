@@ -18,7 +18,8 @@ executes some proved assembly in a C driver. Its verdict still depends on C.
 | [Native free-variable search](../proof/bin_filter.ml) | `HT_BIN_GRAPH_SEEK` covers the 145-byte iterative walk. A zero return proves absence. This justifies checking closure, checking one variable and excluding other free variables with a colliding bit. A full work array conservatively returns one. |
 | [Native ABS](../proof/bin_abs.ml) | `HT_BIN_ABS` covers all 464 bytes, including the guard and a private copy of the search. It requires a valid graph, variable catalogue, type rows and layout. Success adds a well-typed abstraction with a safe filter. The input may request keeping excess bits. |
 | [Native alpha comparison](../proof/bin_alpha.ml) | `HT_BIN_ALPHA` covers a 308-byte call on two live nodes. A one proves equality of their locally nameless projections. Zero is inconclusive. The loop compares the nearest enclosing binders on both sides and accounts for changes of name even on shared subterms. |
-| [Native fast instance matcher](../proof/bin_match.ml) | `HT_BIN_MATCH` covers the 379-byte call in an incremental replay. One establishes the comparison for every valid completion of the partial substitution. Two preserves earlier assignments and requires retrying the whole pair. Zero rejects. The end-of-step capture guard must still justify a completion. |
+| [Native fast instance matcher](../proof/bin_match.ml) | `HT_BIN_MATCH` covers the 379-byte call in an incremental replay. One establishes the comparison for every valid completion of the partial substitution. Two preserves earlier assignments and requires retrying the whole pair. Zero rejects. [Commit](../proof/bin_match_commit.ml) gives a single typed substitution when the final capture guard holds. |
+| [Capture guard](../fast/capture.S) | The individual instruction blocks have passed in development. Composition through the nested loops and calls to the free-variable search is in progress. |
 
 The distinction between an application and a theorem matters. COMB constructs
 a term. EQ uses congruence to derive a theorem. The C harness still reads
@@ -63,7 +64,8 @@ tests](test-seek.c) include 100,000 nested binders and the [abstraction
 tests](test-abs.c) exercise both branches under bit collisions. The
 [alpha suite](test-alpha.c) compares against a separate implementation
 using binder depths. The [instance tests](test-match.c) include a retry
-after a partial assignment and both append limits. The [attack
+after a partial assignment and both append limits. The capture tests compare against exact free-variable sets on
+456,976 combinations of small partial maps and binder sets, plus both full arrays. The [attack
 suite](attack.py) also passed, including the five goals-file cases.
 
 For a fresh HOL Light replay use `make setup`, then `make prove-fast-x86`.
@@ -100,6 +102,7 @@ medians of seven whole-process runs per executable. All runs accepted.
 | `381601b` adds alpha comparison | 1.724 s | 1.717 s | [alpha](alpha.json) |
 | `3beb8c3` adds the first fast matcher | 1.835 s | 1.707 s | [first matcher](match1.json) |
 | `0582ba6` skips pushing the argument when the function is shared and the mask excludes substitution in it | 1.695 s | 1.681 s | [shortcut](match-skip.json) |
+| `c26d53d` adds the final capture guard | 1.773 s | 1.733 s | [capture](capture.json) |
 
 The native variable assignments use a table indexed by node ID, with a
 32-bit epoch. The new walks share a single 2 GiB virtual allocation for
@@ -130,6 +133,7 @@ python3 fast/bench.py -n 7 -c 40 -o build/flt2s/abs.json \
 | `build/bin_abs.bin` | `ece95071cb7e45f2c21eca5d8feb5d9885722388fe73d3c5e4b17e223cc3f668` |
 | `build/bin_alpha.bin` | `c117b32f5098ec0d0c0b5bac3b7312eca31e4803609dee0136915b9f57050b5b` |
 | `build/bin_match.bin` at `0582ba6` | `8511bcfb9978152c5e0920220b5d2d952c23b3e5dd880d601930b4ade8336408` |
+| `build/bin_capture.bin` at `c26d53d` | `5d2e7d64950da048afe1aea72e23e981cc137b3ac414d119eb15bd403d7f6f75` |
 
 As a separate cross-check, the untrusted expander produced 11,916,731
 primitive inferences. `holtrace-opt` at `956aa555f82b87d5c291bcceccbb43b5000d7dae`
