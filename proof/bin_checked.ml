@@ -1,6 +1,6 @@
 (* The separate audit target tracks the machine-code port as it grows.
    This list contains component theorems, not a whole-program claim. *)
-needs "../../proof/bin_alpha_logic.ml";;
+needs "../../proof/bin_alpha_stack.ml";;
 
 let ht_bin_theorems =
  [HT_BIN_APPLY_RAW;HT_BIN_APP;HT_BIN_APPLY;
@@ -34,4 +34,6 @@ let ht_bin_theorems =
   HT_ALPHA_SCAN_ONE;HT_ALPHA_POP_EMPTY;HT_ALPHA_POP_ONE;HT_ALPHA_TAG;
   HT_ALPHA_APP;HT_ALPHA_BIND;HT_ALPHA_MARK_EQ;HT_ALPHA_RESOLVE;
   HT_ALPHA_ROOT;HT_ALPHA_COMB;HT_ALPHA_ABS;HT_ALPHA_LEAF_OK;
-  HT_ALPHA_MASK_BIND;HT_ALPHA_SHARED] @ ht_fast_theorems;;
+  HT_ALPHA_MASK_BIND;HT_ALPHA_SHARED;HT_ALPHA_PATH_EQ;HT_ALPHA_PATH_SAME;
+  HT_ALPHA_OUTSIDE;HT_ALPHA_BELOW;HT_ALPHA_PATH_BELOW;HT_ALPHA_HAVE;HT_ALPHA_SCAN;
+  HT_ALPHA_POP;HT_ALPHA_SCAN_LEAF] @ ht_fast_theorems;;
