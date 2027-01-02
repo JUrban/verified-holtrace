@@ -231,9 +231,11 @@ build/bin_apply.o: fast/apply.S | build
 	$(CC) -c -o $@ $<
 build/fast-hybrid: fast/chk.c fast/goal.h fast/kdefs.h fast/kern.h build/bin_apply.o
 	$(CC) -O3 -march=native -DHT_NATIVE_APPLY -o $@ $< $(filter %.o,$^)
-.PHONY: test-fast-hybrid
+.PHONY: test-fast-hybrid prove-fast-x86
 test-fast-hybrid: build/fast-hybrid
 	python3 fast/attack.py $<
+prove-fast-x86: audit build/bin_apply.o
+	scripts/prove.sh fast-x86
 prove-goals:
 	scripts/prove.sh goals
 prove-requests: audit
