@@ -3,7 +3,7 @@
 needs "../../proof/bin_alpha.ml";;
 needs "../../proof/bin_match_meaning.ml";;
 needs "../../proof/bin_build.ml";;
-needs "../../proof/bin_instance.ml";;
+needs "../../proof/bin_begin.ml";;
 
 let ht_bin_theorems =
  [HT_BIN_APPLY_RAW;HT_BIN_APP;HT_BIN_APPLY;
@@ -125,4 +125,5 @@ let ht_bin_theorems =
   HT_BI_AREAS;HT_BI_QUIET;HT_BI_BORROW;HT_BI_FULL;HT_BI_HOLD;HT_BI_SAME;
   HT_BI_FIXED;HT_BI_SAVED;HT_BI_READ;HT_BI_STEP;
   HT_BI_INVOKE;HT_BI_REENTER;HT_BI_ASK;HT_BI_WALK;HT_BI_SERVICE;
-  HT_BI_RETURN_FRAME;HT_BI_ZERO;HT_BI_SUCCESS;HT_BI_RUN;HT_BIN_INSTANCE] @ ht_fast_theorems;;
+  HT_BI_RETURN_FRAME;HT_BI_ZERO;HT_BI_SUCCESS;HT_BI_RUN;HT_BIN_INSTANCE;
+  HT_BEGIN_RAW;HT_MM_EPOCH;HT_MM_LATER;HT_MM_BLANK;HT_BIN_BEGIN] @ ht_fast_theorems;;
